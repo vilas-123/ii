@@ -44,9 +44,9 @@
                     <thead>
                       <tr>
                         <th>Sent to</th>
-                        <th>Day & Time</th>
                         <th>Opportunity Name</th>
                         <th>Account Name</th>
+                        <th>Day & Time</th>
                         <th>Status</th>
                         <th></th>
                       </tr>
@@ -56,13 +56,13 @@
                         <td>
                             <span suiPopup popupText="{{row.userName}}" popupPlacement="bottom">{{row.userName | truncate:15 }}</span>
                         </td>
-                        <td>{{row.time | date :'medium'}}</td>
                         <td>
                           <span suiPopup popupText="{{row.opportunity_name}}" popupPlacement="bottom">{{row.opportunity_name | truncate:10 }}</span>
                         </td>
                         <td>
                           <span suiPopup popupText="{{row.account_name}}" popupPlacement="bottom">{{row.account_name | truncate:10 }}</span>
                         </td>
+                        <td>{{row.time | date :'medium'}}</td>
                         <td>{{row.status}}</td>
                         <td style="text-align: center;">
                             <button class="ui icon button" (click)="getPreview(row.mail_id, popup)" suiPopup popupText="Preview" popupPlacement="left">

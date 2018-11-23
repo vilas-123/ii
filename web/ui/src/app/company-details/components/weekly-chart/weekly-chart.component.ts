@@ -67,7 +67,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   //create chart data
   createChartData(data)
   {
-    let list1 =['All'];
+    // let list1 =['All'];
+    let list1 =[];
+
     for(let key in data){
       list1.push(key);
     }
@@ -147,7 +149,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               break;
           }
         }
-
+ 
       }
     }
 
@@ -416,7 +418,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       let deleteKey = "";
       deleteKey = this.legends[index];
 
-      if(!this.deleteProductObj.hasOwnProperty(this.selectedOption)){
+      if(!this.deleteProductObj.hasOwnProperty(this.selectedOption) && this.selectedOption != 'All'){
         this.deleteProductObj[this.selectedOption] = [];
       }
 
@@ -424,40 +426,101 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       //
       //     return;
       // }
-      if(this.topicClasses[index]['text-decoration'] != 'line-through'){
-        this.topicClasses[index] = {
-          'text-decoration': 'line-through','opacity':'0.6'
-        };
-        this.legendClasses[index] = {'display':'none'};
+      if(this.selectedOption != 'All')
+      {
+        if(this.topicClasses[index]['text-decoration'] != 'line-through'){
+          this.topicClasses[index] = {
+            'text-decoration': 'line-through','opacity':'0.6'
+          };
+          this.legendClasses[index] = {'display':'none'};
 
-        //hide product from chart
-        if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) == -1){
-          this.deleteProductObj[this.selectedOption].push(deleteKey);
-        }
+          //hide product from chart
+          if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) == -1){
+            this.deleteProductObj[this.selectedOption].push(deleteKey);
+          }
 
-      }else{
-        this.topicClasses[index] = {
-          'text-decoration': 'none','opacity':'1'
-        };
-        this.legendClasses[index] = {'display':'block'};
+        }else{
+          this.topicClasses[index] = {
+            'text-decoration': 'none','opacity':'1'
+          };
+          this.legendClasses[index] = {'display':'block'};
 
-        //for display product on chart
-        if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) !== -1){
-          let delIndex = this.deleteProductObj[this.selectedOption].indexOf(deleteKey);
-          this.deleteProductObj[this.selectedOption].splice(delIndex, 1);
+          //for display product on chart
+          if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) !== -1){
+            let delIndex = this.deleteProductObj[this.selectedOption].indexOf(deleteKey);
+            this.deleteProductObj[this.selectedOption].splice(delIndex, 1);
+          }
         }
       }
 
       //create chartData
-      for(let key in this.chartData.intent_data[this.selectedOption]){
-        if((this.deleteProductObj[this.selectedOption].length == 0) || (!this.common.isEmpty(this.deleteProductObj[this.selectedOption]) && this.deleteProductObj[this.selectedOption].indexOf(key) == -1))
-        {
-          chartData[key] = [];
-          chartData[key] = this.chartData.intent_data[this.selectedOption][key];
+      if(this.selectedOption == 'All'){
+
+        let checkFlag = "";
+
+        //show hide product
+        if(this.topicClasses[index]['text-decoration'] != 'line-through'){
+          this.topicClasses[index] = {
+            'text-decoration': 'line-through','opacity':'0.6'
+          };
+          this.legendClasses[index] = {'display':'none'};
+          checkFlag = "hide";
+
+        }else{
+          this.topicClasses[index] = {
+            'text-decoration': 'none','opacity':'1'
+          };
+          this.legendClasses[index] = {'display':'block'};
+          checkFlag = "show";
         }
+
+
+        let newObj = {};
+        for(let key in this.chartData.intent_data){
+
+          if(!this.deleteProductObj.hasOwnProperty(key)){
+            this.deleteProductObj[key] = [];
+          }
+
+          if(checkFlag == "hide"){
+            //hide product from chart
+            if(this.deleteProductObj[key].indexOf(deleteKey) == -1){
+              this.deleteProductObj[key].push(deleteKey);
+            }
+          } else if(checkFlag == "show"){
+            //for display product on chart
+            if(this.deleteProductObj[key].indexOf(deleteKey) !== -1){
+              let delIndex = this.deleteProductObj[key].indexOf(deleteKey);
+              this.deleteProductObj[key].splice(delIndex, 1);
+            }
+          }
+
+          if(!this.common.isEmpty(this.chartData.intent_data[key])){
+            for(let subKey in this.chartData.intent_data[key]){
+
+              if((this.deleteProductObj[key].length == 0) || (!this.common.isEmpty(this.deleteProductObj[key]) && this.deleteProductObj[key].indexOf(subKey) == -1)){
+                newObj[subKey] = this.chartData.intent_data[key][subKey];
+              }
+            }
+          }
+        }
+
+        this.createGraph(newObj);
+
+      } else {
+        for(let key in this.chartData.intent_data[this.selectedOption]){
+          if((this.deleteProductObj[this.selectedOption].length == 0) || (!this.common.isEmpty(this.deleteProductObj[this.selectedOption]) && this.deleteProductObj[this.selectedOption].indexOf(key) == -1))
+          {
+            chartData[key] = [];
+            chartData[key] = this.chartData.intent_data[this.selectedOption][key];
+          }
+        }
+
+        this.createGraph(chartData);
       }
 
-      this.createGraph(chartData);
+
+
       // let data = this.chart.data;
       // this.updateChartDatasetItem(this.chart, index);
       // // this.chart.update();

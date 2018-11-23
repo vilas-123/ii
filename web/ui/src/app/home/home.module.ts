@@ -14,6 +14,8 @@ import { ModalPopupComponent } from '../shared/components/modal-popup/modal-popu
 import { MailerComponent } from '../shared/components/mailer/mailer.component';
 import { ManageCompetitorComponent } from './components/manage-competitor/manage-competitor.component';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { from } from 'rxjs';
+import { CompetitorPopupComponent } from './components/competitorPopup/competitor-popup.component';
 
 @NgModule({
   imports: [
@@ -26,7 +28,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     MatSelectModule,
     NgSelectModule
   ],
-  declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent, ManageCompetitorComponent],
+  declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent, ManageCompetitorComponent,CompetitorPopupComponent],
   entryComponents: [ModalPopupComponent, MailerComponent]
 })
 export class HomeModule { }

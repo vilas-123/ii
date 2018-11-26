@@ -1,4 +1,3 @@
-import re
 import json
 import time
 import MySQLdb
@@ -230,9 +229,6 @@ class UserInputs(object):
             data_for_preview["server_path"] = self.server_path
             data_for_preview["opportunity_redirection"] = default_redirect
             preview_html = self.mail_obj.main(data_for_preview)
-
-            #to remove all links for preview
-            preview_html = re.sub(r"href=(?:\"|\').+?(?:\"|\')"," ", preview_html)
         except Exception as e:
             print "Error in save_emailer:\n", traceback.format_exc(), e
         if not json_data.get("send", False):

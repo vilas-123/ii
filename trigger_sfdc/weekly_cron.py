@@ -11,6 +11,7 @@ from tatabot.extractor.add_new_sfdc_companies import AddResolution
 class WeeklyCron(object):
 
     def __init__(self):
+        print "loading.."
         self.db_cron_obj = SFDCMongo()
         self.fields_tracker_obj = FieldTracker()
         self.trigger_mailer_obj = MailerTrigger()
@@ -29,13 +30,14 @@ class WeeklyCron(object):
         print "------"*10
         new_accounts = []
         try:
+            print "Updating MongoDB.."
             sfdc_companies_ids = self.resolution_obj.sfdc_companies.distinct("SFAccounts_Id")
             file_path = "trigger_sfdc/newDocumentsData/NewDocs_SFAccounts.json"
             autocomplete_file = "autocomplete_data.json"
             if os.path.exists(file_path):
                 with open(file_path,"r") as f:
                     new_accounts = json.load(f)
-            new_accounts = filter(lambda x:x["Id"] not in sfdc_companies_ids, new_accounts)
+            new_accounts = []
             if new_accounts:
                 self.resolution_obj.main(new_accounts)
                 sfaccounts_count = self.resolution_obj.sfaccounts_collection.count()
@@ -45,7 +47,7 @@ class WeeklyCron(object):
                     self.resolution_obj.main(missing_comp_ids)
                 print "tata_sfdc_companies updated Successfully..!!"
 
-            print "\nUpdating SOLR data"
+            print "\nUpdating SOLR data.."
             delete_resp = requests.post('http://localhost:8983/solr/asmi_v2/update?commit=true', headers={'Content-Type': 'text/xml'}, data='<delete><query>*:*</query></delete>')
             if delete_resp.status_code == 200:
                 print "\tDeleted all SOLR data", delete_resp.content
@@ -65,5 +67,5 @@ class WeeklyCron(object):
 
 if __name__ == '__main__':
     obj = WeeklyCron()
-    # obj.check_updates()
-    obj.update_databases()
+    obj.check_updates()
+    # obj.update_databases()

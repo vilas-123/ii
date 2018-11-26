@@ -1,9 +1,12 @@
+import re
 import time
 import datetime
+import traceback
 import json
 import gearman
 import base64
 import MySQLdb
+from copy import deepcopy
 from pymongo import MongoClient
 
 class OpportunityMailer(object):
@@ -21,11 +24,6 @@ class OpportunityMailer(object):
 
     def getHeaderHtml(self, data):
         # owner_name = data["opp_owner_name"]
-        server_path = data["server_path"] + "/"
-        logo_link = "cid:company_logo" if data.get("call_type","") == "send" else (server_path + data["logo_path"])
-        asmi_logo_path = "cid:asmi_logo" if data.get("call_type","") == "send" else (server_path + "images/opportunityMailer/asmiLogo.png")
-        tata_logo_path = "cid:tata_communications_logo" if data.get("call_type","") == "send" else (server_path + "images/opportunityMailer/tataLogo.png")
-
         account_name = data["account_name"]
         opportunity_name = data["opportunity_name"]
         opportunity_redirection = data["opportunity_redirection"]
@@ -65,7 +63,7 @@ font-family: regular-font;">
           <tr>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;">
-             <img src=""" + tata_logo_path + """  alt="tata_communications_logo" width="100px">
+             <img src="{tata_communications_logo}"  alt="tata_communications_logo" width="100px">
             </td>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;"">
@@ -73,7 +71,7 @@ font-family: regular-font;">
             </td>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;">
-              <img src=""" + asmi_logo_path + """ alt="asmi_logo" width="100px">
+              <img src="{asmi_logo}" alt="asmi_logo" width="100px">
             </td>
           </tr>
         </table>
@@ -104,7 +102,7 @@ font-family: regular-font;">
                 <td width="132px">
                     <a style="text-decoration:none;" href=" """ + opportunity_redirection + """ " traget="_blank">
                     <div float="left" style="float: left; padding-left: 10px">
-                      <img src=""" + logo_link + """  alt="company_logo" width="128px" height="128px">
+                      <img src="{company_logo}"  alt="company_logo" width="128px" height="128px">
                     </div>
                     </a>
                 </td>
@@ -227,7 +225,7 @@ font-family: regular-font;">
 
         return html_text
 
-    def getFooterHtml(self, data, mail_id=""):
+    def getFooterHtml(self, data):
         server_path = data["server_path"]
         html_text = """
         <tr>
@@ -260,18 +258,13 @@ font-family: regular-font;">
               <td height="10" style="font-size:10px; line-height:10px;">&nbsp;</td>
             </tr>
           </table>"""
-        if mail_id:
-            dummy_table = "<table><tbody><tr><td>"
-            tracker_img = '<img src="https://asmiuat.com/open_tracker/email_tracker.php?id='+mail_id+'" width="0" height="0" style="display:none;"/>'
-            close_dummy_table = "</td></tr></tbody></table>"
-            html_text += dummy_table + tracker_img + close_dummy_table
-
-        html_text += """</body></html>"""
         return html_text
 
-    def saveOpportunityMailer(self, mailer_details):
-        mailer_details["sent_time"] = int(time.time()*1000)
-        self.opportunitymailer.insert(mailer_details)
+    def saveOpportunityMailer(self, mailer_details, data):
+        data_to_save = deepcopy(mailer_details)
+        data_to_save["html_text"] = self.modify_html(data_to_save["html_text"], data, "preview")
+        data_to_save["sent_time"] = int(time.time()*1000)
+        self.opportunitymailer.insert(data_to_save)
 
     def getNewID(self):
         self.id_count +=1
@@ -289,7 +282,29 @@ font-family: regular-font;">
             data = json.load(f)
         return data
 
+    def modify_html(self, html_text, data, call_type):
+        try:
+            server_path = data["server_path"]
+            images_path_mapping = {
+                "asmi_logo": "cid:asmi_logo" if call_type == "send" else (server_path + "/images/opportunityMailer/asmiLogo.png"),
+                "tata_communications_logo": "cid:tata_communications_logo" if call_type == "send" else (server_path + "/images/opportunityMailer/tataLogo.png"),
+                "company_logo": "cid:company_logo" if call_type == "send" else (server_path + "/" + data["logo_path"])
+                }
+            html_text = html_text.format(**images_path_mapping)
+            if call_type == "send":
+                dummy_table = "<table><tbody><tr><td>"
+                tracker_img = '<img src="https://asmiuat.com/open_tracker/email_tracker.php?id=' + data["id"] + '" width="0" height="0" style="display:none;"/>'
+                close_dummy_table = "</td></tr></tbody></table>"
+                html_text += dummy_table + tracker_img + close_dummy_table
+            else:
+                html_text = re.sub(r"href=(?:\"|\').+?(?:\"|\')"," ", html_text)
+        except Exception as e:
+            print "Error in modify_html:\n", traceback.format_exc(), e
+        html_text += """</body></html>"""
+        return html_text
+
     def main(self, data):
+        preview_html = ""
         mailer_details = {}
         # mailer_details["id"] = self.getNewID()
         mailer_details["id"] = data["id"]
@@ -300,19 +315,14 @@ font-family: regular-font;">
             html_text += self.getRecommendationHtml("analyst", data["analyst_recommendations"], str(data.get("analyst_recommendations_count", "")))
         if "widgets" in data and data["widgets"]:
             html_text += self.getWidgetHtml(data["widgets"])
-        if data["call_type"] == "send":
-            html_text += self.getFooterHtml(data, mailer_details["id"])
-        else:
-            html_text += self.getFooterHtml(data)
+        html_text += self.getFooterHtml(data)
 
         if data["call_type"] == "send":
             mailer_details["html_text"] = html_text
             mailer_details["data_received"] = data
-            # mailer_details["toaddrs_dict"] = {"to": [data["opp_owner_email"]], "cc" : [data["analyst_email"]]}
             mailer_details["toaddrs_dict"] = data["toaddrs_dict"]
             mailer_details["subject"] = "Opportunity Insights for " + data["opportunity_name"] + "|" + data["account_name"]
-            self.saveOpportunityMailer(mailer_details)
-
+            self.saveOpportunityMailer(mailer_details, data)
             self.updateEmailTrackerDB(mailer_details["id"])
             image_dict = {
                 "asmi_logo": "web/images/opportunityMailer/asmiLogo.png",
@@ -320,16 +330,18 @@ font-family: regular-font;">
                 "company_logo": "web/" + data["logo_path"]
                 }
             send_dict = {
-                "html_txt": mailer_details["html_text"],
+                "html_txt": self.modify_html(mailer_details["html_text"], data, "send"),
                 "toaddrs_dict": mailer_details["toaddrs_dict"],
                 "subject": mailer_details["subject"],
                 "image_dict": image_dict
                 }
 
             # send_dict["toaddrs_dict"] = {'cc': ['sanjeev.nair2@tatacommunications.com'], 'to': ['shashank@lightinfosys.com']}
-            print "Mail sent: ", send_dict["toaddrs_dict"]
+            print "Sending Mail to: ", send_dict["toaddrs_dict"]
             job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict), background=True)
-        return html_text
+            print "Mail Sent..!!"
+        preview_html = self.modify_html(html_text, data, "preview")
+        return preview_html
 
 if __name__ == '__main__':
     obj = OpportunityMailer()

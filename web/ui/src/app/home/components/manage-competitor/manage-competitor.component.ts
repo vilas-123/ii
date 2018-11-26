@@ -142,7 +142,8 @@ export class ManageCompetitorComponent implements OnInit {
   }
 
   saveCompetitorRequest(popup:IPopup){ 
- 
+
+      document.documentElement.scrollTop += 2;
       let competitorFormRequest = this.competitorForm.value;
       let competitor_request = {};
       competitor_request['operation'] = 'save_data';

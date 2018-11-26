@@ -70,7 +70,7 @@ export class AuthGuardHome implements CanActivate {
 
                     return true;
                 } else {
-                      this.common.delLocalData(0);
+                      this.common.delLocalData(0); 
                 }
                 return false;
             }

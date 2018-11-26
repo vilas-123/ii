@@ -19,6 +19,7 @@ export class AccountNameComponent implements OnInit {
   nCards;
   cards;
   cover:any;
+  companyIcon:string = '../../../../assets/images/company-icon.png';
 
 
   constructor(private router: Router,private common : CommonServiceService) { }

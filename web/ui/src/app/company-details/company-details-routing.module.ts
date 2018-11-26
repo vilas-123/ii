@@ -16,4 +16,4 @@ const routes: Routes = [
   exports: [ RouterModule ],
   declarations: []
 })
-export class CompanyDetailsRoutingModule { }
+export class CompanyDetailsRoutingModule { } 

@@ -67,8 +67,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   //create chart data
   createChartData(data)
   {
-    // let list1 =['All'];
-    let list1 =[];
+    let list1 =['All'];
+    // let list1 =[];
 
     for(let key in data){
       list1.push(key);

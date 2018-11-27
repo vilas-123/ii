@@ -10,6 +10,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 })
 export class AccountNameComponent implements OnInit {
   @Input() companies:any;
+  @Input() propensity_page:boolean;
   title = "Your Account";
 
   pageIsOpen = false;
@@ -28,7 +29,12 @@ export class AccountNameComponent implements OnInit {
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
     this.cover = document.getElementById('cover');
+     
   }
+  ngOnChanges(changes: SimpleChanges) {
+    console.log('propensity_page',this.propensity_page)
+  }
+  
 
 
   /* When a card is clicked */
@@ -40,7 +46,11 @@ export class AccountNameComponent implements OnInit {
     }, 200)
 
     setTimeout (() => {
-      this.router.navigate(['/company-details/'+accountData.account_id]);
+      if(!this.propensity_page){
+        this.router.navigate(['/company-details/'+accountData.account_id]);
+      }else{
+        this.router.navigate(['/Propensity/'+accountData.account_id]);
+      }
     }, 500);
   }
 

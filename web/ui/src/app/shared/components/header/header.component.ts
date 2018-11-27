@@ -43,6 +43,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   mainLoader: boolean = true;
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
+  isPropensityUrl:boolean = false;
 
   // public url = 'http://35.230.19.148:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
@@ -78,6 +79,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
           this.opPrSubscription.unsubscribe();
       }
     }
+
+  // ngOnChanges(changes: SimpleChanges){
+  //   console.log('sdsddd => ',this.route.url)
+  // }
   ngOnInit() {
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
@@ -86,7 +91,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.router.events.pipe(
              filter(event => event instanceof NavigationEnd)
          ).subscribe((event) => {
-           console.log("events", event);
+          //  console.log("events", event);
         let userData: any = this.common.getLocalData(0);
         if(!this.common.isEmpty(userData)) {
             if(userData.usertype){
@@ -146,6 +151,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if (events instanceof NavigationEnd) {
           let url = events.url;
           // this.location like : ('/team;id=33')
+          this.isPropensityUrl =  (url.indexOf("Propensity") !== -1);
           if (url.indexOf("company-details") !== -1) {
               this.location = "company-details";
           }
@@ -204,21 +210,26 @@ export class HeaderComponent implements OnInit, OnDestroy{
     if(query) {
       this.search = query;
       this.common.changeMsgType(false)
-
       this.common.changeType(true)
-      let data = {"query": query};
-      this.headerService.sendQuery(data);
-       this.router.navigate(['/home']);
+      if (this.isPropensityUrl) {
+        let data = {"query": query,"propensity_page": true};
+        this.headerService.sendQuery(data);
+        this.router.navigate(['/home']);
+      }
+      else {
+        let data = {"query": query};
+        this.headerService.sendQuery(data);
+        this.router.navigate(['/home']);
+      }
+ 
     }
-
-
   }
 
   //go to home
   goToHome(){
     if (this.userType == "analyst") {
       this.router.navigate(['/analyst-page']);
-    } else {
+    }else {
       this.router.navigate(['/home']);
     }
   }

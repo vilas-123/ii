@@ -18,7 +18,7 @@ export class CompanyDetailsService {
    }
 
    //get company logo
-   getLogo() {
+   getLogo() { 
         return this.socket
             .fromEvent("logo_and_opp_to_ui")
             .pipe(map( data => { return data; } ));

@@ -56,11 +56,10 @@ class Runner(object):
                         print "Call to search_list_provider"
             ################# V1 SECTION ENDS #########################
             else:
-                if json_data.get("opportunity_flag"):
+                if json_data.get("opportunity_flag", False):
                     self.gm_client.submit_job("opportunity_page_call", json.dumps(json_data), background=True)
                     print "Call to opportunity worker..."
-
-                elif json_data.get("propensity_page"):
+                elif json_data.get("propensity_page", False) and json_data.get("account_id",""):
                     self.gm_client.submit_job("propensity_page_call", json.dumps(json_data), background=True)
                     print "Call to propensity worker..."
                 else:

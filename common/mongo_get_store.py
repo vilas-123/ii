@@ -1311,3 +1311,30 @@ class MongoGetStore(object):
            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
            records={}
        return records
+
+    def sfdc_rule_validation(self, company_list):
+        valid_ids = []
+        try:
+            sfaccounts_collection = self.sfdc_db["SFAccounts"]
+            company_id_list = map(lambda x:x["SFAccounts_Id"], company_list)
+            invalid_companies = []
+            valid_segments = ["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES","Mobile"]
+            sfdc_info = list(sfaccounts_collection.find({
+                "Id":{"$in":company_id_list}},
+                {"Total_TCV_Closed__c":1,"Id":1,"Name":1,"Count_Opportunity__c":1, "Segment__c":1}
+                ))
+            for company in sfdc_info:
+                if (company["Segment__c"] in valid_segments) and ((company["Total_TCV_Closed__c"] > 0) or company["Count_Opportunity__c"] > 3):
+                    valid_ids.append(company["Id"])
+                else:
+                    invalid_companies.append(company)
+            if not valid_ids and invalid_companies:
+                invalid_companies = sorted(invalid_companies, key=lambda x:(x["Count_Opportunity__c"],x["Total_TCV_Closed__c"]), reverse=True)
+                valid_ids.append(invalid_companies[0]["Id"])
+                invalid_companies = invalid_companies[1:]
+                print "\tadded out of rule company"
+            for i in invalid_companies:
+                print "\tRemoved: ", i["Id"], company["Name"]
+        except Exception as e:
+            print "Error in sfdc_rule_validation:\n", traceback.format_exc(), e
+        return valid_ids

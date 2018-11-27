@@ -21,6 +21,7 @@ class InitialPlatform(object):
         self.logo_crawler = LogoCrawler()
         self.opportunity_obj = Opportunity()
         self.sfdeals_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDeals"]
+        self.resolution_collection = self.mongo_obj.client["tata_compname_resolution"]["tata_sfdc_companies"]
         self.triggers_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDCTriggerData"]
         self.filters_mapping = {
             "opportunity_owner_regions": "Opportunity_Owner_s_Region__c",
@@ -43,55 +44,7 @@ class InitialPlatform(object):
                 filters = json_data.get("filters",{})
                 self.get_analyst_page(json_data, filters)
             else:
-                # insights_data = self.mongo_obj.get_landing_page_data(person_email)
-                if not insights_data:
-                    opportunity_info = self.sfdeals_collection.aggregate([
-                        {"$match": {"Opportunity_Owner_Email__c":person_email}},
-                        {"$group": {
-                            "_id": {"account_id":"$AccountId"},
-                            "account_id":{"$first":"$AccountId"},
-                            "opportunity_details":{"$push":
-                                {
-                                   "opportunity_stage": "$StageName",
-                                   "opportunity_bid_category": "$Order_Category__c",
-                                   "opportunity_type": "$Opportunity_Type_Category__c",
-                                   "opportunity_name": "$Name",
-                                   "created_date": "$CreatedDate",
-                                   "opportunity_owner_region": "$Opportunity_Owner_s_Region__c",
-                                   "opportunity_tag": "$Opportunity_Tag__c",
-                                   "opportunity_mrc": { "$ifNull": [ "$Opportunity_MRC__c", 0 ] }
-                                }
-                            }
-                            }
-                        },
-                        {"$lookup": {
-                            "from": "SFAccounts",
-                            "localField": "_id.account_id",
-                            "foreignField": "Id",
-                            "as": "account_data"
-                            },
-                        },
-                        {"$project":{
-                            "account_name":{"$arrayElemAt":["$account_data.Name",0]},
-                            "opportunity_details":1,
-                            "account_id":1,
-                            "_id":0
-                            }
-                        }
-
-                    ])
-                    opportunity_info = list(opportunity_info)
-                    if opportunity_info:
-                        # opportunity owner logs in
-                        insights_data["companies"] = self.get_company_stats(opportunity_info, person_email)
-                        insights_data["user_statistics"] = self.get_user_stats(insights_data, person_email)
-                        # insights_data["all_statistics"] = self.get_general_stats(insights_data)
-                        self.save_missing_comp_dicts(insights_data, json_data)
-                        insights_data["email_id"] = person_email
-                        # self.mongo_obj.save_landing_page_data(insights_data)
-                        for company in insights_data["companies"]:
-                            if "opportunity_details" in company:
-                                del company["opportunity_details"]
+                insights_data = self.get_opp_owner_page(json_data, person_email)
                 insights_data.update({"sId":json_data["uId"]})
                 for i in insights_data.get("companies",[]):
                      if not i["logo_path"]:
@@ -104,6 +57,67 @@ class InitialPlatform(object):
         except Exception as e:
             print "Exception in get_insights:\n", traceback.format_exc(),e
         return json.dumps({})
+
+    def get_opp_owner_page(self, json_data, person_email):
+        insights_data = {}
+        try:
+            insights_data = self.mongo_obj.get_landing_page_data(person_email)
+            if not insights_data:
+                opportunity_info = self.sfdeals_collection.aggregate([
+                    {"$match": {"Opportunity_Owner_Email__c":person_email}},
+                    {"$group": {
+                        "_id": {"account_id":"$AccountId"},
+                        "account_id":{"$first":"$AccountId"},
+                        "opportunity_details":{"$push":
+                            {
+                               "opportunity_stage": "$StageName",
+                               "opportunity_bid_category": "$Order_Category__c",
+                               "opportunity_type": "$Opportunity_Type_Category__c",
+                               "opportunity_name": "$Name",
+                               "created_date": "$CreatedDate",
+                               "opportunity_owner_region": "$Opportunity_Owner_s_Region__c",
+                               "opportunity_tag": "$Opportunity_Tag__c",
+                               "opportunity_mrc": {"$ifNull": ["$Opportunity_MRC__c", 0 ]}
+                            }
+                        }
+                        }
+                    },
+                    {"$lookup": {
+                        "from": "SFAccounts",
+                        "localField": "_id.account_id",
+                        "foreignField": "Id",
+                        "as": "account_data"
+                        },
+                    },
+                    {"$unwind": {
+                        "path": "$account_data",
+                        "preserveNullAndEmptyArrays": False
+                        }
+                    },
+                    {"$project":{
+                        "account_name":"$account_data.Name",
+                        "opportunity_details":1,
+                        "account_id":1,
+                        "_id":0
+                        }
+                    }
+
+                ])
+                opportunity_info = list(opportunity_info)
+                if opportunity_info:
+                    # opportunity owner logs in
+                    insights_data["companies"] = self.get_company_stats(opportunity_info, person_email)
+                    insights_data["user_statistics"] = self.get_user_stats(insights_data, person_email)
+                    # insights_data["all_statistics"] = self.get_general_stats(insights_data)
+                    self.save_missing_comp_dicts(insights_data, json_data)
+                    insights_data["email_id"] = person_email
+                    self.mongo_obj.save_landing_page_data(insights_data)
+                    for company in insights_data["companies"]:
+                        if "opportunity_details" in company:
+                            del company["opportunity_details"]
+        except Exception as e:
+            print "Error in get_opp_owner_page:\n", traceback.format_exc(), e
+        return insights_data
 
     def get_company_stats(self, opportunity_info, person_email):
         company_specific_stats = []
@@ -197,8 +211,16 @@ class InitialPlatform(object):
 
     def save_missing_comp_dicts(self, data, json_data):
         try:
+            threshold_num = 5
             missing_compdict_docs = filter(lambda x:not x["company_info"], data["companies"])
             data_to_send = deepcopy(json_data)
+            if len(missing_compdict_docs) > threshold_num:
+                missing_compdict_docs = filter(lambda x:x["opportunity_page_flag"], missing_compdict_docs)
+            if len(missing_compdict_docs) > threshold_num:
+                company_list = list(self.resolution_collection.find({"SFAccounts_Id":{"$in":map(lambda x:x["account_id"], missing_compdict_docs)}}))
+                filtered_company_ids = self.mongo_obj.sfdc_rule_validation(company_list)
+                missing_compdict_docs = filter(lambda x:x["account_id"] in filtered_company_ids, missing_compdict_docs)[:threshold_num]
+
             for comp_dict in missing_compdict_docs:
                 print "Missing: ", dict(filter(lambda x:x[0] in ["account_name","account_id"],comp_dict.items()))
                 data_to_send.update({
@@ -206,7 +228,7 @@ class InitialPlatform(object):
                     "account_id": comp_dict["account_id"]
                     })
                 self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
-                print "\tbackground call to generate company dict"
+            print "\tbackground call to generate company dict for ", len(missing_compdict_docs), " accounts"
         except Exception as e:
             print "Error in save_missing_comp_dicts:\n", traceback.format_exc(), e
 

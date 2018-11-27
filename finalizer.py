@@ -127,6 +127,14 @@ class Finalizer(object):
             sfdc_companies = filter(lambda x:x.get("SFAccounts_Id"), results)
             for each in sfdc_companies:
                 each["logo_path"] = self.logo_crawler.get_image_link(each)
+                #To update landing page data of account owners
+                self.mongo_obj.client["tata_company_data"]["landing_page_data"].update_many(
+                    {"companies": {"$elemMatch": {"account_id":each["SFAccounts_Id"], "company_info":{}}}},
+                    {"$set":{
+                        "companies.$.logo_path": each["logo_path"],
+                        "companies.$.company_info": dict(filter(lambda x:x[0] in ["company_name","city","country"],each.items())) if each else {}
+                        }}
+                    )
 
             if (json_data.get("account_id","") and sfdc_companies):
                 json_data["company_dict"] = sfdc_companies[0]
@@ -200,6 +208,7 @@ class Finalizer(object):
         except Exception as e:
             print "Error in get_user_companies:\n", traceback.format_exc(),e
         landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
+        landing_data.update({"propensity_page":json_data.get("propensity_page", False)})
         print json.dumps(landing_data, indent=4)
         return landing_data
 

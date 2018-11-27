@@ -3,6 +3,7 @@ import time
 import MySQLdb
 import traceback
 from datetime import datetime
+from initial_platform import InitialPlatform
 from gearman import GearmanWorker, GearmanClient
 from common.mongo_get_store import MongoGetStore
 from helper.company_logo_crawler import LogoCrawler
@@ -20,6 +21,7 @@ class UserInputs(object):
         self.mongo_obj = MongoGetStore()
         self.logo_crawler = LogoCrawler()
         self.competitor_obj = Competitor()
+        self.landing_page_obj = InitialPlatform()
         self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
@@ -225,7 +227,7 @@ class UserInputs(object):
             if json_data.get("send", False):
                 address_dict = {"to":json_data["to_email"], "cc":json_data["cc_email"]}
                 data_for_preview["toaddrs_dict"] = address_dict
-                self.check_missing_company_dicts(address_dict)
+                self.check_missing_company_dicts(json_data, address_dict)
             data_for_preview["server_path"] = self.server_path
             data_for_preview["opportunity_redirection"] = default_redirect
             preview_html = self.mail_obj.main(data_for_preview)
@@ -242,12 +244,21 @@ class UserInputs(object):
             socketIO.emit(str(self.socket_name_mapping["save_emailer"]), emailer_data)
             print "\tfinal preview sent..!!"
 
-    def check_missing_company_dicts(self,address_dict):
+    def check_missing_company_dicts(self,json_data, address_dict):
         try:
+            data_to_send = {
+                "query": "",
+                "uId": json_data["uId"],
+                "channel": "ui",
+                "user_id":json_data["userId"],
+                'email_id': json_data["email"],
+                'timestamp': int(time.time()*1000),
+                'user_type': json_data["user_type"],
+                'username': json_data["username"]
+                }
             all_emails = list(set(map(lambda x:str(x.strip().lower()),sum(address_dict.values(),[]))))
             for email_id in all_emails:
-                missing_accounts = self.sfdeals_collection.distinct("AccountId",{"Opportunity_Owner_Email__c": email_id})
-                print email_id, len(missing_accounts)
+                self.landing_page_obj.get_opp_owner_page(data_to_send, email_id)
         except Exception as e:
             print "Error in check_missing_company_dicts:\n", traceback.format_exc(), e
 

@@ -268,7 +268,7 @@ function ensureAuthenticated(req, res, next) {
     if (req.path.indexOf('/bot') !== -1 || req.path.indexOf('/platform') !== -1  || req.path.indexOf('/ui/v2') !== -1){
       req.session.prev_path = req.originalUrl;
       if(req.query.tUrl) {
-        req.session.prev_path = req.query.tUrl;
+        req.session.prev_path = req.query.tUrl.replace('%23', '#');
       }
         console.log("Originated from:", req.originalUrl);
     }

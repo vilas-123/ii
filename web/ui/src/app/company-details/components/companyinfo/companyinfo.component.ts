@@ -105,6 +105,7 @@ export class CompanyinfoComponent implements OnInit {
       if(params['id']){
         this.accId = params['id'];
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
+        
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
         this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
         this.emailerId = this.route.snapshot.queryParamMap.get("emailerId") ? this.route.snapshot.queryParamMap.get("emailerId") : "";
@@ -186,6 +187,8 @@ export class CompanyinfoComponent implements OnInit {
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
 
                 this.ictData = msg.ict_data;
+
+                console.log('ictData===>',msg)
 
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
 

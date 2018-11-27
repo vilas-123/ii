@@ -147,8 +147,8 @@ class GeoInsights(object):
                 inventory_data["statement"] = self.inventory_statement(
                     company_dict["SFAccounts_Name"],
                     deepcopy(temp_set),
-                    geo_insights_data['pop_info'],
-                    geo_insights_data['company_locations'])
+                    geo_insights_data.get('pop_info',[]),
+                    geo_insights_data.get('company_locations',[]))
                 inventory_data["filters"] = {
                     "opportunity owner region": filter(None,list(set(map(lambda x: x["opportunity owner region"], temp_set)))),
                     "product": filter(None,list(set(map(lambda x: x["product"], temp_set))))

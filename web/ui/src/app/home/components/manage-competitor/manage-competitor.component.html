@@ -3,14 +3,14 @@
     <!-- <div class="ui active dimmer" *ngIf="mainLoader">
         <div class="ui text loader">Loading</div>
     </div> -->
-    <div style="padding-right:35px;">
-        <button [ngClass]="btnClases" suiPopup #popup1="suiPopup" popupTrigger="outsideClick" popupPlacement="left" [popupTemplate]="popupTemplate1" (click)="focusinput()">Add Competitor</button>
+    <div >
+        <button [ngClass]="btnClases" suiPopup #popup1="suiPopup" popupTrigger="outsideClick" popupPlacement="left" [popupTemplate]="popupTemplate1" (click)="focusinput()" style="margin-top: 0 !important;">Add Competitor</button>
 
-        <button [ngClass]="btnClases" *ngIf="(userType === 'analyst') && competitorsList.length" (click)="clearList(popup)">Clear</button>
+        <button [ngClass]="btnClases" *ngIf="(userType === 'analyst') && competitorsList.length" style="margin-left: 10px !important;" (click)="clearList(popup)">Clear</button>
     </div>
 
 
-    <div class="content" style="margin-top:10px">
+    <div class="content" style="margin-top:10px" *ngIf="competitorsList.length">
       <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute" style="font-size: 32px;padding: 6px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
       <div class="fixht"><table  class="ui small table headsticky" style="width:600px" *ngIf="competitorsList.length">
         <thead>
@@ -31,11 +31,11 @@
 
         </tbody> 
       </table></div>
-    </div>
+    </div> 
   </ng-template>
   <button class="absolute top-right ManageCompetitors"  suiPopup #popup="suiPopup" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
     <!-- <img  suiPopup popupText="Manage competitior" popupPlacement="left" [src]="Managecompetitiorimg" alt=""> -->
-    <div class="menu-icon relative" suiPopup popupText="Manage competitior" popupPlacement="left"><i></i></div>
+    <div class="menu-icon relative" suiPopup popupText="Manage competitiors" popupPlacement="left"><i></i></div>
   </button>
 </div>
 

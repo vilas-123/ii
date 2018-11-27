@@ -18,7 +18,7 @@ class AddResolution():
         self.comp_vars_obj = CompanyVariationsGenerator()
         self.prepositions = ["with", "at", "from", "into", "until", "among", "upon", "of", "to", "in", "for", "on", "by", "about", "through", "since", "without", "under", "within", "along", "across", "but", "up", "out", "around", "down", "off", "above", "near", "and", "&", "the"]
         self.mongo_db = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        self.sfdc_companies = self.mongo_db["tata_compname_resolution"]["tata_sfdc_companies_testing"]
+        self.sfdc_companies = self.mongo_db["tata_compname_resolution"]["tata_sfdc_companies"]
         self.sfaccounts_collection = self.mongo_db["tata_sfdc_data"]["SFAccounts"]
         with open("tatabot/extractor/blacklist.json") as f:
             self.blacklist = json.load(f)
@@ -202,8 +202,7 @@ class AddResolution():
             print "Error in create_variations:\n", traceback.format_exc(), e
         return company_dict
 
-    def main(self):
-        all_sfaccounts = self.sfaccounts_collection.find()
+    def main(self, all_sfaccounts):
         for sfdoc in tqdm(all_sfaccounts):
             flag, company_dict = self.create_new_doc(sfdoc)
             if flag:
@@ -212,20 +211,6 @@ class AddResolution():
                 company_dict["company_name"] = company_name
                 if abbr: company_dict["abbr"] = abbr
                 company_dict = self.create_variations(company_dict, save=True)
-                existing_doc = self.mongo_db["tata_compname_resolution"]["tata_sfdc_companies"].find_one({"SFAccounts_Id":company_dict["SFAccounts_Id"]},{"_id":0})
-                if company_dict != existing_doc:
-                    old = existing_doc["stripped_name"]
-                    new = company_dict["stripped_name"]
-                    data_to_insert = {
-                        "SFAccounts_Name": company_dict["SFAccounts_Name"],
-                        "old_company_name":existing_doc["company_name"],
-                        "new_company_name":company_dict["company_name"],
-                        "old_stripped_name":existing_doc["stripped_name"],
-                        "new_stripped_name":company_dict["stripped_name"],
-                        "old_missing":list(set(new.split())-set(old.split())),
-                        "new_missing":list(set(old.split())-set(new.split()))
-                        }
-                    self.mongo_db["tata_compname_resolution"]["validation"].insert(data_to_insert)
 
     def add_abbr_from_json(self):
         with open("tatabot/extractor/company_abbreviations.json") as f:
@@ -253,5 +238,6 @@ class AddResolution():
 
 if __name__ == '__main__':
     obj = AddResolution()
-    # obj.main()
-    obj.add_abbr_from_json()
+    # all_accounts = obj.sfaccounts_collection.find()
+    # obj.main(all_accounts)
+    # obj.add_abbr_from_json()

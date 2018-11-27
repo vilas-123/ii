@@ -40,6 +40,7 @@ export class IctComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges){
+
     //for byfunction data
     if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byFunction')){
       let functionList  =   this.ictDatas.company_data.byFunction;

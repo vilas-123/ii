@@ -100,8 +100,7 @@ class MailerTrigger(object):
                     query = self.getQuery(region,stage, False, bid, True, False, False)
                 elif category == "NewOpportunity":
                     query = self.getQuery(region,stage, True, bid)
-                if region in ["MECAA" ]:
-                    print query
+
                 records = self.sfdc_opp_tracking_data.find(query).limit(limit_count)
                 if records:
                     for record in records:
@@ -385,6 +384,7 @@ class MailerTrigger(object):
             data[region] = {}
             for category in ["OwnerChange","ProductsAdded", "StageChange", "NewOpportunity"]:
                 data = self.getOpportunities(region, data, category)
+            data[region] = dict(filter(lambda x:x[1], data[region].items()))
         html_data = self.getRegionWiseHtml(data)
 
         for region, toaddrs_dict in self.sendMailersRegionWise.items():

@@ -87,12 +87,15 @@ html {
 
 .search-result-block {
     padding: 1em 1em;
-    min-height: 176px;
+    min-height: 142px;
     box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.15);
     transition: box-shadow .3s ease-out, transform .3s ease-out, opacity .2s ease-out;
     transition-delay: .1s;
     transform: translateZ(0);
     /* cursor: pointer; */
+}
+.propensity_page_css{
+    padding-bottom: 0 !important;
 }
 
 .search-result-block:hover {
@@ -672,7 +675,7 @@ td h5 {
 .head-common-padd {
     padding-bottom: 22px;
     text-transform: capitalize;
-    padding-right: 30px;
+    padding-right: 0px;
 }
 
 .expense-and-revenue-minHT {
@@ -2010,7 +2013,7 @@ ul.ui.list li:last-child {
 
 .Download-file {
     font-size: 14px !important;
-    margin-right: 46px !important;
+    margin-right: 78px !important;
     margin-top: -6px !important;
     text-align: center !important;
     border: 1px solid #fff !important;
@@ -2747,7 +2750,7 @@ li {
     min-height: 14px !important;
     font-size: 14px !important;
     font-weight: 400 !important;
-    margin-right: 10px !important;
+    margin-right: 0px !important;
     text-transform: capitalize !important;
     border-radius: 2px !important;
     margin-top: 4px !important;
@@ -3159,11 +3162,11 @@ i.icon {
 }
 
 .recommendationIsThere {
-    position: absolute;
-    right: -6px;
-    top: 2px;
-    display: block;
-    width: 17px !important;
+    position: relative;
+    top: 1px;
+    display: inline-block;
+    width: 16px !important;
+    padding-left: 10px;
 }
 
 .AddRecommendation {
@@ -3602,17 +3605,57 @@ button {
     font-size: 13px;
 }
 
-.mrc-com-padd .ng-dropdown-panel.ng-select-bottom {
+.ng-dropdown-panel.ng-select-bottom {
     top: 100% !important;
 }
 .CompetitorAnalysisrecommendation .AddRecommendation{
     right: 90px !important;
 }
+.customdialog{
+    position: absolute;
+    background: #000000e6;
+    width: calc(100% + 2rem);
+    height: calc(100% + 2rem);
+    top: -1rem;
+    left: -1rem;
+    z-index: 999;
+    text-align: center;
+    border-radius: 4px;
+}
+.dialog-text{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    padding: 10px;
+    background: #fff;
+    border-radius: 4px;
+}
+.dialog-text .button{
+    color: #000 !important;
+    border-color: #000 !important;
+    margin: 12px 12px !important;
+}
+.dialog-text .button:hover{
+    color: #b1a2ff !important;
+    border: 1px solid#b1a2ff !important;
+}
+
 /*----------------------end comanyinfo css ------------------*/
-
-
-
-
+.lob_names_list:last-child span{
+    display: none;
+}
+.PPR-head{
+    color:#8caaf8;
+    line-height: 13px;
+}
+.PPR-value{
+    color: #fff;
+    font-size: 20px;
+}
+.ppr-data{
+    padding-top: 16px !important;
+}
 @media only screen and (max-width: 768px) {
     .search-result-block {
         min-height: 235px;

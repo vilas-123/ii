@@ -19,7 +19,14 @@ export class ProductPropensityGridService {
   //get Propensity Data
   getPropensityData() {
     return this.socket
-        .fromEvent("tata_overview_to_ui")
+        .fromEvent("propensity_page_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
+  //get Propensity Data
+  getIctData() {
+    return this.socket
+        .fromEvent("tata_ict_to_ui")
         .pipe(map( data => { return data; } ));
   }
 

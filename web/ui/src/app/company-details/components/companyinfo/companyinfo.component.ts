@@ -188,6 +188,8 @@ export class CompanyinfoComponent implements OnInit {
 
                 this.ictData = msg.ict_data;
 
+                console.log('ictData===>',msg)
+
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
 
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;

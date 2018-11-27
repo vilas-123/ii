@@ -1052,6 +1052,10 @@ export class OpportunitiespageComponent implements OnInit {
     return headings;
   }
 
+
+
+
+  
   VendorType(e,type) {
     this.expandanim(e,'open','contracts_info_dataTag');
     // console.log('type=========',type);

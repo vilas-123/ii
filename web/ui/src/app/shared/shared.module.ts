@@ -20,6 +20,9 @@ import { NgxTypeaheadModule } from 'ngx-typeahead';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { PdfViewerComponent } from './components/pdfviewer/pdf-viewer.component';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
+import { IctComponent } from '../company-details/components/ict/ict.component';
+import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
+
 
 @NgModule({
   imports: [
@@ -34,10 +37,11 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
     MatInputModule,
     NgxTypeaheadModule,
     NgSelectModule,
-    PdfViewerModule
+    PdfViewerModule,
+    ChartsModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent, ModalPopupComponent,PdfViewerComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent, MailerComponent,PdfViewerComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent, ModalPopupComponent,PdfViewerComponent,IctComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent, MailerComponent,PdfViewerComponent,IctComponent],
   entryComponents: [ModalPopupComponent]
 })
 export class SharedModule {

@@ -3642,9 +3642,20 @@ button {
 }
 
 /*----------------------end comanyinfo css ------------------*/
-
-
-
+.lob_names_list:last-child span{
+    display: none;
+}
+.PPR-head{
+    color:#8caaf8;
+    line-height: 13px;
+}
+.PPR-value{
+    color: #fff;
+    font-size: 20px;
+}
+.ppr-data{
+    padding-top: 16px !important;
+}
 @media only screen and (max-width: 768px) {
     .search-result-block {
         min-height: 235px;

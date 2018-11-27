@@ -1587,6 +1587,9 @@ socket.on("connected", function(data) {
             if (data.selected_lob){
                 query_obj["selected_lob"] = data.selected_lob
             }
+            if (data.propensity_page){
+                query_obj["propensity_page"] = data.propensity_page
+            }
             sendCallToPlatform(query_obj);
 
       } else {
@@ -1667,6 +1670,7 @@ socket.on("connected", function(data) {
       data['userId'] = socket.request.session.user_id;
       data['email'] = socket.request.session.email;
       data['username'] = socket.request.session.username
+      data['user_type'] = socket.request.session.type
       data['save_emailer'] = true
       sendCallToEmailer(data);
     }
@@ -1679,6 +1683,7 @@ socket.on("connected", function(data) {
         data['userId'] = socket.request.session.user_id;
         data['email'] = socket.request.session.email;
         data['username'] = socket.request.session.username
+        data['user_type'] = socket.request.session.type
         sendCallToEmailer(data);
       }
     });

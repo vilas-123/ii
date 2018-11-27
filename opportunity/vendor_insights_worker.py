@@ -10,7 +10,6 @@ from tatabot.extractor.add_new_sfdc_companies import AddResolution
 
 class VendorInsights(object):
     def __init__(self):
-        print "\nInside VENDOR Insights Data"
         self.logo_crawler = LogoCrawler()
         self.resolution_obj = AddResolution()
         self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
@@ -174,5 +173,5 @@ class VendorInsights(object):
 
 if __name__ == '__main__':
     obj = VendorInsights()
+    print "Waiting for call..."
     obj.gm_worker.work()
-    #obj.main("Oracle")

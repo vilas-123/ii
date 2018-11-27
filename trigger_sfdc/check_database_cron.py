@@ -8,7 +8,7 @@ from datetime import date, timedelta
 
 
 class SFDCMongo(object):
-    
+
     def __init__(self):
         # with open("./web/config.json") as filename :
             # self.config = json.load(filename)
@@ -21,17 +21,17 @@ class SFDCMongo(object):
             "http":"",
             "https":""
             }
-        self.url = "http://52.163.95.175:5656/syncDB/"
+        #self.url = "http://52.163.95.175:5656/syncDB/"
         self.headers = {
             'content-type': "application/json"
             }
         self.collections = ["SFAccounts", "SFLeads", "SFDeals"]
 
-        
+
     def getQuery(self, collection_name):
         query = { "LastModifiedDate":{"$gt": "2018-07-07T16:55:04.000+0000"} }
-        if os.path.exists("lastUpdateDates/LastModifiedDate_" + collection_name + ".json"):
-            with open("lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "r") as data:
+        if os.path.exists("trigger_sfdc/lastUpdateDates/LastModifiedDate_" + collection_name + ".json"):
+            with open("trigger_sfdc/lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "r") as data:
                 temp = json.load(data)
             query = {"LastModifiedDate":{"$gt": temp["LastModifiedDate"]}}
         return query
@@ -39,9 +39,9 @@ class SFDCMongo(object):
     def getByCollection(self):
         temp_data = {}
         for collection_name in self.collections:
-            
+
             query = self.getQuery(collection_name)
-            
+
             source_collection = self.sfdc_database[collection_name]
             temp_data[collection_name] = []
             records = source_collection.find(query)
@@ -54,20 +54,20 @@ class SFDCMongo(object):
                 del a["_id"]
                 self.saveLastModifiedDate(a, collection_name)
         return temp_data
-    
-    
+
+
     def saveLastModifiedDate(self, last_record, collection_name):
-        if not os.path.exists("lastUpdateDates"):
-            os.mkdir("lastUpdateDates")
-        with open("lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "w") as dump:
+        if not os.path.exists("trigger_sfdc/lastUpdateDates"):
+            os.mkdir("trigger_sfdc/lastUpdateDates")
+        with open("trigger_sfdc/lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "w") as dump:
             json.dump(last_record, dump, indent = 4)
-        
-    
+
+
     # def batch(self,iterable, n=1):
     #     l = len(iterable)
     #     for ndx in range(0, l, n):
     #         yield iterable[ndx:min(ndx + n, l)]
-    
+
     # def callApi(self, payload, index , collection):
     #     flag = True
     #     i = 1
@@ -89,23 +89,23 @@ class SFDCMongo(object):
     #         if i == 3:
     #             self.saveDataOnError(payload, index, collection)
     #             flag = False
-    # 
+    #
     # def saveDataOnError(self, data, index, collection):
     #     print "saving batch data on error"
     #     with open(date.today().isoformat()+ "_" + collection + "_"+ str(index) + ".json", "w") as dump:
     #         json.dump(data, dump)
-    
+
     def saveData(self, data, collection):
-        if not os.path.exists("newDocumentsData"):
-            os.mkdir("newDocumentsData")
+        if not os.path.exists("trigger_sfdc/newDocumentsData"):
+            os.mkdir("trigger_sfdc/newDocumentsData")
         print "saving data : ", collection
-        with open("newDocumentsData/NewDocs_" + collection + ".json", "w") as dump:
+        with open("trigger_sfdc/newDocumentsData/NewDocs_" + collection + ".json", "w") as dump:
             json.dump(data, dump, indent = 4)
-            
+
     # def pushApi(self, data):
         # call_type = "sync"
         # for collection, record in data.iteritems():
-            # print collection, " : ", len(record) 
+            # print collection, " : ", len(record)
             # if collection == "SFDeals":
             #     call_type = "trigger"
             # index = 0
@@ -119,7 +119,7 @@ class SFDCMongo(object):
             #             }
             #         self.callApi(payload, index , collection)
             #     time.sleep(1)
-    
+
     # def pushDeleteCall(self):
     #     payload = {
     #         "collection": self.collections,
@@ -127,18 +127,18 @@ class SFDCMongo(object):
     #         "type" : "delete"
     #         }
     #     self.callApi(payload, index="for_db" , collection = "deleteCall")
-    #         
-    
+    #
+
     def main(self):
         # self.pushDeleteCall()
         data = self.getByCollection()
         for collection, record in data.iteritems():
             self.saveData(record, collection)
         print "done"
-        
+
 
 if __name__ == '__main__':
     obj = SFDCMongo()
     obj.main()
     # obj.pushApi()
-    
+

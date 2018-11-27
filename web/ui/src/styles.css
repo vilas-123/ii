@@ -87,12 +87,15 @@ html {
 
 .search-result-block {
     padding: 1em 1em;
-    min-height: 176px;
+    min-height: 142px;
     box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.15);
     transition: box-shadow .3s ease-out, transform .3s ease-out, opacity .2s ease-out;
     transition-delay: .1s;
     transform: translateZ(0);
     /* cursor: pointer; */
+}
+.propensity_page_css{
+    padding-bottom: 0 !important;
 }
 
 .search-result-block:hover {

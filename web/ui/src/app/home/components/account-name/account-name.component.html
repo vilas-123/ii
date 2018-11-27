@@ -17,7 +17,7 @@
                       <i class="bell icon"></i>
                     </div>
                   </div>
-                  <div class="search-middle-section search-common-padd w-100 pull-left">
+                  <div class="search-middle-section search-common-padd w-100 pull-left" [ngClass]="{propensity_page_css: propensity_page}">
                     <div >
                       <span class="account-head-val search-heads-vall ellipsis" style="width: 86%;">
                         <span suiPopup popupText="{{accountData.account_name}}" popupPlacement="bottom">{{accountData.account_name}}</span>
@@ -29,7 +29,7 @@
                   </div>
             </div>
             
-            <div class="w-100 pointer" (click)="accountData.opportunity_page_flag && opportunitieClick(columnAnim1,accountData)">
+            <div class="w-100 pointer" (click)="accountData.opportunity_page_flag && opportunitieClick(columnAnim1,accountData)" *ngIf="!propensity_page">
               <div class="search-bottom-section w-100 pull-left">
                 <div class="opportunties-head search-heads" >Your Opportunities in pipeline for this account.</div>
                 <div class="opportunties-head-val search-heads-vall search-heads-vall-num pull-left pointer"
@@ -46,7 +46,7 @@
               
               <!-- <div class="search-result-arrow pull-right"></div> -->
               <div class="arrow bottom-left absolute black hover-blue pointer" 
-                  [ngClass]="{notallowed: !accountData.opportunity_page_flag}"  >
+                  [ngClass]="{notallowed: !accountData.opportunity_page_flag}"  *ngIf="!propensity_page">
                   <svg height="13" viewBox="0 0 18 13" width="18" xmlns="http://www.w3.org/2000/svg"><defs><style> .cls-1 { fill: #4c4c4c; fill-rule: evenodd; } </style></defs><path class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" data-name="Forma 1 copy 15" id="Forma_1_copy_15"></path></svg>
                 </div>
           </div>

@@ -295,6 +295,7 @@ export class OpportunitiespageComponent implements OnInit {
 
     //send init
     this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": this.opportunityId, "selected_lob": selectedLob});
+     
     this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
         console.log("msgggggg",msg);
         this.common.opportunityPageDataStatus = [];

@@ -11,9 +11,9 @@ class FieldTracker(object):
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data
         self.sfdc_opp_tracking_data = self.sfdc_database["SFDCTriggerData"]
-        # 
+        #
         self.collections = ["SFAccounts", "SFDeals"]
-        
+
         self.opportunity_mapping = {
             "opportunity_stage": "StageName",
             "opportunity_bid_category": "Order_Category__c",
@@ -65,7 +65,7 @@ class FieldTracker(object):
                     },
                 "check_field": "Service_Records__r"
                 }
-            } 
+            }
 
     def get_other_changes(self, new_data, old_data, category):
         tracking_dict = {"deleted":[], "inserted":[], "updated":[]}
@@ -93,7 +93,7 @@ class FieldTracker(object):
             print "Error in get_other_changes:\n", traceback.format_exc(),e
         tracking_dict = dict(filter(lambda x:x[1], tracking_dict.items()))
         return tracking_dict
-    
+
     def get_opportunity_changes(self, new_opp, old_opp):
         diff_list = []
         for name, field in self.opportunity_mapping.items():
@@ -106,7 +106,7 @@ class FieldTracker(object):
                     }
                 diff_list.append(diff_dict)
         return diff_list
-    
+
     def get_products(self, new_deal):
         product_type = []
         if new_deal and "Products_Services__r" in new_deal and new_deal["Products_Services__r"] and "records" in new_deal["Products_Services__r"] and new_deal["Products_Services__r"]["records"]:
@@ -114,7 +114,7 @@ class FieldTracker(object):
                 if "Product_Type__c" in doc and doc["Product_Type__c"]:
                     product_type.append(doc["Product_Type__c"])
         return product_type
-    
+
     def getSFAccountFields(self, data_to_insert, new_deal):
         if new_deal and "AccountId" in new_deal and new_deal["AccountId"]:
             mongo_record = self.sfdc_database["SFAccounts"].find_one({"Id":new_deal["AccountId"]})
@@ -158,14 +158,14 @@ class FieldTracker(object):
                 # self.sfdc_opp_tracking_data.insert(data_to_insert)
                 self.sfdc_opp_tracking_data.update({ "Id": data_to_insert["Id"] }, data_to_insert ,upsert= True)
             self.sfdc_database[collection_name].update({ "Id": new_deal["Id"] }, new_deal ,upsert= True)
-            
+
     def getNewDocs(self, collection):
         print "reading new records for ", collection
         data = []
-        with open("newDocumentsData/NewDocs_" + collection + ".json", "r") as f:
+        with open("trigger_sfdc/newDocumentsData/NewDocs_" + collection + ".json", "r") as f:
             data = json.load(f)
         return data
-    
+
     def updateCollection(self, collection_name, records):
         print "updating records..."
         for record in tqdm(records, total = len(records) ):

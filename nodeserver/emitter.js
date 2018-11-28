@@ -261,6 +261,26 @@ io.sockets.on("connection", function(socket) {
          delete opportunity_page_data.sId
          io_redis.to(socket_id).emit("opportunity_page_data_to_ui", opportunity_page_data);
      });
+
+     /*
+     * this event added for send propensity_page_data on platform
+     */
+     socket.on('propensity_page_data', function(propensity_page_data){
+         var socket_id = propensity_page_data.sId
+         delete propensity_page_data.sId
+         io_redis.to(socket_id).emit("propensity_page_data_to_ui", propensity_page_data);
+     });
+
+
+     /*
+     * this event added for send propensity_grid_data on platform
+     */
+     socket.on('propensity_grid_data', function(propensity_grid_data){
+         var socket_id = propensity_grid_data.sId
+         delete propensity_grid_data.sId
+         io_redis.to(socket_id).emit("propensity_grid_data_to_ui", propensity_grid_data);
+     });
+
      /*
      * this event added for send data overveiw tab on platform
      */

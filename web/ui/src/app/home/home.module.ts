@@ -14,6 +14,7 @@ import { ModalPopupComponent } from '../shared/components/modal-popup/modal-popu
 import { MailerComponent } from '../shared/components/mailer/mailer.component';
 import { ManageCompetitorComponent } from './components/manage-competitor/manage-competitor.component';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { from } from 'rxjs';
 
 @NgModule({
   imports: [

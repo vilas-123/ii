@@ -8,7 +8,7 @@
     <div class="ui segment h-100 white-bg in">
       <div class="close pointer color-fff absolute top-right" style="top: 1.6rem;right: 1rem;" (click)="hideMailerPopup()">&times;</div>
       <div class="card-header color-fff head-common-padd pull-left"><span class="color-light-red" style="padding-bottom: 15px;display: inline-block;">Edit Emailer</span></div>
-      <button class="ui button pull-right SaveandPreviewbtn addbtn" (click)="saveEmailer('save');" [disabled]="emailForm.invalid">Save and Preview</button>
+      <button class="ui button pull-right SaveandPreviewbtn addbtn" (click)="saveEmailer('save');" [disabled]="((to_email.length == 0) ||(emailForm.controls['toEmail'].invalid && (emailForm.controls['toEmail'].dirty || emailForm.controls['toEmail'].touched))) || (emailForm.controls['ccEmail'].invalid && (emailForm.controls['ccEmail'].dirty || emailForm.controls['ccEmail'].touched))">Save and Preview</button>
 
       <div class="w-100 pull-left"  style="margin:0px 0 30px">
           <!-- <div class="mailerHead pull-left">Sent to</div> -->

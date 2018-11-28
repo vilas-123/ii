@@ -24,6 +24,8 @@ export class RecommendationComponent implements OnChanges {
   oldStatement = "";
   topicimg:any;
   flag = <any>[];
+  showcustomdialog:boolean = false;
+  listValuetodelet: any = {};
 
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
@@ -159,6 +161,22 @@ export class RecommendationComponent implements OnChanges {
     this.recommendationForm.reset();
   }
 
+  openDialog(item){
+    this.showcustomdialog = true;
+    this.listValuetodelet = item;
+    console.log('listValuetodelet',this.listValuetodelet)
+  }
+
+  dialogValue(type:boolean){
+    console.log('listValuetodelet',type)
+    if(type === true){
+      this.deleteRecommendation(this.listValuetodelet);
+      this.showcustomdialog = false;
+    }else{
+      this.showcustomdialog = false;
+      return;
+    }
+  }
   //delete recommendation
   deleteRecommendation(item){
     //remove from list
@@ -176,6 +194,7 @@ export class RecommendationComponent implements OnChanges {
     obj['time'] = item.time;
     obj['hotTip'] = (item.flag) ? item.flag : false;
     this.saveRecommendation(obj);
+    this.listValuetodelet = {};
   }
 
   //edit recommendation

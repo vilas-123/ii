@@ -270,7 +270,7 @@ function ensureAuthenticated(req, res, next) {
       if(req.query.tUrl) {
         req.session.prev_path = req.query.tUrl;
       }
-        // console.log("Originated from:", req.originalUrl);
+        console.log("Originated from:", req.originalUrl);
     }
   if (req.query.companyId && req.query.tabName) {
       req.session.companyId = req.query.companyId;
@@ -649,7 +649,7 @@ app.post('/auth/openid/return',
                                 }
                                 else {
                                     // res.redirect(tata_bot_url + "/bot" + urlParms);
-                                    res.redirect(tata_bot_url + "/platform" + urlParms);
+                                    res.redirect(tata_bot_url + "/ui/v2" + urlParms);
                                 }
                             }
 
@@ -658,7 +658,7 @@ app.post('/auth/openid/return',
                                 res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                             }
                             else {
-                                res.redirect(tata_bot_url + "/platform");
+                                res.redirect(tata_bot_url + "/ui/v2");
                             }
                         }
                     }
@@ -687,7 +687,7 @@ app.post('/auth/openid/return',
                         res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                     }
                     else {
-                        res.redirect(tata_bot_url + "/platform");
+                        res.redirect(tata_bot_url + "/ui/v2");
                     }
                 } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
                     //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
@@ -781,7 +781,7 @@ app.post('/auth/openid/return',
                                 }
                                 else {
                                     // res.redirect(tata_bot_url + "/bot" + urlParms);
-                                    res.redirect(tata_bot_url + "/platform" + urlParms);
+                                    res.redirect(tata_bot_url + "/ui/v2" + urlParms);
                                 }
                             }
 
@@ -790,7 +790,7 @@ app.post('/auth/openid/return',
                                 res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                             }
                             else {
-                                res.redirect(tata_bot_url + "/platform");
+                                res.redirect(tata_bot_url + "/ui/v2");
                             }
                         }
                     }
@@ -815,7 +815,7 @@ app.post('/auth/openid/return',
                         res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                     }
                     else {
-                        res.redirect(tata_bot_url + "/platform");
+                        res.redirect(tata_bot_url + "/ui/v2");
                     }
                 }
 
@@ -1587,6 +1587,9 @@ socket.on("connected", function(data) {
             if (data.selected_lob){
                 query_obj["selected_lob"] = data.selected_lob
             }
+            if (data.propensity_page){
+                query_obj["propensity_page"] = data.propensity_page
+            }
             sendCallToPlatform(query_obj);
 
       } else {
@@ -1599,7 +1602,7 @@ socket.on("connected", function(data) {
       var date = new Date();
       var input_timestamp = date.getTime();
        if (socket.request.session.user_id && socket.request.session.email) {
-            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'user_type':socket.request.session.type, 'username': socket.request.session.username};
+            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username};
             if (data.filters){
                 query_obj["filters"] = data["filters"]
             }
@@ -1667,6 +1670,7 @@ socket.on("connected", function(data) {
       data['userId'] = socket.request.session.user_id;
       data['email'] = socket.request.session.email;
       data['username'] = socket.request.session.username
+      data['user_type'] = socket.request.session.type
       data['save_emailer'] = true
       sendCallToEmailer(data);
     }
@@ -1679,6 +1683,7 @@ socket.on("connected", function(data) {
         data['userId'] = socket.request.session.user_id;
         data['email'] = socket.request.session.email;
         data['username'] = socket.request.session.username
+        data['user_type'] = socket.request.session.type
         sendCallToEmailer(data);
       }
     });

@@ -335,25 +335,26 @@ export class MapComponent implements OnInit , OnChanges{
         if(country_name === '-'){
           country_name = city_country_name;
         }
-        console.log('mao data===',data);
-
-
+        var days_remaining_key = "";
+        var days_remaining_Value = "";
+        var days_Value = "";
         htmlContent += '<div class="min-wt-table"><table class="ui celled striped table maptooltip"><thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ country_name +'</span></th></thead>';
 
         for(let key in data){
 
-          console.log('ssssssssssss',key)
           if(data[key] != "" && key != 'country_name' && key != "latitude" && key != "longitude" && key != "additional_flag_pop" && key != "country_code" && key != "additional_flag"){
 
             let newKey = key.split('_').join(' ');
-            if(key === 'remaining_days'){
-              keysArr.push('<b style="color:#f13770!important">'+newKey.charAt(0).toUpperCase() + newKey.slice(1)+'</b>');
+
+            if(key === 'days_remaining'){
+              days_Value = key;
+              days_remaining_key = '<b style="color:#f13770!important">'+newKey.charAt(0).toUpperCase() + newKey.slice(1)+'</b>';
               if(Array.isArray(data[key])){
-                valuesArr.push('<b style="color:#f13770!important">'+data[key].toString()+'</b>');
+                days_remaining_Value = '<b style="color:#f13770!important">'+data[key].toString()+'</b>';
               } else {
-                valuesArr.push('<b style="color:#f13770!important">'+data[key]+'</b>')
+                days_remaining_Value = '<b style="color:#f13770!important">'+data[key]+'</b>';
               }
-            }else{
+            } else {
               keysArr.push(newKey.charAt(0).toUpperCase() + newKey.slice(1));
               if(Array.isArray(data[key])){
                 valuesArr.push(data[key].toString());
@@ -363,6 +364,10 @@ export class MapComponent implements OnInit , OnChanges{
             }
 
           }
+        }
+        if(days_Value){
+          keysArr.unshift(days_remaining_key);
+          valuesArr.unshift(days_remaining_Value);
         }
 
         if(keysArr.length){

@@ -22,7 +22,7 @@ class IntentData(object):
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("get_blended_intent",self.main)
-     
+
 
     def get_matched_company_name(self, company_dict):
         valid_name = ""
@@ -67,11 +67,11 @@ class IntentData(object):
         except Exception as e:
             print "Error in get_matched_company_name:\n", traceback.format_exc(), e
         return valid_name
-    
+
     def delId(self,record,mongo_list):
         if '_id' in record:
             del record['_id']
-        mongo_list.append(record)    
+        mongo_list.append(record)
         return mongo_list
     
     def icp_format(self,mongo_list):
@@ -96,6 +96,14 @@ class IntentData(object):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
         intent_data = {}
+        lob_mapping_dict = {
+            "Cloud & MHS": "Cloud & Hosting",
+            "NWS": "Network",
+            "UCC": "UCC",
+            "Mobility": "Mobility",
+            "Security": "Security",
+            "Voice": "Media"
+        }
         try:
             mongo_list = []
             blended_dict = {}
@@ -120,6 +128,8 @@ class IntentData(object):
                 intent_data['intent_data'] = self.icp_format(mongo_list)
         else:
             intent_data['intent_data'] = blended_dict
+            if blended_dict and json_data.get('opportunity_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
+                intent_data["default_filter_value"] = lob_mapping_dict[json_data['opportunity_page_data']['updated_lob']]
             
         if "icp_prediction" in json_data and json_data["icp_prediction"]:
             json_data["source_data"] = intent_data
@@ -136,8 +146,6 @@ class IntentData(object):
             print "Call to opportunity accumulator"
         print "-----"*15
         return json.dumps({})
-
-
 
 if __name__ == '__main__':
     obj = IntentData()

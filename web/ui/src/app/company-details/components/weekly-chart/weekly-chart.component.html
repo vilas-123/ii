@@ -18,7 +18,7 @@
         <sui-select style="padding-left: 2px !important;" class="selection ui
           primary button chart-btn m-0"
           (selectedOptionChange)="changedMainValue($event)"
-          [(ngModel)]="selectedOption"
+          [(ngModel)]="selectedOption_Intent"
           [options]="mainCatList"
           [isSearchable]="false"
           [isDisabled]="false"
@@ -59,7 +59,7 @@
           *ngFor="let legend of legends; let i=index;"
           (click)="legendAction(i)"
           [ngStyle]="topicClasses[i]">
-            <span >{{legend}}</span>
+            <span >{{legend}}</span> 
         </button>
       </div>
     </div>
@@ -78,43 +78,19 @@
         <ol class="h-100 w-100 m-0 ui list legenddislist-ht">
           <li
           *ngFor="let legend of legends; let i=index;"
-          [ngStyle]="topicClasses[i]">
+          [ngStyle]="legendClasses[i]">
             <div class="legendHeading">{{legend}}</div>
-
-            <div class="content">
-              <div>
-                <ol class="ui list">
-                  <li *ngIf="productResponse[i].supporting_action">
-                    <div>
-                      <div class="dotlist-msg">Supporting Action</div>
-                      <div class="dotlist-detail">
-                        <span class="dotlisted-name">
-                          {{productResponse[i].supporting_action}}
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                  <li *ngIf="productResponse[i].description">
-                    <div class="dotlist-div">
-                      <div class="dotlist-msg">Description</div>
-                      <div class="dotlist-detail">
-                        <span class="dotlisted-name">
-                          {{productResponse[i].description}}
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                  <li *ngIf="productResponse[i].primary_action">
-                    <div class="dotlist-div">
-                      <div class="dotlist-msg">Primary Action</div>
-                      <div class="dotlist-detail">
-                        <span class="dotlisted-name">
-                          {{productResponse[i].primary_action}}
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                </ol>
+            <div>
+              <div class="content w-100">
+                  <div *ngIf="productResponse[i].description" class="legendlistpadd">
+                      <b style="font-family: semibold-font;">Description : </b>{{productResponse[i].description}}
+                  </div>
+                  <div *ngIf="productResponse[i].primary_action" class="legendlistpadd">
+                      <b style="font-family: semibold-font;">Primary Action : </b>{{productResponse[i].primary_action}}
+                  </div>
+                  <div *ngIf="productResponse[i].supporting_action" class="legendlistpadd">
+                      <b style="font-family: semibold-font;">Supporting Action : </b>{{productResponse[i].supporting_action}}
+                  </div>
               </div>
             </div>
           </li>

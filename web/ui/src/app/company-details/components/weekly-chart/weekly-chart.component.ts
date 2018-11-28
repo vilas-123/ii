@@ -31,10 +31,12 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   selectedTopic: any;
   menuClasses: any = {};
   topicClasses: any = {};
+  legendClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
   recommendationData = {};
+  selectedOption_Intent = 'All';
 
   weekObj = <any>{};
   deleteProductObj = <any>{}; //for delete product
@@ -57,21 +59,41 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
       this.recommendationData['widget_key'] = "blended_intent";
       this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
+      this.selectedOption_Intent = this.chartData.default_filter_value;
+      this.changedMainValue(this.selectedOption_Intent);
     }
   }
 
   //create chart data
   createChartData(data)
   {
-    let list1 =[];
+    let list1 =['All'];
+    // let list1 =[];
+
     for(let key in data){
       list1.push(key);
     }
     this.mainCatList = list1;
     this.selectedOption = this.mainCatList[0];
+    if(this.selectedOption == "All"){
 
-    this.createProductList(data[this.selectedOption]);
-    this.createGraph(data[this.selectedOption]);
+      let newObj = {};
+      for(let key in data){
+        if(!this.common.isEmpty(data[key])){
+          for(let subKey in data[key]){
+            newObj[subKey] = data[key][subKey];
+          }
+        }
+      }
+
+      this.createProductList(newObj);
+      this.createGraph(newObj);
+
+    }else {
+      this.createProductList(data[this.selectedOption]);
+      this.createGraph(data[this.selectedOption]);
+    }
+
   }
 
   //generate graph
@@ -127,7 +149,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               break;
           }
         }
-
+ 
       }
     }
 
@@ -168,7 +190,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         if(!this.common.isEmpty(productData[key][0]) && !this.common.isEmpty(productData[key][0]['Response'])){
           this.productResponse.push(productData[key][0]['Response']);
         }
-        this.topicClasses[index] = {'text-decoration': 'none'};
+        this.topicClasses[index] = {'text-decoration': 'none','opacity':'1'};
+        this.legendClasses[index] = {'display':'block'};
         index++;
       }
 
@@ -228,8 +251,28 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
           // need to add call here
           // this.createMainList(this.chartData, e)
           this.selectedOption = e;
-          this.createProductList(this.chartData.intent_data[this.selectedOption]);
-          this.createGraph(this.chartData.intent_data[this.selectedOption]);
+          if(this.selectedOption == "All"){
+
+            let newObj = {};
+            for(let key in this.chartData.intent_data){
+              if(!this.common.isEmpty(this.chartData.intent_data[key])){
+                for(let subKey in this.chartData.intent_data[key]){
+                  newObj[subKey] = this.chartData.intent_data[key][subKey];
+                }
+              }
+            }
+
+            this.createProductList(newObj);
+            this.createGraph(newObj);
+
+          } else {
+            this.createProductList(this.chartData.intent_data[this.selectedOption]);
+            this.createGraph(this.chartData.intent_data[this.selectedOption]);
+          }
+
+
+          // this.createProductList(this.chartData.intent_data[this.selectedOption]);
+          // this.createGraph(this.chartData.intent_data[this.selectedOption]);
       }
   }
 
@@ -331,8 +374,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               let fst_score = intentList.map(x => { return x.f_score; });
               let flag = false;
                 this.topicClasses[i] = {
-                  'text-decoration': 'none'
+                  'text-decoration': 'none','opacity':'1'
               }
+              this.legendClasses[i] = {'display':'block'};
               let tDataFirst = this.createDataset(data, fst_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               let tDataThird = this.createDataset(data, thrd_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               dataSetFirst.push(tDataFirst);
@@ -374,7 +418,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       let deleteKey = "";
       deleteKey = this.legends[index];
 
-      if(!this.deleteProductObj.hasOwnProperty(this.selectedOption)){
+      if(!this.deleteProductObj.hasOwnProperty(this.selectedOption) && this.selectedOption != 'All'){
         this.deleteProductObj[this.selectedOption] = [];
       }
 
@@ -382,38 +426,101 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       //
       //     return;
       // }
-      if(this.topicClasses[index]['text-decoration'] != 'line-through'){
-        this.topicClasses[index] = {
-          'text-decoration': 'line-through',
-        };
+      if(this.selectedOption != 'All')
+      {
+        if(this.topicClasses[index]['text-decoration'] != 'line-through'){
+          this.topicClasses[index] = {
+            'text-decoration': 'line-through','opacity':'0.6'
+          };
+          this.legendClasses[index] = {'display':'none'};
 
-        //hide product from chart
-        if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) == -1){
-          this.deleteProductObj[this.selectedOption].push(deleteKey);
-        }
+          //hide product from chart
+          if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) == -1){
+            this.deleteProductObj[this.selectedOption].push(deleteKey);
+          }
 
-      }else{
-        this.topicClasses[index] = {
-          'text-decoration': 'none'
-        };
+        }else{
+          this.topicClasses[index] = {
+            'text-decoration': 'none','opacity':'1'
+          };
+          this.legendClasses[index] = {'display':'block'};
 
-        //for display product on chart
-        if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) !== -1){
-          let delIndex = this.deleteProductObj[this.selectedOption].indexOf(deleteKey);
-          this.deleteProductObj[this.selectedOption].splice(delIndex, 1);
+          //for display product on chart
+          if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) !== -1){
+            let delIndex = this.deleteProductObj[this.selectedOption].indexOf(deleteKey);
+            this.deleteProductObj[this.selectedOption].splice(delIndex, 1);
+          }
         }
       }
 
       //create chartData
-      for(let key in this.chartData.intent_data[this.selectedOption]){
-        if((this.deleteProductObj[this.selectedOption].length == 0) || (!this.common.isEmpty(this.deleteProductObj[this.selectedOption]) && this.deleteProductObj[this.selectedOption].indexOf(key) == -1))
-        {
-          chartData[key] = [];
-          chartData[key] = this.chartData.intent_data[this.selectedOption][key];
+      if(this.selectedOption == 'All'){
+
+        let checkFlag = "";
+
+        //show hide product
+        if(this.topicClasses[index]['text-decoration'] != 'line-through'){
+          this.topicClasses[index] = {
+            'text-decoration': 'line-through','opacity':'0.6'
+          };
+          this.legendClasses[index] = {'display':'none'};
+          checkFlag = "hide";
+
+        }else{
+          this.topicClasses[index] = {
+            'text-decoration': 'none','opacity':'1'
+          };
+          this.legendClasses[index] = {'display':'block'};
+          checkFlag = "show";
         }
+
+
+        let newObj = {};
+        for(let key in this.chartData.intent_data){
+
+          if(!this.deleteProductObj.hasOwnProperty(key)){
+            this.deleteProductObj[key] = [];
+          }
+
+          if(checkFlag == "hide"){
+            //hide product from chart
+            if(this.deleteProductObj[key].indexOf(deleteKey) == -1){
+              this.deleteProductObj[key].push(deleteKey);
+            }
+          } else if(checkFlag == "show"){
+            //for display product on chart
+            if(this.deleteProductObj[key].indexOf(deleteKey) !== -1){
+              let delIndex = this.deleteProductObj[key].indexOf(deleteKey);
+              this.deleteProductObj[key].splice(delIndex, 1);
+            }
+          }
+
+          if(!this.common.isEmpty(this.chartData.intent_data[key])){
+            for(let subKey in this.chartData.intent_data[key]){
+
+              if((this.deleteProductObj[key].length == 0) || (!this.common.isEmpty(this.deleteProductObj[key]) && this.deleteProductObj[key].indexOf(subKey) == -1)){
+                newObj[subKey] = this.chartData.intent_data[key][subKey];
+              }
+            }
+          }
+        }
+
+        this.createGraph(newObj);
+
+      } else {
+        for(let key in this.chartData.intent_data[this.selectedOption]){
+          if((this.deleteProductObj[this.selectedOption].length == 0) || (!this.common.isEmpty(this.deleteProductObj[this.selectedOption]) && this.deleteProductObj[this.selectedOption].indexOf(key) == -1))
+          {
+            chartData[key] = [];
+            chartData[key] = this.chartData.intent_data[this.selectedOption][key];
+          }
+        }
+
+        this.createGraph(chartData);
       }
 
-      this.createGraph(chartData);
+
+
       // let data = this.chart.data;
       // this.updateChartDatasetItem(this.chart, index);
       // // this.chart.update();

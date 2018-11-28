@@ -56,7 +56,13 @@ class Runner(object):
                         print "Call to search_list_provider"
             ################# V1 SECTION ENDS #########################
             else:
-                if not json_data.get("opportunity_flag"):
+                if json_data.get("opportunity_flag", False):
+                    self.gm_client.submit_job("opportunity_page_call", json.dumps(json_data), background=True)
+                    print "Call to opportunity worker..."
+                elif json_data.get("propensity_page", False) and json_data.get("account_id",""):
+                    self.gm_client.submit_job("propensity_page_call", json.dumps(json_data), background=True)
+                    print "Call to propensity worker..."
+                else:
                     if "account_id" not in json_data:
                         companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], json_data["email_id"]).values(),[])
                     else:
@@ -70,9 +76,6 @@ class Runner(object):
                     json_data["companies_list"] = companies_list
                     self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
                     print "Call to search_list_provider"
-                else:
-                    self.gm_client.submit_job("opportunity_page_call", json.dumps(json_data), background= True)
-                    print "Call to opportunity worker..."
                 print "------"*15
         except Exception as e:
             print "Error in run:\n", traceback.format_exc(), e

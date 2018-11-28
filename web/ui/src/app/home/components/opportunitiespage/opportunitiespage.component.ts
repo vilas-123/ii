@@ -126,7 +126,7 @@ export class OpportunitiespageComponent implements OnInit {
   opportunityId = 0;
   toRequestSentDataArr= [];
 
-  userType = ""; 
+  userType = "";
   email = "";
   username = "";
   starpath:any ;
@@ -162,6 +162,7 @@ export class OpportunitiespageComponent implements OnInit {
   haspdf:boolean = false;
   tabName: string = "";
   sourceFlag : string = "";
+  emailerId : string = "";
   detailed_view_panel: boolean = false;
   market_movements_questions_panel: boolean = false;
   pdfdata:any = {};
@@ -188,6 +189,7 @@ export class OpportunitiespageComponent implements OnInit {
   loadLobMsg = "Loading opportunity data as per the selected LOB...";
 
   isClicked = [];
+  selectedOption_venders: any = 'All';
 
   constructor(private route: ActivatedRoute,
     private companyDetailsService : CompanyDetailsService,
@@ -236,10 +238,16 @@ export class OpportunitiespageComponent implements OnInit {
       if(params['accId'] && params['oppId']){
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
         this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
+        this.emailerId = this.route.snapshot.queryParamMap.get("emailerId") ? this.route.snapshot.queryParamMap.get("emailerId") : "";
         this.accId = params['accId'];
         this.opportunityId = params['oppId'];
 
         this.getAllData();
+
+        if(this.common.isEmpty(this.tabName))
+        {
+          this.sendTrackStatus("");
+        }
 
       }
     });
@@ -287,6 +295,7 @@ export class OpportunitiespageComponent implements OnInit {
 
     //send init
     this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": this.opportunityId, "selected_lob": selectedLob});
+     
     this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
         console.log("msgggggg",msg);
         this.common.opportunityPageDataStatus = [];
@@ -342,7 +351,7 @@ export class OpportunitiespageComponent implements OnInit {
           // to get Region data
           if(!this.common.isEmpty(msg.opportunity_data.region)){
             this.region = msg.opportunity_data.region;
-          } 
+          }
           // to get Owner Name data
           if(!this.common.isEmpty(msg.opportunity_data.owner_name)){
             this.owner_name = msg.opportunity_data.owner_name;
@@ -408,17 +417,19 @@ export class OpportunitiespageComponent implements OnInit {
             this.chaseoppHasData = true;
             this.toRequestSentDataArrFun({name:'Chase Content',key:'chase_content'});
           }
+
           // to get Contracts data
-          if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
-            this.contractStatement = msg.opportunity_data.contracts_renewal.statement
-            this.hotTipArr.push(this.contractStatement);
-            this.hotTipClickArr.push({});
-            this.contractHasData = false;
-          } else {
-            this.contractHasData = true;
-            // this.toRequestSentDataArrFun('Contracts');
-          }
+          // if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
+          //   this.contractStatement = msg.opportunity_data.contracts_renewal.statement
+          //   this.hotTipArr.push(this.contractStatement);
+          //   this.hotTipClickArr.push({});
+          //   this.contractHasData = false;
+          // } else {
+          //   this.contractHasData = true;
+          //   // this.toRequestSentDataArrFun('Contracts');
+          // }
           // to get contacts data
+
           if(!this.common.isEmpty(msg.opportunity_data.contacts)){
             // let excel_path = "samplepath.pdf"
             this.contactStatement = msg.opportunity_data.contacts.statement
@@ -447,10 +458,13 @@ export class OpportunitiespageComponent implements OnInit {
           //   this.toRequestSentDataArrFun({name:'Contacts',key:'contacts'});
           // }
           // to get Intent chart data
-          if (!this.common.isEmpty(msg.opportunity_data.blended_intent)) {
-            this.intentChart = msg.opportunity_data.blended_intent;
-            this.weeklyHasData = false;
-            this.setDataStatus("Intent");
+          if (!this.common.isEmpty(msg.opportunity_data.blended_intent)
+              && ( !this.common.isEmpty(msg.opportunity_data.blended_intent.analyst_recommendations)
+              || !this.common.isEmpty(msg.opportunity_data.blended_intent.intent_data) )) {
+
+              this.intentChart = msg.opportunity_data.blended_intent;
+              this.weeklyHasData = false;
+              this.setDataStatus("Intent");
 
             //get analyst recommendations
             this.intentChart['analyst_recommendations'] = [];
@@ -523,7 +537,7 @@ export class OpportunitiespageComponent implements OnInit {
           && (!this.common.isEmpty(msg.opportunity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.opportunity_data.contracts_info.contracts)) ) {
             this.contracts_info_data = msg.opportunity_data.contracts_info;
             this.createContractTable(this.contracts_info_data);
-            // console.log('contracts_info_data ===========',this.contracts_info_data);
+            console.log('contracts_info_data ===========',this.contracts_info_data);
             this.setDataStatus("Contracts");
             this.hidecontractict = false;
             this.contractsinfoHasData = false;
@@ -536,7 +550,7 @@ export class OpportunitiespageComponent implements OnInit {
           } else {
             this.contractsinfoHasData = true;
             this.hidecontractict = true;
-            this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
+            this.toRequestSentDataArrFun({name:'ICT Contracts',key:'contracts_info'});
           }
 
           // to get geo map data
@@ -570,7 +584,7 @@ export class OpportunitiespageComponent implements OnInit {
            this.recommendationData['vendor_data'] = {};
            if (!this.common.isEmpty(msg.opportunity_data.vendor_data)) {
             this.vendorData = msg.opportunity_data.vendor_data;
-            this.setVendorData(this.vendorData);
+            this.setVendorData(this.vendorData,false);
 
             //show recommendation
             this.recommendationData['vendor_data'] = this.createRecommendations("vendor_data", msg.opportunity_data.vendor_data);
@@ -598,23 +612,12 @@ export class OpportunitiespageComponent implements OnInit {
                 this.productObj[key] = this.competitorsDataObj.detailed_view.data[key];
               }
 
+
               //create product array
               if(!this.common.isEmpty(this.productObj)){
                 this.createCompetitorProducts(); // to create competitors products data
               }
 
-              this.competitorsList = {};
-              //competitors list
-              if(!this.common.isEmpty(this.competitorsDataObj.competitors_list)){
-                this.competitorsList['data'] = this.competitorsDataObj.competitors_list;
-              }
-
-              this.competitorsList['opportunity_id'] = this.opportunityId;
-              this.competitorsList['product'] = this.selectedOption;
-
-              //create recommendations
-              //show recommendation
-              this.recommendationData['competitors_data'] = this.createRecommendations("competitors_data", msg.opportunity_data.competitors_data);
               this.detailed_view = true;
             }else{
               this.detailed_view = false;
@@ -642,11 +645,24 @@ export class OpportunitiespageComponent implements OnInit {
             this.competitorsDataHasData = false;
 
 
+            this.competitorsList = {};
+            //competitors list
+            if(!this.common.isEmpty(this.competitorsDataObj.competitors_list)){
+              this.competitorsList['data'] = this.competitorsDataObj.competitors_list;
+            }
+
+            this.competitorsList['opportunity_id'] = this.opportunityId;
+            // this.competitorsList['product'] = this.selectedOption;
+            //create recommendations
+            //show recommendation
+            this.recommendationData['competitors_data'] = this.createRecommendations("competitors_data", msg.opportunity_data.competitors_data);
+
           }  else {
             this.competitorsDataHasData = true;
             this.toRequestSentDataArrFun({name:'Competitor Analysis',key:'competitors_data'});
           }
       }
+
       //show data_requests
       if(!this.common.isEmpty(msg)
         && !this.common.isEmpty(msg.opportunity_data)
@@ -750,13 +766,15 @@ export class OpportunitiespageComponent implements OnInit {
         break;
         case "competitorTag":
           if(!this.competitorsDataHasData) {
-              this.expandanim(this.competitorTag.nativeElement,'open', this.tabName);
+              this.openpdf();
+              this.sendTrackStatus(this.tabName);
+              // this.expandanim(this.competitorTag.nativeElement,'open', this.tabName);
             }
         break;
         case "relationshipTagTag":
           if(!this.relationshipHasData) {
               this.showpop();
-              // this.expandanim(this.relationshipTagTag.nativeElement,'open', this.tabName);
+              this.sendTrackStatus(this.tabName);
             }
         break;
       default:
@@ -962,7 +980,7 @@ export class OpportunitiespageComponent implements OnInit {
             this.hotTipClickArr.push(obj);
             this.relationshipInsightsArr.push(insights);
           }
-          
+
           this.relationshipHeadArr.push({'type':type,'heading': head,'insights': insights})
           this.pannelClass.push('ui styled fluid accordion custom-panel in');
           relationShipIndex++;
@@ -970,10 +988,9 @@ export class OpportunitiespageComponent implements OnInit {
       }
 
     }
-    console.log('==================')
     this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel activePanel in';
     if(!this.common.isEmpty(this.relationshipHeadArr[0])){
-      console.log('+++++++++++++++++',this.relationshipHeadArr[0])
+      console.log('+++++++++++++++++');
       this.initMapData(this.relationshipHeadArr[0].type,0);
     }
   }
@@ -1013,7 +1030,7 @@ export class OpportunitiespageComponent implements OnInit {
   public createContractTable(object){
     // console.log('contracts_info_data',object);
     for (const key in object) {
-      if (object.hasOwnProperty(key)) {
+      if (object.hasOwnProperty(key) && (key != "analyst_recommendations")) {
         const keyValue = key;
         this.contractsKey.push(keyValue);
         this.contractHeadings[keyValue] = [];
@@ -1035,6 +1052,10 @@ export class OpportunitiespageComponent implements OnInit {
     return headings;
   }
 
+
+
+
+  
   VendorType(e,type) {
     this.expandanim(e,'open','contracts_info_dataTag');
     // console.log('type=========',type);
@@ -1056,12 +1077,13 @@ export class OpportunitiespageComponent implements OnInit {
 
   companiesArr:any = [{"name": "Legend1", "class": this.activeProductCategory}, {"name": "Legend2", "class": this.activeProductCategory}];
 
-  setVendorData(object) {
+  setVendorData(object,flag) {
+
     this.vendersFiltertArr = ['All'];
     this.productCategaryArr = [];
     this.accountsInfoArr = [];
     for (const key in object) {
-      if (!this.common.isEmpty(key) && key != "analyst_recommendations") {
+      if (!this.common.isEmpty(key) && key != "analyst_recommendations" && key != "default_filter_value") {
         this.vendersFiltertArr.push(key)
         let productTempArr = object[key]['product_categories'];
         let accountsTempArr = object[key]['accounts_info'];
@@ -1077,11 +1099,17 @@ export class OpportunitiespageComponent implements OnInit {
         }
       }
     }
+
+    if(!this.common.isEmpty(object.default_filter_value)  && flag != true ){
+      this.selectedOption_venders = object.default_filter_value;
+      this.changedvendersValue(this.selectedOption_venders);
+    }
+
   }
 
   changedvendersValue(e){
-    // console.log('xsaxsxs value',e);
-    this.changeProductCategaryArr(e);
+    this.selectedOption_venders = e;
+    this.changeProductCategaryArr(this.selectedOption_venders);
   }
 
   changeProductCategaryArr(value){
@@ -1089,7 +1117,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.accountsInfoArr = [];
     this.mainAccountsInfoArr = [];
     if(('All' === value)){
-      this.setVendorData(this.vendorData);
+      this.setVendorData(this.vendorData,true);
     } else{
       for (const key in this.vendorData) {
         if (!this.common.isEmpty(key) && (key == value)) {
@@ -1240,11 +1268,18 @@ export class OpportunitiespageComponent implements OnInit {
       data['opportunityId'] = this.opportunityId;
       data['accountId'] = this.accId;
       data['source'] = this.sourceFlag;
+      data['emailerId'] = this.emailerId;
       this.opService.saveTrcking(data)
 
       if(this.sourceFlag != 'web'){
         this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
       }
+
+      if(!this.common.isEmpty(this.emailerId))
+      {
+        this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
+      }
+
 
   }
   public expandanim(expandtag, type, tagName) {
@@ -1453,7 +1488,7 @@ export class OpportunitiespageComponent implements OnInit {
     //competitors list
     this.competitorsList['data'] = this.competitorsDataObj.competitors_list;
     this.competitorsList['opportunity_id'] = this.opportunityId;
-    this.competitorsList['product'] = this.selectedOption;
+    // this.competitorsList['product'] = this.selectedOption;
 
   }
 

@@ -127,6 +127,15 @@ class Finalizer(object):
             sfdc_companies = filter(lambda x:x.get("SFAccounts_Id"), results)
             for each in sfdc_companies:
                 each["logo_path"] = self.logo_crawler.get_image_link(each)
+                #To update landing page data of account owners
+                self.mongo_obj.client["tata_company_data"]["landing_page_data"].update_many(
+                    {"companies": {"$elemMatch": {"account_id":each["SFAccounts_Id"], "company_info":{}}}},
+                    {"$set":{
+                        "companies.$.logo_path": each["logo_path"],
+                        "companies.$.company_info": dict(filter(lambda x:x[0] in ["company_name","city","country"],each.items())) if each else {}
+                        }}
+                    )
+
             if (json_data.get("account_id","") and sfdc_companies):
                 json_data["company_dict"] = sfdc_companies[0]
                 self.loadrunner(json_data)
@@ -186,7 +195,7 @@ class Finalizer(object):
                         "logo_path": company.get("logo_path",""),
                         "account_id": company["SFAccounts_Id"],
                         "account_name": company["SFAccounts_Name"],
-                        "opportunity_page_flag": self.opportunity_obj.platform_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
+                        "opportunity_page_flag": self.opportunity_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
                         })
 
             for i in landing_page_companies:
@@ -199,6 +208,7 @@ class Finalizer(object):
         except Exception as e:
             print "Error in get_user_companies:\n", traceback.format_exc(),e
         landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
+        landing_data.update({"propensity_page":json_data.get("propensity_page", False)})
         print json.dumps(landing_data, indent=4)
         return landing_data
 
@@ -447,7 +457,7 @@ class Finalizer(object):
                 "logo_path": company_dict.get("logo_path",""),
                 "opportunities_in_pipelines": 0,
                 "mrc":0,
-                "opportunity_page_flag": self.opportunity_obj.platform_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
+                "opportunity_page_flag": self.opportunity_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
                 }
             if data_to_send["opportunity_page_flag"]:
                 opportunities = self.opportunity_obj.get_opportunities(company_dict["SFAccounts_Id"], json_data["email_id"])

@@ -87,12 +87,15 @@ html {
 
 .search-result-block {
     padding: 1em 1em;
-    min-height: 176px;
+    min-height: 142px;
     box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.15);
     transition: box-shadow .3s ease-out, transform .3s ease-out, opacity .2s ease-out;
     transition-delay: .1s;
     transform: translateZ(0);
     /* cursor: pointer; */
+}
+.propensity_page_css{
+    padding-bottom: 0 !important;
 }
 
 .search-result-block:hover {
@@ -408,11 +411,9 @@ html {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 999;
+    z-index: 99999;
     width: 100%;
-}
-
-.header-section {
+    min-height: 76px;
     background: #262d7d;
     background: linear-gradient(to left, #262d7d, #5c368d);
 }
@@ -674,7 +675,7 @@ td h5 {
 .head-common-padd {
     padding-bottom: 22px;
     text-transform: capitalize;
-    padding-right: 30px;
+    padding-right: 0px;
 }
 
 .expense-and-revenue-minHT {
@@ -701,7 +702,7 @@ td h5 {
 }
 
 .bottom-left-0 {
-    bottom: 0em;
+    bottom: -0.4em;
     left: 0em;
 }
 
@@ -721,7 +722,7 @@ td h5 {
 }
 
 .forexpamd-bottom-left {
-    bottom: 0;
+    bottom: -0.4em;
     left: 0;
 }
 
@@ -2009,9 +2010,10 @@ ul.ui.list li:last-child {
 }
 
 
+
 .Download-file {
     font-size: 14px !important;
-    margin-right: 46px !important;
+    margin-right: 78px !important;
     margin-top: -6px !important;
     text-align: center !important;
     border: 1px solid #fff !important;
@@ -2137,7 +2139,7 @@ ul.m-0.p-0.legend-list li.Researching .legend-bg{
 .button-list {
     margin-bottom: 6px;
     cursor: pointer;
-    display: inline-block;
+    display: inline-block !important;
     min-height: 1em;
     outline: 0;
     text-transform: none;
@@ -2748,7 +2750,7 @@ li {
     min-height: 14px !important;
     font-size: 14px !important;
     font-weight: 400 !important;
-    margin-right: 10px !important;
+    margin-right: 0px !important;
     text-transform: capitalize !important;
     border-radius: 2px !important;
     margin-top: 4px !important;
@@ -2922,7 +2924,7 @@ li {
 }
 
 .list-inner-ht {
-    max-height: 134px;
+    height: 140px;
     overflow-y: auto;
     padding-left: 1.25rem !important;
     margin-left: 0 !important;
@@ -2930,7 +2932,7 @@ li {
 }
 
 .ICTExpense.list-inner-ht {
-    max-height: 150px;
+    height: 150px;
 }
 
 ol.bloack.ui.list li:before {
@@ -3160,11 +3162,11 @@ i.icon {
 }
 
 .recommendationIsThere {
-    position: absolute;
-    right: -6px;
-    top: 2px;
-    display: block;
-    width: 17px !important;
+    position: relative;
+    top: 1px;
+    display: inline-block;
+    width: 16px !important;
+    padding-left: 10px;
 }
 
 .AddRecommendation {
@@ -3318,7 +3320,7 @@ i.icon {
 .ManageCompetitors {
     z-index: 2;
     top: 9px;
-    right: 95px;
+    right: 46px;
     width: 36px;
     height: 36px;
     padding: 6px !important;
@@ -3522,16 +3524,16 @@ button {
     transform: rotate(180deg);
 }
 .inner-ht-auto{
-    min-height: 155px;
+    height: 150px;
     max-width: 100%;
     overflow: hidden;
     overflow-y: auto;
-    text-align: justify;
+    text-align: left;
     padding-right: 10px !important;
 }
 .legendHeading{
     font-size: 16px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     font-weight: 600;
     font-family: semibold-font;
 }
@@ -3597,11 +3599,63 @@ button {
     color: #2d53b8 !important;
 }
 
+.legendlistpadd{
+    padding: 2px 0px;
+    line-height: 17px;
+    font-size: 13px;
+}
+
+.ng-dropdown-panel.ng-select-bottom {
+    top: 100% !important;
+}
+.CompetitorAnalysisrecommendation .AddRecommendation{
+    right: 90px !important;
+}
+.customdialog{
+    position: absolute;
+    background: #000000e6;
+    width: calc(100% + 2rem);
+    height: calc(100% + 2rem);
+    top: -1rem;
+    left: -1rem;
+    z-index: 999;
+    text-align: center;
+    border-radius: 4px;
+}
+.dialog-text{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    padding: 10px;
+    background: #fff;
+    border-radius: 4px;
+}
+.dialog-text .button{
+    color: #000 !important;
+    border-color: #000 !important;
+    margin: 12px 12px !important;
+}
+.dialog-text .button:hover{
+    color: #b1a2ff !important;
+    border: 1px solid#b1a2ff !important;
+}
+
 /*----------------------end comanyinfo css ------------------*/
-
-
-
-
+.lob_names_list:last-child span{
+    display: none;
+}
+.PPR-head{
+    color:#8caaf8;
+    line-height: 13px;
+}
+.PPR-value{
+    color: #fff;
+    font-size: 20px;
+}
+.ppr-data{
+    padding-top: 16px !important;
+}
 @media only screen and (max-width: 768px) {
     .search-result-block {
         min-height: 235px;

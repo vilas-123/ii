@@ -73,6 +73,24 @@ class IntentData(object):
             del record['_id']
         mongo_list.append(record)    
         return mongo_list
+    
+    def icp_format(self,mongo_list):
+        response = []
+        # ['Project_ID', 'end_date', 'Website_Intent_Locations', 'Intent_Topic', 'Response', 'B2B_Intent_Locations', 'B2B Intent', 'Account_Name', 'Website Intent', 'Weekly_Status', 'Intent_Category', 'start_date', 'Final_Category']
+        for d in mongo_list:
+            try:
+                if  set(['Intent_Topic',  'B2B Intent', 'Account_Name', 'Website Intent', 'Intent_Category', 'Final_Category']).issubset(set(d.keys())):
+                    response.append({
+                        'intent_topic' : d["Intent_Topic"],
+                        'b2b_intent_count' : d["B2B Intent"].get('Month',0),
+                        'account_name' : d["Account_Name"],
+                        'website_intent_count' : d["Website Intent"].get('Month',0),
+                        'intent_category' : d["Intent_Category"],
+                        'final_category': d["Final_Category"],
+                    })
+            except Exception:
+                print traceback.format_exc()
+        return response
 
     def main(self, gjob, gdata):
         print "Call received..!!"
@@ -91,24 +109,31 @@ class IntentData(object):
                         print "\tMatched Name: ", comp_name
                         matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}}))
                 if matched_docs:
-                    map(lambda d: self.delId(d,mongo_list),matched_docs)               
+                    map(lambda d: self.delId(d,mongo_list),matched_docs)
                     result = [a[0] for a in itertools.groupby(mongo_list)]
-                    mongo_list = result
-                    for d in mongo_list:
+                    for d in result:
                         blended_dict.setdefault(d['Intent_Category'],{}).setdefault(d['Intent_Topic'],[]).append(d)
-            
-            intent_data['intent_data'] = blended_dict
-        
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
-        data_for_opportunity = {
-            "timestamp": json_data["timestamp"],
-            "uId":json_data['socket_id'],
-            "opportunity_data":{"blended_intent":intent_data}
-            }
         
-        self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
-        print "Call to opportunity accumulator"
+        if "module_name" in json_data and json_data["module_name"] in  ["icp_prediction"]:    
+                intent_data['intent_data'] = self.icp_format(mongo_list)
+        else:
+            intent_data['intent_data'] = blended_dict
+            
+        if "icp_prediction" in json_data and json_data["icp_prediction"]:
+            json_data["source_data"] = intent_data
+            json_data["source_name"] = "blended_intent"
+            self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(json_data), background=True)
+            print "Call to icp_prediction accumulator"
+        else:
+            data_for_opportunity = {
+                "timestamp": json_data["timestamp"],
+                "uId":json_data['socket_id'],
+                "opportunity_data":{"blended_intent":intent_data}
+            }
+            self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
+            print "Call to opportunity accumulator"
         print "-----"*15
         return json.dumps({})
 

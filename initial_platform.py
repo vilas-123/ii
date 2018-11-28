@@ -109,12 +109,13 @@ class InitialPlatform(object):
                     insights_data["companies"] = self.get_company_stats(opportunity_info, person_email)
                     insights_data["user_statistics"] = self.get_user_stats(insights_data, person_email)
                     # insights_data["all_statistics"] = self.get_general_stats(insights_data)
-                    self.save_missing_comp_dicts(insights_data, json_data)
+
                     insights_data["email_id"] = person_email
                     self.mongo_obj.save_landing_page_data(insights_data)
                     for company in insights_data["companies"]:
                         if "opportunity_details" in company:
                             del company["opportunity_details"]
+            self.save_missing_comp_dicts(insights_data, json_data)
         except Exception as e:
             print "Error in get_opp_owner_page:\n", traceback.format_exc(), e
         return insights_data
@@ -212,24 +213,25 @@ class InitialPlatform(object):
     def save_missing_comp_dicts(self, data, json_data):
         try:
             threshold_num = 5
-            missing_compdict_docs = filter(lambda x:not x["company_info"], data["companies"])
-            data_to_send = deepcopy(json_data)
-            if len(missing_compdict_docs) > threshold_num:
-                missing_compdict_docs = filter(lambda x:x["opportunity_page_flag"], missing_compdict_docs)
-            if len(missing_compdict_docs) > threshold_num:
-                company_list = list(self.resolution_collection.find({"SFAccounts_Id":{"$in":map(lambda x:x["account_id"], missing_compdict_docs)}}))
-                filtered_company_ids = self.mongo_obj.sfdc_rule_validation(company_list)
-                missing_compdict_docs = filter(lambda x:x["account_id"] in filtered_company_ids, missing_compdict_docs)[:threshold_num]
+            missing_compdict_docs = filter(lambda x:not x["company_info"], data.get("companies",[]))
+            if missing_compdict_docs:
+                data_to_send = deepcopy(json_data)
+                if len(missing_compdict_docs) > threshold_num:
+                    missing_compdict_docs = filter(lambda x:x["opportunity_page_flag"], missing_compdict_docs)
+                if len(missing_compdict_docs) > threshold_num:
+                    company_list = list(self.resolution_collection.find({"SFAccounts_Id":{"$in":map(lambda x:x["account_id"], missing_compdict_docs)}}))
+                    filtered_company_ids = self.mongo_obj.sfdc_rule_validation(company_list)
+                    missing_compdict_docs = filter(lambda x:x["account_id"] in filtered_company_ids, missing_compdict_docs)[:threshold_num]
 
-            for comp_dict in missing_compdict_docs:
-                print "Missing: ", dict(filter(lambda x:x[0] in ["account_name","account_id"],comp_dict.items()))
-                data_to_send.update({
-                    "query":"",
-                    "account_id": comp_dict["account_id"]
-                    })
-                data_to_send["timestamp"] +=1
-                self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
-            print "\tbackground call to generate company dict for ", len(missing_compdict_docs), " accounts"
+                for comp_dict in missing_compdict_docs:
+                    print "Missing: ", dict(filter(lambda x:x[0] in ["account_name","account_id"],comp_dict.items()))
+                    data_to_send.update({
+                        "query":"",
+                        "account_id": comp_dict["account_id"]
+                        })
+                    data_to_send["timestamp"] +=1
+                    self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
+                print "\tbackground call to generate company dict for ", len(missing_compdict_docs), " accounts"
         except Exception as e:
             print "Error in save_missing_comp_dicts:\n", traceback.format_exc(), e
 

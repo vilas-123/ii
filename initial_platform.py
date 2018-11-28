@@ -227,6 +227,7 @@ class InitialPlatform(object):
                     "query":"",
                     "account_id": comp_dict["account_id"]
                     })
+                data_to_send["timestamp"] +=1
                 self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
             print "\tbackground call to generate company dict for ", len(missing_compdict_docs), " accounts"
         except Exception as e:

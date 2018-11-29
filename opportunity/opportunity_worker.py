@@ -275,8 +275,10 @@ class Opportunity(object):
                 lob_name = mongo_doc["updated_lob"]
             elif product_type and not product_lob and partial_match:
                 lob_name = partial_match["updated_lob"]
-            else:
-                print "####### LOB NOT FOUND", product_type, product_lob
+            if lob_name in ["-"]:
+                lob_name = ""
+            if not lob_name:
+                # print "####### LOB NOT FOUND", product_type, product_lob
                 self.track_missing_lob(product_type, product_lob)
         except Exception as e:
             print "Error in get_updated_lob:\n", traceback.format_exc(), e

@@ -567,9 +567,18 @@ class ICP_Predict(object):
     def modify_data(self, data):
         modified_data = {}
         try:
+            mapping = {
+                "icp_fitment": "ICP Fit",
+                "engagment_on_tcl_website": "Engagment on TCL website",
+                "engagment_on_other websites/journals/review portals": "Engagment on other Websites/ Journals/ Review portals",
+                "degree_of_account's_focus":"Degree of Account's focus"
+                # "":"Related open Opportunity/Lead?"
+                }
             for product_name, info in data.items():
                 modified_data[product_name] = {}
-                modified_data[product_name]["tooltip_data"] = filter(lambda x:x['key'] != "Engagment_rating", info)
+                tooltip_data = filter(lambda x:x['key'] != "Engagment_rating", info)
+                tooltip_data = map(lambda x: dict(map(lambda y:(y[0],mapping.get(y[1],y[1])),x.items())),tooltip_data)
+                modified_data[product_name]["tooltip_data"] = tooltip_data
                 modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
         except Exception as e:
             print "Error in modify_data:\n", traceback.format_exc(), e

@@ -73,7 +73,7 @@ class IntentData(object):
             del record['_id']
         mongo_list.append(record)
         return mongo_list
-    
+
     def icp_format(self,mongo_list):
         response = []
         # ['Project_ID', 'end_date', 'Website_Intent_Locations', 'Intent_Topic', 'Response', 'B2B_Intent_Locations', 'B2B Intent', 'Account_Name', 'Website Intent', 'Weekly_Status', 'Intent_Category', 'start_date', 'Final_Category']
@@ -120,17 +120,18 @@ class IntentData(object):
                     map(lambda d: self.delId(d,mongo_list),matched_docs)
                     result = [a[0] for a in itertools.groupby(mongo_list)]
                     for d in result:
+                        d = self.dates_to_week(d)
                         blended_dict.setdefault(d['Intent_Category'],{}).setdefault(d['Intent_Topic'],[]).append(d)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
-        
-        if "module_name" in json_data and json_data["module_name"] in  ["icp_prediction"]:    
+
+        if "module_name" in json_data and json_data["module_name"] in ["icp_prediction"]:
                 intent_data['intent_data'] = self.icp_format(mongo_list)
         else:
             intent_data['intent_data'] = blended_dict
             if blended_dict and json_data.get('opportunity_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
                 intent_data["default_filter_value"] = lob_mapping_dict[json_data['opportunity_page_data']['updated_lob']]
-            
+
         if "icp_prediction" in json_data and json_data["icp_prediction"]:
             json_data["source_data"] = intent_data
             json_data["source_name"] = "blended_intent"
@@ -146,6 +147,25 @@ class IntentData(object):
             print "Call to opportunity accumulator"
         print "-----"*15
         return json.dumps({})
+
+    def dates_to_week(self, data):
+        try:
+            dates = sum(map(lambda x:x.split(' to '),data["Weekly_Status"].keys()),[])
+            min_date = min(map(lambda x:datetime.strptime(x,"%d-%b-%Y"),dates))
+            mapping_dict = {}
+            initial_date = min_date
+            for i in range(1,5):
+                end_date = initial_date + timedelta(days=6)
+                mapping_dict[datetime.strftime(initial_date,"%d-%b-%Y") + " to " + datetime.strftime(end_date,"%d-%b-%Y")] = "week"+str(i)
+                initial_date += timedelta(days=7)
+            new_weekly_status = {}
+            for date, value in data["Weekly_Status"].items():
+                key = mapping_dict[date] if mapping_dict.get(date) else date
+                new_weekly_status[key] = value
+            data["Weekly_Status"] = new_weekly_status
+        except Exception as e:
+            print "Error in dates_to_week:\n", traceback.format_exc(), e
+        return data
 
 if __name__ == '__main__':
     obj = IntentData()

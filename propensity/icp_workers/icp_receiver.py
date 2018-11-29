@@ -9,8 +9,42 @@ class icpReceiver():
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("icp_prediction_receiver", self.interface)
+        self.default_icp_data = {
+            'account_id': '',
+            'account_name': '',
+            'account_owner_region': '',
+            'account_rtm': '',
+            'americas_region_presence_no_of_offices': '',
+            'apac_region_presence_no_of_offices': '',
+            'employees': '',
+            'et500_yes_no': '',
+            'europe_region_presence_no_of_offices': '',
+            'global_250': '',
+            'hq_country': '',
+            'hq_region': '',
+            'ict_spending__mn': '',
+            'industry': '',
+            'no_of_countries': '',
+            'no_of_offices_in_australia': '',
+            'no_of_offices_in_france': '',
+            'no_of_offices_in_germany': '',
+            'no_of_offices_in_hongkong': '',
+            'no_of_offices_in_india': '',
+            'no_of_offices_in_japan': '',
+            'no_of_offices_in_mecaa_region': '',
+            'no_of_offices_in_nordics': '',
+            'no_of_offices_in_north_america': '',
+            'no_of_offices_in_rest_of_apac': '',
+            'no_of_offices_in_rest_of_europe': '',
+            'no_of_offices_in_singapore': '',
+            'no_of_offices_in_south_america': '',
+            'no_of_offices_in_uk': '',
+            'remarks': '',
+            'total_no_of_offices': '',
+            'turnover_mn': ''
+           }
         print ("ready to receive ...")
-        
+
     def receptionist(self,instant):
         try:
             if "req_obj_kable" in instant: del instant["req_obj_kable"]
@@ -27,7 +61,7 @@ class icpReceiver():
             print ("Request : ", instant["company_data"][0]["SFAccounts_Name"])
         except Exception:
             print (traceback.format_exc())
-            
+
     def confirm_crawl_status(self,instant):
         crawl = True
         try:
@@ -43,7 +77,7 @@ class icpReceiver():
             print (traceback.format_exc())
             crawl = True
         return crawl
-    
+
     def set_crawl_status(self,instant):
         try:
             diary_ = {
@@ -56,8 +90,8 @@ class icpReceiver():
             self.gm_client.submit_job('redis_handler', json.dumps(diary_),background = True)
         except Exception as e:
             print (traceback.format_exc())
-                   
-            
+
+
     def mongo_interface(self,instant):
         try:
             instant["icp_prediction"] = {
@@ -72,18 +106,20 @@ class icpReceiver():
                 }),background = False).result)
             if mongo_status:
                 instant["icp_prediction"].update(mongo_status)
+            if not instant["icp_prediction"]["icp_data"]:
+                instant["icp_prediction"]["icp_data"] = dict(self.default_icp_data)
         except Exception as e:
-            print (traceback.format_exc())
+            print (traceback.format_exc()), e
 
     def crawler_interface(self,instant):
         self.gm_client.submit_job("get_blended_intent", json.dumps(instant), background= True)
         print (":::-----CALL TO CRAWLER------::::")
-    
+
     def accumulator_interface(self,instant):
         self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(instant), background= True)
         print (":::-----CALL TO ACCUMULATOR------::::")
-    
-    
+
+
     def interface(self, _,gd):
         print ("in interface")
         instant = json.loads(gd.data)
@@ -97,7 +133,7 @@ class icpReceiver():
         print ("DONE WITH THE JOB")
         return ""
 
-    
+
 
 if __name__ == '__main__':
     icpReceiver().gm_worker.work()

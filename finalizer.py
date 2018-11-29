@@ -198,9 +198,10 @@ class Finalizer(object):
                         "opportunity_page_flag": self.opportunity_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
                         })
 
+
             for i in landing_page_companies:
                 if i["opportunity_page_flag"]:
-                    opportunities = self.opportunity_obj.get_opportunities(company["SFAccounts_Id"], email_id)
+                    opportunities = self.opportunity_obj.get_opportunities(i["account_id"], email_id)
                     i["opportunity_id"] = opportunities[0]["opportunity_id"]
                 if not i["logo_path"]:
                     i["logo_path"] = "logo_images/company.jpg"

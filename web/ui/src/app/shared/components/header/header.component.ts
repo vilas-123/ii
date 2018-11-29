@@ -207,6 +207,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
 
   sendQuery(query){
+    
     if(query) {
       this.search = query;
       this.common.changeMsgType(false)

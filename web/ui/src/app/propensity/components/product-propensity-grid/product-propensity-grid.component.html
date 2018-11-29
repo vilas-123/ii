@@ -1,3 +1,9 @@
+<div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;z-index: 999999 !important;" *ngIf="commonLoader">
+    <div class="ui active dimmer">
+      <div class="ui text loader">Loading Propensity Data For This Company...</div>
+    </div>
+</div>
+
 <div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace" >
 
     <div class="ui doubling stackable grid container" id="container">
@@ -11,7 +17,7 @@
         </div>
 
         <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
-            <div class="ui segment blue-bg segment-mb">
+            <div class="ui segment blue-bg segment-mb" style="min-height: calc(50% - 10px);">
                 <div class="ui grid" >
                     <div class="sixteen wide column" id="custom-padd">
                         <div class="w-100 mrc-com-padd ">
@@ -23,19 +29,18 @@
                     </div>
                 </div>
             </div>
-            <div class="ui segment blue-bg segment-mt segment-min-ht relative">
+            <div class="ui segment blue-bg segment-mt segment-min-ht relative" style="min-height: calc(50% - 10px);">
                 <div class="ui grid" >
                     <div class="sixteen wide column" id="custom-padd">
                         <div class="mrc-com-padd pull-left">
                             <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;">LOB
-                                <div class="lob-icon relative">
+                                <!-- <div class="lob-icon relative">
                                     <i class="exclamation circle icon pointer" *ngIf="lob_names.length > 1"></i>
                                     <div class="LOBTooltip absolute arrow-up arrow-down"  [ngClass]="{showLOBmsgClass: showLOBmsg}">
-                                        <!-- <div class="pull-left" style="position: absolute;left: 8px;top: 2px;"><i class="exclamation circle icon" style="color: #b7b6c3;"></i></div> -->
                                         <p class="pull-left m-0 LOBTooltip-text">This opportunity has multiple LOB's.</p>
                                         <div class="pull-left close pointer color-fff" (click)="closeLOBpopUp()">×</div>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
                             <div class="grading-list-head color-fff">
                                 <span class="lob_names_list" *ngFor="let item of lob_names">
@@ -56,7 +61,7 @@
 
             <div class="ui segment h-100 blue-bg">
                 <div class="card-header color-fff head-common-padd" style="padding-bottom: 16px;">
-                Products
+                Open MQLs
                 <span *ngIf="products">
                     <span class="count" *ngIf="products.length > commonLength">({{products.length}})</span>
                 </span>
@@ -68,29 +73,18 @@
                 </div>
             </div>
 
-            <div class="ui segment dark-blue-bg not-found-section absolute top-right" *ngIf="productsHasData">
-                <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Products</span></div>
-                <div class="h-100 d-table w-100 text-center not-found-block">
-                <div class="d-table-cell">
-                    <!-- <img src="assets/images/not-found.png" alt=""> -->
-                    <div class="not-found-text">No Data Available</div>
-                    <!-- <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button> -->
-                </div>
-                </div>
-            </div>
 
         </div>
 
          <!-- ======================= propensity chart ================ -->
 
-         <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd">
-            <div class="ui segment h-100 dark-blue-bg full-bg"  style="overflow:hidden">
+         <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData">
+            <div class="ui segment in h-100 dark-blue-bg full-bg"  style="z-index: 1;" >
                 <div id="slideClick" class=" thumbnailShow h-100 pointer">
                     <div class="card-header color-fff head-common-padd">Product Propensity Grid</div>
                     <div class="propensity-chart-section">
-                        <app-propensity-chart></app-propensity-chart>
+                        <app-propensity-chart [chartData]='chartData'></app-propensity-chart>
                     </div>
-
                 </div>
           </div>
         </div>
@@ -98,8 +92,8 @@
         <!-- ======================= Relationship Summary ================ -->
 
         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-            id="custom-padd" #relationshipTag>
-            <div class="ui segment h-100 dark-blue-bg full-bg"  style="overflow:hidden">
+            id="custom-padd" #relationshipTag *ngIf="RelationshipHasdata">
+            <div class="ui segment in h-100 dark-blue-bg full-bg"  style="overflow:hidden">
                 <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(relationshipTag,'open','relationshipTag')">
                     <div class="card-header color-fff head-common-padd">Relationship Summary<br>
                         <span  class="new-point color-fff"><a _ngcontent-c3="" class="ui mini empty circular label light-red" id="point-status"></a> 5 NEW </span>
@@ -126,7 +120,7 @@
 
                 <div id="slideSection" class="slidehide newstagsty">
                     <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-6px" (click)="expandanim(relationshipTag,'close', 'relationshipTag')">&times;</div>
-                    <app-relationship></app-relationship>
+                    <app-relationship [relationshipDataTable]="relationshipDataTable"></app-relationship>
                 </div>
             </div>
 
@@ -135,8 +129,8 @@
         <!-- ======================= IT Spends & Priorities of this Account ================ -->
 
         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
-        data-title="ICT Expense Data Not Found" #ITSpendsTag  id="custom-padd">
-            <div class="ui segment h-100 w-100 dark-blue-bg full-bg" [ngClass]="{loading: !showICT}">
+        data-title="ICT Expense Data Not Found" #ITSpendsTag  id="custom-padd" >
+            <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" >
                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(ITSpendsTag,'open', 'ITSpendsTag')">
                     <div class="card-header color-fff head-common-padd  toanim">
                             IT Spends & Priorities<br>of this Account
@@ -170,8 +164,8 @@
         <!-- ======================= Vendor Landscape ================ -->
         
         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-        id="custom-padd"  #contracts_info_dataTag *ngIf="!contractsinfoHasData">
-          <div class="ui segment h-100 white-bg dark-blue-bg full-bg in"  style="overflow:hidden">
+        id="custom-padd"  #contracts_info_dataTag >
+          <div class="ui in segment h-100 white-bg dark-blue-bg full-bg"  style="overflow:hidden" >
             <div id="slideClick " class=" thumbnailShow h-100">
                 <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
                     <span class=" lh-28 color-fff">Vendor Landscape</span>
@@ -219,7 +213,7 @@
               
               
               <!-- ================ See Software Install ================= -->
-                <div class="ui one column grid" *ngIf="ICTContracts">
+                <div class="ui in one column grid" *ngIf="ICTContracts">
                     <div class="card-header color-black head-common-padd" style="padding-top:10px">
                       <span  class="color-light-red">See ICT Contracts</span>
                     </div>

@@ -32,9 +32,9 @@ export class ProductPropensityGridComponent implements OnInit {
   opportunityId: any;
   total_ict_expenditure: any;
   showICT: boolean;
-  ICThasdata: boolean = false;
+  ICThasdata: boolean = true;
   vendorData: any;
-  contractsinfoHasData: boolean;
+  contractsinfoHasData: boolean = false;
   filter:any = 'assets/images/filter.svg';
 
 
@@ -125,18 +125,18 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.ppr_count = msg.propensity_data.header_data.ppr_count;
                 }
 
+                
+
                 // to get vendor_data data
                 if (!this.common.isEmpty(msg.propensity_data.vendor_data)) {
-
                   this.vendorData = msg.propensity_data.vendor_data;
                   this.setVendorData(this.vendorData,false);
                   //show recommendation
-                  this.contractsinfoHasData = true;
                   this.hidevender = false;
                 } else {
-                  this.contractsinfoHasData = false;
                   this.hidevender = true
                 }
+                
 
                 // to get contracts data
                 if (!this.common.isEmpty(msg.propensity_data.contracts_info)
@@ -144,19 +144,23 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.contracts_info_data = msg.propensity_data.contracts_info;
                   this.createContractTable(this.contracts_info_data);
                   this.hidecontractict = false;
-                  this.contractsinfoHasData = true;
 
                 } else {
-                  this.contractsinfoHasData = false;
                   this.hidecontractict = true;
                 }
-
+                
+                console.log('===>',!this.hidevender || !this.hidecontractict)
+                if(!this.hidevender || !this.hidecontractict){
+                  this.contractsinfoHasData = true;
+                }else{
+                  this.contractsinfoHasData = false;
+                }
                  // to get products_sold_data
                  if(!this.common.isEmpty(msg.propensity_data.products_sold_data)){
+                  this.RelationshipHasdata = true;
                   this.relationshipDataTable = msg.propensity_data.products_sold_data;
-                  this.RelationshipHasdata =true;
                  } else {
-                  this.RelationshipHasdata =false;
+                  this.RelationshipHasdata = false;
                  }
 
               }else{
@@ -178,21 +182,23 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.ictData = msg.ict_data;
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
-                this.ICThasdata = true;
+                this.ICThasdata = false;
                 this.commonLoader = false;
               } else {
-                this.ICThasdata = false
+                this.ICThasdata = true
               }
           });
 
           //get chart data
           this.opSubscription = this.propensityService.getChartData().subscribe(
             (msg: any)  => {
-              console.log('getChartData==>',msg);
+              
+                console.log('getChartData==>',msg);
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid)) {
+                this.chartHasData = true;
                 console.log('chart data==>',msg);
                 this.chartData = msg.product_propensity_grid;
-                this.chartHasData = true;
+                
                 this.commonLoader = false;
                 } else {
                 this.chartHasData = false; 

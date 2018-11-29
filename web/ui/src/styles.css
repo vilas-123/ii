@@ -3776,7 +3776,9 @@ button {
 .lob_names_list{
     font-size: 14px;
 }
-
+.Hidethis{
+    display: none !important;
+}
 /*----------------------propensity page end  css ------------------*/
 
 

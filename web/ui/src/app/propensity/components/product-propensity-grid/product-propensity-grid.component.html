@@ -28,7 +28,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> 
             <div class="ui segment blue-bg segment-mt segment-min-ht relative" style="min-height: calc(50% - 10px);">
                 <div class="ui grid" >
                     <div class="sixteen wide column" id="custom-padd">
@@ -129,8 +129,8 @@
         <!-- ======================= IT Spends & Priorities of this Account ================ -->
 
         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
-        data-title="ICT Expense Data Not Found" #ITSpendsTag  id="custom-padd" >
-            <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" >
+         #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}">
+            <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden">
                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(ITSpendsTag,'open', 'ITSpendsTag')">
                     <div class="card-header color-fff head-common-padd  toanim">
                             IT Spends & Priorities<br>of this Account
@@ -164,9 +164,9 @@
         <!-- ======================= Vendor Landscape ================ -->
         
         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-        id="custom-padd"  #contracts_info_dataTag >
+        id="custom-padd"  #contracts_info_dataTag [ngClass]="{Hidethis: !contractsinfoHasData}">
           <div class="ui in segment h-100 white-bg dark-blue-bg full-bg"  style="overflow:hidden" >
-            <div id="slideClick " class=" thumbnailShow h-100">
+            <div id="slideClick " class="thumbnailShow h-100">
                 <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
                     <span class=" lh-28 color-fff">Vendor Landscape</span>
 
@@ -174,21 +174,11 @@
                         <img [src]="starpath" alt="" suiPopup popupText='{{ recommendationData["vendor_data"]["recommendations"].length }} Recommendation' popupPlacement="right">
                     </a>
 
-                    <br>
-                    <!-- <span class="new-point">
-                      <a class="ui mini empty circular label light-red" id="point-status"></a> 257 NEW
-                    </span> -->
+                    <br> 
+
                 </div>
                 <div class="news-list">
-                    <!-- <ul class="ui list" style="padding-bottom: 20px;">
-                      <li class="ng-star-inserted" *ngFor="let item of contractsKey; index as i">
-                        <div class="dotlist-div">
-                          <div class="dotlist-msg">
-                           {{item | removeUnderscore | titlecase}}
-                          </div>
-                        </div>
-                      </li>
-                    </ul> -->
+  
                     <ul class="ui list" style="padding-bottom: 20px;">
                       <li class="ng-star-inserted pointer" *ngIf="!hidevender" (click)="VendorType(contracts_info_dataTag,'Software Install')">
                         <div class="dotlist-div">

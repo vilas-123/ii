@@ -17,13 +17,13 @@ socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 #  'industry']
 class ICP_Predict(object):
     def __init__(self):
-        with open ('icp_prediction/data/country_code_mapped.json') as c_code:
+        with open ('propensity/data/country_code_mapped.json') as c_code:
             self.country_codes =json.load(c_code)
-        with open ('icp_prediction/data/ICP_Consolidated_V12.json') as c_cld:
+        with open ('propensity/data/ICP_Consolidated_V12.json') as c_cld:
             self.icp_consolidated = json.load(c_cld)
-        with open ('icp_prediction/data/Product_Name_SFDC_mapping.json') as p:
+        with open ('propensity/data/Product_Name_SFDC_mapping.json') as p:
             self.product_name_map =json.load(p)
-        with open('icp_prediction/data/blended_product_mapping.json') as c:
+        with open('propensity/data/blended_product_mapping.json') as c:
             self.blended_intent_map = json.load(c)
         self.mapping_industry ={
             "Information Technology":["IT"],
@@ -52,10 +52,10 @@ class ICP_Predict(object):
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("icp_prediction_sender", self.interface)
         print ("ready to receive ...")
-  
+
     def right_to_play_match_status(self,diary,instant):
         pass
-    
+
     def region_match_status(self,diary,region_rec):
         matched_region =  False
         try:
@@ -67,7 +67,7 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return matched_region
-    
+
     def industry_match_status(self,diary,ind_list):
         result = False
         try:
@@ -90,7 +90,7 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return result
-    
+
     def hq_match_status(self,diary,HQ_list):
         matched = False
         try:
@@ -102,26 +102,26 @@ class ICP_Predict(object):
             if 'DACH' in HQ_list:
                  for each in DACH:
                      HQ_list.append(each)
-            
+
             if 'Nordics' in HQ_list:
                 for each in Nordics:
                    HQ_list.append(each)
-            
+
             if 'USA' in HQ_list:
                 HQ_list[HQ_list.index('USA')]='US'
-            
+
             if country_name in self.country_codes['country_code']:
                 country_code = self.country_codes['country_code'][country_name]
-            
+
             if country_code and (country_code.upper() in HQ_list):
                 matched = True
         except Exception:
             print traceback.format_exc()
         return matched
-    
+
     def enterprise_type_match_status(self,diary,instant):
         pass
-    
+
     def regularExp(self, pattern, keyword):
         try:
             operand = ''
@@ -144,7 +144,7 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return int(operand or 0), operator, region
-    
+
     def global_footprint_match_status(self,diary,keyword):
         refDict = diary["icp_prediction"]["icp_data"]
         matched = False
@@ -193,7 +193,7 @@ class ICP_Predict(object):
             elif keyword == "Multi geography deployment preferred (US, EU, APAC)":
                 if ((int(refDict['no_of_offices_in_north_america'] or 0) or int(refDict['americas_region_presence_no_of_offices'] or 0)) and (int(refDict['europe_region_presence_no_of_offices'] or 0) or int(refDict['no_of_offices_in_uk'] or 0) or int(refDict['no_of_offices_in_france'] or 0) or int(refDict['no_of_offices_in_germany'] or 0) or int(refDict['no_of_offices_in_rest_of_europe'] or 0)) and (int(refDict['apac_region_presence_no_of_offices'] or 0) or int(refDict['no_of_offices_in_australia'] or 0) or int(refDict['no_of_offices_in_singapore'] or 0) or int(refDict['no_of_offices_in_japan'] or 0) or int(refDict['no_of_offices_in_hongkong'] or 0) or int(refDict['no_of_offices_in_rest_of_apac'] or 0))):
                     matched = True
-            else: 
+            else:
                 pattern = '(\d{1,})(\+*)\s*(countries|regions)*'
                 operand, operator, region = self.regularExp(pattern, keyword)
                 if(region == 'countries' or region == 'regions' or region == ''):
@@ -201,13 +201,13 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return matched
-    
+
     def ideal_sites_network_match_status(self,diary,instant):
         pass
-    
+
     def estate_match_status(self,diary,instant):
         pass
-    
+
     def revenue_match_status(self,diary,revenue_list):
         industry_extracted =  diary["icp_prediction"]["icp_data"]["industry"].title()
         revenue_dict = {
@@ -228,7 +228,7 @@ class ICP_Predict(object):
         try:
             if len(revenue_list)==1:
                 dict_rev = {}
-                dict_rev['value'] = revenue_list[0] 
+                dict_rev['value'] = revenue_list[0]
                 dict_rev['name'] = ''
                 result = revenueHelper(dict_rev,revenue_dict)
             else:
@@ -238,8 +238,8 @@ class ICP_Predict(object):
                         dict_rev['value'] = l[0].strip()
                         dict_rev['industry'] = l[1].strip().title()
                         list_dict.append(dict_rev)
-                        
-            
+
+
             if list_dict and industry_extracted:
                 expectedResult = [d for d in list_dict if str(d['industry'])==str(industry_extracted)]
                 if expectedResult:
@@ -254,7 +254,7 @@ class ICP_Predict(object):
         format_extracted = dict_to_check['format']
         value_extracted = dict_to_check ['value']
         revenue_matched = False
-        try:    
+        try:
             if '<' in value:
                 re_pattern = '\s?(\d+)\.?(\d+)?\s?(b|m)'
                 match = re.search(re_pattern,value,re.IGNORECASE)
@@ -266,8 +266,8 @@ class ICP_Predict(object):
                     elif (format_extracted==min_format):
                         if int(value_extracted)<=int(min_value):
                             revenue_matched = True
-                        
-                
+
+
             elif '-' in value:
                 match = re.search(re_revenue_pattern,value,re.IGNORECASE)
                 if match:
@@ -287,9 +287,9 @@ class ICP_Predict(object):
                                                 revenue_matched = True
                                 else:
                                         if int(first_value)<=int(value_extracted) and int(value_extracted)<=int(second_value):
-                                                revenue_matched = True        
-            
-        
+                                                revenue_matched = True
+
+
             elif '+' in value:
                 match = re.search(re_revenue_pattern,value,re.IGNORECASE)
                 if match:
@@ -303,7 +303,7 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return revenue_matched
-    
+
     def no_of_users_match_status(self,diary,users):
         result = False
         try:
@@ -338,14 +338,14 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return result
-    
+
     def blended_intent_operation(self,diary,erg_product,status):
         bi = {}
         selected_bi,category_priority = self.select_blended_intent(diary,erg_product)
         bi = self.order_blended_intent(selected_bi,category_priority)
         diary["selected_bi"] = selected_bi
         return bi
-    
+
     def order_blended_intent(self,selected_bi,category_raw):
         bi = {}
         try:
@@ -371,14 +371,14 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return bi
-        
+
     def select_blended_intent(self,diary,erg_product):
         product_name = erg_product["Product"]
         product_name = product_name.upper()
         try:
             category_prior_list = []
             final_list = []
-            product_list = diary["icp_prediction"]["blended_intent"]["intent_data"]       
+            product_list = diary["icp_prediction"]["blended_intent"]["intent_data"]
             if product_name in ["GSIP","IOT CONNECT","SIM CONNECT"]:
                 list_1,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR1",category_prior_list)
                 list_2,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR2",category_prior_list)
@@ -387,10 +387,10 @@ class ICP_Predict(object):
                 final_list,category_prior_list = self.blendedProductHelper(product_list,str(product_name),category_prior_list)
         except Exception:
             print traceback.format_exc()
-        
+
         return final_list,category_prior_list
-    
-    def blendedProductHelper(self,product_list,product_name,category_prior_list):      
+
+    def blendedProductHelper(self,product_list,product_name,category_prior_list):
         product_mapping_dict = self.blended_intent_map.get(product_name,{})
         final_list = []
         try:
@@ -403,7 +403,7 @@ class ICP_Predict(object):
                         topic = product_mapping_dict["Topic1"]
                         final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
                         final_list = [ d for d in final_list if str(d['intent_topic']).lower()==str(topic).lower()]
-                        category_prior_list.append({category:topic})     
+                        category_prior_list.append({category:topic})
                 if not final_list and "Topic2" in product_mapping_dict:
                         topic = product_mapping_dict["Topic2"]
                         final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
@@ -414,7 +414,7 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return final_list,category_prior_list
-    
+
     def selected_products(self,diary):
         product_list = []
         product_list_ = diary["icp_prediction"]["sfdeals_data"]
@@ -442,7 +442,7 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return engagment
-        
+
     def engagment_on_other_website(self,diary,blended_intent_data,status):
         engagment = "no"
         try:
@@ -452,7 +452,7 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return engagment
-            
+
     def degree_of_account(self,diary,blended_intent_data,status):
         engagment = ""
         try:
@@ -461,7 +461,7 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return engagment
-    
+
     def engagment_rating(self,icp_basic):
         value = 0
         icp_basic = dict(map(lambda x : (x["key"],x["value"]),icp_basic))
@@ -475,12 +475,12 @@ class ICP_Predict(object):
             value += 1
         elif icp_basic["icp_fitment"] == "Qualifying":
             value += 0.5
-        try:
-            value = value/3.0
-        except Exception:
-            value = 0
+        # try:
+        #     value = value/3.0
+        # except Exception:
+        #     value = 0
         return str(value)
-        
+
     def gen_response(self,diary,erg_product,status):
         blended_intent_data = self.blended_intent_operation(diary,erg_product,status)
         diary["response"][erg_product["Product"]] = [
@@ -511,7 +511,7 @@ class ICP_Predict(object):
              "value" : self.engagment_rating(diary["response"][erg_product["Product"]])
             }
         )
-    
+
     def interface(self,_,gd):
         print "inside interface"
         instant = json.loads(gd.data)
@@ -519,8 +519,8 @@ class ICP_Predict(object):
         diary["icp_prediction"] = instant["icp_prediction"]
         selected_products = self.selected_products(diary)
         diary["response"] = {}
+        data_to_send = {}
         try:
-            print json.dumps(diary["icp_prediction"]["icp_data"],indent = 4)
             for erg_product in selected_products:
                 status = True
                 print "--P---",erg_product["Product"] , erg_product["Region"]
@@ -553,26 +553,26 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         try:
-            socketIO.emit('propensity_grid_data', diary["response"])
+            data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
+            print json.dumps(data_to_send, indent=4)
+            for user_data in instant["response_to"]:
+                data_to_send["sId"] = user_data["socket_id"]
+                socketIO.emit('propensity_grid_data', data_to_send)
+                print "Emitted to UI..!!", user_data["socket_id"]
         except Exception:
             print traceback.format_exc()
-        # import pdb; pdb.set_trace()
-        print json.dumps(diary["response"],indent =4)        
-        
         return ""
-        
-                
-                
+
+    def modify_data(self, data):
+        modified_data = {}
+        try:
+            for product_name, info in data.items():
+                modified_data[product_name] = {}
+                modified_data[product_name]["tooltip_data"] = filter(lambda x:x['key'] != "Engagment_rating", info)
+                modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
+        except Exception as e:
+            print "Error in modify_data:\n", traceback.format_exc(), e
+        return modified_data
+
 if __name__ == '__main__':
     ICP_Predict().gm_worker.work()
-        
-        
-        
-        
-        
-        
-    
-    
-    
-    
-    

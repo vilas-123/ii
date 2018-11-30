@@ -68,9 +68,12 @@ export class ProductPropensityGridComponent implements OnInit {
   chartHasData =false;
   AccountHasData = false;
   commonLoader = true;
+  headerDataLoaded: boolean = false;
+  ictDataLoaded: boolean = false;
+  chartDataLoaded: boolean = false;
 
 
-
+ 
   constructor( 
       private scrollService: ScrollToService,
       private propensityService:ProductPropensityGridService,
@@ -93,21 +96,21 @@ export class ProductPropensityGridComponent implements OnInit {
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
         this.accId = params['id'];
-        let sendquery = {"query": "", "account_id": params['id'],'propensity_page':true};
+        let sendquery = {"query": "", "account_id": params['id'],'page':'propensity_page'};
         this.propensityService.sendInit(sendquery);
 
         //get PropensityData 
         this.opSubscription = this.propensityService.getPropensityData().subscribe(
           (msg: any)  => {
-            this.commonLoader = false  
+            this.commonLoader = false  ;
               console.log('getPropensityData==>',msg);
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
             
               if (!this.common.isEmpty(msg.propensity_data.header_data)) {
+                this.headerDataLoaded = true;
                 this.AccountHasData = true;
                 if(!this.common.isEmpty(msg.propensity_data.header_data.logo_path)){
                   this.logo = msg.propensity_data.header_data.logo_path;
-                  console.log('.this.logo',this.logo);
                 }
                 if(!this.common.isEmpty(msg.propensity_data.header_data.account_name)){
                   this.account_name = msg.propensity_data.header_data.account_name
@@ -149,7 +152,6 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.hidecontractict = true;
                 }
                 
-                console.log('===>',!this.hidevender || !this.hidecontractict)
                 if(!this.hidevender || !this.hidecontractict){
                   this.contractsinfoHasData = true;
                 }else{
@@ -165,9 +167,12 @@ export class ProductPropensityGridComponent implements OnInit {
 
               }else{
                 this.AccountHasData = false;
+                this.headerDataLoaded = true;
               }
             }
           });
+
+
         //get IctData data
         this.opSubscription = this.propensityService.getIctData().subscribe(
           (msg: any)  => {
@@ -178,14 +183,14 @@ export class ProductPropensityGridComponent implements OnInit {
                 && ( !this.common.isEmpty(msg.ict_data.company_data.byChannel)
                 || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
-
+                this.ictDataLoaded = true;
                 this.ictData = msg.ict_data;
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                 this.ICThasdata = false;
-                this.commonLoader = false;
               } else {
                 this.ICThasdata = true
+                this.ictDataLoaded = true;
               }
           });
 
@@ -196,16 +201,21 @@ export class ProductPropensityGridComponent implements OnInit {
                 console.log('getChartData==>',msg);
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid)) {
                 this.chartHasData = true;
-                console.log('chart data==>',msg);
+                this.chartDataLoaded = true;
                 this.chartData = msg.product_propensity_grid;
-                
-                this.commonLoader = false;
                 } else {
                 this.chartHasData = false; 
+                this.chartDataLoaded = true;
               }
             });
+
+             // hide loader
+            if(this.chartDataLoaded && this.ictDataLoaded && this.headerDataLoaded){
+              this.commonLoader = false;
+            }else{
+              this.commonLoader = true;
+            }
        }
-       
     })
   }
 

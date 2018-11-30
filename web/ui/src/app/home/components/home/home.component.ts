@@ -17,7 +17,8 @@ export class HomeComponent implements OnInit {
   headerHt:number;
   resultHT:number;
   headSpace:number;
-  allData:any = {"user_statistics":{}, "companies":[]}
+  allData:any = {"user_statistics":{}, "companies":[]};
+  propensity_page:boolean = false
   ngOnDestroy(): void {
     if(this.opSubscription){
       this.opSubscription.unsubscribe();
@@ -44,7 +45,7 @@ opSubscription : Subscription;
       this.headSpace = this.headerHt+30;
     } else {
       this.headSpace = this.headerHt;
-    }
+    } 
 
 
 
@@ -61,6 +62,11 @@ opSubscription : Subscription;
                 this.common.changeMsgType(false);
                 this.common.changeType(false)
                 this.allData = msg;  
+                if(!this.common.isEmpty(msg.page) && msg.page == 'propensity_page'){
+                  this.propensity_page = true;
+                }else{
+                  this.propensity_page = false;
+                }
                 console.log('allData',this.allData)
               } else {
                 this.common.changeMsgType(true);

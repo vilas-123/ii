@@ -3,9 +3,11 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 import { ProductPropensityGridComponent } from './components/product-propensity-grid/product-propensity-grid.component';
+import { PropensityHomeComponent } from './components/propensity-home/propensity-home.component';
 
 const routes: Routes = [
-  {path:"Propensity/:id", component: ProductPropensityGridComponent}
+  {path:"propensity_home", component: PropensityHomeComponent},
+  {path:"propensity/:id", component: ProductPropensityGridComponent}
 ];
 
 @NgModule({

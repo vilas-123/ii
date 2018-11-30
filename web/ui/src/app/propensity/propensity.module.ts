@@ -10,7 +10,8 @@ import { SharedModule } from '../shared/shared.module';
 import {SuiModule} from 'ng2-semantic-ui';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
+import { ChartsModule } from 'ng2-charts/ng2-charts';
+import { PropensityHomeComponent } from './components/propensity-home/propensity-home.component';//imported for chart
 
 
 
@@ -30,7 +31,8 @@ import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
     RelationshipComponent,
     VendorLandscapeComponent,
     MarketingCampaignComponent,
-    PropensityChartComponent
+    PropensityChartComponent,
+    PropensityHomeComponent
   ]
 })
 export class PropensityModule { } 

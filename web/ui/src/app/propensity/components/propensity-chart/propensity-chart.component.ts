@@ -128,6 +128,7 @@ export class PropensityChartComponent implements OnInit {
              if (title == key) {
                const data = setChartData[key].tooltip_data;
                for (let i = 0; i < data.length; i++) {
+
                  tooltip_dom += '<tr><td width="75%"><h4 class="ui image header"><div class="content">' + data[i].key + '</div></h4></td><td width="35%"><div class="sub header">' + data[i].value + '</div></td></tr>';
                }
              }

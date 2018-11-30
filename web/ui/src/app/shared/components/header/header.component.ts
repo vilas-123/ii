@@ -44,6 +44,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
   isPropensityUrl:boolean = false;
+  goToPropensityHome:boolean = false
 
   // public url = 'http://35.230.19.148:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
@@ -151,7 +152,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if (events instanceof NavigationEnd) {
           let url = events.url;
           // this.location like : ('/team;id=33')
-          this.isPropensityUrl =  (url.indexOf("Propensity") !== -1);
+          this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
+          this.goToPropensityHome = (url.indexOf("propensity") !== -1);          
           if (url.indexOf("company-details") !== -1) {
               this.location = "company-details";
           }
@@ -212,10 +214,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.search = query;
       this.common.changeMsgType(false)
       this.common.changeType(true)
-      if (this.isPropensityUrl) {
-        let data = {"query": query,"propensity_page": true};
+      if (this.isPropensityUrl || this.goToPropensityHome) {
+        let data = {"query": query,"page": 'propensity_page'};
         this.headerService.sendQuery(data);
-        this.router.navigate(['/home']);
+        this.router.navigate(['/propensity_home']);
       }
       else {
         let data = {"query": query};
@@ -228,7 +230,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   //go to home
   goToHome(){
-    if (this.userType == "analyst") {
+    if (this.isPropensityUrl || this.goToPropensityHome) {
+      this.router.navigate(['/propensity_home']);
+    }else if (this.userType == "analyst") {
       this.router.navigate(['/analyst-page']);
     }else {
       this.router.navigate(['/home']);

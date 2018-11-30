@@ -32,7 +32,7 @@ export class AccountNameComponent implements OnInit {
     this.companyIcon = 'assets/images/company-icon.png';
   }
   ngOnChanges(changes: SimpleChanges) {
-    console.log('propensity_page',this.propensity_page)
+    console.log('propensity_page===>',this.propensity_page)
   }
   
 
@@ -49,7 +49,7 @@ export class AccountNameComponent implements OnInit {
       if(!this.propensity_page){
         this.router.navigate(['/company-details/'+accountData.account_id]);
       }else{
-        this.router.navigate(['/Propensity/'+accountData.account_id]);
+        this.router.navigate(['/propensity/'+accountData.account_id]);
       }
     }, 500);
   }

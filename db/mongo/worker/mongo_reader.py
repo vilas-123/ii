@@ -145,17 +145,19 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return resp
-    
+
     def getICPData(self,parameter_dict):
         response = {
             "icp_data" : {},
             "sfdeals_data" : [],
-            "account_id" : ""
+            "account_id" : "",
+            "maroon_data": {}
         }
         try:
             source_collection = self.sfdc_db["icp_5000_accounts"]
             SFAccounts_collection = self.sfdc_db["SFAccounts"]
             SFDeals_collection = self.sfdc_db["SFDeals"]
+            maroonScore_collection = self.sfdc_db["maroonScore"]
             resp_SFAccounts = SFAccounts_collection.find_one(
                 {"Id":parameter_dict["sfdc_id"]},
                 {"Account_ID__c":1,"_id":0}
@@ -171,6 +173,22 @@ class MongoReader(object):
                 ))
                 if response["icp_data"] and "_id" in response["icp_data"]:
                     del response["icp_data"]["_id"]
+
+            maroon_data = list(maroonScore_collection.aggregate([
+                {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
+                {"$project":{
+                    "_id":0,
+                    "product_list":
+                        {"$map":
+                            {"input": "$products",
+                            "as": "products_info",
+                            "in": {
+                                "product_name": {"$ifNull":["$$products_info.ProductName",""]},
+                                "activity": {"$arrayElemAt":["$$products_info.activity",0]}
+                                }
+                }}}}]))
+            if maroon_data and maroon_data[0].get("product_list",[]):
+                response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
         except Exception as e:
             self.log_traceback(e)
         return response

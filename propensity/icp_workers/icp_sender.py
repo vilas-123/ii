@@ -545,9 +545,9 @@ class ICP_Predict(object):
             value += 1
         elif icp_basic["engagment_on_tcl_website"] == "yes" or  icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
             value += 0.5
-        if icp_basic["icp_fitment"] in ["Focusing","Engaging"]:
+        if icp_basic["degree_of_account's_focus"] in ["Focusing","Engaging"]:
             value += 1
-        elif icp_basic["icp_fitment"] == "Qualifying":
+        elif icp_basic["degree_of_account's_focus"] == "Qualifying":
             value += 0.5
         # try:
         #     value = value/3.0

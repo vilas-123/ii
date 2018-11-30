@@ -147,7 +147,7 @@ html {
 .search-heads-vall-num {
     font-size: 24px;
     line-height: 28px;
-    font-family: semibold-f.mat-errornt;
+    font-family: semibold-font;
 }
 
 .search-bottom-section {
@@ -3641,7 +3641,9 @@ button {
     border: 1px solid#b1a2ff !important;
 }
 
-/*----------------------end comanyinfo css ------------------*/
+
+/*----------------------propensity page css ------------------*/
+
 .lob_names_list:last-child span{
     display: none;
 }
@@ -3656,6 +3658,130 @@ button {
 .ppr-data{
     padding-top: 16px !important;
 }
+
+.propensity-chart-section{
+    width: 80%;
+    margin: 30px auto;
+    height: 312px;
+}
+
+.chart-container canvas{
+    -moz-user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    padding: 0 16px;
+}
+#chartjs-tooltip{
+    position: absolute;
+    z-index: 999;
+    background: #fff;
+    font-size: 12px !important;
+    border-radius: 4px;
+    padding: 4px !important;
+    width: 342px;
+    transform: translate(-50%,14px);
+    transition: all .4s ease-in-out;
+}
+#chartjs-tooltip .ui.table td{
+    font-size: 12px !important ;
+    font-family: semibold-font !important;
+    padding: 6px 12px !important;
+}
+#chartjs-tooltip .header {
+    font-size: 12px !important;
+    font-weight: 300 !important;
+    font-family: semibold-font !important;
+    color: #776e6e;
+    padding-bottom: 0 !important;
+    width: 100%;
+    text-align: right;
+}
+#chartjs-tooltip .sub.header{
+    font-weight: 300 !important;
+    font-family: medium-font!important;
+    text-align: left;
+}
+#chartjs-tooltip .ui.header .content{
+    display: inline-block !important;
+    vertical-align: top !important;
+    color: #333 !important;
+    text-align: right !important;
+}
+#chart-status{
+    margin-right: 6px;
+    margin-left: 12px;
+    background-color: #1ae727 !important;
+    border-color: #1ae727 !important;
+}
+.headrow{
+    padding-bottom: 4px !important
+}
+.statusBar{
+    height: 89%;
+    width: 12px;
+    background: #FFEFBA;
+    background: linear-gradient(to top, #FFFFFF, #1ae727);
+    bottom: 30px;
+    left: 5%;
+    border-radius: 18px;
+    transition: all .4s ease-in-out;
+    opacity: 0;
+}
+.statusBar_ht{
+    -webkit-animation: ht_hull 0.8s 0.8s  backwards;
+    animation: ht_hull 0.8s 0.8s  backwards;
+    opacity: 1;
+}
+@keyframes ht_hull {
+    0% {
+        height: 0%;
+        opacity: 0;
+    }100%{
+        height: 89%;
+        opacity: 1;
+    }
+}
+
+.statusBar span{
+    opacity: 1;
+}
+.statusBar_ht span{
+    -webkit-animation: opectysty 0.8s 0.8s  backwards;
+    animation: opectysty 0.8s 0.8s  backwards;
+}
+@keyframes opectysty {
+    0% {
+        opacity: 0;
+    }100%{
+        opacity: 1;
+    }
+}
+
+.low{
+    color: #fff;
+    position: absolute;
+    bottom: 8px;
+    left: -34px;
+    transform: rotate(-90deg);
+    font-size: 13px;
+}
+.high{
+    color: #fff;
+    position: absolute;
+    top: 8px;
+    left: -34px;
+    transform: rotate(-90deg);
+    font-size: 13px;
+}
+.lob_names_list{
+    font-size: 14px;
+}
+.Hidethis{
+    display: none !important;
+}
+/*----------------------propensity page end  css ------------------*/
+
+
 @media only screen and (max-width: 768px) {
     .search-result-block {
         min-height: 235px;

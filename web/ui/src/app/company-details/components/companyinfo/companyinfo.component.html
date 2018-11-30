@@ -9,7 +9,7 @@
             <img class="comanyinfo-logo absolute" [src]="logo">
         </div>
       </div>
-
+ 
       <div class="nine wide computer twelve wide tablet sixteen wide mobile column" [ngClass]="{blur: LogoAndOpphasdataOv}" id="custom-padd">
         <div class="ui segment h-100 blue-bg" [ngClass]="{loading: !loadOverview}">
           <div class="content" >
@@ -153,7 +153,7 @@
             <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Opportunities</span></div>
             <div class="h-100 d-table w-100 text-center not-found-block">
               <div class="d-table-cell" >
-                <img src="assets/images/not-found.png" alt="">
+                <img [src]="notfoundimg" alt="">
                 <div class="not-found-text" style="padding-bottom: 1px">No Data Available</div>
                   <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button" >Request Data</button>
               </div>
@@ -199,7 +199,7 @@
           <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">ICT Expense</span></div>
           <div class="h-100 d-table w-100 text-center not-found-block">
             <div class="d-table-cell" style="padding-top:24px" >
-              <!-- <img src="assets/images/not-found.png" alt=""> -->
+              <!-- <img [src]="notfoundimg" alt=""> -->
               <div class="not-found-text" >No Data Available</div>
                 <!-- <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button" >Request Data</button> -->
             </div>
@@ -247,7 +247,7 @@
           <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Total Revenue</span></div>
           <div class="h-100 d-table w-100 text-center not-found-block">
             <div class="d-table-cell" style="padding-top:24px" >
-              <!-- <img src="assets/images/not-found.png" alt=""> -->
+              <!-- <img [src]="notfoundimg" alt=""> -->
               <div class="not-found-text" >No Data Available</div>
                 <!-- <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button" >Request Data</button> -->
             </div>
@@ -266,7 +266,7 @@
           <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Sharepoint Assets</span></div>
           <div class="h-100 d-table w-100 text-center not-found-block">
             <div class="d-table-cell" style="padding-top:24px" >
-              <!-- <img src="assets/images/not-found.png" alt=""> -->
+              <!-- <img [src]="notfoundimg" alt=""> -->
               <div class="not-found-text" >No Data Available</div>
                 <!-- <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button" >Request Data</button> -->
             </div>
@@ -346,7 +346,7 @@
           <div class="card-header color-black head-common-padd absolute"><span class="color-fff">News</span></div>
           <div class="h-100 d-table w-100 text-center not-found-block">
             <div class="d-table-cell">
-              <img src="assets/images/not-found.png" alt="">
+              <img [src]="notfoundimg" alt="">
               <div class="not-found-text">No Data Available</div>
               <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button">Request Data</button>
             </div>
@@ -354,7 +354,7 @@
         </div>
 
       </div>
-
+ 
       <!-- ======================= SWAT analysi section================ -->
 
       <div class="eight wide computer eight wide tablet sixteen wide mobile column"  id="custom-padd">
@@ -365,7 +365,7 @@
           <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">SWOT Analysis</span></div>
           <div class="h-100 d-table w-100 text-center not-found-block">
             <div class="d-table-cell">
-              <img src="assets/images/not-found.png" alt="">
+              <img [src]="notfoundimg" alt="">
               <div class="not-found-text">No Data Available</div>
               <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button">Request Data</button>
             </div>
@@ -405,7 +405,7 @@
           <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Strategy Data</span></div>
           <div class="h-100 d-table w-100 text-center not-found-block">
             <div class="d-table-cell">
-              <img src="assets/images/not-found.png" alt="">
+              <img [src]="notfoundimg" alt="">
               <div class="not-found-text">No Data Available</div>
               <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button">Request Data</button>
             </div>

@@ -594,20 +594,20 @@ class ICP_Predict(object):
         diary["response"] = {}
         data_to_send = {}
         try:
-            print json.dumps(diary["icp_prediction"],indent = 4)
+            print json.dumps(diary["icp_prediction"],indent=4)
             selected_products = self.selected_products(diary)
             for erg_product in selected_products:
                 status = True
-                print "--P---",erg_product["Product"] , erg_product["Region"]
+                print "--P---",erg_product["Product"], erg_product["Region"]
                 if not (self.region_match_status(diary,erg_product["Region"])):
                     status = False
                 print "--R---", status
                 if status:
-                    erg_product["Industry"] = filter(lambda x: x not in ["","NA","N/A"]  ,erg_product["Industry"])
+                    erg_product["Industry"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Industry"])
                     if erg_product["Industry"]:
                         if status and not self.industry_match_status(diary,erg_product["Industry"]):
                             status = False
-                    erg_product["Global footprint"] = filter(lambda x: x not in ["","NA","N/A"]  ,erg_product["Global footprint"])
+                    erg_product["Global footprint"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Global footprint"])
                     # print "--I---", status
                     if erg_product["Global footprint"]:
                         if status and not self.global_footprint_match_status(diary,erg_product["Global footprint"]):
@@ -615,7 +615,7 @@ class ICP_Predict(object):
                     erg_product["HQ"] = filter(None,erg_product["HQ"])
                     # print "--G---", status
                     if erg_product["HQ"]:
-                        if status and not  self.hq_match_status(diary,erg_product["HQ"]):
+                        if status and not self.hq_match_status(diary,erg_product["HQ"]):
                             status = False
                     # print "--H---", status
                     if "No. Of users" in erg_product and erg_product["No. Of users"] and diary["icp_prediction"]["icp_data"]["employees"]:

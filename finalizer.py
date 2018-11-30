@@ -209,7 +209,9 @@ class Finalizer(object):
         except Exception as e:
             print "Error in get_user_companies:\n", traceback.format_exc(),e
         landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
-        landing_data.update({"propensity_page":json_data.get("propensity_page", False)})
+        if json_data.get("page", "") == "propensity_page":
+            del landing_data["user_statistics"]
+        landing_data.update({"page":json_data.get("page", "")})
         print json.dumps(landing_data, indent=4)
         return landing_data
 

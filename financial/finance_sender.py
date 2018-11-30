@@ -231,6 +231,7 @@ class FinanceSender(object):
                         instant_["source_data"] = revenue_dict
                         instant_["source_name"] = "finance"
                         self.gm_client.submit_job("icp_prediction_accumulator",json.dumps(instant_),background=True)
+                        print "Call to ICP prediction worker"
 
             if ((diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui':
                 coverage_data = {'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}

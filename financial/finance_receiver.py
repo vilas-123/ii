@@ -45,6 +45,8 @@ class FinanceReceiver():
             instant["relevancy_checked"] = self.relevancy_checked
             diary["company_id"] = instant["company_data"][0]["id"]
             diary["company_name"] = instant["company_data"][0]["company_name"]
+            instant["company_id"] = instant["company_data"][0]["id"]
+            instant["company_name"] = instant["company_data"][0]["company_name"]
             print "Request : ", diary["company_name"]
         except Exception:
             print traceback.format_exc()
@@ -132,8 +134,9 @@ class FinanceReceiver():
         diary = {}
         instant["company_json"] = self.getCompanyJson(instant["company_data"])
         module = "finance"
-        unique_id = instant["socket_id"] + "_" + str(instant["timestamp"])
-        instant["unique_id"] = unique_id
+        if "unique_id" not in instant:    
+            unique_id = instant["socket_id"] + "_" + str(instant["timestamp"])
+            instant["unique_id"] = unique_id
         company_id = ""
         self.receptionist(instant,diary)
         self.redis_interface(instant, diary, module)

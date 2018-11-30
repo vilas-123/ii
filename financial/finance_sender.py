@@ -210,6 +210,24 @@ class FinanceSender(object):
                         dataToSend.update({"sId":each_socket_id})
                         socketIO.emit('tata_finance',dataToSend)
                         print "Socket Emitted On Platfrom ..."
+                        
+                    if channel in ["icp_prediction"]:
+                        instant_ = dict(instant)
+                        try:
+                            revenue_value = sorted(diary["finance_data"]['yearly']['Total Revenue'])[-2].values()[0] if diary["data_exists"]  else ""
+                            revenue_format = diary["finance_data"].get("format","")
+                            revenue_currency = diary["finance_data"].get("currency","")
+                            revenue_dict = {
+                                "value":revenue_value,
+                                "format" : revenue_format,
+                                "currency": revenue_currency
+                            }
+                            instant_["source_data"] = revenue_dict
+                            instant_["source_name"] = "finance"
+                            self.gm_client.submit_job("icp_prediction_accumulator",json.dumps(instant_),background = True)
+                            print "called icp_prediction_accumulator ..."
+                        except Exception:
+                            print traceback.format_exc()
 
             if ((diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui':
                 coverage_data = {'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}

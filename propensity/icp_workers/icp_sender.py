@@ -594,7 +594,7 @@ class ICP_Predict(object):
         diary["response"] = {}
         data_to_send = {}
         try:
-            print json.dumps(diary["icp_prediction"],indent=4)
+            # print json.dumps(diary["icp_prediction"],indent=4)
             selected_products = self.selected_products(diary)
             for erg_product in selected_products:
                 status = True

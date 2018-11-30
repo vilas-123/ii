@@ -132,37 +132,53 @@ class OverviewSender(object):
                 print "::::::::::CALL TO PPT WORKER:::::::::::"
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
 
-        if (acmlr_endmost_call or bypass_crawler) and instant["channel"] in ["ui"]:
+        if (acmlr_endmost_call or bypass_crawler):
             for each_socket_id,socket_data in grouped_socket_id.items():
-                new_instant = {
-                    "company_data": overview_json,
-                    "replica": {"company_data": replica_json,
-                                "company_name": company_name},
-                    "company_name": company_name,
-                    "crawled_timestamp": socket_data["timestamp"],
-                    "source_name": "kable",
-                    "sId": each_socket_id,
-                    "company_id": company_id
-                    }
-                print "call sent on platform ........"
-                socketIO.emit('tata_overview', new_instant)
+                if instant["channel"] in ["ui"]:
+                    new_instant = {
+                        "company_data": overview_json,
+                        "replica": {"company_data": replica_json,
+                                    "company_name": company_name},
+                        "company_name": company_name,
+                        "crawled_timestamp": socket_data["timestamp"],
+                        "source_name": "kable",
+                        "sId": each_socket_id,
+                        "company_id": company_id
+                        }
+                    print "call sent on platform ........"
+                    socketIO.emit('tata_overview', new_instant)
+                    
+                    heatmap_dict = {
+                        "timestamp": instant["timestamp"],
+                        "socket_id": each_socket_id,
+                        "query": instant["query"],
+                        "data": overview_json,
+                        "company_id": company_id,
+                        "unique_id": instant["socket_id"]+"_"+str(instant["timestamp"]),
+                        "tab_name": "overview",
+                        "crawler_name": "overview",
+                        "company_data": instant["company_data"],
+                        "channel": socket_data["channel"],
+                        "query_details": socket_data.get("query_details", {}),
+                        "company_coverage" : instant.get('company_coverage',False)
+                        }
+                    self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
+                    print 'data sent to heatmap'
                 
-                heatmap_dict = {
-                    "timestamp": instant["timestamp"],
-                    "socket_id": each_socket_id,
-                    "query": instant["query"],
-                    "data": overview_json,
-                    "company_id": company_id,
-                    "unique_id": instant["socket_id"]+"_"+str(instant["timestamp"]),
-                    "tab_name": "overview",
-                    "crawler_name": "overview",
-                    "company_data": instant["company_data"],
-                    "channel": socket_data["channel"],
-                    "query_details": socket_data.get("query_details", {}),
-                    "company_coverage" : instant.get('company_coverage',False)
-                    }
-                self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
-                print 'data sent to heatmap'                
+                if instant["channel"] in ["icp_prediction"]:
+                    instant_ = dict(instant)
+                    try:
+                        overview_dict = {
+                            "class":overview_json.get("overview",{}).get("class",""),
+                            "industry" : overview_json.get("overview",{}).get("industry_type",""),
+                            "account_rtm": overview_json.get("overview",{}).get("account_rtm","")
+                        }
+                        instant_["source_data"] = overview_dict
+                        instant_["source_name"] = "overview"
+                        self.gm_client.submit_job("icp_prediction_accumulator",json.dumps(instant_),background = True)
+                        print 'icp_prediction_accumulator'
+                    except Exception:
+                        print traceback.format_exc()
                 
             if instant["channel"] in ["ui"]:
                 if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):

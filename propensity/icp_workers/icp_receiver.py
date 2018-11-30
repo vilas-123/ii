@@ -4,8 +4,6 @@ from python3_gearman import GearmanClient, GearmanWorker
 
 class icpReceiver():
     def __init__(self):
-        self.source_names = [
-            "blended_intent"]
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("icp_prediction_receiver", self.interface)
@@ -42,16 +40,16 @@ class icpReceiver():
             'remarks': '',
             'total_no_of_offices': '',
             'turnover_mn': ''
-           }
+        }
         print ("ready to receive ...")
-
+        
     def receptionist(self,instant):
         try:
             if "req_obj_kable" in instant: del instant["req_obj_kable"]
             if "req_obj_iv" in instant: del instant["req_obj_iv"]
             if "req_obj_discover" in instant: del instant["req_obj_discover"]
             if "req_obj_agent3" in instant: del instant["req_obj_agent3"]
-            instant["sources"] = self.source_names
+            instant["channel"] = "icp_prediction"
             instant["module_name"] = "icp_prediction"
             instant["unique_id"] = str(instant["company_data"][0]["id"]) + "__" + str(instant["company_data"][0]["SFAccounts_Id"]) + "__" + str(instant["timestamp"])
             instant["company_id"] = instant["company_data"][0]["id"]
@@ -61,7 +59,7 @@ class icpReceiver():
             print ("Request : ", instant["company_data"][0]["SFAccounts_Name"])
         except Exception:
             print (traceback.format_exc())
-
+            
     def confirm_crawl_status(self,instant):
         crawl = True
         try:
@@ -77,7 +75,7 @@ class icpReceiver():
             print (traceback.format_exc())
             crawl = True
         return crawl
-
+    
     def set_crawl_status(self,instant):
         try:
             diary_ = {
@@ -90,8 +88,8 @@ class icpReceiver():
             self.gm_client.submit_job('redis_handler', json.dumps(diary_),background = True)
         except Exception as e:
             print (traceback.format_exc())
-
-
+                   
+            
     def mongo_interface(self,instant):
         try:
             instant["icp_prediction"] = {
@@ -109,17 +107,19 @@ class icpReceiver():
             if not instant["icp_prediction"]["icp_data"]:
                 instant["icp_prediction"]["icp_data"] = dict(self.default_icp_data)
         except Exception as e:
-            print (traceback.format_exc()), e
+            print (traceback.format_exc())
 
     def crawler_interface(self,instant):
         self.gm_client.submit_job("get_blended_intent", json.dumps(instant), background= True)
+        self.gm_client.submit_job("tata_finance", json.dumps(instant), background= True)
+        self.gm_client.submit_job("tata_overview", json.dumps(instant), background= True)
         print (":::-----CALL TO CRAWLER------::::")
-
+    
     def accumulator_interface(self,instant):
         self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(instant), background= True)
         print (":::-----CALL TO ACCUMULATOR------::::")
-
-
+    
+    
     def interface(self, _,gd):
         print ("in interface")
         instant = json.loads(gd.data)
@@ -133,7 +133,7 @@ class icpReceiver():
         print ("DONE WITH THE JOB")
         return ""
 
-
+    
 
 if __name__ == '__main__':
     icpReceiver().gm_worker.work()

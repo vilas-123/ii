@@ -597,11 +597,12 @@ class GeoInsights(object):
                     product_dict[product_info["product"]][product_info["opportunity_owner_region"]] = round(product_dict[product_info["product"]][product_info["opportunity_owner_region"]],2)
             for name, info in product_dict.items():
                 for region, mrc in info.items():
-                    data_list.append({
-                        "product": name,
-                        "opportunity_owner_region": region,
-                        "mrc": mrc
-                        })
+                    if name:
+                        data_list.append({
+                            "product": name,
+                            "opportunity_owner_region": region,
+                            "mrc": mrc
+                            })
             data_list = sorted(data_list, key=lambda x:-x.get("mrc",0))
         except Exception as e:
             print "Error in get_products_sold:\n", traceback.format_exc(), e

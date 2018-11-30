@@ -72,6 +72,7 @@ class Propensity(object):
                             "input": "$Products_Services__r.records",
                             "as": "products",
                             "in": {
+                                "stage_name":{"$ifNull":["$StageName",""]},
                                 "Product_Type__c": {"$ifNull":["$$products.Product_Type__c",""]},
                                 "Product_Line_of_Business__c": {"$ifNull":["$$products.Product_Line_of_Business__c",""]},
                                 }
@@ -86,8 +87,10 @@ class Propensity(object):
                     }}
                 ]))
             if all_products:
+                closed_won_variations = [k for k,v in self.geo_insights_obj.opportunity_obj.stage_mapping.items() if v == "closed won"]
                 for each in all_products[0].get("product_list",[]):
-                    lob_list.append(self.geo_insights_obj.opportunity_obj.get_updated_lob(each))
+                    if each["stage_name"].strip().lower() in closed_won_variations:
+                        lob_list.append(self.geo_insights_obj.opportunity_obj.get_updated_lob(each))
             lob_list = list(set(filter(None,lob_list)))
         except Exception as e:
             print "Error in get_products_lob:\n", traceback.format_exc(), e

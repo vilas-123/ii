@@ -42,7 +42,7 @@ class icpReceiver():
             'turnover_mn': ''
         }
         print ("ready to receive ...")
-        
+
     def receptionist(self,instant):
         try:
             if "req_obj_kable" in instant: del instant["req_obj_kable"]
@@ -59,7 +59,7 @@ class icpReceiver():
             print ("Request : ", instant["company_data"][0]["SFAccounts_Name"])
         except Exception:
             print (traceback.format_exc())
-            
+
     def confirm_crawl_status(self,instant):
         crawl = True
         try:
@@ -75,7 +75,7 @@ class icpReceiver():
             print (traceback.format_exc())
             crawl = True
         return crawl
-    
+
     def set_crawl_status(self,instant):
         try:
             diary_ = {
@@ -88,14 +88,15 @@ class icpReceiver():
             self.gm_client.submit_job('redis_handler', json.dumps(diary_),background = True)
         except Exception as e:
             print (traceback.format_exc())
-                   
-            
+
+
     def mongo_interface(self,instant):
         try:
             instant["icp_prediction"] = {
                 "icp_data" : {},
                 "sfdeals_data" : [],
-                "account_id" : ""
+                "account_id" : "",
+                "maroon_data":{}
             }
             mongo_status = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                 "operation":"getICPData",
@@ -114,12 +115,12 @@ class icpReceiver():
         self.gm_client.submit_job("tata_finance", json.dumps(instant), background= True)
         self.gm_client.submit_job("tata_overview", json.dumps(instant), background= True)
         print (":::-----CALL TO CRAWLER------::::")
-    
+
     def accumulator_interface(self,instant):
         self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(instant), background= True)
         print (":::-----CALL TO ACCUMULATOR------::::")
-    
-    
+
+
     def interface(self, _,gd):
         print ("in interface")
         instant = json.loads(gd.data)
@@ -133,7 +134,7 @@ class icpReceiver():
         print ("DONE WITH THE JOB")
         return ""
 
-    
+
 
 if __name__ == '__main__':
     icpReceiver().gm_worker.work()

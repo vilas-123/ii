@@ -1668,8 +1668,8 @@ socket.on("connected", function(data) {
             if (data.selected_lob){
                 query_obj["selected_lob"] = data.selected_lob
             }
-            if (data.propensity_page){
-                query_obj["propensity_page"] = data.propensity_page
+            if (data.page){
+                query_obj["page"] = data.page
             }
             sendCallToPlatform(query_obj);
 

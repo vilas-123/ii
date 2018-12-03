@@ -1,6 +1,7 @@
 import re
 import json
 import traceback
+from copy import deepcopy
 from gearman import GearmanClient, GearmanWorker
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
@@ -17,17 +18,17 @@ socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 #  'industry']
 class ICP_Predict(object):
     def __init__(self):
-        with open ('propensity/data/country_code_mapped.json') as c_code:
-            self.country_codes =json.load(c_code)
-        with open ('propensity/data/ICP_Consolidated_V12.json') as c_cld:
+        with open('propensity/data/country_code_mapped.json') as c_code:
+            self.country_codes = json.load(c_code)
+        with open('propensity/data/ICP_Consolidated_V12.json') as c_cld:
             self.icp_consolidated = json.load(c_cld)
-        with open ('propensity/data/Product_Name_SFDC_mapping.json') as p:
-            self.product_name_map =json.load(p)
+        with open('propensity/data/Product_Name_SFDC_mapping.json') as p:
+            self.product_name_map = json.load(p)
         with open('propensity/data/blended_product_mapping.json') as c:
             self.blended_intent_map = json.load(c)
-        self.mapping_industry ={
+        self.mapping_industry = {
             "Information Technology":["IT"],
-            "IT Enabled Services (ITES)" : ["ITES","ITes","IT Enabled Services","IT Enabled Services (ITeS)"],
+            "IT Enabled Services (ITES)": ["ITES","ITes","IT Enabled Services","IT Enabled Services (ITeS)"],
             "Manufacturing":["Mfg","mfg"],
             "Government":["Govt/PSU","Govt","PSU"],
             "Media and Entertainment":["Media & Entertainment","Media","Entertainment"],
@@ -545,9 +546,9 @@ class ICP_Predict(object):
             value += 1
         elif icp_basic["engagment_on_tcl_website"] == "yes" or  icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
             value += 0.5
-        if icp_basic["icp_fitment"] in ["Focusing","Engaging"]:
+        if icp_basic["degree_of_account's_focus"] in ["Focusing","Engaging"]:
             value += 1
-        elif icp_basic["icp_fitment"] == "Qualifying":
+        elif icp_basic["degree_of_account's_focus"] == "Qualifying":
             value += 0.5
         # try:
         #     value = value/3.0
@@ -594,8 +595,9 @@ class ICP_Predict(object):
         diary["response"] = {}
         data_to_send = {}
         try:
-            print json.dumps(diary["icp_prediction"],indent=4)
+            # print json.dumps(diary["icp_prediction"],indent=4)
             selected_products = self.selected_products(diary)
+            self.modify_blended_intent(diary, data_to_send)
             for erg_product in selected_products:
                 status = True
                 print "--P---",erg_product["Product"], erg_product["Region"]
@@ -624,7 +626,7 @@ class ICP_Predict(object):
                     if "Estate" in erg_product and erg_product["Estate"]:
                         if status and not self.estate_match_status(diary,erg_product["Estate"]):
                             status = False
-                    erg_product["Revenue"] = filter(lambda x: x not in ["","NA","N/A"]  ,erg_product["Revenue"])
+                    erg_product["Revenue"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Revenue"])
                     # import pdb; pdb.set_trace()
                     if not diary["icp_prediction"]["icp_data"]["turnover_mn"] and diary["icp_prediction"].get("finance",{}).get("value"):
                         diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"].get("finance",{}).get("value")
@@ -641,7 +643,6 @@ class ICP_Predict(object):
             print traceback.format_exc()
         try:
             data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
-            print json.dumps(data_to_send, indent=4)
             for user_data in instant["response_to"]:
                 data_to_send["sId"] = user_data["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
@@ -649,6 +650,32 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return json.dumps({})
+
+    def modify_blended_intent(self, diary, data_to_send):
+        blended_intent = []
+        try:
+            intent_data = deepcopy(diary['icp_prediction']['blended_intent']['intent_data'])
+            flat_intent_list = sum(sum([i.values() for i in intent_data.values()], []),[])
+            # ['Project_ID', 'end_date', 'Website_Intent_Locations', 'Intent_Topic', 'Response', 'B2B_Intent_Locations', 'B2B Intent', 'Account_Name', 'Website Intent', 'Weekly_Status', 'Intent_Category', 'start_date', 'Final_Category']
+            for d in flat_intent_list:
+                try:
+                    if set(['Intent_Topic', 'B2B Intent', 'Account_Name', 'Website Intent', 'Intent_Category', 'Final_Category']).issubset(set(d.keys())):
+                        blended_intent.append({
+                            'intent_topic': d["Intent_Topic"],
+                            'b2b_intent_count': d["B2B Intent"].get('Month',0),
+                            'account_name': d["Account_Name"],
+                            'website_intent_count': d["Website Intent"].get('Month',0),
+                            'intent_category': d["Intent_Category"],
+                            'final_category': d["Final_Category"],
+                            })
+                except Exception as e:
+                    print traceback.format_exc(), e
+
+            diary['icp_prediction']['blended_intent']['intent_data'] = blended_intent
+            if intent_data:
+                data_to_send["blended_intent"] = {"intent_data": intent_data}
+        except Exception as e:
+            print "Error in modify_blended_intent:\n", traceback.format_exc(),e
 
     def modify_data(self, data):
         modified_data = {}

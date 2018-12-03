@@ -415,6 +415,29 @@ class ICP_Predict(object):
             print traceback.format_exc()
         return result
 
+    def get_relative_threshold(self, diary, erg_product):
+        above_threshold = "no"
+        maroon_data = {}
+        current_score = 0
+        threshold_score = 0
+        try:
+            erg_product_name = erg_product["Product"].strip().lower()
+            for product_info in diary['icp_prediction'].get('maroon_data',[]):
+                quest_product = self.get_quest_product(product_info["product_name"])
+                if quest_product and quest_product == erg_product_name:
+                    maroon_data = deepcopy(product_info)
+                    break
+            for statement in maroon_data.get("activity",[]):
+                if re.search(r'Current Activty Score :(.+?)$',statement, flags=re.I):
+                    current_score = float(statement.split(":")[-1].strip())
+                if re.search(r'Ripe Opportunity Threshold :(.+?)$',statement, flags=re.I):
+                    threshold_score = float(statement.split(":")[-1].strip())
+            if current_score and threshold_score and current_score >= threshold_score:
+                above_threshold = "yes"
+        except Exception as e:
+            print "Error in get_relative_threshold:\n", traceback.format_exc(), e
+        return above_threshold
+
     def blended_intent_operation(self,diary,erg_product,status):
         bi = {}
         selected_bi,category_priority = self.select_blended_intent(diary,erg_product)
@@ -496,17 +519,24 @@ class ICP_Predict(object):
         product_list_ = diary["icp_prediction"]["sfdeals_data"]
         worked = []
         for each_category in product_list_:
-            if each_category != None:
-                product_name = self.product_name_map.get(each_category,"")
-                if product_name and product_name.lower() not in worked:
-                    worked.append(product_name.lower())
-                    if product_name.lower() == 'internet': product_name="internet services"
-                    # print product_name
-                    consolidated_list_ = [d for d in self.icp_consolidated if product_name.lower() in str(d["Product"].lower())]
-                    if consolidated_list_ :
-                        product_list.extend(consolidated_list_)
+            product_name = self.get_quest_product(each_category)
+            if product_name and product_name not in worked:
+                worked.append(product_name)
+                # print product_name
+                consolidated_list_ = [d for d in self.icp_consolidated if product_name in str(d["Product"].lower())]
+                if consolidated_list_ :
+                    product_list.extend(consolidated_list_)
         print "mapped_products : ", worked
         return product_list
+
+    def get_quest_product(self, sfdc_product_name):
+        quest_name = ""
+        if sfdc_product_name:
+            quest_name = self.product_name_map.get(sfdc_product_name,"")
+            if quest_name.lower() == 'internet':
+                quest_name = "internet services"
+        quest_name = quest_name.strip().lower()
+        return quest_name
 
     def engagment_on_tcl_website(self,diary,blended_intent_data,status):
         engagment = "no"
@@ -542,18 +572,21 @@ class ICP_Predict(object):
         icp_basic = dict(map(lambda x : (x["key"],x["value"]),icp_basic))
         if icp_basic["icp_fitment"] == "yes":
             value += 1
+
         if icp_basic["engagment_on_tcl_website"] == "yes" == icp_basic["engagment_on_other websites/journals/review portals"]:
             value += 1
         elif icp_basic["engagment_on_tcl_website"] == "yes" or  icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
             value += 0.5
+
         if icp_basic["degree_of_account's_focus"] in ["Focusing","Engaging"]:
             value += 1
-        elif icp_basic["degree_of_account's_focus"] == "Qualifying":
+        elif icp_basic["degree_of_account's_focus"] in ["Qualifying","Researching"]:
             value += 0.5
-        # try:
-        #     value = value/3.0
-        # except Exception:
-        #     value = 0
+
+        if icp_basic["account_engaging_above_threshold"] == "yes":
+            value += 1
+
+        value = 3*(float(value)/4)
         return str(value)
 
     def gen_response(self,diary,erg_product,status):
@@ -574,6 +607,11 @@ class ICP_Predict(object):
             {
              "key":"degree_of_account's_focus",
              "value" : self.degree_of_account(diary,blended_intent_data,status)
+            },
+
+            {
+             "key":"account_engaging_above_threshold",
+             "value": self.get_relative_threshold(diary, erg_product)
             },
             # {
             #  "key":"related_open_opportunity/lead?",
@@ -684,13 +722,15 @@ class ICP_Predict(object):
                 "icp_fitment": "ICP Fit",
                 "engagment_on_tcl_website": "Engagment on TCL website",
                 "engagment_on_other websites/journals/review portals": "Engagment on other Websites/ Journals/ Review portals",
-                "degree_of_account's_focus":"Degree of Account's focus"
+                "degree_of_account's_focus":"Degree of Account's focus",
+                "account_engaging_above_threshold": "Account engaging above relative threshold?"
                 # "":"Related open Opportunity/Lead?"
                 }
             for product_name, info in data.items():
                 modified_data[product_name] = {}
                 tooltip_data = filter(lambda x:x['key'] != "Engagment_rating", info)
                 tooltip_data = map(lambda x: dict(map(lambda y:(y[0],mapping.get(y[1],y[1])),x.items())),tooltip_data)
+                tooltip_data = filter(lambda x:x.get("value",""), tooltip_data)
                 modified_data[product_name]["tooltip_data"] = tooltip_data
                 modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
         except Exception as e:

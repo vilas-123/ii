@@ -910,6 +910,58 @@ app.get('/ui/v2', function(req,res){
 });
 
 
+/*
+* added for redirect to platform page with auth
+*/
+app.get('/ui/propensity', function(req,res){
+      // TODO: add auth code here
+          req.session.prev_path = "";
+          req.session.prev_path = req.originalUrl;
+
+          if(req.query.tUrl) {
+            req.session.prev_path = req.query.tUrl.replace('%23', '#');
+          }
+
+
+      // console.log("login flag ==>", config.production_server);
+       if (config.production_server){                //explicity for server
+          if (req.isAuthenticated()) {
+
+            var invalid_user = checkUserValidation(req.session.passport.user);
+            if (!invalid_user) {
+                return res.redirect('/notaccess');
+            } else {
+              if (req.session.username && req.session.type ) {
+                  if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+                      req.session.email = "vineet.anshuman@tatacommunications.com"
+                  }
+                  getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+                  res.render('asmiv2-propensity', {message: ''});
+                  return;
+              }
+            }
+         } else {
+           res.redirect('/');
+         }
+        } else  {
+            req.session.email = "sanjeev.nair2@tatacommunications.com"
+            req.session.username = 'demouser';
+            req.session.type = "analyst"
+            req.session.user_id = 1;
+            req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+        }
+
+        if (req.session.username && req.session.type ) {
+          if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+              req.session.email = "vineet.anshuman@tatacommunications.com"
+          }
+            getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+            res.render('asmiv2-propensity', {message: ''});
+        }
+
+});
+
+
 
 app.get('/platform',ensureAuthenticated, function(req,res){
 

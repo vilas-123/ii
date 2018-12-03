@@ -1,0 +1,2172 @@
+[
+    {
+        "Category": "IZO WAN",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "IZO WAN / SD-WAN",
+        "Estate": "<40% in any 1 major country (US, UK, DE, JP or FR)",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "US", "CA"
+        ],
+        "Global footprint": [
+            "10+ countries"
+        ],
+        "Ideal sites network": [
+            "30-300"
+        ],
+        "Industry": [
+            "Manufacturing", "construction", "engineering", "FSI", "ITeS", "Trade Retail & Logistics", "Hospitality and Travel", "Services"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "IZO WAN",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "IZO WAN / SD-WAN",
+        "Estate": "<40% in any 1 major country (US, UK, DE, JP or FR)",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "HK", "MY", "AU"
+        ],
+        "Global footprint": [
+            "5+ countries"
+        ],
+        "Ideal sites network": [
+            "30-300"
+        ],
+        "Industry": [
+            "Manufacturing", "construction", "engineering", "FSI", "Trade Retail & Logistics", "Hospitality & Travel", "Services"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "IZO WAN",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "IZO WAN / SD-WAN",
+        "Estate": "<40% in any 1 major country (US, UK, DE, JP or FR)",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "DACH", "UK", "FR", "Nordics", "BE", "NL", "IE"
+        ],
+        "Global footprint": [
+            "10+ countries"
+        ],
+        "Ideal sites network": [
+            "30-500"
+        ],
+        "Industry": [
+            "Manufacturing", "construction", "engineering", "FSI", "ITeS", "Trade Retail & Logistics", "Hospitality & Travel", "Services"
+        ],
+        "Region": "Europe"
+    },
+    {
+        "Category": "IZO WAN",
+        "Enterprise Type": [
+            ""
+        ],
+        "Product": "IZO WAN / SD-WAN",
+        "Estate": "",
+        "Revenue": [
+            ""
+        ],
+        "Right_To_Play": "Yes - started to see small traction on IZO WAN ",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            ""
+        ],
+        "Industry": [
+            ""
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "IZO WAN",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "IZO WAN / SD-WAN",
+        "Estate": "",
+        "Revenue": [
+            "$0.5B-10B"
+        ],
+        "Right_To_Play": "Yes for SD WAN and IZO WAN for India led Global opportunities and SI sell through",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            "30-300"
+        ],
+        "Industry": [
+            "Manufacturing", "construction", "engineering", "Logistics", "Oil & Gas", "Healthcare and Pharma", "Conglomerates"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3 Global"
+        ],
+        "Product": "ETHERNET",
+        "Estate": "",
+        "Revenue": [
+            "NA"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Operations in 2+ Regions"
+        ],
+        "Ideal sites network": [
+            "Americas -> India(+ other regions)"
+        ],
+        "Industry": [
+            "Telco","BFSI","IT","ITeS", "Professional services", "Manufacturing","Design at Offshore locations", "Large size FMCG","Retail", "Insurance", "Pharma", "Healthcare companies","Media"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "ETHERNET",
+        "Estate": "",
+        "Revenue": [
+            "NA"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "2+ Regions"
+        ],
+        "Ideal sites network": [
+            "APAC -> India(+ other regions)"
+        ],
+        "Industry": [
+            "BFSI","IT","ITES","Telecom","Professional services"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "ETHERNET",
+        "Estate": "",
+        "Revenue": [
+            "NA"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "2+ Regions"
+        ],
+        "Ideal sites network": [
+            "EUROPRE -> India(+ other regions)"
+        ],
+        "Industry": [
+            "BFSI","IT","ITeS","Manufacturing","Design","Media","Insurance","FMCG","Retail"
+        ],
+        "Region": "Europe"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "ETHERNET",
+        "Estate": "",
+        "Revenue": [
+            "NA"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "2+ Regions"
+        ],
+        "Ideal sites network": [
+            "INDIA -> MECCA EUROPE -> MECCA Large deals with lot of NON_MECCA sites"
+        ],
+        "Industry": [
+            "Telcos", "IT","ITES", "BFSI"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "ETHERNET",
+        "Estate": "",
+        "Revenue": [
+            "NA"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "2+ Regions"
+        ],
+        "Ideal sites network": [
+            "INDIA-><-INDIA INDIA-> RoW"
+        ],
+        "Industry": [
+            "BFSI ","Large conglomerates","IT","ITeS","Other MNCs"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "Global VPN",
+        "Estate": "<40% in any 1 major country (US, UK, DE, JP or FR)",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "3+ countries"
+        ],
+        "Ideal sites network": [
+            "Minimum 10 locations", "scaling to several hundred sites"
+        ],
+        "Industry": [
+            "Service Providers", "IT","ITeS", "FSI", "Manufacturing", "Professional Services"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "Global VPN",
+        "Estate": "<40% in any 1 major country (US, UK, DE, JP or FR)",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "3+ countries"
+        ],
+        "Ideal sites network": [
+            "Minimum 5 locations", "scaling to several hundred sites"
+        ],
+        "Industry": [
+            "Service Providers", "Services", "BFSI"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "Global VPN",
+        "Estate": "<40% in any 1 major country (US, UK, DE, JP or FR)",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "3+ countries"
+        ],
+        "Ideal sites network": [
+            "Minimum 10 locations", "scaling to several hundred sites"
+        ],
+        "Industry": [
+            "Service Providers", "Services", "FSI", "Manufacturing", "MES"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "Global VPN",
+        "Estate": "<40% in any 1 major country",
+        "Revenue": [
+            ""
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "3+ countries"
+        ],
+        "Ideal sites network": [
+            "Minimum 10 locations"
+        ],
+        "Industry": [
+            "Service Provider(sell thru/sell with)"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "Global VPN",
+        "Estate": "",
+        "Revenue": [
+            "$0.5B-10B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            "30-300"
+        ],
+        "Industry": [
+            "Manufacturing", "construction", "engineering", "Logistics", "Oil & Gas", "Healthcare and Pharma", "IT","ITES", "BFSI", "BPO", "Service Provider", "Services"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Tier 1 Global companies", "Tier 2/3 regional players"
+        ],
+        "Product": "INTERNET SERVICES",
+        "Estate": "",
+        "Revenue": [
+            ""
+        ],
+        "Right_To_Play": "Yes (Rene Rank No. 5",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "10+"
+        ],
+        "Ideal sites network": [
+            "North America & APAC"
+        ],
+        "Industry": [
+            "BFSI","OTT Players", "IT","ITeS", "Media", "Manufacturing"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Tier 1 Global companies", "Tier 2/3 regional players"
+        ],
+        "Product": "INTERNET SERVICES",
+        "Estate": "",
+        "Revenue": [
+            ""
+        ],
+        "Right_To_Play": "Yes ( Renesys Rank No. 1)",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "10+"
+        ],
+        "Ideal sites network": [
+            "Asia and India sites"
+        ],
+        "Industry": [
+            "BFSI", "OTT Players","IT","ITeS", "Media", "Manufacturing"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Tier 1 Global companies", "Tier 2/3 regional players"
+        ],
+        "Product": "INTERNET SERVICES",
+        "Estate": "",
+        "Revenue": [
+            ""
+        ],
+        "Right_To_Play": "Yes (Rene Rank No. 5)",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "10+"
+        ],
+        "Ideal sites network": [
+            "Europe & APAC"
+        ],
+        "Industry": [
+            "BFSI", "OTT Players" ,"IT","ITeS", "Media", "Manufacturing"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Tier 1 Global companies", "Tier 2/3 regional players"
+        ],
+        "Product": "INTERNET SERVICES",
+        "Estate": "",
+        "Revenue": [
+            ""
+        ],
+        "Right_To_Play": "Yes (Rene. Rank No. 2)",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "10+"
+        ],
+        "Ideal sites network": [
+            "ME PoPs Europe(Marsellie)",  "India(Mumbai)", "Singapore"
+        ],
+        "Industry": [
+            "BFSI", "OTT Players" ,"IT","ITeS", "Media", "Manufacturing"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "Core Network",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "INTERNET SERVICES",
+        "Estate": "",
+        "Revenue": [
+            ""
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic"
+        ],
+        "Ideal sites network": [
+            "All India on-net and feasible off-net"
+        ],
+        "Industry": [
+            "Large, Mid and Small size enterprises from all Industries"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3 with non TopX SI", "Tier 1 with TopX SI "
+        ],
+        "Product": "MHS",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "USA", "CA"
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            ""
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3"
+        ],
+        "Product": "MHS",
+        "Estate": "",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "HK", "MY", "PH"
+        ],
+        "Global footprint": [
+            "Less than 10"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "IT","ITeS"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3 with non TopX SI", "Tier 1 with TopX SI "
+        ],
+        "Product": "MHS",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "UK", "FR", "DACH"
+        ],
+        "Global footprint": [
+            "More than 5 countries"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "ISV"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            ""
+        ],
+        "Product": "MHS",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "ISV", "conglomerates"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier1/2/3"
+        ],
+        "Product": "MHS",
+        "Estate": "",
+        "Revenue": [
+            "$500M+", "1B+ (valuation) for Startups"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "NA"
+        ],
+        "Ideal sites network": [
+            "(10 sites)"
+        ],
+        "Industry": [
+            "BFSI", "conglomerates", "Manufacturing", "Govt/PSU", "large Start ups"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3 with non TopX SI", "Tier 1 with TopX SI "
+        ],
+        "Product": "IZO Cloud storage",
+        "Estate": "<40% estate",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "USA", "CA"
+        ],
+        "Global footprint": [
+            "NA"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "MES"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3"
+        ],
+        "Product": "IZO Cloud storage",
+        "Estate": "",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "HK", "MY", "PH"
+        ],
+        "Global footprint": [
+            "Less than 10 countries"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "IT","ITeS"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3 with non TopX SI", "Tier 1 with TopX SI "
+        ],
+        "Product": "IZO Cloud storage",
+        "Estate": "<40% in one region",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "UK", "FR", "DACH"
+        ],
+        "Global footprint": [
+            "More than 5 countries"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "ISV","MES"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            ""
+        ],
+        "Product": "IZO Cloud storage",
+        "Estate": "<40% in one region",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "NA"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "ISV", "conglomerates"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier1/2/3"
+        ],
+        "Product": "IZO Cloud storage",
+        "Estate": "",
+        "Revenue": [
+            "$500M+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "NA"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "conglomerates", "Manufacturing", "SI", "MES", "IT","ITeS", "Govt/PSU", "eComm (Startups)"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3 with non TopX SI", "Tier 1 with TopX SI "
+        ],
+        "Product": "IZO PRIVATE CLOUD",
+        "Estate": "<40% estate",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "USA" , "CA"
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            ""
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3"
+        ],
+        "Product": "IZO PRIVATE CLOUD",
+        "Estate": "",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "HK", "MY", "PH"
+        ],
+        "Global footprint": [
+            "Less than 10 countries"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "IT","ITeS"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3 with non TopX SI", "Tier 1 with TopX SI"
+        ],
+        "Product": "IZO PRIVATE CLOUD",
+        "Estate": "<40% estate",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "UK", "FR", "DACH"
+        ],
+        "Global footprint": [
+            "More than 5 countries"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "ISV"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            ""
+        ],
+        "Product": "IZO PRIVATE CLOUD",
+        "Estate": "<40% estate",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "ISV", "Conglomerates"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier1/2/3"
+        ],
+        "Product": "IZO PRIVATE CLOUD",
+        "Estate": "",
+        "Revenue": [
+            "$500M+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "NA"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "conglomerates", "Manufacturing", "SI", "IT","ITeS", "Govt/PSU", "eComm (Startups)"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3 with non TopX SI", "Tier 1 with TopX SI "
+        ],
+        "Product": "MANAGED PUBLIC CLOUD",
+        "Estate": "<40% estate",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "USA", "CA"
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            ""
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3"
+        ],
+        "Product": "MANAGED PUBLIC CLOUD",
+        "Estate": "",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "HK", "MY", "PH"
+        ],
+        "Global footprint": [
+            "Less than 10 countries"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "IT","ITeS"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Tier 2/3 with non TopX SI", "Tier 1 with TopX SI "
+        ],
+        "Product": "MANAGED PUBLIC CLOUD",
+        "Estate": "<40% in one region",
+        "Revenue": [
+            "$500M-$5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "UK", "FR", "DACH"
+        ],
+        "Global footprint": [
+            "More than 5 countries"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            ""
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "NA"
+        ],
+        "Product": "MANAGED PUBLIC CLOUD",
+        "Estate": "",
+        "Revenue": [
+            "NA"
+        ],
+        "Right_To_Play": "No",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "NA"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "NA"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "Cloud & MHS",
+        "Enterprise Type": [
+            "Direct"
+        ],
+        "Product": "MANAGED PUBLIC CLOUD",
+        "Estate": "",
+        "Revenue": [
+            "$500M+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "NA"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            ""
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Start with smaller companies in Fleet Management", "Transport", "Asset Tracking (Tier 2/3)","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "IOT CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes \u2013 for international  No \u2013 for domestic",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Manufacturing", "Hospitality and Travel", "Aviation"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Start with smaller companies in Fleet Management", "Transport", "Automotive", "Asset Tracking (Tier 2/3)","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "IOT CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic or International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Automotive", "Manufacturing", "Mfg Automation", "Industry appliance", "Hospitality and Travel"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Start with smaller companies in Fleet Management", "Transport", "Asset Tracking", "Automotive (Tier 2/3)","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "IOT CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic or International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Automotive", "Aviation", "Mfg Automation", "Industry appliances and OEMs", "Hospitality and Travel", "Manufacturing"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Start with companies in Fleet Management", "Transport", "Asset Tracking and Aviation (Tier 2/3)","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "IOT CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes No \u2013 for domestic",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "Aviation", "SCM", "Industry appliances and OEMs", "Manufacturing"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Start with companies in Fleet Management", "Asset Tracking and Transportation","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "IOT CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic or International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "Automotive(Manufacturing)", "T&L"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Target MNCs with a roaming workforce and who purchase separate roaming solutions","  1-MNCs in sectors above"
+        ],
+        "Product": "SIM CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes \u2013 for International Roaming with MOVE-SIM Connect No \u2013 for domestic SIM",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Hospitality and Travel", "Aviation", "Professional Services"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Target MNCs with a roaming workforce and who purchase separate roaming solutions"," 1- MNCs in sectors above"
+        ],
+        "Product": "SIM CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes for international No \u2013 for domestic  MOVE-SIM Connect",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic or International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Automotive(Manufacturing)",  "Hospitality and Travel", "Professional Services"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Target MNCs with a roaming workforce and who purchase separate roaming solutions"," 1- MNCs in sectors above"
+        ],
+        "Product": "SIM CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes No \u2013 for domestic MOVE SIM Connect",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic or International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Automotive(Manufacturing)", "Aviation", "Hospitality and Travel", "Professional Services"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Target MNCs with a roaming workforce and who purchase separate roaming solutions"," 1- MNCs in sectors above"
+        ],
+        "Product": "SIM CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes No \u2013 for domestic MOVE SIM Connect",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "Aviation", "SCM", "Professional Services "
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "Target MNCs with a roaming workforce and who purchase separate roaming solutions"," 1- MNCs in sectors above"
+        ],
+        "Product": "SIM CONNECT",
+        "Estate": "",
+        "Revenue": [
+            "$25M+"
+        ],
+        "Right_To_Play": "Yes No \u2013 for domestic MOVE SIM Connect",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic or International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "Automotive(Manufacturing)", "T&L", "Professional Services"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "MVNE proposition can be for MNC or enterprise IoT services","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "Mobile Network enablement (MVNE)",
+        "Estate": "",
+        "Revenue": [
+            "$100M+ for ent", "$50M+ for SP"
+        ],
+        "Right_To_Play": "Yes \u2013 for MVNE (for 2019)",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "International", "Domestic coming in 2019"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Hospitality and Travel", "Aviation", "FSI", "Professional Services", "Oil & Gas"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "MVNE proposition can be for MNC or enterprise IoT services","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "Mobile Network enablement (MVNE)",
+        "Estate": "",
+        "Revenue": [
+            "$100M+ for ent", "$50M+ for SP"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic or International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Hospitality and Travel", "Aviation", "FSI", "Professional Services", "Oil & Gas"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "MVNE proposition can be for MNC or enterprise IoT services","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "Mobile Network enablement (MVNE)",
+        "Estate": "",
+        "Revenue": [
+            "$100M+ for ent", "$50M+ for SP"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic or International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Hospitality and Travel", "Aviation", "FSI", "Professional Services", "Oil & Gas"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "MVNE proposition can be for MNC or enterprise IoT services","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "Mobile Network enablement (MVNE)",
+        "Estate": "",
+        "Revenue": [
+            "$100M+ for ent", "$50M+ for SP"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Hospitality and Travel", "Aviation", "FSI", "Professional Services", "Oil & Gas"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "MOVE",
+        "Enterprise Type": [
+            "MVNE proposition can be for MNC or enterprise IoT services","1-MNCs in sectors above","2-IOT Sol\u2019n Providers targeting the above sector","3-SI targeting IOT solutions in above sectors"
+        ],
+        "Product": "Mobile Network enablement (MVNE)",
+        "Estate": "",
+        "Revenue": [
+            "$100M+ for ent","$50M+ for SP"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic or International"
+        ],
+        "Ideal sites network": [
+            "Regional multi-country"
+        ],
+        "Industry": [
+            "T&L", "SCM", "Hospitality and Travel", "Aviation", "FSI", "Professional Services", "Oil & Gas"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+        "Estate": "-<40% in any 1 country",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "US, CA"
+        ],
+        "Global footprint": [
+            "10+ countries"
+        ],
+        "Ideal sites network": [
+            "30-300"
+        ],
+        "Industry": [
+            "Manufacturing", "Construction", "Engineering", "Logistics", "CPG","Hospitality & Travel"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+        "Estate": "<40% in any 1 country",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "HK", "MY", "AU"
+        ],
+        "Global footprint": [
+            "5+ countries"
+        ],
+        "Ideal sites network": [
+            "30-300"
+        ],
+        "Industry": [
+            "Manufacturing", "Construction", "Engineering", "Logistics", "CPG","Hospitality & Travel"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+        "Estate": "<40% in any 1 country",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "DACH", "UK", "FR", "Nordics", "IE", "BE", "NL"
+        ],
+        "Global footprint": [
+            "10+ countries"
+        ],
+        "Ideal sites network": [
+            "30-500"
+        ],
+        "Industry": [
+            "Manufacturing", "Construction", "Engineering", "Services", "Professional Services "
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "NA"
+        ],
+        "Product": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+        "Estate": "",
+        "Revenue": [
+            "NA"
+        ],
+        "Right_To_Play": "No",
+        "HQ": [
+            "NA"
+        ],
+        "Global footprint": [
+            "NA"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "NA"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 1 & 2/3"
+        ],
+        "Product": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+        "Estate": ">60% India",
+        "Revenue": [
+            "$100M-$3B for Regional entities", "$3B-$10B+ for  Global Companies"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic & Multi National"
+        ],
+        "Ideal sites network": [
+            "30 - 300"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "IT","ITES", "CPG", "Govt/PSU", "Trade Retail & Logistics", "Healthcare & Pharma", "Utilities"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 1 & 2"
+        ],
+        "Product": "Managed DDoS",
+        "Estate": "",
+        "Revenue": [
+            "$1B-$10B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "10+ Countries "
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "Hospitality & Travel", "Infrastructure & Real Estate", "Trade Retail & Logistics", "IT","ITES", "OTT"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 1 & 2"
+        ],
+        "Product": "Managed DDoS",
+        "Estate": "",
+        "Revenue": [
+            "$1B-$10B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "2+ Countries "
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "Hospitality & Travel", "Govt", "Infrastructure & Real Estate", "Trade Retail & Logistics", "IT","ITES", "OTT", "Services"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 1 & 2"
+        ],
+        "Product": "Managed DDoS",
+        "Estate": "",
+        "Revenue": [
+            "$1B-$10B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "5+ Countries "
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "Hospitality & Travel", "Infrastructure & Real Estate", "Trade Retail & Logistics", "IT","ITES", "OTT", "Services"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 1 & 2"
+        ],
+        "Product": "Managed DDoS",
+        "Estate": "",
+        "Revenue": [
+            "$1B-$10B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "2+ Countries "
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "Telecom", "BFSI", "Hospitality & Travel", "Infrastructure & Real Estate", "Trade Retail & Logistics", "IT","ITES", "Services"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 1 & 2"
+        ],
+        "Product": "Managed DDoS",
+        "Estate": ">40% India",
+        "Revenue": [
+            "$100M-$3B for Regional entities", "$3B-$10B+ for  Global Companies"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic & Multi National"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "IT","ITES", "Govt/PSU", "Trade Retail & Logistics", "Healthcare & Pharma", "Utilities", "Service Provider", "Conglomerates"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "NA"
+        ],
+        "Product": "SIEM + SOC",
+        "Estate": "",
+        "Revenue": [
+            "NA"
+        ],
+        "Right_To_Play": "No",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "NA"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "NA"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "SIEM + SOC",
+        "Estate": "<40% in any 1 country",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "MY", "HK"
+        ],
+        "Global footprint": [
+            "5+ countries"
+        ],
+        "Ideal sites network": [
+            "10+"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "IT","ITeS", "Construction", "Engineering", "Services"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "SIEM + SOC",
+        "Estate": "<40% in any 1 country",
+        "Revenue": [
+            "< $5B"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "UK"
+        ],
+        "Global footprint": [
+            "10+ countries"
+        ],
+        "Ideal sites network": [
+            "10+"
+        ],
+        "Industry": [
+            "Manufacturing", "Construction", "Engineering", "Services", "Professional services"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 2/3 Multi National Company"
+        ],
+        "Product": "SIEM + SOC",
+        "Estate": "<40% in any 1 country",
+        "Revenue": [
+            "NA"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "ME"
+        ],
+        "Global footprint": [
+            "5+ countries"
+        ],
+        "Ideal sites network": [
+            "NA"
+        ],
+        "Industry": [
+            "Telecom", "Retail", "Manufacturing", "BFSI", "CPG"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "MSS",
+        "Enterprise Type": [
+            "Tier 1 & 2/3"
+        ],
+        "Product": "SIEM + SOC",
+        "Estate": ">60% India",
+        "Revenue": [
+            "$100M-$3B for Regional entities", "$3B-$10B+ for  Global Companies"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Domestic & Multi National"
+        ],
+        "Ideal sites network": [
+            "10+"
+        ],
+        "Industry": [
+            "BFSI", "Manufacturing", "IT","ITES", "Govt/PSU", " Healthcare","Pharma", "Utilities", "Services", "Retail", "Trade& Logistics", "Conglomerates"
+        ],
+        "Region": "INDIA"
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 2/3 enterprises"
+        ],
+        "Product": "GHCC",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$100M-$10B+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "USA","CA"
+        ],
+        "Global footprint": [
+            "Multi geography deployment preferred (US, EU, APAC) "
+        ],
+        "Ideal sites network": [
+            "5+"
+        ],
+        "Region": "Americas",
+        "Industry": [
+            "SI", "Manufacturing" ,"BFSI", "Travel & Hospitality","Healthcare", "BFSI"
+        ],
+        "No. of seats": [
+            "250+"
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 2/3 enterprises"
+        ],
+        "Product": "GHCC",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$50M-$10B+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "HK", "MY", "PH"
+        ],
+        "Global footprint": [
+            "Multi geography deployment preferred (US, EU, APAC) "
+        ],
+        "Ideal sites network": [
+            "5+"
+        ],
+        "Region": "APAC",
+        "Industry": [
+            "BFSI", "BPO", "ITeS", "Travel", "SI", "Manufacturing", "Healthcare"
+        ],
+        "No. of seats": [
+            "250+"
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 2/3 enterprises"
+        ],
+        "Product": "GHCC",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$50M-$10B+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "UK", "FR", "DACH"
+        ],
+        "Global footprint": [
+            "Multi geography deployment preferred (US, EU, APAC) "
+        ],
+        "Ideal sites network": [
+            "5+"
+        ],
+        "Region": "EUROPE",
+        "Industry": [
+            "BFSI", "BPO", "Travel & Hospitality", "ITeS", "SI", "Manufacturing", "Healthcare"
+        ],
+        "No. of seats": [
+            "250+"
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 1 and Tier 2 for rest"
+        ],
+        "Product": "GHCC",
+        "Estate": "",
+        "Revenue": [
+            "$100M-$10B+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Multi geography deployment preferred (US, EU, APAC) "
+        ],
+        "Ideal sites network": [
+            "5+"
+        ],
+        "Region": "MECCA",
+        "Industry": [
+            "BFSI", "BPO", "Travel & Hospitality", "ITeS", "SI", "Manufacturing", "Healthcare", "Conglomerate"
+        ],
+        "No. of seats": [
+            "250+"
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 1 and Tier 2 for rest"
+        ],
+        "Product": "GHCC",
+        "Estate": "",
+        "Revenue": [
+            "$50M-$10B+"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            "-10+"
+        ],
+        "Region": "INDIA",
+        "Industry": [
+            "BPO", "SI", "IT","ITeS", "BFSI", "Services", "Manufacturing"
+        ],
+        "No. of seats": [
+            "250+"
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "GSIP",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "20M-1B for CSPs & OTT/ OTA providers","10B-80B for BFSI","10B+ for E-Commerce and CSPs"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "USA" , "CA"
+        ],
+        "Global footprint": [
+            "10+ countries (ideally spread across North America, EU and AP)"
+        ],
+        "Ideal sites network": [
+            "10+"
+        ],
+        "Region": "Americas",
+        "Industry": [
+            "CSPs", "OTT Players","OTA Players", "BFSI", "E-Commerce", "IT", "Manufacturing", "Services"," Professional Services"
+        ],
+        "No. of seats": [
+            ""
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 2/3"
+        ],
+        "Product": "GSIP",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$5B-$12B for SI","$500M-$3B for Manufacturing & ITES","$3B-$8B for BFSI"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "HK", "MY", "PH"
+        ],
+        "Global footprint": [
+            "10+ countries (ideally spread across North America, EU and AP)"
+        ],
+        "Ideal sites network": [
+            "10+"
+        ],
+        "Region": "APAC",
+        "Industry": [
+            "BFSI", "IT","ITeS", "Services"
+        ],
+        "No. of seats": [
+            ""
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 2/3"
+        ],
+        "Product": "GSIP",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$5B-$12B for SI","$2B-$5B for SPs and CSPs","3B-10B for BFSI"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "UK", "FR", "DACH"
+        ],
+        "Global footprint": [
+            "10+ countries (ideally spread across North America, EU and AP)"
+        ],
+        "Ideal sites network": [
+            "10+"
+        ],
+        "Region": "EUROPE",
+        "Industry": [
+            "CSPs", "ITES", "SI","BFSI", "Manufacturing", "Services"
+        ],
+        "No. of seats": [
+            ""
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier2/3"
+        ],
+        "Product": "GSIP",
+        "Estate": "",
+        "Revenue": [
+            "$100M-$500M"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "Sell- thru Telco partners offering services to their customers Regional MNC Enterprises with more than 10+ countries incl US and EU "
+        ],
+        "Ideal sites network": [
+            "10+"
+        ],
+        "Region": "MECCA",
+        "Industry": [
+            "Telco Partners", "Airlines", "Services", "SI"
+        ],
+        "No. of seats": [
+            ""
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2/3"
+        ],
+        "Product": "GSIP",
+        "Estate": "",
+        "Revenue": [
+            "$5B-$12B for SI","$500M-$2B for BPOs","5B-15B for BFSI"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            "10+ countries (ideally spread across North America, EU and AP) (Not applicable for IT/ITeS)"
+        ],
+        "Ideal sites network": [
+            "30-300"
+        ],
+        "Region": "INDIA",
+        "Industry": [
+            "BFSI", "ITES", "BPO", "Services"
+        ],
+        "No. of seats": [
+            ""
+        ]
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 2/3 enterprises"
+        ],
+        "Product": "UCAAS",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$5B-$20B for Hi-Tech Manufacturing","$10B-$80B for BFSI","$3B-$8B for ITES"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "USA" , "CA"
+        ],
+        "Global footprint": [
+            "4+ countries"
+        ],
+        "Ideal sites network": [
+            ""
+        ],
+        "Industry": [
+            "ITES", "BFSI", "SI", "Hi-Tech Manufacturing", "Professional"
+        ],
+        "No. Of users": [
+            "750-10,000"
+        ],
+        "Region": "Americas"
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 2/3 enterprises"
+        ],
+        "Product": "UCAAS",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$5B-$12B for SI","$500M-$3B for ITES","$3B-$8B for BFSI","$40B-$70B for Oil & Gas"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "SG", "HK", "MY", "PH"
+        ],
+        "Global footprint": [
+            "3+ countries"
+        ],
+        "Ideal sites network": [
+            ""
+        ],
+        "Industry": [
+            "ITES", "BFSI", "Oil & Gas", "Professional", "Conglomerate"
+        ],
+        "No. Of users": [
+            "750-5,000"
+        ],
+        "Region": "APAC"
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Tier 2/3 enterprises"
+        ],
+        "Product": "UCAAS",
+        "Estate": "<40% in any one region",
+        "Revenue": [
+            "$5B-$12B for SI","$3B-$8B for ITES","$3B-$10B for BFSI"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            "UK", "FR", "DACH"
+        ],
+        "Global footprint": [
+            "4+ countries"
+        ],
+        "Ideal sites network": [
+            ""
+        ],
+        "Industry": [
+            "ITES", "BFSI", "Manufacturing", "Sis", "Professional"
+        ],
+        "No. Of users": [
+            "750-10,000"
+        ],
+        "Region": "EUROPE"
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            ""
+        ],
+        "Product": "UCAAS",
+        "Estate": "",
+        "Revenue": [
+            ""
+        ],
+        "Right_To_Play": "No",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            ""
+        ],
+        "Industry": [
+            ""
+        ],
+        "No. Of users": [
+            "750-10,000"
+        ],
+        "Region": "MECCA"
+    },
+    {
+        "Category": "UCC",
+        "Enterprise Type": [
+            "Both Tier 1 and Tier 2 enterprises"
+        ],
+        "Product": "UCAAS",
+        "Estate": "",
+        "Revenue": [
+            "$5B-$12B for SI","$3B-$8B for IT,ITES","$5B-$15B for BFSI"
+        ],
+        "Right_To_Play": "Yes",
+        "HQ": [
+            ""
+        ],
+        "Global footprint": [
+            ""
+        ],
+        "Ideal sites network": [
+            "30+ sites"
+        ],
+        "Industry": [
+            "IT", "ITES", "BFSI", "Manufacturing","SI", "Professional"
+        ],
+        "No. Of users": [
+            "750-50,000"
+        ],
+        "Region": "INDIA"
+    }
+]

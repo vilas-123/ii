@@ -10,6 +10,7 @@ import { SharedModule } from '../shared/shared.module';
 import {SuiModule} from 'ng2-semantic-ui';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
 
 
 
@@ -21,7 +22,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms'
     SharedModule,
     SuiModule,
     NgSelectModule,
-    FormsModule
+    FormsModule,
+    ChartsModule
   ],
   declarations: [
     ProductPropensityGridComponent,
@@ -31,4 +33,4 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms'
     PropensityChartComponent
   ]
 })
-export class PropensityModule { }
+export class PropensityModule { } 

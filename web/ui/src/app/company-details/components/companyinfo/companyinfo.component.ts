@@ -78,7 +78,7 @@ export class CompanyinfoComponent implements OnInit {
   tabName: string = "";
   sourceFlag : string = "";
   emailerId : string = "";
-
+  notfoundimg : string;
   @ViewChild('expandtag') expandtag: ElementRef;
   @ViewChild('Revenuetag') Revenuetag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
@@ -103,6 +103,7 @@ export class CompanyinfoComponent implements OnInit {
         this.showcheckBox = res;
     })
 
+    this.notfoundimg = 'assets/images/not-found.png';
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
       if(params['id']){

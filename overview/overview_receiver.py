@@ -130,9 +130,9 @@ class OverviewReceiver():
         instant = json.loads(gdata.data)
         diary = {}
         module = "overview"
-        unique_id = instant["socket_id"] + "_" + str(instant["timestamp"])
-        instant["unique_id"] = unique_id
-        company_id = ""
+        if "unique_id" not in instant:    
+            unique_id = instant["socket_id"] + "_" + str(instant["timestamp"])
+            instant["unique_id"] = unique_id
         self.receptionist(instant,diary)
         self.redis_interface(instant, diary, module)
 

@@ -1,12 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
   selector: 'app-relationship',
-  templateUrl: './relationship.component.html',
-  styleUrls: ['./relationship.component.css']
+  templateUrl: './relationship.component.html'
 })
 export class RelationshipComponent implements OnInit {
 
+  @Input() relationshipDataTable;
   constructor() { }
 
   ngOnInit() {

@@ -15,11 +15,13 @@ class MongoReader(object):
         else:
             self.client = MongoClient()
         self.source_db = self.client["tata_company_data"]
+        self.sfdc_db = self.client["tata_sfdc_data"]
         self.operation_function_mapper = {
           "getCompanyData":self.getCompanyData,
           "readRecentBlacklist":self.readRecentBlacklist,
           "getRDCrawledTimestamp":self.getRDCrawledTimestamp,
-          "getSSCrawledTimestamp" : self.getSSCrawledTimestamp
+          "getSSCrawledTimestamp" : self.getSSCrawledTimestamp,
+          "getICPData" : self.getICPData
         }
         print ("LOADED")
 
@@ -143,6 +145,35 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return resp
+    
+    def getICPData(self,parameter_dict):
+        response = {
+            "icp_data" : {},
+            "sfdeals_data" : [],
+            "account_id" : ""
+        }
+        try:
+            source_collection = self.sfdc_db["icp_5000_accounts"]
+            SFAccounts_collection = self.sfdc_db["SFAccounts"]
+            SFDeals_collection = self.sfdc_db["SFDeals"]
+            resp_SFAccounts = SFAccounts_collection.find_one(
+                {"Id":parameter_dict["sfdc_id"]},
+                {"Account_ID__c":1,"_id":0}
+            )
+            if resp_SFAccounts and resp_SFAccounts["Account_ID__c"]:
+                response["account_id"] = resp_SFAccounts["Account_ID__c"]
+                response["icp_data"] = source_collection.find_one({
+                    "account_id" : resp_SFAccounts["Account_ID__c"]
+                })
+                response["sfdeals_data"] = list(SFDeals_collection.distinct(
+                    "Products_Services__r.records.Product_Type__c",
+                    {"AccountId" : parameter_dict["sfdc_id"]}
+                ))
+                if response["icp_data"] and "_id" in response["icp_data"]:
+                    del response["icp_data"]["_id"]
+        except Exception as e:
+            self.log_traceback(e)
+        return response
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

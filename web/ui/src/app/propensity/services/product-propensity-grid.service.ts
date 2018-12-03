@@ -12,8 +12,10 @@ export class ProductPropensityGridService {
   constructor(private socket: Socket) { }
 
   sendInit(query){
-    console.log('query ===========>',query)
     this.socket.emit("send_query", query);
+
+    console.log('callllllllllllllllll',query);
+    
   }
 
   //get Propensity Data
@@ -30,5 +32,11 @@ export class ProductPropensityGridService {
         .pipe(map( data => { return data; } ));
   }
 
+  //get chart Data
+  getChartData() {
+    return this.socket
+        .fromEvent("propensity_grid_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
 }
  

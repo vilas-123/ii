@@ -642,7 +642,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         scaleFontFamily : "Quadon Extra Bold",
     };
     var ctx = el.getContext('2d');
-    chartObject = new Chart(ctx, {
+    chartObject = new Chart(ctx, { 
         type: 'horizontalBar',
         data: {
             labels: labels,

@@ -54,7 +54,8 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   checkPaginationFlag: String = "";
   disableNextArrow = false;
   disablePrevArrow = false;
-  store_icon:any = "/assets/images/store-icon.png"
+  store_icon:string;
+  filtericon:string;
 
   //show loader
   showAnalystLoader = true;
@@ -66,10 +67,12 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     if(this.getSub){
       this.getSub.unsubscribe();
     }
-  }
+  } 
   ngOnInit() {
     this.getAnalystData();
 
+    this.store_icon = 'assets/images/store-icon.png';
+    this.filtericon = 'assets/images/filter-icon.svg';
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;

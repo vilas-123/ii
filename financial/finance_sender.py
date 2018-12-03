@@ -211,6 +211,28 @@ class FinanceSender(object):
                         socketIO.emit('tata_finance',dataToSend)
                         print "Socket Emitted On Platfrom ..."
 
+                    if channel in ["icp_prediction"]:
+                        instant_ = dict(instant)
+                        revenue_dict = {"value":"","format":"","currency":""}
+                        try:
+                            revenue_value = ""
+                            if diary["data_exists"] and len(diary.get("finance_data",{}).get('yearly',{}).get('Total Revenue',[])) >= 2:
+                                revenue_value = sorted(diary["finance_data"]['yearly']['Total Revenue'])[-2].values()[0]
+                            revenue_format = diary["finance_data"].get("format","")
+                            revenue_currency = diary["finance_data"].get("currency","")
+                            revenue_dict = {
+                                "value":revenue_value,
+                                "format": revenue_format,
+                                "currency": revenue_currency
+                                }
+                            print "called icp_prediction_accumulator ..."
+                        except Exception as e:
+                            print "Error: ", traceback.format_exc(),e
+                        instant_["source_data"] = revenue_dict
+                        instant_["source_name"] = "finance"
+                        self.gm_client.submit_job("icp_prediction_accumulator",json.dumps(instant_),background=True)
+                        print "Call to ICP prediction worker"
+
             if ((diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui':
                 coverage_data = {'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}
                 if instant.get('company_coverage',False) :

@@ -1,5 +1,6 @@
 import { Component, OnInit, SimpleChanges } from '@angular/core';
 import { ActivatedRoute, Params } from '@angular/router';
+import { Location } from '@angular/common';
 import { CompanyDetailsService } from '../../../company-details/services/company-details.service';
 import { Subscription } from 'rxjs';
 import {FormControl} from '@angular/forms';
@@ -197,7 +198,9 @@ export class OpportunitiespageComponent implements OnInit {
     private router: Router,
     private recommendationService: RecommendationService,
     private scrollService: ScrollToService,
-    private opService : OpportunitiesService
+    private opService : OpportunitiesService,
+    private location: Location
+
   ) {
 
   }
@@ -242,6 +245,7 @@ export class OpportunitiespageComponent implements OnInit {
         this.accId = params['accId'];
         this.opportunityId = params['oppId'];
 
+        console.log("=========================", this.route.snapshot);
         this.getAllData();
 
         if(this.common.isEmpty(this.tabName))
@@ -252,7 +256,13 @@ export class OpportunitiespageComponent implements OnInit {
       }
     });
   }
-
+// add turl in main url for link identifications
+  setTurlInParam(){
+    if(!this.route.snapshot.queryParamMap.get("tUrl")) {
+        let orgUrl = this.router.routerState.snapshot.url;
+          this.router.navigate([], { queryParams: { tUrl: window.location.href }, queryParamsHandling: 'merge' });
+    }
+  }
   getAllData(selectedLob = ""){
     this.allNewsData = {};
 
@@ -295,7 +305,7 @@ export class OpportunitiespageComponent implements OnInit {
 
     //send init
     this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": this.opportunityId, "selected_lob": selectedLob});
-     
+
     this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
         console.log("msgggggg",msg);
         this.common.opportunityPageDataStatus = [];
@@ -1055,7 +1065,7 @@ export class OpportunitiespageComponent implements OnInit {
 
 
 
-  
+
   VendorType(e,type) {
     this.expandanim(e,'open','contracts_info_dataTag');
     // console.log('type=========',type);
@@ -1280,7 +1290,7 @@ export class OpportunitiespageComponent implements OnInit {
         this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
       }
 
-
+      this.setTurlInParam();
   }
   public expandanim(expandtag, type, tagName) {
 

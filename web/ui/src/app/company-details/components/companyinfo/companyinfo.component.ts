@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { SlideInOutAnimation } from './../animations/animations';
 import { Router, ActivatedRoute, Params } from '@angular/router';
+import { Location } from '@angular/common';
 import { CompanyDetailsService } from "../../services/company-details.service";
 import { Subscription } from 'rxjs';
 import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
@@ -82,7 +83,9 @@ export class CompanyinfoComponent implements OnInit {
   @ViewChild('Revenuetag') Revenuetag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService, private recommendationService: RecommendationService, private scrollService: ScrollToService) {
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
+    private common : CommonServiceService, private opService: OpportunitiesService,
+    private recommendationService: RecommendationService, private scrollService: ScrollToService,   private location: Location) {
    }
 
   ngOnInit() {
@@ -105,7 +108,7 @@ export class CompanyinfoComponent implements OnInit {
       if(params['id']){
         this.accId = params['id'];
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
-        
+
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
         this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
         this.emailerId = this.route.snapshot.queryParamMap.get("emailerId") ? this.route.snapshot.queryParamMap.get("emailerId") : "";
@@ -310,7 +313,13 @@ export class CompanyinfoComponent implements OnInit {
     })
 
   }
-
+  // add turl in main url for link identifications
+    setTurlInParam(){
+      if(!this.route.snapshot.queryParamMap.get("tUrl")) {
+          let orgUrl = this.router.routerState.snapshot.url;
+            this.router.navigate([], { queryParams: { tUrl: window.location.href }, queryParamsHandling: 'merge' });
+      }
+    }
 
   setDefaultTab(){
     switch (this.tabName) {
@@ -377,8 +386,11 @@ export class CompanyinfoComponent implements OnInit {
       if(this.sourceFlag != 'web'){
         this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
       }
-      this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
-
+      if(!this.common.isEmpty(this.emailerId))
+      {
+        this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
+      }
+      this.setTurlInParam();
   }
 
   public expandanim(expandtag, type, tagName) {

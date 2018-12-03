@@ -268,9 +268,9 @@ function ensureAuthenticated(req, res, next) {
     if (req.path.indexOf('/bot') !== -1 || req.path.indexOf('/platform') !== -1  || req.path.indexOf('/ui/v2') !== -1){
       req.session.prev_path = req.originalUrl;
       if(req.query.tUrl) {
-        req.session.prev_path = req.query.tUrl;
+        req.session.prev_path = req.query.tUrl.replace('%23', '#');
       }
-        console.log("Originated from:", req.originalUrl);
+        console.log("Originated from:", req.session.prev_path);
     }
   if (req.query.companyId && req.query.tabName) {
       req.session.companyId = req.query.companyId;
@@ -287,6 +287,7 @@ function ensureAuthenticated(req, res, next) {
         if (!invalid_user) {
             return res.redirect('/notaccess');
         } else {
+            console.log("innnn next");
             return next();
         }
 
@@ -644,6 +645,8 @@ app.post('/auth/openid/return',
                             if(req.session.deviceType && req.session.deviceType == "mobile"){
                                 res.redirect(tata_bot_url + "/mobile"+ urlParms);
                             } else {
+
+
                                 if (req.session.prev_path){
                                     res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                                 }
@@ -654,6 +657,7 @@ app.post('/auth/openid/return',
                             }
 
                         } else if (req.session.type && req.session.type == "analyst") {
+
                             if (req.session.prev_path){
                                 res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                             }
@@ -674,6 +678,7 @@ app.post('/auth/openid/return',
                         //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text" ,"redirectUrl": redirectUrl})}, 500);
                         res.redirect(tata_bot_url + "/mobile" + urlParms);
                     } else {
+
                         if (req.session.prev_path){
                             res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                         }
@@ -683,6 +688,7 @@ app.post('/auth/openid/return',
                     }
 
                 } else if (req.session.type && req.session.type == "analyst") {
+
                     if (req.session.prev_path){
                         res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                     }
@@ -855,28 +861,103 @@ app.get('/loadhtml',  function(req,res){
 /*
 * added for redirect to platform page with auth
 */
-app.get('/ui/v2',ensureAuthenticated, function(req,res){
+app.get('/ui/v2', function(req,res){
       // TODO: add auth code here
-      req.session.prev_path = ""
-      if(!config.production_server) {
-        req.session.email = "sanjeev.nair2@tatacommunications.com"
-        req.session.username = 'demouser';
-        req.session.type = "analyst"
-        req.session.user_id = 1;
-        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
-    }
-    if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
-        req.session.email = "vineet.anshuman@tatacommunications.com"
-    }
-      if (req.session.username && req.session.type ) {
-        //if (req.session.type == "analyst") {
-          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-          res.render('asmiv2', {message: ''});
-        //} else if (req.session.type == "normal"){
-         // res.redirect("/bot");
-        //}
+          req.session.prev_path = "";
+          req.session.prev_path = req.originalUrl;
 
-      }
+          if(req.query.tUrl) {
+            req.session.prev_path = req.query.tUrl.replace('%23', '#');
+          }
+
+
+      // console.log("login flag ==>", config.production_server);
+       if (config.production_server){                //explicity for server
+          if (req.isAuthenticated()) {
+
+            var invalid_user = checkUserValidation(req.session.passport.user);
+            if (!invalid_user) {
+                return res.redirect('/notaccess');
+            } else {
+              if (req.session.username && req.session.type ) {
+                  if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+                      req.session.email = "vineet.anshuman@tatacommunications.com"
+                  }
+                  getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+                  res.render('asmiv2', {message: ''});
+                  return;
+              }
+            }
+         } else {
+           res.redirect('/');
+         }
+        } else  {
+            req.session.email = "sanjeev.nair2@tatacommunications.com"
+            req.session.username = 'demouser';
+            req.session.type = "analyst"
+            req.session.user_id = 1;
+            req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+        }
+
+        if (req.session.username && req.session.type ) {
+          if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+              req.session.email = "vineet.anshuman@tatacommunications.com"
+          }
+            getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+            res.render('asmiv2', {message: ''});
+        }
+
+});
+
+
+/*
+* added for redirect to platform page with auth
+*/
+app.get('/ui/propensity', function(req,res){
+      // TODO: add auth code here
+          req.session.prev_path = "";
+          req.session.prev_path = req.originalUrl;
+
+          if(req.query.tUrl) {
+            req.session.prev_path = req.query.tUrl.replace('%23', '#');
+          }
+
+
+      // console.log("login flag ==>", config.production_server);
+       if (config.production_server){                //explicity for server
+          if (req.isAuthenticated()) {
+
+            var invalid_user = checkUserValidation(req.session.passport.user);
+            if (!invalid_user) {
+                return res.redirect('/notaccess');
+            } else {
+              if (req.session.username && req.session.type ) {
+                  if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+                      req.session.email = "vineet.anshuman@tatacommunications.com"
+                  }
+                  getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+                  res.render('asmiv2-propensity', {message: ''});
+                  return;
+              }
+            }
+         } else {
+           res.redirect('/');
+         }
+        } else  {
+            req.session.email = "sanjeev.nair2@tatacommunications.com"
+            req.session.username = 'demouser';
+            req.session.type = "analyst"
+            req.session.user_id = 1;
+            req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+        }
+
+        if (req.session.username && req.session.type ) {
+          if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+              req.session.email = "vineet.anshuman@tatacommunications.com"
+          }
+            getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+            res.render('asmiv2-propensity', {message: ''});
+        }
 
 });
 

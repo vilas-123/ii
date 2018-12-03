@@ -9,6 +9,7 @@ import traceback
 reload(sys)  
 sys.setdefaultencoding('utf8')
 import datetime
+import numpy as np
 
 class BlendedIntent(object):
     def __init__(self):
@@ -47,7 +48,7 @@ class BlendedIntent(object):
     
     def processDataframeToDict (self,df):
         df.columns = df.iloc[[0]].values.tolist()[0]
-        df_B2B = df.loc[1:, :]
+        df = df.loc[1:, :]
         df = df.to_dict('index')
         return df
 
@@ -58,7 +59,24 @@ class BlendedIntent(object):
             field_list.insert(0,column_name)
         else : field_list = []
         return field_list
-        
+    
+    def getAllAccounts(self,xls_file):
+        df_all_accounts = xls_file.parse("All Accounts",index_col=None)
+        df_all_accounts = df_all_accounts.fillna('')
+        df_all_accounts = self.removeEmptyRowSColumns(df_all_accounts)
+        df_all_accounts = df_all_accounts[df_all_accounts['Unnamed: 2'] != '-']
+        df_all_accounts['Unnamed: 2'].replace('', np.nan, inplace=True)
+        df_all_accounts['Intent Accounts'].replace('', np.nan, inplace=True)
+        df_all_accounts.dropna(subset=['Unnamed: 2','Intent Accounts'], inplace=True)
+        df_all_accounts["index"]=range(0,len(df_all_accounts))
+        df_all_accounts = df_all_accounts.set_index('index')
+        df_all_accounts = df_all_accounts[["Intent Accounts","Unnamed: 1","Unnamed: 2","Unnamed: 3","Unnamed: 6","Unnamed: 5"]]
+        # # checks duplicate Account
+        # ids = df_all_accounts['Cleaned Account Name']
+        # df_all_accounts[ids.isin(ids[ids.duplicated()])]
+        All_Accounts = self.processDataframeToDict(df_all_accounts)
+        return All_Accounts
+    
     def main(self,):
         
         # *************************** UPDATE *************************** 
@@ -108,8 +126,15 @@ class BlendedIntent(object):
             Main = df_Main.to_dict('index')
             
             intent_dict = self.getIntentMappingDict(file_name)
+            All_Accounts = self.getAllAccounts(xls_file)
             for key,values in Main.items():
                 temp = values
+                all_accounts_temp = [v for k,v in All_Accounts.items() if v.get('Cleaned Account Name','').lower() == values.get('Account Name','').lower()]
+                if all_accounts_temp :
+                    temp['Status'] = all_accounts_temp[0].get('Status','')
+                    temp['Intent'] = all_accounts_temp[0].get('Intent','')
+                    temp['ID'] = all_accounts_temp[0].get('ID','')
+                else : temp['Status'],temp['Intent'],temp['ID']='','',''
                 temp['B2B Intent'] = B2B[key]
                 temp['Website Intent']= Website[key]
                 temp['Weekly_Status']= Weekly[key]

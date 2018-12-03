@@ -4,8 +4,6 @@ from python3_gearman import GearmanClient, GearmanWorker
 
 class icpReceiver():
     def __init__(self):
-        self.source_names = [
-            "blended_intent"]
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("icp_prediction_receiver", self.interface)
@@ -42,7 +40,7 @@ class icpReceiver():
             'remarks': '',
             'total_no_of_offices': '',
             'turnover_mn': ''
-           }
+        }
         print ("ready to receive ...")
 
     def receptionist(self,instant):
@@ -51,7 +49,7 @@ class icpReceiver():
             if "req_obj_iv" in instant: del instant["req_obj_iv"]
             if "req_obj_discover" in instant: del instant["req_obj_discover"]
             if "req_obj_agent3" in instant: del instant["req_obj_agent3"]
-            instant["sources"] = self.source_names
+            instant["channel"] = "icp_prediction"
             instant["module_name"] = "icp_prediction"
             instant["unique_id"] = str(instant["company_data"][0]["id"]) + "__" + str(instant["company_data"][0]["SFAccounts_Id"]) + "__" + str(instant["timestamp"])
             instant["company_id"] = instant["company_data"][0]["id"]
@@ -97,7 +95,8 @@ class icpReceiver():
             instant["icp_prediction"] = {
                 "icp_data" : {},
                 "sfdeals_data" : [],
-                "account_id" : ""
+                "account_id" : "",
+                "maroon_data":{}
             }
             mongo_status = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                 "operation":"getICPData",
@@ -109,10 +108,12 @@ class icpReceiver():
             if not instant["icp_prediction"]["icp_data"]:
                 instant["icp_prediction"]["icp_data"] = dict(self.default_icp_data)
         except Exception as e:
-            print (traceback.format_exc()), e
+            print (traceback.format_exc())
 
     def crawler_interface(self,instant):
         self.gm_client.submit_job("get_blended_intent", json.dumps(instant), background= True)
+        self.gm_client.submit_job("tata_finance", json.dumps(instant), background= True)
+        self.gm_client.submit_job("tata_overview", json.dumps(instant), background= True)
         print (":::-----CALL TO CRAWLER------::::")
 
     def accumulator_interface(self,instant):

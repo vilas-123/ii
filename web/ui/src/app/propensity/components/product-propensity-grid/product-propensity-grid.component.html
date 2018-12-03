@@ -9,11 +9,9 @@
     <div class="ui doubling stackable grid container" id="container">
 
         <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" id="custom-padd">
-            <a routerLink="/company-details/{{company_id}}" routerLinkActive="router-link-active" >
                 <div class="ui segment h-100 relative white-bg" >
                 <img class="comanyinfo-logo absolute" [src]="logo">
                 </div>
-            </a>
         </div>
 
         <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
@@ -75,7 +73,7 @@
 
 
         </div>
-
+ 
          <!-- ======================= propensity chart ================ -->
 
          <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData">
@@ -170,11 +168,11 @@
                 <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
                     <span class=" lh-28 color-fff">Vendor Landscape</span>
 
-                    <a  class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["vendor_data"]["recommendations"].length || recommendationData["vendor_data"]["recommendations_length"] || recommendationData["contracts_info"]["recommendations"].length || recommendationData["contracts_info"]["recommendations_length"]))'>
+                    <!-- <a  class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["vendor_data"]["recommendations"].length || recommendationData["vendor_data"]["recommendations_length"] || recommendationData["contracts_info"]["recommendations"].length || recommendationData["contracts_info"]["recommendations_length"]))'>
                         <img [src]="starpath" alt="" suiPopup popupText='{{ recommendationData["vendor_data"]["recommendations"].length }} Recommendation' popupPlacement="right">
                     </a>
 
-                    <br> 
+                    <br>  -->
 
                 </div>
                 <div class="news-list">

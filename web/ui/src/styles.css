@@ -3653,7 +3653,7 @@ button {
 }
 .PPR-value{
     color: #fff;
-    font-size: 20px;
+    font-size: 20px; 
 }
 .ppr-data{
     padding-top: 16px !important;
@@ -3717,13 +3717,13 @@ button {
     padding-bottom: 4px !important
 }
 .statusBar{
-    height: 89%;
-    width: 12px;
+    height: 12px;
+    width: 84%;
     background: #FFEFBA;
-    background: linear-gradient(to top, #FFFFFF, #1ae727);
+    background: linear-gradient(to right, #FFFFFF, #1ae727);
     bottom: 30px;
-    left: 5%;
-    border-radius: 18px;
+    right: 8px;
+    border-radius: 24px;
     transition: all .4s ease-in-out;
     opacity: 0;
 }
@@ -3734,10 +3734,10 @@ button {
 }
 @keyframes ht_hull {
     0% {
-        height: 0%;
+        width: 0%;
         opacity: 0;
     }100%{
-        height: 89%;
+        width: 84%;
         opacity: 1;
     }
 }
@@ -3760,18 +3760,16 @@ button {
 .low{
     color: #fff;
     position: absolute;
-    bottom: 8px;
-    left: -34px;
-    transform: rotate(-90deg);
-    font-size: 13px;
+    top: 15px;
+    left: 3px;
+    font-size: 12px;
 }
 .high{
     color: #fff;
     position: absolute;
-    top: 8px;
-    left: -34px;
-    transform: rotate(-90deg);
-    font-size: 13px;
+    top: 15px;
+    right: 7px;
+    font-size: 12px;
 }
 .lob_names_list{
     font-size: 14px;

@@ -12,6 +12,10 @@ class ICPAccumulator(object):
         print ("ready to receive ...")
         self.crawl_link = "_icp_prediction"
         self.call_link = "_icp_prediction_calls"
+        self.source_names = [
+            "blended_intent",
+            "finance",
+            "overview"]
 
     def getStoredData(self, key_in_redis):
         redis_data = {
@@ -47,6 +51,7 @@ class ICPAccumulator(object):
     def icpAccumulator(self, gjob, gdata):
         print "inside icpAccumulator"
         instant = json.loads(gdata.data)
+        instant["sources"] = self.source_names  #important
         key_in_redis = str(instant["company_data"][0]["id"]) + "__" + str(instant["company_data"][0]["SFAccounts_Id"])
         crawler_name = instant.get("source_name","receiver")
         unique_id = instant["unique_id"]
@@ -90,6 +95,7 @@ class ICPAccumulator(object):
         else:
             self.redis_obj.setex(key_in_redis+self.call_link, self.ttl, json.dumps(response_to))
         self.redis_obj.setex(key_in_redis+ self.crawl_link, self.ttl, json.dumps(redis_data))
+        print "DONE WITH THE JOB"
         return json.dumps({})
 
 

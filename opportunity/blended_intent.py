@@ -18,6 +18,7 @@ class IntentData(object):
         else:
             mongo_conn = MongoClient()
         self.resolution_obj = AddResolution()
+        self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.blended_intent_collection = mongo_conn["tata_sfdc_data"]["blended_intent"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -92,7 +93,11 @@ class IntentData(object):
             company_dict = json_data["company_data"][0]
             if company_dict:
                 matched_docs = []
-                matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(company_dict['SFAccounts_Name']) + r"$", "$options":"i"}}))
+                account_id_c = self.sfaccounts_collection.find_one({"Id": company_dict["SFAccounts_Id"]},{"Account_ID__c":1,"_id":0})["Account_ID__c"]
+                matched_docs = list(self.blended_intent_collection.find({"ID": account_id_c}))
+                if matched_docs: print "\tMatched by account_id_c"
+                if not matched_docs:
+                    matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(company_dict['SFAccounts_Name']) + r"$", "$options":"i"}}))
                 if not matched_docs:
                     comp_name = self.get_matched_company_name(company_dict)
                     if comp_name:
@@ -103,7 +108,7 @@ class IntentData(object):
                     result = [a[0] for a in itertools.groupby(mongo_list)]
                     for d in result:
                         d = self.dates_to_week(d)
-                        blended_dict.setdefault(d['Intent_Category'],{}).setdefault(d['Intent_Topic'],[]).append(d)
+                        blended_dict.setdefault(d['Intent_Category'].strip(),{}).setdefault(d['Intent_Topic'],[]).append(d)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
 

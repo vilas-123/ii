@@ -6,7 +6,7 @@ import re
 import sys
 import json
 import traceback
-reload(sys)  
+reload(sys)
 sys.setdefaultencoding('utf8')
 import datetime
 import numpy as np
@@ -14,15 +14,15 @@ import numpy as np
 class BlendedIntent(object):
     def __init__(self):
         self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        self.collection = self.client["tata_sfdc_data"]['blended_intent_updated']
-   
+        self.collection = self.client["tata_sfdc_data"]['blended_intent']
+
     def getIntentMappingDict(self,file_name):
         workbook = xlrd.open_workbook(file_name)
         worksheet = workbook.sheet_by_name('Key')
         keys = [v.value for v in worksheet.row(0) if v.value!='']
         keys = keys[3:]
         row_data = {}
-        
+
         for row_number in range(3,worksheet.nrows+1):
             values = worksheet.row(row_number-1)
             key_intent = str(values[1].value.strip()) if values[1].value!='' else ''
@@ -33,19 +33,19 @@ class BlendedIntent(object):
             row_data[key_intent]['description'] = decription+"."
             row_data[key_intent]['primary_action'] = primary_action+"."
             row_data[key_intent]['supporting_action'] = supporting_action+"."
-            
+
         with open('intent_mapping.json','w') as f1:
             json.dump(row_data,f1,indent = 4)
-    
+
         intent_dict = row_data
         return intent_dict
-    
-        
+
+
     def removeEmptyRowSColumns(self,df_search):
         df_search = df_search.dropna(axis='columns', how='all')
         df_search = df_search.dropna(axis='rows', how='all')
         return df_search
-    
+
     def processDataframeToDict (self,df):
         df.columns = df.iloc[[0]].values.tolist()[0]
         df = df.loc[1:, :]
@@ -59,7 +59,7 @@ class BlendedIntent(object):
             field_list.insert(0,column_name)
         else : field_list = []
         return field_list
-    
+
     def getAllAccounts(self,xls_file):
         df_all_accounts = xls_file.parse("All Accounts",index_col=None)
         df_all_accounts = df_all_accounts.fillna('')
@@ -76,60 +76,68 @@ class BlendedIntent(object):
         # df_all_accounts[ids.isin(ids[ids.duplicated()])]
         All_Accounts = self.processDataframeToDict(df_all_accounts)
         return All_Accounts
-    
+
     def main(self,):
-        
-        # *************************** UPDATE *************************** 
-        weekly_field = '21Oct -  17Nov' 
+
+        # *************************** UPDATE ***************************
+        weekly_field = '21Oct -  17Nov'
         week_list = ['21-Oct-2018 to 27-Oct-2018','28-Oct-2018 to 03-Nov-2018','04-Nov-2018 to 10-Nov-2018','11-Nov-2018 to 17-Nov-2018']
         common_key = ['Account Name', 'Domain', 'Tracked', 'Project ID', 'Intent Category', 'Intent Topic','Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
         file_name = 'Tata Agent3 - Behavioural Intent Report - 17Nov2018.xlsx'
-        # ***************************        *************************** 
-        
+        # ***************************        ***************************
+
         try:
             if week_list:
                 start_date = week_list[0].split('to')[0]
                 end_date = week_list[-1].split('to')[-1]
             else: start_date,end_date="",""
-            
+
             xls_file = pd.ExcelFile(file_name)
             df = xls_file.parse("Intent Report")
             df = df.fillna('')
             df = self.removeEmptyRowSColumns(df)
-            
+
             update_weekly_field = self.columnSelect(df,weekly_field,4)
             for i,each in enumerate(update_weekly_field): df.iloc[0, df.columns.get_loc(each)] = week_list[i]
-            
+
             Website_field = self.columnSelect(df,'Website Intent',5)
             df_Website = df[Website_field]
             df_Website.is_copy = False
             for i,each in enumerate([x for x in reversed(Website_field)][0:4]):df_Website.iloc[0, df_Website.columns.get_loc(each)] = week_list[i]
             Website = self.processDataframeToDict(df_Website)
-            
+
             B2B_field = self.columnSelect(df,'B2B Intent',5)
             df_B2B = df[B2B_field]
             df_B2B.is_copy = False
             for i,each in enumerate([x for x in reversed(B2B_field)][0:4]):df_B2B.iloc[0, df_B2B.columns.get_loc(each)] = week_list[i]
             B2B = self.processDataframeToDict(df_B2B)
-            
+
             df.columns = df.iloc[[0]].values.tolist()[0]
             df_main = df[common_key+week_list]
             df_main = df_main.loc[1:, :]
-           
-            update_key = {'Intent Category':'Intent_Category','Intent Topic':'Intent_Topic','Category':'Final_Category'}
-            df_main = df_main.rename(columns = update_key )
-            
+
+            update_key = {
+                'Intent Category':'Intent_Category',
+                'Intent Topic':'Intent_Topic',
+                'Category':'Final_Category',
+                'Account Name':'Account_Name',
+                'Project ID': 'Project_ID',
+                'B2B Intent Locations (city,  state,  country)': 'B2B_Intent_Locations',
+                'Website Intent Locations (city,  state,  country)': 'Website_Intent_Locations'
+                }
+            df_main = df_main.rename(columns=update_key)
+
             df_Weekly = df_main[week_list]
             Weekly = df_Weekly.to_dict('index')
-            
+
             df_Main = df_main[[update_key.get(each,each) for each in common_key]]
             Main = df_Main.to_dict('index')
-            
+
             intent_dict = self.getIntentMappingDict(file_name)
             All_Accounts = self.getAllAccounts(xls_file)
             for key,values in Main.items():
                 temp = values
-                all_accounts_temp = [v for k,v in All_Accounts.items() if v.get('Cleaned Account Name','').lower() == values.get('Account Name','').lower()]
+                all_accounts_temp = [v for k,v in All_Accounts.items() if v.get('Cleaned Account Name','').lower() == values.get('Account_Name','').lower()]
                 if all_accounts_temp :
                     temp['Status'] = all_accounts_temp[0].get('Status','')
                     temp['Intent'] = all_accounts_temp[0].get('Intent','')
@@ -143,13 +151,13 @@ class BlendedIntent(object):
                 temp['end_date'] = end_date
                 for each_category in values.get('Intent_Category','').split(','):
                     temp['Intent_Category'] = each_category
-                    if '_id' in temp: del temp['_id']               
+                    if '_id' in temp: del temp['_id']
                     self.collection.insert_one(temp)
                 temp = {}
         except Exception as e:
             print  "Error", traceback.format_exc(),e
         print "Done"
 
-            
+
 if __name__ == '__main__':
     BlendedIntent().main()

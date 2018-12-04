@@ -863,32 +863,37 @@ class ICP_Predict(object):
         diary["response"] = {}
         data_to_send = {}
         try:
-            print json.dumps(diary["icp_prediction"],indent=4)
+            print json.dumps(
+                {
+                    "blended_intent_data" : True if diary["icp_prediction"]["blended_intent"].get("intent_data") else False,
+                    "icp_data" : True if any(diary["icp_prediction"]["icp_data"].values()) else False,
+                    "maroon_data" : True if diary["icp_prediction"]["maroon_data"] else False,
+                    "sfdeals_data" : True if diary["icp_prediction"]["sfdeals_data"] else False
+                },indent=4)
             selected_products = self.selected_products(diary)
             self.modify_blended_intent(diary, data_to_send)
             for erg_product in selected_products:
                 status = True
-                print "--P---",erg_product["Product"], erg_product["Region"]
                 if not (self.region_match_status(diary,erg_product["Region"])):
                     status = False
-                print "--R---", status
+                print "--P---",erg_product["Product"], erg_product["Region"], "  : --R---", status
                 if status:
-                    print "--++---"*20
+                    print "--++---"*7
                     erg_product["Industry"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Industry"])
                     if erg_product["Industry"]:
                         if status and not self.industry_match_status(diary,erg_product["Industry"]):
                             status = False
+                        print "--I---", status
                     erg_product["Global footprint"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Global footprint"])
-                    print "--I---", status
                     if erg_product["Global footprint"]:
                         if status and not self.global_footprint_match_status(diary,erg_product["Global footprint"]):
                             status = False
+                        print "--G---", status
                     erg_product["HQ"] = filter(None,erg_product["HQ"])
-                    print "--G---", status
                     if erg_product["HQ"]:
                         if status and not self.hq_match_status(diary,erg_product["HQ"]):
                             status = False
-                    print "--H---", status
+                        print "--H---", status
                     if "No. Of users" in erg_product and erg_product["No. Of users"]:
                         if not diary["icp_prediction"]["icp_data"]["employees"] and "employees" in diary["icp_prediction"]["overview"] and diary["icp_prediction"]["overview"]["employees"]:
                             diary["icp_prediction"]["icp_data"]["employees"] = diary["icp_prediction"]["overview"]["employees"]
@@ -896,32 +901,30 @@ class ICP_Predict(object):
                             # print "ICP No. Of users: " , diary["icp_prediction"]["icp_data"]["employees"]
                         if diary["icp_prediction"]["icp_data"]["employees"] and status and not self.no_of_users_match_status(diary,erg_product["No. Of users"]):
                             status = False
-                    print "--U---", status
+                        print "--U---", status
                     if "Estate" in erg_product and erg_product["Estate"]:
                         if status and not self.estate_match_status(diary,erg_product):
                             status = False
+                        print "--E---",status
                     erg_product["Revenue"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Revenue"])
                     # import pdb; pdb.set_trace()
-                    print "--E---",status
                     if not diary["icp_prediction"]["icp_data"]["turnover_mn"] and diary["icp_prediction"].get("finance",{}).get("value"):
                         diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"].get("finance",{}).get("value")
                     if diary["icp_prediction"]["icp_data"]["turnover_mn"] and "Revenue" in erg_product and erg_product["Revenue"]:
                         if status and not self.revenue_match_status(diary,erg_product["Revenue"]):
                             status = False
-                    print "--F---",status
+                        print "--F---",status
                     if diary["icp_prediction"]["icp_data"]["total_no_of_offices"] and "Ideal sites network" in erg_product and erg_product["Ideal sites network"]:
                         if status and not self.ideal_sites_network_match_status(diary,erg_product["Ideal sites network"]):
                             status = False
-                    print "--S---",status        
+                        print "--S---",status        
                     erg_product["Enterprise Type"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Enterprise Type"])
                     if "Enterprise Type" in erg_product and erg_product["Enterprise Type"]:
-                        status = True
                         if status and not self.enterprise_type_match_status(diary,erg_product):
                             status = False
-                    # print "No. Of users : " ,erg_product.get("No. Of users")
-                    # print "ICP No. Of users: " , diary["icp_prediction"]["icp_data"]["employees"]
+                        print "--Ent---",status
                     print "--Final---",status
-                    print "--**---"*20
+                    print "--**---"*7
                     self.gen_response(diary,erg_product,status)
         except Exception:
             print traceback.format_exc()

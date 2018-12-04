@@ -871,7 +871,7 @@ app.get('/ui/v2', function(req,res){
           }
 
 
-      // console.log("login flag ==>", config.production_server);
+      console.log("login flag ==>", req.session.prev_path);
        if (config.production_server){                //explicity for server
           if (req.isAuthenticated()) {
 
@@ -879,16 +879,18 @@ app.get('/ui/v2', function(req,res){
             if (!invalid_user) {
                 return res.redirect('/notaccess');
             } else {
-              if (req.session.username && req.session.type ) {
-                  if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
-                      req.session.email = "vineet.anshuman@tatacommunications.com"
-                  }
-                  getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-                  res.render('asmiv2', {message: ''});
-                  return;
-              }
-            }
+                    // redirect if only if tUrl is present, to preserve # values
+                    if(req.query.tUrl) {
+                      return  res.redirect(req.query.tUrl);
+                    }
+                      if (req.session.username && req.session.type ) {
+                          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+                          res.render('asmiv2', {message: ''});
+                          return;
+                      }
+                }
          } else {
+           console.log("here in else");
            res.redirect('/');
          }
         } else  {

@@ -18,6 +18,7 @@ class IntentData(object):
         else:
             mongo_conn = MongoClient()
         self.resolution_obj = AddResolution()
+        self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.blended_intent_collection = mongo_conn["tata_sfdc_data"]["blended_intent"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -74,24 +75,6 @@ class IntentData(object):
         mongo_list.append(record)
         return mongo_list
 
-    def icp_format(self,mongo_list):
-        response = []
-        # ['Project_ID', 'end_date', 'Website_Intent_Locations', 'Intent_Topic', 'Response', 'B2B_Intent_Locations', 'B2B Intent', 'Account_Name', 'Website Intent', 'Weekly_Status', 'Intent_Category', 'start_date', 'Final_Category']
-        for d in mongo_list:
-            try:
-                if  set(['Intent_Topic',  'B2B Intent', 'Account_Name', 'Website Intent', 'Intent_Category', 'Final_Category']).issubset(set(d.keys())):
-                    response.append({
-                        'intent_topic' : d["Intent_Topic"],
-                        'b2b_intent_count' : d["B2B Intent"].get('Month',0),
-                        'account_name' : d["Account_Name"],
-                        'website_intent_count' : d["Website Intent"].get('Month',0),
-                        'intent_category' : d["Intent_Category"],
-                        'final_category': d["Final_Category"],
-                    })
-            except Exception:
-                print traceback.format_exc()
-        return response
-
     def main(self, gjob, gdata):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
@@ -110,7 +93,11 @@ class IntentData(object):
             company_dict = json_data["company_data"][0]
             if company_dict:
                 matched_docs = []
-                matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(company_dict['SFAccounts_Name']) + r"$", "$options":"i"}}))
+                account_id_c = self.sfaccounts_collection.find_one({"Id": company_dict["SFAccounts_Id"]},{"Account_ID__c":1,"_id":0})["Account_ID__c"]
+                matched_docs = list(self.blended_intent_collection.find({"ID": account_id_c}))
+                if matched_docs: print "\tMatched by account_id_c"
+                if not matched_docs:
+                    matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(company_dict['SFAccounts_Name']) + r"$", "$options":"i"}}))
                 if not matched_docs:
                     comp_name = self.get_matched_company_name(company_dict)
                     if comp_name:
@@ -121,16 +108,13 @@ class IntentData(object):
                     result = [a[0] for a in itertools.groupby(mongo_list)]
                     for d in result:
                         d = self.dates_to_week(d)
-                        blended_dict.setdefault(d['Intent_Category'],{}).setdefault(d['Intent_Topic'],[]).append(d)
+                        blended_dict.setdefault(d['Intent_Category'].strip(),{}).setdefault(d['Intent_Topic'],[]).append(d)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
 
-        if "module_name" in json_data and json_data["module_name"] in ["icp_prediction"]:
-                intent_data['intent_data'] = self.icp_format(mongo_list)
-        else:
-            intent_data['intent_data'] = blended_dict
-            if blended_dict and json_data.get('opportunity_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
-                intent_data["default_filter_value"] = lob_mapping_dict[json_data['opportunity_page_data']['updated_lob']]
+        intent_data['intent_data'] = blended_dict
+        if blended_dict and json_data.get('opportunity_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
+            intent_data["default_filter_value"] = lob_mapping_dict[json_data['opportunity_page_data']['updated_lob']]
 
         if "icp_prediction" in json_data and json_data["icp_prediction"]:
             json_data["source_data"] = intent_data

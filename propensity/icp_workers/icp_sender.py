@@ -58,7 +58,7 @@ class ICP_Predict(object):
 
     def right_to_play_match_status(self,diary,instant):
         pass
-    
+
     def region_match_status(self,diary,region_rec):
         matched_region =  False
         try:
@@ -141,8 +141,8 @@ class ICP_Predict(object):
             print traceback.format_exc()
         try:
             finalResult = []
-            for rule in EnterpriseRule: 
-                matched = False 
+            for rule in EnterpriseRule:
+                matched = False
                 if(re.findall('^Tier\s?(\d{1})\/(\d{1})\/(\d{1})$', rule, flags=re.I)):
                     # print("Tier 1/2/3")
                     result = self.regularExp('(\d{1})\/(\d{1})\/(\d{1})', rule, 'enterprise_rule')
@@ -157,7 +157,7 @@ class ICP_Predict(object):
                     # print("Both Tier 1 and Tier 2/3") # "Both Tier 1 and Tier 2/3", "Both Tier 1 and Tier 2/3 Global"
                     result = self.regularExp('(\d{1}\/?\d{,1})\s?&?(?:and)?\s?Tier\s?(\d{,1}\/?\d{,1})\s?(.*)', rule, 'enterprise_rule')
                     if tierType == 'Tier '+str(result[0]) or tierType == 'Tier '+str(result[1]):
-                        if result[2]: 
+                        if result[2]:
                             if int(refDict['no_of_countries'] or 0) > 1:
                                 matched = True
                         else: matched = True
@@ -165,21 +165,21 @@ class ICP_Predict(object):
                     # print("Tier 2/3 with non TopX SI") # "Tier 2/3 with non TopX SI"
                     result = self.regularExp('(\d{,1}\/?\d{,1}\/?\d{,1})\s?(?:with)(out)?\s?(non)?\s?(.+)', rule, 'enterprise_rule')
                     accountFlag = False
-                    if result[1] or result[2]: 
+                    if result[1] or result[2]:
                         if 'Top X' != refDict['account_rtm'].strip(): accountFlag = True
                     elif 'Top X' == refDict['account_rtm'].strip(): accountFlag = True
                     if tierType == 'Tier '+str(result[0]) and accountFlag:
                         matched = True
                 elif(re.findall('^Tier\s?(\d{,1}\/?\d{,1}\/?\d{,1})\s?(.+)$', rule, flags=re.I)):
                     # "Tier 2/3 Multi National Company", "Tier 2/3 enterprises", "Tier 1 Global companies", "Tier 2/3 regional players"
-                    # print("Tier 2/3 Multi National Company") 
+                    # print("Tier 2/3 Multi National Company")
                     result = self.regularExp('(\d{1}\/?\d{,1}\/?\d{,1})\s?(.+)', rule, 'enterprise_rule',)
                     result[1] = result[1].lower()
                     if result[1].startswith('multi national') or result[1].startswith('enterprise') or result[1].startswith('global'):
                         if tierType == 'Tier '+str(result[0]) and int(refDict['no_of_countries'] or 0) > 1:
                             matched = True
                     elif result[1].startswith('regional'):
-                        regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0) 
+                        regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0)
                         if tierType == 'Tier '+str(result[0]) and regionCount > 0:
                             matched = True
                 elif(re.findall('Tier\s?(\d{,1}\/?\d{,1})', rule, flags=re.I)):
@@ -194,9 +194,9 @@ class ICP_Predict(object):
                         matched = True
                 elif refDict['account_rtm'].strip() == 'Direct':
                     matched = True
-        
+
                 finalResult.append(matched)
-                
+
         except Exception as e:
             print(traceback.format_exc())
         # print "Enterprise Status : ",   (any(finalResult))
@@ -206,7 +206,7 @@ class ICP_Predict(object):
         # globalFlag = etFlag = False
         # if refDict['global_250'] and refDict['global_250'].strip().lower() == 'no': globalFlag = True
         # if refDict['et500_yes_no'] and refDict['et500_yes_no'].strip().lower() == 'no': etFlag = True
-        # 
+        #
         # tierType = ''
         # if (globalFlag & etFlag): tierType = 'Tier 2/3'
         # elif (globalFlag | etFlag): tierType = 'Tier 1'
@@ -257,6 +257,7 @@ class ICP_Predict(object):
     def global_footprint_match_status(self,diary,keyword):
         matched = False
         print "--->Global Footprint"
+        # import pdb; pdb.set_trace()
         try:
             if keyword:
                 keyword = keyword[0]
@@ -272,7 +273,7 @@ class ICP_Predict(object):
                     if int(refDict['no_of_countries'] or 0) > operand:
                         matched = True
                 elif(region == 'regions'):
-                    regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0) 
+                    regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0)
                     if regionCount > operand:
                         matched = True
             elif keyword.startswith("less than"):
@@ -282,7 +283,7 @@ class ICP_Predict(object):
                     if int(refDict['no_of_countries'] or 0) < operand:
                         matched = True
                 elif(region == 'regions'):
-                    regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0) 
+                    regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0)
                     if regionCount < operand:
                         matched = True
             elif keyword == 'domestic':
@@ -316,13 +317,13 @@ class ICP_Predict(object):
             elif keyword == "multi geography deployment preferred (us, eu, apac)":
                 if ((int(refDict['no_of_offices_in_north_america'] or 0) or int(refDict['americas_region_presence_no_of_offices'] or 0)) and (int(refDict['europe_region_presence_no_of_offices'] or 0) or int(refDict['no_of_offices_in_uk'] or 0) or int(refDict['no_of_offices_in_france'] or 0) or int(refDict['no_of_offices_in_germany'] or 0) or int(refDict['no_of_offices_in_rest_of_europe'] or 0)) and (int(refDict['apac_region_presence_no_of_offices'] or 0) or int(refDict['no_of_offices_in_australia'] or 0) or int(refDict['no_of_offices_in_singapore'] or 0) or int(refDict['no_of_offices_in_japan'] or 0) or int(refDict['no_of_offices_in_hongkong'] or 0) or int(refDict['no_of_offices_in_rest_of_apac'] or 0))):
                     matched = True
-            else: 
+            else:
                 pattern = '(\d{1,})\s?(\+*)\s*(countries|regions)*'
                 operand, operator, region = self.regularExp(pattern, keyword)
                 if(region == 'countries' or region == ''):
                     matched = eval(refDict['no_of_countries']+str(operator)+str(operand))
                 elif(region == 'regions'):
-                    regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0) 
+                    regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0)
                     if regionCount > operand:
                         matched = True
         except Exception:
@@ -361,7 +362,7 @@ class ICP_Predict(object):
                         if(int(refDict['total_no_of_offices'] or 0) >= result[0]):
                             matched = True
                     elif(keyword == 'regional multi-country'):
-                        regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0) 
+                        regionCount = int(refDict['americas_region_presence_no_of_offices'] or 0) + int(refDict['apac_region_presence_no_of_offices'] or 0) + int(refDict['europe_region_presence_no_of_offices'] or 0)
                         if regionCount > 0:
                             matched = True
                     elif(keyword == 'north america & apac'):
@@ -404,7 +405,7 @@ class ICP_Predict(object):
         total_offices = sample_dict["total_no_of_offices"]
         if total_offices != 0:
                      # "usa": sample_dict[""]
-            try: 
+            try:
                 estate_major_countries_dict = {
                     "uk": (sample_dict["no_of_offices_in_uk"] / float(total_offices)) * 100,
                     "germany": (sample_dict["no_of_offices_in_germany"] / float(total_offices)) * 100,
@@ -429,7 +430,7 @@ class ICP_Predict(object):
                     "apac_region" : (sample_dict["apac_region_presence_no_of_offices"] / float(total_offices)) * 100,
                     "india_region" : (sample_dict["no_of_offices_in_india"] / float(total_offices)) * 100
                 }
-            
+
                 if re.compile(r"<\d*%").search(estate):
                     if re.compile(r"40").search(estate) and re.compile(r" any 1|one major country").search(estate):
                         #US, UK, DE(Germany), JP or FR
@@ -437,27 +438,27 @@ class ICP_Predict(object):
                             if value < 40.0:
                                 result = True
                                 break
-            
+
                     elif re.compile(r"40").search(estate) and re.compile(r"any 1|one country").search(estate):
                         estate_countries_dict = estate_countries_dict.update(estate_major_countries_dict)
                         for key ,value in estate_countries_dict.items():
                             if value < 40.0:
                                 result = True
                                 break
-            
+
                     elif re.compile(r"40").search(estate) and re.compile(r"in any 1|one country").search(estate):
                         estate_countries_dict = estate_countries_dict.update(estate_major_countries_dict)
                         for key ,value in estate_countries_dict.items():
                             if value < 40.0:
                                 result = True
                                 break
-            
+
                     elif re.compile(r"40").search(estate) and re.compile(r"any 1|one region").search(estate):
                         for key ,value in estate_region_dict.items():
                             if value < 40.0:
                                 result = True
                                 break
-            
+
                     elif re.compile(r"40").search(estate) and re.compile(r"1|one region").search(estate):
                         for key ,value in estate_region_dict.items():
                             if value < 40.0:
@@ -474,12 +475,12 @@ class ICP_Predict(object):
                             result = True
                         elif region == "india" and  estate_region_dict["india_region"] < 40.0:
                             result = True
-            
+
                 elif re.compile(r">\d*%").search(estate):
                     if re.compile(r"60").search(estate) and re.compile(r"India").search(estate):
                         if estate_countries_dict["india"] > 60.0 or estate_region_dict["india_region"] > 60.0:
                             result = True
-            
+
                     elif re.compile(r"40").search(estate) and re.compile(r"India").search(estate):
                         if estate_countries_dict["india"] > 40.0 or estate_region_dict["india_region"] > 40.0:
                             result = True
@@ -613,20 +614,20 @@ class ICP_Predict(object):
         except Exception:
             print traceback.format_exc()
         return result
-    
+
     def blended_category_operation(self,blended_intent_data):
         category = ""
         try:
             response_dict = {
-                "supporting_action": "", 
-                "description": "", 
+                "supporting_action": "",
+                "description": "",
                 "primary_action": "",
                 "engagment_on_tcl_website":"no",
                 "engagment_on_other websites/journals/review portals":"no"
             }
             if blended_intent_data and "final_category" in blended_intent_data:
                category = blended_intent_data["final_category"]
-            if category: response_dict = self.blended_category_map[category] 
+            if category: response_dict = self.blended_category_map[category]
         except Exception:
             print traceback.format_exc()
         response_dict["final_category"] = category
@@ -896,7 +897,7 @@ class ICP_Predict(object):
                         print "--H---", status
                     if "No. Of users" in erg_product and erg_product["No. Of users"]:
                         if not diary["icp_prediction"]["icp_data"]["employees"] and "employees" in diary["icp_prediction"]["overview"] and diary["icp_prediction"]["overview"]["employees"]:
-                            diary["icp_prediction"]["icp_data"]["employees"] = diary["icp_prediction"]["overview"]["employees"]
+                            diary["icp_prediction"]["icp_data"]["employees"] = str(diary["icp_prediction"]["overview"]["employees"])
                             # print "No. Of users : " ,erg_product.get("No. Of users")
                             # print "ICP No. Of users: " , diary["icp_prediction"]["icp_data"]["employees"]
                         if diary["icp_prediction"]["icp_data"]["employees"] and status and not self.no_of_users_match_status(diary,erg_product["No. Of users"]):
@@ -917,7 +918,7 @@ class ICP_Predict(object):
                     if diary["icp_prediction"]["icp_data"]["total_no_of_offices"] and "Ideal sites network" in erg_product and erg_product["Ideal sites network"]:
                         if status and not self.ideal_sites_network_match_status(diary,erg_product["Ideal sites network"]):
                             status = False
-                        print "--S---",status        
+                        print "--S---",status
                     erg_product["Enterprise Type"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Enterprise Type"])
                     if "Enterprise Type" in erg_product and erg_product["Enterprise Type"]:
                         if status and not self.enterprise_type_match_status(diary,erg_product):
@@ -928,6 +929,8 @@ class ICP_Predict(object):
                     self.gen_response(diary,erg_product,status)
         except Exception:
             print traceback.format_exc()
+        import pdb; pdb.set_trace()
+
         try:
             data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
             for user_data in instant["response_to"]:

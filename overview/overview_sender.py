@@ -171,7 +171,8 @@ class OverviewSender(object):
                         overview_dict = {
                             "class":overview_json.get("overview",{}).get("class",""),
                             "industry" : overview_json.get("overview",{}).get("industry_type",""),
-                            "account_rtm": overview_json.get("overview",{}).get("account_rtm","")
+                            "account_rtm": overview_json.get("overview",{}).get("account_rtm",""),
+                            "employees": overview_json.get("overview",{}).get("employees","")
                         }
                         instant_["source_data"] = overview_dict
                         instant_["source_name"] = "overview"

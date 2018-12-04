@@ -257,7 +257,6 @@ class ICP_Predict(object):
     def global_footprint_match_status(self,diary,keyword):
         matched = False
         print "--->Global Footprint"
-        # import pdb; pdb.set_trace()
         try:
             if keyword:
                 keyword = keyword[0]
@@ -929,8 +928,6 @@ class ICP_Predict(object):
                     self.gen_response(diary,erg_product,status)
         except Exception:
             print traceback.format_exc()
-        import pdb; pdb.set_trace()
-
         try:
             data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
             for user_data in instant["response_to"]:

@@ -870,8 +870,6 @@ app.get('/ui/v2', function(req,res){
             req.session.prev_path = req.query.tUrl.replace('%23', '#');
           }
 
-
-      console.log("login flag ==>", req.session.prev_path);
        if (config.production_server){                //explicity for server
           if (req.isAuthenticated()) {
 
@@ -880,17 +878,16 @@ app.get('/ui/v2', function(req,res){
                 return res.redirect('/notaccess');
             } else {
                     // redirect if only if tUrl is present, to preserve # values
-                    if(req.query.tUrl) {
-                      return  res.redirect(req.query.tUrl);
+                    if (req.query.tUrl) {
+                        return  res.redirect(req.query.tUrl);
                     }
-                      if (req.session.username && req.session.type ) {
-                          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-                          res.render('asmiv2', {message: ''});
-                          return;
-                      }
+                    if (req.session.username && req.session.type ) {
+                        getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+                        res.render('asmiv2', {message: ''});
+                        return;
+                     }
                 }
          } else {
-           console.log("here in else");
            res.redirect('/');
          }
         } else  {
@@ -899,16 +896,19 @@ app.get('/ui/v2', function(req,res){
             req.session.type = "analyst"
             req.session.user_id = 1;
             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+            if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+                req.session.email = "vineet.anshuman@tatacommunications.com"
+            }
+            // redirect if only if tUrl is present, to preserve # values
+            if (req.query.tUrl) {
+                return res.redirect(req.query.tUrl);
+            }
+            if (req.session.username && req.session.type ) {
+                getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+                res.render('asmiv2', {message: ''});
+                return;
+             }
         }
-
-        if (req.session.username && req.session.type ) {
-          if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
-              req.session.email = "vineet.anshuman@tatacommunications.com"
-          }
-            getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-            res.render('asmiv2', {message: ''});
-        }
-
 });
 
 

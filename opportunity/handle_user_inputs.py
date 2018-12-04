@@ -169,7 +169,7 @@ class UserInputs(object):
             account_id = self.sfdeals_collection.find_one({"Id": opportunity_id})["AccountId"]
             data_for_preview["id"] = self.mail_obj.getNewID()
 
-            opp_link = self.server_path + "/ui/v2/#/show-opportunities/{account_id}/{opportunity_id}".format(account_id=account_id, opportunity_id=opportunity_id)
+            opp_link = self.server_path + "/ui/v2/%23/show-opportunities/{account_id}/{opportunity_id}".format(account_id=account_id, opportunity_id=opportunity_id)
             default_redirect = self.default_redirect.format(server_path=self.server_path, actual_link=opp_link, emailer_id=data_for_preview["id"])
             for key, data_list in filtered_data.items():
                 modified_data = []
@@ -193,6 +193,35 @@ class UserInputs(object):
                 data_for_preview[key] = modified_data
             data_for_preview["asmi_statement_count"] = len(data_for_preview.get("asmi_statements",[]))
             data_for_preview["analyst_recommendations_count"] = len(data_for_preview.get("analyst_recommendations",[]))
+            account_deals_info = self.get_account_deals_info(opportunity_id)
+            data_for_preview.update(account_deals_info)
+
+            data_for_preview["analyst_name"] = json_data["username"]
+            data_for_preview["analyst_email"] = json_data["email"]
+            data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"
+            if json_data.get("send", False):
+                address_dict = {"to":json_data["to_email"], "cc":json_data["cc_email"]}
+                data_for_preview["toaddrs_dict"] = address_dict
+                self.check_missing_company_dicts(json_data, address_dict)
+            data_for_preview["server_path"] = self.server_path
+            data_for_preview["opportunity_redirection"] = default_redirect
+            preview_html = self.mail_obj.main(data_for_preview)
+        except Exception as e:
+            print "Error in save_emailer:\n", traceback.format_exc(), e
+        if not json_data.get("send", False):
+            emailer_data = {
+                "socket_id": json_data["uId"],
+                "data": {
+                    "emailer_id": data_for_preview.get("id",""),
+                    "html": preview_html
+                    }
+                }
+            socketIO.emit(str(self.socket_name_mapping["save_emailer"]), emailer_data)
+            print "\tfinal preview sent..!!"
+
+    def get_account_deals_info(self, opportunity_id):
+        data_dict = {}
+        try:
             mongo_doc = list(self.sfdeals_collection.aggregate([
                 {"$match":{"Id":opportunity_id}},
                 {"$lookup": {
@@ -217,32 +246,13 @@ class UserInputs(object):
                     "_id":0
                     }}
                 ]))
-            data_for_preview.update(mongo_doc[0])
-            company_dict = self.mongo_obj.get_company_dict(data_for_preview["account_id"])
+            data_dict = mongo_doc[0]
+            company_dict = self.mongo_obj.get_company_dict(data_dict["account_id"])
             company_logo = self.logo_crawler.get_image_link(company_dict) if company_dict else ""
-            data_for_preview["logo_path"] = company_logo if company_logo else "logo_images/company.jpg"
-            data_for_preview["analyst_name"] = json_data["username"]
-            data_for_preview["analyst_email"] = json_data["email"]
-            data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"
-            if json_data.get("send", False):
-                address_dict = {"to":json_data["to_email"], "cc":json_data["cc_email"]}
-                data_for_preview["toaddrs_dict"] = address_dict
-                self.check_missing_company_dicts(json_data, address_dict)
-            data_for_preview["server_path"] = self.server_path
-            data_for_preview["opportunity_redirection"] = default_redirect
-            preview_html = self.mail_obj.main(data_for_preview)
+            data_dict["logo_path"] = company_logo if company_logo else "logo_images/company.jpg"
         except Exception as e:
-            print "Error in save_emailer:\n", traceback.format_exc(), e
-        if not json_data.get("send", False):
-            emailer_data = {
-                "socket_id": json_data["uId"],
-                "data": {
-                    "emailer_id": data_for_preview.get("id",""),
-                    "html": preview_html
-                    }
-                }
-            socketIO.emit(str(self.socket_name_mapping["save_emailer"]), emailer_data)
-            print "\tfinal preview sent..!!"
+            print "Error in get_account_deals_info:\n", traceback.format_exc(), e
+        return data_dict
 
     def check_missing_company_dicts(self,json_data, address_dict):
         try:
@@ -345,6 +355,34 @@ class UserInputs(object):
                 }
             print data_to_save
             self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$push":{"data_requests":data_to_save}}, upsert=True)
+
+            ######### mailer part ##########
+            widget_mapping = {
+                "recent_news": "Recent News",
+                "chase_content": "Chase Content",
+                "contacts": "Contacts",
+                "blended_intent": "Blended Intent",
+                "case_studies": "Case Studies",
+                "predictive_data": "Products With Potential To Sell",
+                "contracts_info": "Contracts",
+                "vendor_data": "Vendor landscape",
+                "competitors_data": "Competitor Analysis",
+                "relationship_analysis": "Relationship analysis"
+                }
+            account_deals_info = self.get_account_deals_info(opportunity_id)
+            account_deals_info.update(data_to_save)
+            opp_link = self.server_path + "/ui/v2/%23/show-opportunities/{account_id}/{opportunity_id}".format(account_id=account_deals_info["account_id"], opportunity_id=opportunity_id)
+            toaddrs_dict = {"to":["shashank@lightinfosys.com"], "cc":["sanjeev.nair2@tatacommunications.com"]}
+            account_deals_info.update({
+                "widget_name": widget_mapping.get(data_to_save["widget_key"], data_to_save["widget_key"].replace("_"," ").title()),
+                "opportunity_redirection": self.default_redirect.format(server_path=self.server_path, actual_link=opp_link, emailer_id=""),
+                "server_path": self.server_path,
+                "toaddrs_dict": toaddrs_dict
+                })
+            self.mail_obj.send_data_request_mail(account_deals_info)
+            self.user_inputs_collection.update(
+                {"opportunity_id": opportunity_id, "data_requests": {"$elemMatch": data_to_save}},
+                {"$set":{"data_requests.$.toaddrs_dict":toaddrs_dict}})
         except Exception as e:
             print "Error in save_data_requests:\n", traceback.format_exc(), e
 

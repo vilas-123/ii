@@ -467,21 +467,24 @@ class Opportunity(object):
         return data_requests
 
     def track_feedback(self, json_data):
-        ask_feedback = False
+        ask_feedback = True
         try:
+            mongo_check = False
             current_date = datetime.utcnow()
             mongo_doc = list(self.opportunity_feedback_collection.find({"email": json_data["email_id"]},{"_id":0}))
             if mongo_doc:
-                last_feedback_date = datetime.utcfromtimestamp(max(map(lambda x:int(x["time"]), mongo_doc))/ 1000)
-                if datetime.strftime(current_date,"%d-%b-%Y") != datetime.strftime(last_feedback_date,"%d-%b-%Y") and (current_date - timedelta(hours=2)) >= last_feedback_date:
-                    ask_feedback = True
-            if ask_feedback:
+                last_feedback_date = datetime.utcfromtimestamp(max(map(lambda x:int(x["time"]), mongo_doc)) / 1000)
+                if datetime.strftime(current_date,"%d-%b-%Y") == datetime.strftime(last_feedback_date,"%d-%b-%Y") or (current_date - timedelta(hours=2)) <= last_feedback_date:
+                    ask_feedback = False
+                    mongo_check = True
+
+            if not ask_feedback and not mongo_check:
                 fetch_query = "SELECT DATE(from_unixtime(createdOn)),COUNT(*) FROM trackv2_logs where opportunityId='{opp_id}' GROUP BY DATE(from_unixtime(createdOn))".format(opp_id=json_data["opportunity_id"])
                 self.cursor.execute(fetch_query)
                 sql_results = self.cursor.fetchall()
                 self.db.commit()
-                if len(sql_results)<5:
-                    ask_feedback = False
+                if len(sql_results) >= 5:
+                    ask_feedback = True
         except Exception as e:
             print "Error in track_feedback:\n", traceback.format_exc(), e
         return ask_feedback

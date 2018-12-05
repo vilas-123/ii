@@ -938,7 +938,7 @@ app.get('/ui/propensity', function(req,res){
                       req.session.email = "vineet.anshuman@tatacommunications.com"
                   }
                   getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-                  res.render('asmiv2-propensity', {message: ''});
+                  res.render('asmiv2-propensity', {message: ''}); 
                   return;
               }
             }

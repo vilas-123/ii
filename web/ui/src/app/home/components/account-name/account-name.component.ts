@@ -46,18 +46,18 @@ export class AccountNameComponent implements OnInit {
     }, 200)
 
     // for normal
-    // setTimeout (() => {
-    //   if(!this.propensity_page){
-    //     this.router.navigate(['/company-details/'+accountData.account_id]);
-    //   }else{
-    //     this.router.navigate(['/propensity/'+accountData.account_id]);
-    //   }
-    // }, 500);
+    setTimeout (() => {
+      if(!this.propensity_page){
+        this.router.navigate(['/company-details/'+accountData.account_id]);
+      }else{
+        this.router.navigate(['/propensity/'+accountData.account_id]);
+      }
+    }, 500);
 
     // only for Propensity
-    setTimeout (() => {
-        this.router.navigate(['/'+accountData.account_id]);
-    }, 500);
+    // setTimeout (() => {
+    //     this.router.navigate(['/'+accountData.account_id]);
+    // }, 500);
   }
 
   public opportunitieClick(card,accountData) {

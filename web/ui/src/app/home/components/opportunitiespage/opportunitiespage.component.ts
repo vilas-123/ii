@@ -346,7 +346,7 @@ export class OpportunitiespageComponent implements OnInit {
             this.hideFrom = false;
             this.showFromMsg = false;
             console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback);
-          }, 1000);
+          }, 20000);
 
           
           

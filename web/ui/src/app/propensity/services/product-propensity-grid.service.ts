@@ -33,10 +33,12 @@ export class ProductPropensityGridService {
   }
 
   //get chart Data
-  getChartData() {
+  getChartData() {    
     return this.socket
         .fromEvent("propensity_grid_data_to_ui")
-        .pipe(map( data => { return data; } ));
+        .pipe(map( data => { 
+          return data; 
+        } ));
   }
 }
  

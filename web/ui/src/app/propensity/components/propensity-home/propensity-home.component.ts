@@ -19,7 +19,7 @@ export class PropensityHomeComponent implements OnInit {
   resultHT:number;
   headSpace:number;
   allData:any = {"user_statistics":{}, "companies":[]}
-  propensity_page: boolean = false;
+  propensity_page: boolean = true;
   ngOnDestroy(): void {
     if(this.opSubscription){
       this.opSubscription.unsubscribe();
@@ -37,7 +37,8 @@ opSubscription : Subscription;
   ) { }
 
   ngOnInit() {
-
+    console.log("====================================,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,");
+    
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -48,14 +49,17 @@ opSubscription : Subscription;
       this.headSpace = this.headerHt;
     } 
 
-
+    this.common.changeMsgType(false);
 
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
       this.allData = JSON.parse(localStorage.getItem("searchData"));
       localStorage.removeItem("searchData");
+      
+      
     } else {
       this.opService.sendInit({});
+      console.log("called hherer");
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
@@ -63,6 +67,7 @@ opSubscription : Subscription;
                 this.common.changeMsgType(false);
                 this.common.changeType(false)
                 this.allData = msg;
+                console.log("all data", msg);
                 if(!this.common.isEmpty(msg.page) && msg.page == 'propensity_page'){
                   this.propensity_page = true;
                 }else{

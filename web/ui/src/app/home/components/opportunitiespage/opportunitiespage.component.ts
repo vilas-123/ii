@@ -3,7 +3,7 @@ import { ActivatedRoute, Params } from '@angular/router';
 import { Location } from '@angular/common';
 import { CompanyDetailsService } from '../../../company-details/services/company-details.service';
 import { Subscription } from 'rxjs';
-import {FormControl} from '@angular/forms';
+import {FormControl, NgForm} from '@angular/forms';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { Router } from '@angular/router';
 import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
@@ -37,7 +37,7 @@ export class OpportunitiespageComponent implements OnInit {
   product_lob:any;
   region:any;
   owner_name:any;
-  total_mrc:any;
+  total_mrc:any; 
   stage_name:any;
   insights_total_count:any;
   insights_total_mrc:any;
@@ -45,7 +45,7 @@ export class OpportunitiespageComponent implements OnInit {
   insights_user_opportunities_mrc:any;
   company_id:any;
   opportunity_id:any;
-  contractStatement:any;
+  contractStatement:any; 
   contactStatement:any;
   logo_path:any;
   total_revenue:any;
@@ -170,6 +170,9 @@ export class OpportunitiespageComponent implements OnInit {
   pdflayout:boolean = false;
   region_question_panel:boolean = false;
 
+  hideFrom = false;
+  showFromMsg = false;
+
   // added for open div by url
   @ViewChild('contactsTag') contactsTag: ElementRef;
   @ViewChild('contracts_info_dataTag') contracts_info_dataTag: ElementRef;
@@ -191,6 +194,23 @@ export class OpportunitiespageComponent implements OnInit {
 
   isClicked = [];
   selectedOption_venders: any = 'All';
+  feedbackPopup = false;
+
+  feedbackData:any = [
+    {name:'News',key:'recent_news',rating: '',comment:''},
+    {name:'Chase Content',key:'chase_content',rating: '',comment:''},
+    {name:'Contacts',key:'contacts',rating: '',comment:''},
+    {name:'Weekly Intent Chart',key:'blended_intent',rating: '',comment:''},
+    {name:'Case Studies',key:'case_studies',rating: '',comment:''},
+    {name:'Products With Potential to Sell',key:'predictive_data',rating: '',comment:''},
+    {name:'ICT Expense',key:'ict_data',rating: '',comment:''},
+    {name:'Relationship analysis',key:'relationship_analysis',rating: '',comment:''},
+    {name:'Vendor Landscape',key:'vendor_data',rating: '',comment:''},
+    {name:'Competitor Analysis',key:'competitors_data',rating: '',comment:''},
+  ]
+  sendFeedBackArr = [];
+
+
 
   constructor(private route: ActivatedRoute,
     private companyDetailsService : CompanyDetailsService,
@@ -518,11 +538,11 @@ export class OpportunitiespageComponent implements OnInit {
             //show recommendation
             this.recommendationData['predictive_data'] = this.createRecommendations("predictive_data", msg.opportunity_data.predictive_data);
 
-            this.setDataStatus("Products With Potential Sell");
+            this.setDataStatus("Products With Potential to Sell");
 
           } else {
             this.ICPHasData = true;
-            this.toRequestSentDataArrFun({name:'Products With Potential Sell',key:'predictive_data'});
+            this.toRequestSentDataArrFun({name:'Products With Potential to Sell',key:'predictive_data'});
           }
           // to get ict_data data
           if (!this.common.isEmpty(msg.opportunity_data.ict_data) && !this.common.isEmpty(msg.opportunity_data.ict_data.statement)) {
@@ -688,6 +708,31 @@ export class OpportunitiespageComponent implements OnInit {
     });
   }
 
+
+  closePopUp() {
+    this.feedbackPopup = false;
+  }
+
+  onSubmit(f: NgForm) {
+    this.sendFeedBackArr = [];
+    for (let index = 0; index < this.feedbackData.length; index++) {
+      const element = f.value["value_"+this.feedbackData[index].key];
+      const element1 = f.value["rating_"+this.feedbackData[index].key];
+      if(element1 == ''){
+        this.sendFeedBackArr.push({key:this.feedbackData[index].key,rating: 0,comment:element})
+      }else{
+        this.sendFeedBackArr.push({key:this.feedbackData[index].key,rating: element1,comment:element})
+      }
+    }
+    let SendData = { 'feedback_data' : this.sendFeedBackArr,"account_id": this.accId,"opportunity_id": this.opportunityId,}
+    this.companyDetailsService.sendFeedBackFromData(SendData);
+    f.reset();
+    this.hideFrom = true;
+    this.showFromMsg = true
+    setTimeout(() => {
+      this.feedbackPopup = false;
+    }, 3000);
+  }
 
 
   openpdf() {
@@ -869,9 +914,11 @@ export class OpportunitiespageComponent implements OnInit {
     this.detailed_view_statement= "";
     this.market_movements_questions_statement= "";
     this.region_question_statement= "";
-
+    setTimeout(() => {
+      this.feedbackPopup = true;
+    }, 20000);
   }
-
+ 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
     // console.log('typwe',type);

@@ -65,7 +65,7 @@ class UserInputs(object):
             # self.server_path = 'http://115.110.89.110:7054'
             self.server_path = "https://asmiuat.com"
         else:
-            self.server_path = "http://localhost:7054"
+            self.server_path = "http://{}:7054".format(self.config["serverip"])
         self.specific_widget_redirect = "{server_path}/ui/v2/?tUrl={actual_link}?tabname={tab_key}&source=email&emailerId={emailer_id}"
         self.default_redirect = "{server_path}/ui/v2/?tUrl={actual_link}?emailerId={emailer_id}"
 

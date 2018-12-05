@@ -1,6 +1,7 @@
 import re
 import json
 import MySQLdb
+import urllib
 import traceback
 from copy import deepcopy
 from bs4 import BeautifulSoup
@@ -29,12 +30,18 @@ class Opportunity(object):
             mongo_conn = MongoClient()
         self.mongo_obj = MongoGetStore()
         self.competitor_obj = Competitor()
+
+        # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
+        # production_client = MongoClient(uri)
+        # production_sfdc_database = production_client.predictive
+        # self.maroon_scores_collections = production_sfdc_database["maroonScore"]
+        self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
+        
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.lob_mapping_collection = mongo_conn["tata_sfdc_data"]["lob_mapping"]
         self.chase_content_collection = mongo_conn["tata_sfdc_data"]["ChaseContent"]
         self.cust_reference_collection = mongo_conn["tata_sfdc_data"]["CustomerRefrences"]
-        self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
         self.user_inputs_collection = mongo_conn["tata_sfdc_data"]["opportunity_user_inputs"]
         self.unidentified_lob_collection = mongo_conn["tata_sfdc_data"]["unidentified_lob"]
         self.opportunity_feedback_collection = mongo_conn["tata_sfdc_data"]["opportunity_feedback"]

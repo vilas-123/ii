@@ -208,7 +208,10 @@ export class OpportunitiespageComponent implements OnInit {
     {name:'Vendor Landscape',key:'vendor_data',rating: '',comment:''},
     {name:'Competitor Analysis',key:'competitors_data',rating: '',comment:''},
   ]
+
   sendFeedBackArr = [];
+  ask_feedback:boolean = true;
+
 
 
 
@@ -336,6 +339,17 @@ export class OpportunitiespageComponent implements OnInit {
         // to get opportunity data
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
+          this.ask_feedback = msg.opportunity_data.ask_feedback;
+          setTimeout(() => {
+            this.feedbackPopup = true;
+            this.hideFrom = false;
+            this.showFromMsg = false;
+            console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback);
+          }, 1000);
+
+          
+          
+          
           // to get logo and company id
           if(!this.common.isEmpty(msg.opportunity_data.logo_path)){
             this.logo_path = msg.opportunity_data.logo_path;
@@ -670,7 +684,6 @@ export class OpportunitiespageComponent implements OnInit {
               this.region_question = false;
             }
 
-
             this.setDataStatus("Competitor Analysis");
             this.competitorsDataHasData = false;
 
@@ -728,7 +741,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.companyDetailsService.sendFeedBackFromData(SendData);
     f.reset();
     this.hideFrom = true;
-    this.showFromMsg = true
+    this.showFromMsg = true;
     setTimeout(() => {
       this.feedbackPopup = false;
     }, 3000);
@@ -914,9 +927,8 @@ export class OpportunitiespageComponent implements OnInit {
     this.detailed_view_statement= "";
     this.market_movements_questions_statement= "";
     this.region_question_statement= "";
-    setTimeout(() => {
-      this.feedbackPopup = true;
-    }, 20000);
+
+
   }
  
   toRequestSentDataArrFun (type) {

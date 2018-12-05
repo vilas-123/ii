@@ -132,19 +132,22 @@ export class CompanyinfoComponent implements OnInit {
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(
             (msg: any)  => {
                  this.companyOverView = msg;
-                 console.log('companyOverViewddddddddddddddddd',JSON.stringify(msg));
+                 console.log('companyOverViewddddddddddddddddd',msg);
 
-                 if(msg && msg.hasOwnProperty('company_name') &&
-                  msg.hasOwnProperty('company_data') &&
-                  msg.company_data.hasOwnProperty('overview') &&
-                  msg.company_data.overview.hasOwnProperty('summarized_description')){
-                   this.CompanyName = msg.company_name;
-                   this.aboutCompany = msg.company_data.overview.summarized_description;
-                   this.loadOverview = true;
-                 }else {
-                  this.loadOverview = true;
-                  this.LogoAndOpphasdataOv = true;
+                 if(!this.common.isEmpty(msg)) {
+                  if(!this.common.isEmpty(msg.company_data) || !this.common.isEmpty(msg.company_name || !this.common.isEmpty(msg.company_name))) {
+                    
+                    this.CompanyName = msg.company_name;
+                    console.log('CompanyName====>',this.CompanyName);
+                    this.aboutCompany = msg.company_data.overview.summarized_description;
+                    this.loadOverview = true;
+
+                  }else {
+                    this.loadOverview = true;
+                    this.LogoAndOpphasdataOv = true;
+                   }
                  }
+
              }
           );
 

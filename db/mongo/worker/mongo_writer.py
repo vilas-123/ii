@@ -19,7 +19,8 @@ class MongoWriter(object):
         "storeRecentDev":self.storeRecentDev,
         "storeVersionData" : self.storeVersionData,
         "storeCrawlerDataStatus" :self.storeCrawlerDataStatus,
-        "storeSSData" : self.storeSSData
+        "storeSSData" : self.storeSSData,
+        "storeIcpData" : self.storeIcpData
         }
         print ("LOADED")
 
@@ -123,6 +124,23 @@ class MongoWriter(object):
                 del resp_obj["collection_name"]
             source_collection.update({"company_id": resp_obj["company_id"]}, resp_obj, upsert = True)
             print (resp_obj["company_id"], ":==>> data inserted in mongo!")
+            dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+    
+    def storeIcpData(self, resp_obj):
+        company_id = resp_obj["sfdc_id"]
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.source_db[str(collection_name)]
+        dump_status = False
+        try:
+            if "operation" in resp_obj:
+                del resp_obj["operation"]
+            if "collection_name" in resp_obj:
+                del resp_obj["collection_name"]
+            source_collection.update({"sfdc_id": company_id}, resp_obj, upsert = True)
+            print (resp_obj["sfdc_id"], ":==>> data inserted in mongo!")
             dump_status = True
         except Exception as e:
             self.log_traceback(e)

@@ -29,6 +29,7 @@ class UserInputs(object):
         self.sfdeals_collection = self.mongo_obj.sfdc_db["SFDeals"]
         self.mailer_collection = self.mongo_obj.sfdc_db["OpportunityMailer"]
         self.user_inputs_collection = self.mongo_obj.sfdc_db["opportunity_user_inputs"]
+        self.opportunity_feedback_collection = self.mongo_obj.sfdc_db["opportunity_feedback"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("emailer_worker", self.main)
@@ -386,6 +387,18 @@ class UserInputs(object):
         except Exception as e:
             print "Error in save_data_requests:\n", traceback.format_exc(), e
 
+    def save_feedback(self, json_data):
+        try:
+            delete_keys = ["uId", "userId", "user_type"]
+            for key in delete_keys:
+                if key in json_data:
+                    del json_data[key]
+            json_data["time"] = int(time.time() * 1000)
+            self.opportunity_feedback_collection.insert(json_data)
+            print "Feedback saved Successfully..!!"
+        except Exception as e:
+            print "Error in save_feedback:\n", traceback.format_exc(),e
+
     def main(self, gjob, gdata):
     # def main(self, json_data):
         print "Call received"
@@ -414,6 +427,9 @@ class UserInputs(object):
 
             if json_data.get("request_call", {}):
                 self.save_data_requests(json_data)
+
+            if json_data.get("feedback_data", {}):
+                self.save_feedback(json_data)
             ######## Opportunity Page Requests Ends ############
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e

@@ -27,6 +27,9 @@ class OpportunityMailer(object):
         account_name = data["account_name"]
         opportunity_name = data["opportunity_name"]
         opportunity_redirection = data["opportunity_redirection"]
+        first_msg = data["data_request"]["message"] if data.get("data_request","") else "You have an update for the following opportunity."
+        header_text = data["data_request"]["header"] if data.get("data_request","") else "ASMI OPPORTUNITY INSIGHTS"
+
         now = datetime.datetime.now()
         date_txt = now.strftime("%a") +", " + str(now.day) + " "+ now.strftime("%b") + " "+ str(now.year)
 
@@ -67,7 +70,7 @@ font-family: regular-font;">
             </td>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;"">
-              <span style="font-weight: 600;font-size: 14px;letter-spacing: 0.4px">ASMI OPPORTUNITY INSIGHTS</span><br><span style="font-size: 12px;line-height: 14px;">"""+ date_txt +"""</span>
+              <span style="font-weight: 600;font-size: 14px;letter-spacing: 0.4px">""" + header_text + """</span><br><span style="font-size: 12px;line-height: 14px;">"""+ date_txt +"""</span>
             </td>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;">
@@ -84,7 +87,7 @@ font-family: regular-font;">
               <p style="font-weight: 400;color: #fff;padding-bottom: 10px;
                padding-top: 10px;margin:0">
                 <span style="font-weight: 600">Hey,</span><br>
-                <span>You have an update for the following opportunity.</span>
+                <span>""" + first_msg + """</span>
               </p>
             </td>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
@@ -282,7 +285,7 @@ font-family: regular-font;">
             data = json.load(f)
         return data
 
-    def modify_html(self, html_text, data, call_type):
+    def modify_html(self, html_text, data, call_type, track_mail=False):
         try:
             server_path = data["server_path"]
             images_path_mapping = {
@@ -291,12 +294,12 @@ font-family: regular-font;">
                 "company_logo": "cid:company_logo" if call_type == "send" else (server_path + "/" + data["logo_path"])
                 }
             html_text = html_text.format(**images_path_mapping)
-            if call_type == "send":
+            if track_mail:
                 dummy_table = "<table><tbody><tr><td>"
                 tracker_img = '<img src="https://asmiuat.com/open_tracker/email_tracker.php?id=' + data["id"] + '" width="0" height="0" style="display:none;"/>'
                 close_dummy_table = "</td></tr></tbody></table>"
                 html_text += dummy_table + tracker_img + close_dummy_table
-            else:
+            if call_type != "send":
                 html_text = re.sub(r"href=(?:\"|\').+?(?:\"|\')"," ", html_text)
         except Exception as e:
             print "Error in modify_html:\n", traceback.format_exc(), e
@@ -330,7 +333,7 @@ font-family: regular-font;">
                 "company_logo": "web/" + data["logo_path"]
                 }
             send_dict = {
-                "html_txt": self.modify_html(mailer_details["html_text"], data, "send"),
+                "html_txt": self.modify_html(mailer_details["html_text"], data, "send", track_mail=True),
                 "toaddrs_dict": mailer_details["toaddrs_dict"],
                 "subject": mailer_details["subject"],
                 "image_dict": image_dict
@@ -338,10 +341,39 @@ font-family: regular-font;">
 
             # send_dict["toaddrs_dict"] = {'cc': ['sanjeev.nair2@tatacommunications.com'], 'to': ['shashank@lightinfosys.com']}
             print "Sending Mail to: ", send_dict["toaddrs_dict"]
-            job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict), background=True)
+            self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict), background=True)
             print "Mail Sent..!!"
         preview_html = self.modify_html(html_text, data, "preview")
         return preview_html
+
+    def send_data_request_mail(self, data):
+        try:
+            message = """<a href="mailto:{email}" style="color: #8a93f9; font-weight: bold;letter-spacing: 0.4px;">{person_name}</a> has requested data for {widget_name} on the following opportunity.""".format(
+                email=data["email"],
+                person_name=data["username"].title(),
+                widget_name=data["widget_name"])
+            data["data_request"] = {
+                "header": "ASMI DATA REQUESTS",
+                "message": message
+                }
+            html_text = self.getHeaderHtml(data)
+            html_text += self.getFooterHtml(data)
+            image_dict = {
+                "asmi_logo": "web/images/opportunityMailer/asmiLogo.png",
+                "tata_communications_logo": "web/images/opportunityMailer/tataLogo.png",
+                "company_logo": "web/" + data["logo_path"]
+                }
+            send_dict = {
+                "html_txt": self.modify_html(html_text, data, "send"),
+                "toaddrs_dict": data["toaddrs_dict"],
+                "subject": "Data Request on " + data["opportunity_name"] + "|" + data["account_name"],
+                "image_dict": image_dict
+                }
+            print "Sending Mail to: ", send_dict["toaddrs_dict"]
+            self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict), background=True)
+            print "Mail Sent..!!"
+        except Exception as e:
+            print "Error in send_data_request_mail:\n", traceback.format_exc(), e
 
 if __name__ == '__main__':
     obj = OpportunityMailer()

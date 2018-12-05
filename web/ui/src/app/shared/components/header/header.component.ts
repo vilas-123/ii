@@ -212,57 +212,57 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   // normal
 
-  sendQuery(query){
-    
-    if(query) {
-      this.search = query;
-      this.common.changeMsgType(false)
-      this.common.changeType(true)
-      if (this.isPropensityUrl || this.goToPropensityHome) {
-        let data = {"query": query,"page": 'propensity_page'};
-        this.headerService.sendQuery(data);
-        this.router.navigate(['/propensity_home']);
-      }
-      else {
-        let data = {"query": query};
-        this.headerService.sendQuery(data);
-        this.router.navigate(['/home']);
-      }
- 
-    }
-  }
-
-
-  // only for Propensity
   // sendQuery(query){
     
   //   if(query) {
   //     this.search = query;
   //     this.common.changeMsgType(false)
   //     this.common.changeType(true)
-  //     let data = {"query": query,"page": 'propensity_page'};
-  //     this.headerService.sendQuery(data);
-  //     this.router.navigate(['/']);
+  //     if (this.isPropensityUrl || this.goToPropensityHome) {
+  //       let data = {"query": query,"page": 'propensity_page'};
+  //       this.headerService.sendQuery(data);
+  //       this.router.navigate(['/propensity_home']);
+  //     }
+  //     else {
+  //       let data = {"query": query};
+  //       this.headerService.sendQuery(data);
+  //       this.router.navigate(['/home']);
+  //     }
  
   //   }
   // }
 
-  //normal go to home
-  goToHome(){
-    if (this.isPropensityUrl || this.goToPropensityHome) {
-      this.router.navigate(['/propensity_home']);
-    }else if (this.userType == "analyst") {
-      this.router.navigate(['/analyst-page']);
-    }else {
-      this.router.navigate(['/home']);
+
+  // only for Propensity
+  sendQuery(query){
+    
+    if(query) {
+      this.search = query;
+      this.common.changeMsgType(false)
+      this.common.changeType(true)
+      let data = {"query": query,"page": 'propensity_page'};
+      this.headerService.sendQuery(data);
+      this.router.navigate(['/']);
+ 
     }
   }
 
+  //normal go to home
+  // goToHome(){
+  //   if (this.isPropensityUrl || this.goToPropensityHome) {
+  //     this.router.navigate(['/propensity_home']);
+  //   }else if (this.userType == "analyst") {
+  //     this.router.navigate(['/analyst-page']);
+  //   }else {
+  //     this.router.navigate(['/home']);
+  //   }
+  // }
+
 
   // only for Propensity
-  // goToHome(){
-  //     this.router.navigate(['/']);
-  // }
+  goToHome(){
+      this.router.navigate(['/']);
+  }
 
 
   // preview of emailer

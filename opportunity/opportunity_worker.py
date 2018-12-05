@@ -1,10 +1,12 @@
 import re
 import json
+import MySQLdb
 import traceback
 from copy import deepcopy
 from bs4 import BeautifulSoup
 from pymongo import MongoClient
 from unidecode import unidecode
+from datetime import datetime, timedelta
 from gearman import GearmanClient, GearmanWorker
 from common.mongo_get_store import MongoGetStore
 from opportunity.competitor_widget import Competitor
@@ -17,6 +19,10 @@ class Opportunity(object):
             self.config = json.load(f)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
+        self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
+        self.db.ping(True)
+        self.cursor = self.db.cursor()
+
         if self.config["mongo_security_flag"]:
             mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
@@ -31,6 +37,7 @@ class Opportunity(object):
         self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
         self.user_inputs_collection = mongo_conn["tata_sfdc_data"]["opportunity_user_inputs"]
         self.unidentified_lob_collection = mongo_conn["tata_sfdc_data"]["unidentified_lob"]
+        self.opportunity_feedback_collection = mongo_conn["tata_sfdc_data"]["opportunity_feedback"]
 
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -85,6 +92,7 @@ class Opportunity(object):
             opp_data["predictive_data"] = self.get_predictive_data(account_id)
             opp_data["competitors_data"] = self.competitor_obj.get_competitors(opp_data)
             opp_data["data_requests"] = self.add_data_requests(json_data)
+            opp_data["ask_feedback"] = self.track_feedback(json_data)
             ########## widget section ends ################
             # print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data","competitors_data", "data_requests", "case_studies"]}, indent=4)
             self.call_workers(json_data, account_id, opp_data)
@@ -457,6 +465,29 @@ class Opportunity(object):
         except Exception as e:
             print "Error in add_data_requests:\n", traceback.format_exc(),e
         return data_requests
+
+    def track_feedback(self, json_data):
+        ask_feedback = True
+        try:
+            mongo_check = False
+            current_date = datetime.utcnow()
+            mongo_doc = list(self.opportunity_feedback_collection.find({"email": json_data["email_id"]},{"_id":0}))
+            if mongo_doc:
+                last_feedback_date = datetime.utcfromtimestamp(max(map(lambda x:int(x["time"]), mongo_doc)) / 1000)
+                if datetime.strftime(current_date,"%d-%b-%Y") == datetime.strftime(last_feedback_date,"%d-%b-%Y") or (current_date - timedelta(hours=2)) <= last_feedback_date:
+                    ask_feedback = False
+                    mongo_check = True
+
+            if not ask_feedback and not mongo_check:
+                fetch_query = "SELECT DATE(from_unixtime(createdOn)),COUNT(*) FROM trackv2_logs where opportunityId='{opp_id}' GROUP BY DATE(from_unixtime(createdOn))".format(opp_id=json_data["opportunity_id"])
+                self.cursor.execute(fetch_query)
+                sql_results = self.cursor.fetchall()
+                self.db.commit()
+                if len(sql_results) >= 5:
+                    ask_feedback = True
+        except Exception as e:
+            print "Error in track_feedback:\n", traceback.format_exc(), e
+        return ask_feedback
 
     def clean_html(self, statement):
         clean_statement = ""

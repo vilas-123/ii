@@ -38,7 +38,7 @@
                 </div>
                 <button [ngClass]="btnClases" (click)="addMailer(popup)" style="margin-right: 25px !important;">Add Mailer</button>
 
-                <div class="content fixht" *ngIf="emailerData.length" >
+                <div class="content fixht" *ngIf="emailerData.length > 0" >
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
                   <table  class="ui small table headsticky" style="width:530px;margin-top: 0 !important" >
                     <thead>

@@ -51,6 +51,7 @@ export class ProductPropensityGridComponent implements OnInit {
   productCategaryArr:any = [];
   accountsInfoArr:any = [];
   mainAccountsInfoArr:any = [];
+  weeklyHasData: boolean = false;
 
   companiesArr:any = [{"name": "Legend1", "class": this.activeProductCategory}, {"name": "Legend2", "class": this.activeProductCategory}];
 
@@ -71,7 +72,7 @@ export class ProductPropensityGridComponent implements OnInit {
   headerDataLoaded: boolean = false;
   ictDataLoaded: boolean = false;
   chartDataLoaded: boolean = false;
-
+  intentChart = {};
 
  
   constructor( 
@@ -198,7 +199,19 @@ export class ProductPropensityGridComponent implements OnInit {
           this.opSubscription = this.propensityService.getChartData().subscribe(
             (msg: any)  => {
               
-                console.log('getChartData==>',msg);
+                console.log('getChartData=======>',msg);
+              // to get Intent chart data
+              if (!this.common.isEmpty(msg.blended_intent)
+              && ( !this.common.isEmpty(msg.blended_intent.analyst_recommendations)
+              || !this.common.isEmpty(msg.blended_intent.intent_data) )) {
+
+                  this.intentChart = msg.blended_intent;
+                  this.weeklyHasData = false;
+
+              } else {
+                this.weeklyHasData = true;
+              }
+
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid)) {
                 this.chartHasData = true;
                 this.chartDataLoaded = true;

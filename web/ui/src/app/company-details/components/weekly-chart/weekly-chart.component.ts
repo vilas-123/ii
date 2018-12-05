@@ -31,7 +31,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   selectedTopic: any;
   menuClasses: any = {};
   topicClasses: any = {};
-  legendClasses: any = {};
+  legendClasses: any = {}; 
   catCount: any = {};
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
@@ -50,7 +50,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   ngOnChanges(){
     if (!this.common.isEmpty(this.chartData)) {
-
+     
       // this.createMainList(this.chartData);
       if(!this.common.isEmpty(this.chartData.intent_data)){
         this.createChartData(this.chartData.intent_data);
@@ -59,8 +59,25 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
       this.recommendationData['widget_key'] = "blended_intent";
       this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
-      this.selectedOption_Intent = this.chartData.default_filter_value;
+      
+      if(!this.common.isEmpty(this.chartData.default_filter_value)){
+        this.selectedOption_Intent = this.chartData.default_filter_value;
+      }else{
+        this.selectedOption_Intent = 'All';
+      }
+      
       this.changedMainValue(this.selectedOption_Intent);
+      this.hidedata(this.legends);
+    }
+  }
+
+  hidedata(data){
+    // console.log('=======>',data);
+    for (let i = 0; i < data.length; i++) {
+      // const element = data[i];
+      if(i > 15){
+        this.legendAction(i);
+      }
     }
   }
 
@@ -414,6 +431,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   //show hide product on click
   legendAction(index){
+      // console.log('legends',this.legends);
       let chartData = <any>{};
       let deleteKey = "";
       deleteKey = this.legends[index];

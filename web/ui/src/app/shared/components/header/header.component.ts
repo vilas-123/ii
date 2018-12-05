@@ -85,6 +85,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   //   console.log('sdsddd => ',this.route.url)
   // }
   ngOnInit() {
+    console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
+    
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
@@ -94,6 +96,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
          ).subscribe((event) => {
           //  console.log("events", event);
         let userData: any = this.common.getLocalData(0);
+        console.log("events",userData);
         if(!this.common.isEmpty(userData)) {
             if(userData.usertype){
               this.userType = userData.usertype;

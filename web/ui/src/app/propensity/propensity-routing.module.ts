@@ -9,7 +9,7 @@ const routes: Routes = [
   {path:"propensity_home", component: PropensityHomeComponent},
   {path:"propensity/:id", component: ProductPropensityGridComponent}
 ];
- 
+  
 @NgModule({
   imports: [
     CommonModule,

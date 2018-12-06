@@ -6,7 +6,7 @@
 
             <div class="chat-tr relative" *ngFor="let item of row13;index as i">
                 <div class="absolute row-num">{{row03[i]}}</div>
-                <div class="chat-td" *ngFor="let item1 of row03;index as j">
+                <div class="chat-td" *ngFor="let item1 of row03;index as j" >
                     <div class="table-inner-text" id="id{{row03[i]}}{{3-item1}}" class="text-left" >
                         <span *ngFor="let row of matrixData[row03[i]][j]" >
                             <span class="ui label customdiv" suiPopup [popupTemplate]="popupTemplate"  popupTrigger="outsideClick"  popupPlacement="bottom" *ngIf="row.product">

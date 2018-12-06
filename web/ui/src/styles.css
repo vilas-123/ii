@@ -3782,6 +3782,9 @@ button {
 .headrow{
     padding-bottom: 4px !important
 }
+.Propensity_intent .AddRecommendation{
+    display: none !important;
+}
 .statusBar{
     height: 12px;
     width: 102%;

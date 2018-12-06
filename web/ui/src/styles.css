@@ -2345,6 +2345,7 @@ ul.m-0.p-0.legend-list li.Researching .legend-bg{
     position: relative;
     background: #eff0f5;
     padding: 20px 0px 2px 0px;
+    /* transform: translate(-50%,21px) */
 }
 
 .maptooltip thead th {

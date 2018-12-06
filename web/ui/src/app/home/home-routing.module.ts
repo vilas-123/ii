@@ -6,18 +6,13 @@ import { HomeComponent } from './components/home/home.component';
 import { OpportunitiespageComponent } from './components/opportunitiespage/opportunitiespage.component';
 import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 
-// for normal 
-// const routes: Routes = [
-//   {path:"test", component: HomeComponent, canActivate: [AuthGuardHome]},
-//   {path:"home", component: HomeComponent, canActivate: [AuthGuard]},
-//   {path:"show-opportunities", component: OpportunitiespageComponent, canActivate: [AuthGuard]},
-//   // {path:"show-opportunities/:id", component: OpportunitiespageComponent, canActivate: [AuthGuard]},
-//   {path:"show-opportunities/:accId/:oppId", component: OpportunitiespageComponent, canActivate: [AuthGuard]},
-// ];
-
- // only for Propensity
-  const routes: Routes = [];
-
+const routes: Routes = [
+  {path:"", component: HomeComponent, canActivate: [AuthGuardHome]},
+  {path:"home", component: HomeComponent, canActivate: [AuthGuard]},
+  {path:"show-opportunities", component: OpportunitiespageComponent, canActivate: [AuthGuard]},
+  // {path:"show-opportunities/:id", component: OpportunitiespageComponent, canActivate: [AuthGuard]},
+  {path:"show-opportunities/:accId/:oppId", component: OpportunitiespageComponent, canActivate: [AuthGuard]},
+];
 
 @NgModule({
   imports: [ RouterModule.forRoot(routes,{ useHash: true }) ],

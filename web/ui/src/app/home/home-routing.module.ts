@@ -8,7 +8,7 @@ import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 
 // for normal 
 // const routes: Routes = [
-//   {path:"", component: HomeComponent, canActivate: [AuthGuardHome]},
+//   {path:"test", component: HomeComponent, canActivate: [AuthGuardHome]},
 //   {path:"home", component: HomeComponent, canActivate: [AuthGuard]},
 //   {path:"show-opportunities", component: OpportunitiespageComponent, canActivate: [AuthGuard]},
 //   // {path:"show-opportunities/:id", component: OpportunitiespageComponent, canActivate: [AuthGuard]},

@@ -5,7 +5,12 @@
             <div class="pull-left logo-custom pointer" (click)="goToHome()">
               <img [src]="logo_path">
             </div>
-            <div class="custom-search-box d-inline-block" *ngIf="showSearchBar">
+            <!-- // for normal -->
+            <!-- <div class="custom-search-box d-inline-block" *ngIf="showSearchBar"> -->
+            <!-- =================== -->
+            <!-- // only for Propensity -->
+            <div class="custom-search-box d-inline-block">
+            <!-- /////////// -->
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}">
                 <input type="text" id="search-box" #query placeholder="Search by company"
                 [value]="search"
@@ -28,7 +33,7 @@
                 </ng-template> --> 
 
                 <i class="search icon menu-search-icon"></i>
-                <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ query.value }}"</div>
+                <!-- <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ query.value }}"</div> -->
               </div>
             </div> 
             <div class="pull-right user-detail">

@@ -156,6 +156,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
           let url = events.url;
           // this.location like : ('/team;id=33')
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
+          
+          ///// only for Propensity////////////////
+            if((url.indexOf("home") !== -1)){
+              this.router.navigate(['/']);
+            }
+          ////////////////////////////////////////
+
           this.goToPropensityHome = (url.indexOf("propensity") !== -1);          
           if (url.indexOf("company-details") !== -1) {
               this.location = "company-details";
@@ -257,7 +264,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   //     this.router.navigate(['/home']);
   //   }
   // }
-
+ 
 
   // only for Propensity
   goToHome(){

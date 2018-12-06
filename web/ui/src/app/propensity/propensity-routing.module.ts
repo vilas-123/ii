@@ -14,8 +14,8 @@ import { AuthGuardHome, AuthGuard } from '../home/auth.gaurd';
 
 // only for Propensity
 const routes: Routes = [
-  {path:"", component: PropensityHomeComponent},
-  {path:":id", component: ProductPropensityGridComponent}
+  {path:"", component: PropensityHomeComponent,canActivate: [AuthGuard]},
+  {path:":id", component: ProductPropensityGridComponent,canActivate: [AuthGuard]}
 ];
   
 @NgModule({

@@ -98,9 +98,9 @@ class Finalizer(object):
             json_data =  json.loads(gdata.data)
             socket_ID = json_data["uId"]
             channel = json_data.get("channel","")
-            print "====="*4
-            print "Query: ", json_data.get("query","Tile Clicked")
-            print "====="*4
+            # print "====="*4
+            # print "Query: ", json_data.get("query","Tile Clicked")
+            # print "====="*4
             companies_list = json_data.get("companies_list",[])
             results = json_data["results"]
             if not results:

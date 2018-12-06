@@ -892,13 +892,13 @@ app.get('/ui/v2', function(req,res){
          }
         } else  {
             req.session.email = "sanjeev.nair2@tatacommunications.com"
-            req.session.username = 'demouser';
+            req.session.username = 'sanjeev';
             req.session.type = "analyst"
-            req.session.user_id = 1;
+            req.session.user_id = 4;
             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
-            if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
-                req.session.email = "vineet.anshuman@tatacommunications.com"
-            }
+            //if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+            //    req.session.email = "vineet.anshuman@tatacommunications.com"
+            //}
             // redirect if only if tUrl is present, to preserve # values
             if (req.query.tUrl) {
                 return res.redirect(req.query.tUrl);
@@ -934,11 +934,11 @@ app.get('/ui/propensity', function(req,res){
                 return res.redirect('/notaccess');
             } else {
               if (req.session.username && req.session.type ) {
-                  if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
-                      req.session.email = "vineet.anshuman@tatacommunications.com"
-                  }
+                  //if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+                  //    req.session.email = "vineet.anshuman@tatacommunications.com"
+                  //}
                   getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-                  res.render('asmiv2-propensity', {message: ''});
+                  res.render('asmiv2-propensity', {message: ''}); 
                   return;
               }
             }
@@ -947,16 +947,16 @@ app.get('/ui/propensity', function(req,res){
          }
         } else  {
             req.session.email = "sanjeev.nair2@tatacommunications.com"
-            req.session.username = 'demouser';
+            req.session.username = 'sanjeev';
             req.session.type = "analyst"
-            req.session.user_id = 1;
+            req.session.user_id = 4;
             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
         }
 
         if (req.session.username && req.session.type ) {
-          if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
-              req.session.email = "vineet.anshuman@tatacommunications.com"
-          }
+          //if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+          //    req.session.email = "vineet.anshuman@tatacommunications.com"
+          //}
             getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
             res.render('asmiv2-propensity', {message: ''});
         }

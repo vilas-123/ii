@@ -13,6 +13,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AnalystModule } from './analyst/analyst.module';
 import { ScrollToModule } from 'ng2-scroll-to-el';
 import { PropensityModule } from './propensity/propensity.module';
+import { TruncateModule } from 'ng2-truncate';
+
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
 @NgModule({
@@ -31,7 +33,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     BrowserAnimationsModule,
     AnalystModule,
     ScrollToModule.forRoot(),
-    PropensityModule
+    PropensityModule,
+    TruncateModule
   ],
   providers: [],
   bootstrap: [AppComponent]

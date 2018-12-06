@@ -48,7 +48,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   // public url = 'http://35.230.19.148:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
-  // public url = 'http://115.110.89.110:7054/autocomplete';
+  // public url = 'http://115.110.89.110:7054/autocomplete'; 
 
   public search = '';
 
@@ -156,6 +156,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
           let url = events.url;
           // this.location like : ('/team;id=33')
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
+          
+          ///// only for Propensity////////////////
+            if((url.indexOf("home") !== -1)){
+              this.router.navigate(['/']);
+            }
+          ////////////////////////////////////////
+
           this.goToPropensityHome = (url.indexOf("propensity") !== -1);          
           if (url.indexOf("company-details") !== -1) {
               this.location = "company-details";
@@ -210,37 +217,60 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.checkBoxType(this.showcheckbox);
   }
 
+  // normal
 
+  // sendQuery(query){
+    
+  //   if(query) {
+  //     this.search = query;
+  //     this.common.changeMsgType(false)
+  //     this.common.changeType(true)
+  //     if (this.isPropensityUrl || this.goToPropensityHome) {
+  //       let data = {"query": query,"page": 'propensity_page'};
+  //       this.headerService.sendQuery(data);
+  //       this.router.navigate(['/propensity_home']);
+  //     }
+  //     else {
+  //       let data = {"query": query};
+  //       this.headerService.sendQuery(data);
+  //       this.router.navigate(['/home']);
+  //     }
+ 
+  //   }
+  // }
+
+
+  // only for Propensity
   sendQuery(query){
     
     if(query) {
       this.search = query;
       this.common.changeMsgType(false)
       this.common.changeType(true)
-      if (this.isPropensityUrl || this.goToPropensityHome) {
-        let data = {"query": query,"page": 'propensity_page'};
-        this.headerService.sendQuery(data);
-        this.router.navigate(['/propensity_home']);
-      }
-      else {
-        let data = {"query": query};
-        this.headerService.sendQuery(data);
-        this.router.navigate(['/home']);
-      }
+      let data = {"query": query,"page": 'propensity_page'};
+      this.headerService.sendQuery(data);
+      this.router.navigate(['/']);
  
     }
   }
 
-  //go to home
+  //normal go to home
+  // goToHome(){
+  //   if (this.isPropensityUrl || this.goToPropensityHome) {
+  //     this.router.navigate(['/propensity_home']);
+  //   }else if (this.userType == "analyst") {
+  //     this.router.navigate(['/analyst-page']);
+  //   }else {
+  //     this.router.navigate(['/home']);
+  //   }
+  // }
+ 
+
+  // only for Propensity
   goToHome(){
-    if (this.isPropensityUrl || this.goToPropensityHome) {
-      this.router.navigate(['/propensity_home']);
-    }else if (this.userType == "analyst") {
-      this.router.navigate(['/analyst-page']);
-    }else {
-      this.router.navigate(['/home']);
-    }
+      this.router.navigate(['/']);
   }
+
 
   // preview of emailer
   getPreview(id, popup){

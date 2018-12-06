@@ -3660,10 +3660,67 @@ button {
 }
 
 .propensity-chart-section{
-    width: 80%;
+    width: 90%;
     margin: 30px auto;
-    height: 312px;
+    /* height: 312px; */
 }
+
+
+.chat-block{
+    width: 100%;
+    margin: 10px auto;
+    height: 100%;
+}
+
+.chat-table {
+    height: 100%;
+    width: 100%;
+    position: relative;
+}
+.chat-table::before,.chat-table::after{
+    content: "";
+    width: auto;
+    height: auto;
+    background: #625892;
+    left:0;
+    bottom: 0;
+    position: absolute;
+}
+.chat-table::before{
+    width: 102%;
+    height: 1px;
+}
+.chat-table::after{
+    width: 1px;
+    height: 102%;
+}
+.chat-tr {
+    width: 100%;
+    height: 146px;
+    border-bottom: 1px dashed #625892;
+    display: block;
+}
+.chat-tr:last-child {
+    border-bottom: 0px;
+}
+.chat-td {
+    border-right: 1px dashed #625892;
+    width: 25%;
+    float: left;
+    height: 100%;
+    text-align: center;
+    color: #fff;
+    display: table;
+    vertical-align: middle;
+}
+.chat-td:last-child {
+    border-right: 0;
+}
+.table-inner-text {
+    display: table-cell;
+    vertical-align: middle;
+}
+
 
 .chart-container canvas{
     -moz-user-select: none;
@@ -3671,8 +3728,8 @@ button {
     -ms-user-select: none;
     padding: 0 16px;
 }
-#chartjs-tooltip{
-    position: absolute;
+#customtootip{
+    /* position: absolute;
     z-index: 999;
     background: #fff;
     font-size: 12px !important;
@@ -3680,14 +3737,15 @@ button {
     padding: 4px !important;
     width: 342px;
     transform: translate(-50%,14px);
-    transition: all .4s ease-in-out;
+    transition: all .4s ease-in-out; */
+    width: 432px;
 }
-#chartjs-tooltip .ui.table td{
+#customtootip .ui.table td{
     font-size: 12px !important ;
     font-family: semibold-font !important;
     padding: 6px 12px !important;
 }
-#chartjs-tooltip .header {
+#customtootip .header {
     font-size: 12px !important;
     font-weight: 300 !important;
     font-family: semibold-font !important;
@@ -3696,33 +3754,38 @@ button {
     width: 100%;
     text-align: right;
 }
-#chartjs-tooltip .sub.header{
+#customtootip .sub.header{
     font-weight: 300 !important;
     font-family: medium-font!important;
     text-align: left;
 }
-#chartjs-tooltip .ui.header .content{
+#customtootip .ui.header .content{
     display: inline-block !important;
     vertical-align: top !important;
     color: #333 !important;
     text-align: right !important;
-}
+}  
 #chart-status{
     margin-right: 6px;
     margin-left: 12px;
     background-color: #1ae727 !important;
     border-color: #1ae727 !important;
 }
+.customdiv{
+    margin: 4px !important;
+    font-size: 8px !important;
+    padding: 5px !important;
+}
 .headrow{
     padding-bottom: 4px !important
 }
 .statusBar{
     height: 12px;
-    width: 84%;
-    background: #FFEFBA;
+    width: 102%;
+    background: #1ae727;
     background: linear-gradient(to right, #FFFFFF, #1ae727);
-    bottom: 30px;
-    right: 8px;
+    bottom: -16px;
+    left: 0;
     border-radius: 24px;
     transition: all .4s ease-in-out;
     opacity: 0;
@@ -3731,6 +3794,13 @@ button {
     -webkit-animation: ht_hull 0.8s 0.8s  backwards;
     animation: ht_hull 0.8s 0.8s  backwards;
     opacity: 1;
+}
+.absolute.row-num {
+    left: -17px;
+    color: #fff;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
 }
 @keyframes ht_hull {
     0% {
@@ -3763,6 +3833,24 @@ button {
     top: 15px;
     left: 3px;
     font-size: 12px;
+}
+.icp_rating{
+    color: #fff;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    -webkit-transform: translateY(-50%) rotate(-90deg);
+    transform: translate(-110%,-50%) rotate(-90deg);
+    font-size: 12px;
+}
+
+.engagment_rating{
+    color: #fff;
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px; 
 }
 .high{
     color: #fff;

@@ -1,6 +1,7 @@
 from pymongo import MongoClient
 import traceback
 import json
+import urllib
 from python3_gearman import GearmanClient,GearmanWorker
 
 class MongoReader(object):
@@ -16,6 +17,13 @@ class MongoReader(object):
             self.client = MongoClient()
         self.source_db = self.client["tata_company_data"]
         self.sfdc_db = self.client["tata_sfdc_data"]
+
+        # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
+        # production_client = MongoClient(uri)
+        # production_sfdc_database = production_client.predictive
+        # self.maroonScore_collection = production_sfdc_database["maroonScore"]
+        self.maroonScore_collection = self.sfdc_db["maroonScore"]
+
         self.operation_function_mapper = {
           "getCompanyData":self.getCompanyData,
           "readRecentBlacklist":self.readRecentBlacklist,
@@ -158,7 +166,6 @@ class MongoReader(object):
             source_collection = self.sfdc_db["icp_5000_accounts"]
             SFAccounts_collection = self.sfdc_db["SFAccounts"]
             SFDeals_collection = self.sfdc_db["SFDeals"]
-            maroonScore_collection = self.sfdc_db["maroonScore"]
             resp_SFAccounts = SFAccounts_collection.find_one(
                 {"Id":parameter_dict["sfdc_id"]},
                 {"Account_ID__c":1,"_id":0}
@@ -175,7 +182,7 @@ class MongoReader(object):
                 if response["icp_data"] and "_id" in response["icp_data"]:
                     del response["icp_data"]["_id"]
 
-            maroon_data = list(maroonScore_collection.aggregate([
+            maroon_data = list(self.maroonScore_collection.aggregate([
                 {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
                 {"$project":{
                     "_id":0,

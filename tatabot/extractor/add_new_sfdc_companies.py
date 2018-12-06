@@ -5,6 +5,7 @@ import itertools
 import difflib
 import traceback
 from pymongo import MongoClient
+from unidecode import unidecode
 from helper.cleaner import Cleaner
 from tqdm import tqdm
 from tatabot.extractor.create_company_name_variations import CompanyVariationsGenerator
@@ -60,7 +61,7 @@ class AddResolution():
                     "SFAccounts_Name": doc["Name"],
                     "SFAccounts_Id": doc["Id"],
                     "SFAccounts_Account_ID__c": doc["Account_ID__c"],
-                    "company_name": doc["Name"].strip().lower()
+                    "company_name": unidecode(doc["Name"].strip().lower())
                     }
                 success_flag = True
         except Exception as e:

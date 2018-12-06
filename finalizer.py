@@ -307,7 +307,7 @@ class Finalizer(object):
             print "========> Generating default dict..."
             final_dict = deepcopy(self.empty_comp_dict)
             final_dict["ticker"] = self.tickerFinder(stripped_name if stripped_name else company_name)
-            final_dict["company_name"] = SFAccounts_Name
+            final_dict["company_name"] = str(unidecode(SFAccounts_Name))
             final_dict["stripped_name"] = stripped_name if stripped_name else company_name
             final_dict["search_term"] = search_term
 

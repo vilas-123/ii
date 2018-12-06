@@ -21,7 +21,8 @@ class MongoReader(object):
           "readRecentBlacklist":self.readRecentBlacklist,
           "getRDCrawledTimestamp":self.getRDCrawledTimestamp,
           "getSSCrawledTimestamp" : self.getSSCrawledTimestamp,
-          "getICPData" : self.getICPData
+          "getICPData" : self.getICPData,
+          "getICPALLData" : self.getICPALLData
         }
         print ("LOADED")
 
@@ -189,6 +190,19 @@ class MongoReader(object):
                 }}}}]))
             if maroon_data and maroon_data[0].get("product_list",[]):
                 response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
+        except Exception as e:
+            self.log_traceback(e)
+        return response
+    
+    
+    def getICPALLData(self,parameter_dict):
+        response = []
+        try:
+            source_collection = self.sfdc_db["icp_5000_accounts"]
+            response = list(source_collection.find({"segment":"Enterprise"}))
+            for each in response:
+                if "_id" in each:
+                    del each["_id"]
         except Exception as e:
             self.log_traceback(e)
         return response

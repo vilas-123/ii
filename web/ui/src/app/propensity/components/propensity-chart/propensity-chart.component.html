@@ -11,7 +11,7 @@
                         <span *ngFor="let row of matrixData[row03[i]][j]" >
                             <span class="ui label customdiv" suiPopup [popupTemplate]="popupTemplate"  popupTrigger="outsideClick"  popupPlacement="bottom" *ngIf="row.product">
                                 <span suiPopup popupText="{{row.product}}">
-                                    {{ row.product | words : 2 : ' ...'}}
+                                    {{ row.product | truncate : 8 : ' ...'}}
                                 </span>
                             </span>
 

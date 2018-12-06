@@ -4,13 +4,10 @@ import { RouterModule, Routes } from '@angular/router';
 import { CompanyinfoComponent } from './components/companyinfo/companyinfo.component';
 import { AuthGuard } from '../home/auth.gaurd';
 
-// for normal 
-// const routes: Routes = [
-//   {path:"company-details/:id", component: CompanyinfoComponent, canActivate: [AuthGuard]}
-// ];
+const routes: Routes = [
+  {path:"company-details/:id", component: CompanyinfoComponent, canActivate: [AuthGuard]}
+];
 
-// only for Propensity
-const routes: Routes = []
 
 @NgModule({
   imports: [

@@ -18,7 +18,7 @@
                 </div>
               </a>
             </div>
-
+ 
 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
 
@@ -699,7 +699,7 @@
                               <span class="color-light-red">{{item | removeUnderscore | titlecase}}</span>
                             </div> -->
                             <div>
-                              <table class="ui small table headsticky" >
+                              <table class="ui celled table" >
                                 <thead>
                                   <tr>
                                     <th *ngFor="let heading of contractHeadings[item];">
@@ -1185,7 +1185,7 @@
     <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of newDataReqArr" >
         <div class="ui segment dark-blue-bg in small text-center " id="not-found-section">
           <div class=" color-fff pull-left"><span>{{item.name | titlecase}}</span></div>
-          <div class="pull-right" [ngClass]="{overlay: item.newArray.length === 0}" *ngIf="userType == 'analyst'; else normalUser">
+          <div class="pull-right" [ngClass]="{dataoverlay: item.newArray.length === 0}" *ngIf="userType == 'analyst'; else normalUser">
             <span class="stor-icon pointer"  style="top:4px" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" *ngIf="item.newArray.length">
               <img [src]="store_icon" style="width:100%!important;" alt=""><span class="icon-count color-fff">{{item.newArray.length}}</span>
             </span>
@@ -1236,54 +1236,6 @@
 
 
 
-
-<!--
-            <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
-
-              <div class="ui segment h-100 white-bg" >
-                <div class="card-header color-black head-common-padd pull-left">
-                  <span class="color-light-red">Revenue Analysis</span><br>
-                </div>
-                <div class="card-header color-black pull-right Revenue-total-font">
-                  <span class="color-light-red">${{total_revenue}}</span><br>
-                  <span class="new-point">Million</span>
-                </div>
-                <div class="progressbar-section w-100 pull-left">
-                  <div class="progressbar-list w-100" *ngFor="let item of RevenueKeyArr; index as i">
-                    <div class="w-100 pull-left">
-                      <div class="pull-left">
-                          <span class="new-point">{{item}}</span>
-                      </div>
-                      <div class="pull-right">
-                          <span class="color-light-red new-point">${{RevenueVallArr[i]}}</span>
-                      </div>
-                    </div>
-                    <div class="w-100 pull-left">
-                      <sui-progress class="active custom-progressBar" [value]="(RevenueVallArr[i]/total_revenue)*100"></sui-progress>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ui segment white-bg not-found-section absolute top-right in" *ngIf="revenueHasData">
-                <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Revenue Analysis</span></div>
-                <div class="h-100 d-table w-100 text-center not-found-block">
-                  <div class="d-table-cell">
-                    <img src="assets/images/not-found.png" alt="">
-                    <div class="not-found-text">No Data Available</div>
-                    <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button>
-                  </div>
-                </div>
-              </div>
-
-            </div> -->
-
-            <!-- <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" >
-                <div class="ui segment h-100 white-bg"  >
-                  <app-weekly-chart [chartData]="intentChart"></app-weekly-chart>
-                </div>
-            </div> -->
-
   <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="feedbackPopup && ask_feedback">
     <div class="ui doubling stackable grid container h-100"  id="container">
         <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column h-100" id="custom-padd" #relationshipTagTag>
@@ -1292,7 +1244,7 @@
           <!-- <div class="card-header color-fff head-common-padd"><span class="color-light-red">Feedback Form</span></div> -->
           <div class="w-100" *ngIf="!hideFrom">
               <div class="head-msg">
-                  <label ><span>Your feedback matters in making ASMI even better!  </span><br><span style="font-size: 14px;color: #928e8e;">Please do share your review of the data blocks below, along with your thoughts and comments.</span></label>
+                  <label ><span class="color-light-red">Your feedback matters in making ASMI even better!  </span><br><span style="font-size: 14px;color: #777474;">Please do share your review of the data blocks below, along with your thoughts and comments.</span></label>
               </div>
     
               <form class="w-100" #f="ngForm" (ngSubmit)="onSubmit(f)" novalidate>

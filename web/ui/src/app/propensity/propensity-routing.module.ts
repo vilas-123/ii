@@ -7,8 +7,8 @@ import { PropensityHomeComponent } from './components/propensity-home/propensity
 import { AuthGuardHome, AuthGuard } from '../home/auth.gaurd';
 
 const routes: Routes = [
-  {path:"propensity_home", component: PropensityHomeComponent,canActivate: [AuthGuard]}, 
-  {path:"propensity/:id", component: ProductPropensityGridComponent, canActivate: [AuthGuard]}
+  // {path:"propensity_home", component: PropensityHomeComponent,canActivate: [AuthGuard]}, 
+  // {path:"propensity/:id", component: ProductPropensityGridComponent, canActivate: [AuthGuard]}
 ];
 
 

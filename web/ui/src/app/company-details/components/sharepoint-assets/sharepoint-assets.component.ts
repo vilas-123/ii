@@ -10,7 +10,6 @@ export class SharepointAssetsComponent implements OnChanges {
 
   @Input() sharePointData: any;
   @Input () showcheckBox: any;
-  @Input () checked:any;
   sharePoints = <any>[];
 
   constructor(private common: CommonServiceService) { }

@@ -84,8 +84,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // ngOnChanges(changes: SimpleChanges){
   //   console.log('sdsddd => ',this.route.url)
   // }
-  ngOnInit() {
-    console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
+  ngOnInit() { 
     
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];

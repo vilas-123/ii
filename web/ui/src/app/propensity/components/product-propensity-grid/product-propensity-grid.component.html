@@ -131,7 +131,7 @@
             <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden">
                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(ITSpendsTag,'open', 'ITSpendsTag')">
                     <div class="card-header color-fff head-common-padd  toanim">
-                            IT Spends & Priorities<br>of this Account
+                        ICT Expense
                     </div>
                     <div class="card-count color-fff  toanim" *ngIf="(ictData && ictData.widget_data && ictData.widget_data.total_ict_expenditure)" style="color: #645998;">
                     ${{ total_ict_expenditure}}
@@ -249,7 +249,7 @@
 
                     <div class="column" *ngFor="let item of contractsKeySelected; index as i">
                         <div>
-                          <table class="ui small table headsticky" >
+                          <table class="ui celled table" >
                             <thead>
                               <tr>
                                 <th *ngFor="let heading of contractHeadings[item];">

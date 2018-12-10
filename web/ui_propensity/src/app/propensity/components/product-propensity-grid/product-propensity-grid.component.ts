@@ -83,6 +83,8 @@ export class ProductPropensityGridComponent implements OnInit {
       ){ }
 
   ngOnInit() {  
+    console.log("==========> call");
+    
 
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;

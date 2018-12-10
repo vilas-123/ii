@@ -3,6 +3,7 @@ import { Subscription } from 'rxjs';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HeaderService } from 'src/app/shared/services/header-service/header.service';
 
 @Component({
   selector: 'app-propensity-home',
@@ -33,7 +34,8 @@ opSubscription : Subscription;
     private opService: OpportunitiesService,
     private common : CommonServiceService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private headerService : HeaderService,
   ) { }
 
   ngOnInit() {
@@ -50,7 +52,7 @@ opSubscription : Subscription;
     } 
 
     this.common.changeMsgType(false);
-
+    this.sendQuery();
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
       this.allData = JSON.parse(localStorage.getItem("searchData"));
@@ -86,6 +88,14 @@ opSubscription : Subscription;
         );
     }
 
+  }
+
+  sendQuery(){
+      console.log('home calll===>');
+      
+      let data = {"query": "","page": 'propensity_page'};
+      this.headerService.sendQuery(data);
+      // this.router.navigate(['/']);
   }
 
   navigateToUrl(id){

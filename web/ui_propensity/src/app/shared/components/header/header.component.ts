@@ -244,6 +244,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   sendQuery(query){
     
     if(query) {
+      console.log('head calll===>');
+
       this.search = query;
       this.common.changeMsgType(false)
       this.common.changeType(true)
@@ -252,7 +254,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.router.navigate(['/']);
  
     }
-  }
+  } 
 
   //normal go to home
   // goToHome(){

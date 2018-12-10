@@ -4,7 +4,7 @@ import { AnalystPageComponent } from './components/analyst-page/analyst-page.com
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuardHome, AuthGuard } from '../home/auth.gaurd';
 const routes: Routes = [
-  {path:"analyst-page", component: AnalystPageComponent, canActivate: [AuthGuardHome]}
+  // {path:"analyst-page", component: AnalystPageComponent, canActivate: [AuthGuardHome]}
 ];
 
 @NgModule({

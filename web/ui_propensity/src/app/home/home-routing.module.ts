@@ -21,7 +21,7 @@ import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 
 @NgModule({
   imports: [ RouterModule.forRoot(routes,{ useHash: true }) ],
-exports: [ RouterModule ]
+  exports: [ RouterModule ]
 })
 
 export class HomeRoutingModule { }

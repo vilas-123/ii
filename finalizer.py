@@ -210,7 +210,9 @@ class Finalizer(object):
             print "Error in get_user_companies:\n", traceback.format_exc(),e
         landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
         if json_data.get("page", "") == "propensity_page":
+            print "propensity_page call"
             del landing_data["user_statistics"]
+            landing_data["companies"] = map(lambda comp_dict: dict(filter(lambda y:y[0] in ["account_id", "account_name", "logo_path"], comp_dict.items())), landing_data["companies"])
         landing_data.update({"page":json_data.get("page", "")})
         print json.dumps(landing_data, indent=4)
         return landing_data

@@ -40,16 +40,25 @@ class InitialPlatform(object):
         try:
             print "Email: ", person_email
             print "Type: ", json_data["user_type"]
-            if json_data["user_type"] == "analyst":
+            if json_data["user_type"] == "analyst" and not json_data.get("page","") == "propensity_page":
                 filters = json_data.get("filters",{})
                 self.get_analyst_page(json_data, filters)
             else:
                 insights_data = self.get_opp_owner_page(json_data, person_email)
                 insights_data.update({"sId":json_data["uId"]})
                 for i in insights_data.get("companies",[]):
-                     if not i["logo_path"]:
-                         i["logo_path"] = "logo_images/company.jpg"
-                     i["logo_path"] = "../../../" + i["logo_path"]
+                    if not i["logo_path"]:
+                        i["logo_path"] = "logo_images/company.jpg"
+                    i["logo_path"] = "../../../" + i["logo_path"]
+
+                if json_data.get("page", "") == "propensity_page":
+                    print "propensity_page call"
+                    if insights_data.get("user_statistics",{}):
+                        del insights_data["user_statistics"]
+                    if insights_data.get("companies",[]):
+                        insights_data["companies"] = map(lambda comp_dict: dict(filter(lambda y:y[0] in ["account_id", "account_name", "logo_path"], comp_dict.items())), insights_data["companies"])
+
+                insights_data.update({"page":json_data.get("page", "")})
                 socketIO.emit('landing_page_data', insights_data)
                 # print json.dumps(insights_data, indent=4)
                 print "Landing page data emitted..!!"

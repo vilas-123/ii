@@ -19,8 +19,7 @@ export class OpportunitiesService {
 
    sendInit(query){
      this.socket.emit("initial_call", query);
-
-   }
+   } 
 
    checkLoginAndUser(){
      this.socket.emit("check_login", {});

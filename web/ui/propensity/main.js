@@ -6064,7 +6064,7 @@ module.exports = ""
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div id=\"cover\" class=\"cover\"></div>\n<div class=\"search-result-section w-100\" [style.padding-top.px]=\"headSpace\">\n    <div class=\"ui container home-padd\" id=\"container\">\n      <app-account-name [companies]=\"allData.companies\" [propensity_page]=\"propensity_page\"></app-account-name>\n    </div>\n</div>  "
+module.exports = "<div id=\"cover\" class=\"cover\"></div>\n<div class=\"search-result-section w-100\" [style.padding-top.px]=\"headSpace\">\n    <div class=\"ui container home-padd\" id=\"container\">\n      <app-account-name [companies]=\"allData.companies\" [propensity_page]=\"'true'\"></app-account-name>\n    </div>\n</div>  "
 
 /***/ }),
 
@@ -6165,7 +6165,7 @@ var PropensityHomeComponent = /** @class */ (function () {
     PropensityHomeComponent.prototype.sendQuery = function () {
         console.log('home calll===>');
         var data = { "query": "", "page": 'propensity_page' };
-        this.headerService.sendQuery(data);
+        this.headerService.sendInit(data);
         // this.router.navigate(['/']);
     };
     PropensityHomeComponent.prototype.navigateToUrl = function (id) {
@@ -8437,6 +8437,10 @@ var HeaderService = /** @class */ (function () {
     HeaderService.prototype.sendQuery = function (query) {
         this.socket.emit("send_query", query);
     };
+    HeaderService.prototype.sendInit = function (query) {
+        console.log('==============> initial_call');
+        this.socket.emit("initial_call", query);
+    };
     HeaderService = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Injectable"])({
             providedIn: 'root'
@@ -8740,10 +8744,10 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    ws_url: "https://asmiuat.com" // asmiuat path
+    // ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
     // ws_url: "http://35.230.19.148:8054" // staging path
-    // ws_url: "http://192.168.1.186:8054" // shashank path
+    ws_url: "http://192.168.1.186:8054" // shashank path
     // ws_url: "http://192.168.1.127:8054" // pawan path 
     // ws_url: "http://localhost:8054"
 };

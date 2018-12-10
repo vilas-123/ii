@@ -122,7 +122,7 @@ export class CompanyinfoComponent implements OnInit {
         //            //store in local storage
         //            localStorage.setItem("searchData", JSON.stringify(msg));
         //            this.router.navigate(['/']);
-        //          }
+        //          } 
         //      }
         //   );
 

@@ -87,14 +87,14 @@ opSubscription : Subscription;
            }
         );
     }
-
+ 
   }
 
   sendQuery(){
       console.log('home calll===>');
       
       let data = {"query": "","page": 'propensity_page'};
-      this.headerService.sendQuery(data);
+      this.headerService.sendInit(data);
       // this.router.navigate(['/']);
   }
 

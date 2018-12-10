@@ -20,7 +20,7 @@ declare function require(path: string);
   selector: 'app-header',
   templateUrl: './header.component.html',
 })
-export class HeaderComponent implements OnInit, OnDestroy{
+export class HeaderComponent implements OnInit, OnDestroy{ 
 
   @ViewChild(MailerComponent)
   private mailComp : MailerComponent;

@@ -21,7 +21,7 @@ export class AccountNameComponent implements OnInit {
   cards;
   cover:any;
   companyIcon:string; 
-
+ 
 
   constructor(private router: Router,private common : CommonServiceService) { }
 
@@ -32,7 +32,7 @@ export class AccountNameComponent implements OnInit {
     this.companyIcon = 'assets/images/company-icon.png';
   }
   ngOnChanges(changes: SimpleChanges) {
-    console.log('propensity_page===>',this.propensity_page)
+    console.log('propensity_page===>',this.propensity_page) 
   }
   
 

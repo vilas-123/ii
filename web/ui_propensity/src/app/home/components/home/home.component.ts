@@ -34,7 +34,7 @@ opSubscription : Subscription;
     private route: ActivatedRoute,
     private router: Router
   ) { }
-
+ 
   ngOnInit() {
 
     this.winHT = window.innerHeight;

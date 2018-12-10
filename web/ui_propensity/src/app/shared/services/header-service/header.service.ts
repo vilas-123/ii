@@ -17,4 +17,11 @@ export class HeaderService {
         this.socket.emit("send_query", query);
   }
 
+  sendInit(query){
+    console.log('==============> initial_call');
+    
+    this.socket.emit("initial_call", query);
+
+  } 
+
 }

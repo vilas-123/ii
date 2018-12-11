@@ -47,8 +47,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   goToPropensityHome:boolean = false
 
   // public url = 'http://35.230.19.148:7054/autocomplete';
-  public url = 'https://asmiuat.com/autocomplete';
-  // public url = 'http://115.110.89.110:7054/autocomplete'; 
+  // public url = 'https://asmiuat.com/autocomplete';
+  public url = 'http://115.110.89.110:7054/autocomplete'; 
 
   public search = '';
 
@@ -238,7 +238,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
  
   //   }
   // }
-
+ 
 
   // only for Propensity
   sendQuery(query){

@@ -44,7 +44,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
   isPropensityUrl:boolean = false; 
-  goToPropensityHome:boolean = false
+  goToPropensityHome:boolean = false 
 
   // public url = 'http://35.230.19.148:7054/autocomplete';
   // public url = 'https://asmiuat.com/autocomplete';

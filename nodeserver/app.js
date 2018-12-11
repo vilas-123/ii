@@ -938,7 +938,7 @@ app.get('/ui/propensity', function(req,res){
                   //    req.session.email = "vineet.anshuman@tatacommunications.com"
                   //}
                   getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-                  res.render('asmiv2-propensity', {message: ''}); 
+                  res.render('asmiv2-propensity', {message: ''});
                   return;
               }
             }
@@ -1688,6 +1688,9 @@ socket.on("connected", function(data) {
             var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username};
             if (data.filters){
                 query_obj["filters"] = data["filters"]
+            }
+            if (data.page){
+                query_obj["page"] = data["page"]
             }
             dataToSend = JSON.stringify(query_obj);
             var job = gearman_client.submitJob('landing_page_data', dataToSend, background = true);

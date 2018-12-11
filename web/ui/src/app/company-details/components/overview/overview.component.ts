@@ -13,7 +13,7 @@ export class OverviewComponent implements OnInit {
   }
 
   ngOnInit() {
-    console.log('overviewData',this.overviewData)
+    // console.log('overviewData',this.overviewData)
   }
 
 }

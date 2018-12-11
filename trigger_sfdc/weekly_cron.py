@@ -32,20 +32,14 @@ class WeeklyCron(object):
         try:
             print "Updating MongoDB.."
             sfdc_companies_ids = self.resolution_obj.sfdc_companies.distinct("SFAccounts_Id")
-            file_path = "trigger_sfdc/newDocumentsData/NewDocs_SFAccounts.json"
             autocomplete_file = "autocomplete_data.json"
-            if os.path.exists(file_path):
-                with open(file_path,"r") as f:
-                    new_accounts = json.load(f)
-            new_accounts = []
-            if new_accounts:
-                self.resolution_obj.main(new_accounts)
-                sfaccounts_count = self.resolution_obj.sfaccounts_collection.count()
+            self.resolution_obj.main(new_accounts)
+            sfaccounts_count = self.resolution_obj.sfaccounts_collection.count()
 
-                if sfaccounts_count != len(sfdc_companies_ids):
-                    missing_comp_ids = self.resolution_obj.sfaccounts_collection.find({"Id":{"$nin":sfdc_companies_ids}})
-                    self.resolution_obj.main(missing_comp_ids)
-                print "tata_sfdc_companies updated Successfully..!!"
+            if sfaccounts_count != len(sfdc_companies_ids):
+                missing_comp_ids = self.resolution_obj.sfaccounts_collection.find({"Id":{"$nin":sfdc_companies_ids}})
+                self.resolution_obj.main(missing_comp_ids)
+            print "tata_sfdc_companies updated Successfully..!!"
 
             print "\nUpdating SOLR data.."
             delete_resp = requests.post('http://localhost:8983/solr/asmi_v2/update?commit=true', headers={'Content-Type': 'text/xml'}, data='<delete><query>*:*</query></delete>')

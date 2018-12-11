@@ -5,12 +5,9 @@
             <div class="pull-left logo-custom pointer" (click)="goToHome()">
               <img [src]="logo_path">
             </div>
-            <!-- // for normal -->
-            <!-- <div class="custom-search-box d-inline-block" *ngIf="showSearchBar"> -->
-            <!-- =================== -->
-            <!-- // only for Propensity -->
-            <div class="custom-search-box d-inline-block">
-            <!-- /////////// -->
+
+            <div class="custom-search-box d-inline-block" *ngIf="showSearchBar">
+        
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}">
                 <input type="text" id="search-box" #query placeholder="Search by company"
                 [value]="search"

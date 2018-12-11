@@ -98,9 +98,9 @@ class Finalizer(object):
             json_data =  json.loads(gdata.data)
             socket_ID = json_data["uId"]
             channel = json_data.get("channel","")
-            print "====="*4
-            print "Query: ", json_data.get("query","Tile Clicked")
-            print "====="*4
+            # print "====="*4
+            # print "Query: ", json_data.get("query","Tile Clicked")
+            # print "====="*4
             companies_list = json_data.get("companies_list",[])
             results = json_data["results"]
             if not results:
@@ -210,7 +210,9 @@ class Finalizer(object):
             print "Error in get_user_companies:\n", traceback.format_exc(),e
         landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
         if json_data.get("page", "") == "propensity_page":
+            print "propensity_page call"
             del landing_data["user_statistics"]
+            landing_data["companies"] = map(lambda comp_dict: dict(filter(lambda y:y[0] in ["account_id", "account_name", "logo_path"], comp_dict.items())), landing_data["companies"])
         landing_data.update({"page":json_data.get("page", "")})
         print json.dumps(landing_data, indent=4)
         return landing_data
@@ -307,7 +309,7 @@ class Finalizer(object):
             print "========> Generating default dict..."
             final_dict = deepcopy(self.empty_comp_dict)
             final_dict["ticker"] = self.tickerFinder(stripped_name if stripped_name else company_name)
-            final_dict["company_name"] = SFAccounts_Name
+            final_dict["company_name"] = str(unidecode(SFAccounts_Name))
             final_dict["stripped_name"] = stripped_name if stripped_name else company_name
             final_dict["search_term"] = search_term
 

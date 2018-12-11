@@ -79,7 +79,7 @@
          <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData">
             <div class="ui segment in h-100 dark-blue-bg full-bg"  style="z-index: 1;" >
                 <div id="slideClick" class=" thumbnailShow h-100 pointer">
-                    <div class="card-header color-fff head-common-padd">Product Propensity Grid</div>
+                    <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Propensity Grid</div>
                     <div class="propensity-chart-section">
                         <app-propensity-chart [chartData]='chartData'></app-propensity-chart>
                     </div>
@@ -131,7 +131,7 @@
             <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden">
                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(ITSpendsTag,'open', 'ITSpendsTag')">
                     <div class="card-header color-fff head-common-padd  toanim">
-                            IT Spends & Priorities<br>of this Account
+                        ICT Expense
                     </div>
                     <div class="card-count color-fff  toanim" *ngIf="(ictData && ictData.widget_data && ictData.widget_data.total_ict_expenditure)" style="color: #645998;">
                     ${{ total_ict_expenditure}}
@@ -189,7 +189,7 @@
                 </svg>
               </div>
             </div>
-            <div id="slideSection" class="slidehide WeeklyIntentChart">
+            <div id="slideSection" class="slidehide WeeklyIntentChart Propensity_intent">
               <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(weeklyTag,'close', 'weeklyTag')">&times;</div>
               <app-weekly-chart [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart>
             </div>
@@ -249,7 +249,7 @@
 
                     <div class="column" *ngFor="let item of contractsKeySelected; index as i">
                         <div>
-                          <table class="ui small table headsticky" >
+                          <table class="ui celled table" >
                             <thead>
                               <tr>
                                 <th *ngFor="let heading of contractHeadings[item];">

@@ -2,7 +2,7 @@ import json
 import gearman
 import smtplib
 import traceback
-
+from unidecode import unidecode
 from email.header import Header
 from email.utils import formataddr
 from email.MIMEText import MIMEText
@@ -47,7 +47,7 @@ class SMTPWorker(object):
         except Exception:
             print '\n\n """IMPORTANT""" Error on Sending'
 
-    def mailStructure(self, toaddrs_dict, mailer, subject, image_dict):
+    def mailStructure(self, toaddrs_dict, mailer, subject, image_dict={}):
         text = ""
         if mailer:
             try:
@@ -57,7 +57,7 @@ class SMTPWorker(object):
                 if toaddrs_dict["cc"]:
                     msg["cc"] = ", ".join(toaddrs_dict["cc"])
                 msg['Subject'] = subject
-                msg.attach(MIMEText(mailer, 'html'))
+                msg.attach(MIMEText(str(unidecode(mailer)), 'html'))
                 if image_dict:
                     for k,v in image_dict.iteritems():
                         fp = open(v, 'rb')

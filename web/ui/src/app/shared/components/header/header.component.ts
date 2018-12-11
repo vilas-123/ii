@@ -43,8 +43,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   mainLoader: boolean = true;
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
-  isPropensityUrl:boolean = false;
-  goToPropensityHome:boolean = false
+  isPropensityUrl:boolean = false; 
+  goToPropensityHome:boolean = false 
 
   // public url = 'http://35.230.19.148:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
@@ -84,8 +84,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // ngOnChanges(changes: SimpleChanges){
   //   console.log('sdsddd => ',this.route.url)
   // }
-  ngOnInit() {
-    console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
+  ngOnInit() { 
     
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
@@ -103,9 +102,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
               // call for email data
               this.emailerData = [];
-              if (this.userType == "analyst") {
-                  this.showSearchBar = true;
-                  
+              if (this.userType == "analyst") {                  
                   this.opListSubscription = this.opService.getEmailerList().subscribe((msg: any)  => {
                         this.mainLoader = false;
 
@@ -156,12 +153,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
           let url = events.url;
           // this.location like : ('/team;id=33')
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
-          
-          ///// only for Propensity////////////////
-            if((url.indexOf("home") !== -1)){
-              this.router.navigate(['/']);
-            }
-          ////////////////////////////////////////
 
           this.goToPropensityHome = (url.indexOf("propensity") !== -1);          
           if (url.indexOf("company-details") !== -1) {
@@ -172,8 +163,23 @@ export class HeaderComponent implements OnInit, OnDestroy{
           } else {
               this.location = "";
           }
+          this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
         }
       });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
+  }
+
+  changeSearchBarValue(isPropensityUrl,goToPropensityHome,userType){
+    console.log('====>',isPropensityUrl || goToPropensityHome || userType == "analyst");
+    
+    if(isPropensityUrl || goToPropensityHome || userType == "analyst"){
+      this.showSearchBar = true;
+    }else{
+      this.showSearchBar = false;
+    }
   }
 
 
@@ -217,59 +223,38 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.checkBoxType(this.showcheckbox);
   }
 
-  // normal
 
-  // sendQuery(query){
-    
-  //   if(query) {
-  //     this.search = query;
-  //     this.common.changeMsgType(false)
-  //     this.common.changeType(true)
-  //     if (this.isPropensityUrl || this.goToPropensityHome) {
-  //       let data = {"query": query,"page": 'propensity_page'};
-  //       this.headerService.sendQuery(data);
-  //       this.router.navigate(['/propensity_home']);
-  //     }
-  //     else {
-  //       let data = {"query": query};
-  //       this.headerService.sendQuery(data);
-  //       this.router.navigate(['/home']);
-  //     }
- 
-  //   }
-  // }
-
-
-  // only for Propensity
   sendQuery(query){
     
     if(query) {
       this.search = query;
       this.common.changeMsgType(false)
       this.common.changeType(true)
-      let data = {"query": query,"page": 'propensity_page'};
-      this.headerService.sendQuery(data);
-      this.router.navigate(['/']);
+      if (this.isPropensityUrl || this.goToPropensityHome) {
+        let data = {"query": query,"page": 'propensity_page'};
+        this.headerService.sendQuery(data);
+        this.router.navigate(['/propensity_home']);
+      }
+      else {
+        let data = {"query": query};
+        this.headerService.sendQuery(data);
+        this.router.navigate(['/home']);
+      }
  
     }
   }
 
-  //normal go to home
-  // goToHome(){
-  //   if (this.isPropensityUrl || this.goToPropensityHome) {
-  //     this.router.navigate(['/propensity_home']);
-  //   }else if (this.userType == "analyst") {
-  //     this.router.navigate(['/analyst-page']);
-  //   }else {
-  //     this.router.navigate(['/home']);
-  //   }
-  // }
- 
 
-  // only for Propensity
   goToHome(){
-      this.router.navigate(['/']);
+    if (this.isPropensityUrl || this.goToPropensityHome) {
+      this.router.navigate(['/propensity_home']);
+    }else if (this.userType == "analyst") {
+      this.router.navigate(['/analyst-page']);
+    }else {
+      this.router.navigate(['/home']);
+    }
   }
+ 
 
 
   // preview of emailer

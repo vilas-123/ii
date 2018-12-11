@@ -156,47 +156,63 @@ class MongoReader(object):
         return resp
 
     def getICPData(self,parameter_dict):
-        response = {
-            "icp_data" : {},
-            "sfdeals_data" : [],
-            "account_id" : "",
-            "maroon_data": {}
-        }
         try:
-            source_collection = self.sfdc_db["icp_5000_accounts"]
-            SFAccounts_collection = self.sfdc_db["SFAccounts"]
-            SFDeals_collection = self.sfdc_db["SFDeals"]
-            resp_SFAccounts = SFAccounts_collection.find_one(
-                {"Id":parameter_dict["sfdc_id"]},
-                {"Account_ID__c":1,"_id":0}
-            )
-            if resp_SFAccounts and resp_SFAccounts["Account_ID__c"]:
-                response["account_id"] = resp_SFAccounts["Account_ID__c"]
-                response["icp_data"] = source_collection.find_one({
-                    "account_id" : resp_SFAccounts["Account_ID__c"]
+            if parameter_dict.get("saved_data_check",False):
+                #"---------------calculated_icp"
+                response = {
+                    "calculated_icp" : {},
+                }
+                ICP_collection = self.sfdc_db["predicted_icp"]
+                calculated_icp = ICP_collection.find_one({
+                    "sfdc_id" : parameter_dict["sfdc_id"]
                 })
-                response["sfdeals_data"] = list(SFDeals_collection.distinct(
-                    "Products_Services__r.records.Product_Type__c",
-                    {"AccountId" : parameter_dict["sfdc_id"]}
-                ))
-                if response["icp_data"] and "_id" in response["icp_data"]:
-                    del response["icp_data"]["_id"]
+                if calculated_icp:
+                    if "_id" in calculated_icp: del calculated_icp["_id"]
+                    response["calculated_icp"] = calculated_icp
+            else:
+                response = {
+                    "icp_data" : {},
+                    "sfdeals_data" : [],
+                    "account_id" : "",
+                    "maroon_data": {}
+                }
+                source_collection = self.sfdc_db["icp_5000_accounts"]
+                SFAccounts_collection = self.sfdc_db["SFAccounts"]
+                SFDeals_collection = self.sfdc_db["SFDeals"]
 
-            maroon_data = list(self.maroonScore_collection.aggregate([
-                {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
-                {"$project":{
-                    "_id":0,
-                    "product_list":
-                        {"$map":
-                            {"input": "$products",
-                            "as": "products_info",
-                            "in": {
-                                "product_name": {"$ifNull":["$$products_info.ProductName",""]},
-                                "activity": {"$arrayElemAt":["$$products_info.activity",0]}
-                                }
-                }}}}]))
-            if maroon_data and maroon_data[0].get("product_list",[]):
-                response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
+                resp_SFAccounts = SFAccounts_collection.find_one(
+                    {"Id":parameter_dict["sfdc_id"]},
+                    {"Account_ID__c":1,"_id":0}
+                )
+                
+                if resp_SFAccounts and resp_SFAccounts["Account_ID__c"]:
+                    response["account_id"] = resp_SFAccounts["Account_ID__c"]
+                    #"---------------icp_data & sfdeals_products"
+                    response["icp_data"] = source_collection.find_one({
+                        "account_id" : resp_SFAccounts["Account_ID__c"]
+                    })
+                    response["sfdeals_data"] = list(SFDeals_collection.distinct(
+                        "Products_Services__r.records.Product_Type__c",
+                        {"AccountId" : parameter_dict["sfdc_id"]}
+                    ))
+                    if response["icp_data"] and "_id" in response["icp_data"]:
+                        del response["icp_data"]["_id"]
+                    
+                maroon_data = list(self.maroonScore_collection.aggregate([
+                    {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
+                    {"$project":{
+                        "_id":0,
+                        "product_list":
+                            {"$map":
+                                {"input": "$products",
+                                "as": "products_info",
+                                "in": {
+                                    "product_name": {"$ifNull":["$$products_info.ProductName",""]},
+                                    "activity": {"$arrayElemAt":["$$products_info.activity",0]}
+                                    }
+                    }}}}]))
+                if maroon_data and maroon_data[0].get("product_list",[]):
+                    response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
         except Exception as e:
             self.log_traceback(e)
         return response

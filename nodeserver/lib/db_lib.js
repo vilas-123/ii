@@ -123,6 +123,7 @@ module.exports = function(connection) {
            }
       });
     };
+
       /*user related queries*/
       this.userDb = {
         getSession : function(session_id, cb) {
@@ -516,12 +517,22 @@ module.exports = function(connection) {
               ];
               getResult(sql, params,0, cb);
               if (data.source == "email" && data.emailerId){
-                    var email_open_sql = "UPDATE emailTracker SET status = 'yes', timeStamp = from_unixtime(?), channel = 'redirection' WHERE id = ? AND status = 'no'"
-                    email_open_params = [starttime, data.emailerId]
-                    getResult(email_open_sql, email_open_params,0, cb);
+                  data.channel = "redirection"
+                  data.starttime = starttime
+                  this.updateEmailTracker(data, cb)
               }
 
+
           },
+
+        /* to track mail receipts and redirection from email */
+        updateEmailTracker: function(data, cb){
+            var email_open_sql = "UPDATE emailTracker SET status = 'yes', timeStamp = from_unixtime(?), channel = ? WHERE id = ? AND status = 'no'"
+            email_open_params = [data.starttime, data.channel, data.emailerId]
+            getResult(email_open_sql, email_open_params,0, cb);
+
+        },
+
           /*update session log*/
           updateSessionLog : function(data, cb) {
 

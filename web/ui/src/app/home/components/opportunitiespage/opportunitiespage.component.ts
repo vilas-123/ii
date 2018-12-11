@@ -280,6 +280,7 @@ export class OpportunitiespageComponent implements OnInit {
       }
     });
   }
+
 // add turl in main url for link identifications
   setTurlInParam(){
     if(!this.route.snapshot.queryParamMap.get("tUrl")) {
@@ -738,7 +739,7 @@ export class OpportunitiespageComponent implements OnInit {
         this.sendFeedBackArr.push({key:this.feedbackData[index].key,rating: element1,comment:element})
       }
     }
-    let SendData = { 'feedback_data' : this.sendFeedBackArr,"account_id": this.accId,"opportunity_id": this.opportunityId,}
+    let SendData = { 'feedback_data' : this.sendFeedBackArr,"account_id": this.accId,"opportunity_id": this.opportunityId}
     this.companyDetailsService.sendFeedBackFromData(SendData);
     f.reset();
     this.hideFrom = true;
@@ -1352,6 +1353,7 @@ export class OpportunitiespageComponent implements OnInit {
 
       this.setTurlInParam();
   }
+  
   public expandanim(expandtag, type, tagName) {
 
 

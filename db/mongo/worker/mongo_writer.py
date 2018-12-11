@@ -14,6 +14,7 @@ class MongoWriter(object):
         self.gm_worker.register_task("mongo_writer", self.interface)
         self.source_db = self.client["tata_company_data"]
         self.version_db = self.client["version_data_db"]
+        self.sfdc_db = self.client["tata_sfdc_data"]
         self.operation_function_mapper = {
         "setRecentBlacklist":self.setRecentBlacklist,
         "storeRecentDev":self.storeRecentDev,
@@ -132,7 +133,7 @@ class MongoWriter(object):
     def storeIcpData(self, resp_obj):
         company_id = resp_obj["sfdc_id"]
         collection_name = resp_obj["collection_name"]
-        source_collection = self.source_db[str(collection_name)]
+        source_collection = self.sfdc_db[str(collection_name)]
         dump_status = False
         try:
             if "operation" in resp_obj:

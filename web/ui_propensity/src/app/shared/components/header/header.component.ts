@@ -238,7 +238,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
  
   //   }
   // }
-
+ 
 
   // only for Propensity
   sendQuery(query){

@@ -6135,7 +6135,7 @@ var PropensityHomeComponent = /** @class */ (function () {
             localStorage.removeItem("searchData");
         }
         else {
-            this.opService.sendInit({});
+            // this.opService.sendInit({});
             console.log("called hherer");
             // this.common.showloader = fa;
             this.opSubscription = this.opService.getInit().subscribe(function (msg) {

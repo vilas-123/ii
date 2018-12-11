@@ -1227,7 +1227,7 @@
                 </tbody>
               </table>
             </div>
-          </ng-template>
+          </ng-template> 
 
         </div>
     </div>
@@ -1237,9 +1237,9 @@
 
 
   <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="feedbackPopup && ask_feedback">
-    <div class="ui doubling stackable grid container h-100"  id="container">
+    <div class="ui doubling stackable grid container" style="min-height:800px"  id="container">
         <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column h-100" id="custom-padd" #relationshipTagTag>
-        <div class="ui segment h-100 white-bg in">
+        <div class="ui segment h-100 white-bg in" style="min-height:800px">
           <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closePopUp()">&times;</div>
           <!-- <div class="card-header color-fff head-common-padd"><span class="color-light-red">Feedback Form</span></div> -->
           <div class="w-100" *ngIf="!hideFrom">

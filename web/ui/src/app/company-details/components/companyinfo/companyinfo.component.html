@@ -28,7 +28,7 @@
                           fill: #4c4c4c;
                           fill-rule: evenodd;
                         }
-                      </style>
+                      </style> 
                     </defs>
                     <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
                   </svg>
@@ -80,14 +80,7 @@
         </div>
       </div>
 
-      <!-- <div class="four wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
-        <div class="ui segment h-100 dark-blue-bg icon-in-bg grading">
-          <div class="pull-right grading-block">
-            <div class="grading-tyle pull-left color-fff">A</div>
-            <div class="grading-text pull-left color-fff">Company<br>Grading</div>
-          </div>
-        </div>
-      </div> -->
+
 
 
       <!-- ======================= Heatmap section================ -->
@@ -467,3 +460,57 @@
 
 </div>
 
+
+<!-- <div class="comanyinfo-section w-100" style="padding-bottom:80px">
+  <div class="ui doubling stackable grid container" id="container" *ngIf="newDataReqArr">
+    <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of newDataReqArr" >
+        <div class="ui segment dark-blue-bg in small text-center " id="not-found-section">
+          <div class=" color-fff pull-left"><span>{{item.name | titlecase}}</span></div>
+          <div class="pull-right" [ngClass]="{dataoverlay: item.newArray.length === 0}" *ngIf="userType == 'analyst'; else normalUser">
+            <span class="stor-icon pointer"  style="top:4px" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" *ngIf="item.newArray.length">
+              <img [src]="store_icon" style="width:100%!important;" alt=""><span class="icon-count color-fff">{{item.newArray.length}}</span>
+            </span>
+          </div>
+
+          <ng-template #normalUser >
+            <button #requestTag (click)="sendDataReq(requestTag,item.key,item.newArray)"
+                    [ngClass]="{notallowed: item.newArray.length != 0}"
+                    class="request-btn ui button pull-right" style="margin: 0 !important;">
+              <span *ngIf="item.newArray.length == 0; else nottag">Request Data</span>
+              <ng-template #nottag>
+                  Request Sent
+              </ng-template>
+            </button>
+          </ng-template>
+
+          <ng-template let-popup #popupTemplate>
+            <div class="content">
+              <table class="ui celled table">
+                <thead>
+                  <tr>
+                    <th>
+                        <h5>User Name</h5>
+                    </th>
+                    <th>
+                      <h5>Time</h5>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let product of item.newArray">
+                    <td>
+                        {{product.username | titlecase}}
+                    </td>
+                    <td>
+                      {{product.time | date :'medium'}}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </ng-template>
+
+        </div>
+    </div>
+    </div>
+  </div> -->

@@ -10,6 +10,14 @@ ASMI_FLOW_CALL = True
 if ASMI_FLOW_CALL:
     socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
+def exception_import_pdb():
+    try:
+        print traceback.format_exc()
+        if not ASMI_FLOW_CALL:
+            import pdb; pdb.set_trace()
+    except Exception:
+        print traceback.format_exc()
+
 
 class ICP_RULES(object):
     
@@ -27,7 +35,7 @@ class ICP_RULES(object):
             "Telecom":["Telco","Telcos"],
             "Education":["edu"],
             "Financial":["Finance"],
-            "Trade Reatail & Logistics":["Trade","Trade Retail","Retail","Trade Retail & Logistics","T&L"],
+            "Trade Reatail & Logistics":["Trade Retail & Logistics","T&L","Trade Retail and Logistics"],
             "Utility":["Utilities"],
             "Hospitality & Travel":["Hospitality and Travel","Hospitality & Travel","Hospitality","Travel"],
             "Oil & Gas":["Oil and Gas","Oil","Gas"],
@@ -39,7 +47,8 @@ class ICP_RULES(object):
             "Conglomerates":["Conglomerate","Conglomerates"],
             "Logistics":["Logistics","Trade Retail and Logistics","Trade Retail & Logistics"],
             "Design at Offshore locations":["Design","Design at Offshore locations"],
-            "Construction, Infrastructure & Real Sites":["Construction","Construction Infrastructure & Real Sites","Infrastructure","Real Sites","Infrastructure & Real Sites","Infrastructure and Real Sites","Infrastructure","Real Sites"]
+            "Construction, Infrastructure & Real Sites":["Construction","Construction Infrastructure & Real Sites","Infrastructure","Real Sites","Infrastructure & Real Sites","Infrastructure and Real Sites","Infrastructure","Real Sites"],
+            "Service":["Services"]
         }
         self.segment_map_dict = {
             "ent":"Enterprise",
@@ -63,36 +72,27 @@ class ICP_RULES(object):
             # if region_rec.lower() =="mecca" and region_check.lower() =="mena":
             #     matched_region = True
         except Exception:
-            print traceback.format_exc()
-            
-            
+            exception_import_pdb()
         return matched_region
 
     def industry_match_status(self,diary,erg_product):
         result = False
         # print "--->Industry"
         try:
-            ind_type =  diary["icp_prediction"]["icp_data"]["industry"]
-            ind_list = erg_product["Industry"]["condition"]
-            ind_type = ind_type.lower()
-            ind_list = [ind.lower() for ind in ind_list]
-            if ind_type in ind_list:
+            icp_ind = diary["icp_prediction"]["icp_data"]["industry"]
+            rule_ind = erg_product["Industry"]["condition"]
+            icp_ind = icp_ind.lower()
+            rule_ind = [ind.lower() for ind in rule_ind]
+            if icp_ind in rule_ind:
                 result = True
             else:
                 for key,values in self.mapping_industry.items():
-                    values = [value.lower() for value in values]
-                    if ind_type == key.lower():
-                        for value in values:
-                            if value.lower() in ind_list:
-                                result = True
-                    elif ind_type in values:
-                        for value in values:
-                            if value.lower() in ind_list:
-                                result = True
+                    values = [ind.lower() for ind in values]
+                    if (icp_ind == key.lower() or icp_ind in values) and (key.lower() in rule_ind or set(rule_ind).intersection(set(values)) ):
+                        result = True
+                        break
         except Exception:
-            print traceback.format_exc()
-            
-            
+            exception_import_pdb()
         return result
 
     def hq_match_status(self,diary,erg_product):
@@ -122,9 +122,7 @@ class ICP_RULES(object):
             if country_code and (country_code.upper() in HQ_list):
                 matched = True
         except Exception:
-            print traceback.format_exc()
-            
-            
+            exception_import_pdb()
         return matched
 
     def enterprise_type_match_status(self,diary,productRules):
@@ -141,8 +139,7 @@ class ICP_RULES(object):
                 if re.match(r'^-$', EnterpriseRule[0].strip(), flags=re.I): EnterpriseRule[0] = re.sub(r'^-$', '', EnterpriseRule[0].strip(), flags=re.I)
                 if re.match(r'^N\/?A$', EnterpriseRule[0].strip(), flags=re.I): EnterpriseRule[0] = re.sub(r'^N\/?A$', '', EnterpriseRule[0].strip(), flags=re.I)
         except Exception:
-            print traceback.format_exc()
-            
+            exception_import_pdb()
             
         try:
             finalResult = []
@@ -225,9 +222,7 @@ class ICP_RULES(object):
             else:
                 tierType = 'Tier 2/3'
         except Exception:
-            print traceback.format_exc()
-            
-            
+            exception_import_pdb()
         return tierType
 
     def regularExp(self, pattern, keyword, ops = None):
@@ -258,9 +253,7 @@ class ICP_RULES(object):
                     if result[2]:
                         region = result[2]
         except Exception:
-            print traceback.format_exc()
-            
-            
+            exception_import_pdb()
         return int(operand or 0), operator, region
 
     def global_footprint_match_status(self,diary,erg_product):
@@ -338,9 +331,7 @@ class ICP_RULES(object):
                     if regionCount > operand:
                         matched = True
         except Exception:
-            print traceback.format_exc()
-            
-            
+            exception_import_pdb()
         return matched
 
     def ideal_sites_network_match_status(self,diary,productRules):
@@ -439,9 +430,7 @@ class ICP_RULES(object):
                         matched = True
                 result_.append(matched)
         except Exception:
-            print traceback.format_exc()
-            
-            
+            exception_import_pdb()
         if any(result_):
             result = True
         return result
@@ -463,9 +452,7 @@ class ICP_RULES(object):
                 else:
                     sample_dict[key] = int(sample_dict[key])
             except Exception:
-                print traceback.format_exc()
-                
-                
+                exception_import_pdb()
         total_offices = sample_dict["total_no_of_offices"]
         if total_offices != 0:
                      # "usa": sample_dict[""]
@@ -552,8 +539,7 @@ class ICP_RULES(object):
                                 result = True
                     response.append(result)
             except Exception:
-                print traceback.format_exc()
-                
+                exception_import_pdb()
         return any(response)
 
     def revenue_match_status(self,diary,erg_product):
@@ -633,9 +619,7 @@ class ICP_RULES(object):
                         result = self.revenueHelper(dict_rev,revenue_dict)
             else : print "Blank Revenue .."
         except Exception:
-            print traceback.format_exc()
-            
-            
+            exception_import_pdb()
         return result
 
     def revenueConverter(self,first_value,first_format):
@@ -654,9 +638,7 @@ class ICP_RULES(object):
                     first_value = int(1000*int(first_value))
                     first_format = "M"
         except Exception:
-            print traceback.format_exc()
-            
-            
+            exception_import_pdb()
         return int(float(first_value or 0)),first_format
 
     def revenueHelper(self,dict_from_list,dict_to_check):
@@ -685,8 +667,11 @@ class ICP_RULES(object):
                         second_value,second_format = self.revenueConverter(match.group(7),second_format)
                         if (format_extracted==second_format==first_format):
                             if '+' in value:
-                                if (int(value_extracted)>=second_value and int(value_extracted)>=first_value):
+                                if (int(value_extracted)>second_value):
+                                     if (int(value_extracted)>=first_value):
                                         revenue_matched = True
+                                elif (first_value<=int(value_extracted) and int(value_extracted)<=second_value):
+                                         revenue_matched = True
                             else:
                                 if (first_value<=int(value_extracted) and int(value_extracted)<=second_value):
                                         revenue_matched = True  
@@ -699,7 +684,7 @@ class ICP_RULES(object):
                                 if int(value_extracted)>=int(min_value):
                                         revenue_matched = True
         except Exception:
-            print traceback.format_exc()
+            exception_import_pdb()
             
         return revenue_matched
 
@@ -753,10 +738,10 @@ class ICP_RULES(object):
                         emp_upper = employees[1]
                         if emp_lower <= users[0] and emp_upper <= users[0]:
                             result = True
-            else : print "Zero Employees ..","--**---"*7
+            # else : print "Zero Employees ..","--**---"*7
 
         except Exception:
-            print traceback.format_exc()
+            exception_import_pdb()
         return result
        
 class ICP_DATA(object):
@@ -842,7 +827,6 @@ class ICP_DATA(object):
                 bi = priorities_bi[0]
         except Exception:
             print traceback.format_exc()
-            
         return bi
 
     def select_blended_intent(self,diary,erg_product):
@@ -904,7 +888,6 @@ class ICP_DATA(object):
                     engagment = "yes"
         except Exception:
             print traceback.format_exc()
-            
         return engagment
 
     def engagment_on_other_website(self,diary,blended_intent_data,status):
@@ -1051,7 +1034,6 @@ class ICP_DATA(object):
                             })
                 except Exception as e:
                     print traceback.format_exc(), e
-                    
 
             diary['icp_prediction']['blended_intent']['intent_data'] = blended_intent
             if intent_data:
@@ -1141,19 +1123,18 @@ class ICP_DATA(object):
                 diary["response"][erg_product["Product"]] = category_score_priority
         except Exception:
             print traceback.format_exc()
-            
-    
+             
     def modify_icp_data(self,diary):
         if not diary["icp_prediction"]["icp_data"].get("turnover_mn") and diary["icp_prediction"].get("finance",{}).get("value"):
             diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"]["finance"]["value"]
         if not diary["icp_prediction"]["icp_data"]["employees"] and diary["icp_prediction"].get("overview",{}).get("employees"):
-            diary["icp_prediction"]["icp_data"]["employees"] = diary["icp_prediction"]["overview"]["employees"]
+            diary["icp_prediction"]["icp_data"]["employees"] = str(diary["icp_prediction"]["overview"]["employees"])
     
     def storeInMongo(self,diary,data_to_send = {}):
         try:
             data_to_mongo = {
                 "operation" : "storeIcpData",
-                "collection_name" : "predicted_icp" if ASMI_FLOW_CALL else "icp_data_collection__check" ,
+                "collection_name" : "predicted_icp" if ASMI_FLOW_CALL else "icp_data_collection__6_DUMP" ,
                 "sfdc_name" :  diary["sfdc_name"],
                 "sfdc_id" : diary["sfdc_id"],
                 "response" : data_to_send if ASMI_FLOW_CALL else diary["response"] ,
@@ -1282,8 +1263,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             #     print "--Fin---", True
             # else:
             #     print "--Fin---", False
-    
-    
+      
     def et_interface(self,diary,erg_product,rulebase_score):
         erg_product["Enterprise Type"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Enterprise Type"]["condition"])
         if self.enterprise_type_match_status(diary,erg_product):
@@ -1314,14 +1294,14 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             
     def loopOnMongoIcpAccount(self):
         mongo_data = []
-        if False:
+        if True:
             try:
                 mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                     "operation":"getICPALLData",
                     }),background = False).result)
             except Exception:
                 print traceback.format_exc()
-        if True:
+        if False:
             mongo_data = [
                 {
                     "no_of_offices_in_france" : "0", "global_250" : "No", "total_no_of_offices" : "130","hq_country" : "USA", "no_of_offices_in_india" : "1","no_of_offices_in_nordics" : "0",
@@ -1347,7 +1327,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     self.icp_work_flow(diary)
                     self.storeInMongo(diary)
                 except Exception:
-                    print traceback.format_exc()
+                    exception_import_pdb()
 
 if __name__ == '__main__':
     if ASMI_FLOW_CALL:

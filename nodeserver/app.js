@@ -1184,6 +1184,16 @@ function autocomplete(query, cb){
     });
 }
 
+app.get('/open_mail_tracker', function(req, res) {
+    console.log("---open_mail_tracker-->", req.query);
+    if (req.query.emailerId) {
+        var date = new Date();
+        var mail_open_timestamp = parseInt(date.getTime()/1000);
+        data = {"starttime":mail_open_timestamp,"channel":"mail","emailerId":req.query.emailerId}
+        getStore.userDb.updateEmailTracker(data, function(){});
+    }
+});
+
 
 app.get('/autocomplete', function(req, res) {
     if (req.query.query) {

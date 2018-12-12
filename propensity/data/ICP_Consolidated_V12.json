@@ -3446,8 +3446,7 @@
             "priority": 0, 
             "weight": 0, 
             "condition": [
-                "International", 
-                "Domestic coming in 2019"
+                "Domestic or International"
             ], 
             "applicable": false
         }, 
@@ -3819,7 +3818,7 @@
             "priority": 1, 
             "weight": 40, 
             "condition": [
-                "US, CA"
+                "US", "CA"
             ], 
             "applicable": true
         }, 

@@ -421,7 +421,7 @@ class GeoInsights(object):
             feasible_loc = _res[prod][0]
 
             statement = 'We are providing {product} to {company} in {exist_loc} but '\
-                        'not in {feasible_loc}, although {company} has significant '\
+                        'not in {feasible_loc}, although {company} has '\
                         'presence in {feasible_loc}, and we have the capability to '\
                         'provide {product} in {feasible_loc} as well. This is evident '\
                         'from the fact the we are providing {product} to {company} '\

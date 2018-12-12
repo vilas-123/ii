@@ -3951,9 +3951,11 @@ div.afterthedeadline-button{
 
 .fieldAnimInputparent{
     position: relative;
+    height: 34px !important;
+}
+.feedBackfieldAnimInputparent{
     height: 52px !important;
 }
-
 .fieldAnimInputparent::before {
     position: absolute;
     width: 0%;

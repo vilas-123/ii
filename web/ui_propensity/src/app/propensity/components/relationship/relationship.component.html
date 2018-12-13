@@ -76,15 +76,15 @@
                             {{item.opportunity_owner_region}}
                         </td>
                         <td>
-                          {{item.stage_name }}
+                          {{item.stage_name | removeUnderscore}}
                         </td>
                         <td>
                             {{item.mrc}} 
                         </td>
                       </tr>
-                      <!-- <tr *ngIf="noData">
+                      <tr *ngIf="tableData.lenght == 0">
                         <td colspan="4" style="text-align: center;">No Data Found</td>
-                      </tr> -->
+                      </tr>
                     </tbody>
                   </table>
                 </div>

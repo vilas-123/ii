@@ -3,14 +3,19 @@
     <div class="chat-block">
         <div class="chat-table">
             <span class="icp_rating">ICP Rating</span>
-
-            <div class="chat-tr relative" *ngFor="let item of row13;index as i">
-                <div class="absolute row-num">{{row03[i]}}</div>
-                <div class="chat-td" *ngFor="let item1 of row03;index as j" >
-                    <div class="table-inner-text" id="id{{row03[i]}}{{3-item1}}" class="text-left" >
-                        <span *ngFor="let row of matrixData[row03[i]][j]" >
+            
+            <div class="chat-tr relative" *ngFor="let item of yAxis;index as i">
+                <div class="absolute row-num">{{yAxis[i]}}</div>
+                <div class="chat-td" *ngFor="let item1 of xAxis;index as j" >
+                    <div class="table-inner-text" id="id{{xAxis[i]}}{{3-item1}}" class="text-left" >
+                        <!-- {{yAxis[i]}}{{j}} -->
+                        
+                        <span *ngFor="let row of matrixData[yAxis[i]][j]" >
+                                
                             <span class="ui label customdiv" suiPopup [popupTemplate]="popupTemplate"  popupTrigger="outsideClick"  popupPlacement="bottom" *ngIf="row.product">
-                                <span suiPopup popupText="{{row.product}}">
+                                <span suiPopup popupText="{{row.product}}"
+                                 [ngStyle]="{'background':  row.color == 'red' ? '#f13770' : (row.color == 'green' ? 'rgb(22, 178, 61)' : '#fff'),
+                                             'color':  row.color == 'red' ? '#fff' : (row.color == 'green' ? '#fff' : '#333')}">
                                     {{ row.product | words : 2 : ' ...'}}
                                 </span>
                             </span>

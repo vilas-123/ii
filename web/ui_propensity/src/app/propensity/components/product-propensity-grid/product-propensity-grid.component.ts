@@ -27,7 +27,7 @@ export class ProductPropensityGridComponent implements OnInit {
   products: any = [];
   productsHasData: boolean = false;
   commonLength:number = 4;
-  ppr_count: any = 0;
+  ppr_count: any = 0; 
   ictData: any;
   opportunityId: any;
   total_ict_expenditure: any;
@@ -63,7 +63,7 @@ export class ProductPropensityGridComponent implements OnInit {
   contractRows: any = {};
   contractsKeySelected: any;
 
-  relationshipDataTable = [];
+  relationshipDataTable = {};
   chartData: any;
   RelationshipHasdata = false;
   chartHasData =false;
@@ -83,7 +83,7 @@ export class ProductPropensityGridComponent implements OnInit {
       ){ }
 
   ngOnInit() {  
-    console.log("==========> call");
+    // console.log("==========> call");
     
 
     this.winHT = window.innerHeight;
@@ -101,14 +101,13 @@ export class ProductPropensityGridComponent implements OnInit {
         this.accId = params['id'];
         let sendquery = {"query": "", "account_id": params['id'],'page':'propensity_page'};
         this.propensityService.sendInit(sendquery);
-
         //get PropensityData 
         this.opSubscription = this.propensityService.getPropensityData().subscribe(
           (msg: any)  => {
             this.commonLoader = false  ;
-              console.log('getPropensityData==>',msg);
+              // console.log('getPropensityData==>',msg);
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
-            
+
               if (!this.common.isEmpty(msg.propensity_data.header_data)) {
                 this.headerDataLoaded = true;
                 this.AccountHasData = true;
@@ -163,10 +162,14 @@ export class ProductPropensityGridComponent implements OnInit {
                  // to get products_sold_data
                  if(!this.common.isEmpty(msg.propensity_data.products_sold_data)){
                   this.RelationshipHasdata = true;
+                  // debugger;
                   this.relationshipDataTable = msg.propensity_data.products_sold_data;
+
+                  
                  } else {
                   this.RelationshipHasdata = false;
                  }
+
 
               }else{
                 this.AccountHasData = false;
@@ -179,7 +182,7 @@ export class ProductPropensityGridComponent implements OnInit {
         //get IctData data
         this.opSubscription = this.propensityService.getIctData().subscribe(
           (msg: any)  => {
-            console.log('getIctData==>',msg);
+            // console.log('getIctData==>',msg);
             if(!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.ict_data)
                 && !this.common.isEmpty(msg.ict_data.company_data)
@@ -201,7 +204,7 @@ export class ProductPropensityGridComponent implements OnInit {
           this.opSubscription = this.propensityService.getChartData().subscribe(
             (msg: any)  => {
               
-                console.log('getChartData=======>',msg);
+                // console.log('getChartData=======>',msg);
               // to get Intent chart data
               if (!this.common.isEmpty(msg.blended_intent)
               && ( !this.common.isEmpty(msg.blended_intent.analyst_recommendations)

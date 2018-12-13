@@ -9,7 +9,7 @@ import { Router } from '@angular/router';
 import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
 import { ViewChild } from '@angular/core';
 import { ElementRef } from '@angular/core';
-import { ScrollToService } from 'ng2-scroll-to-el';
+import { ScrollToService } from 'ng2-scroll-to-el'; 
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 
 @Component({
@@ -269,7 +269,7 @@ export class OpportunitiespageComponent implements OnInit {
         this.accId = params['accId'];
         this.opportunityId = params['oppId'];
 
-        console.log("=========================", this.route.snapshot);
+        // console.log("=========================", this.route.snapshot);
         this.getAllData();
 
         if(this.common.isEmpty(this.tabName))

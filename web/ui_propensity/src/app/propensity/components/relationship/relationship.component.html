@@ -15,7 +15,7 @@
       [isSearchable]="false"
       [isDisabled]="false"
       #selectCat>
-      <sui-select-option *ngFor="let option of selectCat.filteredOptions"
+      <sui-select-option style="text-transform: capitalize;" *ngFor="let option of selectCat.filteredOptions"
         [value]="option">
       </sui-select-option>
     </sui-select>
@@ -63,7 +63,7 @@
                             <h5>Stage Name</h5>
                         </th>
                         <th width="20%">
-                            <h5>MRC(USD Converted</h5>
+                            <h5>MRC(USD Converted)</h5>
                         </th>
                       </tr>
                     </thead>
@@ -75,7 +75,7 @@
                         <td>
                             {{item.opportunity_owner_region}}
                         </td>
-                        <td>
+                        <td style="text-transform: capitalize;">
                           {{item.stage_name | removeUnderscore}}
                         </td>
                         <td>

@@ -29,7 +29,7 @@ class ICP_DATA(object):
         with open('propensity/data/blended_product_mapping.json') as c:
             self.blended_intent_map = json.load(c)
         print ("LOADED ICP_DATA_FUNCT")
-        
+
     def blended_category_operation(self,blended_intent_data):
         category = ""
         try:
@@ -120,7 +120,7 @@ class ICP_DATA(object):
     #     except Exception:
     #         print traceback.format_exc()
     #     return final_list,category_prior_list
-    # 
+    #
     # def blendedProductHelper(self,product_list,product_name,category_prior_list):
     #     product_mapping_dict = self.blended_intent_map.get(product_name,{})
     #     final_list = []
@@ -152,7 +152,7 @@ class ICP_DATA(object):
         product_list = diary["icp_prediction"]["blended_intent"]["intent_data"]
         category_prior_list = []
         final_list = []
-        try:    
+        try:
             if segment.upper() in ["ENTERPRISE","SP","Service Provider"]:
                 if product_name in ["GSIP","IOT CONNECT","SIM CONNECT","MOVE"]:
                     list_1,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR1",category_prior_list,segment)
@@ -167,16 +167,16 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
         return final_list,category_prior_list
-    
+
     def blendedProductFilter(self,product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num):
         topic = product_mapping_dict[topic_num]
         final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
         if not all_topic_flag:
             final_list = [ d for d in final_list if str(d['intent_topic']).lower()==str(topic).lower()]
         category_prior_list.append({category:topic})
-    
+
         return final_list,category_prior_list
-        
+
     def blendedProductHelper(self,product_list,product_name,category_prior_list,segment):
         product_mapping_dict = self.blended_intent_map.get(product_name,{})
         all_topic_flag  = False
@@ -184,20 +184,20 @@ class ICP_DATA(object):
         try:
             if product_mapping_dict:
                 category = product_mapping_dict["Intent_Category"]
-                
+
                 if product_mapping_dict["Topic1"]=='':
                    topic_num = "Topic1"
                    all_topic_flag = True
-                   final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)   
-                
+                   final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)
+
                 if not final_list and product_mapping_dict["Topic1"]!='':
                     topic_num = "Topic1"
                     final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)
-                
+
                 if not final_list and "Topic2" in product_mapping_dict:
                     topic_num = "Topic2"
                     final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)
-                
+
                 if not final_list and "Topic3" in product_mapping_dict:
                     topic_num = "Topic3"
                     final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)
@@ -210,7 +210,7 @@ class ICP_DATA(object):
                 category_prior_list.append({category:list_topic})
                 final_list = [d for d in category_list if str(d["intent_topic"]).lower() in list_topic]
                 final_list = sorted(final_list, key=lambda k: k['intent_topic'])
-        
+
         except Exception:
             print traceback.format_exc()
         return final_list,category_prior_list
@@ -261,7 +261,7 @@ class ICP_DATA(object):
             value += 1
         value = int(round(value))
         return str(value)
-            
+
     def return_icp_score(self,rulebase_score):
         score = 0
         # star = ""
@@ -283,14 +283,14 @@ class ICP_DATA(object):
                 if ["HQ","Industry"] in ik:
                     rulebase_score.pop("HQ")
                 if ek == "1":
-                    score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values())) #int(max(rulebase_score[ek].values()) or 0) 
+                    score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values())) #int(max(rulebase_score[ek].values()) or 0)
                 else:
                     score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values()))
-                
+
         except Exception:
             print traceback.format_exc()
-        #     
-        #     
+        #
+        #
         # if score >= 70:
         #     star = "3"
         # elif 50 <= score <= 69:
@@ -299,7 +299,7 @@ class ICP_DATA(object):
         #     star = "1"
         # return star, score, category_score_priority
         return score,category_score_priority
-    
+
     def return_icp_star(self,erg_product,score):
         icp_fitment_value = "0"
         score = float(score)
@@ -310,7 +310,7 @@ class ICP_DATA(object):
                     if len(list_)==1 and '+' in list_[0]:
                         value = float(list_[0].split('+')[0])
                         if float(score)>=value:
-                            icp_fitment_value = key    
+                            icp_fitment_value = key
                     else:
                         value_1 = float(list_[0])
                         value_2 = float(list_[1])
@@ -320,7 +320,7 @@ class ICP_DATA(object):
             print traceback.format_exc()
 
         return icp_fitment_value
-    
+
     def update_priority_weight(self,key,erg_product,rulebase_score):
         try:
             if erg_product[key]["weight"] in ['NA',"#NA"]:
@@ -332,7 +332,7 @@ class ICP_DATA(object):
             rulebase_score.setdefault(priority,{})[key] = weight
         except Exception:
             print traceback.format_exc()
-    
+
     def rulesExtractor(self,erg_product):
         rules_to_check = []
         blank_conditions = []
@@ -353,7 +353,7 @@ class ICP_DATA(object):
                          blank_conditions.append(key_map_dict[key])
                     if "condition" in values and values["condition"] and "applicable" in values and values["applicable"]:
                         rules_to_check.append(key_map_dict[key])
-                       
+
         except Exception as e:
             print traceback.format_exc(),e
         return rules_to_check,blank_conditions
@@ -384,7 +384,7 @@ class ICP_DATA(object):
         except Exception as e:
             print "Error in modify_blended_intent:\n", traceback.format_exc(),e
 
-    def modify_data(self, data):
+    def modify_data(self, data, matrix):
         modified_data = {}
         try:
             mapping = {
@@ -402,12 +402,16 @@ class ICP_DATA(object):
                 tooltip_data = filter(lambda x:x.get("value",""), tooltip_data)
                 icp_fit = filter(lambda x:x['key'] == "icp_fitment", info)[0]["value"]
                 modified_data[product_name]["tooltip_data"] = tooltip_data
-                modified_data[product_name]["icp_rating"] = icp_fit
+                if matrix.get("y","") == 1:
+                    modified_data[product_name]["icp_rating"] = "1"
+                    modified_data[product_name]["color"] = "green" if icp_fit == "1" else "white"
+                else:
+                    modified_data[product_name]["icp_rating"] = icp_fit
                 modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
         except Exception as e:
             print "Error in modify_data:\n", traceback.format_exc(), e
         return modified_data
-    
+
     def gen_response(self,diary,erg_product,star, score,category_score_priority):
         try:
             if ASMI_FLOW_CALL:
@@ -442,7 +446,7 @@ class ICP_DATA(object):
                     #     "key":"supporting_action",
                     #     "value" : blended_category["supporting_action"]
                     # },
-        
+
                     {
                      "key":"account_engaging_above_threshold",
                      "value": self.get_relative_threshold(diary, erg_product)
@@ -466,13 +470,13 @@ class ICP_DATA(object):
                 diary["response"][erg_product["Product"]] = category_score_priority
         except Exception:
             print traceback.format_exc()
-             
+
     def modify_icp_data(self,diary):
         if not diary["icp_prediction"]["icp_data"].get("turnover_mn") and diary["icp_prediction"].get("finance",{}).get("value"):
             diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"]["finance"]["value"]
         if not diary["icp_prediction"]["icp_data"]["employees"] and diary["icp_prediction"].get("overview",{}).get("employees"):
             diary["icp_prediction"]["icp_data"]["employees"] = str(diary["icp_prediction"]["overview"]["employees"])
-    
+
     def storeInMongo(self,diary,data_to_send = {}):
         try:
             data_to_mongo = {
@@ -528,10 +532,10 @@ class ICP_RULES(object):
             "ott/ota providers":"OTT/OTA providers",
         }
         print ("LOADED ICP_RULES")
-    
+
     def right_to_play_match_status(self,diary,instant):
         pass
-    
+
     def region_match_status(self,diary,erg_product):
         matched_region =  False
         try:
@@ -610,7 +614,7 @@ class ICP_RULES(object):
                 if re.match(r'^N\/?A$', EnterpriseRule[0].strip(), flags=re.I): EnterpriseRule[0] = re.sub(r'^N\/?A$', '', EnterpriseRule[0].strip(), flags=re.I)
         except Exception:
             exception_import_pdb()
-            
+
         try:
             finalResult = []
             for rule in EnterpriseRule:
@@ -906,7 +910,7 @@ class ICP_RULES(object):
         return result
 
     def estate_match_status(self,diary,erg_product):
-        # 
+        #
         # print "--->Estate"
         sample_dict = dict(diary["icp_prediction"]["icp_data"])
         estates = erg_product["Estate"]["condition"]
@@ -951,7 +955,7 @@ class ICP_RULES(object):
                     "apac_region" : (sample_dict["apac_region_presence_no_of_offices"] / float(total_offices)) * 100,
                     "india_region" : (sample_dict["no_of_offices_in_india"] / float(total_offices)) * 100
                 }
-                
+
                 for estate in estates:
                     result = False
                     if re.compile(r"<\d*%").search(estate):
@@ -961,27 +965,27 @@ class ICP_RULES(object):
                                 if value < 40.0:
                                     result = True
                                     break
-    
+
                         elif re.compile(r"40").search(estate) and re.compile(r"any 1|one country").search(estate):
                             estate_countries_dict = estate_countries_dict.update(estate_major_countries_dict)
                             for key ,value in estate_countries_dict.items():
                                 if value < 40.0:
                                     result = True
                                     break
-    
+
                         elif re.compile(r"40").search(estate) and re.compile(r"in any 1|one country").search(estate):
                             estate_countries_dict = estate_countries_dict.update(estate_major_countries_dict)
                             for key ,value in estate_countries_dict.items():
                                 if value < 40.0:
                                     result = True
                                     break
-    
+
                         elif re.compile(r"40").search(estate) and re.compile(r"any 1|one region").search(estate):
                             for key ,value in estate_region_dict.items():
                                 if value < 40.0:
                                     result = True
                                     break
-    
+
                         elif re.compile(r"40").search(estate) and re.compile(r"1|one region").search(estate):
                             for key ,value in estate_region_dict.items():
                                 if value < 40.0:
@@ -998,12 +1002,12 @@ class ICP_RULES(object):
                                 result = True
                             elif region == "india" and  estate_region_dict["india_region"] < 40.0:
                                 result = True
-    
+
                     elif re.compile(r">\d*%").search(estate):
                         if re.compile(r"60").search(estate) and re.compile(r"India").search(estate):
                             if estate_countries_dict["india"] > 60.0 or estate_region_dict["india_region"] > 60.0:
                                 result = True
-    
+
                         elif re.compile(r"40").search(estate) and re.compile(r"India").search(estate):
                             if estate_countries_dict["india"] > 40.0 or estate_region_dict["india_region"] > 40.0:
                                 result = True
@@ -1042,13 +1046,13 @@ class ICP_RULES(object):
                         #multiple indutries
                         if ',' in industry:
                             l_ = industry.split(',')
-                        
+
                         elif 'and' in industry:
                             l_ = industry.split('and')
-                            
+
                         else:
                             l_ = [industry]
-                        
+
                         for industries in l_:
                             dict_rev = {}
                             if industries.lower() in ["ent","sp","ott/ota providers","sps","csps"]:
@@ -1059,7 +1063,7 @@ class ICP_RULES(object):
                 if list_dict and industry_extracted:
                     industry_list = []
                     expectedResult = []
-                    industries_list = [d['industry'].lower() for d in list_dict]            
+                    industries_list = [d['industry'].lower() for d in list_dict]
                     if "regional entities" and "global companies" in industries_list:
                         country_check_flag = True
                     #direct match on industry
@@ -1069,21 +1073,21 @@ class ICP_RULES(object):
                         industry_list = [ind.lower() for ind in self.mapping_industry[industry_extracted]] if industry_extracted in self.mapping_industry else []
                         if industry_list:
                             expectedResult = [d for d in list_dict if str(d['industry'].lower()) in industry_list]
-                    
-                    #segment match                
+
+                    #segment match
                     if not expectedResult:
                         expectedResult = [d for d in list_dict if str(d['industry'].lower())==str(segment_extracted.lower())]
-                    #keyword map for global companies and regional entities    
+                    #keyword map for global companies and regional entities
                     if not expectedResult and country_check_flag:
                         if int(country_count)>1:
                             expectedResult = [d for d in list_dict if str(d['industry'].lower())=="global companies"]
                         else:
                             expectedResult = [d for d in list_dict if str(d['industry'].lower())=="regional entities"]
-                    
-                    #values without industry    
+
+                    #values without industry
                     if not expectedResult:
                         expectedResult = filter(lambda a: not a["industry"] , list_dict)
-                    
+
                     if expectedResult:
                         dict_rev = expectedResult[0]
                         result = self.revenueHelper(dict_rev,revenue_dict)
@@ -1127,13 +1131,13 @@ class ICP_RULES(object):
                     if (format_extracted==min_format):
                         if int(value_extracted)<=int(min_value):
                             revenue_matched = True
-    
+
             elif '-' in value:
                 match = re.search(re_revenue_pattern,value,re.IGNORECASE)
                 if match:
                         first_format = str(match.group(5)).upper()
                         second_format = str(match.group(8)).upper()
-                        first_value,first_format = self.revenueConverter(match.group(2),first_format) 
+                        first_value,first_format = self.revenueConverter(match.group(2),first_format)
                         second_value,second_format = self.revenueConverter(match.group(7),second_format)
                         if (format_extracted==second_format==first_format):
                             if '+' in value:
@@ -1144,7 +1148,7 @@ class ICP_RULES(object):
                                          revenue_matched = True
                             else:
                                 if (first_value<=int(value_extracted) and int(value_extracted)<=second_value):
-                                        revenue_matched = True  
+                                        revenue_matched = True
             elif '+' in value:
                 match = re.search(re_revenue_pattern,value,re.IGNORECASE)
                 if match:
@@ -1155,11 +1159,11 @@ class ICP_RULES(object):
                                         revenue_matched = True
         except Exception:
             exception_import_pdb()
-            
+
         return revenue_matched
 
     def no_of_users_match_status(self,diary,erg_product):
-        # 
+        #
         result = False
         # print "---> No of Employees"
         try:
@@ -1213,7 +1217,7 @@ class ICP_RULES(object):
         except Exception:
             exception_import_pdb()
         return result
-    
+
     def hq_interface(self,diary,erg_product,rulebase_score):
         erg_product["HQ"]["condition"] = filter(lambda x: x not in ["","NA","N/A",None], erg_product["HQ"]["condition"])
         if self.hq_match_status(diary,erg_product):
@@ -1221,7 +1225,7 @@ class ICP_RULES(object):
         #     print "--HQ---", True
         # else:
         #     print "--HQ---", False
-    
+
     def industry_interface(self,diary,erg_product,rulebase_score):
         erg_product["Industry"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Industry"]["condition"])
         if self.industry_match_status(diary,erg_product):
@@ -1229,7 +1233,7 @@ class ICP_RULES(object):
         #     print "--Ind---", True
         # else:
         #     print "--Ind---", False
-    
+
     def gf_interface(self,diary,erg_product,rulebase_score):
         erg_product["Global footprint"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Global footprint"]["condition"])
         if self.global_footprint_match_status(diary,erg_product):
@@ -1237,14 +1241,14 @@ class ICP_RULES(object):
         #     print "--G---", True
         # else:
         #     print "--G---", False
-    
+
     def estate_interface(self,diary,erg_product,rulebase_score):
         if self.estate_match_status(diary,erg_product):
             self.update_priority_weight("Estate",erg_product,rulebase_score)
         #     print "--Est---", True
         # else:
         #     print "--Est---", False
-    
+
     def isn_interface(self,diary,erg_product,rulebase_score):
         erg_product["Ideal sites network"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Ideal sites network"]["condition"])
         # if diary["icp_prediction"]["icp_data"]["total_no_of_offices"]:
@@ -1253,14 +1257,14 @@ class ICP_RULES(object):
         #     print "--Isn---", True
         # else:
         #     print "--Isn---", False
-    
+
     def employees_interface(self,diary,erg_product,rulebase_score):
         if self.no_of_users_match_status(diary,erg_product):
             self.update_priority_weight("No. Of users",erg_product,rulebase_score)
         #     print "--U---", True
         # else:
         #     print "--U---", False
-    
+
     def revenue_interface(self,diary,erg_product,rulebase_score):
         erg_product["Revenue"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Revenue"]["condition"])
         if diary["icp_prediction"]["icp_data"]["turnover_mn"]:
@@ -1269,7 +1273,7 @@ class ICP_RULES(object):
             #     print "--Fin---", True
             # else:
             #     print "--Fin---", False
-      
+
     def et_interface(self,diary,erg_product,rulebase_score):
         erg_product["Enterprise Type"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Enterprise Type"]["condition"])
         if self.enterprise_type_match_status(diary,erg_product):
@@ -1277,8 +1281,8 @@ class ICP_RULES(object):
         #     print "--Ent---", True
         # else:
         #     print "--Ent---", False
-        
-            
+
+
 class ICP_Predict(ICP_RULES,ICP_DATA):
     def __init__(self):
         super(ICP_Predict, self).__init__()
@@ -1298,7 +1302,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "Enterprise_type" : self.et_interface
         }
         print ("LOADED ICP_SENDER")
-    
+
     def interface(self,_,gd):
         print "CALL RECEIVED ... "
         instant = json.loads(gd.data)
@@ -1315,7 +1319,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"]
         },indent=4)
-        import pdb; pdb.set_trace()
+
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
         else:
@@ -1324,9 +1328,9 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             self.icp_fitment(diary,data_to_send)
             # data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
             ######## Un commnet it #############################################
-            self.storeInMongo(diary,data_to_send)    
+            self.storeInMongo(diary,data_to_send)
         try:
-            print json.dumps(data_to_send["propensity_grid_matrix"], indent =2)
+            print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
@@ -1340,7 +1344,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             print traceback.format_exc()
         print "DONE WITH THE JOB"
         return json.dumps({})
-    
+
     def icp_fitment(self,diary,data_to_send):
         try:
             if diary["icp_prediction"]["icp_data"].get("segment","") in ["Enterprise"]:
@@ -1374,15 +1378,15 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         except Exception:
             print traceback.format_exc()
         try:
-            if ASMI_FLOW_CALL:  
-                data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
+            if ASMI_FLOW_CALL:
+                data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send.get("propensity_grid_matrix",{}))
             print json.dumps({
                 "product_propensity_grid" : data_to_send["product_propensity_grid"],
-                "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"] 
+                "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"]
                 }, indent =2)
         except Exception:
             print traceback.format_exc()
-            
+
     def loopOnMongoIcpAccount(self):
         mongo_data = []
         if False:

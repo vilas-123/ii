@@ -4,6 +4,7 @@
 "GSIP PR2":{"Intent_Category":"UCC","Topic1":""},
 "GSIP PR1":	{"Intent_Category":"Network","Topic1":"VoIP","Topic2":"Sip Trunking"},
 "GLOBAL VPN":{"Intent_Category":"Network","Topic1":""},
+"GVPN":{"Intent_Category":"Network","Topic1":""},
 "INTEGRATED SECURE NETWORK,VUTM,SWG,ZSCALER,MANAGED CPE":{"Intent_Category":"Security","Topic1":""},
 "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE" : {"Intent_Category":"Security","Topic1":""},
 "INTERNET SERVICES":{"Intent_Category":"Network","Topic1":""},
@@ -16,8 +17,13 @@
 "MHS":{"Intent_Category":"Cloud & Hosting","Topic1":""},
 "MANAGED DDOS":{"Intent_Category":"Security","Topic1":""},
 "MOBILE NETWORK ENABLEMENT (MVNE)":{"Intent_Category":"Mobility","Topic1":""},
+"MVNE":{"Intent_Category":"Mobility","Topic1":""},
 "SIEM + SOC":{"Intent_Category":"Security","Topic1":""},
 "SIM CONNECT PR1":{"Intent_Category":"Digital","Topic1":"Machine-to-Machine (M2M)","Topic2":"Vehicle Tracking"},
 "SIM CONNECT PR2":{"Intent_Category":"Mobility","Topic1":""},
-"UCAAS":{"Intent_Category":"UCC","Topic1":""}
+"UCAAS":{"Intent_Category":"UCC","Topic1":""},
+"MMX":{"Intent_Category":"Mobility","Topic1":""},
+"IPL":{"Intent_Category":"Network","Topic1":""},
+"IP Transit":{"Intent_Category":"Network","Topic1":""},
+"ILL":{"Intent_Category":"Network","Topic1":""}
 }

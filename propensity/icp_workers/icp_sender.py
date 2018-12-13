@@ -19,8 +19,478 @@ def exception_import_pdb():
         print traceback.format_exc()
 
 
-class ICP_RULES(object):
+class ICP_DATA(object):
+    def __init__(self):
+        super(ICP_DATA, self).__init__()
+        with open ('propensity/data/Product_Name_SFDC_mapping.json') as p:
+            self.product_name_map =json.load(p)
+        with open('propensity/data/intent_mapping.json') as mapp:
+            self.blended_category_map = json.load(mapp)
+        with open('propensity/data/blended_product_mapping.json') as c:
+            self.blended_intent_map = json.load(c)
+        print ("LOADED ICP_DATA_FUNCT")
+        
+    def blended_category_operation(self,blended_intent_data):
+        category = ""
+        try:
+            response_dict = {
+                "supporting_action": "",
+                "description": "",
+                "primary_action": "",
+                "engagment_on_tcl_website":"no",
+                "engagment_on_other websites/journals/review portals":"no"
+            }
+            if blended_intent_data and "final_category" in blended_intent_data:
+               category = blended_intent_data["final_category"]
+            if category: response_dict = self.blended_category_map[category]
+        except Exception:
+            print traceback.format_exc()
+        response_dict["final_category"] = category
+        return response_dict
+
+    def get_relative_threshold(self, diary, erg_product):
+        above_threshold = "no"
+        maroon_data = {}
+        current_score = 0
+        threshold_score = 0
+        try:
+            erg_product_name = erg_product["Product"].strip().lower()
+            for product_info in diary['icp_prediction'].get('maroon_data',[]):
+                quest_product = self.get_quest_product(product_info["product_name"])
+                if quest_product and quest_product == erg_product_name:
+                    maroon_data = deepcopy(product_info)
+                    break
+            for statement in maroon_data.get("activity",[]):
+                if re.search(r'Current Activty Score :(.+?)$',statement, flags=re.I):
+                    current_score = float(statement.split(":")[-1].strip())
+                if re.search(r'Ripe Opportunity Threshold :(.+?)$',statement, flags=re.I):
+                    threshold_score = float(statement.split(":")[-1].strip())
+            if current_score and threshold_score and current_score >= threshold_score:
+                above_threshold = "yes"
+        except Exception as e:
+            print "Error in get_relative_threshold:\n", traceback.format_exc(), e
+        return above_threshold
+
+    def blended_intent_operation(self,diary,erg_product):
+        bi = {}
+        selected_bi,category_priority = self.select_blended_intent(diary,erg_product)
+        bi = self.order_blended_intent(selected_bi,category_priority)
+        diary["selected_bi"] = selected_bi
+        return bi
+
+    def order_blended_intent(self,selected_bi,category_raw):
+        bi = {}
+        try:
+            re_priority_intent= [
+                'Unestablished',
+                'Researching (Low)',
+                'Researching (High)',
+                'Qualifying (Low)',
+                'Qualifying (High)',
+                'Engaging (Low)',
+                'Engaging (High)',
+                'Focusing (Low)',
+                'Focusing (High)'
+            ]
+            re_priority_category = []
+            for x in category_raw:
+                if x.keys() and x.keys()[0] not in re_priority_category:
+                    re_priority_category.append(x.keys()[0])
+            re_priority_category.reverse()
+            priorities_bi = sorted(selected_bi,key=lambda x: (re_priority_intent.index(x["final_category"]), re_priority_category.index(x["intent_category"])), reverse=True)
+            if priorities_bi:
+                bi = priorities_bi[0]
+        except Exception:
+            print traceback.format_exc()
+        return bi
+
+    # def select_blended_intent(self,diary,erg_product):
+    #     product_name = erg_product["Product"]
+    #     product_name = product_name.upper()
+    #     try:
+    #         category_prior_list = []
+    #         final_list = []
+    #         product_list = diary["icp_prediction"]["blended_intent"]["intent_data"]
+    #         if product_name in ["GSIP","IOT CONNECT","SIM CONNECT"]:
+    #             list_1,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR1",category_prior_list)
+    #             list_2,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR2",category_prior_list)
+    #             final_list = list_1+list_2
+    #         else:
+    #             final_list,category_prior_list = self.blendedProductHelper(product_list,str(product_name),category_prior_list)
+    #     except Exception:
+    #         print traceback.format_exc()
+    #     return final_list,category_prior_list
+    # 
+    # def blendedProductHelper(self,product_list,product_name,category_prior_list):
+    #     product_mapping_dict = self.blended_intent_map.get(product_name,{})
+    #     final_list = []
+    #     try:
+    #         if product_mapping_dict:
+    #             category = product_mapping_dict["Intent_Category"]
+    #             if "Topic1" in product_mapping_dict and product_mapping_dict["Topic1"]=='':
+    #                final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
+    #                category_prior_list.append({category:''})
+    #             if not final_list and product_mapping_dict["Topic1"]!='':
+    #                     topic = product_mapping_dict["Topic1"]
+    #                     final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
+    #                     final_list = [ d for d in final_list if str(d['intent_topic']).lower()==str(topic).lower()]
+    #                     category_prior_list.append({category:topic})
+    #             if not final_list and "Topic2" in product_mapping_dict:
+    #                     topic = product_mapping_dict["Topic2"]
+    #                     final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
+    #                     final_list = [ d for d in final_list if str(d['intent_topic']).lower()==str(topic).lower()]
+    #                     category_prior_list.append({category:topic})
+    #         else :
+    #             print "Maping Fail:", product_name
+    #     except Exception:
+    #         print traceback.format_exc()
+    #     return final_list,category_prior_list
+    def select_blended_intent(self,diary,erg_product):
+        product_name = erg_product["Product"]
+        product_name = product_name.upper()
+        segment = diary.get('icp_prediction',{}).get('icp_data',{}).get('segment','')
+        product_list = diary["icp_prediction"]["blended_intent"]["intent_data"]
+        category_prior_list = []
+        final_list = []
+        try:    
+            if segment.upper() in ["ENTERPRISE","SP","Service Provider"]:
+                if product_name in ["GSIP","IOT CONNECT","SIM CONNECT","MOVE"]:
+                    list_1,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR1",category_prior_list,segment)
+                    list_2,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR2",category_prior_list,segment)
+                    final_list = list_1+list_2
+                else:
+                    final_list,category_prior_list = self.blendedProductHelper(product_list,str(product_name),category_prior_list,segment)
+            elif segment.upper() in ["MES"]:
+                final_list,category_prior_list = self.blendedProductHelper(product_list,str(product_name),category_prior_list,segment)
+            else:
+                print "No Segment Found!!"
+        except Exception:
+            print traceback.format_exc()
+        return final_list,category_prior_list
     
+    def blendedProductFilter(self,product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num):
+        topic = product_mapping_dict[topic_num]
+        final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
+        if not all_topic_flag:
+            final_list = [ d for d in final_list if str(d['intent_topic']).lower()==str(topic).lower()]
+        category_prior_list.append({category:topic})
+    
+        return final_list,category_prior_list
+        
+    def blendedProductHelper(self,product_list,product_name,category_prior_list,segment):
+        product_mapping_dict = self.blended_intent_map.get(product_name,{})
+        all_topic_flag  = False
+        final_list = []
+        try:
+            if product_mapping_dict:
+                category = product_mapping_dict["Intent_Category"]
+                
+                if product_mapping_dict["Topic1"]=='':
+                   topic_num = "Topic1"
+                   all_topic_flag = True
+                   final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)   
+                
+                if not final_list and product_mapping_dict["Topic1"]!='':
+                    topic_num = "Topic1"
+                    final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)
+                
+                if not final_list and "Topic2" in product_mapping_dict:
+                    topic_num = "Topic2"
+                    final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)
+                
+                if not final_list and "Topic3" in product_mapping_dict:
+                    topic_num = "Topic3"
+                    final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)
+            elif segment.upper()=="MES":
+                category = "media"
+                list_topic = ['broadcast','content delivery network (cdn)','high definition (hd)','live streaming',
+                              'managed video delivery','quad high definition (qhd)','rich media','television','television production',
+                              'ultra high definition (uhd)']
+                category_list = [d for d in product_list if str(d['intent_category']).lower()==str(category)]
+                category_prior_list.append({category:list_topic})
+                final_list = [d for d in category_list if str(d["intent_topic"]).lower() in list_topic]
+                final_list = sorted(final_list, key=lambda k: k['intent_topic'])
+        
+        except Exception:
+            print traceback.format_exc()
+        return final_list,category_prior_list
+
+    def get_quest_product(self, sfdc_product_name):
+        quest_name = ""
+        if sfdc_product_name:
+            quest_name = self.product_name_map.get(sfdc_product_name,"")
+            if quest_name.lower() == 'internet':
+                quest_name = "internet services"
+        quest_name = quest_name.strip().lower()
+        return quest_name
+
+    def engagment_on_tcl_website(self,diary,blended_intent_data,status):
+        engagment = "no"
+        try:
+            if blended_intent_data and "website_intent_count" in blended_intent_data:
+                if float(str(blended_intent_data["website_intent_count"]) or 0):
+                    engagment = "yes"
+        except Exception:
+            print traceback.format_exc()
+        return engagment
+
+    def engagment_on_other_website(self,diary,blended_intent_data,status):
+        engagment = "no"
+        try:
+            if blended_intent_data and "b2b_intent_count" in blended_intent_data:
+                if float(str(blended_intent_data["b2b_intent_count"]) or 0):
+                    engagment = "yes"
+        except Exception:
+            print traceback.format_exc()
+        return engagment
+
+    def engagment_rating(self,icp_basic):
+        value = 0
+        icp_basic = dict(map(lambda x : (x["key"],x["value"]),icp_basic))
+        # if icp_basic["icp_fitment"] == "yes":
+        #     value += 1
+        if icp_basic["engagment_on_tcl_website"] == "yes" == icp_basic["engagment_on_other websites/journals/review portals"]:
+            value += 1
+        elif icp_basic["engagment_on_tcl_website"] == "yes" or  icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
+            value += 0.5
+        if icp_basic["degree_of_account's_focus"].startswith(("Focusing","Engaging")):
+            value += 1
+        elif icp_basic["degree_of_account's_focus"].startswith(("Qualifying","Researching")):
+            value += 0.5
+        if icp_basic["account_engaging_above_threshold"] == "yes":
+            value += 1
+        value = int(round(value))
+        return str(value)
+            
+    def return_icp_score(self,rulebase_score):
+        score = 0
+        # star = ""
+        category_score_priority = {}
+        try:
+            k = rulebase_score.keys()
+            k.sort()
+            for ek in k:
+                category_score_priority.update(
+                    dict(
+                        map(
+                            lambda (p,v):
+                                (p,int(v)),
+                            rulebase_score[ek].items()
+                        )
+                    )
+                )
+                ik = rulebase_score[ek].keys()
+                if ["HQ","Industry"] in ik:
+                    rulebase_score.pop("HQ")
+                if ek == "1":
+                    score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values())) #int(max(rulebase_score[ek].values()) or 0) 
+                else:
+                    score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values()))
+                
+        except Exception:
+            print traceback.format_exc()
+        #     
+        #     
+        # if score >= 70:
+        #     star = "3"
+        # elif 50 <= score <= 69:
+        #     star = "2"
+        # elif 20 <= score <= 49:
+        #     star = "1"
+        # return star, score, category_score_priority
+        return score,category_score_priority
+    
+    def return_icp_star(self,erg_product,score):
+        icp_fitment_value = "0"
+        score = float(score)
+        try:
+            if "icp_fitment" in erg_product:
+                for key,each in erg_product["icp_fitment"].items():
+                    list_ = each.split('-')
+                    if len(list_)==1 and '+' in list_[0]:
+                        value = float(list_[0].split('+')[0])
+                        if float(score)>=value:
+                            icp_fitment_value = key    
+                    else:
+                        value_1 = float(list_[0])
+                        value_2 = float(list_[1])
+                        if score>=value_1 and score<value_2:
+                            icp_fitment_value = key
+        except Exception:
+            print traceback.format_exc()
+
+        return icp_fitment_value
+    
+    def update_priority_weight(self,key,erg_product,rulebase_score):
+        try:
+            if erg_product[key]["weight"] in ['NA',"#NA"]:
+                erg_product[key]["weight"] = ""
+            if erg_product[key]["priority"] in ['NA',"#NA"]:
+                erg_product[key]["priority"] = ""
+            weight = int(erg_product[key]["weight"] or 0 )
+            priority = str(int(erg_product[key]["priority"] or 0))
+            rulebase_score.setdefault(priority,{})[key] = weight
+        except Exception:
+            print traceback.format_exc()
+    
+    def rulesExtractor(self,erg_product):
+        rules_to_check = []
+        blank_conditions = []
+        key_map_dict ={
+            'Estate':'Estate',
+            'Global footprint':'Global_footprint',
+            'Industry':'Industry',
+            'HQ':'HQ',
+            'No. Of users':'Employees',
+            'Ideal sites network':'Ideal_sites_network',
+            'Enterprise Type':'Enterprise_type',
+            'Revenue': 'Revenue'
+        }
+        try:
+            for key,values in erg_product.items():
+                if isinstance(values,dict) and key not in ["icp_fitment","No. of seats"]:
+                    if "condition" in values and not values["condition"] and "applicable" in values and values["applicable"]:
+                         blank_conditions.append(key_map_dict[key])
+                    if "condition" in values and values["condition"] and "applicable" in values and values["applicable"]:
+                        rules_to_check.append(key_map_dict[key])
+                       
+        except Exception as e:
+            print traceback.format_exc(),e
+        return rules_to_check,blank_conditions
+
+    def modify_blended_intent(self, diary, data_to_send):
+        blended_intent = []
+        try:
+            intent_data = deepcopy(diary['icp_prediction']['blended_intent']['intent_data'])
+            flat_intent_list = sum(sum([i.values() for i in intent_data.values()], []),[])
+            # ['Project_ID', 'end_date', 'Website_Intent_Locations', 'Intent_Topic', 'Response', 'B2B_Intent_Locations', 'B2B Intent', 'Account_Name', 'Website Intent', 'Weekly_Status', 'Intent_Category', 'start_date', 'Final_Category']
+            for d in flat_intent_list:
+                try:
+                    if set(['Intent_Topic', 'B2B Intent', 'Account_Name', 'Website Intent', 'Intent_Category', 'Final_Category']).issubset(set(d.keys())):
+                        blended_intent.append({
+                            'intent_topic': d["Intent_Topic"],
+                            'b2b_intent_count': d["B2B Intent"].get('Month',0),
+                            'account_name': d["Account_Name"],
+                            'website_intent_count': d["Website Intent"].get('Month',0),
+                            'intent_category': d["Intent_Category"],
+                            'final_category': d["Final_Category"],
+                            })
+                except Exception as e:
+                    print traceback.format_exc(), e
+
+            diary['icp_prediction']['blended_intent']['intent_data'] = blended_intent
+            if intent_data:
+                data_to_send["blended_intent"] = {"intent_data": intent_data}
+        except Exception as e:
+            print "Error in modify_blended_intent:\n", traceback.format_exc(),e
+
+    def modify_data(self, data):
+        modified_data = {}
+        try:
+            mapping = {
+                "icp_fitment": "ICP Fit",
+                "engagment_on_tcl_website": "Engagment on TCL website",
+                "engagment_on_other websites/journals/review portals": "Engagment on other Websites/ Journals/ Review portals",
+                "degree_of_account's_focus":"Degree of Account's focus",
+                "account_engaging_above_threshold": "Account engaging above relative threshold?"
+                # "":"Related open Opportunity/Lead?"
+                }
+            for product_name, info in data.items():
+                modified_data[product_name] = {}
+                tooltip_data = filter(lambda x:x['key'] not in ["icp_fitment","Engagment_rating"], info)
+                tooltip_data = map(lambda x: dict(map(lambda y:(y[0],mapping.get(y[1],y[1])),x.items())),tooltip_data)
+                tooltip_data = filter(lambda x:x.get("value",""), tooltip_data)
+                icp_fit = filter(lambda x:x['key'] == "icp_fitment", info)[0]["value"]
+                modified_data[product_name]["tooltip_data"] = tooltip_data
+                modified_data[product_name]["icp_rating"] = icp_fit
+                modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
+        except Exception as e:
+            print "Error in modify_data:\n", traceback.format_exc(), e
+        return modified_data
+    
+    def gen_response(self,diary,erg_product,star, score,category_score_priority):
+        try:
+            if ASMI_FLOW_CALL:
+                blended_intent_data = self.blended_intent_operation(diary,erg_product)
+                blended_category = self.blended_category_operation(blended_intent_data)
+                diary["response"][erg_product["Product"]] = [
+                    {
+                        "key":"icp_fitment",
+                        "value" : star
+                    },
+                    {
+                        "key":"engagment_on_tcl_website",
+                        "value" : blended_category["engagment_on_tcl_website"]
+                    },
+                    {
+                        "key":"engagment_on_other websites/journals/review portals",
+                        "value" : blended_category["engagment_on_other websites/journals/review portals"]
+                    },
+                    {
+                        "key":"degree_of_account's_focus",
+                        "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + ": " + blended_category["description"]
+                    },
+                    # {
+                    #     "key":"description",
+                    #     "value" : blended_category["description"]
+                    # },
+                    # {
+                    #     "key":"primary_action",
+                    #     "value" : blended_category["primary_action"]
+                    # },
+                    # {
+                    #     "key":"supporting_action",
+                    #     "value" : blended_category["supporting_action"]
+                    # },
+        
+                    {
+                     "key":"account_engaging_above_threshold",
+                     "value": self.get_relative_threshold(diary, erg_product)
+                    },
+                    # {
+                    #  "key":"related_open_opportunity/lead?",
+                    #  "value" : self.related_open_opportunity_lead(diary)
+                    # }
+                ]
+                diary["response"][erg_product["Product"]].append(
+                    {
+                     "key":"Engagment_rating",
+                     "value" : self.engagment_rating(diary["response"][erg_product["Product"]])
+                    }
+                )
+            else:
+                category_score_priority.update({
+                    "star" : star,
+                    "total_score" : score,
+                })
+                diary["response"][erg_product["Product"]] = category_score_priority
+        except Exception:
+            print traceback.format_exc()
+             
+    def modify_icp_data(self,diary):
+        if not diary["icp_prediction"]["icp_data"].get("turnover_mn") and diary["icp_prediction"].get("finance",{}).get("value"):
+            diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"]["finance"]["value"]
+        if not diary["icp_prediction"]["icp_data"]["employees"] and diary["icp_prediction"].get("overview",{}).get("employees"):
+            diary["icp_prediction"]["icp_data"]["employees"] = str(diary["icp_prediction"]["overview"]["employees"])
+    
+    def storeInMongo(self,diary,data_to_send = {}):
+        try:
+            data_to_mongo = {
+                "operation" : "storeIcpData",
+                "collection_name" : "predicted_icp" if ASMI_FLOW_CALL else "icp_data_collection_dump" ,
+                "sfdc_name" :  diary["sfdc_name"],
+                "sfdc_id" : diary["sfdc_id"],
+                "response" : data_to_send if ASMI_FLOW_CALL else diary["response"] ,
+                "region" : diary["icp_prediction"]["icp_data"]["hq_region"],
+                "crawl_timestamp" : int(time.time()*1000)
+            }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+
+class ICP_RULES(object):
     def __init__(self):
         super(ICP_RULES, self).__init__()
         with open('propensity/data/country_code_mapped.json') as c_code:
@@ -743,470 +1213,6 @@ class ICP_RULES(object):
         except Exception:
             exception_import_pdb()
         return result
-       
-class ICP_DATA(object):
-    def __init__(self):
-        super(ICP_DATA, self).__init__()
-        with open ('propensity/data/Product_Name_SFDC_mapping.json') as p:
-            self.product_name_map =json.load(p)
-        with open('propensity/data/intent_mapping.json') as mapp:
-            self.blended_category_map = json.load(mapp)
-        with open('propensity/data/blended_product_mapping.json') as c:
-            self.blended_intent_map = json.load(c)
-        print ("LOADED ICP_DATA_FUNCT")
-        
-    def blended_category_operation(self,blended_intent_data):
-        category = ""
-        try:
-            response_dict = {
-                "supporting_action": "",
-                "description": "",
-                "primary_action": "",
-                "engagment_on_tcl_website":"no",
-                "engagment_on_other websites/journals/review portals":"no"
-            }
-            if blended_intent_data and "final_category" in blended_intent_data:
-               category = blended_intent_data["final_category"]
-            if category: response_dict = self.blended_category_map[category]
-        except Exception:
-            print traceback.format_exc()
-        response_dict["final_category"] = category
-        return response_dict
-
-    def get_relative_threshold(self, diary, erg_product):
-        above_threshold = "no"
-        maroon_data = {}
-        current_score = 0
-        threshold_score = 0
-        try:
-            erg_product_name = erg_product["Product"].strip().lower()
-            for product_info in diary['icp_prediction'].get('maroon_data',[]):
-                quest_product = self.get_quest_product(product_info["product_name"])
-                if quest_product and quest_product == erg_product_name:
-                    maroon_data = deepcopy(product_info)
-                    break
-            for statement in maroon_data.get("activity",[]):
-                if re.search(r'Current Activty Score :(.+?)$',statement, flags=re.I):
-                    current_score = float(statement.split(":")[-1].strip())
-                if re.search(r'Ripe Opportunity Threshold :(.+?)$',statement, flags=re.I):
-                    threshold_score = float(statement.split(":")[-1].strip())
-            if current_score and threshold_score and current_score >= threshold_score:
-                above_threshold = "yes"
-        except Exception as e:
-            print "Error in get_relative_threshold:\n", traceback.format_exc(), e
-        return above_threshold
-
-    def blended_intent_operation(self,diary,erg_product):
-        bi = {}
-        selected_bi,category_priority = self.select_blended_intent(diary,erg_product)
-        bi = self.order_blended_intent(selected_bi,category_priority)
-        diary["selected_bi"] = selected_bi
-        return bi
-
-    def order_blended_intent(self,selected_bi,category_raw):
-        bi = {}
-        try:
-            re_priority_intent= [
-                'Unestablished',
-                'Researching (Low)',
-                'Researching (High)',
-                'Qualifying (Low)',
-                'Qualifying (High)',
-                'Engaging (Low)',
-                'Engaging (High)',
-                'Focusing (Low)',
-                'Focusing (High)'
-            ]
-            re_priority_category = []
-            for x in category_raw:
-                if x.keys() and x.keys()[0] not in re_priority_category:
-                    re_priority_category.append(x.keys()[0])
-            re_priority_category.reverse()
-            priorities_bi = sorted(selected_bi,key=lambda x: (re_priority_intent.index(x["final_category"]), re_priority_category.index(x["intent_category"])), reverse=True)
-            if priorities_bi:
-                bi = priorities_bi[0]
-        except Exception:
-            print traceback.format_exc()
-        return bi
-
-    def select_blended_intent(self,diary,erg_product):
-        product_name = erg_product["Product"]
-        product_name = product_name.upper()
-        try:
-            category_prior_list = []
-            final_list = []
-            product_list = diary["icp_prediction"]["blended_intent"]["intent_data"]
-            if product_name in ["GSIP","IOT CONNECT","SIM CONNECT"]:
-                list_1,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR1",category_prior_list)
-                list_2,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR2",category_prior_list)
-                final_list = list_1+list_2
-            else:
-                final_list,category_prior_list = self.blendedProductHelper(product_list,str(product_name),category_prior_list)
-        except Exception:
-            print traceback.format_exc()
-        return final_list,category_prior_list
-
-    def blendedProductHelper(self,product_list,product_name,category_prior_list):
-        product_mapping_dict = self.blended_intent_map.get(product_name,{})
-        final_list = []
-        try:
-            if product_mapping_dict:
-                category = product_mapping_dict["Intent_Category"]
-                if "Topic1" in product_mapping_dict and product_mapping_dict["Topic1"]=='':
-                   final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
-                   category_prior_list.append({category:''})
-                if not final_list and product_mapping_dict["Topic1"]!='':
-                        topic = product_mapping_dict["Topic1"]
-                        final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
-                        final_list = [ d for d in final_list if str(d['intent_topic']).lower()==str(topic).lower()]
-                        category_prior_list.append({category:topic})
-                if not final_list and "Topic2" in product_mapping_dict:
-                        topic = product_mapping_dict["Topic2"]
-                        final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
-                        final_list = [ d for d in final_list if str(d['intent_topic']).lower()==str(topic).lower()]
-                        category_prior_list.append({category:topic})
-            else :
-                print "Maping Fail:", product_name
-        except Exception:
-            print traceback.format_exc()
-        return final_list,category_prior_list
-
-    def get_quest_product(self, sfdc_product_name):
-        quest_name = ""
-        if sfdc_product_name:
-            quest_name = self.product_name_map.get(sfdc_product_name,"")
-            if quest_name.lower() == 'internet':
-                quest_name = "internet services"
-        quest_name = quest_name.strip().lower()
-        return quest_name
-
-    def engagment_on_tcl_website(self,diary,blended_intent_data,status):
-        engagment = "no"
-        try:
-            if blended_intent_data and "website_intent_count" in blended_intent_data:
-                if float(str(blended_intent_data["website_intent_count"]) or 0):
-                    engagment = "yes"
-        except Exception:
-            print traceback.format_exc()
-        return engagment
-
-    def engagment_on_other_website(self,diary,blended_intent_data,status):
-        engagment = "no"
-        try:
-            if blended_intent_data and "b2b_intent_count" in blended_intent_data:
-                if float(str(blended_intent_data["b2b_intent_count"]) or 0):
-                    engagment = "yes"
-        except Exception:
-            print traceback.format_exc()
-        return engagment
-
-    def engagment_rating(self,icp_basic):
-        value = 0
-        icp_basic = dict(map(lambda x : (x["key"],x["value"]),icp_basic))
-        # if icp_basic["icp_fitment"] == "yes":
-        #     value += 1
-        if icp_basic["engagment_on_tcl_website"] == "yes" == icp_basic["engagment_on_other websites/journals/review portals"]:
-            value += 1
-        elif icp_basic["engagment_on_tcl_website"] == "yes" or  icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
-            value += 0.5
-        if icp_basic["degree_of_account's_focus"].startswith(("Focusing","Engaging")):
-            value += 1
-        elif icp_basic["degree_of_account's_focus"].startswith(("Qualifying","Researching")):
-            value += 0.5
-        if icp_basic["account_engaging_above_threshold"] == "yes":
-            value += 1
-        value = int(round(value))
-        return str(value)
-
-    def update_priority_weight(self,key,erg_product,rulebase_score):
-        try:
-            if erg_product[key]["weight"] in ['NA',"#NA"]:
-                erg_product[key]["weight"] = ""
-            if erg_product[key]["priority"] in ['NA',"#NA"]:
-                erg_product[key]["priority"] = ""
-            weight = int(erg_product[key]["weight"] or 0 )
-            priority = str(int(erg_product[key]["priority"] or 0))
-            rulebase_score.setdefault(priority,{})[key] = weight
-        except Exception:
-            print traceback.format_exc()
-            
-
-    def return_icp_score(self,rulebase_score):
-        score = 0
-        # star = ""
-        category_score_priority = {}
-        try:
-            k = rulebase_score.keys()
-            k.sort()
-            for ek in k:
-                category_score_priority.update(
-                    dict(
-                        map(
-                            lambda (p,v):
-                                (p,int(v)),
-                            rulebase_score[ek].items()
-                        )
-                    )
-                )
-                ik = rulebase_score[ek].keys()
-                if ["HQ","Industry"] in ik:
-                    rulebase_score.pop("HQ")
-                if ek == "1":
-                    score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values())) #int(max(rulebase_score[ek].values()) or 0) 
-                else:
-                    score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values()))
-                
-        except Exception:
-            print traceback.format_exc()
-        #     
-        #     
-        # if score >= 70:
-        #     star = "3"
-        # elif 50 <= score <= 69:
-        #     star = "2"
-        # elif 20 <= score <= 49:
-        #     star = "1"
-        # return star, score, category_score_priority
-        return score,category_score_priority
-    
-    def return_icp_star(self,erg_product,score):
-        icp_fitment_value = "0"
-        score = float(score)
-        try:
-            if "icp_fitment" in erg_product:
-                for key,each in erg_product["icp_fitment"].items():
-                    list_ = each.split('-')
-                    if len(list_)==1 and '+' in list_[0]:
-                        value = float(list_[0].split('+')[0])
-                        if float(score)>=value:
-                            icp_fitment_value = key    
-                    else:
-                        value_1 = float(list_[0])
-                        value_2 = float(list_[1])
-                        if score>=value_1 and score<value_2:
-                            icp_fitment_value = key
-        except Exception:
-            print traceback.format_exc()
-
-        return icp_fitment_value
-    
-    def rulesExtractor(self,erg_product):
-        rules_to_check = []
-        blank_conditions = []
-        key_map_dict ={
-            'Estate':'Estate',
-            'Global footprint':'Global_footprint',
-            'Industry':'Industry',
-            'HQ':'HQ',
-            'No. Of users':'Employees',
-            'Ideal sites network':'Ideal_sites_network',
-            'Enterprise Type':'Enterprise_type',
-            'Revenue': 'Revenue'
-        }
-        try:
-            for key,values in erg_product.items():
-                if isinstance(values,dict) and key not in ["icp_fitment","No. of seats"]:
-                    if "condition" in values and not values["condition"] and "applicable" in values and values["applicable"]:
-                         blank_conditions.append(key_map_dict[key])
-                    if "condition" in values and values["condition"] and "applicable" in values and values["applicable"]:
-                        rules_to_check.append(key_map_dict[key])
-                       
-        except Exception as e:
-            print traceback.format_exc(),e
-        return rules_to_check,blank_conditions
-
-    def modify_blended_intent(self, diary, data_to_send):
-        blended_intent = []
-        try:
-            intent_data = deepcopy(diary['icp_prediction']['blended_intent']['intent_data'])
-            flat_intent_list = sum(sum([i.values() for i in intent_data.values()], []),[])
-            # ['Project_ID', 'end_date', 'Website_Intent_Locations', 'Intent_Topic', 'Response', 'B2B_Intent_Locations', 'B2B Intent', 'Account_Name', 'Website Intent', 'Weekly_Status', 'Intent_Category', 'start_date', 'Final_Category']
-            for d in flat_intent_list:
-                try:
-                    if set(['Intent_Topic', 'B2B Intent', 'Account_Name', 'Website Intent', 'Intent_Category', 'Final_Category']).issubset(set(d.keys())):
-                        blended_intent.append({
-                            'intent_topic': d["Intent_Topic"],
-                            'b2b_intent_count': d["B2B Intent"].get('Month',0),
-                            'account_name': d["Account_Name"],
-                            'website_intent_count': d["Website Intent"].get('Month',0),
-                            'intent_category': d["Intent_Category"],
-                            'final_category': d["Final_Category"],
-                            })
-                except Exception as e:
-                    print traceback.format_exc(), e
-
-            diary['icp_prediction']['blended_intent']['intent_data'] = blended_intent
-            if intent_data:
-                data_to_send["blended_intent"] = {"intent_data": intent_data}
-        except Exception as e:
-            print "Error in modify_blended_intent:\n", traceback.format_exc(),e
-
-    def modify_data(self, data):
-        modified_data = {}
-        try:
-            mapping = {
-                "icp_fitment": "ICP Fit",
-                "engagment_on_tcl_website": "Engagment on TCL website",
-                "engagment_on_other websites/journals/review portals": "Engagment on other Websites/ Journals/ Review portals",
-                "degree_of_account's_focus":"Degree of Account's focus",
-                "account_engaging_above_threshold": "Account engaging above relative threshold?"
-                # "":"Related open Opportunity/Lead?"
-                }
-            for product_name, info in data.items():
-                modified_data[product_name] = {}
-                tooltip_data = filter(lambda x:x['key'] not in ["icp_fitment","Engagment_rating"], info)
-                tooltip_data = map(lambda x: dict(map(lambda y:(y[0],mapping.get(y[1],y[1])),x.items())),tooltip_data)
-                tooltip_data = filter(lambda x:x.get("value",""), tooltip_data)
-                icp_fit = filter(lambda x:x['key'] == "icp_fitment", info)[0]["value"]
-                modified_data[product_name]["tooltip_data"] = tooltip_data
-                modified_data[product_name]["icp_rating"] = icp_fit
-                modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
-        except Exception as e:
-            print "Error in modify_data:\n", traceback.format_exc(), e
-        return modified_data
-    
-    def gen_response(self,diary,erg_product,star, score,category_score_priority):
-        try:
-            if ASMI_FLOW_CALL:
-                blended_intent_data = self.blended_intent_operation(diary,erg_product)
-                blended_category = self.blended_category_operation(blended_intent_data)
-                diary["response"][erg_product["Product"]] = [
-                    {
-                        "key":"icp_fitment",
-                        "value" : star
-                    },
-                    {
-                        "key":"engagment_on_tcl_website",
-                        "value" : blended_category["engagment_on_tcl_website"]
-                    },
-                    {
-                        "key":"engagment_on_other websites/journals/review portals",
-                        "value" : blended_category["engagment_on_other websites/journals/review portals"]
-                    },
-                    {
-                        "key":"degree_of_account's_focus",
-                        "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + ": " + blended_category["description"]
-                    },
-                    # {
-                    #     "key":"description",
-                    #     "value" : blended_category["description"]
-                    # },
-                    # {
-                    #     "key":"primary_action",
-                    #     "value" : blended_category["primary_action"]
-                    # },
-                    # {
-                    #     "key":"supporting_action",
-                    #     "value" : blended_category["supporting_action"]
-                    # },
-        
-                    {
-                     "key":"account_engaging_above_threshold",
-                     "value": self.get_relative_threshold(diary, erg_product)
-                    },
-                    # {
-                    #  "key":"related_open_opportunity/lead?",
-                    #  "value" : self.related_open_opportunity_lead(diary)
-                    # }
-                ]
-                diary["response"][erg_product["Product"]].append(
-                    {
-                     "key":"Engagment_rating",
-                     "value" : self.engagment_rating(diary["response"][erg_product["Product"]])
-                    }
-                )
-            else:
-                category_score_priority.update({
-                    "star" : star,
-                    "total_score" : score,
-                })
-                diary["response"][erg_product["Product"]] = category_score_priority
-        except Exception:
-            print traceback.format_exc()
-             
-    def modify_icp_data(self,diary):
-        if not diary["icp_prediction"]["icp_data"].get("turnover_mn") and diary["icp_prediction"].get("finance",{}).get("value"):
-            diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"]["finance"]["value"]
-        if not diary["icp_prediction"]["icp_data"]["employees"] and diary["icp_prediction"].get("overview",{}).get("employees"):
-            diary["icp_prediction"]["icp_data"]["employees"] = str(diary["icp_prediction"]["overview"]["employees"])
-    
-    def storeInMongo(self,diary,data_to_send = {}):
-        try:
-            data_to_mongo = {
-                "operation" : "storeIcpData",
-                "collection_name" : "predicted_icp" if ASMI_FLOW_CALL else "icp_data_collection__6_DUMP" ,
-                "sfdc_name" :  diary["sfdc_name"],
-                "sfdc_id" : diary["sfdc_id"],
-                "response" : data_to_send if ASMI_FLOW_CALL else diary["response"] ,
-                "region" : diary["icp_prediction"]["icp_data"]["hq_region"],
-                "crawl_timestamp" : int(time.time()*1000)
-            }
-            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
-            if not stored_data:
-                print ("FAILED TO SAVE IN MONGO")
-        except Exception:
-            print traceback.format_exc()
-            
-class ICP_Predict(ICP_RULES,ICP_DATA):
-    def __init__(self):
-        super(ICP_Predict, self).__init__()
-        with open('propensity/data/ICP_Consolidated_V12.json') as c_cld:
-            self.icp_consolidated = json.load(c_cld)
-        self.gm_client = GearmanClient(["localhost:4730"])
-        self.gm_worker = GearmanWorker(["localhost:4730"])
-        self.gm_worker.register_task("icp_prediction_sender", self.interface)
-        self.applicable_rules_map = {
-            "HQ": self.hq_interface,
-            "Industry" : self.industry_interface,
-            "Global_footprint" : self.gf_interface,
-            "Estate" : self.estate_interface,
-            "Ideal_sites_network" : self.isn_interface,
-            "Employees" : self.employees_interface,
-            "Revenue" : self.revenue_interface,
-            "Enterprise_type" : self.et_interface
-        }
-        print ("LOADED ICP_SENDER")
-    
-    def interface(self,_,gd):
-        print "CALL RECEIVED ... "
-        instant = json.loads(gd.data)
-        diary = {
-            "sfdc_name" :  instant["sfdc_name"],
-            "sfdc_id" : instant["sfdc_id"],
-            "icp_prediction" :dict(instant["icp_prediction"]),
-            "response" : {}
-        }
-        data_to_send = {}
-        print json.dumps({
-            "icp_data" : True if any(diary["icp_prediction"].get("icp_data",{}).values()) else False,
-            "mongo_call" : True if diary["icp_prediction"].get("calculated_icp") else False,
-            "sfdc_name" :  instant["sfdc_name"],
-            "sfdc_id" : instant["sfdc_id"]
-        },indent=4)
-        if diary["icp_prediction"].get("calculated_icp"):
-            data_to_send = diary["icp_prediction"].get("calculated_icp")
-        else:
-            self.modify_blended_intent(diary, data_to_send)
-            self.modify_icp_data(diary)
-            if diary["icp_prediction"]["icp_data"].get("segment","") in ["Enterprise"]:
-                self.icp_work_flow(diary)
-            data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
-            self.storeInMongo(diary,data_to_send)
-        try:
-            # print json.dumps(data_to_send["product_propensity_grid"], indent =2)
-            if "response_to" not in instant:
-                data_to_send["sId"] = instant["socket_id"]
-                socketIO.emit('propensity_grid_data', data_to_send)
-                print "Emitted to UI..!!", instant["socket_id"]
-            else:
-                for user_data in instant["response_to"]:
-                    data_to_send["sId"] = user_data["socket_id"]
-                    socketIO.emit('propensity_grid_data', data_to_send)
-                    print "Emitted to UI..!!", user_data["socket_id"]
-        except Exception:
-            print traceback.format_exc()
-        print "DONE WITH THE JOB"
-        return json.dumps({})
     
     def hq_interface(self,diary,erg_product,rulebase_score):
         erg_product["HQ"]["condition"] = filter(lambda x: x not in ["","NA","N/A",None], erg_product["HQ"]["condition"])
@@ -1271,30 +1277,115 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         #     print "--Ent---", True
         # else:
         #     print "--Ent---", False
+        
+            
+class ICP_Predict(ICP_RULES,ICP_DATA):
+    def __init__(self):
+        super(ICP_Predict, self).__init__()
+        with open('propensity/data/ICP_Consolidated_V12.json') as c_cld:
+            self.icp_consolidated = json.load(c_cld)
+        self.gm_client = GearmanClient(["localhost:4730"])
+        self.gm_worker = GearmanWorker(["localhost:4730"])
+        self.gm_worker.register_task("icp_prediction_sender", self.interface)
+        self.applicable_rules_map = {
+            "HQ": self.hq_interface,
+            "Industry" : self.industry_interface,
+            "Global_footprint" : self.gf_interface,
+            "Estate" : self.estate_interface,
+            "Ideal_sites_network" : self.isn_interface,
+            "Employees" : self.employees_interface,
+            "Revenue" : self.revenue_interface,
+            "Enterprise_type" : self.et_interface
+        }
+        print ("LOADED ICP_SENDER")
     
-    def icp_work_flow(self,diary):
+    def interface(self,_,gd):
+        print "CALL RECEIVED ... "
+        instant = json.loads(gd.data)
+        diary = {
+            "sfdc_name" :  instant["sfdc_name"],
+            "sfdc_id" : instant["sfdc_id"],
+            "icp_prediction" :dict(instant["icp_prediction"]),
+            "response" : {}
+        }
+        data_to_send = {}
+        print json.dumps({
+            "icp_data" : True if any(diary["icp_prediction"].get("icp_data",{}).values()) else False,
+            "mongo_call" : True if diary["icp_prediction"].get("calculated_icp") else False,
+            "sfdc_name" :  instant["sfdc_name"],
+            "sfdc_id" : instant["sfdc_id"]
+        },indent=4)
+        import pdb; pdb.set_trace()
+        if diary["icp_prediction"].get("calculated_icp"):
+            data_to_send = diary["icp_prediction"].get("calculated_icp")
+        else:
+            self.modify_blended_intent(diary, data_to_send)
+            self.modify_icp_data(diary)
+            self.icp_fitment(diary,data_to_send)
+            # data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
+            ######## Un commnet it #############################################
+            self.storeInMongo(diary,data_to_send)    
         try:
-            for erg_product in list(self.icp_consolidated):
-                if self.region_match_status(diary,erg_product):
-                    rulebase_score = {}
-                    applicable_rules,rules_blank_cond= self.rulesExtractor(erg_product)
-                    # print "--P---",erg_product["Product"], " -->>-- ",erg_product["Region"]
-                    # print "--++---"*7
-                    for each_applicable in applicable_rules:
-                        self.applicable_rules_map[each_applicable](diary,dict(erg_product),rulebase_score)
-                    score,rulebase_score_ = self.return_icp_score(rulebase_score)
-                    star = self.return_icp_star(erg_product,score)
-                    # print json.dumps(rulebase_score, indent =2)
-                    if star != "0":
-                        self.gen_response(diary,erg_product,star, score,rulebase_score_)
-                    # print "--**---"*7
-            # print json.dumps(diary["response"], indent =2)
+            print json.dumps(data_to_send["propensity_grid_matrix"], indent =2)
+            if "response_to" not in instant:
+                data_to_send["sId"] = instant["socket_id"]
+                socketIO.emit('propensity_grid_data', data_to_send)
+                print "Emitted to UI..!!", instant["socket_id"]
+            else:
+                for user_data in instant["response_to"]:
+                    data_to_send["sId"] = user_data["socket_id"]
+                    socketIO.emit('propensity_grid_data', data_to_send)
+                    print "Emitted to UI..!!", user_data["socket_id"]
+        except Exception:
+            print traceback.format_exc()
+        print "DONE WITH THE JOB"
+        return json.dumps({})
+    
+    def icp_fitment(self,diary,data_to_send):
+        try:
+            if diary["icp_prediction"]["icp_data"].get("segment","") in ["Enterprise"]:
+                for erg_product in list(self.icp_consolidated):
+                    if self.region_match_status(diary,erg_product):
+                        rulebase_score = {}
+                        applicable_rules,rules_blank_cond= self.rulesExtractor(erg_product)
+                        # print "--P---",erg_product["Product"], " -->>-- ",erg_product["Region"]
+                        # print "--++---"*7
+                        for each_applicable in applicable_rules:
+                            self.applicable_rules_map[each_applicable](diary,dict(erg_product),rulebase_score)
+                        score,rulebase_score_ = self.return_icp_score(rulebase_score)
+                        star = self.return_icp_star(erg_product,score)
+                        # print json.dumps(rulebase_score, indent =2)
+                        if star != "0":
+                            self.gen_response(diary,erg_product,star, score,rulebase_score_)
+                        # print "--**---"*7
+                data_to_send["propensity_grid_matrix"] = {
+                    "x": 4,
+                    "y": 3
+                }
+            elif diary["icp_prediction"]["icp_data"].get("segment","") in ["MES","Service Provider"]:
+                for p_name,p_bool in diary["icp_prediction"]["icp_data"].get('suggested_products',{}).items():
+                    erg_product = {"Product" : p_name}
+                    star = "1" if p_bool else "0"
+                    self.gen_response(diary,erg_product,star, 0,{})
+                data_to_send["propensity_grid_matrix"] = {
+                    "x": 4,
+                    "y": 1
+                }
+        except Exception:
+            print traceback.format_exc()
+        try:
+            if ASMI_FLOW_CALL:  
+                data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
+            print json.dumps({
+                "product_propensity_grid" : data_to_send["product_propensity_grid"],
+                "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"] 
+                }, indent =2)
         except Exception:
             print traceback.format_exc()
             
     def loopOnMongoIcpAccount(self):
         mongo_data = []
-        if True:
+        if False:
             try:
                 mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                     "operation":"getICPALLData",
@@ -1324,7 +1415,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "sfdc_id" : instant["account_id"],
                 }
                 try:
-                    self.icp_work_flow(diary)
+                    self.icp_work_flow(diary,{})
                     self.storeInMongo(diary)
                 except Exception:
                     exception_import_pdb()

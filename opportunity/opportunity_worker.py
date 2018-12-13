@@ -288,7 +288,7 @@ class Opportunity(object):
             partial_match = self.lob_mapping_collection.find_one({"product_service_type":{"$regex":r"^" + re.escape(product_type) + r'$', "$options":"i"}})
             if mongo_doc:
                 lob_name = mongo_doc["updated_lob"]
-            elif product_type and not product_lob and partial_match:
+            elif product_type and partial_match:
                 lob_name = partial_match["updated_lob"]
             if lob_name in ["-"]:
                 lob_name = ""

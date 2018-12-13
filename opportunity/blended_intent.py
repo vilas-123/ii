@@ -109,6 +109,7 @@ class IntentData(object):
                     for d in result:
                         d = self.dates_to_week(d)
                         blended_dict.setdefault(d['Intent_Category'].strip(),{}).setdefault(d['Intent_Topic'],[]).append(d)
+            if "TCS Europe" in blended_dict: del blended_dict["TCS Europe"]
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
 

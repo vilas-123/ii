@@ -15,7 +15,7 @@ import { ViewChild } from '@angular/core';
 import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
-declare function require(path: string);
+declare function require(path: string); 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',

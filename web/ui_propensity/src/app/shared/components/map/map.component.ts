@@ -21,7 +21,7 @@ export class MapComponent implements OnInit , OnChanges{
     filterList: any = [];
     filterValueList: any = [];
     fitersObj: any = {};
-    checkBoxList: any = [];
+    checkBoxList: any = []; 
     checkBoxListValue: any = [];
     lastData: any = [];
     fffff;

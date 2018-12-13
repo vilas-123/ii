@@ -1,44 +1,94 @@
+<div class="w-100 pull-left" id="custom-padd" >
+  <div class="card-header color-black head-common-padd" style="padding-bottom:6px !important"><span class="color-light-red">Relationship Summary</span></div>
+</div>
 
-<div  *ngIf="relationshipDataTable">
-  <div >
-    <div class="card-header color-black head-common-padd"><span class="color-light-red">Relationship Summary</span></div>
-      <div content>
-          <!-- {{relationshipDataTable}} -->
-          <div class="ui one column grid">
-            <div class="column" >
-                <!-- <div class="card-header color-black head-common-padd" style="padding-bottom:0px">
-                  <span class="color-light-red">Products Sold</span>
-                </div> -->
-                <table class="ui celled table">
-                  <thead>
-                    <tr>
-                      <th width="30%">
-                          <h5>Product</h5>
-                      </th>
-                      <th width="20%">
-                          <h5>Regions</h5>
-                      </th>
-                      <th width="20%">
-                          <h5>MRC</h5>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let item of relationshipDataTable; let i=index;">
-                      <td>
-                          {{item.product}}
-                      </td>
-                      <td>
-                          {{item.opportunity_owner_region}}
-                      </td>
-                      <td>
-                          {{item.mrc}}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+<div class="w-100 pull-left" id="custom-padd" >
+
+  <div class="chart-select pull-left relative" style="margin-right:10px;margin-bottom: 10px;">
+    <div class="W-100 CustomlabelField">Stage Name</div>
+    <!-- {{item.val | json}} -->
+    <sui-select style="padding-left: 2px !important;" class="selection ui
+      primary button chart-btn m-0"
+      (selectedOptionChange)="stageChange($event)"
+      [(ngModel)]="stageSelected"
+      [options]="stageArr"
+      [isSearchable]="false"
+      [isDisabled]="false"
+      #selectCat>
+      <sui-select-option *ngFor="let option of selectCat.filteredOptions"
+        [value]="option">
+      </sui-select-option>
+    </sui-select>
+  </div> 
+
+  <div class="chart-select pull-left relative" style="margin-right:10px;margin-bottom: 10px;">
+      <div class="W-100 CustomlabelField">Regions</div>
+      <!-- {{item.val | json}} -->
+      <sui-select style="padding-left: 2px !important;" class="selection ui
+        primary button chart-btn m-0"
+        (selectedOptionChange)="regionChange($event)"
+        [(ngModel)]="regionSelected"
+        [options]="regionArr"
+        [isSearchable]="false"
+        [isDisabled]="false"
+        #selectCat1>
+        <sui-select-option *ngFor="let option of selectCat1.filteredOptions"
+          [value]="option">
+        </sui-select-option>
+      </sui-select>
+    </div> 
+  
+
+</div> 
+
+<div class="w-100 pull-left" id="custom-padd">
+  <div  *ngIf="tableData">
+        <div content>
+            <!-- {{relationshipDataTable}} -->
+            <div class="ui one column grid">
+              <div class="column" >
+                  <!-- <div class="card-header color-black head-common-padd" style="padding-bottom:0px">
+                    <span class="color-light-red">Products Sold</span>
+                  </div> -->
+                  <table class="ui celled table">
+                    <thead> 
+                      <tr>
+                        <th width="30%">
+                            <h5>Product</h5>
+                        </th>
+                        <th width="25%">
+                            <h5>Opportunity Owner Region</h5>
+                        </th>
+                        <th width="25%">
+                            <h5>Stage Name</h5>
+                        </th>
+                        <th width="20%">
+                            <h5>MRC(USD Converted</h5>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of tableData; let i=index;">
+                        <td>
+                            {{item.product}}
+                        </td>
+                        <td>
+                            {{item.opportunity_owner_region}}
+                        </td>
+                        <td>
+                          {{item.stage_name }}
+                        </td>
+                        <td>
+                            {{item.mrc}} 
+                        </td>
+                      </tr>
+                      <!-- <tr *ngIf="noData">
+                        <td colspan="4" style="text-align: center;">No Data Found</td>
+                      </tr> -->
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-      </div>
-    </div>
+        </div>
+  </div>
 </div>

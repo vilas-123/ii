@@ -7,12 +7,12 @@ import traceback
 from tqdm import tqdm
 from time import sleep
 from copy import deepcopy
-from random import shuffle
 from unidecode import unidecode
 from pymongo import MongoClient
 from collections import defaultdict
 from geopy.geocoders import Nominatim
 from datetime import datetime, timedelta
+from collections import Counter, OrderedDict
 from gearman import GearmanClient, GearmanWorker
 from common.platform_redis import PlatfromCacheDb
 from opportunity.competitor_widget import Competitor
@@ -407,18 +407,15 @@ class GeoInsights(object):
         common_prods = set(res.keys()) & set(pop_prod_dict.keys())
 
         _res = {}
-        _res_prods = []
         for prod in common_prods:
             diff = set(pop_prod_dict[prod]) - set(res[prod])
             if diff:
                 _res[prod] = list(diff)
-                _res_prods.append(prod)
 
-        shuffle(_res_prods)
-        if _res_prods:
-            product = _res_prods[0]
+        if _res:
+            product = OrderedDict(sorted(_res.items(), key=lambda x:len(x[1]), reverse=True)).keys()[0]
             exist_loc = res[product][0]
-            feasible_loc = _res[prod][0]
+            feasible_loc = self.get_country_significance(product, _res[product])[0]
 
             statement = 'We are providing {product} to {company} in {exist_loc} but '\
                         'not in {feasible_loc}, although {company} has '\
@@ -435,6 +432,39 @@ class GeoInsights(object):
             statement = ''
 
         return statement
+
+    def get_country_significance(self, product_name, country_list):
+        country_priority_dict = {}
+        try:
+            mongo_doc = list(self.sfdeals_collection.aggregate([
+                {"$match":{"Service_Records__r.records.Type_of_Service__c":product_name,"Service_Records__r.records":{"$size":3}}},
+                {"$project":{
+                    "cities":{
+                        '$filter': {
+                            'input': '$Service_Records__r.records',
+                            'as': 'item',
+                            'cond': {'$eq': ['$$item.Type_of_Service__c',product_name]}
+                            }
+                        }
+                    }
+                },
+                {"$unwind":"$cities"},
+                {"$group":{
+                    "_id":None,
+                    "city_names":{"$push":"$cities.A_End_City__c"}
+                    }
+                }]))
+            if mongo_doc:
+                city_names_dict = Counter(mongo_doc[0]["city_names"])
+                for city, count in city_names_dict.items():
+                    country_code, country_name, latitude, longitude = self.get_lat_long(city)
+                    if country_name and country_name in country_list:
+                        country_priority_dict[country_name] = country_priority_dict.setdefault(country_name,0) + count
+            if country_priority_dict:
+                country_list = sorted(country_priority_dict, key=country_priority_dict.get, reverse=True)
+        except Exception as e:
+            print "Error in get_country_significance:\n", traceback.format_exc(), e
+        return country_list
 
     def create_renewal_statement(self, contracts_list, company_name):
         asmi_statement = ""
@@ -709,6 +739,7 @@ class GeoInsights(object):
         try:
             current_lob = json_data.get('opportunity_page_data',{}).get("updated_lob","")
             opportunity_id = json_data.get('opportunity_page_data',{}).get('opportunity_id',"")
+            account_id = json_data.get('opportunity_page_data',{}).get('account_id',"")
             redis_key = opportunity_id + "_geography_insights_" + current_lob.strip().lower()
             if redis_key in self.cache_obj.redis_obj.keys():
                 redis_data = json.loads(self.cache_obj.redis_obj.get(redis_key))
@@ -725,7 +756,7 @@ class GeoInsights(object):
                 geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(company_dict, geo_insights_data)
                 geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
 
-                geo_insights_data["products_sold_data"] = self.get_products_data()
+                geo_insights_data["products_sold_data"] = self.get_products_data(account_id, only_closed_won=True).get("product_list",[])
                 self.make_ui_data(geo_insights_data)
                 self.shelve_locations()
                 if geo_insights_data and opportunity_id:

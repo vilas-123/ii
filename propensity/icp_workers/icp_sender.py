@@ -404,7 +404,7 @@ class ICP_DATA(object):
                 modified_data[product_name]["tooltip_data"] = tooltip_data
                 if matrix.get("y","") == 1:
                     modified_data[product_name]["icp_rating"] = "1"
-                    modified_data[product_name]["color"] = "green" if icp_fit == "1" else "white"
+                    modified_data[product_name]["color"] = "green" if icp_fit == "1" else "red"
                 else:
                     modified_data[product_name]["icp_rating"] = icp_fit
                 modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
@@ -432,7 +432,7 @@ class ICP_DATA(object):
                     },
                     {
                         "key":"degree_of_account's_focus",
-                        "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + ": " + blended_category["description"]
+                        "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + (": " + blended_category["description"] if blended_category["description"] else "")
                     },
                     # {
                     #     "key":"description",
@@ -1363,7 +1363,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                             self.gen_response(diary,erg_product,star, score,rulebase_score_)
                         # print "--**---"*7
                 data_to_send["propensity_grid_matrix"] = {
-                    "x": 4,
+                    "x": 3,
                     "y": 3
                 }
             elif diary["icp_prediction"]["icp_data"].get("segment","") in ["MES","Service Provider"]:
@@ -1372,7 +1372,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     star = "1" if p_bool else "0"
                     self.gen_response(diary,erg_product,star, 0,{})
                 data_to_send["propensity_grid_matrix"] = {
-                    "x": 4,
+                    "x": 3,
                     "y": 1
                 }
         except Exception:

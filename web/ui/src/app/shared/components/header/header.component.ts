@@ -43,12 +43,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
   mainLoader: boolean = true;
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
-  isPropensityUrl:boolean = false;
-  goToPropensityHome:boolean = false
+  isPropensityUrl:boolean = false; 
+  goToPropensityHome:boolean = false 
 
   // public url = 'http://35.230.19.148:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
-  // public url = 'http://115.110.89.110:7054/autocomplete';
+  // public url = 'http://115.110.89.110:7054/autocomplete'; 
 
   public search = '';
 
@@ -84,8 +84,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // ngOnChanges(changes: SimpleChanges){
   //   console.log('sdsddd => ',this.route.url)
   // }
-  ngOnInit() {
-    console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
+  ngOnInit() { 
     
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
@@ -103,9 +102,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
               // call for email data
               this.emailerData = [];
-              if (this.userType == "analyst") {
-                  this.showSearchBar = true;
-                  
+              if (this.userType == "analyst") {                  
                   this.opListSubscription = this.opService.getEmailerList().subscribe((msg: any)  => {
                         this.mainLoader = false;
 
@@ -156,6 +153,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
           let url = events.url;
           // this.location like : ('/team;id=33')
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
+
           this.goToPropensityHome = (url.indexOf("propensity") !== -1);          
           if (url.indexOf("company-details") !== -1) {
               this.location = "company-details";
@@ -165,8 +163,23 @@ export class HeaderComponent implements OnInit, OnDestroy{
           } else {
               this.location = "";
           }
+          this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
         }
       });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
+  }
+
+  changeSearchBarValue(isPropensityUrl,goToPropensityHome,userType){
+    console.log('====>',isPropensityUrl || goToPropensityHome || userType == "analyst");
+    
+    if(isPropensityUrl || goToPropensityHome || userType == "analyst"){
+      this.showSearchBar = true;
+    }else{
+      this.showSearchBar = false;
+    }
   }
 
 
@@ -231,7 +244,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
   }
 
-  //go to home
+
   goToHome(){
     if (this.isPropensityUrl || this.goToPropensityHome) {
       this.router.navigate(['/propensity_home']);
@@ -241,6 +254,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.router.navigate(['/home']);
     }
   }
+ 
+
 
   // preview of emailer
   getPreview(id, popup){

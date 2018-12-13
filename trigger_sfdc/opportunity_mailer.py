@@ -296,7 +296,7 @@ font-family: regular-font;">
             html_text = html_text.format(**images_path_mapping)
             if track_mail:
                 dummy_table = "<table><tbody><tr><td>"
-                tracker_img = '<img src="https://asmiuat.com/open_tracker/email_tracker.php?id=' + data["id"] + '" width="0" height="0" style="display:none;"/>'
+                tracker_img = '<img src="' + server_path + '/open_mail_tracker?emailerId=' + data["id"] + '" width="0" height="0" style="display:none;"/>'
                 close_dummy_table = "</td></tr></tbody></table>"
                 html_text += dummy_table + tracker_img + close_dummy_table
             if call_type != "send":

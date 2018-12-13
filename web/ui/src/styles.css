@@ -834,7 +834,7 @@ ol.ui.list li:before {
     color: #cecece;
     font-size: 40px;
     margin-left: -1.2rem;
-    margin-top: 0.24rem;
+    margin-top: 0;
 }
 
 .dotlist .ui.bulleted.list .list>.item:before,
@@ -849,10 +849,13 @@ ul.ui.list li:before {
 
 .dotlist-msg {
     font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.2px;
+    font-weight: 400;
     padding-bottom: 4px;
-    font-family: medium-font !important;
+    font-family: regular-font !important;
+    
+}
+.news-list li{
+    padding-top: 0 !important; 
 }
 
 .dotlist {
@@ -1011,9 +1014,11 @@ ul.ui.list li:before {
 }
 
 .readmore {
-    color: #333;
+    color: #b1a2ff;
 }
-
+.readmore:hover{
+    color: #fff;
+}
 .add-icon {
     display: inline-block;
     width: 20px;
@@ -1931,7 +1936,7 @@ ul.ui.list li:before {
 .Strategy-list .ui.bulleted.list .list>.item:before,
 .Strategy-list .ui.bulleted.list>.item:before,
 .Strategy-list ul.ui.list li:before {
-    background-color: #ffffff !important;
+    background-color: #4f4c5a69 !important;
 }
 
 .report-checkBox {
@@ -2345,6 +2350,7 @@ ul.m-0.p-0.legend-list li.Researching .legend-bg{
     position: relative;
     background: #eff0f5;
     padding: 20px 0px 2px 0px;
+    /* transform: translate(-50%,21px) */
 }
 
 .maptooltip thead th {
@@ -3348,11 +3354,11 @@ button {
     background: transparent !important;
 }
 
-.overlay {
-    position: relative;
+.dataoverlay {
+    position: absolute;
 }
 
-.overlay:before {
+.dataoverlay:before {
     content: "";
     z-index: 4;
     background: transparent;
@@ -3660,10 +3666,70 @@ button {
 }
 
 .propensity-chart-section{
-    width: 80%;
-    margin: 30px auto;
-    height: 312px;
+    width: 94%;
+    margin: 32px 0;
+    margin-top: 10px;
+    margin-left: 4%;
 }
+
+
+.chat-block{
+    width: 100%;
+    margin: 0px auto;
+    height: 100%;
+}
+
+.chat-table {
+    height: 100%;
+    width: 100%;
+    position: relative;
+}
+.chat-table::before,.chat-table::after{
+    content: "";
+    width: auto;
+    height: auto;
+    background: #625892;
+    left:0;
+    bottom: 0;
+    position: absolute;
+}
+.chat-table::before{
+    width: 102%;
+    height: 1px;
+}
+.chat-table::after{
+    width: 1px;
+    height: 102%;
+}
+.chat-tr {
+    width: 100%;
+    height: 84px;
+    border-bottom: 1px dashed #625892;
+    display: block;
+}
+.chat-tr:last-child {
+    border-bottom: 0px;
+}
+.chat-td {
+    border-right: 1px dashed #625892;
+    width: 25%;
+    float: left;
+    height: 100%;
+    overflow-y: auto;
+    text-align: center;
+    color: #fff;
+    display: block;
+    padding: 4px;
+    padding-bottom: 10px;
+}
+.chat-td:last-child {
+    border-right: 0;
+}
+.table-inner-text {
+    display: table-cell;
+    vertical-align: middle;
+}
+
 
 .chart-container canvas{
     -moz-user-select: none;
@@ -3671,8 +3737,8 @@ button {
     -ms-user-select: none;
     padding: 0 16px;
 }
-#chartjs-tooltip{
-    position: absolute;
+#customtootip{
+    /* position: absolute;
     z-index: 999;
     background: #fff;
     font-size: 12px !important;
@@ -3680,14 +3746,15 @@ button {
     padding: 4px !important;
     width: 342px;
     transform: translate(-50%,14px);
-    transition: all .4s ease-in-out;
+    transition: all .4s ease-in-out; */
+    width: 432px;
 }
-#chartjs-tooltip .ui.table td{
+#customtootip .ui.table td{
     font-size: 12px !important ;
     font-family: semibold-font !important;
     padding: 6px 12px !important;
 }
-#chartjs-tooltip .header {
+#customtootip .header {
     font-size: 12px !important;
     font-weight: 300 !important;
     font-family: semibold-font !important;
@@ -3696,33 +3763,42 @@ button {
     width: 100%;
     text-align: right;
 }
-#chartjs-tooltip .sub.header{
+#customtootip .sub.header{
     font-weight: 300 !important;
     font-family: medium-font!important;
     text-align: left;
 }
-#chartjs-tooltip .ui.header .content{
+
+#customtootip .ui.header .content{
     display: inline-block !important;
     vertical-align: top !important;
     color: #333 !important;
     text-align: right !important;
-}
+}  
 #chart-status{
     margin-right: 6px;
     margin-left: 12px;
     background-color: #1ae727 !important;
     border-color: #1ae727 !important;
 }
+.customdiv{
+    margin: 2px 2px !important;
+    font-size: 10px !important;
+    padding: 4px !important;
+}
 .headrow{
     padding-bottom: 4px !important
 }
+.Propensity_intent .AddRecommendation{
+    display: none !important;
+}
 .statusBar{
     height: 12px;
-    width: 84%;
-    background: #FFEFBA;
+    width: 102%;
+    background: #1ae727;
     background: linear-gradient(to right, #FFFFFF, #1ae727);
-    bottom: 30px;
-    right: 8px;
+    bottom: -16px;
+    left: 0;
     border-radius: 24px;
     transition: all .4s ease-in-out;
     opacity: 0;
@@ -3731,6 +3807,13 @@ button {
     -webkit-animation: ht_hull 0.8s 0.8s  backwards;
     animation: ht_hull 0.8s 0.8s  backwards;
     opacity: 1;
+}
+.absolute.row-num {
+    left: -17px;
+    color: #fff;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
 }
 @keyframes ht_hull {
     0% {
@@ -3764,6 +3847,24 @@ button {
     left: 3px;
     font-size: 12px;
 }
+.icp_rating{
+    color: #fff;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    -webkit-transform: translateY(-50%) rotate(-90deg);
+    transform: translate(-110%,-50%) rotate(-90deg);
+    font-size: 12px;
+}
+
+.engagment_rating{
+    color: #fff;
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px; 
+}
 .high{
     color: #fff;
     position: absolute;
@@ -3791,16 +3892,16 @@ button {
     display: inline-block;
 }
 .comment-box{
-    font-size: 14px !important;
+    font-size: 12px !important;
     border: 0 !important;
-    border-bottom: 2px solid #cccccc7a !important;
-    border-radius: 0 !important;
-    padding: 7px 4px !important;
-    height: 34px !important;
+    padding: 6px !important;
+    height: 100% !important;
     width: 100%;
     resize: none;
-    color: #48494c !important;
+    color: #212121 !important;
     font-family: regular-font !important;
+    background: #f0f3f4;
+    border-radius: 3px !important;
 }
 .comment-box:focus{
     outline-offset: 0;
@@ -3810,16 +3911,17 @@ div.afterthedeadline-button{
     display: none
 }
 .rating_block{
-    border: 1px solid rgba(0, 0, 0, 0.10);
-    padding: 10px;
-    border-radius: 4px;
-    box-shadow: 0px 0px 0px rgba(0, 0, 0, 0.08);
+    padding: 1em 1em;
+    border-radius: .28571429rem!important;
+    box-shadow: 0 1px 3px 0 #d4d4d5, 0 0 0 1px #d4d4d5;
     min-height: 134px;
+    -webkit-transform: translateY(0px);
     transform: translateY(0px);
     transition: all .2s ease-in-out;
+    background: #fff;
 }
 .rating_block:hover{
-    box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.08);
+    box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.08), 0 0 0 1px #d4d4d530;
     transform: translateY(-5px);
 }
 .rating_block .header{
@@ -3851,7 +3953,9 @@ div.afterthedeadline-button{
     position: relative;
     height: 34px !important;
 }
-
+.feedBackfieldAnimInputparent{
+    height: 52px !important;
+}
 .fieldAnimInputparent::before {
     position: absolute;
     width: 0%;
@@ -3866,7 +3970,7 @@ div.afterthedeadline-button{
     transition: 0.4s cubic-bezier(0.57, 0.49, 0, 0.73);
 }
 .fieldAnimInputparent:focus-within::before {
-    width: 100%;
+    width: 99.5%;
 }
 .thanks-block{
     position: absolute;
@@ -3956,6 +4060,24 @@ div.afterthedeadline-button{
   }
 
 /*----------------------propensity page end  css ------------------*/
+.color-black-imp{
+    color: #212121 !important
+}
+.Strategy-list .black-dots li:before{
+    background-color: #212121 !important;
+}
+.swotdata-section{
+    margin-bottom: 2rem !important;
+    width: 100% !important;
+    height: calc(100% - 2rem );
+}
+.swotdata-section ul{
+    height: 337px !important;
+    overflow-y: auto;
+    padding-left: 1.25rem !important;
+    padding-right: 15px !important;
+    margin-left: 0 !important;
+}
 
 
 @media only screen and (max-width: 768px) {

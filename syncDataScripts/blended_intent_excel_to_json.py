@@ -80,10 +80,10 @@ class BlendedIntent(object):
     def main(self,):
 
         # *************************** UPDATE ***************************
-        weekly_field = '21Oct -  17Nov'
-        week_list = ['21-Oct-2018 to 27-Oct-2018','28-Oct-2018 to 03-Nov-2018','04-Nov-2018 to 10-Nov-2018','11-Nov-2018 to 17-Nov-2018']
-        common_key = ['Account Name', 'Domain', 'Tracked', 'Project ID', 'Intent Category', 'Intent Topic','Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
-        file_name = 'Tata Agent3 - Behavioural Intent Report - 17Nov2018.xlsx'
+        weekly_field = '04Nov -  01Dec'
+        week_list = ['04-Nov-2018 to 10-Nov-2018','11-Nov-2018 to 17-Nov-2018','18-Nov-2018 to 24-Nov-2018','25-Nov-2018 to 01-Dec-2018']
+        common_key = ["Account Name", "Domain", "Tracked", "Account ID", "Account RTM", "Region Owner", "HQ Country", "HQ Region", "Project ID", "Intent Category", "Intent Topic",'Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
+        file_name = 'Tata Agent3 - Behavioural Intent Report - 1Dec2018.xlsx'
         # ***************************        ***************************
 
         try:
@@ -96,7 +96,7 @@ class BlendedIntent(object):
             df = xls_file.parse("Intent Report")
             df = df.fillna('')
             df = self.removeEmptyRowSColumns(df)
-
+            
             update_weekly_field = self.columnSelect(df,weekly_field,4)
             for i,each in enumerate(update_weekly_field): df.iloc[0, df.columns.get_loc(each)] = week_list[i]
 
@@ -121,6 +121,7 @@ class BlendedIntent(object):
                 'Intent Topic':'Intent_Topic',
                 'Category':'Final_Category',
                 'Account Name':'Account_Name',
+                'Account ID':'ID',
                 'Project ID': 'Project_ID',
                 'B2B Intent Locations (city,  state,  country)': 'B2B_Intent_Locations',
                 'Website Intent Locations (city,  state,  country)': 'Website_Intent_Locations'
@@ -134,19 +135,19 @@ class BlendedIntent(object):
             Main = df_Main.to_dict('index')
 
             intent_dict = self.getIntentMappingDict(file_name)
-            All_Accounts = self.getAllAccounts(xls_file)
+            # All_Accounts = self.getAllAccounts(xls_file)
             for key,values in Main.items():
                 temp = values
-                all_accounts_temp = [v for k,v in All_Accounts.items() if v.get('Cleaned Account Name','').lower() == values.get('Account_Name','').lower()]
-                if all_accounts_temp :
-                    temp['Status'] = all_accounts_temp[0].get('Status','')
-                    temp['Intent'] = all_accounts_temp[0].get('Intent','')
-                    temp['ID'] = all_accounts_temp[0].get('ID','')
-                else : temp['Status'],temp['Intent'],temp['ID']='','',''
+                # all_accounts_temp = [v for k,v in All_Accounts.items() if v.get('Cleaned Account Name','').lower() == values.get('Account_Name','').lower()]
+                # if all_accounts_temp :
+                #     temp['Status'] = all_accounts_temp[0].get('Status','')
+                #     temp['Intent'] = all_accounts_temp[0].get('Intent','')
+                #     temp['ID'] = all_accounts_temp[0].get('ID','')
+                # else : temp['Status'],temp['Intent'],temp['ID']='','',''
                 temp['B2B Intent'] = B2B[key]
                 temp['Website Intent']= Website[key]
                 temp['Weekly_Status']= Weekly[key]
-                temp['Response'] = intent_dict[values['Final_Category']]
+                temp['Response'] = intent_dict.get(values['Final_Category'].strip(),{})
                 temp['start_date'] = start_date
                 temp['end_date'] = end_date
                 for each_category in values.get('Intent_Category','').split(','):

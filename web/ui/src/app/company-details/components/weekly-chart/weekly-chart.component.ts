@@ -1,5 +1,5 @@
 import { map } from 'rxjs/operators';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, SimpleChanges } from '@angular/core';
 import { Chart } from 'chart.js';
 import { ViewChild } from '@angular/core';
 import { ElementRef } from '@angular/core';
@@ -48,7 +48,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   }
 
-  ngOnChanges(){
+  ngOnChanges(changes: SimpleChanges){
     if (!this.common.isEmpty(this.chartData)) {
      
       // this.createMainList(this.chartData);

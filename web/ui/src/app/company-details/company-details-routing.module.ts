@@ -8,6 +8,7 @@ const routes: Routes = [
   {path:"company-details/:id", component: CompanyinfoComponent, canActivate: [AuthGuard]}
 ];
 
+
 @NgModule({
   imports: [
     CommonModule,

@@ -5,6 +5,7 @@
 "GSIP PR1":	{"Intent_Category":"Network","Topic1":"VoIP","Topic2":"Sip Trunking"},
 "GLOBAL VPN":{"Intent_Category":"Network","Topic1":""},
 "INTEGRATED SECURE NETWORK,VUTM,SWG,ZSCALER,MANAGED CPE":{"Intent_Category":"Security","Topic1":""},
+"INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE" : {"Intent_Category":"Security","Topic1":""},
 "INTERNET SERVICES":{"Intent_Category":"Network","Topic1":""},
 "IOT CONNECT PR1":{"Intent_Category":"Digital","Topic1":"Machine-to-Machine (M2M)"},	
 "IOT CONNECT PR2":{"Intent_Category":"Mobility","Topic1":""},

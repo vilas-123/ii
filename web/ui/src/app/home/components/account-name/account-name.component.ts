@@ -45,6 +45,7 @@ export class AccountNameComponent implements OnInit {
       this.animateCoverUp(this.currentCard)
     }, 200)
 
+    // for normal
     setTimeout (() => {
       if(!this.propensity_page){
         this.router.navigate(['/company-details/'+accountData.account_id]);
@@ -52,6 +53,7 @@ export class AccountNameComponent implements OnInit {
         this.router.navigate(['/propensity/'+accountData.account_id]);
       }
     }, 500);
+
   }
 
   public opportunitieClick(card,accountData) {

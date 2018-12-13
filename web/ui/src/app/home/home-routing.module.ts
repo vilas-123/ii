@@ -14,7 +14,6 @@ const routes: Routes = [
   {path:"show-opportunities/:accId/:oppId", component: OpportunitiespageComponent, canActivate: [AuthGuard]},
 ];
 
-
 @NgModule({
   imports: [ RouterModule.forRoot(routes,{ useHash: true }) ],
 exports: [ RouterModule ]

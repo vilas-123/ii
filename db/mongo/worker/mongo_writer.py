@@ -14,12 +14,14 @@ class MongoWriter(object):
         self.gm_worker.register_task("mongo_writer", self.interface)
         self.source_db = self.client["tata_company_data"]
         self.version_db = self.client["version_data_db"]
+        self.sfdc_db = self.client["tata_sfdc_data"]
         self.operation_function_mapper = {
         "setRecentBlacklist":self.setRecentBlacklist,
         "storeRecentDev":self.storeRecentDev,
         "storeVersionData" : self.storeVersionData,
         "storeCrawlerDataStatus" :self.storeCrawlerDataStatus,
-        "storeSSData" : self.storeSSData
+        "storeSSData" : self.storeSSData,
+        "storeIcpData" : self.storeIcpData
         }
         print ("LOADED")
 
@@ -123,6 +125,23 @@ class MongoWriter(object):
                 del resp_obj["collection_name"]
             source_collection.update({"company_id": resp_obj["company_id"]}, resp_obj, upsert = True)
             print (resp_obj["company_id"], ":==>> data inserted in mongo!")
+            dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+    
+    def storeIcpData(self, resp_obj):
+        company_id = resp_obj["sfdc_id"]
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.sfdc_db[str(collection_name)]
+        dump_status = False
+        try:
+            if "operation" in resp_obj:
+                del resp_obj["operation"]
+            if "collection_name" in resp_obj:
+                del resp_obj["collection_name"]
+            source_collection.update({"sfdc_id": company_id}, resp_obj, upsert = True)
+            print (resp_obj["sfdc_id"], ":==>> data inserted in mongo!")
             dump_status = True
         except Exception as e:
             self.log_traceback(e)

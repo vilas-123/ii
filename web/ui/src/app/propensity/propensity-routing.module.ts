@@ -5,11 +5,13 @@ import { RouterModule, Routes } from '@angular/router';
 import { ProductPropensityGridComponent } from './components/product-propensity-grid/product-propensity-grid.component';
 import { PropensityHomeComponent } from './components/propensity-home/propensity-home.component';
 import { AuthGuardHome, AuthGuard } from '../home/auth.gaurd';
+
 const routes: Routes = [
-  {path:"propensity_home", component: PropensityHomeComponent},
-  {path:"propensity/:id", component: ProductPropensityGridComponent}
+  // {path:"propensity_home", component: PropensityHomeComponent,canActivate: [AuthGuard]}, 
+  // {path:"propensity/:id", component: ProductPropensityGridComponent, canActivate: [AuthGuard]}
 ];
- 
+
+
 @NgModule({
   imports: [
     CommonModule,

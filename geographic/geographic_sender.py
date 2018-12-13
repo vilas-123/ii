@@ -246,7 +246,7 @@ class GeographicSender(object):
                 if data_status  :
                     platform_data = {
                         'geographic_presence_data':  {
-                            "company_data" : old_geo_with_latlong,
+                            "company_data" : deepcopy(old_geo_with_latlong),
                         },
                         "replica" : {
                             "company_data": replica_geo,
@@ -265,16 +265,16 @@ class GeographicSender(object):
                     if 'http://excel' in platform_data['geographic_presence_data']['company_data']['source_link']:
                         index = platform_data['geographic_presence_data']['company_data']['source_link'].index('http://excel')
                         del platform_data['geographic_presence_data']['company_data']['source_link'][index]
-                    if 'https://excel' in platform_data['geographic_presence_data']['company_data']['source_link']:
-                        index = platform_data['geographic_presence_data']['company_data']['source_link'].index('https://excel')
-                        del platform_data['geographic_presence_data']['company_data']['source_link'][index]
+                    # if 'https://excel' in platform_data['geographic_presence_data']['company_data']['source_link']:
+                    #     index = platform_data['geographic_presence_data']['company_data']['source_link'].index('https://excel')
+                    #     del platform_data['geographic_presence_data']['company_data']['source_link'][index]
                 else:
                     platform_data = {'geographic_presence_data': {}, "sId" : each_socket_id,"company_id": company_id}
                 # print json.dumps(platform_data)
                 data_for_opp = {
                     "company_dict": socket_data['company_data'][0],
                     "opportunity_page_data": socket_data.get("opportunity_page_data",{}),
-                    "geography_data": old_geo_with_latlong,
+                    "geography_data": deepcopy(old_geo_with_latlong),
                     "timestamp": socket_data["timestamp"],
                     "uId": socket_data["socket_id"],
                     }

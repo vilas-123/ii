@@ -22,7 +22,7 @@ class SearchListProvider(object):
     def searchListCreater(self, gjob, gdata):
         json_data = json.loads(gdata.data)
         print "______"*24
-        print "Query: ", json_data.get("query","")
+        # print "Query: ", json_data.get("query","")
         if "req_objects" in json_data: del json_data["req_objects"]
         companies_list = deepcopy(json_data["companies_list"])
         mongo_data_found = []

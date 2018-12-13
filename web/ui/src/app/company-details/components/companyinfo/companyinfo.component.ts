@@ -68,7 +68,6 @@ export class CompanyinfoComponent implements OnInit {
   Revenuehasdata:boolean = false;
   ICThasdata:boolean = false;
   sharePointhasdata:boolean = false
-  checked:boolean = true;
   showcheckBox:any
   clickVaue:boolean = true;
 
@@ -123,7 +122,7 @@ export class CompanyinfoComponent implements OnInit {
         //            //store in local storage
         //            localStorage.setItem("searchData", JSON.stringify(msg));
         //            this.router.navigate(['/']);
-        //          }
+        //          } 
         //      }
         //   );
 
@@ -132,19 +131,22 @@ export class CompanyinfoComponent implements OnInit {
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(
             (msg: any)  => {
                  this.companyOverView = msg;
-                 console.log('companyOverViewddddddddddddddddd',JSON.stringify(msg));
+                //  console.log('companyOverViewddddddddddddddddd',msg);
 
-                 if(msg && msg.hasOwnProperty('company_name') &&
-                  msg.hasOwnProperty('company_data') &&
-                  msg.company_data.hasOwnProperty('overview') &&
-                  msg.company_data.overview.hasOwnProperty('summarized_description')){
-                   this.CompanyName = msg.company_name;
-                   this.aboutCompany = msg.company_data.overview.summarized_description;
-                   this.loadOverview = true;
-                 }else {
-                  this.loadOverview = true;
-                  this.LogoAndOpphasdataOv = true;
+                 if(!this.common.isEmpty(msg)) {
+                  if(!this.common.isEmpty(msg.company_data) || !this.common.isEmpty(msg.company_name || !this.common.isEmpty(msg.company_name))) {
+                    
+                    this.CompanyName = msg.company_name;
+                    // console.log('CompanyName====>',this.CompanyName);
+                    this.aboutCompany = msg.company_data.overview.summarized_description;
+                    this.loadOverview = true;
+
+                  }else {
+                    this.loadOverview = true;
+                    this.LogoAndOpphasdataOv = true;
+                   }
                  }
+
              }
           );
 
@@ -159,7 +161,7 @@ export class CompanyinfoComponent implements OnInit {
 
                 this.currentOpp = msg.opportunities_in_pipelines;
                 this.mrc = msg.mrc;
-                console.log('swdsdsds',JSON.stringify(msg));
+                // console.log('swdsdsds',JSON.stringify(msg));
                 this.clickVaue = msg.opportunity_page_flag
 
                 if(msg.opportunity_id){
@@ -192,7 +194,7 @@ export class CompanyinfoComponent implements OnInit {
 
                 this.ictData = msg.ict_data;
 
-                console.log('ictData===>',msg)
+                // console.log('ictData===>',msg)
 
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
 

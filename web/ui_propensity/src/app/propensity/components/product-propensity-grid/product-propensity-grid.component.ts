@@ -206,7 +206,7 @@ export class ProductPropensityGridComponent implements OnInit {
           this.opSubscription = this.propensityService.getChartData().subscribe(
             (msg: any)  => {
               
-                console.log('product_propensity_grid=======>',msg);
+                // console.log('product_propensity_grid=======>',msg);
               
               // to get Intent chart data
               if (!this.common.isEmpty(msg.blended_intent)

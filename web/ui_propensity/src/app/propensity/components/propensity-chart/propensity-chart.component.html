@@ -12,7 +12,7 @@
                         
                         <span *ngFor="let row of matrixData[yAxis[i]][j]" >
                                 
-                            <span class="ui label customdiv" suiPopup [popupTemplate]="popupTemplate"  popupTrigger="outsideClick"  popupPlacement="bottom" *ngIf="row.product">
+                            <span class="ui label customdiv" suiPopup [popupTemplate]="popupTemplate"  popupTrigger="outsideClick"  popupPlacement="bottom left" *ngIf="row.product">
                                 <span suiPopup popupText="{{row.product}}"
                                  [ngStyle]="{'background':  row.color == 'red' ? '#f13770' : (row.color == 'green' ? 'rgb(22, 178, 61)' : '#fff'),
                                              'color':  row.color == 'red' ? '#fff' : (row.color == 'green' ? '#fff' : '#333')}">

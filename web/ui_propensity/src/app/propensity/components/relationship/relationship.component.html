@@ -2,7 +2,7 @@
   <div class="card-header color-black head-common-padd" style="padding-bottom:6px !important"><span class="color-light-red">Relationship Summary</span></div>
 </div>
 
-<div class="w-100 pull-left" id="custom-padd" >
+<div class="w-100 pull-left relative" id="custom-padd" >
 
   <div class="chart-select pull-left relative" style="margin-right:10px;margin-bottom: 10px;">
     <div class="W-100 CustomlabelField">Stage Name</div>
@@ -22,7 +22,7 @@
   </div> 
 
   <div class="chart-select pull-left relative" style="margin-right:10px;margin-bottom: 10px;">
-      <div class="W-100 CustomlabelField">Regions</div>
+      <div class="W-100 CustomlabelField">Opportunity Owner Region</div>
       <!-- {{item.val | json}} -->
       <sui-select style="padding-left: 2px !important;" class="selection ui
         primary button chart-btn m-0"
@@ -37,7 +37,25 @@
         </sui-select-option>
       </sui-select>
     </div> 
-  
+
+    <div class="chart-select pull-left relative" style="margin-right:10px;margin-bottom: 10px;">
+      <div class="W-100 CustomlabelField">Financial Year</div>
+      <!-- {{item.val | json}} -->
+      <sui-select style="padding-left: 2px !important;" class="selection ui
+        primary button chart-btn m-0"
+        (selectedOptionChange)="financialChange($event)"
+        [(ngModel)]="financiaSelected"
+        [options]="financiaArr"
+        [isSearchable]="false"
+        [isDisabled]="false"
+        #selectCat2>
+        <sui-select-option *ngFor="let option of selectCat2.filteredOptions"
+          [value]="option">
+        </sui-select-option>
+      </sui-select>
+    </div>
+    
+    <div class="filterIcon pointer" (click)="resetAllFilter()" *ngIf="filterIcon" suiPopup popupText="Clear filter" popupPlacement="right"><img src="../../../../assets/images/filter.svg" alt=""></div>
 
 </div> 
 
@@ -61,7 +79,7 @@
                         </th>
                         <th width="25%">
                             <h5>Stage Name</h5>
-                        </th>
+                         </th>
                         <th width="20%">
                             <h5>MRC(USD Converted)</h5>
                         </th>

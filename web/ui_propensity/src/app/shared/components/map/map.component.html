@@ -5,6 +5,7 @@
 <div id="geographical_presence_graph" class="h-100 w-100 in">
 
 </div>
+
 <div class="mapfiltersection" *ngIf="filterList.length">
     <div class="lableStyle">
         <label class="redlable">Product Locations</label>
@@ -27,13 +28,13 @@
             </sui-select-option>
         </sui-select>
     </div> --> 
-
+ 
     <div class="chart-select relative"  *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
         <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;top: 0px !important;">{{filters | titlecase}}</div>
 
         <ng-select class="W-100" [items]="fitersObj[filters]"
           [virtualScroll]="true"
-          [(ngModel)]="filterValueList[i]"
+          [(ngModel)]="fitersObj[i]"
           (change)="changedMainValue('second call', filters)">
         </ng-select>
     </div>

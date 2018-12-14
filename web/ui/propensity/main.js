@@ -5677,7 +5677,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                 });
                 //get chart data
                 _this.opSubscription = _this.propensityService.getChartData().subscribe(function (msg) {
-                    console.log('product_propensity_grid=======>', msg);
+                    // console.log('product_propensity_grid=======>',msg);
                     // to get Intent chart data
                     if (!_this.common.isEmpty(msg.blended_intent)
                         && (!_this.common.isEmpty(msg.blended_intent.analyst_recommendations)
@@ -5969,7 +5969,7 @@ module.exports = "#chartjs-tooltip{\n    position: absolute;\n    z-index: 999;\
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "\n<div class=\"h-100 w-100 relative\">\n    <div class=\"chat-block\">\n        <div class=\"chat-table\">\n            <span class=\"icp_rating\">ICP Rating</span>\n            \n            <div class=\"chat-tr relative\" *ngFor=\"let item of yAxis;index as i\">\n                <div class=\"absolute row-num\">{{yAxis[i]}}</div>\n                <div class=\"chat-td\" *ngFor=\"let item1 of xAxis;index as j\" >\n                    <div class=\"table-inner-text\" id=\"id{{xAxis[i]}}{{3-item1}}\" class=\"text-left\" >\n                        <!-- {{yAxis[i]}}{{j}} -->\n                        \n                        <span *ngFor=\"let row of matrixData[yAxis[i]][j]\" >\n                                \n                            <span class=\"ui label customdiv\" suiPopup [popupTemplate]=\"popupTemplate\"  popupTrigger=\"outsideClick\"  popupPlacement=\"bottom\" *ngIf=\"row.product\">\n                                <span suiPopup popupText=\"{{row.product}}\"\n                                 [ngStyle]=\"{'background':  row.color == 'red' ? '#f13770' : (row.color == 'green' ? 'rgb(22, 178, 61)' : '#fff'),\n                                             'color':  row.color == 'red' ? '#fff' : (row.color == 'green' ? '#fff' : '#333')}\">\n                                    {{ row.product | words : 2 : ' ...'}}\n                                </span>\n                            </span>\n\n                            <ng-template let-popup #popupTemplate>\n                                <div id=\"customtootip\">\n                                    <table class=\"ui very basic collapsing\n                                        celled table\">\n                                        <thead>\n                                            <tr>\n                                                <th width=\"100%\" colspan=\"2\" class=\"headrow\">\n                                                    <a class=\"ui mini empty circular label light-red\" id=\"chart-status\"></a><span style=\"color:#333;\">{{row.product}} </span>\n                                                </th>\n                                            </tr>\n                                        </thead>\n                                        <tbody>\n                                            <tr *ngFor=\"let subRow of row.tooltip\">\n                                                <td width=\"60%\">\n                                                    <h4 class=\"ui image header\"><div class=\"content\">{{subRow.key}}</div></h4>\n                                                </td>\n                                                <td width=\"40%\"><div class=\"sub header\">{{subRow.value}}</div></td>\n                                            </tr>\n                                        </tbody>\n                                    </table>\n                                </div>\n                            </ng-template>\n                        </span>\n\n                    </div>\n                </div>\n            </div>\n            <div class=\"statusBar absolute statusBar_ht\">\n                <span class=\"low\">Low</span>\n                <span class=\"engagment_rating\">Engagment Rating</span>\n                <span class=\"high\">High</span>\n            </div>\n        </div>\n    </div>\n</div>\n"
+module.exports = "\n<div class=\"h-100 w-100 relative\">\n    <div class=\"chat-block\">\n        <div class=\"chat-table\">\n            <span class=\"icp_rating\">ICP Rating</span>\n            \n            <div class=\"chat-tr relative\" *ngFor=\"let item of yAxis;index as i\">\n                <div class=\"absolute row-num\">{{yAxis[i]}}</div>\n                <div class=\"chat-td\" *ngFor=\"let item1 of xAxis;index as j\" >\n                    <div class=\"table-inner-text\" id=\"id{{xAxis[i]}}{{3-item1}}\" class=\"text-left\" >\n                        <!-- {{yAxis[i]}}{{j}} -->\n                        \n                        <span *ngFor=\"let row of matrixData[yAxis[i]][j]\" >\n                                \n                            <span class=\"ui label customdiv\" suiPopup [popupTemplate]=\"popupTemplate\"  popupTrigger=\"outsideClick\"  popupPlacement=\"bottom left\" *ngIf=\"row.product\">\n                                <span suiPopup popupText=\"{{row.product}}\"\n                                 [ngStyle]=\"{'background':  row.color == 'red' ? '#f13770' : (row.color == 'green' ? 'rgb(22, 178, 61)' : '#fff'),\n                                             'color':  row.color == 'red' ? '#fff' : (row.color == 'green' ? '#fff' : '#333')}\">\n                                    {{ row.product | words : 2 : ' ...'}}\n                                </span>\n                            </span>\n\n                            <ng-template let-popup #popupTemplate>\n                                <div id=\"customtootip\">\n                                    <table class=\"ui very basic collapsing\n                                        celled table\">\n                                        <thead>\n                                            <tr>\n                                                <th width=\"100%\" colspan=\"2\" class=\"headrow\">\n                                                    <a class=\"ui mini empty circular label light-red\" id=\"chart-status\"></a><span style=\"color:#333;\">{{row.product}} </span>\n                                                </th>\n                                            </tr>\n                                        </thead>\n                                        <tbody>\n                                            <tr *ngFor=\"let subRow of row.tooltip\">\n                                                <td width=\"60%\">\n                                                    <h4 class=\"ui image header\"><div class=\"content\">{{subRow.key}}</div></h4>\n                                                </td>\n                                                <td width=\"40%\"><div class=\"sub header\">{{subRow.value}}</div></td>\n                                            </tr>\n                                        </tbody>\n                                    </table>\n                                </div>\n                            </ng-template>\n                        </span>\n\n                    </div>\n                </div>\n            </div>\n            <div class=\"statusBar absolute statusBar_ht\">\n                <span class=\"low\">Low</span>\n                <span class=\"engagment_rating\">Engagment Rating</span>\n                <span class=\"high\">High</span>\n            </div>\n        </div>\n    </div>\n</div>\n"
 
 /***/ }),
 
@@ -6014,7 +6014,7 @@ var PropensityChartComponent = /** @class */ (function () {
     PropensityChartComponent.prototype.ngOnInit = function () {
     };
     PropensityChartComponent.prototype.ngOnChanges = function (changes) {
-        console.log('this.matrixOf====>', this.matrixOf);
+        // console.log('this.matrixOf====>',this.matrixOf)
         if (!this.common.isEmpty(this.matrixOf)) {
             for (var key in this.matrixOf) {
                 if (this.matrixOf.hasOwnProperty(key)) {
@@ -6049,7 +6049,7 @@ var PropensityChartComponent = /** @class */ (function () {
                 matData[i][x] = [{ product: "", tooltip: [], color: '' }];
             }
         }
-        console.log('matData ====>', matData);
+        // console.log('matData ====>',matData);
         return matData;
     };
     PropensityChartComponent.prototype.chartinIt = function (setChartData) {
@@ -6249,7 +6249,7 @@ var PropensityHomeComponent = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"w-100 pull-left\" id=\"custom-padd\" >\n  <div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:6px !important\"><span class=\"color-light-red\">Relationship Summary</span></div>\n</div>\n\n<div class=\"w-100 pull-left\" id=\"custom-padd\" >\n\n  <div class=\"chart-select pull-left relative\" style=\"margin-right:10px;margin-bottom: 10px;\">\n    <div class=\"W-100 CustomlabelField\">Stage Name</div>\n    <!-- {{item.val | json}} -->\n    <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n      primary button chart-btn m-0\"\n      (selectedOptionChange)=\"stageChange($event)\"\n      [(ngModel)]=\"stageSelected\"\n      [options]=\"stageArr\"\n      [isSearchable]=\"false\"\n      [isDisabled]=\"false\"\n      #selectCat>\n      <sui-select-option style=\"text-transform: capitalize;\" *ngFor=\"let option of selectCat.filteredOptions\"\n        [value]=\"option\">\n      </sui-select-option>\n    </sui-select>\n  </div> \n\n  <div class=\"chart-select pull-left relative\" style=\"margin-right:10px;margin-bottom: 10px;\">\n      <div class=\"W-100 CustomlabelField\">Regions</div>\n      <!-- {{item.val | json}} -->\n      <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n        primary button chart-btn m-0\"\n        (selectedOptionChange)=\"regionChange($event)\"\n        [(ngModel)]=\"regionSelected\"\n        [options]=\"regionArr\"\n        [isSearchable]=\"false\"\n        [isDisabled]=\"false\"\n        #selectCat1>\n        <sui-select-option *ngFor=\"let option of selectCat1.filteredOptions\"\n          [value]=\"option\">\n        </sui-select-option>\n      </sui-select>\n    </div> \n  \n\n</div> \n\n<div class=\"w-100 pull-left\" id=\"custom-padd\">\n  <div  *ngIf=\"tableData\">\n        <div content>\n            <!-- {{relationshipDataTable}} -->\n            <div class=\"ui one column grid\">\n              <div class=\"column\" >\n                  <!-- <div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px\">\n                    <span class=\"color-light-red\">Products Sold</span>\n                  </div> -->\n                  <table class=\"ui celled table\">\n                    <thead> \n                      <tr>\n                        <th width=\"30%\">\n                            <h5>Product</h5>\n                        </th>\n                        <th width=\"25%\">\n                            <h5>Opportunity Owner Region</h5>\n                        </th>\n                        <th width=\"25%\">\n                            <h5>Stage Name</h5>\n                         </th>\n                        <th width=\"20%\">\n                            <h5>MRC(USD Converted)</h5>\n                        </th>\n                      </tr>\n                    </thead>\n                    <tbody>\n                      <tr *ngFor=\"let item of tableData; let i=index;\">\n                        <td>\n                            {{item.product}}\n                        </td>\n                        <td>\n                            {{item.opportunity_owner_region}}\n                        </td>\n                        <td style=\"text-transform: capitalize;\">\n                          {{item.stage_name | removeUnderscore}}\n                        </td>\n                        <td>\n                            {{item.mrc}} \n                        </td>\n                      </tr>\n                      <tr *ngIf=\"tableData.lenght == 0\">\n                        <td colspan=\"4\" style=\"text-align: center;\">No Data Found</td>\n                      </tr>\n                    </tbody>\n                  </table>\n                </div>\n              </div>\n        </div>\n  </div>\n</div>\n"
+module.exports = "<div class=\"w-100 pull-left\" id=\"custom-padd\" >\n  <div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:6px !important\"><span class=\"color-light-red\">Relationship Summary</span></div>\n</div>\n\n<div class=\"w-100 pull-left relative\" id=\"custom-padd\" >\n\n  <div class=\"chart-select pull-left relative\" style=\"margin-right:10px;margin-bottom: 10px;\">\n    <div class=\"W-100 CustomlabelField\">Stage Name</div>\n    <!-- {{item.val | json}} -->\n    <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n      primary button chart-btn m-0\"\n      (selectedOptionChange)=\"stageChange($event)\"\n      [(ngModel)]=\"stageSelected\"\n      [options]=\"stageArr\"\n      [isSearchable]=\"false\"\n      [isDisabled]=\"false\"\n      #selectCat>\n      <sui-select-option style=\"text-transform: capitalize;\" *ngFor=\"let option of selectCat.filteredOptions\"\n        [value]=\"option\">\n      </sui-select-option>\n    </sui-select>\n  </div> \n\n  <div class=\"chart-select pull-left relative\" style=\"margin-right:10px;margin-bottom: 10px;\">\n      <div class=\"W-100 CustomlabelField\">Opportunity Owner Region</div>\n      <!-- {{item.val | json}} -->\n      <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n        primary button chart-btn m-0\"\n        (selectedOptionChange)=\"regionChange($event)\"\n        [(ngModel)]=\"regionSelected\"\n        [options]=\"regionArr\"\n        [isSearchable]=\"false\"\n        [isDisabled]=\"false\"\n        #selectCat1>\n        <sui-select-option *ngFor=\"let option of selectCat1.filteredOptions\"\n          [value]=\"option\">\n        </sui-select-option>\n      </sui-select>\n    </div> \n\n    <div class=\"chart-select pull-left relative\" style=\"margin-right:10px;margin-bottom: 10px;\">\n      <div class=\"W-100 CustomlabelField\">Financial Year</div>\n      <!-- {{item.val | json}} -->\n      <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n        primary button chart-btn m-0\"\n        (selectedOptionChange)=\"financialChange($event)\"\n        [(ngModel)]=\"financiaSelected\"\n        [options]=\"financiaArr\"\n        [isSearchable]=\"false\"\n        [isDisabled]=\"false\"\n        #selectCat2>\n        <sui-select-option *ngFor=\"let option of selectCat2.filteredOptions\"\n          [value]=\"option\">\n        </sui-select-option>\n      </sui-select>\n    </div>\n    \n    <div class=\"filterIcon pointer\" (click)=\"resetAllFilter()\" *ngIf=\"filterIcon\" suiPopup popupText=\"Clear filter\" popupPlacement=\"right\"><img src=\"../../../../assets/images/filter.svg\" alt=\"\"></div>\n\n</div> \n\n<div class=\"w-100 pull-left\" id=\"custom-padd\">\n  <div  *ngIf=\"tableData\">\n        <div content>\n            <!-- {{relationshipDataTable}} -->\n            <div class=\"ui one column grid\">\n              <div class=\"column\" >\n                  <!-- <div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px\">\n                    <span class=\"color-light-red\">Products Sold</span>\n                  </div> -->\n                  <table class=\"ui celled table\">\n                    <thead> \n                      <tr>\n                        <th width=\"30%\">\n                            <h5>Product</h5>\n                        </th>\n                        <th width=\"25%\">\n                            <h5>Opportunity Owner Region</h5>\n                        </th>\n                        <th width=\"25%\">\n                            <h5>Stage Name</h5>\n                         </th>\n                        <th width=\"20%\">\n                            <h5>MRC(USD Converted)</h5>\n                        </th>\n                      </tr>\n                    </thead>\n                    <tbody>\n                      <tr *ngFor=\"let item of tableData; let i=index;\">\n                        <td>\n                            {{item.product}}\n                        </td>\n                        <td>\n                            {{item.opportunity_owner_region}}\n                        </td>\n                        <td style=\"text-transform: capitalize;\">\n                          {{item.stage_name | removeUnderscore}}\n                        </td>\n                        <td>\n                            {{item.mrc}} \n                        </td>\n                      </tr>\n                      <tr *ngIf=\"tableData.lenght == 0\">\n                        <td colspan=\"4\" style=\"text-align: center;\">No Data Found</td>\n                      </tr>\n                    </tbody>\n                  </table>\n                </div>\n              </div>\n        </div>\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -6265,6 +6265,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "RelationshipComponent", function() { return RelationshipComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var src_app_shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! src/app/shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+/* harmony import */ var _services_product_propensity_grid_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/product-propensity-grid.service */ "./src/app/propensity/services/product-propensity-grid.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -6276,15 +6277,20 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 };
 
 
+
 var RelationshipComponent = /** @class */ (function () {
-    function RelationshipComponent(common) {
+    function RelationshipComponent(common, propservice) {
         this.common = common;
+        this.propservice = propservice;
         this.stageArr = [];
         this.regionArr = [];
+        this.financiaArr = [];
         this.tableData = [];
         this.stageSelected = 'All';
         this.regionSelected = 'All';
+        this.financiaSelected = 'All';
         this.noData = false;
+        this.filterIcon = false;
         this.relationshipData = {};
     }
     RelationshipComponent.prototype.ngOnInit = function () {
@@ -6292,12 +6298,14 @@ var RelationshipComponent = /** @class */ (function () {
     RelationshipComponent.prototype.ngOnChanges = function (changes) {
         this.relationshipData = this.relationshipDataTable;
         if (!this.common.isEmpty(this.relationshipData)) {
+            console.log('mane-data==>', this.relationshipData);
             this.createfilters(this.relationshipData.filters);
-            this.createTable(this.relationshipData.product_list, 'All');
+            this.tableData = this.relationshipData.product_list;
         }
     };
     RelationshipComponent.prototype.createfilters = function (data) {
         this.stageArr = [];
+        this.regionArr = [];
         for (var key in data) {
             if (data.hasOwnProperty(key)) {
                 var vall = data[key];
@@ -6306,37 +6314,67 @@ var RelationshipComponent = /** @class */ (function () {
                 if (key == 'stage_name') {
                     this.stageArr = vall;
                 }
-                if (key == 'opportunity_owner_region') {
+                else if (key == 'opportunity_owner_region') {
                     this.regionArr = vall;
+                }
+                if (key == 'financial_year') {
+                    this.financiaArr = vall;
                 }
             }
         }
     };
     RelationshipComponent.prototype.stageChange = function (e) {
-        this.createTable(this.relationshipData.product_list, e);
+        this.createTable();
     };
     RelationshipComponent.prototype.regionChange = function (e) {
-        this.createTable(this.relationshipData.product_list, e);
+        this.createTable();
     };
-    RelationshipComponent.prototype.createTable = function (data, e) {
-        this.tableData = [];
-        if (this.stageSelected == 'All' && this.regionSelected == 'All') {
-            this.tableData = data;
-            this.noData = false;
+    RelationshipComponent.prototype.financialChange = function (e) {
+        this.createTable();
+    };
+    RelationshipComponent.prototype.checkFilterIcon = function () {
+        if (this.stageSelected != 'All' || this.regionSelected != 'All' || this.financiaSelected != 'All') {
+            this.filterIcon = true;
         }
         else {
-            this.noData = false;
-            for (var i = 0; i < this.relationshipData.product_list.length; i++) {
-                var element = this.relationshipData.product_list[i];
-                if ((this.stageSelected == this.relationshipData.product_list[i]['stage_name'] || this.stageSelected == 'All') && (this.regionSelected == this.relationshipData.product_list[i]['opportunity_owner_region'] || this.regionSelected == 'All')) {
-                    this.tableData.push(element);
-                    this.noData = false;
+            this.filterIcon = false;
+        }
+    };
+    RelationshipComponent.prototype.resetAllFilter = function () {
+        this.stageSelected = 'All';
+        this.regionSelected = 'All';
+        this.financiaSelected = 'All';
+        this.createfilters(this.relationshipData.filters);
+        this.tableData = this.relationshipData.product_list;
+        this.checkFilterIcon();
+    };
+    RelationshipComponent.prototype.createTable = function () {
+        var _this = this;
+        this.checkFilterIcon();
+        var accountData = this.propservice.getAccountData();
+        var filterData = { stage_name: this.stageSelected, opportunity_owner_region: this.regionSelected, financial_year: this.financiaSelected };
+        var sendfilterData = { accountId: accountData.account_id, filters: filterData };
+        this.propservice.propensityRelationshipFilterData(sendfilterData);
+        if (this.filterSub) {
+            this.filterSub.unsubscribe();
+        }
+        this.filterSub = this.propservice.getpropensityFilterData().subscribe(function (msg) {
+            console.log('msg===>', msg);
+            if (!_this.common.isEmpty(msg)) {
+                if (!_this.common.isEmpty(msg.filters)) {
+                    _this.createfilters(msg.filters);
                 }
-                else {
-                    this.noData = true;
+                if (!_this.common.isEmpty(msg.product_list)) {
+                    _this.tableData = msg.product_list;
                 }
             }
-        }
+            if (_this.tableData) {
+                _this.noData = true;
+            }
+            else {
+                _this.noData = false;
+            }
+        });
     };
     __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"])(),
@@ -6347,7 +6385,7 @@ var RelationshipComponent = /** @class */ (function () {
             selector: 'app-relationship',
             template: __webpack_require__(/*! ./relationship.component.html */ "./src/app/propensity/components/relationship/relationship.component.html")
         }),
-        __metadata("design:paramtypes", [src_app_shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"]])
+        __metadata("design:paramtypes", [src_app_shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"], _services_product_propensity_grid_service__WEBPACK_IMPORTED_MODULE_2__["ProductPropensityGridService"]])
     ], RelationshipComponent);
     return RelationshipComponent;
 }());
@@ -6584,10 +6622,15 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 var ProductPropensityGridService = /** @class */ (function () {
     function ProductPropensityGridService(socket) {
         this.socket = socket;
+        this.AddountData = {};
     }
     ProductPropensityGridService.prototype.sendInit = function (query) {
         this.socket.emit("send_query", query);
         console.log('callllllllllllllllll', query);
+        this.AddountData = query;
+    };
+    ProductPropensityGridService.prototype.getAccountData = function () {
+        return this.AddountData;
     };
     //get Propensity Data
     ProductPropensityGridService.prototype.getPropensityData = function () {
@@ -6605,6 +6648,18 @@ var ProductPropensityGridService = /** @class */ (function () {
     ProductPropensityGridService.prototype.getChartData = function () {
         return this.socket
             .fromEvent("propensity_grid_data_to_ui")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) {
+            return data;
+        }));
+    };
+    //get FilterData Data
+    ProductPropensityGridService.prototype.propensityRelationshipFilterData = function (data) {
+        this.socket.emit("get_propensity_filter_data", data);
+    };
+    //get FilterData Data
+    ProductPropensityGridService.prototype.getpropensityFilterData = function () {
+        return this.socket
+            .fromEvent("propensity_filters_data_to_ui")
             .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) {
             return data;
         }));
@@ -6717,8 +6772,8 @@ var HeaderComponent = /** @class */ (function () {
     //   console.log('sdsddd => ',this.route.url)
     // }
     HeaderComponent.prototype.ngOnInit = function () {
+        // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
         var _this = this;
-        console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
         this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
         this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
         this.mainLoader = true;
@@ -7209,7 +7264,7 @@ module.exports = ".lableStyle label.popcolor::before{ \n  background: #ffa200;\n
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n    <div class=\"ui text loader\">Loading</div> \n</div>\n\n<div id=\"geographical_presence_graph\" class=\"h-100 w-100 in\">\n\n</div>\n<div class=\"mapfiltersection\" *ngIf=\"filterList.length\">\n    <div class=\"lableStyle\">\n        <label class=\"redlable\">Product Locations</label>\n        <label [ngClass]=\"{'greenlable' : (box == 'company_locations'), 'popcolor': (box == 'pop_info')}\" *ngFor=\"let box of checkBoxList; let i = index; trackBy:trackByIndex;\">{{box | removeUnderscore | titlecase}}</label>\n\n    </div>\n\n    <!-- <div *ngFor=\"let filters of filterList; let i = index; trackBy:trackByIndex;\">\n        <label style=\"color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;\">{{filters | titlecase}}</label>\n        <sui-select style=\"padding-left: 12px !important;background: #eef7fe !important;border: 1px solid #3765dd !important;\"\n         class=\"selection ui primary button chart-btn m-0\"\n                (selectedOptionChange)=\"changedMainValue($event, filters)\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [options]=\"fitersObj[filters]\"\n                [isSearchable]=\"false\"\n                [isDisabled]=\"false\"\n                #selectCat>\n            <sui-select-option *ngFor=\"let option1 of selectCat.filteredOptions\"\n                                [value]=\"option1\">\n            </sui-select-option>\n        </sui-select>\n    </div> --> \n\n    <div class=\"chart-select relative\"  *ngFor=\"let filters of filterList; let i = index; trackBy:trackByIndex;\">\n        <div class=\"W-100 CustomlabelField\" style=\"color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;top: 0px !important;\">{{filters | titlecase}}</div>\n\n        <ng-select class=\"W-100\" [items]=\"fitersObj[filters]\"\n          [virtualScroll]=\"true\"\n          [(ngModel)]=\"filterValueList[i]\"\n          (change)=\"changedMainValue('second call', filters)\">\n        </ng-select>\n    </div>\n\n    <div class=\"popcheckbox\">\n        <sui-checkbox *ngFor=\"let box of checkBoxList; let i = index; trackBy:trackByIndex;\" (checkChange)=\"changedMainValue('second call', '')\" [(ngModel)]=\"checkBoxListValue[i]\" class=\"\">{{box | removeUnderscore | titlecase}}</sui-checkbox>\n    </div>\n</div>\n"
+module.exports = "<div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n    <div class=\"ui text loader\">Loading</div> \n</div>\n\n<div id=\"geographical_presence_graph\" class=\"h-100 w-100 in\">\n\n</div>\n\n<div class=\"mapfiltersection\" *ngIf=\"filterList.length\">\n    <div class=\"lableStyle\">\n        <label class=\"redlable\">Product Locations</label>\n        <label [ngClass]=\"{'greenlable' : (box == 'company_locations'), 'popcolor': (box == 'pop_info')}\" *ngFor=\"let box of checkBoxList; let i = index; trackBy:trackByIndex;\">{{box | removeUnderscore | titlecase}}</label>\n\n    </div>\n\n    <!-- <div *ngFor=\"let filters of filterList; let i = index; trackBy:trackByIndex;\">\n        <label style=\"color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;\">{{filters | titlecase}}</label>\n        <sui-select style=\"padding-left: 12px !important;background: #eef7fe !important;border: 1px solid #3765dd !important;\"\n         class=\"selection ui primary button chart-btn m-0\"\n                (selectedOptionChange)=\"changedMainValue($event, filters)\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [options]=\"fitersObj[filters]\"\n                [isSearchable]=\"false\"\n                [isDisabled]=\"false\"\n                #selectCat>\n            <sui-select-option *ngFor=\"let option1 of selectCat.filteredOptions\"\n                                [value]=\"option1\">\n            </sui-select-option>\n        </sui-select>\n    </div> --> \n \n    <div class=\"chart-select relative\"  *ngFor=\"let filters of filterList; let i = index; trackBy:trackByIndex;\">\n        <div class=\"W-100 CustomlabelField\" style=\"color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;top: 0px !important;\">{{filters | titlecase}}</div>\n\n        <ng-select class=\"W-100\" [items]=\"fitersObj[filters]\"\n          [virtualScroll]=\"true\"\n          [(ngModel)]=\"fitersObj[i]\"\n          (change)=\"changedMainValue('second call', filters)\">\n        </ng-select>\n    </div>\n\n    <div class=\"popcheckbox\">\n        <sui-checkbox *ngFor=\"let box of checkBoxList; let i = index; trackBy:trackByIndex;\" (checkChange)=\"changedMainValue('second call', '')\" [(ngModel)]=\"checkBoxListValue[i]\" class=\"\">{{box | removeUnderscore | titlecase}}</sui-checkbox>\n    </div>\n</div>\n"
 
 /***/ }),
 
@@ -8844,10 +8899,10 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    ws_url: "https://asmiuat.com" // asmiuat path
+    // ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
     // ws_url: "http://35.230.19.148:8054" // staging path
-    // ws_url: "http://192.168.1.186:8054" // shashank path
+    ws_url: "http://192.168.1.186:8054" // shashank path
     // ws_url: "http://192.168.1.127:8054" // pawan path 
     // ws_url: "http://localhost:8054"
 };

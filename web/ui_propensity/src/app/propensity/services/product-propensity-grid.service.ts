@@ -10,12 +10,16 @@ import { map, take } from 'rxjs/operators';
 export class ProductPropensityGridService {
 
   constructor(private socket: Socket) { }
-
+  AddountData:any= {}
   sendInit(query){
     this.socket.emit("send_query", query);
 
     console.log('callllllllllllllllll',query);
-    
+    this.AddountData  = query
+  }
+
+  getAccountData(){
+    return this.AddountData;
   }
 
   //get Propensity Data
@@ -38,6 +42,19 @@ export class ProductPropensityGridService {
         .fromEvent("propensity_grid_data_to_ui")
         .pipe(map( data => { 
           return data; 
+        } ));
+  }
+
+   //get FilterData Data
+  propensityRelationshipFilterData(data) {
+    this.socket.emit("get_propensity_filter_data", data);
+  }
+  //get FilterData Data
+  getpropensityFilterData() {
+    return this.socket
+      .fromEvent("propensity_filters_data_to_ui")
+        .pipe(map( data => {          
+           return data; 
         } ));
   }
 }

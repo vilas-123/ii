@@ -29,7 +29,7 @@ export class PropensityChartComponent implements OnInit {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    console.log('this.matrixOf====>',this.matrixOf)
+    // console.log('this.matrixOf====>',this.matrixOf)
     if (!this.common.isEmpty(this.matrixOf)) {
       for (const key in this.matrixOf) {
         if (this.matrixOf.hasOwnProperty(key)) {
@@ -66,7 +66,7 @@ export class PropensityChartComponent implements OnInit {
         matData[i][x] = [{ product: "", tooltip: [],color:''}];
       }
     }
-    console.log('matData ====>',matData);
+    // console.log('matData ====>',matData);
     
     return matData;
   }

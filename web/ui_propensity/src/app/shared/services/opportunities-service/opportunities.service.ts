@@ -93,6 +93,7 @@ export class OpportunitiesService {
                .fromEvent("relationship_data_to_ui")
                  .pipe(map( data => { return data; } ));
        }
+
        saveTrcking(data) {
              this.socket.emit("save_tracking_info", data);
        }

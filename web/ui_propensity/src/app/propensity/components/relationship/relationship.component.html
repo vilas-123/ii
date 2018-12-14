@@ -4,58 +4,37 @@
 
 <div class="w-100 pull-left relative" id="custom-padd" >
 
-  <div class="chart-select pull-left relative" style="margin-right:10px;margin-bottom: 10px;">
-    <div class="W-100 CustomlabelField">Stage Name</div>
-    <!-- {{item.val | json}} -->
-    <sui-select style="padding-left: 2px !important;" class="selection ui
-      primary button chart-btn m-0"
-      (selectedOptionChange)="stageChange($event)"
-      [(ngModel)]="stageSelected"
-      [options]="stageArr"
-      [isSearchable]="false"
-      [isDisabled]="false"
-      #selectCat>
-      <sui-select-option style="text-transform: capitalize;" *ngFor="let option of selectCat.filteredOptions"
-        [value]="option">
-      </sui-select-option>
-    </sui-select>
-  </div> 
-
-  <div class="chart-select pull-left relative" style="margin-right:10px;margin-bottom: 10px;">
-      <div class="W-100 CustomlabelField">Opportunity Owner Region</div>
-      <!-- {{item.val | json}} -->
-      <sui-select style="padding-left: 2px !important;" class="selection ui
-        primary button chart-btn m-0"
-        (selectedOptionChange)="regionChange($event)"
-        [(ngModel)]="regionSelected"
-        [options]="regionArr"
-        [isSearchable]="false"
-        [isDisabled]="false"
-        #selectCat1>
-        <sui-select-option *ngFor="let option of selectCat1.filteredOptions"
-          [value]="option">
-        </sui-select-option>
-      </sui-select>
-    </div> 
-
-    <div class="chart-select pull-left relative" style="margin-right:10px;margin-bottom: 10px;">
-      <div class="W-100 CustomlabelField">Financial Year</div>
-      <!-- {{item.val | json}} -->
-      <sui-select style="padding-left: 2px !important;" class="selection ui
-        primary button chart-btn m-0"
-        (selectedOptionChange)="financialChange($event)"
+  <div class="chart-select relative pull-left relative" style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" >
+      <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: 0px !important;">Financial Year</div>
+      <ng-select class="W-100" [items]="financiaArr"
+        [virtualScroll]="true"
         [(ngModel)]="financiaSelected"
-        [options]="financiaArr"
-        [isSearchable]="false"
-        [isDisabled]="false"
-        #selectCat2>
-        <sui-select-option *ngFor="let option of selectCat2.filteredOptions"
-          [value]="option">
-        </sui-select-option>
-      </sui-select>
-    </div>
+        (change)="financialChange($event)">
+      </ng-select>
+  </div>
+  
+  <div class="chart-select relative pull-left relative" style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" >
+      <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: 0px !important;">Stage Name</div>
+      <ng-select class="W-100" [items]="stageArr"
+        [virtualScroll]="true"
+        [(ngModel)]="stageSelected"
+        (change)="stageChange($event)">
+      </ng-select>
+  </div>
+
+  <div class="chart-select relative pull-left relative" style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" >
+      <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: 0px !important;">Opportunity Owner Region</div>
+      <ng-select class="W-100" [items]="regionArr"
+        [virtualScroll]="true"
+        [(ngModel)]="regionSelected"
+        (change)="regionChange($event)">
+      </ng-select>
+  </div>
+
+
+
     
-    <div class="filterIcon pointer" (click)="resetAllFilter()" *ngIf="filterIcon" suiPopup popupText="Clear filter" popupPlacement="right"><img src="../../../../assets/images/filter.svg" alt=""></div>
+  <div class="filterIcon pointer" (click)="resetAllFilter()" *ngIf="filterIcon" suiPopup popupText="Clear filter" popupPlacement="right"><img src="../../../../assets/images/filter.svg" alt=""></div>
 
 </div> 
 

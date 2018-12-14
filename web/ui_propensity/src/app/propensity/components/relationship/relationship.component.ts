@@ -2,6 +2,7 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
 import { Subscription } from 'rxjs';
+import { debug } from 'util';
 
 @Component({
   selector: 'app-relationship',
@@ -43,7 +44,8 @@ export class RelationshipComponent implements OnInit {
 
   createfilters(data){
     this.stageArr = [];
-    this.regionArr = []
+    this.regionArr = [];
+    this.financiaArr= [];
     for (const key in data) {
       if (data.hasOwnProperty(key)) {
         const vall = data[key];
@@ -85,10 +87,9 @@ export class RelationshipComponent implements OnInit {
     this.stageSelected = 'All';
     this.regionSelected = 'All';
     this.financiaSelected = 'All';
-    this.createfilters(this.relationshipData.filters);
-    this.tableData = this.relationshipData.product_list;
-    this.checkFilterIcon();
+    this.createTable()
   }
+
 
   createTable(){    
     this.checkFilterIcon();
@@ -104,12 +105,12 @@ export class RelationshipComponent implements OnInit {
 
     this.filterSub = this.propservice.getpropensityFilterData().subscribe((msg: any)  => {
       console.log('msg===>',msg);
-      if(!this.common.isEmpty(msg)){
-        if(!this.common.isEmpty(msg.filters)){
-          this.createfilters(msg.filters);
+      if(!this.common.isEmpty(msg.propensity_data)){
+        if(!this.common.isEmpty(msg.propensity_data.filters)){
+          this.createfilters(msg.propensity_data.filters);
         }
-        if(!this.common.isEmpty(msg.product_list)){
-          this.tableData = msg.product_list;
+        if(!this.common.isEmpty(msg.propensity_data.product_list)){
+          this.tableData = msg.propensity_data.product_list;
         }
       }
      
@@ -118,6 +119,7 @@ export class RelationshipComponent implements OnInit {
       }else{
         this.noData = false;
       }
+
     });
 
   }

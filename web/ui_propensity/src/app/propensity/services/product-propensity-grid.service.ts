@@ -45,17 +45,21 @@ export class ProductPropensityGridService {
         } ));
   }
 
+  debugger;
    //get FilterData Data
   propensityRelationshipFilterData(data) {
     this.socket.emit("get_propensity_filter_data", data);
+    console.log('==============>req,',data) 
   }
+
   //get FilterData Data
   getpropensityFilterData() {
     return this.socket
-      .fromEvent("propensity_filters_data_to_ui")
-        .pipe(map( data => {          
-           return data; 
-        } ));
+    .fromEvent("propensity_filters_data_to_ui")
+      .pipe(map( data => {
+        console.log('==============>res,',data)          
+          return data; 
+      } ));
   }
 }
  

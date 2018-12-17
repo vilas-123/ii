@@ -5,7 +5,7 @@
 <div class="w-100 pull-left relative" id="custom-padd" >
 
   <div class="chart-select relative pull-left relative" style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" >
-      <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: 0px !important;">Financial Year</div>
+      <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: -2px !important;">Financial Year</div>
       <ng-select class="W-100" [items]="financiaArr"
         [virtualScroll]="true"
         [(ngModel)]="financiaSelected"
@@ -14,7 +14,7 @@
   </div>
   
   <div class="chart-select relative pull-left relative" style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" >
-      <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: 0px !important;">Stage Name</div>
+      <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: -2px !important;">Stage Name</div>
       <ng-select class="W-100" [items]="stageArr"
         [virtualScroll]="true"
         [(ngModel)]="stageSelected"
@@ -23,14 +23,14 @@
   </div>
 
   <div class="chart-select relative pull-left relative" style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" >
-      <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: 0px !important;">Opportunity Owner Region</div>
+      <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: -2px !important;">Opportunity Owner Region</div>
       <ng-select class="W-100" [items]="regionArr"
         [virtualScroll]="true"
         [(ngModel)]="regionSelected"
         (change)="regionChange($event)">
       </ng-select>
   </div>
-
+ 
 
 
     

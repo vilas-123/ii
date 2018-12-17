@@ -4146,7 +4146,21 @@ ul.ui.list.list-white-dot li:before {
 .filterIcon img {
     width: 25px;
 }
-
+.lagend-section{
+    position: absolute;
+    right: 0;
+    top: 8px;
+    width: auto;
+}
+ul.m-0.p-0.legend-list li.yes .legend-bg {
+    background: #2bea4a;
+}
+ul.m-0.p-0.legend-list li.no .legend-bg {
+    background: #fff;
+}
+li.yes.color-fff-imp,.li.no.color-fff-imp{
+    margin-right: 0px !important;
+}
 /*----------------------propensity page end  css ------------------*/
 
 @media only screen and (max-width: 768px) {

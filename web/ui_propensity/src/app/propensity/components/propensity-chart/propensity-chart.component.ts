@@ -17,16 +17,17 @@ export class PropensityChartComponent implements OnInit {
   xAxis = [0,1,2,3];
   yAxislenght = 3;
   xAxislenght = 3;
-  // row03 = [3,2,1,0];
-  // row13 = [1,2,3];
-  color = [{'border-color':'rgb(225, 252, 231)'},{'border-color':'rgb(168, 247, 185)'},{'border-color':'rgb(106, 240, 134)'},{'border-color':'rgb(48, 234, 80)'}]
   matrixData = {};
+  showYaxisLable: boolean = true;
+  showLagend: boolean = false;
+  color = ['rgb(225, 252, 231)','rgb(168, 247, 185)','rgb(106, 240, 134)','rgb(48, 234, 80)']
+
 
   constructor(private elementRef: ElementRef, private common: CommonServiceService) { }
 
   ngOnInit() {
   }
-
+ 
 
   ngOnChanges(changes: SimpleChanges) {
     // console.log('this.matrixOf====>',this.matrixOf)
@@ -60,6 +61,13 @@ export class PropensityChartComponent implements OnInit {
   }
 
   createMatrix(matData){
+    if(this.yAxislenght != 1){
+      this.showYaxisLable =  true;
+      this.showLagend = false;
+    }else{
+      this.showYaxisLable =  false;
+      this.showLagend = true;
+    }
     for(let i=1; i<=this.yAxislenght; i++ ) {
       matData[i] = {};
       for(let x=0; x<=this.xAxislenght; x++){

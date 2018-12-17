@@ -29,7 +29,7 @@ export class RelationshipComponent implements OnInit {
   constructor(private common : CommonServiceService, private propservice: ProductPropensityGridService) { }
 
   ngOnInit() {
-  }
+  } 
 
   ngOnChanges(changes: SimpleChanges){   
     this.relationshipData = this.relationshipDataTable 

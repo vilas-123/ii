@@ -24,6 +24,25 @@ class Propensity(object):
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker.register_task("propensity_page_call", self.get_propensity_grid)
+        self.gm_worker.register_task("propensity_filters", self.send_propensity_filters)
+
+    def send_propensity_filters(self, gjob, gdata):
+        print "Propensity filters call received..!!"
+        json_data = json.loads(gdata.data)
+        products_data = {}
+        try:
+            account_id = json_data["accountId"]
+            products_data = self.geo_insights_obj.get_filtered_products(account_id, json_data["filters"])
+        except Exception as e:
+            print "Error in send_propensity_filters:\n", traceback.format_exc(),e
+        data_to_send = {
+            "sId": json_data["uId"],
+            "propensity_data": products_data
+            }
+        socketIO.emit("propensity_filters_data", data_to_send)
+        print "propensity filter call sent..!!"
+        print "------"*15
+        return json.dumps({})
 
     def get_propensity_grid(self, gjob, gdata):
         print "-----"*15

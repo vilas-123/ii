@@ -42,7 +42,6 @@ class GeoInsights(object):
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("geography_insights", self.main)
         self.gm_worker.register_task("geography_insights_filters", self.handle_filters)
-        self.gm_worker.register_task("propensity_filters", self.send_propensity_filters)
         shelf_file = shelve.open('opportunity/location_shelf.db')
         self.location_data = {key: shelf_file[key] for key in shelf_file}
         shelf_file.close()
@@ -626,6 +625,7 @@ class GeoInsights(object):
                             "input": "$Products_Services__r.records",
                             "as": "product_info",
                             "in": {
+                                "opportunity_type": {"$ifNull":["$Opportunity_Type_Category__c",""]},
                                 "created_date":{"$ifNull":["$CreatedDate",""]},
                                 "stage_name":{"$ifNull":["$StageName",""]},
                                 "opportunity_owner_region":{"$ifNull":["$Opportunity_Owner_s_Region__c",""]},
@@ -650,13 +650,18 @@ class GeoInsights(object):
                 products_data["filters"] = {
                     "stage_name": list(set(map(lambda x:x["stage_name"],product_list))),
                     "opportunity_owner_region": list(set(map(lambda x:x["opportunity_owner_region"],product_list))),
-                    "financial_year": sorted(filter(None,list(set(map(lambda x:x["financial_year"],product_list)))))
+                    "financial_year": sorted(filter(None,list(set(map(lambda x:x["financial_year"],product_list))))),
+                    "opportunity_type": sorted(filter(None,list(set(map(lambda x:x["opportunity_type"],product_list)))))
                     }
             if mongo_docs and products_data and propensity_page:
                 data_to_save = deepcopy(products_data)
                 data_to_save["product_list"] = mongo_docs
                 self.cache_obj.redis_obj.setex(account_id + "_propensity_relationship_summary", self.cache_obj.ttl, json.dumps(data_to_save))
                 print "\tpropensity data stored in redis to handle filters"
+
+                if products_data["filters"]["financial_year"]:
+                    initial_filters = {"financial_year": products_data["filters"]["financial_year"][:1]}
+                    products_data = self.get_filtered_products(account_id, initial_filters, data_to_save)
         except Exception as e:
             print "Error in get_products_list:\n", traceback.format_exc(),e
         return products_data
@@ -872,25 +877,20 @@ class GeoInsights(object):
                 if all([any([x in product_info.items() for x in [(cond[0],i) for i in cond[1]]]) for cond in match_condition.items()]):
                     filtered_items.append(product_info)
             filter_dict[each_key] = sorted(filter(None,list(set(map(lambda x:x[each_key],filtered_items)))))
-        print json.dumps(filter_dict, indent=4)
         return filter_dict
 
     def filter_keys(self, key_name, filters_inputs):
         return dict(filter(lambda x:x[0] != key_name, filters_inputs.items()))
 
-    def send_propensity_filters(self, gjob, gdata):
-        print "Propensity filters call received..!!"
-        json_data = json.loads(gdata.data)
+    def get_filtered_products(self, account_id, filters_inputs, products_data={}):
         filtered_products = []
-        products_data = {}
         try:
-            account_id = json_data["accountId"]
-            common_columns = ["product","stage_name","opportunity_owner_region"]
-            filters_inputs = dict(filter(lambda x:filter(None,list(set(map(lambda y:y.strip().lower() != "all", x[1])))),json_data["filters"].items()))
+            filters_inputs = dict(filter(lambda x:filter(None,list(set(map(lambda y:y.strip().lower() != "all", x[1])))),filters_inputs.items()))
             print "\tFilters: ", filters_inputs
-
+            common_columns = ["product","stage_name","opportunity_owner_region"]
             common_columns.extend([i for i in filters_inputs.keys() if i not in common_columns])
-            products_data = json.loads(self.cache_obj.redis_obj.get(account_id + "_propensity_relationship_summary"))
+            if not products_data:
+                products_data = json.loads(self.cache_obj.redis_obj.get(account_id + "_propensity_relationship_summary"))
             products_data["product_list"] = self.add_mrc_values(products_data["product_list"], common_columns)
             products_data["filters"] = self.update_propensity_filters(products_data, filters_inputs)
 
@@ -898,16 +898,10 @@ class GeoInsights(object):
                 if all([any([x in products_info.items() for x in [(cond[0],i) for i in cond[1]]]) for cond in filters_inputs.items()]):
                     filtered_products.append(products_info)
             products_data["product_list"] = sorted(filtered_products, key=lambda x:-x.get("mrc",0))
+            products_data["selected_filters"] = filters_inputs
         except Exception as e:
-            print "Error in send_propensity_filters:\n", traceback.format_exc(),e
-        data_to_send = {
-            "sId": json_data["uId"],
-            "propensity_data": products_data
-            }
-        socketIO.emit("propensity_filters_data", data_to_send)
-        print "propensity filter call sent..!!"
-        print "------"*15
-        return json.dumps({})
+            print "Error in get_filtered_products:\n", traceback.format_exc(), e
+        return products_data
 
 if __name__ == '__main__':
     # sample_data = {}

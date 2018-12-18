@@ -514,6 +514,7 @@ class ICP_DATA(object):
                     diary["icp_prediction"]["icp_data"][k] = float(diary["icp_prediction"]["icp_data"].get(k,"") or 0)
             except Exception:
                 print traceback.format_exc()
+        # print json.dumps(diary["icp_prediction"]["icp_data"],indent =4)
 
     def storeInMongo(self,diary,data_to_send = {}):
         try:
@@ -1208,6 +1209,7 @@ class ICP_RULES(object):
 
     def hq_interface(self,diary,erg_product,rulebase_score):
         erg_product["HQ"]["condition"] = filter(lambda x: x not in ["","NA","N/A",None], erg_product["HQ"]["condition"])
+        # print "HQ:",erg_product["HQ"]["condition"]
         if self.hq_match_status(diary,erg_product):
             self.update_priority_weight("HQ",erg_product,rulebase_score)
         #     print "--HQ---", True
@@ -1216,6 +1218,7 @@ class ICP_RULES(object):
 
     def industry_interface(self,diary,erg_product,rulebase_score):
         erg_product["Industry"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Industry"]["condition"])
+        # print "Industry:",erg_product["Industry"]["condition"]
         if self.industry_match_status(diary,erg_product):
             self.update_priority_weight("Industry",erg_product,rulebase_score)
         #     print "--Ind---", True
@@ -1224,6 +1227,7 @@ class ICP_RULES(object):
 
     def gf_interface(self,diary,erg_product,rulebase_score):
         erg_product["Global footprint"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Global footprint"]["condition"])
+        # print "Global footprint:",erg_product["Global footprint"]["condition"]
         if self.global_footprint_match_status(diary,erg_product):
             self.update_priority_weight("Global footprint",erg_product,rulebase_score)
         #     print "--G---", True
@@ -1231,6 +1235,7 @@ class ICP_RULES(object):
         #     print "--G---", False
 
     def estate_interface(self,diary,erg_product,rulebase_score):
+        # print "Estate:",erg_product["Estate"]["condition"]
         if self.estate_match_status(diary,erg_product):
             self.update_priority_weight("Estate",erg_product,rulebase_score)
         #     print "--Est---", True
@@ -1239,6 +1244,7 @@ class ICP_RULES(object):
 
     def isn_interface(self,diary,erg_product,rulebase_score):
         erg_product["Ideal sites network"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Ideal sites network"]["condition"])
+        # print "Ideal sites network:",erg_product["Ideal sites network"]["condition"]
         if self.ideal_sites_network_match_status(diary,erg_product):
             self.update_priority_weight("Ideal sites network",erg_product,rulebase_score)
         #     print "--Isn---", True
@@ -1246,6 +1252,7 @@ class ICP_RULES(object):
         #     print "--Isn---", False
 
     def employees_interface(self,diary,erg_product,rulebase_score):
+        # print "No. Of users:",erg_product["No. Of users"]["condition"]
         if self.no_of_users_match_status(diary,erg_product):
             self.update_priority_weight("No. Of users",erg_product,rulebase_score)
         #     print "--U---", True
@@ -1254,6 +1261,7 @@ class ICP_RULES(object):
 
     def revenue_interface(self,diary,erg_product,rulebase_score):
         erg_product["Revenue"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Revenue"]["condition"])
+        # print "Revenue:",erg_product["Revenue"]["condition"]
         if diary["icp_prediction"]["icp_data"]["turnover_mn"]:
             if self.revenue_match_status(diary,erg_product):
                 self.update_priority_weight("Revenue",erg_product,rulebase_score)
@@ -1263,6 +1271,7 @@ class ICP_RULES(object):
 
     def et_interface(self,diary,erg_product,rulebase_score):
         erg_product["Enterprise Type"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Enterprise Type"]["condition"])
+        # print "Enterprise Type:",erg_product["Enterprise Type"]["condition"]
         if self.enterprise_type_match_status(diary,erg_product):
             self.update_priority_weight("Enterprise Type",erg_product,rulebase_score)
         #     print "--Ent---", True
@@ -1301,7 +1310,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         }
         data_to_send = {}
         print json.dumps({
-            "icp_data" : True if any(diary["icp_prediction"].get("icp_data",{}).values()) else False,
+            # "icp_data" : True if any(diary["icp_prediction"].get("icp_data",{}).values()) else False,
             "mongo_call" : True if diary["icp_prediction"].get("calculated_icp") else False,
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"]
@@ -1316,7 +1325,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             # data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
             self.storeInMongo(diary,data_to_send)
         try:
-            print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
+            # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
@@ -1372,10 +1381,10 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             if ASMI_FLOW_CALL:
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
-                print json.dumps({
-                    "product_propensity_grid" : data_to_send["product_propensity_grid"],
-                    "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"]
-                    }, indent =2)
+                # print json.dumps({
+                #     "product_propensity_grid" : data_to_send["product_propensity_grid"],
+                #     "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"]
+                #     }, indent =2)
         except Exception:
             print traceback.format_exc()
 

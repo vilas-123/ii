@@ -6,29 +6,48 @@
 
   <div class="chart-select relative pull-left relative" style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" >
       <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: -2px !important;">Financial Year</div>
-      <ng-select class="W-100" [items]="financiaArr"
+      <ng-select class="W-100" 
         [virtualScroll]="true"
+        [items]="financiaArr"
+        [multiple]="true"
+        [closeOnSelect]="false"
+        [searchable]="false"
+        bindLabel="Financial"
         [(ngModel)]="financiaSelected"
-        (change)="financialChange($event)">
+        (change)="financialChange($event) && (financiaSelected.length <= 3)"
+        [maxSelectedItems]="3">
       </ng-select>
+
   </div>
   
   <div class="chart-select relative pull-left relative" style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" >
       <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: -2px !important;">Stage Name</div>
-      <ng-select class="W-100" [items]="stageArr"
+      <ng-select class="W-100" 
         [virtualScroll]="true"
+        [items]="stageArr"
+        [multiple]="true"
+        [closeOnSelect]="false"
+        [searchable]="false"
+        bindLabel="Stage"
         [(ngModel)]="stageSelected"
-        (change)="stageChange($event)">
+        (change)="stageChange($event)"
+        >
       </ng-select>
   </div>
 
   <div class="chart-select relative pull-left relative" style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" >
       <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 8px; display: block;top: -2px !important;">Opportunity Owner Region</div>
-      <ng-select class="W-100" [items]="regionArr"
+      <ng-select class="W-100"
         [virtualScroll]="true"
+        [items]="regionArr"
+        [multiple]="true"
+        [closeOnSelect]="false"
+        [searchable]="false"
+        bindLabel="Region"
         [(ngModel)]="regionSelected"
         (change)="regionChange($event)">
       </ng-select>
+      
   </div>
  
 

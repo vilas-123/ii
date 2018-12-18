@@ -16,9 +16,9 @@ export class RelationshipComponent implements OnInit {
   financiaArr:any = [];
   
   tableData:any =[];
-  stageSelected:any = 'All';
-  regionSelected:any = 'All';
-  financiaSelected:any = 'All';
+  stageSelected:any = ['All'];
+  regionSelected:any = ['All'];
+  financiaSelected:any = ['All'];
   noData = false;
   filterIcon = false;
 
@@ -76,7 +76,7 @@ export class RelationshipComponent implements OnInit {
   }
 
   checkFilterIcon(){
-    if(this.stageSelected != 'All' || this.regionSelected != 'All' || this.financiaSelected != 'All')  {
+    if(this.stageSelected[0] != 'All' || this.regionSelected[0] != 'All' || this.financiaSelected[0] != 'All')  {
       this.filterIcon = true; 
     } else {
       this.filterIcon = false;
@@ -84,9 +84,9 @@ export class RelationshipComponent implements OnInit {
   }
 
   resetAllFilter(){
-    this.stageSelected = 'All';
-    this.regionSelected = 'All';
-    this.financiaSelected = 'All';
+    this.stageSelected = ['All'];
+    this.regionSelected = ['All'];
+    this.financiaSelected = ['All'];
     this.createTable()
   }
 
@@ -104,7 +104,7 @@ export class RelationshipComponent implements OnInit {
     }
 
     this.filterSub = this.propservice.getpropensityFilterData().subscribe((msg: any)  => {
-      console.log('msg===>',msg);
+      // console.log('msg===>',msg);
       if(!this.common.isEmpty(msg.propensity_data)){
         if(!this.common.isEmpty(msg.propensity_data.filters)){
           this.createfilters(msg.propensity_data.filters);

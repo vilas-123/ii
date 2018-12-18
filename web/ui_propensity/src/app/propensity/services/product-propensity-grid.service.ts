@@ -45,7 +45,6 @@ export class ProductPropensityGridService {
         } ));
   }
 
-  debugger;
    //get FilterData Data
   propensityRelationshipFilterData(data) {
     this.socket.emit("get_propensity_filter_data", data);

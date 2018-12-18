@@ -15,41 +15,43 @@
         </div>
 
         <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
-            <div class="ui segment blue-bg segment-mb" style="min-height: calc(50% - 10px);">
+            <div class="ui segment blue-bg segment-mb" style="min-height: calc(45% - 10px);">
                 <div class="ui grid" >
                     <div class="sixteen wide column" id="custom-padd">
-                        <div class="w-100 mrc-com-padd ">
-                            <div class="chart-select relative W-100 Opportunityselect">
+                        <div class="w-100">
+                            <div class="chart-select relative Opportunityselect pull-left" style="width:30% !important">
                                 <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;">Account</div>
-                                <div class="color-fff" style="font-size:16px;">{{account_name}}</div>
+                                <div class="color-fff" style="font-size:14px;" suiPopup popupText="{{account_name}}" popupPlacement="bottom left">{{ account_name | words : 3 : ' ...'}}</div>
                             </div>
+                            <div class="pull-right" style="width:70% !important">
+                                <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;text-align: right">LOB </div>
+                                <div class="grading-list-head color-fff text-right">
+                                    <span class="lob_names_list" *ngFor="let item of lob_names">
+                                        {{item}}<span> , </span>
+                                    </span>    
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
             </div>  
-            <div class="ui segment blue-bg segment-mt segment-min-ht relative" style="min-height: calc(50% - 10px);">
+            <div class="ui segment blue-bg segment-mt segment-min-ht relative" style="min-height: calc(60% - 10px);">
                 <div class="ui grid" >
                     <div class="sixteen wide column" id="custom-padd">
-                        <div class="mrc-com-padd pull-left">
-                            <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;">LOB
-                                <!-- <div class="lob-icon relative">
-                                    <i class="exclamation circle icon pointer" *ngIf="lob_names.length > 1"></i>
-                                    <div class="LOBTooltip absolute arrow-up arrow-down"  [ngClass]="{showLOBmsgClass: showLOBmsg}">
-                                        <p class="pull-left m-0 LOBTooltip-text">This opportunity has multiple LOB's.</p>
-                                        <div class="pull-left close pointer color-fff" (click)="closeLOBpopUp()">×</div>
-                                    </div>
-                                </div> -->
-                            </div>
-                            <div class="grading-list-head color-fff">
-                                <span class="lob_names_list" *ngFor="let item of lob_names">
-                                    {{item}}<span> , </span>
-                                </span>    
+                        <div class="pull-left w-100">
+                            <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;">Insights</div>
+                            <div class="w-100">
+                                <ul class="ui list color-fff list-white-dot" *ngIf="propensityinsights" style="overflow-y: auto;height: 53px;padding-left: 20px;margin: 0;">
+                                    <li *ngFor="let insight of propensityinsights" style="color:#fff;font-size:14px">{{insight}}</li>
+                                </ul>
                             </div>
                         </div>
-                        <div class="pull-right ppr-data mrc-com-padd">
+
+                        <!-- <div class="pull-right ppr-data mrc-com-padd">
                             <div class="PPR-value">{{ppr_count}}</div>
                             <div class="PPR-head">PPR</div>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
             </div>
@@ -81,7 +83,7 @@
                 <div id="slideClick" class=" thumbnailShow h-100 pointer">
                     <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Propensity Grid</div>
                     <div class="propensity-chart-section">
-                        <app-propensity-chart [chartData]='chartData'></app-propensity-chart>
+                        <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf"></app-propensity-chart>
                     </div>
                 </div>
           </div>

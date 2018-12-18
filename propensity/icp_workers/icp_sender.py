@@ -386,6 +386,26 @@ class ICP_DATA(object):
         except Exception as e:
             print "Error in modify_blended_intent:\n", traceback.format_exc(),e
 
+    def generate_insights(self, diary, data_to_send):
+        asmi_statements = []
+        try:
+            intent_cat_order = ["Engaging", "Qualifying", "Focusing", "Researching", "Unestablished"]
+            if diary.get("response",{}) and data_to_send.get("propensity_grid_matrix",{}):
+                threshold_value = str(1 if data_to_send["propensity_grid_matrix"]["y"] == 1 else 3)
+                propensity_grid_data = deepcopy(diary.get("response",{}))
+                for product_name, info in propensity_grid_data.items():
+                    modified_info = {i['key']:i["value"] for i in info}
+                    propensity_grid_data[product_name] = modified_info
+                high_icp_products = dict(filter(lambda x:x[1].get("icp_fitment") == threshold_value and x[1].get("degree_of_account's_focus",""), propensity_grid_data.items()))
+                if high_icp_products:
+                    valid_product = sorted(high_icp_products.items(), key=lambda x:(int(x[1]['Engagment_rating']), - intent_cat_order.index(x[1]["degree_of_account's_focus"].split(":")[0])), reverse=True)[0]
+                    desc = " ".join(valid_product[1]["degree_of_account's_focus"].split(":")[1:]).strip().lower()
+                    intent_insight = "{company_name} is a good candidate for {product_name} and the {intent_desc}".format(company_name=diary["sfdc_name"], product_name=str(valid_product[0]), intent_desc=desc)
+                    asmi_statements.append(intent_insight)
+        except Exception as e:
+            print "Error in generate_insights:\n", traceback.format_exc(), e
+        return asmi_statements
+
     def modify_data(self, data, matrix):
         modified_data = {}
         try:
@@ -406,7 +426,7 @@ class ICP_DATA(object):
                 modified_data[product_name]["tooltip_data"] = tooltip_data
                 if matrix.get("y","") == 1:
                     modified_data[product_name]["icp_rating"] = "1"
-                    modified_data[product_name]["color"] = "green" if icp_fit == "1" else "white"
+                    modified_data[product_name]["color"] = "green" if icp_fit == "1" else "red"
                 else:
                     modified_data[product_name]["icp_rating"] = icp_fit
                 modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
@@ -434,7 +454,7 @@ class ICP_DATA(object):
                     },
                     {
                         "key":"degree_of_account's_focus",
-                        "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + ": " + blended_category["description"]
+                        "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + (": " + blended_category["description"] if blended_category["description"] else "")
                     },
                     # {
                     #     "key":"description",
@@ -1312,6 +1332,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         return json.dumps({})
 
     def icp_fitment(self,diary,data_to_send):
+        data_to_send["propensity_grid_matrix"] = {}
+        data_to_send["product_propensity_grid"] = {}
         try:
             data_to_send["propensity_grid_matrix"] = {}
             data_to_send["product_propensity_grid"] = {}
@@ -1332,7 +1354,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                             self.gen_response(diary,erg_product,star, score,rulebase_score_)
                         # print "--**---"*7
                 data_to_send["propensity_grid_matrix"] = {
-                    "x": 4,
+                    "x": 3,
                     "y": 3
                 }
             elif diary["icp_prediction"]["icp_data"].get("segment","") in ["MES","Service Provider"]:
@@ -1341,9 +1363,10 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     star = "1" if p_bool else "0"
                     self.gen_response(diary,erg_product,star, 0,{})
                 data_to_send["propensity_grid_matrix"] = {
-                    "x": 4,
+                    "x": 3,
                     "y": 1
                 }
+            data_to_send["insights"] = self.generate_insights(diary, data_to_send)
         except Exception:
             print traceback.format_exc()
         try:

@@ -173,6 +173,7 @@ export class OpportunitiespageComponent implements OnInit {
 
   hideFrom = false;
   showFromMsg = false;
+  popuntime:any;
 
   // added for open div by url
   @ViewChild('contactsTag') contactsTag: ElementRef;
@@ -342,12 +343,13 @@ export class OpportunitiespageComponent implements OnInit {
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
           this.ask_feedback = msg.opportunity_data.ask_feedback;
+          
           setTimeout(() => {
             this.feedbackPopup = true;
             this.hideFrom = false;
             this.showFromMsg = false;
             console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback);
-          }, 20000);
+          }, 60000);
 
           
           
@@ -929,7 +931,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.detailed_view_statement= "";
     this.market_movements_questions_statement= "";
     this.region_question_statement= "";
-
+    clearInterval(this.popuntime);
 
   }
  

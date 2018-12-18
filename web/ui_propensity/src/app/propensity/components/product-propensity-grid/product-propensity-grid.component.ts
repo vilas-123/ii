@@ -73,6 +73,8 @@ export class ProductPropensityGridComponent implements OnInit {
   ictDataLoaded: boolean = false;
   chartDataLoaded: boolean = false;
   intentChart = {};
+  matrixOf: any = {y: 3, x: 3};
+  propensityinsights: any = [];
 
  
   constructor( 
@@ -204,7 +206,8 @@ export class ProductPropensityGridComponent implements OnInit {
           this.opSubscription = this.propensityService.getChartData().subscribe(
             (msg: any)  => {
               
-                // console.log('getChartData=======>',msg);
+                // console.log('product_propensity_grid=======>',msg);
+              
               // to get Intent chart data
               if (!this.common.isEmpty(msg.blended_intent)
               && ( !this.common.isEmpty(msg.blended_intent.analyst_recommendations)
@@ -217,6 +220,8 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.weeklyHasData = true;
               }
 
+              
+
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid)) {
                 this.chartHasData = true;
                 this.chartDataLoaded = true;
@@ -225,6 +230,16 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.chartHasData = false; 
                 this.chartDataLoaded = true;
               }
+
+              if(!this.common.isEmpty(msg.propensity_grid_matrix)){ 
+                // console.log('propensity_grid_matrix',msg.propensity_grid_matrix)
+                this.matrixOf = msg.propensity_grid_matrix;
+              }
+
+              if(!this.common.isEmpty(msg.propensity_grid_matrix)){ 
+                this.propensityinsights = msg.insights;
+              }
+
             });
 
              // hide loader

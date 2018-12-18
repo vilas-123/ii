@@ -7,12 +7,12 @@ import traceback
 from tqdm import tqdm
 from time import sleep
 from copy import deepcopy
-from random import shuffle
 from unidecode import unidecode
 from pymongo import MongoClient
 from collections import defaultdict
 from geopy.geocoders import Nominatim
 from datetime import datetime, timedelta
+from collections import Counter, OrderedDict
 from gearman import GearmanClient, GearmanWorker
 from common.platform_redis import PlatfromCacheDb
 from opportunity.competitor_widget import Competitor
@@ -407,18 +407,15 @@ class GeoInsights(object):
         common_prods = set(res.keys()) & set(pop_prod_dict.keys())
 
         _res = {}
-        _res_prods = []
         for prod in common_prods:
             diff = set(pop_prod_dict[prod]) - set(res[prod])
             if diff:
                 _res[prod] = list(diff)
-                _res_prods.append(prod)
 
-        shuffle(_res_prods)
-        if _res_prods:
-            product = _res_prods[0]
+        if _res:
+            product = OrderedDict(sorted(_res.items(), key=lambda x:len(x[1]), reverse=True)).keys()[0]
             exist_loc = res[product][0]
-            feasible_loc = _res[prod][0]
+            feasible_loc = self.get_country_significance(product, _res[product])[0]
 
             statement = 'We are providing {product} to {company} in {exist_loc} but '\
                         'not in {feasible_loc}, although {company} has '\
@@ -435,6 +432,39 @@ class GeoInsights(object):
             statement = ''
 
         return statement
+
+    def get_country_significance(self, product_name, country_list):
+        country_priority_dict = {}
+        try:
+            mongo_doc = list(self.sfdeals_collection.aggregate([
+                {"$match":{"Service_Records__r.records.Type_of_Service__c":product_name,"Service_Records__r.records":{"$size":3}}},
+                {"$project":{
+                    "cities":{
+                        '$filter': {
+                            'input': '$Service_Records__r.records',
+                            'as': 'item',
+                            'cond': {'$eq': ['$$item.Type_of_Service__c',product_name]}
+                            }
+                        }
+                    }
+                },
+                {"$unwind":"$cities"},
+                {"$group":{
+                    "_id":None,
+                    "city_names":{"$push":"$cities.A_End_City__c"}
+                    }
+                }]))
+            if mongo_doc:
+                city_names_dict = Counter(mongo_doc[0]["city_names"])
+                for city, count in city_names_dict.items():
+                    country_code, country_name, latitude, longitude = self.get_lat_long(city)
+                    if country_name and country_name in country_list:
+                        country_priority_dict[country_name] = country_priority_dict.setdefault(country_name,0) + count
+            if country_priority_dict:
+                country_list = sorted(country_priority_dict, key=country_priority_dict.get, reverse=True)
+        except Exception as e:
+            print "Error in get_country_significance:\n", traceback.format_exc(), e
+        return country_list
 
     def create_renewal_statement(self, contracts_list, company_name):
         asmi_statement = ""
@@ -584,29 +614,99 @@ class GeoInsights(object):
             print "Error in get_company_locations:\n", traceback.format_exc(), e
         return locations
 
-    def get_products_sold(self, inventory_data):
-        data_list = []
+    def get_products_data(self, account_id, only_closed_won=False):
+        products_data = {}
         try:
-            product_dict = {}
-            for product_info in inventory_data.get("locations",[]):
-                updated_stage_name = self.opportunity_obj.get_updated_stage(product_info["stage_name"])
-                if updated_stage_name == "closed_won":
-                    product_dict.setdefault(product_info["product"],{})
-                    product_dict[product_info["product"]].setdefault(product_info["opportunity_owner_region"],0)
-                    product_dict[product_info["product"]][product_info["opportunity_owner_region"]] += product_info.get("total_mrc",0)
-                    product_dict[product_info["product"]][product_info["opportunity_owner_region"]] = round(product_dict[product_info["product"]][product_info["opportunity_owner_region"]],2)
-            for name, info in product_dict.items():
-                for region, mrc in info.items():
-                    if name:
-                        data_list.append({
-                            "product": name,
-                            "opportunity_owner_region": region,
-                            "mrc": mrc
-                            })
-            data_list = sorted(data_list, key=lambda x:-x.get("mrc",0))
+            product_list = []
+            mongo_docs = list(self.sfdeals_collection.aggregate([
+                {"$match": {"AccountId": account_id,"Products_Services__r.records": {"$exists": True}}},
+                {"$project":{
+                    "product_list": {
+                        "$map": {
+                            "input": "$Products_Services__r.records",
+                            "as": "product_info",
+                            "in": {
+                                "stage_name":{"$ifNull":["$StageName",""]},
+                                "opportunity_owner_region":{"$ifNull":["$Opportunity_Owner_s_Region__c",""]},
+                                "product": "$$product_info.Product_Type__c",
+                                "mrc":{"$ifNull":["$$product_info.Product_Total_MRC__c",0]}
+                                }
+                            }
+                        }
+                    }
+                },
+                {"$unwind": "$product_list"},
+                {"$replaceRoot": {"newRoot": "$product_list"}},
+                {"$group": {
+                    "_id": {"stage_name":"$stage_name","opportunity_owner_region":"$opportunity_owner_region","product":"$product"},
+                    "mrc":{"$sum":"$mrc"}
+                    }
+                },
+                {"$project": {
+                    "_id": 0,
+                    "stage_name": "$_id.stage_name",
+                    "opportunity_owner_region": "$_id.opportunity_owner_region",
+                    "product": "$_id.product",
+                    "mrc": "$mrc"
+                    }
+                }
+                ]))
+            modified_data = {}
+            for prod_info in mongo_docs:
+                if prod_info["product"]:
+                    prod_info["stage_name"] = self.opportunity_obj.get_updated_stage(prod_info["stage_name"]).replace("_"," ")
+                    prod_info["opportunity_owner_region"] = self.opportunity_obj.region_mapping[prod_info["opportunity_owner_region"]]
+                    key_name = "_".join(map(lambda x:prod_info[x].strip().lower(),["product","stage_name","opportunity_owner_region"]))
+                    modified_data.setdefault(key_name,[]).append(prod_info)
+            for same_products in modified_data.values():
+                final_product_doc = deepcopy(same_products[0])
+                final_product_doc["mrc"] = sum(map(lambda x:x['mrc'],same_products))
+                product_list.append(final_product_doc)
+            if only_closed_won:
+                product_list = filter(lambda x:x["stage_name"] == "closed won", product_list)
+            if product_list:
+                products_data["product_list"] = sorted(product_list, key=lambda x:-x.get("mrc",0))
+                products_data["filters"] = {
+                    "stage_name": list(set(map(lambda x:x["stage_name"],product_list))),
+                    "opportunity_owner_region": list(set(map(lambda x:x["opportunity_owner_region"],product_list)))
+                    }
         except Exception as e:
-            print "Error in get_products_sold:\n", traceback.format_exc(), e
-        return data_list
+            print "Error in get_products_list:\n", traceback.format_exc(),e
+        return products_data
+
+    # def get_mongo_switch(self, field_name):
+    #     switch_cases = []
+    #     if field_name == "stage_name":
+    #         distinct_stage_names = self.sfdeals_collection.distinct("StageName")
+    #         switch_cases = [{"case": {"$eq": ["$StageName",k]},"then": self.opportunity_obj.get_updated_stage(k)} for k in distinct_stage_names]
+    #     elif field_name == "opportunity_owner_region":
+    #         distinct_regions = filter(None,self.sfdeals_collection.distinct("Opportunity_Owner_s_Region__c"))
+    #         switch_cases = [{"case": {"$eq": ["$Opportunity_Owner_s_Region__c",k]},"then": self.opportunity_obj.region_mapping[k]} for k in distinct_regions]
+    #     return {"branches": switch_cases,"default": ""}
+
+    # def get_products_sold(self, inventory_data):
+    #     data_list = []
+    #     try:
+    #         product_dict = {}
+    #         for product_info in inventory_data.get("locations",[]):
+    #             updated_stage_name = self.opportunity_obj.get_updated_stage(product_info["stage_name"])
+    #             if updated_stage_name == "closed_won":
+    #                 product_dict.setdefault(product_info["product"],{})
+    #                 product_dict[product_info["product"]].setdefault(product_info["opportunity_owner_region"],0)
+    #                 product_dict[product_info["product"]][product_info["opportunity_owner_region"]] += product_info.get("total_mrc",0)
+    #                 product_dict[product_info["product"]][product_info["opportunity_owner_region"]] = round(product_dict[product_info["product"]][product_info["opportunity_owner_region"]],2)
+    #         for name, info in product_dict.items():
+    #             for region, mrc in info.items():
+    #                 if name:
+    #                     data_list.append({
+    #                         "product": name,
+    #                         "opportunity_owner_region": region,
+    #                         "mrc": mrc
+    #                         })
+    #         data_list = sorted(data_list, key=lambda x:-x.get("mrc",0))
+    #     except Exception as e:
+    #         print "Error in get_products_sold:\n", traceback.format_exc(), e
+    #     return data_list
 
     def shelve_locations(self):
         try:
@@ -639,6 +739,7 @@ class GeoInsights(object):
         try:
             current_lob = json_data.get('opportunity_page_data',{}).get("updated_lob","")
             opportunity_id = json_data.get('opportunity_page_data',{}).get('opportunity_id',"")
+            account_id = json_data.get('opportunity_page_data',{}).get('account_id',"")
             redis_key = opportunity_id + "_geography_insights_" + current_lob.strip().lower()
             if redis_key in self.cache_obj.redis_obj.keys():
                 redis_data = json.loads(self.cache_obj.redis_obj.get(redis_key))
@@ -655,7 +756,7 @@ class GeoInsights(object):
                 geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(company_dict, geo_insights_data)
                 geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
 
-                geo_insights_data["products_sold_data"] = self.get_products_sold(geo_insights_data["inventory_data"])
+                geo_insights_data["products_sold_data"] = self.get_products_data(account_id, only_closed_won=True).get("product_list",[])
                 self.make_ui_data(geo_insights_data)
                 self.shelve_locations()
                 if geo_insights_data and opportunity_id:

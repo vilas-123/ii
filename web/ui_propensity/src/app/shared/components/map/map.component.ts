@@ -32,7 +32,7 @@ export class MapComponent implements OnInit , OnChanges{
     constructor(
       private common : CommonServiceService,
       private opService : OpportunitiesService
-    ) { }
+    ) { } 
 
     ngOnInit() {
         // console.log("in mappp", this.locationData);

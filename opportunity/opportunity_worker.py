@@ -36,7 +36,7 @@ class Opportunity(object):
         # production_sfdc_database = production_client.predictive
         # self.maroon_scores_collections = production_sfdc_database["maroonScore"]
         self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
-        
+
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.lob_mapping_collection = mongo_conn["tata_sfdc_data"]["lob_mapping"]
@@ -47,7 +47,7 @@ class Opportunity(object):
         self.opportunity_feedback_collection = mongo_conn["tata_sfdc_data"]["opportunity_feedback"]
 
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("opportunity_page_call",self.main)
         self.stage_mapping = {
             'qualified opportunity': 'opportunities in pipelines',

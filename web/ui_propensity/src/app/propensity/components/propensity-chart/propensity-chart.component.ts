@@ -10,20 +10,48 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 export class PropensityChartComponent implements OnInit {
 
   @Input() chartData;
+  @Input() matrixOf;
   setChartData: any = {};
   showStatusBar = false;
-  row03 = [3,2,1,0];
-  row13 = [1,2,3];
-  color = [{'border-color':'rgb(225, 252, 231)'},{'border-color':'rgb(168, 247, 185)'},{'border-color':'rgb(106, 240, 134)'},{'border-color':'rgb(48, 234, 80)'}]
+  yAxis = [3,2,1];
+  xAxis = [0,1,2,3];
+  yAxislenght = 3;
+  xAxislenght = 3;
   matrixData = {};
+  showYaxisLable: boolean = true;
+  showLagend: boolean = false;
+  color = ['rgb(225, 252, 231)','rgb(168, 247, 185)','rgb(106, 240, 134)','rgb(48, 234, 80)']
+
 
   constructor(private elementRef: ElementRef, private common: CommonServiceService) { }
 
   ngOnInit() {
   }
-
+ 
 
   ngOnChanges(changes: SimpleChanges) {
+    // console.log('this.matrixOf====>',this.matrixOf)
+    if (!this.common.isEmpty(this.matrixOf)) {
+      for (const key in this.matrixOf) {
+        if (this.matrixOf.hasOwnProperty(key)) {
+          const element = this.matrixOf[key];
+          if(key === 'y'){
+            this.yAxis = [];
+            this.yAxislenght = element ;
+            for (let y = element; y >= 1; y--) {
+              this.yAxis.push(y);
+            }
+          }else if(key === 'x'){
+            this.xAxislenght = element;
+            this.xAxis = []; 
+            for (let x = 0; x <= element; x++) {
+              this.xAxis.push(x)
+            }
+          } 
+        }
+      }
+    }
+
     this.setChartData = {};
     this.setChartData = this.chartData;
     if (!this.common.isEmpty(this.setChartData)) {
@@ -31,14 +59,24 @@ export class PropensityChartComponent implements OnInit {
     }
 
   }
+  
 
   createMatrix(matData){
-    for(let i=1; i<=3; i++ ) {
+    if(this.yAxislenght != 1){
+      this.showYaxisLable =  true;
+      this.showLagend = false;
+    }else{
+      this.showYaxisLable =  false;
+      this.showLagend = true;
+    }
+    for(let i=1; i<=this.yAxislenght; i++ ) {
       matData[i] = {};
-      for(let x=0; x<=3; x++){
-        matData[i][x] = [{ product: "", tooltip: []}];
+      for(let x=0; x<=this.xAxislenght; x++){
+        matData[i][x] = [{ product: "", tooltip: [],color:''}];
       }
     }
+    // console.log('matData ====>',matData);
+    
     return matData;
   }
 
@@ -48,7 +86,7 @@ export class PropensityChartComponent implements OnInit {
     matData = this.createMatrix(matData);    
     for (const key in setChartData) {
       if (setChartData.hasOwnProperty(key)) {
-        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": key, "tooltip": setChartData[key].tooltip_data}); 
+        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": key, "tooltip": setChartData[key].tooltip_data,'color': setChartData[key].color} ); 
         this.matrixData = matData;         
       }
     }

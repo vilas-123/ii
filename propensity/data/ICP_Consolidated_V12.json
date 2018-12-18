@@ -40,7 +40,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "10+ countries"
+                ">10 countries "
             ], 
             "applicable": true
         }, 
@@ -122,7 +122,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "5+ countries"
+                ">5 countries"
             ], 
             "applicable": true
         }, 
@@ -206,7 +206,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "10+ countries"
+                ">10 countries "
             ], 
             "applicable": true
         }, 
@@ -403,7 +403,7 @@
             "priority": 0, 
             "weight": 0, 
             "condition": [
-                "Operations in 2+ Regions"
+                "Operations in >2 regions"
             ], 
             "applicable": false
         }, 
@@ -475,7 +475,7 @@
             "priority": 0, 
             "weight": 0, 
             "condition": [
-                "2+ Regions"
+                ">2 regions"
             ], 
             "applicable": false
         }, 
@@ -542,7 +542,7 @@
             "priority": 0, 
             "weight": 0, 
             "condition": [
-                "2+ Regions"
+                ">2 regions"
             ], 
             "applicable": false
         }, 
@@ -550,7 +550,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "EUROPRE -> India(+ other regions)"
+                "EUROPE -> India(+ other regions)"
             ], 
             "applicable": true
         }, 
@@ -611,7 +611,7 @@
             "priority": 0, 
             "weight": 0, 
             "condition": [
-                "2+ Regions"
+                ">2 regions"
             ], 
             "applicable": false
         }, 
@@ -678,7 +678,7 @@
             "priority": 0, 
             "weight": 0, 
             "condition": [
-                "2+ Regions"
+                ">2 regions"
             ], 
             "applicable": false
         }, 
@@ -746,7 +746,7 @@
             "priority": 1, 
             "weight": 40, 
             "condition": [
-                "3+ countries"
+                ">3 countries"
             ], 
             "applicable": true
         }, 
@@ -815,7 +815,7 @@
             "priority": 1, 
             "weight": 40, 
             "condition": [
-                "3+ countries"
+                ">3 countries"
             ], 
             "applicable": true
         }, 
@@ -881,7 +881,7 @@
             "priority": 1, 
             "weight": 40, 
             "condition": [
-                "3+ countries"
+                ">3 countries"
             ], 
             "applicable": true
         }, 
@@ -948,7 +948,7 @@
             "priority": 1, 
             "weight": 40, 
             "condition": [
-                "3+ countries"
+                ">3 countries"
             ], 
             "applicable": true
         }, 
@@ -1082,7 +1082,7 @@
             "priority": 1, 
             "weight": 40, 
             "condition": [
-                "10+"
+                ">10 countries"
             ], 
             "applicable": true
         }, 
@@ -1149,7 +1149,7 @@
             "priority": 1, 
             "weight": 40, 
             "condition": [
-                "10+"
+                ">10 countries"
             ], 
             "applicable": true
         }, 
@@ -1216,7 +1216,7 @@
             "priority": 1, 
             "weight": 40, 
             "condition": [
-                "10+"
+                ">10 countries"
             ], 
             "applicable": true
         }, 
@@ -1283,7 +1283,7 @@
             "priority": 1, 
             "weight": 40, 
             "condition": [
-                "10+"
+                ">10 countries"
             ], 
             "applicable": true
         }, 
@@ -1482,7 +1482,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "Less than 10"
+                "<10 countries"
             ], 
             "applicable": true
         }, 
@@ -1555,7 +1555,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "More than 5 countries"
+                ">5 countries"
             ], 
             "applicable": true
         }, 
@@ -1815,7 +1815,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "Less than 10 countries"
+                "<10 countries"
             ], 
             "applicable": true
         }, 
@@ -1888,7 +1888,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "More than 5 countries"
+                ">5 countries"
             ], 
             "applicable": true
         }, 
@@ -1951,9 +1951,7 @@
         "Global footprint": {
             "priority": 4, 
             "weight": 10, 
-            "condition": [
-                "NA"
-            ], 
+            "condition": [], 
             "applicable": false
         }, 
         "Ideal sites network": {
@@ -2014,9 +2012,7 @@
         "Global footprint": {
             "priority": 4, 
             "weight": 10, 
-            "condition": [
-                "NA"
-            ], 
+            "condition": [], 
             "applicable": false
         }, 
         "Ideal sites network": {
@@ -2155,7 +2151,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "Less than 10 countries"
+                "<10 countries"
             ], 
             "applicable": true
         }, 
@@ -2228,7 +2224,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "More than 5 countries"
+                ">5 countries"
             ], 
             "applicable": true
         }, 
@@ -2487,7 +2483,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "Less than 10 countries"
+                "<10 countries"
             ], 
             "applicable": true
         }, 
@@ -2560,7 +2556,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "More than 5 countries"
+                ">5 countries"
             ], 
             "applicable": true
         }, 
@@ -2675,9 +2671,7 @@
         "Global footprint": {
             "priority": 4, 
             "weight": 10, 
-            "condition": [
-                "NA"
-            ], 
+            "condition": [], 
             "applicable": false
         }, 
         "Ideal sites network": {
@@ -3826,7 +3820,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "10+ countries"
+                ">10 countries "
             ], 
             "applicable": true
         }, 
@@ -3902,7 +3896,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "5+ countries"
+                ">5 countries"
             ], 
             "applicable": true
         }, 
@@ -3977,7 +3971,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "10+ countries"
+                ">10 countries "
             ], 
             "applicable": true
         }, 
@@ -4101,7 +4095,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "Domestic & Multi National"
+                "Domestic & International"
             ], 
             "applicable": false
         }, 
@@ -4173,7 +4167,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "10+ Countries "
+                ">10 countries "
             ], 
             "applicable": true
         }, 
@@ -4247,7 +4241,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "2+ Countries "
+                ">2 countries"
             ], 
             "applicable": true
         }, 
@@ -4323,7 +4317,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "5+ Countries "
+                ">5 countries "
             ], 
             "applicable": true
         }, 
@@ -4398,7 +4392,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "2+ Countries "
+                ">2 countries"
             ], 
             "applicable": true
         }, 
@@ -4474,7 +4468,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "Domestic & Multi National"
+                "Domestic & International"
             ], 
             "applicable": true
         }, 
@@ -4547,9 +4541,7 @@
         "Global footprint": {
             "priority": 2, 
             "weight": 30, 
-            "condition": [
-                "NA"
-            ], 
+            "condition": [], 
             "applicable": false
         }, 
         "Ideal sites network": {
@@ -4615,7 +4607,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "5+ countries"
+                ">5 countries"
             ], 
             "applicable": true
         }, 
@@ -4689,7 +4681,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "10+ countries"
+                ">10 countries"
             ], 
             "applicable": true
         }, 
@@ -4761,7 +4753,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "5+ countries"
+                ">5 countries"
             ], 
             "applicable": true
         }, 
@@ -4830,7 +4822,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "Domestic & Multi National"
+                "Domestic & International"
             ], 
             "applicable": false
         }, 
@@ -5306,7 +5298,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "10+ countries (ideally spread across North America, EU and AP)"
+                ">10 countries (ideally spread across North America, EU and AP)"
             ], 
             "applicable": true
         }, 
@@ -5391,7 +5383,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "10+ countries (ideally spread across North America, EU and AP)"
+                ">10 countries (ideally spread across North America, EU and AP)"
             ], 
             "applicable": true
         }, 
@@ -5473,7 +5465,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "10+ countries (ideally spread across North America, EU and AP)"
+                ">10 countries (ideally spread across North America, EU and AP)"
             ], 
             "applicable": true
         }, 
@@ -5547,7 +5539,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "Sell- thru Telco partners offering services to their customers Regional MNC Enterprises with more than 10+ countries incl US and EU "
+                "Sell- thru Telco partners offering services to their customers Regional MNC Enterprises with >10 countries incl US and EU"
             ], 
             "applicable": true
         }, 
@@ -5622,7 +5614,7 @@
             "priority": 4, 
             "weight": 10, 
             "condition": [
-                "10+ countries (ideally spread across North America, EU and AP) (Not applicable for IT/ITeS)"
+                ">10 countries (ideally spread across North America, EU and AP) (Not applicable for IT/ITeS)"
             ], 
             "applicable": true
         }, 
@@ -5702,7 +5694,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "4+ countries"
+                ">4 countries"
             ], 
             "applicable": true
         }, 
@@ -5784,7 +5776,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "3+ countries"
+                ">3 countries"
             ], 
             "applicable": true
         }, 
@@ -5866,7 +5858,7 @@
             "priority": 2, 
             "weight": 30, 
             "condition": [
-                "4+ countries"
+                ">4 countries"
             ], 
             "applicable": true
         }, 

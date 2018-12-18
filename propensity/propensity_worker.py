@@ -59,7 +59,7 @@ class Propensity(object):
             propensity_data["vendor_data"] = self.vendor_obj.get_vendor_data({"company_data": [company_dict]})
             propensity_data["contracts_info"] = self.vendor_obj.get_contracts(company_dict)
             propensity_data["products_sold_data"] = self.geo_insights_obj.get_products_data(account_id, propensity_page=True)
-            # propensity_data["marketing_touch_data"] = self.get_marketing_touch(company_dict)
+            propensity_data["marketing_touch_data"] = self.get_marketing_touch(company_dict)
             logo_path = self.vendor_obj.logo_crawler.get_image_link(company_dict)
             if not logo_path:
                 logo_path = "logo_images/company.jpg"
@@ -85,28 +85,32 @@ class Propensity(object):
         return json.dumps({})
 
     def get_marketing_touch(self, company_dict):
-        market_info = []
+        market_data = []
         try:
             sfdc_name = company_dict["SFAccounts_Name"]
             company_name = company_dict["company_name"]
             stripped_name = company_dict["stripped_name"]
-            direct_match = list(self.marketing_touch_collection.find({"Account Name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0, "Account Name":0}))
-            company_match = list(self.marketing_touch_collection.find({"Account Name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"}},{"_id":0, "Account Name":0}))
-            stripped_match = list(self.marketing_touch_collection.find({"Account Name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"}},{"_id":0, "Account Name":0}))
-            if direct_match:
-                market_info = direct_match
-            elif company_match:
-                market_info = company_match
-            elif stripped_match:
-                market_info = stripped_match
-
-            for each in market_info:
-                del each["Account Name"]
-
+            for match_name in [sfdc_name, company_name, stripped_name]:
+                mongo_pipeline = [
+                    {"$match": {"Account Name":{"$regex":"^" + re.escape(match_name) + "$", "$options":"i"}}},
+                    {"$project":{
+                        "Status":1,
+                        "Touch Date":1,
+                        "Tactic Type":1,
+                        "Campaign Name":1,
+                        "Date": {"$dateToString": {"format": "%d-%m-%Y", "date": "$Touch Date"}},
+                        "Name": {"$concat": ["$First Name", " ","$Last Name"] }
+                        }},
+                    {"$sort":{"Touch Date":-1}},
+                    {"$project":{"Touch Date":0,"_id":0}}
+                    ]
+                mongo_doc = list(self.marketing_touch_collection.aggregate(mongo_pipeline))
+                if mongo_doc:
+                    market_data = mongo_doc
+                    break
         except Exception as e:
             print "Error in get_contracts:\n", traceback.format_exc(),e
         return market_data
-
 
     def get_products_lob(self, account_id):
         lob_list = []
@@ -166,34 +170,3 @@ if __name__ == '__main__':
     obj = Propensity()
     print "Waiting for call.."
     obj.gm_worker.work()
-    company_dict = {
-        "SFAccounts_Name" : "Oracle",
-        "city" : "redwood city",
-        "stripped_country" : "US",
-        "timestamp" : 1537341463,
-        "revenue" : 39831.0,
-        "social_media_links" : {
-            "twitter" : "http://twitter.com/oracle",
-            "facebook" : "https://www.facebook.com/oracle",
-            "linkedin" : "www.linkedin.com/company/oracle"
-        },
-        "country" : "united states of america",
-        "pid" : "782",
-        "site_link" : {
-            "pivotal" : "pivotal",
-            "discover" : "https://go.discoverydb.com/eui/api/rest/companies/5424",
-            "kable" : "oracle_corporation"
-        },
-        "company_url" : "www.oracle.com",
-        "SFAccounts_Id" : "0012000000BSqMpAAL",
-        "stripped_url" : "oracle.com",
-        "company_name" : "oracle corp",
-        "address" : "500 oracle parkway,redwood city,california,united states of america",
-        "result_page" : 1,
-        "search_term" : "oracle",
-        "stripped_name" : "oracle",
-        "ticker" : "nyse.orcl, nyse:orcl, orcl, orcl.nyse, orcl:nyse",
-        "id" : "b3JhY2xlIGNvcnBfcmVkd29vZCBjaXR5X3VuaXRlZCBzdGF0ZXMgb2YgYW1lcmljYQ==",
-        "duns" : 5536698
-    }
-    # obj.get_marketing_touch(company_dict)

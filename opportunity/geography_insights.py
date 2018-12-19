@@ -868,12 +868,12 @@ class GeoInsights(object):
             filter_dict[each_key] = list(set(map(lambda x:x[each_key],filtered_items)))
         return filter_dict
 
-    def update_propensity_filters(self, data_dict, filters_inputs):
+    def update_propensity_filters(self, data_dict, filters_inputs, check_key):
         filter_dict = {}
         for each_key in data_dict["filters"].keys():
             filtered_items = []
             match_condition = self.filter_keys(each_key, filters_inputs)
-            for product_info in data_dict["product_list"]:
+            for product_info in data_dict[check_key]:
                 if all([any([x in product_info.items() for x in [(cond[0],i) for i in cond[1]]]) for cond in match_condition.items()]):
                     filtered_items.append(product_info)
             filter_dict[each_key] = sorted(filter(None,list(set(map(lambda x:x[each_key],filtered_items)))))
@@ -884,15 +884,16 @@ class GeoInsights(object):
 
     def get_filtered_products(self, account_id, filters_inputs, products_data={}):
         filtered_products = []
+        products_data = {}
         try:
             filters_inputs = dict(filter(lambda x:filter(None,list(set(map(lambda y:y.strip().lower() != "all", x[1])))),filters_inputs.items()))
-            print "\tFilters: ", filters_inputs
+            print "\tGeo Filters: ", filters_inputs
             common_columns = ["product","stage_name","opportunity_owner_region"]
             common_columns.extend([i for i in filters_inputs.keys() if i not in common_columns])
             if not products_data:
                 products_data = json.loads(self.cache_obj.redis_obj.get(account_id + "_propensity_relationship_summary"))
             products_data["product_list"] = self.add_mrc_values(products_data["product_list"], common_columns)
-            products_data["filters"] = self.update_propensity_filters(products_data, filters_inputs)
+            products_data["filters"] = self.update_propensity_filters(products_data, filters_inputs, "product_list")
 
             for products_info in products_data["product_list"]:
                 if all([any([x in products_info.items() for x in [(cond[0],i) for i in cond[1]]]) for cond in filters_inputs.items()]):

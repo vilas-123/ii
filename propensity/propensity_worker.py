@@ -1,3 +1,4 @@
+import re
 import json
 import traceback
 from copy import deepcopy
@@ -19,9 +20,29 @@ class Propensity(object):
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
+        self.marketing_touch_collection = mongo_conn["tata_sfdc_data"]["MarketingTouch"]
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker.register_task("propensity_page_call", self.get_propensity_grid)
+        self.gm_worker.register_task("propensity_filters", self.send_propensity_filters)
+
+    def send_propensity_filters(self, gjob, gdata):
+        print "Propensity filters call received..!!"
+        json_data = json.loads(gdata.data)
+        products_data = {}
+        try:
+            account_id = json_data["accountId"]
+            products_data = self.geo_insights_obj.get_filtered_products(account_id, json_data["filters"])
+        except Exception as e:
+            print "Error in send_propensity_filters:\n", traceback.format_exc(),e
+        data_to_send = {
+            "sId": json_data["uId"],
+            "propensity_data": products_data
+            }
+        socketIO.emit("propensity_filters_data", data_to_send)
+        print "propensity filter call sent..!!"
+        print "------"*15
+        return json.dumps({})
 
     def get_propensity_grid(self, gjob, gdata):
         print "-----"*15
@@ -37,13 +58,14 @@ class Propensity(object):
             company_dict = self.mongo_obj.get_company_dict(account_id)
             propensity_data["vendor_data"] = self.vendor_obj.get_vendor_data({"company_data": [company_dict]})
             propensity_data["contracts_info"] = self.vendor_obj.get_contracts(company_dict)
-            propensity_data["products_sold_data"] = self.geo_insights_obj.get_products_data(account_id)
+            propensity_data["products_sold_data"] = self.geo_insights_obj.get_products_data(account_id, propensity_page=True)
+            propensity_data["marketing_touch_data"] = self.get_marketing_touch(company_dict)
             logo_path = self.vendor_obj.logo_crawler.get_image_link(company_dict)
             if not logo_path:
                 logo_path = "logo_images/company.jpg"
             logo_path = "../../../" + logo_path
             propensity_data["header_data"] = {
-                "account_name": self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1,"_id":0})["Name"],
+                "Account Name": self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1,"_id":0})["Name"],
                 "logo_path": logo_path,
                 "lob_names": self.get_products_lob(account_id),
                 "ppr_count": len(set(map(lambda x:x["product"].strip().lower(),filter(lambda y:y["stage_name"] == "closed won", propensity_data["products_sold_data"].get("product_list",[]))))),
@@ -61,6 +83,34 @@ class Propensity(object):
         print "Emitted to ui..!!", json_data["uId"]
         print "-----"*15
         return json.dumps({})
+
+    def get_marketing_touch(self, company_dict):
+        market_data = []
+        try:
+            sfdc_name = company_dict["SFAccounts_Name"]
+            company_name = company_dict["company_name"]
+            stripped_name = company_dict["stripped_name"]
+            for match_name in [sfdc_name, company_name, stripped_name]:
+                mongo_pipeline = [
+                    {"$match": {"Account Name":{"$regex":"^" + re.escape(match_name) + "$", "$options":"i"}}},
+                    {"$project":{
+                        "Status":1,
+                        "Touch Date":1,
+                        "Tactic Type":1,
+                        "Campaign Name":1,
+                        "Date": {"$dateToString": {"format": "%d-%m-%Y", "date": "$Touch Date"}},
+                        "Name": {"$concat": ["$First Name", " ","$Last Name"] }
+                        }},
+                    {"$sort":{"Touch Date":-1}},
+                    {"$project":{"Touch Date":0,"_id":0}}
+                    ]
+                mongo_doc = list(self.marketing_touch_collection.aggregate(mongo_pipeline))
+                if mongo_doc:
+                    market_data = mongo_doc
+                    break
+        except Exception as e:
+            print "Error in get_contracts:\n", traceback.format_exc(),e
+        return market_data
 
     def get_products_lob(self, account_id):
         lob_list = []
@@ -88,7 +138,6 @@ class Propensity(object):
                     }}
                 ]))
             if all_products:
-                print "Sold: ", len(all_products[0]["product_list"])
                 closed_won_variations = [k for k,v in self.geo_insights_obj.opportunity_obj.stage_mapping.items() if v == "closed won"]
                 for each in all_products[0].get("product_list",[]):
                     if unidecode(each["stage_name"]).strip().lower() in closed_won_variations:

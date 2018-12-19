@@ -1807,6 +1807,22 @@ socket.on("connected", function(data) {
             });
     });
 
+    // event to handle filters on relationship_analysis widget at backend
+    socket.on('get_propensity_filter_data', function(data){
+
+        if(data) {
+          data['uId'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email;
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("propensity_filters", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';

@@ -82,33 +82,31 @@
               <table class="ui celled table">
                 <thead>
                   <tr>
+                      <th width="15%">
+                          <h5>Quarter</h5>
+                        </th>
                     <th width="20%">
                       <h5>Name</h5>
                     </th>
-                    <th width="20%">
-                      <h5>Account Name</h5>
-                    </th>
-                    <th width="20%">
+                    <th width="25%">
                       <h5>Campaign Name</h5>
                     </th>
                     <th width="20%">
                       <h5>Tactic Type</h5>
                     </th>
-                    <th width="10%">
+                    <th width="20%">
                       <h5>Status</h5>
                     </th>
-                    <th width="10%">
-                      <h5>Quarter</h5>
-                    </th>
+                    
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let item of tableData; let i=index;">
+                      <td>
+                          {{item['quarter']}}
+                        </td>
                     <td>
                       {{item['name']}}
-                    </td>
-                    <td>
-                      {{item['Account Name']}}
                     </td>
                     <td style="text-transform: capitalize;">
                       {{item['Campaign Name']}}
@@ -119,9 +117,7 @@
                     <td style="text-transform: capitalize;">
                       {{item['Status']}}
                     </td>
-                    <td>
-                      {{item['quarter']}}
-                    </td>
+                    
                   </tr>
                   <tr *ngIf="tableData.length == 0">
                     <td colspan="4" style="text-align: center;">No Data Found</td>

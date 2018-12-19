@@ -77,9 +77,18 @@ class ICP_DATA(object):
 
     def related_open_opportunity_lead(self, diary, erg_product):
         open_lead = "no"
+        soltion_lob_mapping = {
+            "Network": "NWS",
+            "Mobility": "Mobility",
+            "Cloud & Hosting":"Cloud & MHS",
+            "Digital":"",
+            "UCC": "UCC",
+            "Security":"Security"
+            }
         try:
             leads_data = diary.get("icp_prediction",{}).get("leads",[])
-            valid_open_leads = filter(lambda x:x.get("Status","") == "Open" and x.get("Solution_Interested_In__c",""), leads_data)
+            solution_value = soltion_lob_mapping.get(self.blended_intent_map.get(erg_product['Product'].upper(),{}).get('Intent_Category',""))
+            valid_open_leads = filter(lambda x:x.get("Status","") == "Open" and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
             if valid_open_leads:
                 open_lead = "yes"
         except Exception as e:
@@ -272,13 +281,13 @@ class ICP_DATA(object):
         elif icp_basic["degree_of_account's_focus"].startswith(("Qualifying","Researching")):
             value += 0.5
 
-        if icp_basic["related_open_opportunity/lead?"] == "yes":
-            value += 1
+        # if icp_basic["related_open_opportunity/lead?"] == "yes":
+        #     value += 1
 
         if icp_basic["account_engaging_above_threshold"] == "yes":
             value += 1
 
-        value = int(round(3*value/4.0))
+        value = int(round(value))
         return str(value)
 
     def return_icp_score(self,rulebase_score):
@@ -431,8 +440,8 @@ class ICP_DATA(object):
                 "engagment_on_tcl_website": "Engagment on TCL website",
                 "engagment_on_other websites/journals/review portals": "Engagment on other Websites/ Journals/ Review portals",
                 "degree_of_account's_focus":"Degree of Account's focus",
-                "account_engaging_above_threshold": "Account engaging above relative threshold?"
-                # "":"Related open Opportunity/Lead?"
+                "account_engaging_above_threshold": "Account engaging above relative threshold?",
+                "related_open_opportunity/lead?": "Related Open Opportunity/Lead?"
                 }
             for product_name, info in data.items():
                 modified_data[product_name] = {}
@@ -489,11 +498,11 @@ class ICP_DATA(object):
                     {
                      "key":"account_engaging_above_threshold",
                      "value": self.get_relative_threshold(diary, erg_product)
-                    },
-                    {
-                     "key":"related_open_opportunity/lead?",
-                     "value": self.related_open_opportunity_lead(diary, erg_product)
                     }
+                    # {
+                    #  "key":"related_open_opportunity/lead?",
+                    #  "value": self.related_open_opportunity_lead(diary, erg_product)
+                    # }
                 ]
                 diary["response"][erg_product["Product"]].append(
                     {

@@ -6,6 +6,7 @@ from copy import deepcopy
 from gearman import GearmanClient,GearmanWorker
 from tqdm import tqdm
 from socketIO_client import SocketIO
+from opportunity.opportunity_worker import Opportunity
 
 ASMI_FLOW_CALL = True
 if ASMI_FLOW_CALL:
@@ -24,8 +25,9 @@ def exception_import_pdb():
 class ICP_DATA(object):
     def __init__(self):
         super(ICP_DATA, self).__init__()
-        with open ('propensity/data/Product_Name_SFDC_mapping.json') as p:
-            self.product_name_map =json.load(p)
+        self.opportunity_obj = Opportunity()
+        with open('propensity/data/Product_Name_SFDC_mapping.json') as p:
+            self.product_name_map = json.load(p)
         with open('propensity/data/intent_mapping.json') as mapp:
             self.blended_category_map = json.load(mapp)
         with open('propensity/data/blended_product_mapping.json') as c:
@@ -72,6 +74,26 @@ class ICP_DATA(object):
         except Exception as e:
             print "Error in get_relative_threshold:\n", traceback.format_exc(), e
         return above_threshold
+
+    def related_open_opportunity_lead(self, diary, erg_product):
+        open_lead = "no"
+        soltion_lob_mapping = {
+            "Network": "NWS",
+            "Mobility": "Mobility",
+            "Cloud & Hosting":"Cloud & MHS",
+            "Digital":"",
+            "UCC": "UCC",
+            "Security":"Security"
+            }
+        try:
+            leads_data = diary.get("icp_prediction",{}).get("leads",[])
+            solution_value = soltion_lob_mapping.get(self.blended_intent_map.get(erg_product['Product'].upper(),{}).get('Intent_Category',""))
+            valid_open_leads = filter(lambda x:x.get("Status","") == "Open" and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
+            if valid_open_leads:
+                open_lead = "yes"
+        except Exception as e:
+            print "Error in related_open_opportunity_lead:\n", traceback.format_exc(), e
+        return open_lead
 
     def blended_intent_operation(self,diary,erg_product):
         bi = {}
@@ -248,19 +270,23 @@ class ICP_DATA(object):
 
     def engagment_rating(self,icp_basic):
         value = 0
-        icp_basic = dict(map(lambda x : (x["key"],x["value"]),icp_basic))
-        # if icp_basic["icp_fitment"] == "yes":
-        #     value += 1
+        icp_basic = dict(map(lambda x: (x["key"],x["value"]),icp_basic))
         if icp_basic["engagment_on_tcl_website"] == "yes" == icp_basic["engagment_on_other websites/journals/review portals"]:
             value += 1
-        elif icp_basic["engagment_on_tcl_website"] == "yes" or  icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
+        elif icp_basic["engagment_on_tcl_website"] == "yes" or icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
             value += 0.5
+
         if icp_basic["degree_of_account's_focus"].startswith(("Focusing","Engaging")):
             value += 1
         elif icp_basic["degree_of_account's_focus"].startswith(("Qualifying","Researching")):
             value += 0.5
+
+        # if icp_basic["related_open_opportunity/lead?"] == "yes":
+        #     value += 1
+
         if icp_basic["account_engaging_above_threshold"] == "yes":
             value += 1
+
         value = int(round(value))
         return str(value)
 
@@ -414,8 +440,8 @@ class ICP_DATA(object):
                 "engagment_on_tcl_website": "Engagment on TCL website",
                 "engagment_on_other websites/journals/review portals": "Engagment on other Websites/ Journals/ Review portals",
                 "degree_of_account's_focus":"Degree of Account's focus",
-                "account_engaging_above_threshold": "Account engaging above relative threshold?"
-                # "":"Related open Opportunity/Lead?"
+                "account_engaging_above_threshold": "Account engaging above relative threshold?",
+                "related_open_opportunity/lead?": "Related Open Opportunity/Lead?"
                 }
             for product_name, info in data.items():
                 modified_data[product_name] = {}
@@ -472,16 +498,16 @@ class ICP_DATA(object):
                     {
                      "key":"account_engaging_above_threshold",
                      "value": self.get_relative_threshold(diary, erg_product)
-                    },
+                    }
                     # {
                     #  "key":"related_open_opportunity/lead?",
-                    #  "value" : self.related_open_opportunity_lead(diary)
+                    #  "value": self.related_open_opportunity_lead(diary, erg_product)
                     # }
                 ]
                 diary["response"][erg_product["Product"]].append(
                     {
                      "key":"Engagment_rating",
-                     "value" : self.engagment_rating(diary["response"][erg_product["Product"]])
+                     "value": self.engagment_rating(diary["response"][erg_product["Product"]])
                     }
                 )
             else:
@@ -498,7 +524,7 @@ class ICP_DATA(object):
             diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"]["finance"]["value"]
         if not diary["icp_prediction"]["icp_data"]["employees"] and diary["icp_prediction"].get("overview",{}).get("employees"):
             diary["icp_prediction"]["icp_data"]["employees"] = str(diary["icp_prediction"]["overview"]["employees"])
-        
+
         for k,v in diary["icp_prediction"]["icp_data"].items():
             try:
                 if k not in ["account_id",'account_name','suggested_products'] and not any([isinstance(v,list),isinstance(v,dict),isinstance(v,int),isinstance(v,float)]):
@@ -764,27 +790,27 @@ class ICP_RULES(object):
         # print "--->Global Footprint"
         try:
             # [
-            #     ">10 countries ", 
-            #     ">5 countries ", 
-            #     ">10 countries (ideally spread across North America, EU and AP) (Not applicable for IT/ITeS)", 
-            #     "Multi geography deployment preferred (US, EU, APAC) ", 
-            #     ">5 countries", 
-            #     "International", 
-            #     "<10 countries", 
-            #     "", 
-            #     "Sell- thru Telco partners offering services to their customers Regional MNC Enterprises with >10 countries incl US and EU ", 
-            #     "Domestic or International", 
-            #     ">10 countries (ideally spread across North America, EU and AP)", 
-            #     ">10 countries", 
-            #     ">2 regions", 
-            #     ">10 countries", 
-            #     ">5 countries", 
-            #     "Domestic & International", 
-            #     "Domestic", 
-            #     ">2 countries ", 
-            #     ">4 countries", 
-            #     "<10 countries", 
-            #     ">3 countries", 
+            #     ">10 countries ",
+            #     ">5 countries ",
+            #     ">10 countries (ideally spread across North America, EU and AP) (Not applicable for IT/ITeS)",
+            #     "Multi geography deployment preferred (US, EU, APAC) ",
+            #     ">5 countries",
+            #     "International",
+            #     "<10 countries",
+            #     "",
+            #     "Sell- thru Telco partners offering services to their customers Regional MNC Enterprises with >10 countries incl US and EU ",
+            #     "Domestic or International",
+            #     ">10 countries (ideally spread across North America, EU and AP)",
+            #     ">10 countries",
+            #     ">2 regions",
+            #     ">10 countries",
+            #     ">5 countries",
+            #     "Domestic & International",
+            #     "Domestic",
+            #     ">2 countries ",
+            #     ">4 countries",
+            #     "<10 countries",
+            #     ">3 countries",
             #     ">2 regions"
             # ]
             total_countries = diary["icp_prediction"]["icp_data"]['no_of_countries']
@@ -821,29 +847,29 @@ class ICP_RULES(object):
 
     def ideal_sites_network_match_status(self,diary,productRules):
         # print "--->Ideal Site"
-        
+
         # [
-        #     "30-500", 
-        #     "EUROPRE -> India(+ other regions)", 
-        #     "India(Mumbai)", 
-        #     "30 - 300", 
-        #     "North America & APAC", 
-        #     "Singapore", 
-        #     "ME PoPs Europe(Marsellie)", 
-        #     "Asia and India sites", 
-        #     "Regional multi-country", 
-        #     "30+ sites", 
-        #     "5-100", 
-        #     "10+", 
-        #     "MECCA -> INDIA", 
-        #     "30+", 
-        #     "Europe & APAC", 
-        #     "MECCA -> EUROPE", 
-        #     "-10+", 
-        #     "APAC -> India(+ other regions)", 
-        #     "30-300", 
-        #     "Americas -> India(+ other regions)", 
-        #     "10-200", 
+        #     "30-500",
+        #     "EUROPRE -> India(+ other regions)",
+        #     "India(Mumbai)",
+        #     "30 - 300",
+        #     "North America & APAC",
+        #     "Singapore",
+        #     "ME PoPs Europe(Marsellie)",
+        #     "Asia and India sites",
+        #     "Regional multi-country",
+        #     "30+ sites",
+        #     "5-100",
+        #     "10+",
+        #     "MECCA -> INDIA",
+        #     "30+",
+        #     "Europe & APAC",
+        #     "MECCA -> EUROPE",
+        #     "-10+",
+        #     "APAC -> India(+ other regions)",
+        #     "30-300",
+        #     "Americas -> India(+ other regions)",
+        #     "10-200",
         #     "5+"
         # ]
         try:
@@ -878,7 +904,7 @@ class ICP_RULES(object):
                     "france": sd["no_of_offices_in_france"],
                     "hongkong" : sd["no_of_offices_in_hongkong"] ,
                     "australia" : sd["no_of_offices_in_australia"],
-          
+
                     "americas" : sd["no_of_offices_in_south_america"] +
                             sd["no_of_offices_in_north_america"],
                     "europe" :  sd['no_of_offices_in_france']+
@@ -895,7 +921,7 @@ class ICP_RULES(object):
                     }
                 except Exception:
                     exception_import_pdb()
-                
+
                 if specific_to_location:
                     for e_loc in specific_to_location:
                         status = bool(office_locationwise.get(e_loc,0))
@@ -913,7 +939,7 @@ class ICP_RULES(object):
                     # print json.dumps(office_locationwise,indent =4)
                     status = bool(len(filter(lambda c:office_locationwise.get(c), ["india","singapore","us","uk","germany","japan","france","hongkong","australia"])) > 1)
                 result.append(status)
-                
+
         except Exception:
             exception_import_pdb()
         return any(result)
@@ -923,13 +949,13 @@ class ICP_RULES(object):
         # print "--->Estate"
         #####Handling:
         # [
-        #     "<40% in any one region", 
-        #     "<40% in one region", 
-        #     "<40% in any 1 country", 
-        #     "<40% estate", 
-        #     "<40% in any 1 major country (US, UK, DE, JP or FR)", 
-        #     "<40% in any 1 major country", 
-        #     ">60% India", 
+        #     "<40% in any one region",
+        #     "<40% in one region",
+        #     "<40% in any 1 country",
+        #     "<40% estate",
+        #     "<40% in any 1 major country (US, UK, DE, JP or FR)",
+        #     "<40% in any 1 major country",
+        #     ">60% India",
         #     "-<40% in any 1 country"
         # ]
         sd = dict(diary["icp_prediction"]["icp_data"])
@@ -940,7 +966,7 @@ class ICP_RULES(object):
         if total_offices != 0:
             try:
                 estate_major_countries_dict = {
-                    "us": (sd["no_of_offices_in_north_america"] / float(total_offices)) * 100,   #no_of_offices_in_north_america =  us + canada 
+                    "us": (sd["no_of_offices_in_north_america"] / float(total_offices)) * 100,   #no_of_offices_in_north_america =  us + canada
                     "uk": (sd["no_of_offices_in_uk"] / float(total_offices)) * 100,
                     "germany": (sd["no_of_offices_in_germany"] / float(total_offices)) * 100,
                     "japan": (sd["no_of_offices_in_japan"] / float(total_offices)) * 100,

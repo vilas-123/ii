@@ -23,6 +23,7 @@ class MongoReader(object):
         # production_sfdc_database = production_client.predictive
         # self.maroonScore_collection = production_sfdc_database["maroonScore"]
         self.maroonScore_collection = self.sfdc_db["maroonScore"]
+        self.sfleads_collection = self.sfdc_db["SFLeads"]
 
         self.operation_function_mapper = {
           "getCompanyData":self.getCompanyData,
@@ -174,7 +175,8 @@ class MongoReader(object):
                     "icp_data" : {},
                     "sfdeals_data" : [],
                     "account_id" : "",
-                    "maroon_data": {}
+                    "maroon_data": {},
+                    "leads":[]
                 }
                 source_collection = self.sfdc_db["icp_5000_accounts"]
                 SFAccounts_collection = self.sfdc_db["SFAccounts"]
@@ -184,7 +186,7 @@ class MongoReader(object):
                     {"Id":parameter_dict["sfdc_id"]},
                     {"Account_ID__c":1,"_id":0}
                 )
-                
+
                 if resp_SFAccounts and resp_SFAccounts["Account_ID__c"]:
                     response["account_id"] = resp_SFAccounts["Account_ID__c"]
                     #"---------------icp_data & sfdeals_products"
@@ -197,7 +199,7 @@ class MongoReader(object):
                     ))
                     if response["icp_data"] and "_id" in response["icp_data"]:
                         del response["icp_data"]["_id"]
-                    
+
                 maroon_data = list(self.maroonScore_collection.aggregate([
                     {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
                     {"$project":{
@@ -213,11 +215,15 @@ class MongoReader(object):
                     }}}}]))
                 if maroon_data and maroon_data[0].get("product_list",[]):
                     response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
+
+                sfleals_data = self.sfleads_collection.find({"Company": parameter_dict["sfdc_name"], "Solution_Interested_In__c":{"$ne": None}}, {"_id":0})
+                if sfleals_data.count():
+                    response["leads"] = list(sfleals_data)
         except Exception as e:
             self.log_traceback(e)
         return response
-    
-    
+
+
     def getICPALLData(self,parameter_dict):
         response = []
         try:

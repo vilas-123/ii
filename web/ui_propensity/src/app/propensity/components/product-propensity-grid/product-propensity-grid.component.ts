@@ -118,7 +118,6 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.logo = msg.propensity_data.header_data.logo_path;
                 }
                 if(!this.common.isEmpty(msg.propensity_data.header_data.account_name)){
-                  
                   this.account_name = msg.propensity_data.header_data.account_name
                 }
                 if(!this.common.isEmpty(msg.propensity_data.header_data.lob_names)){

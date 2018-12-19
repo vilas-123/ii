@@ -118,7 +118,7 @@ export class RelationshipComponent implements OnInit {
     }
 
     this.filterSub = this.propservice.getpropensityFilterData().subscribe((msg: any)  => {
-      // console.log('msg===>',msg);
+      console.log('msg===>',msg);
       if(msg.propensity_data.type == "relationship"){
         if(!this.common.isEmpty(msg.propensity_data)){
           if(!this.common.isEmpty(msg.propensity_data.filters)){

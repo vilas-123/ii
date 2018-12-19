@@ -34,7 +34,7 @@ export class MarketingCampaignComponent implements OnInit {
   
   ngOnChanges(changes: SimpleChanges){ 
     if(!this.common.isEmpty(this.marketingData)){
-      console.log('marketing_touch_data===================>',this.marketingData);
+      // console.log('marketing_touch_data===================>',this.marketingData);
     }
 
     this.tableLoader = true;
@@ -124,30 +124,30 @@ export class MarketingCampaignComponent implements OnInit {
             this.createfilters(msg.propensity_data.filters);
           }
   
-          // if(!this.common.isEmpty(msg.propensity_data.selected_filters)){
-          //   if(!this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)){
-          //     this.statusSelected = msg.propensity_data.selected_filters.financial_year;
-          //   }else{
-          //     this.statusSelected = [];
-          //   }
+          if(!this.common.isEmpty(msg.propensity_data.selected_filters)){
+            if(!this.common.isEmpty(msg.propensity_data.selected_filters.Status)){
+              this.statusSelected = msg.propensity_data.selected_filters.Status;
+            }else{
+              this.statusSelected = [];
+            }
   
-          //   if(!this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)){
-          //     this.tacticSelected = msg.propensity_data.selected_filters.stage_name;
-          //   }else{
-          //     this.tacticSelected = [];
-          //   }
+            if(!this.common.isEmpty(msg.propensity_data.selected_filters['Tactic Type'])){
+              this.tacticSelected = msg.propensity_data.selected_filters['Tactic Type'];
+            }else{
+              this.tacticSelected = [];
+            }
   
-          //   if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)){
-          //     this.quarterSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
-          //   }else{
-          //     this.quarterSelected = [];
-          //   }
+            if(!this.common.isEmpty(msg.propensity_data.selected_filters.quarter)){
+              this.quarterSelected = msg.propensity_data.selected_filters.quarter;
+            }else{
+              this.quarterSelected = [];
+            }
   
-          // }else{
-          //   this.statusSelected = [];
-          //   this.tacticSelected = [];
-          //   this.quarterSelected = [];
-          // }
+          }else{
+            this.statusSelected = [];
+            this.tacticSelected = [];
+            this.quarterSelected = [];
+          }
   
           if(!this.common.isEmpty(msg.propensity_data.campaign_data)){
             this.tableData = msg.propensity_data.campaign_data;

@@ -5528,6 +5528,7 @@ var MarketingCampaignComponent = /** @class */ (function () {
         this.createTable();
     };
     MarketingCampaignComponent.prototype.createTable = function () {
+        var _this = this;
         this.tableLoader = true;
         this.checkFilterIcon();
         var accountData = this.propservice.getAccountData();
@@ -5537,46 +5538,50 @@ var MarketingCampaignComponent = /** @class */ (function () {
         if (this.filterSub) {
             this.filterSub.unsubscribe();
         }
-        // this.filterSub = this.propservice.getpropensityFilterData().subscribe((msg: any)  => {
-        //   // console.log('msg===>',msg);
-        //   if(!this.common.isEmpty(msg.propensity_data)){
-        //     if(!this.common.isEmpty(msg.propensity_data.filters)){
-        //       this.createfilters(msg.propensity_data.filters);
-        //     }
-        //     if(!this.common.isEmpty(msg.propensity_data.selected_filters)){
-        //       if(!this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)){
-        //         this.statusSelected = msg.propensity_data.selected_filters.financial_year;
-        //       }else{
-        //         this.statusSelected = [];
-        //       }
-        //       if(!this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)){
-        //         this.tacticSelected = msg.propensity_data.selected_filters.stage_name;
-        //       }else{
-        //         this.tacticSelected = [];
-        //       }
-        //       if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)){
-        //         this.quarterSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
-        //       }else{
-        //         this.quarterSelected = [];
-        //       }
-        //     }else{
-        //       this.statusSelected = [];
-        //       this.tacticSelected = [];
-        //       this.quarterSelected = [];
-        //     }
-        //     if(!this.common.isEmpty(msg.propensity_data.product_list)){
-        //       this.tableData = msg.propensity_data.product_list;
-        //       this.tableLoader = false;
-        //     }else{
-        //       this.tableLoader = true;
-        //     }
-        //   }
-        //   if(this.tableData){
-        //     this.noData = true
-        //   }else{
-        //     this.noData = false;
-        //   }
-        // });
+        this.filterSub = this.propservice.getpropensityFilterData().subscribe(function (msg) {
+            console.log('msg===>', msg);
+            if (msg.propensity_data.type == "maketing campaign") {
+                if (!_this.common.isEmpty(msg.propensity_data)) {
+                    if (!_this.common.isEmpty(msg.propensity_data.filters)) {
+                        _this.createfilters(msg.propensity_data.filters);
+                    }
+                    // if(!this.common.isEmpty(msg.propensity_data.selected_filters)){
+                    //   if(!this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)){
+                    //     this.statusSelected = msg.propensity_data.selected_filters.financial_year;
+                    //   }else{
+                    //     this.statusSelected = [];
+                    //   }
+                    //   if(!this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)){
+                    //     this.tacticSelected = msg.propensity_data.selected_filters.stage_name;
+                    //   }else{
+                    //     this.tacticSelected = [];
+                    //   }
+                    //   if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)){
+                    //     this.quarterSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
+                    //   }else{
+                    //     this.quarterSelected = [];
+                    //   }
+                    // }else{
+                    //   this.statusSelected = [];
+                    //   this.tacticSelected = [];
+                    //   this.quarterSelected = [];
+                    // }
+                    if (!_this.common.isEmpty(msg.propensity_data.campaign_data)) {
+                        _this.tableData = msg.propensity_data.campaign_data;
+                        _this.tableLoader = false;
+                    }
+                    else {
+                        _this.tableLoader = true;
+                    }
+                }
+                if (_this.tableData) {
+                    _this.noData = true;
+                }
+                else {
+                    _this.noData = false;
+                }
+            }
+        });
     };
     __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"])(),
@@ -6393,7 +6398,7 @@ var PropensityHomeComponent = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"w-100 pull-left\" id=\"custom-padd\">\n  <div class=\"card-header color-black head-common-padd\"\n    style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Relationship\n      Summary</span></div>\n</div>\n<div class=\"ui segment in w-100 pull-left\" style=\"padding:12px !important\">\n\n  <div class=\"ui active inverted dimmer\" style=\"background-color: rgba(255, 255, 255, 0.67) !important;\" *ngIf=\"tableLoader\">\n    <div class=\"ui text loader\" style=\"top: 110px !important; color: #333 !important;\">Loading</div>\n  </div>\n\n  <div class=\"w-100 pull-left relative\" id=\"custom-padd\">\n    <div class=\"chart-select relative pull-left relative\" style=\"min-width:\n      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important\"\n      *ngIf=\"financiaArr.length\">\n      <ng-select class=\"W-100\"\n        [virtualScroll]=\"true\"\n        [items]=\"financiaArr\"\n        multiple=\"true\"\n        [searchable]=\"false\"\n        bindLabel=\"Financial\"\n        [(ngModel)]=\"financiaSelected\"\n        (change)=\"createTable()\"\n        [closeOnSelect]=\"true\"\n        placeholder=\"Financial Year\"\n        [hideSelected]=\"true\">\n      </ng-select>\n    </div>\n\n    <div class=\"chart-select relative pull-left relative\" style=\"min-width:\n      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important\"\n      *ngIf=\"stageArr.length\">\n      <ng-select class=\"W-100\"\n        [virtualScroll]=\"true\"\n        [items]=\"stageArr\"\n        multiple=\"true\"\n        [searchable]=\"false\"\n        bindLabel=\"Stage\"\n        [closeOnSelect]=\"true\"\n        [(ngModel)]=\"stageSelected\"\n        (change)=\"createTable()\"\n        placeholder=\"Stage Name\"\n        [hideSelected]=\"true\">\n      </ng-select>\n    </div>\n\n    <div class=\"chart-select relative pull-left relative\" style=\"min-width:\n      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important\"\n      *ngIf=\"regionArr.length\">\n      <ng-select class=\"W-100\"\n        [virtualScroll]=\"true\"\n        [items]=\"regionArr\"\n        [multiple]=\"true\"\n        [closeOnSelect]=\"true\"\n        [searchable]=\"false\"\n        bindLabel=\"Region\"\n        [(ngModel)]=\"regionSelected\"\n        (change)=\"createTable()\"\n        [hideSelected]=\"true\"\n        placeholder=\"Opportunity Owner Region\">\n      </ng-select>\n\n    </div>\n\n    <div class=\"chart-select relative pull-left relative\" style=\"min-width:\n      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important\"\n      *ngIf=\"opportunityTypeArr.length\">\n      <ng-select class=\"W-100\"\n        [virtualScroll]=\"true\"\n        [items]=\"opportunityTypeArr\"\n        [multiple]=\"true\"\n        [closeOnSelect]=\"true\"\n        [searchable]=\"false\"\n        bindLabel=\"Type\"\n        [(ngModel)]=\"opptypeSelected\"\n        (change)=\"createTable()\"\n        [hideSelected]=\"true\"\n        placeholder=\"Opportunity Type\">\n      </ng-select>\n    </div>\n\n\n\n\n    <div class=\"filterIcon pointer\" (click)=\"resetAllFilter()\"\n      *ngIf=\"filterIcon\" suiPopup popupText=\"Clear filter\"\n      popupPlacement=\"right\"><img src=\"../../../../assets/images/filter.svg\"\n        alt=\"\"></div>\n\n  </div>\n\n  <div class=\"w-100 pull-left\" id=\"custom-padd\">\n    <div *ngIf=\"tableData\">\n      <div content>\n        <!-- {{relationshipDataTable}} -->\n        <div class=\"ui one column grid\">\n          <div class=\"column\">\n            <!-- <div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px\">\n                    <span class=\"color-light-red\">Products Sold</span>\n                  </div> -->\n            <table class=\"ui celled table\">\n              <thead>\n                <tr>\n                  <th width=\"30%\">\n                    <h5>Product</h5>\n                  </th>\n                  <th width=\"20%\">\n                    <h5>Opportunity Owner Region</h5>\n                  </th>\n                  <th width=\"20%\">\n                    <h5>Stage Name</h5>\n                  </th>\n                  <th width=\"20%\">\n                    <h5>Opportunity Type</h5>\n                  </th>\n                  <th width=\"15%\">\n                    <h5>MRC <span style=\"font-size:10px\">(USD Converted)</span></h5>\n                  </th>\n                </tr>\n              </thead>\n              <tbody>\n                <tr *ngFor=\"let item of tableData; let i=index;\">\n                  <td>\n                    {{item.product}}\n                  </td>\n                  <td>\n                    {{item.opportunity_owner_region}}\n                  </td>\n                  <td style=\"text-transform: capitalize;\">\n                    {{item.stage_name }}\n                  </td>\n                  <td style=\"text-transform: capitalize;\">\n                    {{item.opportunity_type }}\n                  </td>\n                  <td>\n                    {{item.mrc}}\n                  </td>\n                </tr>\n                <tr *ngIf=\"tableData.length == 0\">\n                  <td colspan=\"4\" style=\"text-align: center;\">No Data Found</td>\n                </tr>\n              </tbody>\n            </table>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n\n</div>"
+module.exports = "<div class=\"w-100 pull-left\" id=\"custom-padd\">\n  <div class=\"card-header color-black head-common-padd\"\n    style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Relationship\n      Summary</span></div>\n</div>\n<div class=\"ui segment in w-100 pull-left\" style=\"padding:12px !important\">\n\n  <div class=\"ui active inverted dimmer\" style=\"background-color: rgba(255, 255, 255, 0.67) !important;\" *ngIf=\"tableLoader\">\n    <div class=\"ui text loader\" style=\"top: 110px !important; color: #333 !important;\">Loading</div>\n  </div>\n\n  <div class=\"w-100 pull-left relative\" id=\"custom-padd\">\n    <div class=\"chart-select relative pull-left relative\" style=\"min-width:\n      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important\"\n      *ngIf=\"financiaArr.length\">\n      <ng-select class=\"W-100\"\n        [virtualScroll]=\"true\"\n        [items]=\"financiaArr\"\n        multiple=\"true\"\n        [searchable]=\"false\"\n        bindLabel=\"Financial\"\n        [(ngModel)]=\"financiaSelected\"\n        (change)=\"createTable()\"\n        [closeOnSelect]=\"true\"\n        placeholder=\"Financial Year\"\n        [hideSelected]=\"true\">\n      </ng-select>\n    </div>\n\n    <div class=\"chart-select relative pull-left relative\" style=\"min-width:\n      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important\"\n      *ngIf=\"stageArr.length\">\n      <ng-select class=\"W-100\"\n        [virtualScroll]=\"true\"\n        [items]=\"stageArr\"\n        multiple=\"true\"\n        [searchable]=\"false\"\n        bindLabel=\"Stage\"\n        [closeOnSelect]=\"true\"\n        [(ngModel)]=\"stageSelected\"\n        (change)=\"createTable()\"\n        placeholder=\"Stage Name\"\n        [hideSelected]=\"true\">\n      </ng-select>\n    </div>\n\n    <div class=\"chart-select relative pull-left relative\" style=\"min-width:\n      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important\"\n      *ngIf=\"regionArr.length\">\n      <ng-select class=\"W-100\"\n        [virtualScroll]=\"true\"\n        [items]=\"regionArr\"\n        [multiple]=\"true\"\n        [closeOnSelect]=\"true\"\n        [searchable]=\"false\"\n        bindLabel=\"Region\"\n        [(ngModel)]=\"regionSelected\"\n        (change)=\"createTable()\"\n        [hideSelected]=\"true\"\n        placeholder=\"Opportunity Owner Region\">\n      </ng-select>\n\n    </div>\n\n    <div class=\"chart-select relative pull-left relative\" style=\"min-width:\n      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important\"\n      *ngIf=\"opportunityTypeArr.length\">\n      <ng-select class=\"W-100\"\n        [virtualScroll]=\"true\"\n        [items]=\"opportunityTypeArr\"\n        [multiple]=\"true\"\n        [closeOnSelect]=\"true\"\n        [searchable]=\"false\"\n        bindLabel=\"Type\"\n        [(ngModel)]=\"opptypeSelected\"\n        (change)=\"createTable()\"\n        [hideSelected]=\"true\"\n        placeholder=\"Opportunity Type\">\n      </ng-select>\n    </div>\n\n\n\n\n    <div class=\"filterIcon pointer\" (click)=\"resetAllFilter()\"\n      *ngIf=\"filterIcon\" suiPopup popupText=\"Clear filter\"\n      popupPlacement=\"right\"><img src=\"../../../../assets/images/filter.svg\"\n        alt=\"\"></div>\n\n  </div>\n\n  <div class=\"w-100 pull-left\" id=\"custom-padd\">\n    <div *ngIf=\"tableData\">\n      <div content>\n        <!-- {{relationshipDataTable}} -->\n        <div class=\"ui one column grid\">\n          <div class=\"column\">\n            <!-- <div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px\">\n                    <span class=\"color-light-red\">Products Sold</span>\n                  </div> -->\n            <table class=\"ui celled table\">\n              <thead>\n                <tr>\n                  <th width=\"22.3%\">\n                    <h5>Product</h5>\n                  </th>\n                  <th width=\"20%\">\n                    <h5>Opportunity Owner Region</h5>\n                  </th>\n                  <th width=\"20%\">\n                    <h5>Stage Name</h5>\n                  </th>\n                  <th width=\"20%\">\n                    <h5>Opportunity Type</h5>\n                  </th>\n                  <th width=\"17.5%\">\n                    <h5>MRC <span style=\"font-size:10px\">(USD Converted)</span></h5>\n                  </th>\n                </tr>\n              </thead>\n              <tbody>\n                <tr *ngFor=\"let item of tableData; let i=index;\">\n                  <td>\n                    {{item.product}}\n                  </td>\n                  <td>\n                    {{item.opportunity_owner_region}}\n                  </td>\n                  <td style=\"text-transform: capitalize;\">\n                    {{item.stage_name }}\n                  </td>\n                  <td style=\"text-transform: capitalize;\">\n                    {{item.opportunity_type }}\n                  </td>\n                  <td>\n                    {{item.mrc}}\n                  </td>\n                </tr>\n                <tr *ngIf=\"tableData.length == 0\">\n                  <td colspan=\"4\" style=\"text-align: center;\">No Data Found</td>\n                </tr>\n              </tbody>\n            </table>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n\n</div>"
 
 /***/ }),
 
@@ -6525,56 +6530,58 @@ var RelationshipComponent = /** @class */ (function () {
         }
         this.filterSub = this.propservice.getpropensityFilterData().subscribe(function (msg) {
             // console.log('msg===>',msg);
-            if (!_this.common.isEmpty(msg.propensity_data)) {
-                if (!_this.common.isEmpty(msg.propensity_data.filters)) {
-                    _this.createfilters(msg.propensity_data.filters);
-                }
-                if (!_this.common.isEmpty(msg.propensity_data.selected_filters)) {
-                    if (!_this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)) {
-                        _this.financiaSelected = msg.propensity_data.selected_filters.financial_year;
+            if (msg.propensity_data.type == "relationship") {
+                if (!_this.common.isEmpty(msg.propensity_data)) {
+                    if (!_this.common.isEmpty(msg.propensity_data.filters)) {
+                        _this.createfilters(msg.propensity_data.filters);
                     }
-                    else {
-                        _this.financiaSelected = [];
-                    }
-                    if (!_this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)) {
-                        _this.stageSelected = msg.propensity_data.selected_filters.stage_name;
+                    if (!_this.common.isEmpty(msg.propensity_data.selected_filters)) {
+                        if (!_this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)) {
+                            _this.financiaSelected = msg.propensity_data.selected_filters.financial_year;
+                        }
+                        else {
+                            _this.financiaSelected = [];
+                        }
+                        if (!_this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)) {
+                            _this.stageSelected = msg.propensity_data.selected_filters.stage_name;
+                        }
+                        else {
+                            _this.stageSelected = [];
+                        }
+                        if (!_this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)) {
+                            _this.regionSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
+                        }
+                        else {
+                            _this.regionSelected = [];
+                        }
+                        if (!_this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_type)) {
+                            _this.opptypeSelected = msg.propensity_data.selected_filters.opportunity_type;
+                        }
+                        else {
+                            _this.opptypeSelected = [];
+                        }
                     }
                     else {
                         _this.stageSelected = [];
-                    }
-                    if (!_this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)) {
-                        _this.regionSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
-                    }
-                    else {
                         _this.regionSelected = [];
+                        _this.financiaSelected = [];
+                        _this.opptypeSelected = [];
+                        _this.financiaSelected = [];
                     }
-                    if (!_this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_type)) {
-                        _this.opptypeSelected = msg.propensity_data.selected_filters.opportunity_type;
+                    if (!_this.common.isEmpty(msg.propensity_data.product_list)) {
+                        _this.tableData = msg.propensity_data.product_list;
+                        _this.tableLoader = false;
                     }
                     else {
-                        _this.opptypeSelected = [];
+                        _this.tableLoader = true;
                     }
                 }
-                else {
-                    _this.stageSelected = [];
-                    _this.regionSelected = [];
-                    _this.financiaSelected = [];
-                    _this.opptypeSelected = [];
-                    _this.financiaSelected = [];
-                }
-                if (!_this.common.isEmpty(msg.propensity_data.product_list)) {
-                    _this.tableData = msg.propensity_data.product_list;
-                    _this.tableLoader = false;
+                if (_this.tableData) {
+                    _this.noData = true;
                 }
                 else {
-                    _this.tableLoader = true;
+                    _this.noData = false;
                 }
-            }
-            if (_this.tableData) {
-                _this.noData = true;
-            }
-            else {
-                _this.noData = false;
             }
         });
     };

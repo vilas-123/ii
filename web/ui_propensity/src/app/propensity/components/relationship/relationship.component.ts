@@ -118,55 +118,57 @@ export class RelationshipComponent implements OnInit {
     }
 
     this.filterSub = this.propservice.getpropensityFilterData().subscribe((msg: any)  => {
-      // console.log('msg===>',msg);
-      if(!this.common.isEmpty(msg.propensity_data)){
-        if(!this.common.isEmpty(msg.propensity_data.filters)){
-          this.createfilters(msg.propensity_data.filters);
-        }
-        if(!this.common.isEmpty(msg.propensity_data.selected_filters)){
-          if(!this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)){
-            this.financiaSelected = msg.propensity_data.selected_filters.financial_year;
-          }else{
-            this.financiaSelected = [];
+      console.log('msg===>',msg);
+      if(msg.propensity_data.type == "relationship"){
+        if(!this.common.isEmpty(msg.propensity_data)){
+          if(!this.common.isEmpty(msg.propensity_data.filters)){
+            this.createfilters(msg.propensity_data.filters);
           }
-
-          if(!this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)){
-            this.stageSelected = msg.propensity_data.selected_filters.stage_name;
+          if(!this.common.isEmpty(msg.propensity_data.selected_filters)){
+            if(!this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)){
+              this.financiaSelected = msg.propensity_data.selected_filters.financial_year;
+            }else{
+              this.financiaSelected = [];
+            }
+  
+            if(!this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)){
+              this.stageSelected = msg.propensity_data.selected_filters.stage_name;
+            }else{
+              this.stageSelected = [];
+            }
+  
+            if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)){
+              this.regionSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
+            }else{
+              this.regionSelected = [];
+            }
+  
+            if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_type)){
+              this.opptypeSelected = msg.propensity_data.selected_filters.opportunity_type;
+            }else{
+              this.opptypeSelected = [];
+            }
+  
           }else{
             this.stageSelected = [];
-          }
-
-          if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)){
-            this.regionSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
-          }else{
             this.regionSelected = [];
-          }
-
-          if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_type)){
-            this.opptypeSelected = msg.propensity_data.selected_filters.opportunity_type;
-          }else{
-            this.opptypeSelected = [];
-          }
-
-        }else{
-          this.stageSelected = [];
-          this.regionSelected = [];
-          this.financiaSelected = [];
-            this.opptypeSelected = [];
             this.financiaSelected = [];
+              this.opptypeSelected = [];
+              this.financiaSelected = [];
+          }
+          if(!this.common.isEmpty(msg.propensity_data.product_list)){
+            this.tableData = msg.propensity_data.product_list;
+            this.tableLoader = false;
+          }else{
+            this.tableLoader = true;
+          }
         }
-        if(!this.common.isEmpty(msg.propensity_data.product_list)){
-          this.tableData = msg.propensity_data.product_list;
-          this.tableLoader = false;
+       
+        if(this.tableData){
+          this.noData = true
         }else{
-          this.tableLoader = true;
+          this.noData = false;
         }
-      }
-     
-      if(this.tableData){
-        this.noData = true
-      }else{
-        this.noData = false;
       }
 
     });

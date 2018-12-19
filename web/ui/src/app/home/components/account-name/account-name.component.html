@@ -15,11 +15,11 @@
                     <div class="pull-right notification relative" *ngIf="accountData.notification">
                       <a class="ui mini empty circular label absolute custom-notice-dot" [ngClass]="(accountData.notificationstate=='active')?'green':'red'"></a>
                       <i class="bell icon"></i>
-                    </div>
+                    </div> 
                   </div>
                   <div class="search-middle-section search-common-padd w-100 pull-left" [ngClass]="{propensity_page_css: propensity_page}">
                     <div >
-                      <span class="account-head-val search-heads-vall ellipsis" style="width: 86%;">
+                      <span class="account-head-val search-heads-vall ellipsis" style="width: calc(100% - 40px)">
                         <span suiPopup popupText="{{accountData.account_name}}" popupPlacement="bottom">{{accountData.account_name}}</span>
                       </span>
                       <span class="pointer" (click)="onCardClick(columnAnim1,accountData)" style="display:inline-block;width: 40px;">

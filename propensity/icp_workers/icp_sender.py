@@ -350,7 +350,7 @@ class ICP_DATA(object):
         }
         try:
             for key,values in erg_product.items():
-                if isinstance(values,dict) and key not in ["icp_fitment","No. of seats"]:# and key in ['Ideal sites network']:
+                if isinstance(values,dict) and key not in ["icp_fitment","No. of seats"]:# and key in ['No. Of users']:
                     if "condition" in values and not values["condition"] and "applicable" in values and values["applicable"]:
                          blank_conditions.append(key_map_dict[key])
                     if "condition" in values and values["condition"] and "applicable" in values and values["applicable"]:
@@ -802,6 +802,7 @@ class ICP_RULES(object):
                         # countries = re.findall(r"(\beu\b|\bap\b|\bnorth america\b|\bus\b|\bapac\b)",keyword,re.MULTILINE | re.IGNORECASE)
                         if count_region and operator and number:
                             if ">" == operator:  operator = ">="
+                            if "<" == operator:  operator = "<="
                             status = bool(total_countries and eval(str(total_countries)+operator+str(number)))
                         elif dom_int:
                             if "domestic" in dom_int and len(dom_int)>1:
@@ -1153,59 +1154,54 @@ class ICP_RULES(object):
 
     def no_of_users_match_status(self,diary,erg_product):
         #
-        result = False
         # print "---> No of Employees"
+        # [
+        #     "750-50,000", 
+        #     ">500", 
+        #     "750-10,000", 
+        #     "750-5,000"
+        # ]
         try:
-            users = erg_product["No. Of users"]["condition"]
-            if users: users = users[0]
-            if isinstance(users,list):
-                users = ""
+            result = []
             employees = str(diary["icp_prediction"]["icp_data"]["employees"])
-            if employees:
-                pattern = re.compile(r"-|\s*\d+\s*\+")
-                if pattern.search(employees):
-                    employees = list(map(int,re.sub(r"[^0-9\s]","",re.sub(r"-\s*"," ",employees)).split()))
-                    if len(employees) == 1:
-                        employees[0] = employees[0] + 1
-                    elif len(employees) == 2:
-                        employees[1] = employees[1] + 1
-                else:
-                    employees = list(map(int,re.sub(r"[^0-9\s]","",re.sub(r"-\s*"," ",employees)).split()))
-                if ">" in users:
-                    # print "Users : ",users
-                    # print "Employees : ",employees
-                    users = int(re.sub(">\s*","",users))
-                    if len(employees) == 1:
-                        if employees[0] > users:
-                            result = True
-                    elif len(employees) == 2:
-                        emp_lower = employees[0]
-                        emp_upper = employees[1]
-                        if emp_upper > users and emp_lower > users:
-                            result = True
-                else:
-                    users = list(map(int,re.sub(r"[^0-9\s]","",re.sub(r"-\s*"," ",users)).split()))
-                    if len(employees) == 1 and len(users) == 2:
-                        if employees[0] >= users[0] and employees[0] <= users[1]:
-                            result = True
-                    elif len(employees) == 2 and len(users) == 2:
-                        emp_lower = employees[0]
-                        emp_upper = employees[1]
-                        if (emp_lower >= users[0] and emp_lower <= users[1]) and (emp_upper >= users[0] and emp_upper <= users[1]):
-                            result = True
-                    elif len(employees) == 1 and len(users) == 1:
-                        if employees[0] <= users[0] :
-                            result = True
-                    elif len(employees) == 2 and len(users) == 1:
-                        emp_lower = employees[0]
-                        emp_upper = employees[1]
-                        if emp_lower <= users[0] and emp_upper <= users[0]:
-                            result = True
-            # else : print "Zero Employees ..","--**---"*7
-
+            employees_list = re.findall(r"(\d+\+?)",employees)
+            max_limit = 500000
+            min_limit = 1
+            if employees_list and erg_product["No. Of users"]["condition"]:
+               for keyword in erg_product["No. Of users"]["condition"]:
+                    status = False
+                    keyword_list = re.findall(r"(\d+\+?)",keyword)
+                    operator_k = ">" if ">" in keyword else "<" if "<" in keyword else ""
+                    keyword_range = self.get_range(keyword_list,operator_k,min_limit,max_limit)
+                    operator_e = ">" if ">" in employees else "<" if "<" in employees else ""
+                    employees_range = self.get_range(employees_list,operator_e,min_limit,max_limit)
+                    if set(employees_range).intersection(set(keyword_range)):
+                        status = True
+                    result.append(status)
         except Exception:
             exception_import_pdb()
-        return result
+        return any(result)
+    
+    def get_range(self,number_list,operator,min_limit,max_limit):
+        range_list = []
+        if operator == ">":
+            range_list = list(range(int(min(number_list)),max_limit))
+        elif operator == "<":
+            range_list = list(range(min_limit,int(max(number_list))+1))
+        else:
+            for index,e_number in enumerate(number_list):
+                if str(e_number).strip().endswith("+"):
+                    number_list[index] = int(re.findall(r"(\d+)",e_number)[0])
+                    number_list.append(max_limit)
+                else:
+                    number_list[index] = int(e_number)
+            if len(number_list)>1:
+                range_list = list(range(min(number_list),max(number_list)+1))
+            else:
+                range_list = list(number_list)
+        return range_list
+        
+        
 
     def hq_interface(self,diary,erg_product,rulebase_score):
         erg_product["HQ"]["condition"] = filter(lambda x: x not in ["","NA","N/A",None], erg_product["HQ"]["condition"])
@@ -1252,12 +1248,15 @@ class ICP_RULES(object):
         #     print "--Isn---", False
 
     def employees_interface(self,diary,erg_product,rulebase_score):
-        # print "No. Of users:",erg_product["No. Of users"]["condition"]
-        if self.no_of_users_match_status(diary,erg_product):
-            self.update_priority_weight("No. Of users",erg_product,rulebase_score)
-        #     print "--U---", True
-        # else:
-        #     print "--U---", False
+        if diary["icp_prediction"]["icp_data"]["employees"]:
+            # print "Employees : ",diary["icp_prediction"]["icp_data"]["employees"]
+            # print "--P---",erg_product["Product"], " -->>-- ",erg_product["Region"]
+            # print "No. Of users:",erg_product["No. Of users"]["condition"]
+            if self.no_of_users_match_status(diary,erg_product):
+                self.update_priority_weight("No. Of users",erg_product,rulebase_score)
+            #     print "--U---", True
+            # else:
+            #     print "--U---", False
 
     def revenue_interface(self,diary,erg_product,rulebase_score):
         erg_product["Revenue"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Revenue"]["condition"])
@@ -1346,6 +1345,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             data_to_send["propensity_grid_matrix"] = {}
             data_to_send["product_propensity_grid"] = {}
+            # print "Account_id:",diary["icp_prediction"]["icp_data"]["account_id"]
             if diary["icp_prediction"]["icp_data"].get("segment","") in ["Enterprise"]:
                 for erg_product in list(self.icp_consolidated):
                     if self.region_match_status(diary,erg_product):
@@ -1375,11 +1375,11 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "x": 3,
                     "y": 1
                 }
-            data_to_send["insights"] = self.generate_insights(diary, data_to_send)
         except Exception:
             print traceback.format_exc()
         try:
             if ASMI_FLOW_CALL:
+                data_to_send["insights"] = self.generate_insights(diary, data_to_send)
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
                 # print json.dumps({
                 #     "product_propensity_grid" : data_to_send["product_propensity_grid"],
@@ -1390,14 +1390,14 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
 
     def loopOnMongoIcpAccount(self):
         mongo_data = []
-        if False:
+        if True:
             try:
                 mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                     "operation":"getICPALLData",
                     }),background = False).result)
             except Exception:
                 print traceback.format_exc()
-        if True:
+        if False:
             mongo_data = [
                 {
                     "no_of_offices_in_france" : "0", "global_250" : "No", "total_no_of_offices" : "130","hq_country" : "USA", "no_of_offices_in_india" : "1","no_of_offices_in_nordics" : "0",
@@ -1410,6 +1410,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 }
             ]
         if mongo_data:
+            mongo_data = mongo_data[:10]
             for instant in tqdm(mongo_data,total=len(mongo_data)):
                 diary = {
                     "icp_prediction" : {
@@ -1420,6 +1421,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "sfdc_id" : instant["account_id"],
                 }
                 try:
+                    # if diary["icp_prediction"]["icp_data"]["account_id"] not in ["00120000017JqdL"]:
+                    #     continue
                     self.modify_icp_data(diary)
                     self.icp_fitment(diary,{})
                     self.storeInMongo(diary)

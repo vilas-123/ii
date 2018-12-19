@@ -14,42 +14,80 @@ export class RelationshipComponent implements OnInit {
   stageArr:any = [];
   regionArr:any = [];
   financiaArr:any = [];
-  
+  opportunityTypeArr:any = [];
   tableData:any =[];
-  stageSelected:any = ['All'];
-  regionSelected:any = ['All'];
-  financiaSelected:any = ['All'];
+  stageSelected:any = [];
+  regionSelected:any = [];
+  financiaSelected:any = [];
+  opptypeSelected:any = [];
   noData = false;
   filterIcon = false;
 
   relationshipData:any = {} ; 
   valueChanges: any;
   filterSub: Subscription;
+  selectedfinancial:any = [];
+  tableLoader:boolean = true;
 
   constructor(private common : CommonServiceService, private propservice: ProductPropensityGridService) { }
 
-  ngOnInit() {
+  ngOnInit() { 
   } 
-
+ 
   ngOnChanges(changes: SimpleChanges){   
+    this.tableLoader = true;
     this.relationshipData = this.relationshipDataTable 
     if(!this.common.isEmpty(this.relationshipData)){
-      console.log('mane-data==>',this.relationshipData);
+      // console.log('mane-data==>',this.relationshipData);
       this.createfilters(this.relationshipData.filters);
-      this.tableData = this.relationshipData.product_list;
+      if(!this.common.isEmpty(this.relationshipData.product_list)){
+        this.tableData = this.relationshipData.product_list;
+        this.tableLoader = false;
+      }else{
+        this.tableLoader = true;
+      }
+      if(!this.common.isEmpty(this.relationshipData.selected_filters)){
+        if(!this.common.isEmpty(this.relationshipData.selected_filters)){
+          this.selectedfinancial = this.relationshipData.selected_filters.financial_year
+          this.financiaSelected = this.selectedfinancial;
+        }else{
+          this.financiaSelected = [];
+        }
+      }else{
+        this.stageSelected = [];
+        this.regionSelected = [];
+        this.financiaSelected = [];
+      }
     }  
        
   } 
+
+  checkFilterIcon(){
+    if( (this.stageSelected.length > 0) || (this.regionSelected.length > 0) || (this.financiaSelected.length > 1) || this.opptypeSelected.length > 0) {
+      this.filterIcon = true; 
+    } else {
+      this.filterIcon = false;
+    }
+  }
+
+  resetAllFilter(){
+    this.stageSelected = [];
+    this.regionSelected = [];
+    this.financiaSelected = this.selectedfinancial;
+    this.opptypeSelected = [];
+    this.createTable()
+  }
 
 
   createfilters(data){
     this.stageArr = [];
     this.regionArr = [];
     this.financiaArr= [];
+    this.opportunityTypeArr = [];
     for (const key in data) {
       if (data.hasOwnProperty(key)) {
         const vall = data[key];
-        vall.unshift('All');
+        // vall.unshift('All');
         const element = key;
         if(key == 'stage_name'){   
           this.stageArr = vall;
@@ -59,43 +97,19 @@ export class RelationshipComponent implements OnInit {
         if(key == 'financial_year'){
           this.financiaArr = vall;
         }
+        if(key == 'opportunity_type'){
+          this.opportunityTypeArr = vall;
+        }
       }
     }  
   }
 
-  stageChange(e) {
-    this.createTable(); 
-  }
-
-  regionChange(e) {
-    this.createTable();
-  }
-
-  financialChange(e) {
-    this.createTable();
-  }
-
-  checkFilterIcon(){
-    if(this.stageSelected[0] != 'All' || this.regionSelected[0] != 'All' || this.financiaSelected[0] != 'All')  {
-      this.filterIcon = true; 
-    } else {
-      this.filterIcon = false;
-    }
-  }
-
-  resetAllFilter(){
-    this.stageSelected = ['All'];
-    this.regionSelected = ['All'];
-    this.financiaSelected = ['All'];
-    this.createTable()
-  }
-
-
-  createTable(){    
+  createTable(){   
+    this.tableLoader = true; 
     this.checkFilterIcon();
     let accountData = this.propservice.getAccountData();
-    let filterData = {stage_name : this.stageSelected,opportunity_owner_region:this.regionSelected,financial_year:this.financiaSelected};
-    let sendfilterData = {accountId : accountData.account_id,filters: filterData};
+    let filterData = {stage_name : this.stageSelected,opportunity_owner_region:this.regionSelected,financial_year:this.financiaSelected,opportunity_type:this.opptypeSelected};
+    let sendfilterData = {accountId : accountData.account_id,filters: filterData,type:'relationship'};
 
     this.propservice.propensityRelationshipFilterData(sendfilterData);
 
@@ -109,8 +123,43 @@ export class RelationshipComponent implements OnInit {
         if(!this.common.isEmpty(msg.propensity_data.filters)){
           this.createfilters(msg.propensity_data.filters);
         }
+        if(!this.common.isEmpty(msg.propensity_data.selected_filters)){
+          if(!this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)){
+            this.financiaSelected = msg.propensity_data.selected_filters.financial_year;
+          }else{
+            this.financiaSelected = [];
+          }
+
+          if(!this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)){
+            this.stageSelected = msg.propensity_data.selected_filters.stage_name;
+          }else{
+            this.stageSelected = [];
+          }
+
+          if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)){
+            this.regionSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
+          }else{
+            this.regionSelected = [];
+          }
+
+          if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_type)){
+            this.opptypeSelected = msg.propensity_data.selected_filters.opportunity_type;
+          }else{
+            this.opptypeSelected = [];
+          }
+
+        }else{
+          this.stageSelected = [];
+          this.regionSelected = [];
+          this.financiaSelected = [];
+            this.opptypeSelected = [];
+            this.financiaSelected = [];
+        }
         if(!this.common.isEmpty(msg.propensity_data.product_list)){
           this.tableData = msg.propensity_data.product_list;
+          this.tableLoader = false;
+        }else{
+          this.tableLoader = true;
         }
       }
      

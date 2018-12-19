@@ -11,7 +11,7 @@ html {
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
-}
+} 
 
 @font-face {
     font-family: semibold-font;
@@ -4138,7 +4138,7 @@ ul.ui.list.list-white-dot li:before {
 
 .filterIcon {
     position: relative;
-    top: 20px;
+    top: 10px;
     float: left;
     margin-left: 18px;
 }

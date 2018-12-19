@@ -2817,7 +2817,7 @@
             "condition": [
                 "Domestic or International"
             ],
-            "applicable": true
+            "applicable": false
         },
         "Ideal sites network": {
             "priority": 2,
@@ -2891,7 +2891,7 @@
             "condition": [
                 "Domestic or International"
             ],
-            "applicable": true
+            "applicable": false
         },
         "Ideal sites network": {
             "priority": 2,
@@ -3036,7 +3036,7 @@
             "condition": [
                 "Domestic or International"
             ],
-            "applicable": true
+            "applicable": false
         },
         "Ideal sites network": {
             "priority": 2,
@@ -5719,7 +5719,7 @@
             "priority": 2,
             "weight": 30,
             "condition": [
-                "750-10,000"
+                "750-10000"
             ],
             "applicable": true
         },
@@ -5801,7 +5801,7 @@
             "priority": 2,
             "weight": 30,
             "condition": [
-                "750-5,000"
+                "750-5000"
             ],
             "applicable": true
         },
@@ -5884,7 +5884,7 @@
             "priority": 2,
             "weight": 30,
             "condition": [
-                "750-10,000"
+                "750-10000"
             ],
             "applicable": true
         },
@@ -6017,7 +6017,7 @@
             "priority": 2,
             "weight": 30,
             "condition": [
-                "750-50,000"
+                "750-50000"
             ],
             "applicable": true
         },

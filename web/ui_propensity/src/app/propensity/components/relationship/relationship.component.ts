@@ -11,114 +11,168 @@ import { debug } from 'util';
 export class RelationshipComponent implements OnInit {
 
   @Input() relationshipDataTable;
-  stageArr:any = [];
-  regionArr:any = [];
-  financiaArr:any = [];
-  
-  tableData:any =[];
-  stageSelected:any = 'All';
-  regionSelected:any = 'All';
-  financiaSelected:any = 'All';
+  stageArr: any = [];
+  regionArr: any = [];
+  financiaArr: any = [];
+  opportunityTypeArr: any = [];
+  tableData: any = [];
+  stageSelected: any = [];
+  regionSelected: any = [];
+  financiaSelected: any = [];
+  opptypeSelected: any = [];
   noData = false;
   filterIcon = false;
 
-  relationshipData:any = {} ; 
+  relationshipData: any = {};
   valueChanges: any;
   filterSub: Subscription;
+  selectedfinancial: any = [];
+  tableLoader: boolean = true;
 
-  constructor(private common : CommonServiceService, private propservice: ProductPropensityGridService) { }
+  constructor(private common: CommonServiceService, private propservice: ProductPropensityGridService) { }
 
   ngOnInit() {
-  } 
+  }
 
-  ngOnChanges(changes: SimpleChanges){   
-    this.relationshipData = this.relationshipDataTable 
-    if(!this.common.isEmpty(this.relationshipData)){
-      console.log('mane-data==>',this.relationshipData);
+  ngOnChanges(changes: SimpleChanges) {
+    this.tableLoader = true;
+    this.relationshipData = this.relationshipDataTable
+    if (!this.common.isEmpty(this.relationshipData)) {
+      // console.log('mane-data==>',this.relationshipData);
       this.createfilters(this.relationshipData.filters);
-      this.tableData = this.relationshipData.product_list;
-    }  
-       
-  } 
-
-
-  createfilters(data){
-    this.stageArr = [];
-    this.regionArr = [];
-    this.financiaArr= [];
-    for (const key in data) {
-      if (data.hasOwnProperty(key)) {
-        const vall = data[key];
-        vall.unshift('All');
-        const element = key;
-        if(key == 'stage_name'){   
-          this.stageArr = vall;
-        }else if(key == 'opportunity_owner_region'){ 
-          this.regionArr = vall;
-        }
-        if(key == 'financial_year'){
-          this.financiaArr = vall;
-        }
+      if (!this.common.isEmpty(this.relationshipData.product_list)) {
+        this.tableData = this.relationshipData.product_list;
+        this.tableLoader = false;
+      } else {
+        this.tableLoader = true;
       }
-    }  
+      if (!this.common.isEmpty(this.relationshipData.selected_filters)) {
+        if (!this.common.isEmpty(this.relationshipData.selected_filters)) {
+          this.selectedfinancial = this.relationshipData.selected_filters.financial_year
+          this.financiaSelected = this.selectedfinancial;
+        } else {
+          this.financiaSelected = [];
+        }
+      } else {
+        this.stageSelected = [];
+        this.regionSelected = [];
+        this.financiaSelected = [];
+      }
+    }
+
   }
 
-  stageChange(e) {
-    this.createTable(); 
-  }
-
-  regionChange(e) {
-    this.createTable();
-  }
-
-  financialChange(e) {
-    this.createTable();
-  }
-
-  checkFilterIcon(){
-    if(this.stageSelected != 'All' || this.regionSelected != 'All' || this.financiaSelected != 'All')  {
-      this.filterIcon = true; 
+  checkFilterIcon() {
+    if ((this.stageSelected.length > 0) || (this.regionSelected.length > 0) || (this.financiaSelected.length > 1) || this.opptypeSelected.length > 0) {
+      this.filterIcon = true;
     } else {
       this.filterIcon = false;
     }
   }
 
-  resetAllFilter(){
-    this.stageSelected = 'All';
-    this.regionSelected = 'All';
-    this.financiaSelected = 'All';
+  resetAllFilter() {
+    this.stageSelected = [];
+    this.regionSelected = [];
+    this.financiaSelected = this.selectedfinancial;
+    this.opptypeSelected = [];
     this.createTable()
   }
 
 
-  createTable(){    
+  createfilters(data) {
+    this.stageArr = [];
+    this.regionArr = [];
+    this.financiaArr = [];
+    this.opportunityTypeArr = [];
+    for (const key in data) {
+      if (data.hasOwnProperty(key)) {
+        const vall = data[key];
+        // vall.unshift('All');
+        const element = key;
+        if (key == 'stage_name') {
+          this.stageArr = vall;
+        } else if (key == 'opportunity_owner_region') {
+          this.regionArr = vall;
+        }
+        if (key == 'financial_year') {
+          this.financiaArr = vall;
+        }
+        if (key == 'opportunity_type') {
+          this.opportunityTypeArr = vall;
+        }
+      }
+    }
+  }
+
+  createTable() {
+    this.tableLoader = true;
     this.checkFilterIcon();
     let accountData = this.propservice.getAccountData();
-    let filterData = {stage_name : this.stageSelected,opportunity_owner_region:this.regionSelected,financial_year:this.financiaSelected};
-    let sendfilterData = {accountId : accountData.account_id,filters: filterData};
+    let filterData = { stage_name: this.stageSelected, opportunity_owner_region: this.regionSelected, financial_year: this.financiaSelected, opportunity_type: this.opptypeSelected };
+    let sendfilterData = { accountId: accountData.account_id, filters: filterData, type: 'relationship' };
 
     this.propservice.propensityRelationshipFilterData(sendfilterData);
 
-    if(this.filterSub) {
+    if (this.filterSub) {
       this.filterSub.unsubscribe();
     }
 
-    this.filterSub = this.propservice.getpropensityFilterData().subscribe((msg: any)  => {
-      console.log('msg===>',msg);
-      if(!this.common.isEmpty(msg.propensity_data)){
-        if(!this.common.isEmpty(msg.propensity_data.filters)){
-          this.createfilters(msg.propensity_data.filters);
+    this.filterSub = this.propservice.getpropensityFilterData().subscribe((msg: any) => {
+      // console.log('msg===>',msg);
+
+      if (!this.common.isEmpty(msg.propensity_data)) {
+        if (!this.common.isEmpty(msg.propensity_data.type) && msg.propensity_data.type == "relationship") {
+          if (!this.common.isEmpty(msg.propensity_data.filters)) {
+            this.createfilters(msg.propensity_data.filters);
+          }
+          if (!this.common.isEmpty(msg.propensity_data.selected_filters)) {
+            if (!this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)) {
+              this.financiaSelected = msg.propensity_data.selected_filters.financial_year;
+            } else {
+              this.financiaSelected = [];
+            }
+
+            if (!this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)) {
+              this.stageSelected = msg.propensity_data.selected_filters.stage_name;
+            } else {
+              this.stageSelected = [];
+            }
+
+            if (!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)) {
+              this.regionSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
+            } else {
+              this.regionSelected = [];
+            }
+
+            if (!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_type)) {
+              this.opptypeSelected = msg.propensity_data.selected_filters.opportunity_type;
+            } else {
+              this.opptypeSelected = [];
+            }
+
+          } else {
+            this.stageSelected = [];
+            this.regionSelected = [];
+            this.financiaSelected = [];
+            this.opptypeSelected = [];
+            this.financiaSelected = [];
+          }
+          if (!this.common.isEmpty(msg.propensity_data.product_list)) {
+            this.tableData = msg.propensity_data.product_list;
+            this.tableLoader = false;
+          } else {
+            this.tableLoader = true;
+          }
         }
-        if(!this.common.isEmpty(msg.propensity_data.product_list)){
-          this.tableData = msg.propensity_data.product_list;
-        }
+
       }
-     
-      if(this.tableData){
+
+      if (this.tableData) {
         this.noData = true
-      }else{
+      } else {
         this.noData = false;
       }
+
 
     });
 

@@ -273,6 +273,15 @@ io.sockets.on("connection", function(socket) {
 
 
      /*
+     * this event added to handle filters data for relationship summary widget on propensity page
+     */
+     socket.on('propensity_filters_data', function(propensity_page_data){
+         var socket_id = propensity_page_data.sId
+         delete propensity_page_data.sId
+         io_redis.to(socket_id).emit("propensity_filters_data_to_ui", propensity_page_data);
+     });
+
+     /*
      * this event added for send propensity_grid_data on platform
      */
      socket.on('propensity_grid_data', function(propensity_grid_data){

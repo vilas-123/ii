@@ -59,6 +59,7 @@ export class PropensityChartComponent implements OnInit {
     }
 
   }
+  
 
   createMatrix(matData){
     if(this.yAxislenght != 1){

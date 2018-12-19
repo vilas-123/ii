@@ -11,7 +11,7 @@ html {
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
-}
+} 
 
 @font-face {
     font-family: semibold-font;
@@ -27,7 +27,7 @@ html {
     font-family: medium-font;
     src: url(./assets/font/NotoSans-Medium.ttf);
 }
-
+ 
 @font-face {
     font-family: light-font;
     src: url(./assets/font/NotoSans-Light.ttf);
@@ -4138,7 +4138,7 @@ ul.ui.list.list-white-dot li:before {
 
 .filterIcon {
     position: relative;
-    top: 20px;
+    top: 10px;
     float: left;
     margin-left: 18px;
 }
@@ -4160,6 +4160,10 @@ ul.m-0.p-0.legend-list li.no .legend-bg {
 }
 li.yes.color-fff-imp,.li.no.color-fff-imp{
     margin-right: 0px !important;
+}
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value{
+    margin: 0 !important;
+    margin-right: 0.4375em !important
 }
 /*----------------------propensity page end  css ------------------*/
 

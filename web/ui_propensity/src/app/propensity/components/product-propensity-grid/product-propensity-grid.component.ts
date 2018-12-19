@@ -52,7 +52,8 @@ export class ProductPropensityGridComponent implements OnInit {
   accountsInfoArr:any = [];
   mainAccountsInfoArr:any = [];
   weeklyHasData: boolean = false;
-
+  marketingHasData: boolean = false;
+  marketingData:any = {};
   companiesArr:any = [{"name": "Legend1", "class": this.activeProductCategory}, {"name": "Legend2", "class": this.activeProductCategory}];
 
 
@@ -107,7 +108,7 @@ export class ProductPropensityGridComponent implements OnInit {
         this.opSubscription = this.propensityService.getPropensityData().subscribe(
           (msg: any)  => {
             this.commonLoader = false  ;
-              // console.log('getPropensityData==>',msg);
+              console.log('getPropensityData==>',msg);
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
 
               if (!this.common.isEmpty(msg.propensity_data.header_data)) {
@@ -127,6 +128,12 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.productsHasData = false;
                 }else{
                   this.productsHasData = true;
+                }
+                if(!this.common.isEmpty(msg.propensity_data.marketing_touch_data)){
+                  this.marketingHasData = true;
+                  this.marketingData = msg.propensity_data.marketing_touch_data;
+                }else{
+                  this.marketingHasData = false;
                 }
                 if(!this.common.isEmpty(msg.propensity_data.header_data.ppr_count)){
                   this.ppr_count = msg.propensity_data.header_data.ppr_count;

@@ -13,8 +13,6 @@ export class ProductPropensityGridService {
   AddountData:any= {}
   sendInit(query){
     this.socket.emit("send_query", query);
-
-    console.log('callllllllllllllllll',query);
     this.AddountData  = query
   }
 
@@ -45,11 +43,9 @@ export class ProductPropensityGridService {
         } ));
   }
 
-  debugger;
    //get FilterData Data
   propensityRelationshipFilterData(data) {
     this.socket.emit("get_propensity_filter_data", data);
-    console.log('==============>req,',data) 
   }
 
   //get FilterData Data
@@ -57,7 +53,6 @@ export class ProductPropensityGridService {
     return this.socket
     .fromEvent("propensity_filters_data_to_ui")
       .pipe(map( data => {
-        console.log('==============>res,',data)          
           return data; 
       } ));
   }

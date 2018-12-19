@@ -614,10 +614,9 @@ class GeoInsights(object):
             print "Error in get_company_locations:\n", traceback.format_exc(), e
         return locations
 
-    def get_products_data(self, account_id, only_closed_won=False):
+    def get_products_data(self, account_id, propensity_page=False):
         products_data = {}
         try:
-            product_list = []
             mongo_docs = list(self.sfdeals_collection.aggregate([
                 {"$match": {"AccountId": account_id,"Products_Services__r.records": {"$exists": True}}},
                 {"$project":{
@@ -626,6 +625,8 @@ class GeoInsights(object):
                             "input": "$Products_Services__r.records",
                             "as": "product_info",
                             "in": {
+                                "opportunity_type": {"$ifNull":["$Opportunity_Type_Category__c",""]},
+                                "created_date":{"$ifNull":["$CreatedDate",""]},
                                 "stage_name":{"$ifNull":["$StageName",""]},
                                 "opportunity_owner_region":{"$ifNull":["$Opportunity_Owner_s_Region__c",""]},
                                 "product": "$$product_info.Product_Type__c",
@@ -636,53 +637,81 @@ class GeoInsights(object):
                     }
                 },
                 {"$unwind": "$product_list"},
-                {"$replaceRoot": {"newRoot": "$product_list"}},
-                {"$group": {
-                    "_id": {"stage_name":"$stage_name","opportunity_owner_region":"$opportunity_owner_region","product":"$product"},
-                    "mrc":{"$sum":"$mrc"}
-                    }
-                },
-                {"$project": {
-                    "_id": 0,
-                    "stage_name": "$_id.stage_name",
-                    "opportunity_owner_region": "$_id.opportunity_owner_region",
-                    "product": "$_id.product",
-                    "mrc": "$mrc"
-                    }
-                }
+                {"$replaceRoot": {"newRoot": "$product_list"}}
                 ]))
-            modified_data = {}
-            for prod_info in mongo_docs:
-                if prod_info["product"]:
-                    prod_info["stage_name"] = self.opportunity_obj.get_updated_stage(prod_info["stage_name"]).replace("_"," ")
-                    prod_info["opportunity_owner_region"] = self.opportunity_obj.region_mapping[prod_info["opportunity_owner_region"]]
-                    key_name = "_".join(map(lambda x:prod_info[x].strip().lower(),["product","stage_name","opportunity_owner_region"]))
-                    modified_data.setdefault(key_name,[]).append(prod_info)
-            for same_products in modified_data.values():
-                final_product_doc = deepcopy(same_products[0])
-                final_product_doc["mrc"] = sum(map(lambda x:x['mrc'],same_products))
-                product_list.append(final_product_doc)
-            if only_closed_won:
+
+            product_list = self.add_mrc_values(mongo_docs, ["product","stage_name","opportunity_owner_region"])
+            if not propensity_page:
+                # data needed for opportunity page
                 product_list = filter(lambda x:x["stage_name"] == "closed won", product_list)
+
             if product_list:
                 products_data["product_list"] = sorted(product_list, key=lambda x:-x.get("mrc",0))
                 products_data["filters"] = {
                     "stage_name": list(set(map(lambda x:x["stage_name"],product_list))),
-                    "opportunity_owner_region": list(set(map(lambda x:x["opportunity_owner_region"],product_list)))
+                    "opportunity_owner_region": list(set(map(lambda x:x["opportunity_owner_region"],product_list))),
+                    "financial_year": sorted(filter(None,list(set(map(lambda x:x["financial_year"],product_list))))),
+                    "opportunity_type": sorted(filter(None,list(set(map(lambda x:x["opportunity_type"],product_list)))))
                     }
+            if mongo_docs and products_data and propensity_page:
+                data_to_save = deepcopy(products_data)
+                data_to_save["product_list"] = mongo_docs
+                self.cache_obj.redis_obj.setex(account_id + "_propensity_relationship_summary", self.cache_obj.ttl, json.dumps(data_to_save))
+                print "\tpropensity data stored in redis to handle filters"
+
+                if products_data["filters"]["financial_year"]:
+                    initial_filters = {"financial_year": products_data["filters"]["financial_year"][:1]}
+                    products_data = self.get_filtered_products(account_id, initial_filters, data_to_save)
         except Exception as e:
             print "Error in get_products_list:\n", traceback.format_exc(),e
         return products_data
 
-    # def get_mongo_switch(self, field_name):
-    #     switch_cases = []
-    #     if field_name == "stage_name":
-    #         distinct_stage_names = self.sfdeals_collection.distinct("StageName")
-    #         switch_cases = [{"case": {"$eq": ["$StageName",k]},"then": self.opportunity_obj.get_updated_stage(k)} for k in distinct_stage_names]
-    #     elif field_name == "opportunity_owner_region":
-    #         distinct_regions = filter(None,self.sfdeals_collection.distinct("Opportunity_Owner_s_Region__c"))
-    #         switch_cases = [{"case": {"$eq": ["$Opportunity_Owner_s_Region__c",k]},"then": self.opportunity_obj.region_mapping[k]} for k in distinct_regions]
-    #     return {"branches": switch_cases,"default": ""}
+    def add_mrc_values(self, mongo_docs, common_columns):
+        product_list = []
+        modified_data = {}
+        mongo_products = deepcopy(mongo_docs)
+        for prod_info in mongo_products:
+            if prod_info["product"]:
+                prod_info["stage_name"] = self.opportunity_obj.get_updated_stage(prod_info["stage_name"]).replace("_"," ")
+                prod_info["opportunity_owner_region"] = self.opportunity_obj.region_mapping[prod_info["opportunity_owner_region"]]
+                prod_info["financial_year"] = self.get_financial_year(prod_info["created_date"].split("T")[0])
+                key_name = "_".join(map(lambda x:prod_info[x].strip().lower(),common_columns))
+                modified_data.setdefault(key_name,[]).append(prod_info)
+
+        for same_products in modified_data.values():
+            final_product_doc = deepcopy(same_products[0])
+            final_product_doc["mrc"] = sum(map(lambda x:x['mrc'],same_products))
+            product_list.append(final_product_doc)
+        return product_list
+
+    def get_financial_year(self, datestring):
+        returnstr = ""
+        current_date = datetime.today().date()
+        check_date = datetime.strptime(datestring, "%Y-%m-%d")
+        financial_year_start_date = datetime.strptime(str(current_date.year) + "-04-01","%Y-%m-%d").date()
+        if current_date < financial_year_start_date:
+            start_date = datetime.strptime("01-04-{}".format(str(financial_year_start_date.year - 1)), "%d-%m-%Y")
+            end_date = datetime.strptime("31-03-{}".format(str(financial_year_start_date.year)), "%d-%m-%Y")
+        else:
+            start_date = datetime.strptime("01-04-{}".format(str(financial_year_start_date.year)), "%d-%m-%Y")
+            end_date = datetime.strptime("31-03-{}".format(str(financial_year_start_date.year + 1)), "%d-%m-%Y")
+        prev_start_date = datetime(start_date.year - 1, *start_date.timetuple()[1:-4])
+        prev_end_date = datetime(end_date.year - 1, *end_date.timetuple()[1:-4])
+        if start_date <= check_date <= end_date:
+            returnstr = "Current Year"
+        elif prev_start_date <= check_date <= prev_end_date:
+            returnstr = "Previous Year"
+        return returnstr
+
+    def get_mongo_switch(self, field_name):
+        switch_cases = []
+        if field_name == "stage_name":
+            distinct_stage_names = self.sfdeals_collection.distinct("StageName")
+            switch_cases = [{"case": {"$eq": ["$StageName",k]},"then": self.opportunity_obj.get_updated_stage(k)} for k in distinct_stage_names]
+        elif field_name == "opportunity_owner_region":
+            distinct_regions = filter(None,self.sfdeals_collection.distinct("Opportunity_Owner_s_Region__c"))
+            switch_cases = [{"case": {"$eq": ["$Opportunity_Owner_s_Region__c",k]},"then": self.opportunity_obj.region_mapping[k]} for k in distinct_regions]
+        return {"branches": switch_cases,"default": ""}
 
     # def get_products_sold(self, inventory_data):
     #     data_list = []
@@ -756,7 +785,7 @@ class GeoInsights(object):
                 geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(company_dict, geo_insights_data)
                 geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
 
-                geo_insights_data["products_sold_data"] = self.get_products_data(account_id, only_closed_won=True).get("product_list",[])
+                geo_insights_data["products_sold_data"] = self.get_products_data(account_id).get("product_list",[])
                 self.make_ui_data(geo_insights_data)
                 self.shelve_locations()
                 if geo_insights_data and opportunity_id:
@@ -839,8 +868,41 @@ class GeoInsights(object):
             filter_dict[each_key] = list(set(map(lambda x:x[each_key],filtered_items)))
         return filter_dict
 
+    def update_propensity_filters(self, data_dict, filters_inputs, check_key):
+        filter_dict = {}
+        for each_key in data_dict["filters"].keys():
+            filtered_items = []
+            match_condition = self.filter_keys(each_key, filters_inputs)
+            for product_info in data_dict[check_key]:
+                if all([any([x in product_info.items() for x in [(cond[0],i) for i in cond[1]]]) for cond in match_condition.items()]):
+                    filtered_items.append(product_info)
+            filter_dict[each_key] = sorted(filter(None,list(set(map(lambda x:x[each_key],filtered_items)))))
+        return filter_dict
+
     def filter_keys(self, key_name, filters_inputs):
         return dict(filter(lambda x:x[0] != key_name, filters_inputs.items()))
+
+    def get_filtered_products(self, account_id, filters_inputs, products_data={}):
+        filtered_products = []
+        products_data = {}
+        try:
+            filters_inputs = dict(filter(lambda x:filter(None,list(set(map(lambda y:y.strip().lower() != "all", x[1])))),filters_inputs.items()))
+            print "\tGeo Filters: ", filters_inputs
+            common_columns = ["product","stage_name","opportunity_owner_region"]
+            common_columns.extend([i for i in filters_inputs.keys() if i not in common_columns])
+            if not products_data:
+                products_data = json.loads(self.cache_obj.redis_obj.get(account_id + "_propensity_relationship_summary"))
+            products_data["product_list"] = self.add_mrc_values(products_data["product_list"], common_columns)
+            products_data["filters"] = self.update_propensity_filters(products_data, filters_inputs, "product_list")
+
+            for products_info in products_data["product_list"]:
+                if all([any([x in products_info.items() for x in [(cond[0],i) for i in cond[1]]]) for cond in filters_inputs.items()]):
+                    filtered_products.append(products_info)
+            products_data["product_list"] = sorted(filtered_products, key=lambda x:-x.get("mrc",0))
+            products_data["selected_filters"] = filters_inputs
+        except Exception as e:
+            print "Error in get_filtered_products:\n", traceback.format_exc(), e
+        return products_data
 
 if __name__ == '__main__':
     # sample_data = {}

@@ -5462,7 +5462,7 @@ var MarketingCampaignComponent = /** @class */ (function () {
     };
     MarketingCampaignComponent.prototype.ngOnChanges = function (changes) {
         if (!this.common.isEmpty(this.marketingData)) {
-            console.log('marketing_touch_data===================>', this.marketingData);
+            // console.log('marketing_touch_data===================>',this.marketingData);
         }
         this.tableLoader = true;
         this.marketingcampData = this.marketingData;
@@ -5539,33 +5539,37 @@ var MarketingCampaignComponent = /** @class */ (function () {
             this.filterSub.unsubscribe();
         }
         this.filterSub = this.propservice.getpropensityFilterData().subscribe(function (msg) {
-            console.log('msg===>', msg);
-            if (msg.propensity_data.type == "maketing campaign") {
-                if (!_this.common.isEmpty(msg.propensity_data)) {
+            // console.log('msg===>',msg);
+            if (!_this.common.isEmpty(msg.propensity_data)) {
+                if (!_this.common.isEmpty(msg.propensity_data.type) && msg.propensity_data.type == "maketing campaign") {
                     if (!_this.common.isEmpty(msg.propensity_data.filters)) {
                         _this.createfilters(msg.propensity_data.filters);
                     }
-                    // if(!this.common.isEmpty(msg.propensity_data.selected_filters)){
-                    //   if(!this.common.isEmpty(msg.propensity_data.selected_filters.financial_year)){
-                    //     this.statusSelected = msg.propensity_data.selected_filters.financial_year;
-                    //   }else{
-                    //     this.statusSelected = [];
-                    //   }
-                    //   if(!this.common.isEmpty(msg.propensity_data.selected_filters.stage_name)){
-                    //     this.tacticSelected = msg.propensity_data.selected_filters.stage_name;
-                    //   }else{
-                    //     this.tacticSelected = [];
-                    //   }
-                    //   if(!this.common.isEmpty(msg.propensity_data.selected_filters.opportunity_owner_region)){
-                    //     this.quarterSelected = msg.propensity_data.selected_filters.opportunity_owner_region;
-                    //   }else{
-                    //     this.quarterSelected = [];
-                    //   }
-                    // }else{
-                    //   this.statusSelected = [];
-                    //   this.tacticSelected = [];
-                    //   this.quarterSelected = [];
-                    // }
+                    if (!_this.common.isEmpty(msg.propensity_data.selected_filters)) {
+                        if (!_this.common.isEmpty(msg.propensity_data.selected_filters.Status)) {
+                            _this.statusSelected = msg.propensity_data.selected_filters.Status;
+                        }
+                        else {
+                            _this.statusSelected = [];
+                        }
+                        if (!_this.common.isEmpty(msg.propensity_data.selected_filters['Tactic Type'])) {
+                            _this.tacticSelected = msg.propensity_data.selected_filters['Tactic Type'];
+                        }
+                        else {
+                            _this.tacticSelected = [];
+                        }
+                        if (!_this.common.isEmpty(msg.propensity_data.selected_filters.quarter)) {
+                            _this.quarterSelected = msg.propensity_data.selected_filters.quarter;
+                        }
+                        else {
+                            _this.quarterSelected = [];
+                        }
+                    }
+                    else {
+                        _this.statusSelected = [];
+                        _this.tacticSelected = [];
+                        _this.quarterSelected = [];
+                    }
                     if (!_this.common.isEmpty(msg.propensity_data.campaign_data)) {
                         _this.tableData = msg.propensity_data.campaign_data;
                         _this.tableLoader = false;
@@ -5574,12 +5578,12 @@ var MarketingCampaignComponent = /** @class */ (function () {
                         _this.tableLoader = true;
                     }
                 }
-                if (_this.tableData) {
-                    _this.noData = true;
-                }
-                else {
-                    _this.noData = false;
-                }
+            }
+            if (_this.tableData.length) {
+                _this.noData = true;
+            }
+            else {
+                _this.noData = false;
             }
         });
     };
@@ -6530,8 +6534,8 @@ var RelationshipComponent = /** @class */ (function () {
         }
         this.filterSub = this.propservice.getpropensityFilterData().subscribe(function (msg) {
             // console.log('msg===>',msg);
-            if (msg.propensity_data.type == "relationship") {
-                if (!_this.common.isEmpty(msg.propensity_data)) {
+            if (!_this.common.isEmpty(msg.propensity_data)) {
+                if (!_this.common.isEmpty(msg.propensity_data.type) && msg.propensity_data.type == "relationship") {
                     if (!_this.common.isEmpty(msg.propensity_data.filters)) {
                         _this.createfilters(msg.propensity_data.filters);
                     }
@@ -6576,12 +6580,12 @@ var RelationshipComponent = /** @class */ (function () {
                         _this.tableLoader = true;
                     }
                 }
-                if (_this.tableData) {
-                    _this.noData = true;
-                }
-                else {
-                    _this.noData = false;
-                }
+            }
+            if (_this.tableData) {
+                _this.noData = true;
+            }
+            else {
+                _this.noData = false;
             }
         });
     };

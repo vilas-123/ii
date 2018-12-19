@@ -69,7 +69,7 @@ class Propensity(object):
                 logo_path = "logo_images/company.jpg"
             logo_path = "../../../" + logo_path
             propensity_data["header_data"] = {
-                "Account Name": self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1,"_id":0})["Name"],
+                "account_name": self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1,"_id":0})["Name"],
                 "logo_path": logo_path,
                 "lob_names": self.get_products_lob(account_id),
                 "ppr_count": len(set(map(lambda x:x["product"].strip().lower(),filter(lambda y:y["stage_name"] == "closed won", propensity_data["products_sold_data"].get("product_list",[]))))),

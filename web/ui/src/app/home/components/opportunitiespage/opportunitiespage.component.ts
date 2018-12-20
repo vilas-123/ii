@@ -276,7 +276,7 @@ export class OpportunitiespageComponent implements OnInit {
         if(this.common.isEmpty(this.tabName))
         {
           this.sendTrackStatus("");
-        }
+        } 
 
       }
     });
@@ -727,10 +727,13 @@ export class OpportunitiespageComponent implements OnInit {
 
 
   closePopUp() {
+    let SendData = { 'feedback_close' : true,"account_id": this.accId,"opportunity_id": this.opportunityId};
+    this.companyDetailsService.sendFeedBackFromData(SendData);
     this.feedbackPopup = false;
   }
 
   onSubmit(f: NgForm) {
+    console.log('==========>',f);
     this.sendFeedBackArr = [];
     for (let index = 0; index < this.feedbackData.length; index++) {
       const element = f.value["value_"+this.feedbackData[index].key];

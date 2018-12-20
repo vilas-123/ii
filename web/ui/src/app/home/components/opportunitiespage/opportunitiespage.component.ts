@@ -357,7 +357,7 @@ export class OpportunitiespageComponent implements OnInit {
           // to get logo and company id
           if(!this.common.isEmpty(msg.opportunity_data.logo_path)){
             this.logo_path = msg.opportunity_data.logo_path;
-            this.company_id = msg.opportunity_data.account_id
+            this.company_id = msg.opportunity_data.account_id;
           }
 
           // to get opportunities data list

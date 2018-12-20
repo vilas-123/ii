@@ -1,5 +1,7 @@
 import re
 import json
+import time
+import redis
 import MySQLdb
 import urllib
 import traceback
@@ -475,6 +477,7 @@ class Opportunity(object):
 
     def track_feedback(self, json_data):
         ask_feedback = True
+        current_timestamp = int(time.time())
         try:
             mongo_check = False
             current_date = datetime.utcnow()
@@ -492,6 +495,15 @@ class Opportunity(object):
                 self.db.commit()
                 if len(sql_results) >= 5:
                     ask_feedback = True
+
+            if ask_feedback:
+                redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
+                key_name = json_data["email_id"] + "_feedback_closed"
+                all_closed_feedbacks = json.loads(redis_obj.get(key_name)) if key_name in redis_obj.keys() else []
+                recent_timestamp = max(map(lambda x:x.get("timestamp",0), all_closed_feedbacks)) if all_closed_feedbacks else 0
+                if current_timestamp - recent_timestamp <= 3600:
+                    ask_feedback = False
+                del redis_obj
         except Exception as e:
             print "Error in track_feedback:\n", traceback.format_exc(), e
         return ask_feedback

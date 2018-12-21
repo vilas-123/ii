@@ -1192,6 +1192,7 @@ app.get('/open_mail_tracker', function(req, res) {
         data = {"starttime":mail_open_timestamp,"channel":"mail","emailerId":req.query.emailerId}
         getStore.userDb.updateEmailTracker(data, function(){});
     }
+    res.end();
 });
 
 

@@ -270,7 +270,6 @@ export class ProductPropensityGridComponent implements OnInit {
       this.charReq.unsubscribe();
     }
 
-
   }
 
  

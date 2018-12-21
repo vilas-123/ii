@@ -76,6 +76,9 @@ export class ProductPropensityGridComponent implements OnInit {
   intentChart = {};
   matrixOf: any = {y: 3, x: 3};
   propensityinsights: any = [];
+  HeadReq: Subscription;
+  ictReq: Subscription;
+  charReq: Subscription;
 
  
   constructor( 
@@ -105,7 +108,7 @@ export class ProductPropensityGridComponent implements OnInit {
         let sendquery = {"query": "", "account_id": params['id'],'page':'propensity_page'};
         this.propensityService.sendInit(sendquery);
         //get PropensityData 
-        this.opSubscription = this.propensityService.getPropensityData().subscribe(
+        this.HeadReq = this.opSubscription = this.propensityService.getPropensityData().subscribe(
           (msg: any)  => {
             this.commonLoader = false  ;
               console.log('getPropensityData==>',msg);
@@ -127,7 +130,7 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.products = msg.propensity_data.header_data.mql_data;
                   this.productsHasData = false;
                 }else{
-                  this.productsHasData = true;
+                  this.productsHasData = true; 
                 }
                 if(!this.common.isEmpty(msg.propensity_data.marketing_touch_data)){
                   this.marketingHasData = true;
@@ -189,7 +192,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
 
         //get IctData data
-        this.opSubscription = this.propensityService.getIctData().subscribe(
+        this.ictReq = this.opSubscription = this.propensityService.getIctData().subscribe(
           (msg: any)  => {
             // console.log('getIctData==>',msg);
             if(!this.common.isEmpty(msg)
@@ -210,10 +213,10 @@ export class ProductPropensityGridComponent implements OnInit {
           });
 
           //get chart data
-          this.opSubscription = this.propensityService.getChartData().subscribe(
+         this.charReq = this.opSubscription = this.propensityService.getChartData().subscribe(
             (msg: any)  => {
               
-                // console.log('product_propensity_grid=======>',msg);
+                console.log('blended_intent=======>',msg);
               
               // to get Intent chart data
               if (!this.common.isEmpty(msg.blended_intent)
@@ -258,6 +261,18 @@ export class ProductPropensityGridComponent implements OnInit {
        }
     })
   }
+
+  ngOnDestroy()	{
+
+    if (this.HeadReq && this.ictReq && this.charReq) {
+      this.HeadReq.unsubscribe();
+      this.ictReq.unsubscribe();
+      this.charReq.unsubscribe();
+    }
+
+  }
+
+ 
 
 
   

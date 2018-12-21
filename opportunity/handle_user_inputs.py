@@ -1,5 +1,6 @@
 import json
 import time
+import redis
 import MySQLdb
 import traceback
 from datetime import datetime
@@ -400,6 +401,24 @@ class UserInputs(object):
         except Exception as e:
             print "Error in save_feedback:\n", traceback.format_exc(),e
 
+    def save_closed_clicks(self, json_data):
+        redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
+        try:
+            closed_clicks = []
+            doc = {
+                "account_id": json_data["account_id"],
+                "opportunity_id": json_data["opportunity_id"],
+                "timestamp": int(time.time())
+                }
+            key_name = json_data["email"] + "_feedback_closed"
+            if key_name in redis_obj.keys():
+                closed_clicks = json.loads(redis_obj.get(key_name))
+            closed_clicks.append(doc)
+            redis_obj.setex(key_name, 80000, json.dumps(closed_clicks))
+        except Exception as e:
+            print "Error in save_closed_clicks:\n", traceback.format_exc(), e
+        del redis_obj
+
     def main(self, gjob, gdata):
     # def main(self, json_data):
         print "Call received"
@@ -431,6 +450,9 @@ class UserInputs(object):
 
             if json_data.get("feedback_data", {}):
                 self.save_feedback(json_data)
+
+            if json_data.get("feedback_close", False):
+                self.save_closed_clicks(json_data)
             ######## Opportunity Page Requests Ends ############
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e

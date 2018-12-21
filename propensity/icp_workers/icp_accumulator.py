@@ -15,7 +15,9 @@ class ICPAccumulator(object):
         self.source_names = [
             "blended_intent",
             "finance",
-            "overview"]
+            "overview",
+            "vendor_data"
+            ]
 
     def getStoredData(self, key_in_redis):
         redis_data = {
@@ -65,10 +67,10 @@ class ICPAccumulator(object):
         if crawler_name not in ["receiver"]:
             redis_data["icp_prediction"].update({crawler_name : instant["source_data"]})
             redis_data["crawler_call"].append(crawler_name)
-        
+
         if unique_id not in redis_data["notified_to_with"]:
             redis_data["notified_to_with"][unique_id] = []
-            
+
         rule_primary = bool(redis_data["crawler_call"])
         if rule_primary:
             re_response_to = {}

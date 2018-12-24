@@ -8,11 +8,11 @@
             <i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;"></i>
           </span>
           <span class="insights-head" *ngIf="recommendationsList.length">Analyst Recommendations</span>
-      
-          
-      
+
+
+
         </div>
-      
+        
         <div class="w-100 comments-padd" *ngIf="recommendationsList.length">
           <div class="ui comments hover-eff" *ngFor="let item of recommendationsList">
               <div class="comment">
@@ -35,10 +35,10 @@
                         <!-- (click)="deleteRecommendation(item)" -->
                     </div>
                   </div>
-              </div> 
+              </div>
             </div>
         </div>
-      
+
         <div class="customdialog" *ngIf="showcustomdialog">
           <div class="dialog-text">
             Are you sure you want to delete this recommendation?
@@ -50,7 +50,7 @@
         </div>
   </div>
 
- 
+
 
 
 </div>

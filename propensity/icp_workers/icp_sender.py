@@ -385,13 +385,18 @@ class ICP_DATA(object):
                 for product_name, info in propensity_grid_data.items():
                     modified_info = {i['key']:i["value"] for i in info}
                     propensity_grid_data[product_name] = modified_info
-                high_icp_products = dict(filter(lambda x:x[1].get("icp_fitment") == threshold_value and x[1].get("degree_of_account's_focus",""), propensity_grid_data.items()))
+                high_icp_products = dict(filter(lambda x:x[1].get("icp_fitment") == threshold_value, propensity_grid_data.items()))
                 if high_icp_products:
-                    valid_product = sorted(high_icp_products.items(), key=lambda x:(int(x[1]['Engagment_rating']), - intent_cat_order.index(x[1]["degree_of_account's_focus"].split(":")[0])), reverse=True)[0]
+                    valid_product = sorted(high_icp_products.items(), key=lambda x:int(x[1]['Engagment_rating']), reverse=True)[0]
                     valid_product_name, valid_product_dict = valid_product[0], valid_product[1]
-                    desc = " ".join(valid_product_dict["degree_of_account's_focus"].split(":")[1:]).strip().lower()
-                    intent_insight = "{company_name} is a good candidate for {product_name} and the {intent_desc}".format(company_name=diary["sfdc_name"], product_name=str(valid_product_name), intent_desc=desc)
-                    asmi_statements.append(intent_insight)
+                    intent_exists_products = dict(filter(lambda x:x[1].get("degree_of_account's_focus",""), high_icp_products.items()))
+                    if intent_exists_products:
+                        valid_product = sorted(intent_exists_products.items(), key=lambda x:(int(x[1]['Engagment_rating']), - intent_cat_order.index(x[1]["degree_of_account's_focus"].split(":")[0])), reverse=True)[0]
+                        valid_product_name, valid_product_dict = valid_product[0], valid_product[1]
+                        desc = " ".join(valid_product_dict["degree_of_account's_focus"].split(":")[1:]).strip().lower()
+                        intent_insight = "{company_name} is a good candidate for {product_name} and the {intent_desc}".format(company_name=diary["sfdc_name"], product_name=str(valid_product_name), intent_desc=desc)
+                        asmi_statements.append(intent_insight)
+
                     if valid_product_dict.get("related_open_opportunity/lead?","") == "yes":
                         leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
                         asmi_statements.append(leads_insights)

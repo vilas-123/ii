@@ -70,6 +70,7 @@ export class CompanyinfoComponent implements OnInit {
   sharePointhasdata:boolean = false
   showcheckBox:any
   clickVaue:boolean = true;
+  newDataReqArr:any = [];
 
   opportunityId = "" //to redirect show opportunity page
 
@@ -180,7 +181,6 @@ export class CompanyinfoComponent implements OnInit {
                 this.LogoAndOpphasdata = true;
               }
               this.showLogoAndOppCom = true;
-
           });
 
           //to get ICT data
@@ -203,6 +203,7 @@ export class CompanyinfoComponent implements OnInit {
               } else {
                 this.showICT = true;
                 this.ICThasdata = true
+                this.toRequestSentDataArrFun({name:'ICT Expense',key:'ict_data'});
               }
           });
 
@@ -219,6 +220,7 @@ export class CompanyinfoComponent implements OnInit {
               } else {
                 this.newHasData = true;
                 this.showNewsBlock = true;
+                this.toRequestSentDataArrFun({name:'News',key:'recent_development_data'});
               }
 
           })
@@ -236,6 +238,7 @@ export class CompanyinfoComponent implements OnInit {
               } else {
                 this.showRevenue = true
                 this.Revenuehasdata = true;
+                this.toRequestSentDataArrFun({name:'Total Revenue',key:'total_revenue'});
               }
           });
 
@@ -247,6 +250,7 @@ export class CompanyinfoComponent implements OnInit {
               } else {
                 this.swothasdata = true;
                 this.ShowswotData = true;
+                this.toRequestSentDataArrFun({name:'SWOT Analysis',key:'swotData'});
               }
           });
 
@@ -260,6 +264,7 @@ export class CompanyinfoComponent implements OnInit {
             } else {
               this.Strategyhasdat = true;
               this.ShowStrategyData = true;
+              this.toRequestSentDataArrFun({name:'Strategy',key:'StrategyData'});
             }
         });
 
@@ -271,6 +276,7 @@ export class CompanyinfoComponent implements OnInit {
             } else {
               this.showsharePoint = true;
               this.sharePointhasdata = true;
+              this.toRequestSentDataArrFun({name:'Sharepoint Assets',key:'sharePointData'});
             }
           });
 
@@ -282,6 +288,7 @@ export class CompanyinfoComponent implements OnInit {
             }else{
               this.ShowHeatMap = true;
               this.HeatMaphasdata = true;
+              this.toRequestSentDataArrFun({name:'Geographical Presence',key:'heatmapData'});
             }
           });
 
@@ -316,6 +323,15 @@ export class CompanyinfoComponent implements OnInit {
     })
 
   }
+
+  toRequestSentDataArr = [];
+
+  toRequestSentDataArrFun (type) {
+    this.toRequestSentDataArr.push(type);
+    console.log('=====================>',this.toRequestSentDataArr);
+  }
+
+
   // add turl in main url for link identifications
     setTurlInParam(){
       if(!this.route.snapshot.queryParamMap.get("tUrl")) {

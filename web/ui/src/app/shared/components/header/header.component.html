@@ -17,18 +17,6 @@
                 [taApi]="'http'"
                 [taDebounce]="'20'"
                 (taSelected)="sendQuery($event)"> 
-
-                <!-- <ng-template #itemTpl let-result>
-                  <div class="ui celled list">
-                    <div class="item">
-                      <div class="content">
-                      {{ result.result }}  
-                      </div>
-                  </div>
-                  </div>
-                    <strong> {{ result.result }}</strong>
-                </ng-template> --> 
-
                 <i class="search icon menu-search-icon"></i>
                 <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ query.value }}"</div>
               </div>

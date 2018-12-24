@@ -66,6 +66,23 @@ class KableLogin(Helper):
                 corrected_url = match.group(1).rstrip('/')
         return corrected_url
 
+    def storeInMongo(self,company_data,timestamp):
+        try:
+            data_to_mongo = {
+                "operation" : "storeNameResolution",
+                "collection_name" : "nameresolution_victim" ,
+                "SFAccounts_Name" :  company_data["SFAccounts_Name"],
+                "SFAccounts_Id" : company_data["SFAccounts_Id"],
+                "crawl_timestamp" : str(timestamp),
+		"source_name" : "kable"
+            }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+
+
     def kableCall(self, job, gearman_job):
         data = json.loads(gearman_job.data)
         print "Data request!!!"
@@ -83,6 +100,7 @@ class KableLogin(Helper):
                     _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
                     if status_code != 200:
                         print "Session Expired..", status_code
+			self.storeInMongo(company_entity,data.get("timestamp",""))
                     if status_code == 200 and result_json:
                         records_per_page = result_json["RecordsPerPage"]
                         company_count = result_json["TotalProspectorCount"]
@@ -124,6 +142,7 @@ class KableLogin(Helper):
                             _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
                             if status_code != 200:
                                 print "Session Expired..", status_code
+				self.storeInMongo(company_entity,data.get("timestamp",""))
 
                 #TO GET DISTINCT SORTED RESULTS
                 intermediate_results = {self.cln_obj.synonymsMatch(i["company_name"]):i for i in intermediate_results}.values()

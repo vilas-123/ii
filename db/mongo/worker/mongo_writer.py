@@ -15,13 +15,15 @@ class MongoWriter(object):
         self.source_db = self.client["tata_company_data"]
         self.version_db = self.client["version_data_db"]
         self.sfdc_db = self.client["tata_sfdc_data"]
+        self.name_resolve_db = self.client["name_resolution"]
         self.operation_function_mapper = {
         "setRecentBlacklist":self.setRecentBlacklist,
         "storeRecentDev":self.storeRecentDev,
         "storeVersionData" : self.storeVersionData,
         "storeCrawlerDataStatus" :self.storeCrawlerDataStatus,
         "storeSSData" : self.storeSSData,
-        "storeIcpData" : self.storeIcpData
+        "storeIcpData" : self.storeIcpData,
+        "storeNameResolution" : self.storeNameResolution
         }
         print ("LOADED")
 
@@ -142,6 +144,33 @@ class MongoWriter(object):
                 del resp_obj["collection_name"]
             source_collection.update({"sfdc_id": company_id}, resp_obj, upsert = True)
             print (resp_obj["sfdc_id"], ":==>> data inserted in mongo!")
+            dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+
+    def storeNameResolution(self, resp_obj):
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.name_resolve_db[str(collection_name)]
+        dump_status = False
+        try:
+            if "operation" in resp_obj:
+                del resp_obj["operation"]
+            if "collection_name" in resp_obj:
+                del resp_obj["collection_name"]
+            # source_collection.insert(resp_obj)
+            source_collection.update(
+                       {
+                        "SFAccounts_Id" : resp_obj["SFAccounts_Id"]
+                       },
+                       {
+                        "$setOnInsert":{"SFAccounts_Name":resp_obj["SFAccounts_Name"]},
+                        "$addToSet": { "source_name": resp_obj["source_name"] },
+                        "$set": {"crawl_timestamp" : resp_obj["crawl_timestamp"]}
+                       },
+                       True
+                     )
+            print (resp_obj["SFAccounts_Id"], ":==>> data inserted in mongo!")
             dump_status = True
         except Exception as e:
             self.log_traceback(e)

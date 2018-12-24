@@ -14,9 +14,9 @@ class icpDataReader(object):
 			print(traceback.format_exc())
 
 	def readPredictionData(self):
-		df = pd.read_excel('Quest_Account Level_Segment Mapped_03122018.xlsx', sheet_name='Database')
+		df = pd.read_excel('Quest_Account Level_Segment Mapped_03122018_Revised.xlsx', sheet_name='Database')
 		columns = list(df.columns)
-		# aaaaa = []
+		aaaaa = []
 		try:
 			dataDict = []
 			for i in df.index:
@@ -26,23 +26,35 @@ class icpDataReader(object):
 					column = re.sub(r'\/+', '_', column)
 					column = re.sub(r'\W+', '', column)
 					value = df[col][i]
-
 					if pd.isna(value):
 						if column.lower() in ["et500_yes_no","global_250"]:
 							value = "No"
 						else:
 							value = ""
-
-					# if "-" in value :
-					# 	print value
 					if value == "-" or value == "--":
 						value = ""
-
 					# if column.lower() in ["apac_region_presence_no_of_offices" , "total_no_of_offices","no_of_countries","no_of_offices_in_india","no_of_offices_in_mecaa_region","no_of_offices_in_rest_of_apac","no_of_offices_in_rest_of_europe"]:
-					
 					if column.lower() in ["turnover_mn"]:
-						if "," in str(value):
-							value = str(re.sub(r"\,", "", value)).strip()
+						try:
+							if isinstance(value,unicode):
+								value = value.encode('ascii', 'ignore').decode('ascii')
+							else:
+								value = str(value)
+							value = re.sub(r'[^\d\.\+\-]','',value)
+							if value == "5.35.3":
+								value = "5.3"
+						except Exception:
+							print traceback.format_exc()
+							
+					if column.lower() in ["employees"]:
+						try:
+							if isinstance(value,unicode):
+								value = value.encode('ascii', 'ignore').decode('ascii')
+							else:
+								value = str(value)
+							value = re.sub(r'[^\d\.\+\-]','',value)
+						except Exception:
+							print traceback.format_exc()
 					
 					if column.lower() in [
 									 'no_of_offices_in_india',
@@ -71,9 +83,7 @@ class icpDataReader(object):
 								value = str(re.sub(r"\+", "", value)).strip()
 							if "," in str(value):
 								value = str(re.sub(r"\,", "", value)).strip()
-
 							if value in [" ",' ']: value = ""
-
 							if column.lower() in ["total_no_of_offices"]:
 								v_ = value
 								value = str(re.sub(r"\s+", "", value)).strip()
@@ -83,9 +93,9 @@ class icpDataReader(object):
 							# print value
 						except Exception:
 							print traceback.format_exc()
-						# if column.lower() in ["no_of_offices_in_rest_of_europe"]:
-						# 	if value not in aaaaa:
-						# 		aaaaa.append(value)
+					# if column.lower() in ["turnover_mn"]:
+					# 	if value not in aaaaa:
+					# 		aaaaa.append(value)
 
 						# if re.compile(r"\d+\+").search(value):
 						# 	value = str(re.sub(r"\+", "", value)).strip()
@@ -93,12 +103,17 @@ class icpDataReader(object):
 					tempData[column.lower()] = value
 				dataDict.append(tempData)
 			# print json.dumps(aaaaa,indent = 4)
+			# for each in aaaaa:
+			# 	try:
+			# 		float(each)
+			# 	except Exception:
+			# 		print each
 		except Exception as e:
 			print(e)
 		self.saveInMongo(dataDict)
 
 	def saveInMongo(self,dataDict):
-		source_col = self.sfdc_db["icp_5000_accounts"]
+		source_col = self.sfdc_db["icp_5000_accounts_dump"]
 		source_col.insert_many(dataDict)
 
 

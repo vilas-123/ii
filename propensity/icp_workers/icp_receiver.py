@@ -136,9 +136,10 @@ class icpReceiver():
             print (traceback.format_exc())
 
     def crawler_interface(self,instant):
-        self.gm_client.submit_job("get_blended_intent", json.dumps(instant), background= True)
-        self.gm_client.submit_job("tata_finance", json.dumps(instant), background= True)
-        self.gm_client.submit_job("tata_overview", json.dumps(instant), background= True)
+        self.gm_client.submit_job("vendor_insights", json.dumps(instant), background=True)
+        self.gm_client.submit_job("get_blended_intent", json.dumps(instant), background=True)
+        self.gm_client.submit_job("tata_finance", json.dumps(instant), background=True)
+        self.gm_client.submit_job("tata_overview", json.dumps(instant), background=True)
         print (":::-----CALL TO CRAWLER------::::")
 
     def accumulator_interface(self,instant):

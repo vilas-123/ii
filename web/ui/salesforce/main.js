@@ -1064,6 +1064,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 /* harmony import */ var _components_companyinfo_companyinfo_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/companyinfo/companyinfo.component */ "./src/app/company-details/components/companyinfo/companyinfo.component.ts");
 /* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
+/* harmony import */ var _home_components_home_home_component__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../home/components/home/home.component */ "./src/app/home/components/home/home.component.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -1075,7 +1076,9 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 
+
 var routes = [
+    { path: "", component: _home_components_home_home_component__WEBPACK_IMPORTED_MODULE_5__["HomeComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_4__["AuthGuardHome"]] },
     { path: "company-details/:id", component: _components_companyinfo_companyinfo_component__WEBPACK_IMPORTED_MODULE_3__["CompanyinfoComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_4__["AuthGuard"]] }
 ];
 var CompanyDetailsRoutingModule = /** @class */ (function () {
@@ -3226,18 +3229,10 @@ var AuthGuardHome = /** @class */ (function () {
         return this.opService.getLoginAndUser().
             pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) {
             console.log("gggg");
-            if (data['login']) {
+            if (data["login"]) {
                 _this.common.setLocalData(data, 0);
-                if (data['usertype'] === 'analyst') {
-                    console.log("gggg", state);
-                    if (state.url.indexOf("/analyst-page") === -1) {
-                        _this.router.navigate(['/analyst-page']);
-                    }
-                }
-                else {
-                    if (state.url.indexOf("/home") === -1) {
-                        _this.router.navigate(['/home']);
-                    }
+                if (state.url.indexOf("/home") === -1) {
+                    _this.router.navigate(['/home']);
                 }
                 return true;
             }

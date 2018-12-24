@@ -2,9 +2,11 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 import { CompanyinfoComponent } from './components/companyinfo/companyinfo.component';
-import { AuthGuard } from '../home/auth.gaurd';
+import { AuthGuard, AuthGuardHome } from '../home/auth.gaurd';
+import { HomeComponent } from '../home/components/home/home.component';
 
 const routes: Routes = [
+  {path:"", component: HomeComponent, canActivate: [AuthGuardHome]},
   {path:"company-details/:id", component: CompanyinfoComponent, canActivate: [AuthGuard]}
 ];
 

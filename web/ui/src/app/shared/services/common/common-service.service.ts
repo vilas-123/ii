@@ -8,10 +8,11 @@ export class CommonServiceService {
 
   opportunityPageDataStatus : any = []; // added for get data status for emailer
   opportunityId : string = "";
-  showloader:boolean = false; 
-  vendorRecommendations = <any>[]; 
+  showloader:boolean = false;
+  vendorRecommendations = <any>[];
   contractsInfoRecommendations = <any>[];
   relationshipRecommendations = <any>[];
+  competitorsRecommendations = <any>[];
 
   constructor() {
     this.opportunityPageDataStatus = [];
@@ -19,6 +20,7 @@ export class CommonServiceService {
     this.vendorRecommendations = [];
     this.contractsInfoRecommendations = [];
     this.relationshipRecommendations = [];
+    this.competitorsRecommendations = [];
   }
 
   // changing value for loader

@@ -257,7 +257,7 @@ export class OpportunitiespageComponent implements OnInit {
       this.headSpace = this.headerHt + 30;
     } else {
       this.headSpace = this.headerHt;
-    }
+    } 
 
 
     this.classAddRemovefun('segment', 'add');

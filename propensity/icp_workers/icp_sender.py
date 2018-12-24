@@ -128,47 +128,6 @@ class ICP_DATA(object):
             print traceback.format_exc()
         return bi
 
-    # def select_blended_intent(self,diary,erg_product):
-    #     product_name = erg_product["Product"]
-    #     product_name = product_name.upper()
-    #     try:
-    #         category_prior_list = []
-    #         final_list = []
-    #         product_list = diary["icp_prediction"]["blended_intent"]["intent_data"]
-    #         if product_name in ["GSIP","IOT CONNECT","SIM CONNECT"]:
-    #             list_1,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR1",category_prior_list)
-    #             list_2,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR2",category_prior_list)
-    #             final_list = list_1+list_2
-    #         else:
-    #             final_list,category_prior_list = self.blendedProductHelper(product_list,str(product_name),category_prior_list)
-    #     except Exception:
-    #         print traceback.format_exc()
-    #     return final_list,category_prior_list
-    #
-    # def blendedProductHelper(self,product_list,product_name,category_prior_list):
-    #     product_mapping_dict = self.blended_intent_map.get(product_name,{})
-    #     final_list = []
-    #     try:
-    #         if product_mapping_dict:
-    #             category = product_mapping_dict["Intent_Category"]
-    #             if "Topic1" in product_mapping_dict and product_mapping_dict["Topic1"]=='':
-    #                final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
-    #                category_prior_list.append({category:''})
-    #             if not final_list and product_mapping_dict["Topic1"]!='':
-    #                     topic = product_mapping_dict["Topic1"]
-    #                     final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
-    #                     final_list = [ d for d in final_list if str(d['intent_topic']).lower()==str(topic).lower()]
-    #                     category_prior_list.append({category:topic})
-    #             if not final_list and "Topic2" in product_mapping_dict:
-    #                     topic = product_mapping_dict["Topic2"]
-    #                     final_list = [d for d in product_list if str(d['intent_category']).lower()==str(category).lower()]
-    #                     final_list = [ d for d in final_list if str(d['intent_topic']).lower()==str(topic).lower()]
-    #                     category_prior_list.append({category:topic})
-    #         else :
-    #             print "Maping Fail:", product_name
-    #     except Exception:
-    #         print traceback.format_exc()
-    #     return final_list,category_prior_list
     def select_blended_intent(self,diary,erg_product):
         product_name = erg_product["Product"]
         product_name = product_name.upper()
@@ -379,7 +338,7 @@ class ICP_DATA(object):
         }
         try:
             for key,values in erg_product.items():
-                if isinstance(values,dict) and key not in ["icp_fitment","No. of seats"]:# and key in ['No. Of users']:
+                if isinstance(values,dict) and key not in ["icp_fitment","No. of seats"]:# and key in ['Estate']:
                     if "condition" in values and not values["condition"] and "applicable" in values and values["applicable"]:
                          blank_conditions.append(key_map_dict[key])
                     if "condition" in values and values["condition"] and "applicable" in values and values["applicable"]:
@@ -623,8 +582,9 @@ class ICP_RULES(object):
             region_check = diary["icp_prediction"]["icp_data"]["hq_region"]
             if region_rec .lower() == region_check.lower():
                 matched_region = True
-            # if region_rec.lower() =="mecca" and region_check.lower() =="mena":
-            #     matched_region = True
+            elif region_rec.lower() =="mecca" and region_check.lower() =="mecaa":
+                diary["icp_prediction"]["icp_data"]["hq_region"] = "MECCA"
+                matched_region = True
         except Exception:
             exception_import_pdb()
         return matched_region
@@ -978,26 +938,50 @@ class ICP_RULES(object):
         region = erg_product["Region"].lower()
         response = []
         total_offices = sd["total_no_of_offices"]
+        hq_country = sd["hq_country"].lower().strip()
+        hq_region = sd["hq_region"].lower().strip()
         if total_offices != 0:
             try:
-                estate_major_countries_dict = {
-                    "us": (sd["no_of_offices_in_north_america"] / float(total_offices)) * 100,   #no_of_offices_in_north_america =  us + canada
-                    "uk": (sd["no_of_offices_in_uk"] / float(total_offices)) * 100,
-                    "germany": (sd["no_of_offices_in_germany"] / float(total_offices)) * 100,
-                    "japan": (sd["no_of_offices_in_japan"] / float(total_offices)) * 100,
-                    "france": (sd["no_of_offices_in_france"] / float(total_offices)) * 100
-                }
+                estate_countries_no_of_offices = {
+                   "usa": sd["no_of_offices_in_north_america"],
+                   "uk": sd["no_of_offices_in_uk"],
+                   "germany": sd["no_of_offices_in_germany"],
+                   "japan": sd["no_of_offices_in_japan"],
+                   "france": sd["no_of_offices_in_france"],
+                   "india": sd["no_of_offices_in_india"],
+                   "hong kong" : sd["no_of_offices_in_hongkong"],
+                   "australia" : sd["no_of_offices_in_australia"],
+                   "singapore" : sd["no_of_offices_in_singapore"],
+                   "rest_americas": sd["no_of_offices_in_south_america"],
+                   "rest_apac": sd['no_of_offices_in_rest_of_apac'],
+                   "rest_europe": sd['no_of_offices_in_rest_of_europe'],
+                   "rest_mecca": sd["no_of_offices_in_mecaa_region"]
+               }
+
                 estate_countries_dict = {
-                    "us": (sd["no_of_offices_in_north_america"] / float(total_offices)) * 100,
+                    "usa": (sd["no_of_offices_in_north_america"] / float(total_offices)) * 100,
                     "uk": (sd["no_of_offices_in_uk"] / float(total_offices)) * 100,
                     "germany": (sd["no_of_offices_in_germany"] / float(total_offices)) * 100,
                     "japan": (sd["no_of_offices_in_japan"] / float(total_offices)) * 100,
                     "france": (sd["no_of_offices_in_france"] / float(total_offices)) * 100,
                     "india": (sd["no_of_offices_in_india"] / float(total_offices)) * 100,
-                    "hongkong" : (sd["no_of_offices_in_hongkong"] / float(total_offices)) * 100,
+                    "hong kong" : (sd["no_of_offices_in_hongkong"] / float(total_offices)) * 100,
                     "australia" : (sd["no_of_offices_in_australia"] / float(total_offices)) * 100,
                     "singapore" : (sd["no_of_offices_in_singapore"] / float(total_offices)) * 100,
+                    "rest_americas": (sd["no_of_offices_in_south_america"] / float(total_offices)) * 100,
+                    "rest_apac": (sd['no_of_offices_in_rest_of_apac'] / float(total_offices)) * 100,
+                    "rest_europe": (sd['no_of_offices_in_rest_of_europe']/ float(total_offices)) * 100,
+                    "rest_mecca": (sd["no_of_offices_in_mecaa_region"]/ float(total_offices)) * 100
                 }
+
+                estate_rest_of_region_dict = {
+                        "americas":{"north america":sd["no_of_offices_in_north_america"],
+                            "south america": sd["no_of_offices_in_south_america"]
+                        },
+                        "apac":sd['no_of_offices_in_rest_of_apac'],
+                        "europe": sd['no_of_offices_in_rest_of_europe'],
+                        "mecca": sd["no_of_offices_in_mecaa_region"]
+                        }
                 estate_region_dict = {
                     "americas_region" : ((sd["no_of_offices_in_south_america"] +
                             sd["no_of_offices_in_north_america"]) / float(total_offices)) * 100,
@@ -1014,31 +998,71 @@ class ICP_RULES(object):
                             sd['no_of_offices_in_rest_of_apac']) / float(total_offices)) * 100,
                     "india_region" : (sd["no_of_offices_in_india"] / float(total_offices)) * 100
                 }
+                estate_region_no_of_offices = {
+                    "americas": (sd["no_of_offices_in_south_america"] +
+                                 sd["no_of_offices_in_north_america"]),
+                    "europe" :  (sd['no_of_offices_in_france']+
+                                        sd['no_of_offices_in_uk']+
+                                        sd['no_of_offices_in_germany']+
+                                        sd['no_of_offices_in_nordics']+
+                                        sd['no_of_offices_in_rest_of_europe']),
+                    "mecca" : sd["no_of_offices_in_mecaa_region"],
+                    "apac" : (sd['no_of_offices_in_singapore']+
+                             sd['no_of_offices_in_hongkong']+
+                             sd['no_of_offices_in_australia']+
+                             sd['no_of_offices_in_japan']+
+                             sd['no_of_offices_in_rest_of_apac']),
+                    "india" : sd["no_of_offices_in_india"]
+
+                 }
                 for estate in estates:
                     result = False
                     number = ""
+                    # if hq_region not in ["americas","apac","india","europe"]:
+                    #     print "Total offices",total_offices
+                    #     print "hq_country",hq_country
+                    #     print "hq_region",hq_region
+                    #     print "COUNTRIES: ",json.dumps(estate_countries_dict,indent =4)
+                    #     print "OFFICES: ",json.dumps(estate_region_no_of_offices,indent =4)
+                    #     print "Estate: ",estate
                     try:
                         number = str(re.compile(r"\d+").search( (re.compile(r"\s?\d+\s?[%]").search(estate).group())).group())
                     except Exception:
                         print traceback.format_exc()
                     operator = "<" if "<" in estate else ">"
                     estate = estate.lower()
-                    is_any_one_count = bool("any 1 country" in estate)
-                    is_any_one_major_count = bool("any 1 major country" in estate)
+                    is_any_one_count = bool("any 1 country" in estate or "any 1 major country" in estate)
+                    # is_any_one_major_count = bool("any 1 major country" in estate)
                     is_any_one_region = bool("one region" in estate)
                     is_india = bool("india" in estate)
                     is_estate = bool("estate" in estate)
                     try:
                         if number:
                             if is_any_one_count:
-                                result = any([ bool(eval(str(value) +operator+ number)) for key ,value in estate_countries_dict.items() if value])
-                            elif is_any_one_major_count:
-                                result = any([ bool(eval(str(value) +operator+ number)) for key ,value in estate_major_countries_dict.items() if value])
+                                if hq_country == "canada":   #assuming for calulations
+                                    hq_country = "usa"
+                                if hq_country not in estate_countries_dict:
+                                    hq_country = "rest_"+hq_region
+                                result = all([ bool(eval(str(value) +operator+ number)) for key ,value in estate_countries_dict.items() if value])
+                                if result:
+                                    countries_list = [key for key ,value in estate_countries_dict.items() if value]
+                                    if hq_country in countries_list:
+                                        result = True
+                                    else:
+                                        result = bool(sum(estate_region_no_of_offices.values()) == total_offices)
                             elif is_any_one_region:
-                                result = any([ bool(eval(str(value) +operator+ number)) for key ,value in estate_region_dict.items() if value])
+                                result = all([ bool(eval(str(value) +operator+ number)) for key ,value in estate_region_dict.items() if value])
+                                if result:
+                                    region_list = [key for key ,value in estate_region_dict.items() if value]
+                                    if hq_region in region_list:
+                                        result = True
+                                    else:
+                                        result = bool(sum(estate_region_no_of_offices.values()) == total_offices)
                             elif is_india and estate_region_dict["india_region"]:
                                 result = bool(eval(str(estate_region_dict["india_region"]) +operator+ number))
-                            elif is_estate and estate_region_dict[region + "_region"]:
+                            # elif is_estate and estate_region_dict[region + "_region"]:
+                            #     result = bool(eval(str(estate_region_dict[region + "_region"]) +operator+ number))
+                            elif is_estate and (estate_region_dict[region + "_region"] or bool(sum(estate_region_no_of_offices.values()) == total_offices)):
                                 result = bool(eval(str(estate_region_dict[region + "_region"]) +operator+ number))
                     except Exception:
                         print traceback.format_exc()
@@ -1241,8 +1265,6 @@ class ICP_RULES(object):
             else:
                 range_list = list(number_list)
         return range_list
-
-
 
     def hq_interface(self,diary,erg_product,rulebase_score):
         erg_product["HQ"]["condition"] = filter(lambda x: x not in ["","NA","N/A",None], erg_product["HQ"]["condition"])
@@ -1451,7 +1473,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 }
             ]
         if mongo_data:
-            mongo_data = mongo_data[:10]
+            mongo_data = mongo_data[:]
             for instant in tqdm(mongo_data,total=len(mongo_data)):
                 diary = {
                     "icp_prediction" : {

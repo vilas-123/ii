@@ -17,7 +17,7 @@ import { OpportunitiesService } from '../../../shared/services/opportunities-ser
   templateUrl: './opportunitiespage.component.html',
   styleUrls: ['./opportunitiespage.component.css']
 })
- 
+
 
 
 export class OpportunitiespageComponent implements OnInit {
@@ -38,15 +38,15 @@ export class OpportunitiespageComponent implements OnInit {
   product_lob:any;
   region:any;
   owner_name:any;
-  total_mrc:any; 
-  stage_name:any;
+  total_mrc:any;
+  stage_name:any; 
   insights_total_count:any;
   insights_total_mrc:any;
   insights_user_opportunities_count:any;
   insights_user_opportunities_mrc:any;
   company_id:any;
   opportunity_id:any;
-  contractStatement:any; 
+  contractStatement:any;
   contactStatement:any;
   logo_path:any;
   total_revenue:any;
@@ -257,7 +257,7 @@ export class OpportunitiespageComponent implements OnInit {
       this.headSpace = this.headerHt + 30;
     } else {
       this.headSpace = this.headerHt;
-    }
+    } 
 
 
     this.classAddRemovefun('segment', 'add');
@@ -276,7 +276,7 @@ export class OpportunitiespageComponent implements OnInit {
         if(this.common.isEmpty(this.tabName))
         {
           this.sendTrackStatus("");
-        } 
+        }
 
       }
     });
@@ -333,7 +333,9 @@ export class OpportunitiespageComponent implements OnInit {
     this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": this.opportunityId, "selected_lob": selectedLob});
 
     this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
-        console.log("msgggggg",msg);
+      // let msg = JSON.parse(test);
+      console.log("msgggggg",msg);
+        
         this.common.opportunityPageDataStatus = [];
         this.common.opportunityId = "";
         this.commonHasData = false;
@@ -343,7 +345,7 @@ export class OpportunitiespageComponent implements OnInit {
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
           this.ask_feedback = msg.opportunity_data.ask_feedback;
-          
+
           setTimeout(() => {
             this.feedbackPopup = true;
             this.hideFrom = false;
@@ -351,9 +353,9 @@ export class OpportunitiespageComponent implements OnInit {
             console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback);
           }, 60000);
 
-          
-          
-          
+
+
+
           // to get logo and company id
           if(!this.common.isEmpty(msg.opportunity_data.logo_path)){
             this.logo_path = msg.opportunity_data.logo_path;
@@ -448,6 +450,7 @@ export class OpportunitiespageComponent implements OnInit {
               if(!this.common.isEmpty(msg.opportunity_data.recent_news['analyst_recommendations']))
               {
                 this.allNewsData['analyst_recommendations'] = msg.opportunity_data.recent_news['analyst_recommendations'];
+                this.allNewsData['recommendations_length'] = msg.opportunity_data.recent_news['analyst_recommendations'].length;
               }
 
               this.allNewsData['opportunity_id'] = this.opportunityId;
@@ -476,6 +479,7 @@ export class OpportunitiespageComponent implements OnInit {
           //   this.contractHasData = true;
           //   // this.toRequestSentDataArrFun('Contracts');
           // }
+          
           // to get contacts data
 
           if(!this.common.isEmpty(msg.opportunity_data.contacts)){
@@ -510,16 +514,18 @@ export class OpportunitiespageComponent implements OnInit {
               && ( !this.common.isEmpty(msg.opportunity_data.blended_intent.analyst_recommendations)
               || !this.common.isEmpty(msg.opportunity_data.blended_intent.intent_data) )) {
 
-              this.intentChart = msg.opportunity_data.blended_intent;
+              this.intentChart = Object.assign({},msg.opportunity_data.blended_intent);
               this.weeklyHasData = false;
               this.setDataStatus("Intent");
 
             //get analyst recommendations
             this.intentChart['analyst_recommendations'] = [];
+
+            console.log("blended_intent_recomm",msg.opportunity_data.blended_intent);
             if(!this.common.isEmpty(msg.opportunity_data.blended_intent['analyst_recommendations']))
             {
               this.intentChart['analyst_recommendations'] = msg.opportunity_data.blended_intent['analyst_recommendations'];
-
+              this.intentChart['recommendations_length'] = msg.opportunity_data.blended_intent['analyst_recommendations'].length;
             }
 
             this.intentChart['opportunity_id'] = this.opportunityId;
@@ -937,7 +943,7 @@ export class OpportunitiespageComponent implements OnInit {
     clearInterval(this.popuntime);
 
   }
- 
+
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
     // console.log('typwe',type);
@@ -1009,7 +1015,7 @@ export class OpportunitiespageComponent implements OnInit {
     obj['opportunity_id'] = this.opportunityId;
     obj['widget_key'] = key;
     obj['recommendations'] = (!this.common.isEmpty(data['analyst_recommendations'])) ? data['analyst_recommendations'] : [];
-
+    obj['recommendations_length'] = obj['recommendations'].length;
     return obj;
   }
 
@@ -1358,7 +1364,7 @@ export class OpportunitiespageComponent implements OnInit {
 
       this.setTurlInParam();
   }
-  
+
   public expandanim(expandtag, type, tagName) {
 
 

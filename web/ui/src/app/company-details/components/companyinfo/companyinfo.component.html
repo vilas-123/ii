@@ -1,6 +1,6 @@
       <!-- ======================= overview section================ -->
 
-<div class="comanyinfo-section w-100" [style.padding-top.px]="headSpace" style="padding-bottom:80px">
+<div class="comanyinfo-section w-100" [style.padding-top.px]="headSpace" >
 
   <div class="ui doubling stackable grid container" id="container">
 
@@ -157,7 +157,7 @@
       <!-- ======================= ICT section================ -->
 
       <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-          data-title="ICT Expense Data Not Found" #expandtag  id="custom-padd">
+          data-title="ICT Expense Data Not Found" #expandtag  id="custom-padd" [ngClass]="{hideThis: ICThasdata}">
         <div class="ui segment h-100 w-100 dark-blue-bg icon-in-bg expense full-bg" [ngClass]="{loading: !showICT}">
             <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(expandtag,'open', 'expandtag')">
               <div class="card-header color-fff head-common-padd  toanim">ICT Expense
@@ -185,25 +185,12 @@
               <app-ict [ictDatas] = "ictData"></app-ict>
             </div>
         </div>
-
-        <div class="ui segment white-bg not-found-section absolute top-right in mediam"  *ngIf="ICThasdata">
-          <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">ICT Expense</span></div>
-          <div class="h-100 d-table w-100 text-center not-found-block">
-            <div class="d-table-cell" style="padding-top:24px" >
-              <!-- <img [src]="notfoundimg" alt=""> -->
-              <div class="not-found-text" >No Data Available</div>
-                <!-- <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button" >Request Data</button> -->
-            </div>
-          </div>
-        </div>
-
-
       </div>
 
       <!-- ======================= Total Revenue section================ -->
 
       <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-          #Revenuetag  id="custom-padd" >
+          #Revenuetag  id="custom-padd" [ngClass]="{hideThis: Revenuehasdata}">
         <div class="ui segment h-100 w-100 dark-blue-bg icon-in-bg million arrow-space full-bg" [ngClass]="{loading: !showRevenue}">
 
           <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(Revenuetag,'open', 'Revenuetag')">
@@ -234,43 +221,22 @@
           </div>
         </div>
 
-        <div class="ui segment blue-bg not-found-section absolute top-right in mediam"  *ngIf="Revenuehasdata">
-          <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Total Revenue</span></div>
-          <div class="h-100 d-table w-100 text-center not-found-block">
-            <div class="d-table-cell" style="padding-top:24px" >
-              <!-- <img [src]="notfoundimg" alt=""> -->
-              <div class="not-found-text" >No Data Available</div>
-                <!-- <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button" >Request Data</button> -->
-            </div>
-          </div>
-        </div>
 
       </div>
 
       <!-- ======================= Sharepoint section================ -->
 
-      <div class="eight wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd">
+      <div class="eight wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" [ngClass]="{hideThis: sharePointhasdata}">
         <div class="ui segment h-100 dark-blue-bg icon-in-bg sharepoint" [ngClass]="{loading: !showsharePoint}">
           <app-sharepoint-assets [sharePointData] = "sharePointData" [showcheckBox]="showcheckBox"></app-sharepoint-assets>
         </div>
-        <div class="ui segment dark-blue-bg not-found-section absolute top-right in mediam"  *ngIf="sharePointhasdata">
-          <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Sharepoint Assets</span></div>
-          <div class="h-100 d-table w-100 text-center not-found-block">
-            <div class="d-table-cell" style="padding-top:24px" >
-              <!-- <img [src]="notfoundimg" alt=""> -->
-              <div class="not-found-text" >No Data Available</div>
-                <!-- <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button" >Request Data</button> -->
-            </div>
-          </div>
-        </div>
-
       </div>
 
 
 
       <!-- ======================= News section================ -->
 
-      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag>
+      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{hideThis: newHasData}">
         <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !showNewsBlock}" style="overflow:hidden">
           <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open', 'newstag')">
               <div class="card-header color-fff head-common-padd">News</div>
@@ -296,22 +262,11 @@
           </div>
         </div>
 
-        <div class="ui segment blue-bg not-found-section absolute top-right in" *ngIf="newHasData">
-          <div class="card-header color-black head-common-padd absolute"><span class="color-fff">News</span></div>
-          <div class="h-100 d-table w-100 text-center not-found-block">
-            <div class="d-table-cell">
-              <img [src]="notfoundimg" alt="">
-              <div class="not-found-text">No Data Available</div>
-              <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button">Request Data</button>
-            </div>
-          </div>
-        </div>
-
       </div>
  
       <!-- ======================= SWAT analysi section================ -->
 
-      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag>
+      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{hideThis: swothasdata}">
         <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !ShowswotData}">
             <div id="slideClick" class=" thumbnailShow h-100 pointer " (click)="expandanim(swottag,'open', 'swottag')">
                 <div class="card-header color-fff head-common-padd">SWOT Analysis</div>
@@ -332,26 +287,13 @@
             </div>
             <div id="slideSection" class="slidehide companyinfo-news">
               <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(swottag,'close', 'swottag')">&times;</div>
-              
               <app-swotanalysi [swotData]="swotData"></app-swotanalysi>
             </div>
-        </div>
-                  
-
-        <div class="ui segment white-bg not-found-section absolute top-right in" *ngIf="swothasdata">
-          <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">SWOT Analysis</span></div>
-          <div class="h-100 d-table w-100 text-center not-found-block">
-            <div class="d-table-cell">
-              <img [src]="notfoundimg" alt="">
-              <div class="not-found-text">No Data Available</div>
-              <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button">Request Data</button>
-            </div>
-          </div>
         </div>
 
       </div>
 
-      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Strategytag>
+      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Strategytag [ngClass]="{hideThis: Strategyhasdat}">
         <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !ShowStrategyData}" style="overflow:hidden">
             <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Strategytag,'open', 'Strategytag')">
                 <div class="card-header color-fff head-common-padd">Strategy
@@ -397,21 +339,7 @@
               </div>
             </div>
           </div>
-           
-              <!-- <div class="menu-icon absolute top-right white"><i></i></div> -->
-        <div class="ui segment white-bg not-found-section absolute top-right in" *ngIf="Strategyhasdat">
-          <div class="card-header color-black head-common-padd absolute">
-            <span class="color-light-red">Strategy</span>
-            <span class="new-point color-fff"><a class="ui mini empty circular label light-red" id="point-status"></a> 13 NEW </span>
-          </div>
-          <div class="h-100 d-table w-100 text-center not-found-block">
-            <div class="d-table-cell">
-              <img [src]="notfoundimg" alt="">
-              <div class="not-found-text">No Data Available</div>
-              <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button">Request Data</button>
-            </div>
-          </div>
-        </div>
+
       </div>
 
       <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag>
@@ -461,56 +389,12 @@
 </div>
 
 
-<!-- <div class="comanyinfo-section w-100" style="padding-bottom:80px">
-  <div class="ui doubling stackable grid container" id="container" *ngIf="newDataReqArr">
-    <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of newDataReqArr" >
+<div class="comanyinfo-section w-100" style="padding-bottom:80px">
+  <div class="ui doubling stackable grid container" id="container" *ngIf="toRequestSentDataArr.length">
+    <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of toRequestSentDataArr" >
         <div class="ui segment dark-blue-bg in small text-center " id="not-found-section">
           <div class=" color-fff pull-left"><span>{{item.name | titlecase}}</span></div>
-          <div class="pull-right" [ngClass]="{dataoverlay: item.newArray.length === 0}" *ngIf="userType == 'analyst'; else normalUser">
-            <span class="stor-icon pointer"  style="top:4px" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" *ngIf="item.newArray.length">
-              <img [src]="store_icon" style="width:100%!important;" alt=""><span class="icon-count color-fff">{{item.newArray.length}}</span>
-            </span>
-          </div>
-
-          <ng-template #normalUser >
-            <button #requestTag (click)="sendDataReq(requestTag,item.key,item.newArray)"
-                    [ngClass]="{notallowed: item.newArray.length != 0}"
-                    class="request-btn ui button pull-right" style="margin: 0 !important;">
-              <span *ngIf="item.newArray.length == 0; else nottag">Request Data</span>
-              <ng-template #nottag>
-                  Request Sent
-              </ng-template>
-            </button>
-          </ng-template>
-
-          <ng-template let-popup #popupTemplate>
-            <div class="content">
-              <table class="ui celled table">
-                <thead>
-                  <tr>
-                    <th>
-                        <h5>User Name</h5>
-                    </th>
-                    <th>
-                      <h5>Time</h5>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let product of item.newArray">
-                    <td>
-                        {{product.username | titlecase}}
-                    </td>
-                    <td>
-                      {{product.time | date :'medium'}}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </ng-template>
-
         </div>
     </div>
     </div>
-  </div> -->
+  </div>

@@ -215,8 +215,7 @@ class MongoReader(object):
                     }}}}]))
                 if maroon_data and maroon_data[0].get("product_list",[]):
                     response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
-
-                sfleals_data = self.sfleads_collection.find({"Company": parameter_dict["sfdc_name"], "Solution_Interested_In__c":{"$ne": None}}, {"_id":0})
+                sfleals_data = self.sfleads_collection.find({"$or":[{"Company": parameter_dict["sfdc_name"]},{"Account__c": parameter_dict["sfdc_id"]}], "Solution_Interested_In__c":{"$ne": None}}, {"_id":0})
                 if sfleals_data.count():
                     response["leads"] = list(sfleals_data)
         except Exception as e:

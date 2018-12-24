@@ -88,7 +88,7 @@ class ICP_DATA(object):
         try:
             leads_data = diary.get("icp_prediction",{}).get("leads",[])
             solution_value = soltion_lob_mapping.get(self.blended_intent_map.get(erg_product['Product'].upper(),{}).get('Intent_Category',""))
-            valid_open_leads = filter(lambda x:x.get("Status","") == "Open" and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
+            valid_open_leads = filter(lambda x:x.get("Status","") in ["Open"] and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
             if valid_open_leads:
                 open_lead = "yes"
         except Exception as e:
@@ -230,18 +230,21 @@ class ICP_DATA(object):
     def engagment_rating(self,icp_basic):
         value = 0
         icp_basic = dict(map(lambda x: (x["key"],x["value"]),icp_basic))
-        if icp_basic["engagment_on_tcl_website"] == "yes" == icp_basic["engagment_on_other websites/journals/review portals"]:
-            value += 1
-        elif icp_basic["engagment_on_tcl_website"] == "yes" or icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
-            value += 0.5
-
-        if icp_basic["degree_of_account's_focus"].startswith(("Focusing","Engaging")):
-            value += 1
-        elif icp_basic["degree_of_account's_focus"].startswith(("Qualifying","Researching")):
-            value += 0.5
-
-        # if icp_basic["related_open_opportunity/lead?"] == "yes":
+        # if icp_basic["engagment_on_tcl_website"] == "yes" == icp_basic["engagment_on_other websites/journals/review portals"]:
         #     value += 1
+        # elif icp_basic["engagment_on_tcl_website"] == "yes" or icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
+        #     value += 0.5
+        if icp_basic["degree_of_account's_focus"].startswith(("Focusing")):
+            value += 1
+        elif icp_basic["degree_of_account's_focus"].startswith(("Engaging")):
+            value += 0.75
+        elif icp_basic["degree_of_account's_focus"].startswith(("Qualifying")):
+            value += 0.5
+        elif icp_basic["degree_of_account's_focus"].startswith(("Researching")):
+            value += 0.25
+
+        if icp_basic["related_open_opportunity/lead?"] == "yes":
+            value += 1
 
         if icp_basic["account_engaging_above_threshold"] == "yes":
             value += 1
@@ -374,19 +377,36 @@ class ICP_DATA(object):
     def generate_insights(self, diary, data_to_send):
         asmi_statements = []
         try:
-            intent_cat_order = ["Engaging", "Qualifying", "Focusing", "Researching", "Unestablished"]
+            vendor_lob_mapping = {"Network":"Network Services","Mobility":"MSS","Cloud & Hosting":"Cloud and DC","UCC":"UCC"}
+            intent_cat_order = ["Engaging", "Focusing", "Qualifying", "Researching", "Unestablished"]
             if diary.get("response",{}) and data_to_send.get("propensity_grid_matrix",{}):
                 threshold_value = str(1 if data_to_send["propensity_grid_matrix"]["y"] == 1 else 3)
                 propensity_grid_data = deepcopy(diary.get("response",{}))
                 for product_name, info in propensity_grid_data.items():
                     modified_info = {i['key']:i["value"] for i in info}
                     propensity_grid_data[product_name] = modified_info
-                high_icp_products = dict(filter(lambda x:x[1].get("icp_fitment") == threshold_value and x[1].get("degree_of_account's_focus",""), propensity_grid_data.items()))
+                high_icp_products = dict(filter(lambda x:x[1].get("icp_fitment") == threshold_value, propensity_grid_data.items()))
                 if high_icp_products:
-                    valid_product = sorted(high_icp_products.items(), key=lambda x:(int(x[1]['Engagment_rating']), - intent_cat_order.index(x[1]["degree_of_account's_focus"].split(":")[0])), reverse=True)[0]
-                    desc = " ".join(valid_product[1]["degree_of_account's_focus"].split(":")[1:]).strip().lower()
-                    intent_insight = "{company_name} is a good candidate for {product_name} and the {intent_desc}".format(company_name=diary["sfdc_name"], product_name=str(valid_product[0]), intent_desc=desc)
-                    asmi_statements.append(intent_insight)
+                    valid_product = sorted(high_icp_products.items(), key=lambda x:int(x[1]['Engagment_rating']), reverse=True)[0]
+                    valid_product_name, valid_product_dict = valid_product[0], valid_product[1]
+                    intent_exists_products = dict(filter(lambda x:x[1].get("degree_of_account's_focus",""), high_icp_products.items()))
+                    if intent_exists_products:
+                        valid_product = sorted(intent_exists_products.items(), key=lambda x:(int(x[1]['Engagment_rating']), - intent_cat_order.index(x[1]["degree_of_account's_focus"].split(":")[0])), reverse=True)[0]
+                        valid_product_name, valid_product_dict = valid_product[0], valid_product[1]
+                        desc = " ".join(valid_product_dict["degree_of_account's_focus"].split(":")[1:]).strip().lower()
+                        intent_insight = "{company_name} is a good candidate for {product_name} and the {intent_desc}".format(company_name=diary["sfdc_name"], product_name=str(valid_product_name), intent_desc=desc)
+                        asmi_statements.append(intent_insight)
+
+                    if valid_product_dict.get("related_open_opportunity/lead?","") == "yes":
+                        leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
+                        asmi_statements.append(leads_insights)
+
+                    vendor_lob = vendor_lob_mapping.get(self.blended_intent_map.get(valid_product_name,{}).get('Intent_Category',""),"")
+                    if diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
+                        accounts_data = diary["icp_prediction"]["vendor_data"][vendor_lob]
+                        vendor_products = list(set(sum(map(lambda x:map(lambda y:y["product_name"], x["products_list"]), accounts_data['accounts_info']),[])))
+                        vendor_insight = "{company_name} is currently using {product_names}.".format(company_name=diary["sfdc_name"], product_names=", ".join(vendor_products))
+                        asmi_statements.append(vendor_insight)
         except Exception as e:
             print "Error in generate_insights:\n", traceback.format_exc(), e
         return asmi_statements
@@ -457,11 +477,11 @@ class ICP_DATA(object):
                     {
                      "key":"account_engaging_above_threshold",
                      "value": self.get_relative_threshold(diary, erg_product)
+                    },
+                    {
+                     "key":"related_open_opportunity/lead?",
+                     "value": self.related_open_opportunity_lead(diary, erg_product)
                     }
-                    # {
-                    #  "key":"related_open_opportunity/lead?",
-                    #  "value": self.related_open_opportunity_lead(diary, erg_product)
-                    # }
                 ]
                 diary["response"][erg_product["Product"]].append(
                     {
@@ -1206,9 +1226,9 @@ class ICP_RULES(object):
         #
         # print "---> No of Employees"
         # [
-        #     "750-50,000", 
-        #     ">500", 
-        #     "750-10,000", 
+        #     "750-50,000",
+        #     ">500",
+        #     "750-10,000",
         #     "750-5,000"
         # ]
         try:
@@ -1231,7 +1251,7 @@ class ICP_RULES(object):
         except Exception:
             exception_import_pdb()
         return any(result)
-    
+
     def get_range(self,number_list,operator,min_limit,max_limit):
         range_list = []
         if operator == ">":
@@ -1250,7 +1270,7 @@ class ICP_RULES(object):
             else:
                 range_list = list(number_list)
         return range_list
-        
+
     def hq_interface(self,diary,erg_product,rulebase_score):
         erg_product["HQ"]["condition"] = filter(lambda x: x not in ["","NA","N/A",None], erg_product["HQ"]["condition"])
         # print "HQ:",erg_product["HQ"]["condition"]

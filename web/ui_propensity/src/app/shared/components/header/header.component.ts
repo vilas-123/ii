@@ -31,7 +31,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showmsg:any = false;
   showcheckbox = false;
   opSubscription : Subscription;
-  opListSubscription : Subscription;
+  opListSubscription : Subscription; 
   opPrSubscription : Subscription;
   Subscription : Subscription;
   mailerpopup:boolean = false;

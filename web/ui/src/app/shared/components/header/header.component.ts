@@ -49,7 +49,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // public url = 'http://35.230.19.148:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
   // public url = 'http://115.110.89.110:7054/autocomplete'; 
-
+ 
   public search = '';
 
     public size:ModalSize = ModalSize.Normal;
@@ -84,6 +84,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // ngOnChanges(changes: SimpleChanges){
   //   console.log('sdsddd => ',this.route.url)
   // }
+  
   ngOnInit() { 
     
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];

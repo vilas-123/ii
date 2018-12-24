@@ -50,34 +50,36 @@ class Helper(object):
         source_req_obj = self.sourceSessionObject(source_name) if session_obj_needed else requests
         hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
         request_status = 400
-        if url.startswith("http:") or url.startswith("https:"):
+        if source_req_obj:
+            if url.startswith("http:") or url.startswith("https:"):
+                try:
+                    if headers:
+                        response = source_req_obj.get(url,proxies=self.proxy_dict,headers = headers,timeout= timeout)
+                    else:
+                        response = source_req_obj.get(url,proxies=self.proxy_dict,timeout= timeout)
+                    request_status = response.status_code
+                except Exception:
+                    response = {} if type_json else ""
+            else:
+                t1_link,t2_link  = "http://"+url,"https://"+url
+                try:
+                    if headers:
+                        response = source_req_obj.get(t1_link,proxies=self.proxy_dict,headers = headers, timeout= timeout)
+                    else:
+                        response = source_req_obj.get(t1_link,proxies=self.proxy_dict,timeout= timeout)
+                    request_status = response.status_code
+                except requests.exceptions.InvalidURL:
+                    hostname,request_status,response = self.requestHandler(source_name,t2_link,timeout,headers,type_json,session_obj_needed)
+                except requests.exceptions.Timeout:
+                    hostname,request_status,response = self.requestHandler(source_name,t2_link,timeout,headers,type_json,session_obj_needed)
+                except Exception:
+                    response = response = {} if type_json else ""
             try:
-                if headers:
-                    response = source_req_obj.get(url,proxies=self.proxy_dict,headers = headers,timeout= timeout)
+                if type_json:
+                    response = response.json()
                 else:
-                    response = source_req_obj.get(url,proxies=self.proxy_dict,timeout= timeout)
-                request_status = response.status_code
+                    response = response.content
             except Exception:
                 response = {} if type_json else ""
-        else:
-            t1_link,t2_link  = "http://"+url,"https://"+url
-            try:
-                if headers:
-                    response = source_req_obj.get(t1_link,proxies=self.proxy_dict,headers = headers, timeout= timeout)
-                else:
-                    response = source_req_obj.get(t1_link,proxies=self.proxy_dict,timeout= timeout)
-                request_status = response.status_code
-            except requests.exceptions.InvalidURL:
-                hostname,request_status,response = self.requestHandler(source_name,t2_link,timeout,headers,type_json,session_obj_needed)
-            except requests.exceptions.Timeout:
-                hostname,request_status,response = self.requestHandler(source_name,t2_link,timeout,headers,type_json,session_obj_needed)
-            except Exception:
-                response = response = {} if type_json else ""
-        try:
-            if type_json:
-                response = response.json()
-            else:
-                response = response.content
-        except Exception:
-            response = {} if type_json else ""
+        else: response = {} if type_json else ""
         return hostname,request_status, response

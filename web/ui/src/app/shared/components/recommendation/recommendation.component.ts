@@ -42,6 +42,17 @@ export class RecommendationComponent implements OnChanges {
 
     }
 
+    if(this.recommendations.widget_key == "competitors_data"){
+      if(!this.common.isEmpty(this.recommendations['recommendations'])){
+        this.recommendationsList = this.recommendations['recommendations'];
+        this.common.competitorsRecommendations = this.recommendations['recommendations'];
+        this.flag= this.recommendations['recommendations'];
+      } else {
+        this.recommendationsList = this.common.competitorsRecommendations ? this.common.competitorsRecommendations : [];
+      }
+
+    }
+
     if(this.recommendations.widget_key == "relationship_analysis"){
       if(!this.common.isEmpty(this.recommendations['recommendations'])){
         this.recommendationsList = this.recommendations['recommendations'];
@@ -81,6 +92,7 @@ export class RecommendationComponent implements OnChanges {
     if(!this.common.isEmpty(this.recommendations)){
       if(!this.common.isEmpty(this.recommendations['recommendations'])){
         this.recommendationsList = this.recommendations['recommendations'];
+        console.log("gggg11", this.recommendations['recommendations']);
       } else {
         this.recommendationsList = [];
       }

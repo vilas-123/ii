@@ -1,0 +1,31 @@
+
+<div class="card-header color-black head-common-padd"><span class="color-light-red">Recommendations</span><br>
+  <span class="new-point">
+    <a class="ui mini empty circular label light-red" id="point-status"></a> 2 NEW
+  </span>
+</div>
+<div class="recommendations-list dotlist">
+  <ul class="ui list">
+    <li *ngFor="let item of recommendationslist">
+      <div class="dotlist-div">
+        <div class="dotlist-msg">{{item.dotlist_msg}}</div>
+        <div class="dotlist-detail">By <span class="dotlisted-name">{{item.dotlisted_name}}</span>
+           <span class="dotlist-date">{{item.dotlist_date | date}}</span></div>
+      </div>
+    </li>
+  </ul>
+</div>
+<div class="menu-icon absolute top-right black"><i></i></div>
+<div class="arrow bottom-right absolute black">
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+    <defs>
+      <style>
+        .cls-1 {
+          fill: #4c4c4c;
+          fill-rule: evenodd;
+        }
+      </style>
+    </defs>
+    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+  </svg>
+</div>

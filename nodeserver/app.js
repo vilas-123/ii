@@ -1000,7 +1000,7 @@ app.get('/ui/salesforce', function(req,res){
       } else  {
           req.session.email = "sanjeev.nair2@tatacommunications.com"
           req.session.username = 'sanjeev';
-          req.session.type = "analyst"
+          req.session.type = "normal"
           req.session.user_id = 4;
           req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       }

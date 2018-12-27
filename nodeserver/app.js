@@ -963,7 +963,53 @@ app.get('/ui/propensity', function(req,res){
 
 });
 
+/*
+* added for redirect to salesforce app page with auth
+*/
+app.get('/ui/salesforce', function(req,res){
+    // TODO: add auth code here
+        req.session.prev_path = "";
+        req.session.prev_path = req.originalUrl;
 
+        if(req.query.tUrl) {
+          req.session.prev_path = req.query.tUrl.replace('%23', '#');
+        }
+
+
+    // console.log("login flag ==>", config.production_server);
+    //  if (config.production_server){                //explicity for server
+    if (false){
+        if (req.isAuthenticated()) {
+
+          var invalid_user = checkUserValidation(req.session.passport.user);
+          if (!invalid_user) {
+              return res.redirect('/notaccess');
+          } else {
+            if (req.session.username && req.session.type ) {
+                //if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+                //    req.session.email = "vineet.anshuman@tatacommunications.com"
+                //}
+                getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+                res.render('asmiv2-propensity', {message: ''});
+                return;
+            }
+          }
+       } else {
+         res.redirect('/');
+       }
+      } else  {
+          req.session.email = "sanjeev.nair2@tatacommunications.com"
+          req.session.username = 'sanjeev';
+          req.session.type = "normal"
+          req.session.user_id = 4;
+          req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      }
+      if (req.session.username && req.session.type ) {
+          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+          res.render('asmiv2-salesforce', {message: ''});
+      }
+
+});
 
 app.get('/platform',ensureAuthenticated, function(req,res){
 

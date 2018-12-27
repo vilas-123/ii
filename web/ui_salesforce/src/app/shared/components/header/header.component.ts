@@ -43,7 +43,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   mainLoader: boolean = true;
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
-  isPropensityUrl:boolean = false; 
+  isPropensityUrl:boolean = false;  
   goToPropensityHome:boolean = false 
 
   // public url = 'http://35.230.19.148:7054/autocomplete';

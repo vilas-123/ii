@@ -62,7 +62,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private route: ActivatedRoute,
     public modalService:SuiModalService,
 
-    )
+    ) 
     {
       this.common.currentType.subscribe(type => this.type = type)
       this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
@@ -227,14 +227,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
   generatePPT(popup:IPopup) {
     popup.close();
     this.pptPopup = true;
+    console.log('----------------------------------->');
+    this.opService.getpptData().subscribe(data => { console.log('emit data======>',data)});
   }
 
+  closeVallfunn(e){
+    this.pptPopup = e;
+  }
 
   
   getList(popup:IPopup) {
     this.mainLoader = true;
     this.opService.requestEmailerList(this.common.opportunityId);
-
   }
   hideMailerPopup(vall) {
     this.mailerpopup = vall;

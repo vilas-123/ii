@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { CommonServiceService } from '../../services/common/common-service.service';
 
 @Component({
@@ -14,6 +14,8 @@ export class GeneratePPTComponent implements OnInit {
   headerHt: number;
   resultHT: number;
   headSpace: number;
+  @Output() closeVall = new EventEmitter();
+    
   constructor(private common : CommonServiceService) { }
 
   ngOnInit() {
@@ -26,24 +28,32 @@ export class GeneratePPTComponent implements OnInit {
       this.headSpace = this.headerHt;
     }
   }
-
+ 
   ngOnChanges(changes: SimpleChanges) {
     if(!this.common.isEmpty(this.pptdata)){
-      this.newData = Object.assign([],this.pptdata)
+      console.log('=====>pptdata',this.pptdata);
+      this.newData = this.pptdata
+      console.log('=====>newData',this.newData);
     }
-    
+   
   }
   
   setCheckboxVall(i,valname,valtype){
     console.log('=====>',i,valname,valtype);
-    if(this.newData.indexOf(i) != -1){
-      this.newData[i] = {name:valname,key:'heatmapData',type:valtype}
-    }
-    console.log('=====>',this.pptdata);
-    console.log('=====>',this.newData);
+    // if(this.newData.indexOf(i) !== -1){
+      // this.newData[i] = {name:valname,key:'heatmapData',type:valtype}
+      console.log('=====> call',this.newData[i])
+    // }
+    console.log('=====>pptdata',this.pptdata);
+    console.log('=====>newData',this.newData);
   }
+
   sendpptreq() {
     console.log('call');
   }
   
+  closeppt() {
+    this.closeVall.emit(false);
+  }
+
 }

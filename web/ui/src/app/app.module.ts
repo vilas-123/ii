@@ -19,7 +19,7 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
 
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
   ],
   imports: [
     BrowserModule,

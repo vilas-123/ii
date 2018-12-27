@@ -1,0 +1,26 @@
+
+<div class="comanyinfo-section w-100 analysisPopup" style="z-index: 9999;"  [style.top.px]="headSpace">
+  <div class="ui doubling stackable grid container"  id="container">
+    <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
+      <div class="ui segment h-100 white-bg in">
+        <div class="close pointer color-fff absolute top-right" style="top: 1.6rem;right: 1rem;">&times;</div>
+
+        <div class="w-100 pull-left">
+          <div class="mailerHead w-100 pull-left">Generate PPT</div>
+          <div class="w-100 pull-left" style="padding:20px 0;">
+            <div class="custom-widgt active" *ngFor="let item of newData;index as i" style="padding: 0px;" [ngClass]="{active: item.key}" (click)='setCheckboxVall(i,item.name,item.key)'>
+              <sui-checkbox style="padding: 10px;" class="w-100" [(ngModel)]="item.key" [ngModelOptions]="{standalone: true}">
+                <p class="checkboxinnertext">{{item.name}}s</p>
+              </sui-checkbox>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-100 pull-left" style="padding:20px 0">
+            <button class="ui button pull-right SaveandPreviewbtn addbtn" style="background: #fff !important;margin-right: 15px !important;" (click)="sendpptreq();">Send Request</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div> 

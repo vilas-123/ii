@@ -23,6 +23,7 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
 import { IctComponent } from '../company-details/components/ict/ict.component';
 import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
 import { AccountNameComponent } from '../home/components/account-name/account-name.component';
+import { GeneratePPTComponent } from './components/generate-ppt/generate-ppt.component';
 
 
 @NgModule({
@@ -41,8 +42,8 @@ import { AccountNameComponent } from '../home/components/account-name/account-na
     PdfViewerModule,
     ChartsModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent,GeneratePPTComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent,GeneratePPTComponent],
   entryComponents: [ModalPopupComponent]
 })
 export class SharedModule {

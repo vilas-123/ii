@@ -328,7 +328,6 @@ export class CompanyinfoComponent implements OnInit {
 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
-    console.log('=====================>',this.toRequestSentDataArr);
   }
 
 

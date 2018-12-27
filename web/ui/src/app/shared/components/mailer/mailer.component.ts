@@ -92,7 +92,7 @@ export class MailerComponent implements OnInit, OnChanges {
     //   this.opSubscription.unsubscribe();
     // }
   }
-  ngOnInit() {
+  ngOnInit() { 
 
     this.emailForm = this.fb.group({
       toEmail: ['', [Validators.required,this.emailValidator()]],

@@ -211,6 +211,26 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }
       });
   }
+
+
+  pptPopup:boolean = false;
+  pptdata:any = [
+    {name:'ICT Expense',key:'ict_data',type:true},
+    {name:'News',key:'recent_development_data',type:true},
+    {name:'Total Revenue',key:'total_revenue',type:true},
+    {name:'SWOT Analysis',key:'swotData',type:true},
+    {name:'Strategy',key:'StrategyData',type:true},
+    {name:'Sharepoint Assets',key:'sharePointData',type:true},
+    {name:'Geographical Presence',key:'heatmapData',type:true}
+  ];
+  
+  generatePPT(popup:IPopup) {
+    popup.close();
+    this.pptPopup = true;
+  }
+
+
+  
   getList(popup:IPopup) {
     this.mainLoader = true;
     this.opService.requestEmailerList(this.common.opportunityId);

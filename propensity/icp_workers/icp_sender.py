@@ -1463,7 +1463,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             if ASMI_FLOW_CALL:
                 data_to_send["insights"] = self.generate_insights(diary, data_to_send)
                 data_to_send["mql_data"] = self.get_mql_data(diary, data_to_send)
-                data_to_send["vendor_data"] = diary.get("icp_prediction",{}).get("vendor_data",{})
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
                 # print json.dumps({
                 #     "product_propensity_grid" : data_to_send["product_propensity_grid"],

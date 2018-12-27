@@ -25,6 +25,23 @@ class GetReutersData(Helper):
         self.gm_worker.register_task(str(self.config["reuters_login"]), self.getCompanyTicker)
         self.telegram_alarm = TelegramAlarm()
 
+    
+    def storeInMongo(self,company_data,timestamp):
+        try:
+            data_to_mongo = {
+                "operation" : "storeNameResolution",
+                "collection_name" : "nameresolution_fizzle" ,
+                "SFAccounts_Name" :  company_data["SFAccounts_Name"],
+                "SFAccounts_Id" : company_data["SFAccounts_Id"],
+                "crawl_timestamp" : str(timestamp),
+                "source_name" : "reuters"
+                    }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["reuters_login"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
@@ -42,6 +59,10 @@ class GetReutersData(Helper):
                     print "\tSearch term: ", search_name
                     url = "http://in.reuters.com/finance/stocks/lookup?searchType=any&comSortBy=marketcap&sortBy=&dateRange=&search="+search_name
                     _, status_code, response = self.requestHandler("reuters", url)
+                    if status_code != 200:
+                        print "Session Expired..", status_code
+                        self.storeInMongo(company_entity,data.get("timestamp",""))
+                    
                     if status_code == 200:
                         soup = BeautifulSoup(response, "lxml")
                         DataGrid = soup.find('table')

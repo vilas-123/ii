@@ -29,6 +29,23 @@ class GetYahooFinanceData(Helper):
         error_dict = {"worker_name" : str(self.config["yahoo_finance_login"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
+    def storeInMongo(self,company_data,timestamp):
+        try:
+            data_to_mongo = {
+                "operation" : "storeNameResolution",
+                "collection_name" : "nameresolution_fizzle" ,
+                "SFAccounts_Name" :  company_data["SFAccounts_Name"],
+                "SFAccounts_Id" : company_data["SFAccounts_Id"],
+                "crawl_timestamp" : str(timestamp),
+                "source_name" : "yahoo_finance"
+                    }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+    
+    
     def getCompanyTicker(self , gjob, gdata):
         data = json.loads(gdata.data)
         companies_list = data["companies_list"]
@@ -49,6 +66,11 @@ class GetYahooFinanceData(Helper):
                     dict_company_name_ticker = {}
                     url = 'https://in.finance.yahoo.com/_finance_doubledown/api/resource/searchassist;searchTerm='+search_name
                     _, status_code, comp_details = self.requestHandler("yahoo_finance", url, timeout=10, type_json=True, headers=headers)
+                    if status_code != 200:
+                        print "Session Expired..", status_code
+                        self.storeInMongo(company_entity,data.get("timestamp",""))
+                    
+                    
                     if status_code == 200 and comp_details.get("items",[]):
                         list_compName_symbols = comp_details["items"]
                         for comp_details in list_compName_symbols:

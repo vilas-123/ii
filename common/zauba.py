@@ -41,6 +41,23 @@ class companySearchResultsZauba(Helper):
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
 
+    def storeInMongo(self,company_data,timestamp):
+        try:
+            data_to_mongo = {
+                "operation" : "storeNameResolution",
+                "collection_name" : "nameresolution_fizzle" ,
+                "SFAccounts_Name" :  company_data["SFAccounts_Name"],
+                "SFAccounts_Id" : company_data["SFAccounts_Id"],
+                "crawl_timestamp" : str(timestamp),
+                "source_name" : "zuaba"
+                    }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+    
+    
     def dataCrawler(self, gjob, gdata):
         '''Extracting list of companies and their site links for the given company name'''
         data = json.loads(gdata.data)
@@ -57,6 +74,11 @@ class companySearchResultsZauba(Helper):
                     print "\tSearch term: ", user_company
                     url = 'https://www.zaubacorp.com/companysearchresults/'+user_company
                     _, status_code, response = self.requestHandler("zauba", url)
+                    if status_code != 200:
+                        print "Session Expired..", status_code
+                        self.storeInMongo(company_entity,data.get("timestamp",""))
+                    
+                    
                     if status_code == 200:
                         soup = BeautifulSoup(response,'lxml')
                         table_data = soup.find("table",{"id":"results"})

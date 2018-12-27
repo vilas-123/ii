@@ -20,7 +20,7 @@ export class ProductPropensityGridComponent implements OnInit {
   headSpace: number;
   accId = 0;
   opSubscription : Subscription;
-  
+   
   logo: any = '';
   account_name: any = '';
   lob_names: any = [];
@@ -79,8 +79,10 @@ export class ProductPropensityGridComponent implements OnInit {
   HeadReq: Subscription;
   ictReq: Subscription;
   charReq: Subscription;
-
- 
+  mqlData:any = {};
+  mqlArr: any[];
+  mqlloader:boolean = true;
+  mqlhasdata:boolean = false;
   constructor( 
       private scrollService: ScrollToService,
       private propensityService:ProductPropensityGridService,
@@ -230,6 +232,15 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.weeklyHasData = true;
               }
 
+              if(!this.common.isEmpty(msg.mql_data)){
+                this.mqlData = Object.assign({},msg.mql_data);
+                this.setMQLData(this.mqlData);
+                this.mqlloader = false;
+                this.mqlhasdata = false;
+              }else {
+                this.mqlhasdata = true;
+                this.mqlloader = false;
+              }
               
 
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid)) {
@@ -272,12 +283,16 @@ export class ProductPropensityGridComponent implements OnInit {
 
   }
 
+  public setMQLData(data){
+    this.mqlArr = []
+    for (const key in data) {
+      if (data.hasOwnProperty(key)) {
+        this.mqlArr.push({name: key,vall:data[key]});
+      }
+    }
+    console.log('mqlArr=====>',this.mqlArr);
+  }
  
-
-
-  
-
-
   public createContractTable(object){
     // console.log('contracts_info_data',object);
     for (const key in object) {

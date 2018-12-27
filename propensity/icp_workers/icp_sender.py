@@ -243,7 +243,7 @@ class ICP_DATA(object):
         elif icp_basic["degree_of_account's_focus"].startswith(("Researching")):
             value += 0.25
 
-        if icp_basic["related_open_opportunity/lead?"] == "yes":
+        if icp_basic["related_open_lead?"] == "yes":
             value += 1
 
         if icp_basic["account_engaging_above_threshold"] == "yes":
@@ -397,7 +397,7 @@ class ICP_DATA(object):
                         intent_insight = "{company_name} is a good candidate for {product_name} and the {intent_desc}".format(company_name=diary["sfdc_name"], product_name=str(valid_product_name), intent_desc=desc)
                         asmi_statements.append(intent_insight)
 
-                    if valid_product_dict.get("related_open_opportunity/lead?","") == "yes":
+                    if valid_product_dict.get("related_open_lead?","") == "yes":
                         leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
                         asmi_statements.append(leads_insights)
 
@@ -411,6 +411,20 @@ class ICP_DATA(object):
             print "Error in generate_insights:\n", traceback.format_exc(), e
         return asmi_statements
 
+    def get_mql_data(self, diary, data_to_send):
+        mql_data = {}
+        valid_vars = ["Marketing Qualified Lead","Qualified"]
+        try:
+            leads_data = diary["icp_prediction"]["leads"]
+            qualified_leads = filter(lambda x:x.get("Status","") in valid_vars and x["Solution_Interested_In__c"], leads_data)
+            for each in qualified_leads:
+                solutions_list = each["Solution_Interested_In__c"].split(";")
+                for lob_name in solutions_list:
+                    mql_data.setdefault(lob_name,[]).append(each["Name"])
+        except Exception as e:
+            print "Error in get_mql_data:\n", traceback.format_exc(), e
+        return mql_data
+
     def modify_data(self, data, matrix):
         modified_data = {}
         try:
@@ -420,7 +434,7 @@ class ICP_DATA(object):
                 "engagment_on_other websites/journals/review portals": "Engagment on other Websites/ Journals/ Review portals",
                 "degree_of_account's_focus":"Degree of Account's focus",
                 "account_engaging_above_threshold": "Account engaging above relative threshold?",
-                "related_open_opportunity/lead?": "Related Open Opportunity/Lead?"
+                "related_open_lead?": "Related Open Lead?"
                 }
             for product_name, info in data.items():
                 modified_data[product_name] = {}
@@ -479,7 +493,7 @@ class ICP_DATA(object):
                      "value": self.get_relative_threshold(diary, erg_product)
                     },
                     {
-                     "key":"related_open_opportunity/lead?",
+                     "key":"related_open_lead?",
                      "value": self.related_open_opportunity_lead(diary, erg_product)
                     }
                 ]
@@ -1448,6 +1462,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             if ASMI_FLOW_CALL:
                 data_to_send["insights"] = self.generate_insights(diary, data_to_send)
+                data_to_send["mql_data"] = self.get_mql_data(diary, data_to_send)
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
                 # print json.dumps({
                 #     "product_propensity_grid" : data_to_send["product_propensity_grid"],

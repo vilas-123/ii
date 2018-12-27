@@ -40,6 +40,23 @@ class DiscoverLogin(Helper):
 		error_dict = {"worker_name" : str(self.config["discover_login"]), "error_desc" : str(error)}
 		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
+	
+	def storeInMongo(self,company_data,timestamp):
+		try:
+			data_to_mongo = {
+				"operation" : "storeNameResolution",
+				"collection_name" : "nameresolution_fizzle" ,
+				"SFAccounts_Name" :  company_data["SFAccounts_Name"],
+				"SFAccounts_Id" : company_data["SFAccounts_Id"],
+				"crawl_timestamp" : str(timestamp),
+				"source_name" : "discover"
+			}
+			stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+			if not stored_data:
+				print ("FAILED TO SAVE IN MONGO")
+		except Exception:
+			print traceback.format_exc()
+	
 	def run(self, gearman_job, job):
 		print "Inside DiscoverLogin"
 		data = json.loads(job.data)
@@ -52,7 +69,7 @@ class DiscoverLogin(Helper):
 				discover_results = []
 				for company_name in company_entity["search_names"]:
 					print "\tSearch term: ", company_name
-					discover_results.extend(self.discoverCall(company_name))
+					discover_results.extend(self.discoverCall(company_name,company_entity,data))
 
 				intermediate_results = {i["site_link"]["discover"]:i for i in discover_results}.values()
 				intermediate_results = sorted(intermediate_results, key=lambda x: (-x["revenue"],len(x['company_name']),x["company_name"]))
@@ -70,22 +87,27 @@ class DiscoverLogin(Helper):
 		print "------"*20
 		return json.dumps({})
 
-	def discoverCall(self,company_name):
+	def discoverCall(self,company_name,company_entity,data):
 		output = []
 		try:
 			company_name = company_name.lower()
 			discover_link = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?{}".format(urllib.urlencode({"searchString":company_name}))
 			_, status_code, result_dict = self.requestHandler("discover", discover_link, timeout=15, type_json=True,session_obj_needed=True)
+			if status_code != 200:
+				print "Session Expired..", status_code
+				self.storeInMongo(company_entity,data.get("timestamp",""))
+			
+			
 			if status_code == 200 and result_dict and result_dict.get("_embedded",{}).get("quickSearchResultList",[]):
 				company_search = filter(lambda x:x.get("entityType","")=="COMPANY" and x.get("id",0), result_dict["_embedded"]["quickSearchResultList"])
-				output = self.searchResult(company_search, company_name)
+				output = self.searchResult(company_search, company_name,company_entity,data)
 			else:
 				print "Session Expired..", status_code
 		except Exception:
 			print "Error in discoverCall :",traceback.format_exc()
 		return output
 
-	def searchResult(self,result_dict, company_name):
+	def searchResult(self,result_dict, company_name,company_entity,data):
 		cln_obj = Cleaner()
 		output = []
 		discover_data_link = "https://go.discoverydb.com/eui/api/rest/companies/{}"
@@ -97,7 +119,12 @@ class DiscoverLogin(Helper):
 					company_info = mongodata.get("raw_data",{}).get("main_data",{}) if mongodata else {}
 					if not company_info:
 						print "getting data.. ", each["displayName"]
+						
 						_, status_code, response = self.requestHandler("discover", discover_data_link.format(str(each["id"])), timeout=15, type_json=True,session_obj_needed=True)
+						if status_code != 200:
+							print "Session Expired..", status_code
+							self.storeInMongo(company_entity,data.get("timestamp",""))
+						
 						if status_code == 200 and response:
 							company_info = response
 							self.gm_client.submit_job("save_raw_data_discover", json.dumps({"raw_data":company_info, "link":discover_data_link.format(str(each["id"]))}), background= True)

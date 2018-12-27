@@ -367,9 +367,10 @@ io.sockets.on("connection", function(socket) {
      * this event added for send data ppt on platform
      */
      socket.on('tata_ppt', function(data){
-         // console.log("\n\t path", data.path);
+         console.log("\n\tppt path", data);
          socket_id = data.sId;
-         io_redis.to(socket_id).emit("tata_download_link_to_ui", {"link_str":data.path});
+         delete data.sId
+         io_redis.to(socket_id).emit("tata_download_link_to_ui", data);
      });
 
      /*

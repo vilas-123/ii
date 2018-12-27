@@ -18,7 +18,7 @@
             <div class="ui segment blue-bg segment-mb" style="min-height: calc(45% - 10px);">
                 <div class="ui grid" >
                     <div class="sixteen wide column" id="custom-padd">
-                        <div class="w-100">
+                        <div class="w-100"> 
                             <div class="chart-select relative Opportunityselect pull-left" style="width:30% !important">
                                 <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;">Account</div>
                                 <div class="color-fff" style="font-size:14px;" suiPopup popupText="{{account_name}}" popupPlacement="bottom left">{{ account_name | words : 3 : ' ...'}}</div>
@@ -47,11 +47,6 @@
                                 </ul>
                             </div>
                         </div>
-
-                        <!-- <div class="pull-right ppr-data mrc-com-padd">
-                            <div class="PPR-value">{{ppr_count}}</div>
-                            <div class="PPR-head">PPR</div>
-                        </div> -->
                     </div>
                 </div>
             </div>
@@ -59,20 +54,39 @@
  
         <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"  id="custom-padd">
 
-            <div class="ui segment h-100 blue-bg">
+            <div class="ui segment h-100 blue-bg" [ngClass]="{loading: mqlloader}">
                 <div class="card-header color-fff head-common-padd" style="padding-bottom: 16px;">
                 Open MQLs
-                <span *ngIf="products">
-                    <span class="count" *ngIf="products.length > commonLength">({{products.length}})</span>
+                <span *ngIf="mqlArr">
+                    <span class="count" *ngIf="mqlArr.length > commonLength">({{mqlArr.length}})</span>
                 </span>
                 </div>
                 <div class="sharepoint-list ng-star-inserted">
-                <ol class="ui list color-fff list-Products-ht" *ngIf="products">
-                    <li *ngFor="let product of products">{{product.name}}</li>
+                <ol class="ui list color-fff list-Products-ht" *ngIf="mqlArr">
+                    <li *ngFor="let product of mqlArr">
+                      <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right">{{product.name}}</span>
+                      <ng-template let-popup #popupTemplate>
+                          <div class="content">
+                              <div style="font-weight: 600;margin-left: -8px;">Qualified Leads:</div>
+                              <ol class="ui list bloack">
+                                <li class="item" *ngFor="let item of product.vall">
+                                  {{item}}
+                                </li>
+                              </ol>
+                          </div>
+                        </ng-template>
+                    </li>
                 </ol>
                 </div>
             </div>
 
+            <div class="ui segment white-bg not-found-section absolute top-right in" *ngIf="mqlhasdata">
+              <div class="h-100 d-table w-100 text-center not-found-block">
+                <div class="d-table-cell">
+                  <div class="not-found-text">Open MQLs<br>not available</div>
+                </div>
+              </div>
+            </div>
 
         </div>
  

@@ -9,7 +9,7 @@ from pptx.enum.dml import MSO_THEME_COLOR
 import json
 import os
 import collections
-from ppt.common.common import Common
+from ppt_v2.common.common import Common
 
 class CrAndRdPpt(object):
     

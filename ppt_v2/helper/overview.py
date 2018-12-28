@@ -9,7 +9,7 @@ import json
 import os
 import traceback
 from pprint import pprint
-from ppt.common.common import Common
+from ppt_v2.common.common import Common
 
 class ComapanyOverview():   
     def __init__(self):
@@ -248,8 +248,8 @@ class ComapanyOverview():
                                         
                         self.headingDesign(slides, shapes, left, top_dim, width_dim2, height_dim = 0.35, text = "Key Facts")
                         
-                    self.putImage(slides, left_dim = 0.9, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/ppt_template/overview_style") 
-                    self.putImage(slides, left_dim = 12.5, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/ppt_template/overview_style")         
+                    self.putImage(slides, left_dim = 0.9, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt_v2/ppt_template/overview_style") 
+                    self.putImage(slides, left_dim = 12.5, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt_v2/ppt_template/overview_style")         
                     self.prs.save(ppt_name)
                     
                 if subsidiary_row_list:           

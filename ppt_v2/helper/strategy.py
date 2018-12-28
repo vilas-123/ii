@@ -5,7 +5,7 @@ from pptx.util import Inches,Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_THEME_COLOR
 import json
-from ppt.common.common import Common
+from ppt_v2.common.common import Common
     
 class StrategyPpt():
     def __init__(self):
@@ -173,6 +173,6 @@ class StrategyPpt():
         return link
 
 if __name__ == '__main__':
-    with open('/home/user/projects/tata/ppt/strategy.json') as json_data:
+    with open('/home/user/projects/tata/ppt_v2/strategy.json') as json_data:
         overview_data = json.load(json_data)
         print StrategyPpt().strategyPpt(overview_data, "strategy_ppt.pptx")

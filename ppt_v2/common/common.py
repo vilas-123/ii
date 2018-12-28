@@ -2,7 +2,7 @@ from pptx import Presentation
 class Common(object):
 
     def __init__(self):       
-        self.theme_ppt ='ppt/ppt_template/default.pptx'
+        self.theme_ppt ='ppt_v2/ppt_template/default.pptx'
 
     def slide_shapes(self, layout, prs):
         slide_layout = prs.slide_layouts[layout]

@@ -10,7 +10,7 @@ import math
 import json
 import traceback
 import os
-from ppt.common.common import Common
+from ppt_v2.common.common import Common
 class Swot_Ppt(object):   
     def __init__(self):
         self.title = 'SWOT Analysis'
@@ -203,7 +203,7 @@ class Swot_Ppt(object):
 
 if __name__ == '__main__':
     ppt_name='strategy_ppt.pptx'   
-    with open('/home/user/projects/tata/ppt/swot.json') as json_data:
+    with open('/home/user/projects/tata/ppt_v2/swot.json') as json_data:
        swot_data = json.load(json_data)
        #swot_json = json.dumps(swot_data)   
        print Swot_Ppt().main(swot_data, ppt_name)

@@ -10,7 +10,7 @@ import traceback
 from pprint import pprint
 # from ppt.geo import GeographicalMap
 import pycountry
-from ppt.common.common import Common
+from ppt_v2.common.common import Common
 
 
 import matplotlib
@@ -25,7 +25,7 @@ import numpy as np
 class GeographicalMap():
     
     def __init__(self):        
-        with open("./ppt/ppt_template/colours.json") as colours:
+        with open("./ppt_v2/ppt_template/colours.json") as colours:
             self.colour_hex = json.load(colours)
             
     def getCountry(self, dict_of_countries):

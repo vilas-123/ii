@@ -1,5 +1,8 @@
 import { Component, OnInit, Input, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { CommonServiceService } from '../../services/common/common-service.service';
+import { OpportunitiesService } from '../../services/opportunities-service/opportunities.service';
+import { Router, ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-generate-ppt',
@@ -7,49 +10,119 @@ import { CommonServiceService } from '../../services/common/common-service.servi
   styleUrls: ['./generate-ppt.component.css']
 })
 export class GeneratePPTComponent implements OnInit {
-  @Input() pptdata;
-  newData: any;
   winHT: number;
   winWT: number;
   headerHt: number;
   resultHT: number;
   headSpace: number;
   @Output() closeVall = new EventEmitter();
-    
-  constructor(private common : CommonServiceService) { }
+  @Input() pptResData;
+  pptdata:any = [];
+  newdata:any = [];
+  setType:any = [];
+  accountId:any;
+  pptPath: null;
+  arrLenghtEqul:boolean = true;
+  pptsub:Subscription;
+  showLoader: boolean = false;
+  newpptPath: any;
+  showDownloadMsg: boolean = false;
+
+  constructor(private common : CommonServiceService,
+              private opService : OpportunitiesService) { }
 
   ngOnInit() {
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
+
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
     if ( this.winWT <= 768 ) {
       this.headSpace = this.headerHt + 30;
     } else {
       this.headSpace = this.headerHt;
     }
+
+    if(!this.common.isEmpty(this.pptResData.response)){
+      console.log('if------------>',this.pptResData);
+
+      if(!this.common.isEmpty(this.pptResData.flag)){
+        this.pptPath = this.pptResData.response.path;
+        if(this.pptResData.flag === 'Partial'){
+          this.pptdata = this.pptResData.response.tabs_present;
+        }else{
+          this.pptdata = this.opService.getpptDataList();
+          this.pptPath = null;
+        }
+      }
+    }else{
+      console.log('else------------>',this.pptResData);
+      this.pptPath = null;
+      this.pptdata = this.opService.getpptDataList();
+      console.log('this.pptdata',this.pptdata)
+      this.newdata = [];
+    }
+
+
+    for (let i = 0; i < this.pptdata.length; i++) {
+      this.setType.push('select_'+i);
+      this.newdata.push({name:this.pptdata[i],type: true})
+    }
+
+    this.accountId = this.opService.getAcId();
   }
  
   ngOnChanges(changes: SimpleChanges) {
-    if(!this.common.isEmpty(this.pptdata)){
-      console.log('=====>pptdata',this.pptdata);
-      this.newData = this.pptdata
-      console.log('=====>newData',this.newData);
-    }
-   
+    // console.log('pptResData',this.pptResData);
+    
   }
   
-  setCheckboxVall(i,valname,valtype){
-    console.log('=====>',i,valname,valtype);
-    // if(this.newData.indexOf(i) !== -1){
-      // this.newData[i] = {name:valname,key:'heatmapData',type:valtype}
-      console.log('=====> call',this.newData[i])
-    // }
-    console.log('=====>pptdata',this.pptdata);
-    console.log('=====>newData',this.newData);
+  setCheckboxVall(i,vall){
+    if(this.pptdata.indexOf(this.pptdata[i]) !== -1){
+      // console.log('call')
+      this.newdata[i] = {name:this.pptdata[i],type: vall}
+    }
+    let selected = [];
+    for (let j = 0; j < this.newdata.length; j++) {
+      if(this.newdata[j].type){
+        selected.push(this.newdata[j].name)
+      }
+    }
+    if(this.newdata.length == selected.length){
+      this.arrLenghtEqul = true;
+    }else{
+      this.arrLenghtEqul = false;
+    }
+    // console.log('setchek call',this.newdata);
+    if(this.pptsub) {
+      this.pptsub.unsubscribe();
+    }
   }
 
   sendpptreq() {
-    console.log('call');
+    let selected = [];
+    for (let j = 0; j < this.newdata.length; j++) {
+      if(this.newdata[j].type){
+        selected.push(this.newdata[j].name)
+      }
+    }
+    let dataToSend = {
+      accountId: this.accountId,
+      filePath: this.pptPath,
+      selectedTab: selected,
+    }
+    this.opService.sendpptData(dataToSend);
+
+    if(this.pptsub) {
+      this.pptsub.unsubscribe();
+    }
+
+    this.showLoader = true;
+    this.pptsub = this.opService.getpptPath().subscribe((data) => {
+      this.showLoader = false;
+      this.showDownloadMsg = true;
+      this.newpptPath = data['path'];
+    })
+
   }
   
   closeppt() {

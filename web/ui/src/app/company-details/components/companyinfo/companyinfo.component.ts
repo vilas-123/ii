@@ -82,6 +82,8 @@ export class CompanyinfoComponent implements OnInit {
   @ViewChild('expandtag') expandtag: ElementRef;
   @ViewChild('Revenuetag') Revenuetag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
+  pptDataArr:any = [];
+  
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
     private common : CommonServiceService, private opService: OpportunitiesService,
@@ -89,6 +91,10 @@ export class CompanyinfoComponent implements OnInit {
    }
 
   ngOnInit() {
+    this.route.paramMap.subscribe(params => {
+      let accountId = params.get("id");
+      this.opService.setAcId(accountId);
+    })
 
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -141,7 +147,7 @@ export class CompanyinfoComponent implements OnInit {
                     // console.log('CompanyName====>',this.CompanyName);
                     this.aboutCompany = msg.company_data.overview.summarized_description;
                     this.loadOverview = true;
-
+                    this.pptDataArr.push('Overview');
                   }else {
                     this.loadOverview = true;
                     this.LogoAndOpphasdataOv = true;
@@ -200,6 +206,7 @@ export class CompanyinfoComponent implements OnInit {
 
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                 this.showICT = true;
+                this.pptDataArr.push('ICT Expense');
               } else {
                 this.showICT = true;
                 this.ICThasdata = true
@@ -217,6 +224,7 @@ export class CompanyinfoComponent implements OnInit {
                 this.allNewsData = msg.recent_development_data.company_data.data;
                 this.newslist =  msg.recent_development_data.company_data.widget_data;
                 this.showNewsBlock = true;
+                this.pptDataArr.push('News');
               } else {
                 this.newHasData = true;
                 this.showNewsBlock = true;
@@ -235,6 +243,7 @@ export class CompanyinfoComponent implements OnInit {
                 this.TotalfinanceData = msg.company_data.widget_data.total_revenue;
                 this.financeDataType = msg.company_data.format;
                 this.showRevenue = true;
+                this.pptDataArr.push('Total Revenue');
               } else {
                 this.showRevenue = true
                 this.Revenuehasdata = true;
@@ -247,6 +256,7 @@ export class CompanyinfoComponent implements OnInit {
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
                 this.swotData = msg.company_data
                 this.ShowswotData = true;
+                this.pptDataArr.push('SWOT Analysis');
               } else {
                 this.swothasdata = true;
                 this.ShowswotData = true;
@@ -261,6 +271,7 @@ export class CompanyinfoComponent implements OnInit {
                 && !this.common.isEmpty(msg.company_data.strategy)) {
               this.StrategyData = msg.company_data.strategy
               this.ShowStrategyData = true;
+              this.pptDataArr.push('Strategy');
             } else {
               this.Strategyhasdat = true;
               this.ShowStrategyData = true;
@@ -273,6 +284,7 @@ export class CompanyinfoComponent implements OnInit {
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)) {
               this.sharePointData = msg.data;
               this.showsharePoint = true;
+              this.pptDataArr.push('Sharepoint Assets');
             } else {
               this.showsharePoint = true;
               this.sharePointhasdata = true;
@@ -285,10 +297,11 @@ export class CompanyinfoComponent implements OnInit {
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)){
               this.heatmapData = msg.data;
               this.ShowHeatMap = true;
+
             }else{
               this.ShowHeatMap = true;
               this.HeatMaphasdata = true;
-              this.toRequestSentDataArrFun({name:'Geographical Presence',key:'heatmapData'});
+             
             }
           });
 
@@ -308,15 +321,18 @@ export class CompanyinfoComponent implements OnInit {
                     msg.geographic_presence_data.hasOwnProperty('company_data_v2')){
                       this.mapData.key = "";
                       this.mapData.data = msg.geographic_presence_data['company_data_v2'];
+                      this.pptDataArr.push('Geographic Presence');
                    }else {
                       this.mapData.key = "";
                       this.mapData.data = [];
+                      this.toRequestSentDataArrFun({name:'Geographical Presence',key:'geographic_presence_data'});
                    }
                }
             );
 
             this.setDefaultTab();
-
+            // console.log('pptDataArr=============>',this.pptDataArr)
+            this.opService.setpptDataList(this.pptDataArr);
       } else {
         this.router.navigate(['/']);
       }

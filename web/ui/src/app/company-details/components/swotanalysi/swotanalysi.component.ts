@@ -20,7 +20,7 @@ export class SWOTAnalysiComponent implements OnInit {
     this.DataArrr= [];
     if (!this.common.isEmpty(this.swotData)) {
       this.createswotdat(this.swotData);
-      console.log('swotData====>',this.swotData)
+      // console.log('swotData====>',this.swotData)
     }
   }
   
@@ -34,7 +34,7 @@ export class SWOTAnalysiComponent implements OnInit {
         }
       }
     }
-    console.log('DataArrr===>',this.DataArrr);
+    // console.log('DataArrr===>',this.DataArrr);
   }
 
 }

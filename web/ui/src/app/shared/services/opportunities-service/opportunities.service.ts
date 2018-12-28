@@ -10,6 +10,9 @@ import { map, take } from 'rxjs/operators';
 export class OpportunitiesService {
 
   constructor(private socket: Socket) { }
+  
+  pptDataArr:any;
+  accountId:any;
 
   getInit() {
        return this.socket
@@ -102,10 +105,39 @@ export class OpportunitiesService {
       getpptData() {
             return this.socket
                 .fromEvent("tata_download_link_to_ui")
-                  .pipe(map( data => { return data; } ));
+                  .pipe(map( data => {
+                          return data; 
+                        }
+                  ));
         }
 
       sendpptData(data) {
             this.socket.emit("generate_ppt_call", data);
+      }
+
+
+      getpptPath() {
+            return this.socket
+                .fromEvent("tata_download_pptpath_to_ui")
+                  .pipe(map( data => {
+                          return data; 
+                        }
+                  ));
+        }
+
+      getpptDataList(){
+            return this.pptDataArr;
+      }
+      
+      setpptDataList(data){
+            this.pptDataArr = data
+      }
+
+      getAcId(){
+            return this.accountId;
+      }
+
+      setAcId(data){
+            this.accountId = data
       }
 }

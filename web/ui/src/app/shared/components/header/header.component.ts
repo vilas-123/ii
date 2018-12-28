@@ -2,7 +2,7 @@ import { Component, OnInit,SimpleChanges } from '@angular/core';
 import { Router, ActivatedRoute ,NavigationEnd ,UrlTree , UrlSegmentGroup,UrlSegment,PRIMARY_OUTLET} from '@angular/router';
 import { HeaderService } from '../../services/header-service/header.service'
 import { CommonServiceService } from '../../services/common/common-service.service';
-import { Subscription } from 'rxjs';
+import { Subscription, Subscriber } from 'rxjs';
 import { OpportunitiesService } from "../../services/opportunities-service/opportunities.service";
 import { Params } from '@angular/router';
 import { map, filter,} from 'rxjs/operators';
@@ -44,15 +44,20 @@ export class HeaderComponent implements OnInit, OnDestroy{
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
   isPropensityUrl:boolean = false; 
-  goToPropensityHome:boolean = false 
-
+  goToPropensityHome:boolean = false;
+  pptPopup:boolean = false;
+  pptResData:any;
+  ResData:any;
+  responseText:any;
   // public url = 'http://35.230.19.148:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
   // public url = 'http://115.110.89.110:7054/autocomplete'; 
  
   public search = '';
+  public size:ModalSize = ModalSize.Normal;
+  showpptBnt: boolean = false;
+  pptPath: any;
 
-    public size:ModalSize = ModalSize.Normal;
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -87,6 +92,16 @@ export class HeaderComponent implements OnInit, OnDestroy{
   
   ngOnInit() { 
     
+    this.opService.getpptData().subscribe(data => {
+      console.log('=======>',data);
+      if(!this.common.isEmpty(data)){
+        this.showpptBnt = this.common.isEmpty(data['last_generated']);
+        this.ResData = data['last_generated'];
+        this.responseText = data['response'];
+        this.pptPath = data['last_generated']['path'];
+      }
+    });
+
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
@@ -121,7 +136,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
                         this.mailComp.mainLoader = false;
 
                       }
-                      console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
+                      // console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
                       let flag = "";
                       if(this.prviewReqFlag) {
                           flag = "preview";
@@ -167,15 +182,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
           this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
         }
       });
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
     this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
   }
 
-  changeSearchBarValue(isPropensityUrl,goToPropensityHome,userType){
-    console.log('====>',isPropensityUrl || goToPropensityHome || userType == "analyst");
-    
+  changeSearchBarValue(isPropensityUrl,goToPropensityHome,userType){    
     if(isPropensityUrl || goToPropensityHome || userType == "analyst"){
       this.showSearchBar = true;
     }else{
@@ -211,24 +225,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }
       });
   }
-
-
-  pptPopup:boolean = false;
-  pptdata:any = [
-    {name:'ICT Expense',key:'ict_data',type:true},
-    {name:'News',key:'recent_development_data',type:true},
-    {name:'Total Revenue',key:'total_revenue',type:true},
-    {name:'SWOT Analysis',key:'swotData',type:true},
-    {name:'Strategy',key:'StrategyData',type:true},
-    {name:'Sharepoint Assets',key:'sharePointData',type:true},
-    {name:'Geographical Presence',key:'heatmapData',type:true}
-  ];
   
-  generatePPT(popup:IPopup) {
+  generatePPT(popup:IPopup,flag) {
     popup.close();
     this.pptPopup = true;
-    console.log('----------------------------------->');
-    this.opService.getpptData().subscribe(data => { console.log('emit data======>',data)});
+    this.pptResData = {flag:flag,response:this.ResData}
   }
 
   closeVallfunn(e){

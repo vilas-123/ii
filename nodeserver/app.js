@@ -1871,16 +1871,16 @@ socket.on("connected", function(data) {
     });
 
     // event to handle ppt call on company page
-    socket.on('get_ppt_data', function(data){
-        console.log("---->ppt data: ", data);
+    socket.on('generate_ppt_call', function(data){
         if(data) {
-          data['uId'] = socket.id;
+          data['socket_id'] = socket.id;
           data['userId'] = socket.request.session.user_id;
           data['email'] = socket.request.session.email;
           data['username'] = socket.request.session.username
         }
+        // console.log("pppppppppp",data);
         var dataToSend = JSON.stringify(data);
-        var job = gearman_client.submitJob("ppt_receiver", dataToSend, background = true);
+        var job = gearman_client.submitJob("tata_ppt", dataToSend, background = true);
         job.on("error", function(error){
                console.log(error.message);
             });

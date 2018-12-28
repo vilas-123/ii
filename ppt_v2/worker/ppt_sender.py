@@ -1,0 +1,83 @@
+import json
+import gearman
+import traceback
+import os
+from socketIO_client import SocketIO
+import time
+
+class PptSender(object):
+    def __init__(self):
+        with open("./web/config.json") as filename: self.config = json.load(filename)
+        with open("tatabot/worker_name.config","r") as config_file: self.tatabot_worker_name_config = json.load(config_file)
+        self.ppt_tab_mapping= {'Overview':'overview',
+                                'ICT Expense':'ict',
+                                'News':'recent_development',
+                                'Total Revenue':'finance',
+                                'SWOT Analysis':'swot',
+                                'Strategy':'strategy',
+                                'Sharepoint Assets':'sharepoint',
+                                'Geographical Presence':'geographic'}
+
+        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task("tata_ppt_sender",self.main)
+
+
+    def main(self, gjob, gdata):
+        try:
+            socketIO = SocketIO('localhost', 9054, transports=['websocket'])
+            print "Call Recieved------->"
+            data_dict = json.loads(gdata.data)
+            socket_id = data_dict.get("socket_id",'')
+            group_socket_id = data_dict.get("group_socket_id",{socket_id:data_dict})
+            company_id = data_dict.get("company_id",'')
+            company_name = data_dict.get("company_name",'')
+            ppt_name = data_dict.get("ppt_name",'')
+            ppt_path = data_dict.get("link",'')
+            button_enable_call = data_dict.get("button_enable",False)
+            result = {}
+            reverse_ppt_tab_mapping = {v:k for k,v in self.ppt_tab_mapping.items()}
+            if button_enable_call:
+                for each_socket_id,socket_data in group_socket_id.items():
+                    result["sId"] = each_socket_id
+                    channel = socket_data.get("channel",'')
+                    tabs_present = socket_data.get('tabs_present_in_ppt',[])
+                    tabs_present = [reverse_ppt_tab_mapping[tab] for tab in tabs_present]
+                    if not ppt_path:
+                        result['last_generated'] = {}
+                        result['response'] = "No Generated Reports Found.Would you like to generate a report?"
+                    else:
+                        result['response'] =  "A previous report was generated on " + str(time.ctime(int(socket_data.get("timestamp"))))+".What would you like to do?"
+
+                        result['last_generated'] = dict(path ="http://" + self.config["serverip"] + ":7054" +ppt_path.replace('./web','') if ppt_path else '',tabs_present = tabs_present)
+                    # result['current_tabs_present'] = socket_data.get('current_tabs_present',[])
+                    print(result)
+                    socketIO.emit("tata_ppt",result)
+                    print (":::-----EMMITING TO SOCKET_ID------::::", each_socket_id)
+            else:
+                redis_socket_info = self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "getKeyRedisData", "company_id" : company_id+'_ppt_calls'}))
+                redis_socket_info = json.loads(redis_socket_info.result).get('result',{})
+                for key,value in group_socket_id.items():redis_socket_info.update({key:value})
+                for each_socket_id,socket_data in redis_socket_info.items():
+                    try:
+                        if os.path.exists(ppt_path):
+                            result["sId"] = each_socket_id
+                            result['path'] = "http://" + self.config["serverip"] + ":7054" +ppt_path.replace('./web','') if ppt_path else ''
+                            print result['path']
+
+                        socketIO.emit("tata_ppt_path",result)
+                        # print(result)
+                        print (":::-----EMMITING TO SOCKET_ID------::::", each_socket_id)
+                    except Exception as e:
+                        print ("Exception in PPT sender", e)
+                socketIO.disconnect()
+
+            print (":::-----DONE------::::")
+            self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "deleteRedisData", "company_id" : company_id+"_ppt_calls"}))
+        except Exception as e:
+          print traceback.format_exc(),e
+        return json.dumps({})
+
+if __name__ == '__main__':
+    print ("Waiting for request...")
+    PptSender().gm_worker.work()

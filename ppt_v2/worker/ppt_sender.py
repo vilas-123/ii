@@ -49,7 +49,7 @@ class PptSender(object):
                         result['last_generated'] = {}
                         result['response'] = "No Generated Reports Found.Would you like to generate a report?"
                     else:
-                        result['response'] =  "A previous report was generated on " + str(time.ctime(int(socket_data.get("timestamp"))))+".What would you like to do?"
+                        result['response'] =  "A previous report was generated on " + str(time.ctime(int(socket_data.get("timestamp"))))+". What would you like to do?"
 
                         result['last_generated'] = dict(path ="http://" + self.config["serverip"] + ":7054" +ppt_path.replace('./web','') if ppt_path else '',tabs_present = tabs_present)
                     # result['current_tabs_present'] = socket_data.get('current_tabs_present',[])

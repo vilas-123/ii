@@ -19,9 +19,12 @@ class Selected_Tab_Ppt(object):
                       'swot':'swot_analysis',
                       'strategy':'strategy',
                       'ict':'ict',
-                      'development':'recent_developments',
+                      'development':'recent_developments',  
+                      'recent_development' : 'recent_developments', #patch
                       'sharepoint':'sharepoint',
                       'geographical_presence':'geographical_presence',
+                      'geographic' :'geographical_presence'    #patch
+                      
                       # 'people':'key_people',
                       # 'vendor':'vendor_landscape',
                       # 'client_relations':'client_relations',

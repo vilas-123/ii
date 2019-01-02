@@ -30,8 +30,10 @@ class PptSender(object):
             data_dict = json.loads(gdata.data)
             socket_id = data_dict.get("socket_id",'')
             group_socket_id = data_dict.get("group_socket_id",{socket_id:data_dict})
-            company_id = data_dict.get("company_id",'')
-            company_name = data_dict.get("company_name",'')
+            # company_id = data_dict.get("company_id",'')
+            # company_name = data_dict.get("company_name",'')
+            company_id = data_dict['company_data'][0]["id"]
+            company_name = data_dict['company_data'][0]["company_name"]
             ppt_name = data_dict.get("ppt_name",'')
             ppt_path = data_dict.get("link",'')
             button_enable_call = data_dict.get("button_enable",False)

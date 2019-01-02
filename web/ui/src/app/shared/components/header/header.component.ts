@@ -57,6 +57,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   public size:ModalSize = ModalSize.Normal;
   showpptBnt: boolean = false;
   pptPath: any;
+  pptDataloaded: boolean = false;
 
   constructor(
     private  router: Router,
@@ -93,12 +94,15 @@ export class HeaderComponent implements OnInit, OnDestroy{
   ngOnInit() { 
     
     this.opService.getpptData().subscribe(data => {
-      console.log('=======>',data);
+      console.log('=======>sdkcjdcdk',data);
       if(!this.common.isEmpty(data)){
         this.showpptBnt = this.common.isEmpty(data['last_generated']);
         this.ResData = data['last_generated'];
         this.responseText = data['response'];
         this.pptPath = data['last_generated']['path'];
+        this.pptDataloaded = true;
+      }else{
+        this.pptDataloaded = false
       }
     });
 
@@ -272,6 +276,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
 
   goToHome(){
+    this.search = '';
     if (this.isPropensityUrl || this.goToPropensityHome) {
       this.router.navigate(['/propensity_home']);
     }else if (this.userType == "analyst") {

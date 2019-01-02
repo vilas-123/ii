@@ -95,7 +95,7 @@
                   </div>
                 </div>
               </ng-template>
-              <button [ngClass]="mainBtnClases" *ngIf="this.location == 'company-details'" suiPopup #popup="suiPopup" [popupTemplate]="PPTTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
+              <button [ngClass]="mainBtnClases" *ngIf="(this.location == 'company-details') && pptDataloaded" suiPopup #popup="suiPopup" [popupTemplate]="PPTTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
                 Generate PPT
               </button>
             </div>

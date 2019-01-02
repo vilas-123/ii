@@ -27,6 +27,7 @@ export class GeneratePPTComponent implements OnInit {
   showLoader: boolean = false;
   newpptPath: any;
   showDownloadMsg: boolean = false;
+  SaveType:boolean = true
 
   constructor(private common : CommonServiceService,
               private opService : OpportunitiesService) { }
@@ -92,7 +93,11 @@ export class GeneratePPTComponent implements OnInit {
     }else{
       this.arrLenghtEqul = false;
     }
-    // console.log('setchek call',this.newdata);
+    if(selected.length == 0){
+      this.SaveType=true;
+    }else{
+      this.SaveType = false;
+    }
     if(this.pptsub) {
       this.pptsub.unsubscribe();
     }

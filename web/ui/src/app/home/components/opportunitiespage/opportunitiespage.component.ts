@@ -174,6 +174,7 @@ export class OpportunitiespageComponent implements OnInit {
   hideFrom = false;
   showFromMsg = false;
   popuntime:any;
+  SaveType:boolean = true;
 
   // added for open div by url
   @ViewChild('contactsTag') contactsTag: ElementRef;
@@ -508,7 +509,7 @@ export class OpportunitiespageComponent implements OnInit {
           // } else {
           //   this.revenueHasData = true;
           //   this.toRequestSentDataArrFun({name:'Contacts',key:'contacts'});
-          // }
+          // } 
           // to get Intent chart data
           if (!this.common.isEmpty(msg.opportunity_data.blended_intent)
               && ( !this.common.isEmpty(msg.opportunity_data.blended_intent.analyst_recommendations)
@@ -737,6 +738,25 @@ export class OpportunitiespageComponent implements OnInit {
     this.companyDetailsService.sendFeedBackFromData(SendData);
     this.feedbackPopup = false;
   }
+
+  callInput(f){
+    this.checkInputVall(f);
+  }
+
+  checkInputVall(f: NgForm) {
+    for (let index = 0; index < this.feedbackData.length; index++) {
+      const element = f.value["value_"+this.feedbackData[index].key];
+      const element1 = f.value["rating_"+this.feedbackData[index].key];
+        if((element != "") || (element1 > 0)){
+          this.SaveType = false;
+          return;
+        }else{
+          this.SaveType = true;
+          return;
+        }
+    }
+  }
+
 
   onSubmit(f: NgForm) {
     console.log('==========>',f);

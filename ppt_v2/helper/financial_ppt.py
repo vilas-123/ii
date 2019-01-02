@@ -6,7 +6,7 @@ from pptx.enum.shapes import MSO_SHAPE,PP_PLACEHOLDER
 from pptx.util import Inches,Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_THEME_COLOR
-from ppt.common.common import Common
+from ppt_v2.common.common import Common
 import math
 import json
 import os

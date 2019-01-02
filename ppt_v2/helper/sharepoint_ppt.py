@@ -8,7 +8,7 @@ from pptx.enum.action import PP_ACTION
 import json
 import os
 import traceback
-from ppt.common.common import Common
+from ppt_v2.common.common import Common
 
     
 class SharepointPpt(object):
@@ -115,7 +115,7 @@ class SharepointPpt(object):
                         self.sharepoint_block(txBox,txt)
                         dwld_Box = slides.shapes.add_textbox( left+Inches(1.4)+width/2, top+Inches(0.15)+height/3, width/5, Inches(0.3)) 
                         self.download_block(dwld_Box,lnk)
-                        pic = slides.shapes.add_picture("ppt/download.png", left+Inches(1.5)+width/2, top+(height/3)*2, height=Inches(0.3))
+                        pic = slides.shapes.add_picture("ppt_v2/ppt_template/download.png", left+Inches(1.5)+width/2, top+(height/3)*2, height=Inches(0.3))
                         fill = box.fill
                         fill.solid()
                         fill.fore_color.rgb = RGBColor(176,196,222)

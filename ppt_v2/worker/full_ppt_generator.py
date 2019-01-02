@@ -1,22 +1,22 @@
 import gearman
 import subprocess
-from ppt.helper.ClientAndRecDev import CrAndRdPpt
-from ppt.helper.swot_ppt import Swot_Ppt
-from ppt.helper.financial_ppt import Financial_Ppt
-from ppt.helper.overview import ComapanyOverview
-from ppt.helper.geography import GeographyDesign
-from ppt.helper.strategy import StrategyPpt
-from ppt.helper.ict import Ict_Ppt
-from ppt.helper.financial_ppt import Financial_Ppt
-from ppt.helper.swot_ppt import Swot_Ppt
-from ppt.helper.sharepoint_ppt import SharepointPpt
-from ppt.common.common import Common
+from ppt_v2.helper.ClientAndRecDev import CrAndRdPpt
+from ppt_v2.helper.swot_ppt import Swot_Ppt
+from ppt_v2.helper.financial_ppt import Financial_Ppt
+from ppt_v2.helper.overview import ComapanyOverview
+from ppt_v2.helper.geography import GeographyDesign
+from ppt_v2.helper.strategy import StrategyPpt
+from ppt_v2.helper.ict import Ict_Ppt
+from ppt_v2.helper.financial_ppt import Financial_Ppt
+from ppt_v2.helper.swot_ppt import Swot_Ppt
+from ppt_v2.helper.sharepoint_ppt import SharepointPpt
+from ppt_v2.common.common import Common
 import json
 from pymongo import MongoClient
 import random
 import re,os,shlex,time
 import traceback
-from ppt.worker.ppt_receiver import PptReceiver
+from ppt_v2.worker.ppt_receiver import PptReceiver
 
 
 

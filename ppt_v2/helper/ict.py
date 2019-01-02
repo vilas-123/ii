@@ -11,7 +11,7 @@ import math
 import json
 import os
 
-from ppt.common.common import Common
+from ppt_v2.common.common import Common
 
 class Ict_Ppt(object):
     

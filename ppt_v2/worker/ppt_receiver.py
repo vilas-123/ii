@@ -24,9 +24,10 @@ class PptReceiver(object):
                                 'News':'recent_development',
                                 'Total Revenue':'finance',
                                 'SWOT Analysis':'swot',
-                                'Strategy':'stragtegy',
+                                'Strategy':'strategy',     #changes strategy spelling
                                 'Sharepoint Assets':'sharepoint',
-                                'Geographical Presence':'geographic'}
+                                'Geographical Presence':'geographic',
+                                'Geographic Presence' : 'geographic'}
 
     def cleanCompanyId(self, company_id):
         try:
@@ -122,11 +123,11 @@ class PptReceiver(object):
 
     def main(self, gjob, gdata):
         try:
+            print "Call received"
             data_dict = json.loads(gdata.data)
             exists_in_folder,mongo_ppt_exist_flag = False,False
             ppt_url,ppt_name,generated_timestamp = '','',''
             tabs_present_in_ppt = []
-
             socket_id = data_dict.get("socket_id",'')
             selected_tab_flag = data_dict.get("selected_tab_flag",False)
             if selected_tab_flag : data_dict['tab_label']='selected_tab_flag'
@@ -141,7 +142,7 @@ class PptReceiver(object):
                 company_dict = self.mongo_obj.get_company_dict(account_id)
                 if company_dict:
                     company_dict = [company_dict]
-                    data_dict['company_data'] = company_dict
+                    data_dict['company_data'] = company_dict   
             if company_dict:
                 company_id = company_dict[0]["id"]
                 company_name = company_dict[0]["company_name"]

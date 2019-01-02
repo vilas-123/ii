@@ -146,25 +146,24 @@ class fullPPtGenerator(object):
             generation_progress = json.loads(generation_progress.result).get('result',False)
             
             for label in ordered_labels:
-                
-                if ppt_data[label].get("data",{}):
-                    tmp_link=""
-                    slide_append_flag = True
-                if ppt_data[label]:
-                    print ("call sent for :>>>>>>",label)
-                    tab_present_in_ppt.append(label)
-                    final_ppt_data = {
-                        "data":ppt_data[label]["data"],
-                        "company_name": company_name ,
-                        "data_link" : ppt_data[label].get("data_link",'')
-                        }
-                    try:
-                        if not link: slide_append_flag = False
-                        
-                        tmp_link = self.functionCall[label](final_ppt_data,prs,slide_append_flag)
-                        if tmp_link : link = tmp_link
-                    except Exception:
-                        print ("ERROR in  >>>>>>>>>>>",label)
+               if ppt_data[label].get("data",{}):
+                  tmp_link=""
+                  slide_append_flag = True
+               if ppt_data[label]:
+                  print ("call sent for :>>>>>>",label)
+                  tab_present_in_ppt.append(label)
+                  final_ppt_data = {
+                     "data":ppt_data[label]["data"],
+                     "company_name": company_name ,
+                     "data_link" : ppt_data[label].get("data_link",'')
+                     }
+                  try:
+                     if not link: slide_append_flag = False
+                     
+                     tmp_link = self.functionCall[label](final_ppt_data,prs,slide_append_flag)
+                     if tmp_link : link = tmp_link
+                  except Exception:
+                     print ("ERROR in  >>>>>>>>>>>",label)
             if link:
                 timestamp = ppt_name.split('_')[-1]
                 self.common.deleteSlide(link, 0)

@@ -38,8 +38,13 @@ class PPtAccumulator(object):
         self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "setRedisData", "company_id" : company_id +'_ppt_calls', "data_to_save" : redis_socket_info}))
 
     def getRedisData(self,company_id):
-        redis_data = self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "getKeyRedisData", "company_id" : company_id}))
-        redis_data = json.loads(redis_data.result).get('result',{})
+        redis_data = {}
+        try:
+            redis_data = self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "getKeyRedisData", "company_id" : company_id}))
+            redis_data = json.loads(redis_data.result).get('result',{})
+        except Exception:
+            redis_data = {}
+            print traceback.format_exc()
         return redis_data
 
     def updateRedisData(self,company_id,data):
@@ -69,7 +74,7 @@ class PPtAccumulator(object):
         else:
             redis_data[func_to_call] = data
             redis_data = self.updateRedisData(company_id, redis_data)
-            print ("Remaining: ", list(set(self.tab_names)-set(redis_data.keys())))
+           # print ("Remaining: ", list(set(self.tab_names)-set(redis_data.keys())))
 
         return redis_data
 
@@ -91,6 +96,7 @@ class PPtAccumulator(object):
             ppt_url = json_data.get("link","")
             channel = json_data.get("channel","ui")
             print ("call for ", func_to_call, company_name)
+            #import pdb; pdb.set_trace()
             redis_data = self.getRedisData(company_id)
             notified_data = self.getRedisData(company_id+"notified_to")
 
@@ -119,7 +125,7 @@ class PPtAccumulator(object):
             #     # else:
             #         # self.updateRedisSocketInfo(company_id,{socket_id:json_data})
             #         # print(":::-----GENERATION IN PROGRESS FOR------:::",company_name)
-            else:
+            elif func_to_call in self.tab_names or func_to_call in ["receiver"]:
                 data = {
                         "company_name":company_name,
                         "data" :  json_data.get("data",{}),
@@ -129,7 +135,8 @@ class PPtAccumulator(object):
                         }
 
                 redis_data = self.SaveUpdateRedis(company_id,redis_data,data,func_to_call)
-                if len(redis_data.keys()) == self.max_calls:
+                # if len(redis_data.keys()) == self.max_calls:
+                if len(set(redis_data.keys()).intersection(set(self.tab_names))) == self.max_calls:
                     if not notified_data:
                         notified_data['notified_to'] = {}
                         notified_data = self.updateRedisData(company_id+"notified_to",notified_data)
@@ -152,6 +159,8 @@ class PPtAccumulator(object):
                     else:
                         self.SaveUpdateRedis(company_id,redis_data,data,func_to_call)
                         print"------Updated Redis-------"
+            else:
+		print "SKIPPED FOR :",func_to_call
         except Exception as e:
             print traceback.format_exc(),e
         return json.dumps({})

@@ -30,8 +30,10 @@ class PptSender(object):
             data_dict = json.loads(gdata.data)
             socket_id = data_dict.get("socket_id",'')
             group_socket_id = data_dict.get("group_socket_id",{socket_id:data_dict})
-            company_id = data_dict.get("company_id",'')
-            company_name = data_dict.get("company_name",'')
+            # company_id = data_dict.get("company_id",'')
+            # company_name = data_dict.get("company_name",'')
+            company_id = data_dict['company_data'][0]["id"]
+            company_name = data_dict['company_data'][0]["company_name"]
             ppt_name = data_dict.get("ppt_name",'')
             ppt_path = data_dict.get("link",'')
             button_enable_call = data_dict.get("button_enable",False)
@@ -47,7 +49,7 @@ class PptSender(object):
                         result['last_generated'] = {}
                         result['response'] = "No Generated Reports Found.Would you like to generate a report?"
                     else:
-                        result['response'] =  "A previous report was generated on " + str(time.ctime(int(socket_data.get("timestamp"))))+".What would you like to do?"
+                        result['response'] =  "A previous report was generated on " + str(time.ctime(int(socket_data.get("timestamp"))))+". What would you like to do?"
 
                         result['last_generated'] = dict(path ="http://" + self.config["serverip"] + ":7054" +ppt_path.replace('./web','') if ppt_path else '',tabs_present = tabs_present)
                     # result['current_tabs_present'] = socket_data.get('current_tabs_present',[])

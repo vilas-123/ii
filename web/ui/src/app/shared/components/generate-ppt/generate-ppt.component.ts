@@ -52,6 +52,11 @@ export class GeneratePPTComponent implements OnInit {
           this.pptdata = this.pptResData.response.tabs_present;
         }else{
           this.pptdata = this.opService.getpptDataList();
+          if(this.pptdata.length == 0){
+            this.SaveType=true;
+          }else{
+            this.SaveType=false;
+          }
           this.pptPath = null;
         }
       }
@@ -88,19 +93,23 @@ export class GeneratePPTComponent implements OnInit {
         selected.push(this.newdata[j].name)
       }
     }
+
     if(this.newdata.length == selected.length){
       this.arrLenghtEqul = true;
     }else{
       this.arrLenghtEqul = false;
     }
+
     if(selected.length == 0){
       this.SaveType=true;
     }else{
       this.SaveType = false;
     }
+
     if(this.pptsub) {
       this.pptsub.unsubscribe();
     }
+
   }
 
   sendpptreq() {

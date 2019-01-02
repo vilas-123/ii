@@ -59,6 +59,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   pptPath: any;
   pptDataloaded: boolean = false;
 
+  pptSubscription : Subscription;
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -87,24 +88,21 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
     }
 
-  // ngOnChanges(changes: SimpleChanges){
-  //   console.log('sdsddd => ',this.route.url)
-  // }
   
   ngOnInit() { 
-    
-    this.opService.getpptData().subscribe(data => {
-      console.log('=======>sdkcjdcdk',data);
-      if(!this.common.isEmpty(data)){
-        this.showpptBnt = this.common.isEmpty(data['last_generated']);
-        this.ResData = data['last_generated'];
-        this.responseText = data['response'];
-        this.pptPath = data['last_generated']['path'];
-        this.pptDataloaded = true;
-      }else{
-        this.pptDataloaded = false
-      }
-    });
+
+    // this.pptSubscription = this.opService.getpptData().subscribe(data => {
+    //   console.log('==========================>data',data);
+    //   if(!this.common.isEmpty(data)){
+    //     this.showpptBnt = this.common.isEmpty(data['last_generated']);
+    //     this.ResData = data['last_generated'];
+    //     this.responseText = data['response'];
+    //     this.pptPath = data['last_generated']['path'];
+    //     this.pptDataloaded = true;
+    //   }else{
+    //     this.pptDataloaded = false;
+    //   }
+    // });
 
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
@@ -171,6 +169,32 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.router.events.subscribe(events => {
       if (events instanceof NavigationEnd) {
           let url = events.url;
+
+          if((url.indexOf("company-details") == -1)){
+            this.ResData = {};
+            this.responseText = "''";
+            this.pptPath = "";
+            this.pptDataloaded = false;
+            if (this.pptSubscription) {
+              this.pptSubscription.unsubscribe();
+            }
+          }else{
+            this.pptSubscription = this.opService.getpptData().subscribe(data => {
+              console.log('==========================>data',data);
+              if(!this.common.isEmpty(data)){
+                this.showpptBnt = this.common.isEmpty(data['last_generated']);
+                this.ResData = data['last_generated'];
+                this.responseText = data['response'];
+                this.pptPath = data['last_generated']['path'];
+                this.pptDataloaded = true;
+              }else{
+                this.pptDataloaded = false;
+              }
+            });
+          }
+
+          console.log('pptDataloaded=====>',this.pptDataloaded)
+
           // this.location like : ('/team;id=33')
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
 
@@ -190,7 +214,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
+    this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType);
   }
 
   changeSearchBarValue(isPropensityUrl,goToPropensityHome,userType){    
@@ -199,12 +223,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }else{
       this.showSearchBar = false;
     }
+    
   }
 
 
   addMailer(popup:IPopup) {
-
-
         this.allEmailerData = {};
         this.allEmailerData['analyst_statement'] = [];
         this.allEmailerData['asmi_statement'] = [];
@@ -255,11 +278,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
 
   sendQuery(query){
-    
+
     if(query) {
       this.search = query;
       this.common.changeMsgType(false)
       this.common.changeType(true)
+      this.pptPopup = false;
       if (this.isPropensityUrl || this.goToPropensityHome) {
         let data = {"query": query,"page": 'propensity_page'};
         this.headerService.sendQuery(data);
@@ -277,6 +301,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   goToHome(){
     this.search = '';
+  
     if (this.isPropensityUrl || this.goToPropensityHome) {
       this.router.navigate(['/propensity_home']);
     }else if (this.userType == "analyst") {

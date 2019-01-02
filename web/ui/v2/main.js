@@ -6603,6 +6603,12 @@ var GeneratePPTComponent = /** @class */ (function () {
                 }
                 else {
                     this.pptdata = this.opService.getpptDataList();
+                    if (this.pptdata.length == 0) {
+                        this.SaveType = true;
+                    }
+                    else {
+                        this.SaveType = false;
+                    }
                     this.pptPath = null;
                 }
             }
@@ -6795,24 +6801,20 @@ var HeaderComponent = /** @class */ (function () {
             this.opPrSubscription.unsubscribe();
         }
     };
-    // ngOnChanges(changes: SimpleChanges){
-    //   console.log('sdsddd => ',this.route.url)
-    // }
     HeaderComponent.prototype.ngOnInit = function () {
+        // this.pptSubscription = this.opService.getpptData().subscribe(data => {
+        //   console.log('==========================>data',data);
+        //   if(!this.common.isEmpty(data)){
+        //     this.showpptBnt = this.common.isEmpty(data['last_generated']);
+        //     this.ResData = data['last_generated'];
+        //     this.responseText = data['response'];
+        //     this.pptPath = data['last_generated']['path'];
+        //     this.pptDataloaded = true;
+        //   }else{
+        //     this.pptDataloaded = false;
+        //   }
+        // });
         var _this = this;
-        this.opService.getpptData().subscribe(function (data) {
-            console.log('=======>sdkcjdcdk', data);
-            if (!_this.common.isEmpty(data)) {
-                _this.showpptBnt = _this.common.isEmpty(data['last_generated']);
-                _this.ResData = data['last_generated'];
-                _this.responseText = data['response'];
-                _this.pptPath = data['last_generated']['path'];
-                _this.pptDataloaded = true;
-            }
-            else {
-                _this.pptDataloaded = false;
-            }
-        });
         this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
         this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
         this.mainLoader = true;
@@ -6860,6 +6862,31 @@ var HeaderComponent = /** @class */ (function () {
         this.router.events.subscribe(function (events) {
             if (events instanceof _angular_router__WEBPACK_IMPORTED_MODULE_1__["NavigationEnd"]) {
                 var url = events.url;
+                if ((url.indexOf("company-details") == -1)) {
+                    _this.ResData = {};
+                    _this.responseText = "''";
+                    _this.pptPath = "";
+                    _this.pptDataloaded = false;
+                    if (_this.pptSubscription) {
+                        _this.pptSubscription.unsubscribe();
+                    }
+                }
+                else {
+                    _this.pptSubscription = _this.opService.getpptData().subscribe(function (data) {
+                        console.log('==========================>data', data);
+                        if (!_this.common.isEmpty(data)) {
+                            _this.showpptBnt = _this.common.isEmpty(data['last_generated']);
+                            _this.ResData = data['last_generated'];
+                            _this.responseText = data['response'];
+                            _this.pptPath = data['last_generated']['path'];
+                            _this.pptDataloaded = true;
+                        }
+                        else {
+                            _this.pptDataloaded = false;
+                        }
+                    });
+                }
+                console.log('pptDataloaded=====>', _this.pptDataloaded);
                 // this.location like : ('/team;id=33')
                 _this.isPropensityUrl = (url.indexOf("propensity_home") !== -1);
                 _this.goToPropensityHome = (url.indexOf("propensity") !== -1);
@@ -6934,6 +6961,7 @@ var HeaderComponent = /** @class */ (function () {
             this.search = query;
             this.common.changeMsgType(false);
             this.common.changeType(true);
+            this.pptPopup = false;
             if (this.isPropensityUrl || this.goToPropensityHome) {
                 var data = { "query": query, "page": 'propensity_page' };
                 this.headerService.sendQuery(data);

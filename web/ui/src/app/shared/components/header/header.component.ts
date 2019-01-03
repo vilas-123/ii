@@ -2,7 +2,7 @@ import { Component, OnInit,SimpleChanges } from '@angular/core';
 import { Router, ActivatedRoute ,NavigationEnd ,UrlTree , UrlSegmentGroup,UrlSegment,PRIMARY_OUTLET} from '@angular/router';
 import { HeaderService } from '../../services/header-service/header.service'
 import { CommonServiceService } from '../../services/common/common-service.service';
-import { Subscription } from 'rxjs';
+import { Subscription, Subscriber } from 'rxjs';
 import { OpportunitiesService } from "../../services/opportunities-service/opportunities.service";
 import { Params } from '@angular/router';
 import { map, filter,} from 'rxjs/operators';
@@ -44,15 +44,22 @@ export class HeaderComponent implements OnInit, OnDestroy{
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
   isPropensityUrl:boolean = false; 
-  goToPropensityHome:boolean = false 
-
+  goToPropensityHome:boolean = false;
+  pptPopup:boolean = false;
+  pptResData:any;
+  ResData:any;
+  responseText:any;
   // public url = 'http://35.230.19.148:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
   // public url = 'http://115.110.89.110:7054/autocomplete'; 
  
   public search = '';
+  public size:ModalSize = ModalSize.Normal;
+  showpptBnt: boolean = false;
+  pptPath: any;
+  pptDataloaded: boolean = false;
 
-    public size:ModalSize = ModalSize.Normal;
+  pptSubscription : Subscription;
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -62,7 +69,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private route: ActivatedRoute,
     public modalService:SuiModalService,
 
-    )
+    ) 
     {
       this.common.currentType.subscribe(type => this.type = type)
       this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
@@ -81,12 +88,22 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
     }
 
-  // ngOnChanges(changes: SimpleChanges){
-  //   console.log('sdsddd => ',this.route.url)
-  // }
   
   ngOnInit() { 
-    
+
+    // this.pptSubscription = this.opService.getpptData().subscribe(data => {
+    //   console.log('==========================>data',data);
+    //   if(!this.common.isEmpty(data)){
+    //     this.showpptBnt = this.common.isEmpty(data['last_generated']);
+    //     this.ResData = data['last_generated'];
+    //     this.responseText = data['response'];
+    //     this.pptPath = data['last_generated']['path'];
+    //     this.pptDataloaded = true;
+    //   }else{
+    //     this.pptDataloaded = false;
+    //   }
+    // });
+
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
@@ -121,7 +138,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
                         this.mailComp.mainLoader = false;
 
                       }
-                      console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
+                      // console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
                       let flag = "";
                       if(this.prviewReqFlag) {
                           flag = "preview";
@@ -152,6 +169,32 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.router.events.subscribe(events => {
       if (events instanceof NavigationEnd) {
           let url = events.url;
+
+          if((url.indexOf("company-details") == -1)){
+            this.ResData = {};
+            this.responseText = "''";
+            this.pptPath = "";
+            this.pptDataloaded = false;
+            if (this.pptSubscription) {
+              this.pptSubscription.unsubscribe();
+            }
+          }else{
+            this.pptSubscription = this.opService.getpptData().subscribe(data => {
+              console.log('==========================>data',data);
+              if(!this.common.isEmpty(data)){
+                this.showpptBnt = this.common.isEmpty(data['last_generated']);
+                this.ResData = data['last_generated'];
+                this.responseText = data['response'];
+                this.pptPath = data['last_generated']['path'];
+                this.pptDataloaded = true;
+              }else{
+                this.pptDataloaded = false;
+              }
+            });
+          }
+
+          console.log('pptDataloaded=====>',this.pptDataloaded)
+
           // this.location like : ('/team;id=33')
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
 
@@ -167,26 +210,24 @@ export class HeaderComponent implements OnInit, OnDestroy{
           this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
         }
       });
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
+    this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType);
   }
 
-  changeSearchBarValue(isPropensityUrl,goToPropensityHome,userType){
-    console.log('====>',isPropensityUrl || goToPropensityHome || userType == "analyst");
-    
+  changeSearchBarValue(isPropensityUrl,goToPropensityHome,userType){    
     if(isPropensityUrl || goToPropensityHome || userType == "analyst"){
       this.showSearchBar = true;
     }else{
       this.showSearchBar = false;
     }
+    
   }
 
 
   addMailer(popup:IPopup) {
-
-
         this.allEmailerData = {};
         this.allEmailerData['analyst_statement'] = [];
         this.allEmailerData['asmi_statement'] = [];
@@ -211,30 +252,21 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }
       });
   }
-
-
-  pptPopup:boolean = false;
-  pptdata:any = [
-    {name:'ICT Expense',key:'ict_data',type:true},
-    {name:'News',key:'recent_development_data',type:true},
-    {name:'Total Revenue',key:'total_revenue',type:true},
-    {name:'SWOT Analysis',key:'swotData',type:true},
-    {name:'Strategy',key:'StrategyData',type:true},
-    {name:'Sharepoint Assets',key:'sharePointData',type:true},
-    {name:'Geographical Presence',key:'heatmapData',type:true}
-  ];
   
-  generatePPT(popup:IPopup) {
+  generatePPT(popup:IPopup,flag) {
     popup.close();
     this.pptPopup = true;
+    this.pptResData = {flag:flag,response:this.ResData}
   }
 
+  closeVallfunn(e){
+    this.pptPopup = e;
+  }
 
   
   getList(popup:IPopup) {
     this.mainLoader = true;
     this.opService.requestEmailerList(this.common.opportunityId);
-
   }
   hideMailerPopup(vall) {
     this.mailerpopup = vall;
@@ -246,11 +278,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
 
   sendQuery(query){
-    
+
     if(query) {
       this.search = query;
       this.common.changeMsgType(false)
       this.common.changeType(true)
+      this.pptPopup = false;
       if (this.isPropensityUrl || this.goToPropensityHome) {
         let data = {"query": query,"page": 'propensity_page'};
         this.headerService.sendQuery(data);
@@ -267,6 +300,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
 
   goToHome(){
+    this.search = '';
+  
     if (this.isPropensityUrl || this.goToPropensityHome) {
       this.router.navigate(['/propensity_home']);
     }else if (this.userType == "analyst") {

@@ -1870,6 +1870,22 @@ socket.on("connected", function(data) {
             });
     });
 
+    // event to handle ppt call on company page
+    socket.on('generate_ppt_call', function(data){
+        if(data) {
+          data['socket_id'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email;
+          data['username'] = socket.request.session.username
+        }
+        // console.log("pppppppppp",data);
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("tata_ppt", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';

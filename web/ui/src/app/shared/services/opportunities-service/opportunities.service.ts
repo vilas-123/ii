@@ -6,10 +6,13 @@ import { map, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
-})
+}) 
 export class OpportunitiesService {
 
   constructor(private socket: Socket) { }
+  
+  pptDataArr:any;
+  accountId:any;
 
   getInit() {
        return this.socket
@@ -97,4 +100,45 @@ export class OpportunitiesService {
        saveTrcking(data) {
              this.socket.emit("save_tracking_info", data);
        }
+
+      
+      getpptData() {
+            return this.socket
+                .fromEvent("tata_download_link_to_ui")
+                  .pipe(map( data => {
+                          return data; 
+                        }
+                  ));
+        }
+
+      sendpptData(data) {
+            console.log('=====>',data);
+            this.socket.emit("generate_ppt_call", data);
+      }
+
+
+      getpptPath() {
+            return this.socket
+                .fromEvent("tata_download_pptpath_to_ui")
+                  .pipe(map( data => {
+                          return data; 
+                        }
+                  ));
+        }
+
+      getpptDataList(){
+            return this.pptDataArr;
+      }
+      
+      setpptDataList(data){
+            this.pptDataArr = data
+      }
+
+      getAcId(){
+            return this.accountId;
+      }
+
+      setAcId(data){
+            this.accountId = data
+      }
 }

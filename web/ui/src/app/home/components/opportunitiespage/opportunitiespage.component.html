@@ -395,7 +395,7 @@
               <div class="ui segment  h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
                 <div id="slideClick " class=" thumbnailShow h-100">
                     <div class="card-header  head-common-padd" style="padding-bottom: 23px;">
-                        <span class=" lh-28 color-fff">Competitor Analysis <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["competitors_data"]["recommendations"].length || recommendationData["competitors_data"]["recommendations_length"]))'>
+                        <span class=" lh-28 color-fff">Competitor Analysis <a class="recommendationIsThere pointer" *ngIf='(recommendationData && (recommendationData["competitors_data"]["recommendations"].length || recommendationData["competitors_data"]["recommendations_length"]))' (click)="openpdf()">
                           <img suiPopup popupText='{{ recommendationData["competitors_data"]["recommendations_length"] }} Recommendation' popupPlacement="right" [src]="starpath" alt="">
                         </a>
 
@@ -641,8 +641,8 @@
                     <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
                         <span class=" lh-28 color-fff">Vendor Landscape</span>
 
-                        <a  class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["vendor_data"]["recommendations"].length || recommendationData["vendor_data"]["recommendations_length"] || recommendationData["contracts_info"]["recommendations"].length || recommendationData["contracts_info"]["recommendations_length"]))'>
-                            <img [src]="starpath" alt="" suiPopup popupText='{{ recommendationData["vendor_data"]["recommendations_length"] }} Recommendation' popupPlacement="right">
+                        <a  class="recommendationIsThere pointer"  *ngIf='(recommendationData && (recommendationData["vendor_data"]["recommendations"].length || recommendationData["vendor_data"]["recommendations_length"] || recommendationData["contracts_info"]["recommendations"].length || recommendationData["contracts_info"]["recommendations_length"]))'>
+                            <img [src]="starpath" (click)="VendorType(contracts_info_dataTag,'Software Install')" alt="" suiPopup popupText='{{ recommendationData["vendor_data"]["recommendations_length"] }} Recommendation' popupPlacement="right">
                         </a>
 
                         <br>
@@ -853,7 +853,7 @@
             <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
               <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open','newstag')">
                   <div class="card-header color-fff head-common-padd">News
-
+ 
                     <a class="recommendationIsThere" *ngIf='(allNewsData && (allNewsData["analyst_recommendations"].length || allNewsData["recommendations_length"]))'>
                         <img suiPopup popupText='{{ allNewsData["recommendations_length"] }} Recommendation' popupPlacement="right" [src]="starpath" alt="">
                     </a>
@@ -1042,8 +1042,8 @@
                 id="custom-padd" #relationshipTagTag *ngIf="!relationshipHasData">
                   <div class="ui segment h-100 dark-blue-bg full-bg in" style="overflow:hidden;">
                     <div id="slideClick" class=" thumbnailShow h-100">
-                      <div class="card-header color-fff head-common-padd">Relationship Analysis <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && (recommendationData["relationship_analysis"]["recommendations"].length || recommendationData["relationship_analysis"]["recommendations_length"]))'>
-                        <img suiPopup popupText='{{ recommendationData["relationship_analysis"]["recommendations_length"] }} Recommendation' popupPlacement="right" [src]="starpath" alt="">
+                      <div class="card-header color-fff head-common-padd">Relationship Analysis <a class="recommendationIsThere pointer" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && (recommendationData["relationship_analysis"]["recommendations"].length || recommendationData["relationship_analysis"]["recommendations_length"]))'>
+                        <img suiPopup popupText='{{ recommendationData["relationship_analysis"]["recommendations_length"] }} Recommendation' (click)="showpop()" popupPlacement="right" [src]="starpath" alt="">
                     </a>  </div>
 
 
@@ -1112,8 +1112,13 @@
                         <div [ngClass]="pannelClass[i]" *ngFor="let item of relationshipHeadArr; let i=index;">
                           <div class="title custom-title" (click)="initMapData(item.type,i)" >
                             {{item.heading}}
-                            <div class="pull-right" style="height: 24px;width: 22px;" *ngIf="item.insights" suiPopup popupText="{{item.insights}}" popupPlacement="bottom right">
-                                <i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;" ></i>
+                            <div class="pull-right" style="height: 24px;width: 22px;" *ngIf="item.insights" >
+                               <button class="ui icon button"
+                                style="background:transparent !important;height:20px !important;width:20px !important;padding: 0 !important;" 
+                               suiPopup popupText="{{item.insights}}">
+                                    <i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;display: inline-block;height: 20px;width: 20px;"></i>
+                                </button>
+                                <!-- <i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;" suiPopup popupText="{{item.insights}}" popupPlacement="bottom right"></i> -->
                             </div>
                           </div>
                         </div>
@@ -1234,7 +1239,7 @@
     </div>
   </div>
 
-
+ 
 
   <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="feedbackPopup && ask_feedback">
     <div class="ui doubling stackable grid container" style="min-height:800px"  id="container">
@@ -1254,16 +1259,17 @@
                       <div class="header">{{item.name}}</div>
                       <div class="content">
                          <span style="margin-right: 10px;
-                         display: inline-block;">Rate it!</span> <sui-rating  class="star" name="rating_{{item.key}}" ngModel #rating_{{item.name}}="ngModel" [maximum]="5"></sui-rating>
+                         display: inline-block;">Rate it!</span> <sui-rating (click)="callInput(f)" class="star" name="rating_{{item.key}}" ngModel #rating_{{item.name}}="ngModel" [maximum]="5"></sui-rating>
                       </div>
                       <div class="comment-block fieldAnimInputparent feedBackfieldAnimInputparent">
-                        <textarea name="value_{{item.key}}" ngModel #value_{{item.name}}="ngModel"  placeholder="comment" class="comment-box"></textarea>
+                        <textarea name="value_{{item.key}}" ngModel #value_{{item.name}}="ngModel"  placeholder="comment" class="comment-box" (keyup)="checkInputVall(f)"></textarea>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div class="w-100 text-right save-btn">
-                    <button class="ui button headCustomBtn addbtn pointer form_save " >Save</button>
+                    <!-- [ngClass]="{disabled: SaveType}" -->
+                    <button class="ui button headCustomBtn addbtn pointer form_save "  [disabled]="SaveType">Save</button>
                 </div>
               </form>
           </div>

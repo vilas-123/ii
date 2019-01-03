@@ -313,7 +313,7 @@ class StrategySender():
                 "ppt_name" : each_instant["timestamp"],
                 "tab_label" : "strategy",
                 "channel" : each_instant["channel"],
-                "group_socket_id" : instant["response_to"]
+                "grouped_socket_id" : instant["response_to"]
             }
             diary["ppt_call_sent"] = True
             self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)

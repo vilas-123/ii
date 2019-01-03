@@ -9,12 +9,13 @@ import { map, take } from 'rxjs/operators';
 })
 
 export class HeaderService {
-
+  
   constructor(private socket: Socket) { }
 
   // emit query to server
   sendQuery(query: any){
         this.socket.emit("send_query", query);
   }
+
 
 }

@@ -194,7 +194,7 @@ export class OpportunitiespageComponent implements OnInit {
   loaderMsg = "";
   loadOppMsg = "Analyzing and Setting best opportunity as default...";
   loadLobMsg = "Loading opportunity data as per the selected LOB...";
-  oppchangeMsg = "Fetching data for this oppopportunity...";
+  oppchangeMsg = "Fetching data for this opportunity...";
 
   isClicked = [];
   selectedOption_venders: any = 'All';

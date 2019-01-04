@@ -3377,7 +3377,6 @@ button {
     box-shadow: 0 2px 3px 0 rgba(34, 36, 38, .15);
     background: #fff;
 }
-
 .ta-item[_ngcontent-c1] {
     cursor: pointer;
     border: none;
@@ -3386,7 +3385,7 @@ button {
     box-shadow: none;
     -webkit-touch-callout: none;
     font-size: 14px !important;
-    font-weight: 400 !important;
+    font-weight: 300 !important;
     color: #333 !important;
     border-top: 1px solid #dddddd;
     padding: .78571429rem 1.14285714rem !important;
@@ -3396,10 +3395,15 @@ button {
 }
 
 .ta-item[_ngcontent-c1]:hover {
-    background-color: #eff3ff !important;
+    background-color: #5658ca !important;
     box-shadow: none !important;
-    font-weight: 400 !important;
-    color: #212121 !important;
+    font-weight: 300 !important;
+    color: #fff !important;
+}
+
+.ta-item.list-group-item.active{
+    background-color: #5658ca !important;
+    color: #fff !important;
 }
 
 .notallowed {
@@ -4166,6 +4170,19 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     margin-right: 0.4375em !important
 }
 /*----------------------propensity page end  css ------------------*/
+#tableCustonStyle{
+
+}
+
+#tableCustonStyle .segemtstyle{
+    padding: 10px 10px !important;box-shadow: none !important;
+    border-bottom: none !important;
+    border-radius: 0 !important;
+    margin-top: -2px !important;
+}
+#tableCustonStyle:last-child .segemtstyle{
+    border-bottom: 1px solid rgba(34,36,38,.15) !important;
+}
 
 @media only screen and (max-width: 768px) {
     .search-result-block {

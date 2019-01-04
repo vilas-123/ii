@@ -24,7 +24,7 @@ export class TotalRevenueComponent implements OnInit{
     indexLabelPlacement: "outside"
   };
   public barChartType:string = 'bar';
-  public barChartLegend:boolean = true;
+  public barChartLegend:boolean = false;
 
   yearlytempArr:any = [];
   quarterlytempArr:any = [];

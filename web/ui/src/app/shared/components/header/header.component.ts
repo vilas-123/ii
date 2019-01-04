@@ -1,5 +1,5 @@
 import { Component, OnInit,SimpleChanges } from '@angular/core';
-import { Router, ActivatedRoute ,NavigationEnd ,UrlTree , UrlSegmentGroup,UrlSegment,PRIMARY_OUTLET} from '@angular/router';
+import { Router, ActivatedRoute ,NavigationEnd ,UrlTree , UrlSegmentGroup,UrlSegment,PRIMARY_OUTLET, NavigationStart} from '@angular/router';
 import { HeaderService } from '../../services/header-service/header.service'
 import { CommonServiceService } from '../../services/common/common-service.service';
 import { Subscription, Subscriber } from 'rxjs';
@@ -52,12 +52,19 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // public url = 'http://35.230.19.148:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
   // public url = 'http://115.110.89.110:7054/autocomplete'; 
- 
+  public params = {
+    hl: 'en',
+    ds: 'yt',
+    xhr: 't',
+    client: 'asmiuat'
+  };
+
   public search = '';
   public size:ModalSize = ModalSize.Normal;
   showpptBnt: boolean = false;
   pptPath: any;
   pptDataloaded: boolean = false;
+  count= 0
 
   pptSubscription : Subscription;
   constructor(
@@ -68,11 +75,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private opService : OpportunitiesService,
     private route: ActivatedRoute,
     public modalService:SuiModalService,
-
+ 
     ) 
     {
-      this.common.currentType.subscribe(type => this.type = type)
-      this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
+      this.common.currentType.subscribe(type => this.type = type);
+      this.common.currentmsgType.subscribe(res => {this.showmsg = res;});
 
     }
 
@@ -103,6 +110,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //     this.pptDataloaded = false;
     //   }
     // });
+
+    
 
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
@@ -160,27 +169,25 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
 
     this.emailerData = [];
-
-
-
-
     this.logo_path = require('../../../../assets/images/asmi-logo.png');
     this.userName = "A";
+    
+
+
     this.router.events.subscribe(events => {
       if (events instanceof NavigationEnd) {
           let url = events.url;
 
-          if((url.indexOf("company-details") == -1)){
+          if(url.indexOf("company-details") == -1){
             this.ResData = {};
-            this.responseText = "''";
+            this.responseText = "";
             this.pptPath = "";
             this.pptDataloaded = false;
-            if (this.pptSubscription) {
+            if(this.pptSubscription){
               this.pptSubscription.unsubscribe();
             }
           }else{
             this.pptSubscription = this.opService.getpptData().subscribe(data => {
-              console.log('==========================>data',data);
               if(!this.common.isEmpty(data)){
                 this.showpptBnt = this.common.isEmpty(data['last_generated']);
                 this.ResData = data['last_generated'];
@@ -193,9 +200,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
             });
           }
 
-          console.log('pptDataloaded=====>',this.pptDataloaded)
-
-          // this.location like : ('/team;id=33')
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
 
           this.goToPropensityHome = (url.indexOf("propensity") !== -1);          
@@ -297,11 +301,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
  
     }
   }
-
+ 
 
   goToHome(){
+    
+    
     this.search = '';
-  
+    console.log('search vall',this.search);
+
     if (this.isPropensityUrl || this.goToPropensityHome) {
       this.router.navigate(['/propensity_home']);
     }else if (this.userType == "analyst") {

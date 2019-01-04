@@ -14,7 +14,7 @@
                   </sui-checkbox>
                 </div>
               </div>
-            </div>
+            </div> 
     
             <div class="w-100 pull-left" style="padding:20px 0" *ngIf="!arrLenghtEqul;else toDownload">
               <button class="ui button pull-right SaveandPreviewbtn addbtn" style="background: #fff !important;margin-right: 15px !important;" (click)="sendpptreq();" [disabled]="SaveType" >Send Request</button>
@@ -37,9 +37,10 @@
                   <div class="d-table-cell">
                       <div class="field fieldAnim buttonField" #buttontab>
                         <div class="done"></div>
-                        <div class="donetext">Done ! PPT generated successfully.<br> <a [href]="newpptPath" target="blank"  style="display: inline-block" (click)="closeppt()">Download</a></div>
+                        <div class="donetext">Your report has been generated successfully. 
+                          <br> <a [href]="newpptPath" target="blank"  style="display: inline-block;padding-top: 12px" (click)="closeppt()">Download</a></div>
                       </div>
-                  </div>
+                  </div> 
                 </div>
                  
               </div>

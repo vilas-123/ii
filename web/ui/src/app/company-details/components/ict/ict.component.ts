@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, Optional } from '@angular/core';
 import { Chart } from 'chart.js';
 import { SimpleChanges } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
@@ -16,10 +16,10 @@ export class IctComponent implements OnChanges {
   channelChartLabels: any = [];
   channelChartData: any = [];
   functionChartLabels:string[] = [];
-  functionChartData:number[] = [];
+  functionChartData:any = [];
   // tslint:disable-next-line:no-inferrable-types
   doughnutChartType: string = 'doughnut';
-  doughnutChartOptions: any = { responsive: true };
+  doughnutChartOptions: any = { responsive: true,maintainAspectRatio: true };
   // tslint:disable-next-line:no-inferrable-types
   doughnutChartLegend: boolean = true;
   showByFunctionChart: boolean = false;
@@ -34,12 +34,15 @@ export class IctComponent implements OnChanges {
   segmentArr = <any>[];
   subSegmentArr = <any>[];
   recommendationData = {};
-
+  channelTotal: any;
+  functionTotal: any;
 
   constructor(private common: CommonServiceService) {
   }
 
   ngOnChanges(changes: SimpleChanges){
+    
+    console.log('functionChartLabels',this.ictDatas);
 
     //for byfunction data
     if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byFunction')){
@@ -61,7 +64,46 @@ export class IctComponent implements OnChanges {
     //get ict table data
     if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('bySegment')){
       this.createTable(this.ictDatas.company_data.bySegment,'');
+      console.log('functionChartLabels',this.ictDatas.company_data.bySegment);
     }
+
+
+     // Define a plugin to provide data labels
+    //  this.charttext = new Chart.plugins.register({
+    //   afterDatasetsDraw: function(chart) {
+    //     var ctx = chart.ctx;
+    //     chart.data.datasets.forEach(function(dataset, i) {
+    //       console.log('dataset=============>',dataset,i)
+
+    //       var meta = chart.getDatasetMeta(i);
+    //       if (!meta.hidden) {
+    //         meta.data.forEach(function(element, index) {
+    //           // Draw the text in black, with the specified font
+    //           ctx.fillStyle = '#333';
+
+    //           var fontSize = 12;
+    //           var fontStyle = '300';
+    //           var fontFamily = 'regular-font';
+    //           // ctx.font = Chart.helpers.fontString(fontSize, fontStyle, fontFamily);
+
+    //           // Just naively convert to string for now
+    //           var dataString = dataset.data[index].toString();
+
+    //           // Make sure alignment settings are correct
+    //           ctx.textAlign = 'center';
+    //           ctx.textBaseline = 'middle';
+
+    //           var padding = 5;
+    //           var position = element.tooltipPosition();
+    //           ctx.fillText(dataString, position.x, position.y - (fontSize / 2) - padding + 10);
+    //         });
+    //       }else{
+    //         ctx.fillText("", "", "");
+    //       }
+    //     });
+    //   }
+    // });
+
 
   }
 
@@ -112,11 +154,19 @@ export class IctComponent implements OnChanges {
 
   public channelDataInit(e) {
     for (let j = 0; j < e.length; j++) {
-      if(e[j].name != "Total ICT Expenditure") {
+      if(e[j].name !== "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
-        this.channelChartData.push(e[j].y);
+        this.channelChartData.push(parseFloat(e[j].y));
+      }else{        
+        this.functionTotal = e[j].y;
       }
     }
+      
+      
+    // function getSum(total, num) {
+    //   return total + num;
+    // }
+    // this.channelTotal = this.channelChartData.reduce(getSum).toFixed(2)
 
     //if data present then show chart
     if(this.channelChartData.length){
@@ -131,12 +181,17 @@ export class IctComponent implements OnChanges {
     for ( let  j = 0; j < e.length ; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.functionChartLabels.push(e[j].name);
-
-        this.functionChartData.push(e[j].y);
+        this.functionChartData.push(parseFloat(e[j].y));
+      }else{
+        this.functionTotal = e[j].y;
       }
-
     }
 
+    // function getSum(total, num) {
+    //   return total + num;
+    // }
+    // this.functionTotal = this.functionChartData.reduce(getSum).toFixed(2)
+    
     //if data present then show chart
     if(this.functionChartData.length){
       this.showByFunctionChart = true;
@@ -145,6 +200,7 @@ export class IctComponent implements OnChanges {
     }
 
   }
+
 
   public chartClicked(e: any): void {
     console.log(e);

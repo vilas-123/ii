@@ -2,7 +2,7 @@
     <div class="ui container" id="container">
       <div id="custom-padd">
           <div class="custom-menu-style w-100 text-center">
-            <div class="pull-left logo-custom pointer" (click)="goToHome()">
+            <div class="pull-left logo-custom pointer" (click)="goToHome()"> 
               <img [src]="logo_path">
             </div>
 
@@ -11,15 +11,24 @@
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}">
                 <input type="text" id="search-box" #query placeholder="Search by company"
                 [value]="search"
+                [(ngModel)]="search"
                 ngxTypeahead
                 [taUrl]="url"
                 [taQueryParam] ="'query'"
                 [taApi]="'http'"
                 [taDebounce]="'20'"
+                [taItemTpl]="itemTpl"
                 (taSelected)="sendQuery($event)"> 
                 <i class="search icon menu-search-icon"></i>
                 <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ query.value }}"</div>
               </div>
+
+              <ng-template #itemTpl let-result class="list-item">
+                <div class="bg-danger">
+                  <i class="fa fa-heart"></i> <strong>{{ result.result }}</strong>
+                </div>
+              </ng-template>
+              
             </div> 
             <div class="pull-right user-detail">
               <ng-template let-popup #popupTemplate >
@@ -89,14 +98,14 @@
                       </div>
                       <ng-template #regenerate>
                           <button [ngClass]="btnClases" (click)="generatePPT(popup,'Regenerate');" style="margin-right: 10px !important;margin-bottom: 14px !important;" >Regenerate</button>
-                          <button [ngClass]="btnClases" (click)="generatePPT(popup,'Partial');" style="margin-right: 10px !important;margin-bottom: 14px !important;" >Partial Download</button>
-                          <a class="link-btn" [href]="pptPath" target="blank"  style="margin-bottom: 14px !important;display: inline-block" >Download</a>  
+                          <button [ngClass]="btnClases" (click)="generatePPT(popup,'Partial');" style="margin-right: 10px !important;margin-bottom: 14px !important;" >Download</button>
+                          <!-- <a class="link-btn" [href]="pptPath" target="blank"  style="margin-bottom: 14px !important;display: inline-block" >Download</a>   -->
                       </ng-template>
                   </div>
                 </div>
               </ng-template>
               <button [ngClass]="mainBtnClases" *ngIf="(this.location == 'company-details') && pptDataloaded" suiPopup #popup="suiPopup" [popupTemplate]="PPTTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
-                Generate PPT
+                Generate Report
               </button>
             </div>
             <!-- end PPT section-->

@@ -218,9 +218,9 @@
                         <img suiPopup popupText='{{ recommendationData["predictive_data"]["recommendations_length"] }} Recommendation' popupPlacement="right" [src]="starpath" alt="">
                     </a>
                     <br> to sell</span><br>
-                  <span class="new-point color-fff" *ngIf="icp_data">
+                  <!-- <span class="new-point color-fff" *ngIf="icp_data">
                     <a class="ui mini empty circular label light-red" id="point-status"></a> {{icp_data.length}} NEW
-                  </span>
+                  </span> -->
                 </div>
 
                 <div class="arrow bottom-left-0 absolute">
@@ -295,9 +295,9 @@
                           <img suiPopup popupText='{{ recommendationData["contacts"]["recommendations_length"] }} Recommendation' popupPlacement="right" [src]="starpath" alt="">
                       </a>
                       <br>
-                      <span class="new-point color-fff">
+                      <!-- <span class="new-point color-fff">
                         <a class="ui mini empty circular label light-red" id="point-status"></a> {{totalContacts}} NEW
-                      </span>
+                      </span> -->
                   </div>
                   <div class="news-list">
                     <div class="center-statement">
@@ -900,9 +900,9 @@
               <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(casestudiesTag,'open', 'casestudiesTag')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
                     <span class="color-fff lh-28">Case Studies</span><br>
-                    <span class="new-point color-fff" *ngIf="case_studies">
+                    <!-- <span class="new-point color-fff" *ngIf="case_studies">
                       <a class="ui mini empty circular label light-red" id="point-status"></a> {{case_studies.length}} NEW
-                    </span>
+                    </span> -->
                     </div>
 
                     <div class="news-list">
@@ -1046,11 +1046,6 @@
                         <img suiPopup popupText='{{ recommendationData["relationship_analysis"]["recommendations_length"] }} Recommendation' (click)="showpop()" popupPlacement="right" [src]="starpath" alt="">
                     </a>  </div>
 
-
-
-                      <!-- add buttons-->
-                      <!-- <button class="request-btn pointer ui button" >{{item.heading}}</button> -->
-
                       <div class="news-list">
                           <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
                             <li class="ng-star-inserted pointer" *ngFor="let item of relationshipHeadArr;let i=index" style="margin-bottom:10px;" (click)="statementClick(item.type,i)">
@@ -1113,12 +1108,19 @@
                           <div class="title custom-title" (click)="initMapData(item.type,i)" >
                             {{item.heading}}
                             <div class="pull-right" style="height: 24px;width: 22px;" *ngIf="item.insights" >
+
                                <button class="ui icon button"
                                 style="background:transparent !important;height:20px !important;width:20px !important;padding: 0 !important;" 
-                               suiPopup popupText="{{item.insights}}">
+                                suiPopup [popupTemplate]="popupTemplate" popupPlacement="right">
                                     <i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;display: inline-block;height: 20px;width: 20px;"></i>
                                 </button>
-                                <!-- <i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;" suiPopup popupText="{{item.insights}}" popupPlacement="bottom right"></i> -->
+
+                                <ng-template let-popup #popupTemplate>
+                                    <div class="content" style="width:340px">
+                                      {{item.insights}}
+                                    </div>
+                                </ng-template>
+
                             </div>
                           </div>
                         </div>
@@ -1267,8 +1269,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="w-100 text-right save-btn">
-                    <!-- [ngClass]="{disabled: SaveType}" -->
+                <div class="w-100 text-center save-btn">
                     <button class="ui button headCustomBtn addbtn pointer form_save "  [disabled]="SaveType">Save</button>
                 </div>
               </form>

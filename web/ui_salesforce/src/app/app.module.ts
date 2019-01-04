@@ -10,7 +10,6 @@ import { CompanyDetailsModule } from './company-details/company-details.module';
 import { SocketIoModule, SocketIoConfig } from 'ngx-socket-io';
 import { environment } from '../environments/environment';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { AnalystModule } from './analyst/analyst.module';
 import { ScrollToModule } from 'ng2-scroll-to-el';
 import { TruncateModule } from 'ng2-truncate';
 
@@ -30,7 +29,6 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     SocketIoModule.forRoot(config),
     CompanyDetailsModule,
     BrowserAnimationsModule,
-    AnalystModule,
     ScrollToModule.forRoot(),
     TruncateModule
   ],

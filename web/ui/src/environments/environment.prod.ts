@@ -4,4 +4,4 @@ export const environment = {
   ws_url: "https://asmiuat.com" // asmiuat path
   // ws_url: "http://115.110.89.110:8054" // tata production path1
 };
-     
+      

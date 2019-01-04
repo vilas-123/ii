@@ -3,7 +3,7 @@ import { CommonServiceService } from '../../services/common/common-service.servi
 import { OpportunitiesService } from '../../services/opportunities-service/opportunities.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
-
+  
 @Component({
   selector: 'app-generate-ppt',
   templateUrl: './generate-ppt.component.html',
@@ -44,7 +44,7 @@ export class GeneratePPTComponent implements OnInit {
     }
 
     if(!this.common.isEmpty(this.pptResData.response)){
-      console.log('if------------>',this.pptResData);
+      // console.log('if------------>',this.pptResData);
 
       if(!this.common.isEmpty(this.pptResData.flag)){
         this.pptPath = this.pptResData.response.path;
@@ -61,10 +61,11 @@ export class GeneratePPTComponent implements OnInit {
         }
       }
     }else{
-      console.log('else------------>',this.pptResData);
+      // console.log('else------------>',this.pptResData);
       this.pptPath = null;
       this.pptdata = this.opService.getpptDataList();
-      console.log('this.pptdata',this.pptdata)
+      this.SaveType=false;
+      // console.log('this.pptdata',this.pptdata)
       this.newdata = [];
     }
 
@@ -92,7 +93,7 @@ export class GeneratePPTComponent implements OnInit {
       if(this.newdata[j].type){
         selected.push(this.newdata[j].name)
       }
-    }
+    } 
 
     if(this.newdata.length == selected.length){
       this.arrLenghtEqul = true;

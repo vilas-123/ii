@@ -194,6 +194,7 @@ export class OpportunitiespageComponent implements OnInit {
   loaderMsg = "";
   loadOppMsg = "Analyzing and Setting best opportunity as default...";
   loadLobMsg = "Loading opportunity data as per the selected LOB...";
+  oppchangeMsg = "Fetching data for this oppopportunity...";
 
   isClicked = [];
   selectedOption_venders: any = 'All';
@@ -214,6 +215,7 @@ export class OpportunitiespageComponent implements OnInit {
 
   sendFeedBackArr = [];
   ask_feedback:boolean = true;
+  clearTime: any;
 
 
 
@@ -260,7 +262,7 @@ export class OpportunitiespageComponent implements OnInit {
       this.headSpace = this.headerHt;
     } 
 
-
+ 
     this.classAddRemovefun('segment', 'add');
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
@@ -346,16 +348,13 @@ export class OpportunitiespageComponent implements OnInit {
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
           this.ask_feedback = msg.opportunity_data.ask_feedback;
-
-          setTimeout(() => {
+          
+          this.clearTime = setTimeout(() => {
             this.feedbackPopup = true;
             this.hideFrom = false;
             this.showFromMsg = false;
-            console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback);
+            console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback); 
           }, 60000);
-
-
-
 
           // to get logo and company id
           if(!this.common.isEmpty(msg.opportunity_data.logo_path)){
@@ -1053,6 +1052,11 @@ export class OpportunitiespageComponent implements OnInit {
 
   public showpop() {
     this.shoeRelationpop = !this.shoeRelationpop;
+    if(this.shoeRelationpop){
+      document.getElementsByTagName('body')[0].style.overflowY = 'hidden'; 
+    }else{
+      document.getElementsByTagName('body')[0].style.overflowY = 'auto';
+    }
   }
 
   public initRelationshipData(object) {
@@ -1098,7 +1102,6 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   public statementClick(type,i){
-    // console.log("typeee",type,i);
     this.showpop();
     this.initMapData(type,i,'tileClick');
   }
@@ -1349,13 +1352,15 @@ export class OpportunitiespageComponent implements OnInit {
 
   selectOpp(value){
     // this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": value});
+    this.loaderMsg = this.oppchangeMsg;
+    clearTimeout(this.clearTime);
     let oppId = "";
     for(let key in this.opportunitiesIdsArr){
       if(this.opportunitiesIdsArr[key] === value){
         oppId = key;
       }
     }
-    this.loaderMsg = this.loadOppMsg;
+    // this.loaderMsg = this.loadOppMsg;
     this.commonHasData = true;
     this.router.navigate(['/show-opportunities/'+this.accId+'/'+oppId]);
   }

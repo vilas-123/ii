@@ -112,7 +112,7 @@ export class OpportunitiesService {
         }
 
       sendpptData(data) {
-            console.log('=====>',data);
+            // console.log('=====>',data);
             this.socket.emit("generate_ppt_call", data);
       }
 

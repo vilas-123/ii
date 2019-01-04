@@ -37,9 +37,12 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   dynamicColosrArr:any[] = [];
   recommendationData = {};
   selectedOption_Intent = 'All';
-
+  productListcount:number = 0;
   weekObj = <any>{};
   deleteProductObj = <any>{}; //for delete product
+  chartminht = {
+    'height': '261px'
+  }
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
@@ -169,7 +172,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
  
       }
     }
-
+    this.productListcount = productList.length;
+    // console.log('productList',this.productListcount);
     this.chartinIt(dataset,productList,'Relative intrest on Tata Communications website')
   }
 
@@ -583,6 +587,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     Chart.defaults.global.defaultFontSize = 10;
 
     const el = <HTMLCanvasElement> document.getElementById(divId);
+
     var barOptions_stacked = {
         tooltips: {
             enabled: true,
@@ -659,12 +664,13 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         pointLabelFontFamily : "Quadon Extra Bold",
         scaleFontFamily : "Quadon Extra Bold",
     };
+
+
     var ctx = el.getContext('2d');
     chartObject = new Chart(ctx, { 
         type: 'horizontalBar',
         data: {
-            labels: labels,
-
+          labels: labels,
           datasets: dataSet
         },
 

@@ -23,7 +23,7 @@
         <div class="baseChartstyle">
         <canvas baseChart
                     [data]="channelChartData"
-                    [labels]="functionChartLabels"
+                    [labels]="channelChartLabels"
                     [chartType]="doughnutChartType"
                     (chartHover)="chartHovered($event)"
                     [options]="doughnutChartOptions"
@@ -34,54 +34,65 @@
 </div>
 
 <div class="ui one column grid" *ngIf="(usArr.length)">
-      <div class="column">
-          <div class="card-header color-black head-common-padd">
-            <span class="color-light-red">Expenditure By Segment</span>
-          </div>
-          <table class="ui celled table">
-            <thead>
-              <tr>
-                <th width="20%">
-                    <h5>US$M</h5>
-                </th>
-                <th width="30%">
-                    <h5>Segments</h5>
-                </th>
-                <th width="20%">
-                    <h5>US$M</h5>
-                </th>
-                <th width="30%">
-                    <h5>Sub-Segments</h5>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+    <div class="column">
+        <div class="card-header color-black head-common-padd">
+          <span class="color-light-red">Expenditure By Segment</span>
+        </div>
+        <table class="w-100 text-left" cellspacing="0" style="border-spacing: 0px;">
+          <thead>
+            <tr>
+              <th style="border-spacing: 0;">
+                <div class="ui segment in" style="background: #f9fafb !important;padding: 10px 10px !important;box-shadow: none !important;border-bottom: none;border-bottom-left-radius: 0 !important;border-bottom-right-radius: 0 !important;">
+                  <p class="m-0" style="width:60%;display: inline-block;padding-left: 12px">
+                    Segments
+                  </p>
+                  <p class="m-0" style="width:40%;display: inline-block;padding-left: 12px">
+                    US$M
+                  </p>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
 
-              <tr *ngFor="let item of subSegmentArr; let i=index;">
-                <td>
-                    {{usArr[i]}}
-                </td>
-                <td>
-                    {{segmentArr[i]}}
-                </td>
-                <td style="padding:0 !important">
-                  <table width="100%">
-                    <tr width="100%" *ngFor="let innerList of usValuesArr[i]; let j=index">
-                      <td width="100%" [ngStyle]="(j == usValuesArr[i].length)? {}:{'border':'0!important','border-bottom':'1px solid rgba(34,36,38,.1)!important'} ">{{innerList}}</td>
-                    </tr>
-                  </table>
-                </td>
-                <td style="padding:0 !important">
-                  <table width="100%">
-                    <tr width="100%" *ngFor="let innerList of subSegmentArr[i]; let j=index">
-                      <td width="100%" [ngStyle]="(j == subSegmentArr[i].length) ? {} : {'border':'0!important','border-bottom':'1px solid rgba(34,36,38,.1)!important'} ">{{innerList}}</td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
+            <tr *ngFor="let item of subSegmentArr; let i=index;" id="tableCustonStyle">    
+              <td style="border-spacing: 0;">
+                <div class="ui segment in segemtstyle">
+                  <p class="m-0" style="width:60%;display: inline-block;padding-left: 12px">
+                    <b>{{segmentArr[i]}}</b>
+                  </p>
+                  <p class="m-0" style="width:40%;display: inline-block;padding-left: 12px">
+                    <b>{{usArr[i]}}</b>
+                  </p>
+                  <div class="w-100">
+                    <table class="ui celled table" style="width:98%;margin:10px auto">
 
-            </tbody>
-          </table>
-      </div>
+                      <tbody>
+                        <tr>
+                          <td style="padding:0 !important" width="60%">
+                            <table width="100%">
+                              <tr width="100%" *ngFor="let innerList of subSegmentArr[i]; let j=index">
+                                <td width="100%">{{innerList}}</td>
+                              </tr>
+                            </table>
+                          </td>
+                          <td style="padding:0 !important" width="40%">
+                            <table width="100%">
+                              <tr width="100%" *ngFor="let innerList of usValuesArr[i]; let j=index">
+                                <td width="100%">{{innerList}}</td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
     </div>
+  </div>
 </div>

@@ -1,4 +1,4 @@
-from pymongo import MongoClient
+from pymongo import MongoClient,DESCENDING
 import traceback
 import json
 import urllib
@@ -31,7 +31,8 @@ class MongoReader(object):
           "getRDCrawledTimestamp":self.getRDCrawledTimestamp,
           "getSSCrawledTimestamp" : self.getSSCrawledTimestamp,
           "getICPData" : self.getICPData,
-          "getICPALLData" : self.getICPALLData
+          "getICPALLData" : self.getICPALLData,
+          "getPptFromMongo" : self.getPptFromMongo
         }
         print ("LOADED")
 
@@ -233,6 +234,17 @@ class MongoReader(object):
                     del each["_id"]
         except Exception as e:
             self.log_traceback(e)
+        return response
+    
+    def getPptFromMongo(self,parameter_dict):
+        response= {}
+        try:
+            source_collection = self.source_db["ppt_company_list"]
+            response_ = list(source_collection.find({"company_id" : parameter_dict["company_id"]},{"_id" : 0.0}).sort("generated_timestamp",DESCENDING))
+            if response_:
+                response = response_[0]
+        except Exception as e:
+           self.log_traceback(e)
         return response
 
     def interface(self,_,g_d):

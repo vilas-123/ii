@@ -389,6 +389,7 @@ class Finalizer(object):
                         "req_obj_agent3": req_obj_agent3,
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
+                        "tab_label":"finalizer",
                         "timestamp" : str(json_data["timestamp"]),
                         "ppt_found" : found_flag,
                         "feedback_flag" : json_data.get("feedback_flag", False),
@@ -419,6 +420,7 @@ class Finalizer(object):
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
             self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
             self.gm_client.submit_job("swot_strategy", json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job("tata_ppt", json.dumps(data_to_send), background = True)
             self.emit_company_data(comp_data[0], json_data)
             print "<<====== Background call to all tab workers...!! ======>>"
             if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
@@ -452,6 +454,7 @@ class Finalizer(object):
                 self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
                 self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("swot_strategy", json.dumps(data_to_send), background = True)
+                
         except Exception as e:
             print "Error in call_top_companies:\n", traceback.format_exc(),e
 

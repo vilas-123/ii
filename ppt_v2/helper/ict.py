@@ -230,7 +230,7 @@ class Ict_Ppt(object):
                                 tf=chart.chart_title.text_frame
                                 p = tf.add_paragraph()
                                 run = p.add_run()
-                                run.text = str(total_ict[0]) +' Total ICT Expenditure' 
+                                run.text = str(total_ict[0]) +' Total ICT Expenditure' if total_ict else ""
                                 font = run.font                   
                                 font.bold = False                   
                                                           

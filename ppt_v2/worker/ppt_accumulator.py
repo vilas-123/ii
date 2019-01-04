@@ -297,7 +297,6 @@ class PPtAccumulator(object):
         self.redis_obj.setex(company_id+ self.crawl_link, self.ttl, json.dumps(redis_data))
         print "DONE WITH JOB"
         return ""
-                    
 
     
 if __name__ == '__main__':

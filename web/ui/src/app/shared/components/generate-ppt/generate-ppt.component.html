@@ -17,13 +17,13 @@
             </div>
     
             <div class="w-100 pull-left" style="padding:20px 0" *ngIf="!arrLenghtEqul;else toDownload">
-              <button class="ui button pull-right SaveandPreviewbtn addbtn" style="background: #fff !important;margin-right: 15px !important;" (click)="sendpptreq();">Send Request</button>
+              <button class="ui button pull-right SaveandPreviewbtn addbtn" style="background: #fff !important;margin-right: 15px !important;" (click)="sendpptreq();" [disabled]="SaveType" >Send Request</button>
             </div>
             <ng-template #toDownload>
               <div class="w-100 pull-left" style="padding:20px 0">
                 <a class="link-btn pull-right" [href]="pptPath" target="blank"  style="margin-right: 15px !important;display: inline-block" *ngIf="(pptPath != null);else notnull">Download</a>
                 <ng-template #notnull>
-                    <button class="ui button pull-right SaveandPreviewbtn addbtn" style="background: #fff !important;margin-right: 15px !important;" (click)="sendpptreq();">Send Request</button>
+                    <button class="ui button pull-right SaveandPreviewbtn addbtn" style="background: #fff !important;margin-right: 15px !important;" (click)="sendpptreq();" [disabled]="SaveType" >Send Request</button>
                 </ng-template>
               </div>
             </ng-template>
@@ -33,8 +33,12 @@
               <div class="mailerHead w-100 pull-left">Generate PPT</div>
               <div class="w-100 pull-left text-center" style="padding:20px 0;height: 200px;">
                 <div class="d-table h-100 w-100">
+
                   <div class="d-table-cell">
-                      <a class="link-btn" [href]="newpptPath" target="blank"  style="display: inline-block" (click)="closeppt()">Download</a>
+                      <div class="field fieldAnim buttonField" #buttontab>
+                        <div class="done"></div>
+                        <div class="donetext">Done ! PPT generated successfully.<br> <a [href]="newpptPath" target="blank"  style="display: inline-block" (click)="closeppt()">Download</a></div>
+                      </div>
                   </div>
                 </div>
                  

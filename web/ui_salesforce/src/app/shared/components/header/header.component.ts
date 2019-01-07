@@ -13,7 +13,6 @@ import { IPopup } from 'ng2-semantic-ui';
 import { ConfirmModal } from '../modal-popup/modal-popup.component';
 import { ViewChild } from '@angular/core';
 import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
-import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
 declare function require(path: string);
 @Component({
@@ -22,8 +21,6 @@ declare function require(path: string);
 })
 export class HeaderComponent implements OnInit, OnDestroy{
 
-  @ViewChild(MailerComponent)
-  private mailComp : MailerComponent;
   logo_path:string;
   userName:string;
   location:string;
@@ -80,10 +77,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
           this.opPrSubscription.unsubscribe();
       }
     }
-
-  // ngOnChanges(changes: SimpleChanges){
-  //   console.log('sdsddd => ',this.route.url)
-  // }
   
   ngOnInit() { 
     
@@ -110,31 +103,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
                         this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
                         this.emailerData = msg;
                   });
-
-                  if(this.opPrSubscription) {
-                    this.opPrSubscription.unsubscribe();
-                  }
-                  this.opPrSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
-
-                      this.mainLoader = false;
-                      if(this.mailComp) {
-                        this.mailComp.mainLoader = false;
-
-                      }
-                      console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
-                      let flag = "";
-                      if(this.prviewReqFlag) {
-                          flag = "preview";
-                          this.prviewReqFlag = false;
-                      } else {
-                          flag = "send";
-
-                      }
-                      this.open(msg, flag);
-
-                  });
-
-
               }
             }
         }
@@ -183,34 +151,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
   }
 
-
-  addMailer(popup:IPopup) {
-
-
-        this.allEmailerData = {};
-        this.allEmailerData['analyst_statement'] = [];
-        this.allEmailerData['asmi_statement'] = [];
-        this.btnClases.push("loading");
-        this.opService.requestEmailerData(this.common.opportunityId);
-        if(this.opSubscription) {
-          this.opSubscription.unsubscribe();
-        }
-      this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
-
-          if (!this.common.isEmpty(msg)) {
-            this.allEmailerData = {};
-            this.allEmailerData['analyst_statement'] = [];
-            this.allEmailerData['asmi_statement'] = [];
-              this.allEmailerData = msg;
-
-              this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
-              this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
-              popup.close();
-              this.mailerpopup = true;
-
-          }
-      });
-  }
   getList(popup:IPopup) {
     this.mainLoader = true;
     this.opService.requestEmailerList(this.common.opportunityId);
@@ -278,12 +218,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
         .onApprove(result => {
             console.log("dattatatatata", flag);
 
-            if(flag == 'send') {
-              if(this.mailComp) {
-                this.mailComp.saveEmailer(flag);
-              }
+            // if(flag == 'send') {
+            //   if(this.mailComp) {
+            //     this.mailComp.saveEmailer(flag);
+            //   }
 
-            }
+            // }
             console.log("result----------", result);
             this.mailerpopup = false;
         })

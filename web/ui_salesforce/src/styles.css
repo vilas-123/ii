@@ -3422,14 +3422,14 @@ button {
 }
 
 .ta-item[_ngcontent-c1]:hover {
-    background-color: #5658ca !important;
+    background-color: #29a1db !important;
     box-shadow: none !important;
     font-weight: 300 !important;
     color: #fff !important;
 }
 
 .ta-item.list-group-item.active{
-    background-color: #5658ca !important;
+    background-color: #29a1db !important;
     color: #fff !important;
 }
 

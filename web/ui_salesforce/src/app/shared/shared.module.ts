@@ -8,18 +8,11 @@ import {SuiModule} from 'ng2-semantic-ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { MapComponent } from './components/map/map.component';
 import { RemoveUnderscorePipe } from './pipes/removenderscore.pipe';
-import { MailerComponent } from './components/mailer/mailer.component';
 import { ModalPopupComponent } from './components/modal-popup/modal-popup.component';
 import { RecommendationComponent } from './components/recommendation/recommendation.component';
 import { TruncateModule } from 'ng2-truncate';
-import {MatChipsModule} from '@angular/material/chips';
-// import {MatIconModule} from '@angular/material/icon';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
 import { NgxTypeaheadModule } from 'ngx-typeahead';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { PdfViewerComponent } from './components/pdfviewer/pdf-viewer.component';
-import { PdfViewerModule } from 'ng2-pdf-viewer';
 import { IctComponent } from '../company-details/components/ict/ict.component';
 import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
 import { AccountNameComponent } from '../home/components/account-name/account-name.component';
@@ -32,17 +25,12 @@ import { AccountNameComponent } from '../home/components/account-name/account-na
     FormsModule,
     ReactiveFormsModule,
     TruncateModule,
-    MatChipsModule,
-    // MatIconModule,
-    MatFormFieldModule,
-    MatInputModule,
     NgxTypeaheadModule,
     NgSelectModule,
-    PdfViewerModule,
     ChartsModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent,AccountNameComponent, ModalPopupComponent,IctComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent,IctComponent],
   entryComponents: [ModalPopupComponent]
 })
 export class SharedModule {

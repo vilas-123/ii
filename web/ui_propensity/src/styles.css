@@ -627,9 +627,9 @@ html {
 
 .grading-list-head {
     font-size: 16px;
-    font-weight: 400;
-    letter-spacing: 0.5px;
-    font-family: medium-font;
+    /* font-weight: 400; */
+    /* letter-spacing: 0.5px; */
+    /* font-family: medium-font; */
 }
 
 .grading-list-subhead {
@@ -3156,8 +3156,8 @@ i.icon {
 } */
 
 .center-statement {
-    font-size: 26px;
-    line-height: 34px;
+    font-size: 22px;
+    line-height: 26px;
     text-align: center;
     text-transform: capitalize;
     color: #645998;
@@ -3586,7 +3586,7 @@ button {
     padding-top: 0 !important;
 }
 
-.ui.popup.transition.visible.right,
+/* .ui.popup.transition.visible.right,
 .ui.popup.transition.visible.right li {
     font-size: 12px !important;
     padding-bottom: 4px !important;
@@ -3596,6 +3596,7 @@ button {
     padding-bottom: 0px !important;
     font-size: 12px !important;
 }
+*/
 
 .ui.popup.transition.visible.right ol {
     margin-top: 6px !important;
@@ -3943,7 +3944,7 @@ button {
 }
 
 .lob_names_list {
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .Hidethis {
@@ -4183,6 +4184,45 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
 #tableCustonStyle:last-child .segemtstyle{
     border-bottom: 1px solid rgba(34,36,38,.15) !important;
 }
+.AccountWt{
+    width:30% !important
+}
+.PortfolioWt{
+    width:70% !important
+}
+.IfNoInsights{
+    min-height: 100% !important;
+    height: 100% !important;
+    display: table !important;
+    width: 100%;
+}
+
+.IfNoInsights>.ui.grid{
+    display: table-cell !important;
+    vertical-align: middle;
+}
+
+.IfNoInsights .chart-select.relative.Opportunityselect.pull-left {
+    width: 50% !important;
+}
+
+.IfNoInsights .makeFull .CustomlabelField,.IfNoInsights .grading-list-head{
+    text-align: left !important;
+}   
+
+.IfNoInsights .AccountWt{
+    width:50% !important
+}
+.IfNoInsights .PortfolioWt{
+    width:50% !important
+}
+
+/* .findeNextDev ~ #custom-padd.tile-minht:nth-child(1){
+    min-height: auto !important;
+} 
+.findeNextDev ~ #custom-padd.tile-minht .center-statement{
+    padding-top: 0px !important;
+} */
 
 @media only screen and (max-width: 768px) {
     .search-result-block {

@@ -24,7 +24,7 @@
                                 <div class="color-fff" style="font-size:14px;" suiPopup popupText="{{account_name}}" popupPlacement="bottom left">{{ account_name | words : 3 : ' ...'}}</div>
                             </div>
                             <div class="pull-right" style="width:70% !important">
-                                <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;text-align: right">LOB </div>
+                                <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;text-align: right">Portfolio Peneration</div>
                                 <div class="grading-list-head color-fff text-right">
                                     <span class="lob_names_list" *ngFor="let item of lob_names">
                                         {{item}}<span> , </span>
@@ -56,7 +56,7 @@
 
             <div class="ui segment h-100 blue-bg" [ngClass]="{loading: mqlloader}">
                 <div class="card-header color-fff head-common-padd" style="padding-bottom: 16px;">
-                Open MQLs
+                Qualified Leads By Marketing
                 <span *ngIf="mqlArr">
                     <span class="count" *ngIf="mqlArr.length > commonLength">({{mqlArr.length}})</span>
                 </span>
@@ -64,7 +64,7 @@
                 <div class="sharepoint-list ng-star-inserted">
                 <ol class="ui list color-fff list-Products-ht" *ngIf="mqlArr">
                     <li *ngFor="let product of mqlArr">
-                      <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right">{{product.name}}</span>
+                      <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" >{{product.name}}</span>
                       <ng-template let-popup #popupTemplate>
                           <div class="content">
                               <div style="font-weight: 600;margin-left: -8px;">Qualified Leads:</div>

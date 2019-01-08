@@ -31,15 +31,18 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   selectedTopic: any;
   menuClasses: any = {};
   topicClasses: any = {};
-  legendClasses: any = {}; 
+  legendClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
   recommendationData = {};
   selectedOption_Intent = 'All';
-
+  productListcount:number = 0;
   weekObj = <any>{};
   deleteProductObj = <any>{}; //for delete product
+  chartminht = {
+    'height': '261px'
+  }
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
@@ -50,7 +53,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   ngOnChanges(changes: SimpleChanges){
     if (!this.common.isEmpty(this.chartData)) {
-     
+
       // this.createMainList(this.chartData);
       if(!this.common.isEmpty(this.chartData.intent_data)){
         this.createChartData(this.chartData.intent_data);
@@ -59,13 +62,13 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
       this.recommendationData['widget_key'] = "blended_intent";
       this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
-      
+
       if(!this.common.isEmpty(this.chartData.default_filter_value)){
         this.selectedOption_Intent = this.chartData.default_filter_value;
       }else{
         this.selectedOption_Intent = 'All';
       }
-      
+
       this.changedMainValue(this.selectedOption_Intent);
       this.hidedata(this.legends);
     }
@@ -166,10 +169,11 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               break;
           }
         }
- 
+
       }
     }
-
+    this.productListcount = productList.length;
+    // console.log('productList',this.productListcount);
     this.chartinIt(dataset,productList,'Relative intrest on Tata Communications website')
   }
 
@@ -264,6 +268,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   }
 
   changedMainValue(e) {
+
       if(e){
           // need to add call here
           // this.createMainList(this.chartData, e)
@@ -285,8 +290,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
           } else {
             this.createProductList(this.chartData.intent_data[this.selectedOption]);
             this.createGraph(this.chartData.intent_data[this.selectedOption]);
-          }
 
+            //declare empty array of hide products of selected option
+            this.deleteProductObj[this.selectedOption] = [];
+          }
 
           // this.createProductList(this.chartData.intent_data[this.selectedOption]);
           // this.createGraph(this.chartData.intent_data[this.selectedOption]);
@@ -431,6 +438,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   //show hide product on click
   legendAction(index){
+
       // console.log('legends',this.legends);
       let chartData = <any>{};
       let deleteKey = "";
@@ -583,6 +591,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     Chart.defaults.global.defaultFontSize = 10;
 
     const el = <HTMLCanvasElement> document.getElementById(divId);
+
     var barOptions_stacked = {
         tooltips: {
             enabled: true,
@@ -659,12 +668,13 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         pointLabelFontFamily : "Quadon Extra Bold",
         scaleFontFamily : "Quadon Extra Bold",
     };
+
+
     var ctx = el.getContext('2d');
-    chartObject = new Chart(ctx, { 
+    chartObject = new Chart(ctx, {
         type: 'horizontalBar',
         data: {
-            labels: labels,
-
+          labels: labels,
           datasets: dataSet
         },
 

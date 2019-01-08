@@ -13,22 +13,22 @@ html {
 
 @font-face {
     font-family: semibold-font;
-    src: url(./assets/font/NotoSans-SemiBold.ttf);
+    src: url("https://asmiuat.com/ui/salesforce/assets/font/NotoSans-SemiBold.ttf");
 }
 
 @font-face {
     font-family: regular-font;
-    src: url(./assets/font/NotoSans-Regular.ttf);
+    src: url("https://asmiuat.com/ui/salesforce/assets/font/NotoSans-Regular.ttf");
 }
 
 @font-face {
     font-family: medium-font;
-    src: url(./assets/font/NotoSans-Medium.ttf);
+    src: url("https://asmiuat.com/ui/salesforce/assets/font/NotoSans-Medium.ttf");
 }
 
 @font-face {
     font-family: light-font;
-    src: url(./assets/font/NotoSans-Light.ttf);
+    src: url("https://asmiuat.com/ui/salesforce/assets/font/NotoSans-Light.ttf");
 }
 
 .b-0 {

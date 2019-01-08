@@ -2,6 +2,7 @@ from pymongo import MongoClient,DESCENDING
 import traceback
 import json
 import urllib
+from datetime import datetime
 from python3_gearman import GearmanClient,GearmanWorker
 
 class MongoReader(object):
@@ -216,13 +217,19 @@ class MongoReader(object):
                     }}}}]))
                 if maroon_data and maroon_data[0].get("product_list",[]):
                     response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
-                sfleals_data = self.sfleads_collection.find({"$or":[{"Company": parameter_dict["sfdc_name"]},{"Account__c": parameter_dict["sfdc_id"]}], "Solution_Interested_In__c":{"$ne": None}}, {"_id":0})
-                if sfleals_data.count():
-                    response["leads"] = list(sfleals_data)
+                sfleals_data = self.sfleads_collection.find({
+                    "$or":[{"Company": parameter_dict["sfdc_name"]},{"Account__c": parameter_dict["sfdc_id"]}],
+                    "Solution_Interested_In__c":{"$ne": None},
+                    "Id":{"$ne": None},
+                    "LastModifiedDate":{"$ne": None}},
+                    {"_id":0})
+                current_date = datetime.utcnow()
+                sfleals_data = list(filter(lambda x: (current_date - datetime.strptime(x["LastModifiedDate"],"%Y-%m-%dT%H:%M:%S.%f%z").replace(tzinfo=None)).days <=365, sfleals_data))
+                if sfleals_data:
+                    response["leads"] = sfleals_data
         except Exception as e:
             self.log_traceback(e)
         return response
-
 
     def getICPALLData(self,parameter_dict):
         response = []
@@ -235,7 +242,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return response
-    
+
     def getPptFromMongo(self,parameter_dict):
         response= {}
         try:

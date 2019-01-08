@@ -638,7 +638,7 @@ html {
 }
 
 .grading-list-head {
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 400;
     letter-spacing: 0.5px;
     font-family: medium-font;
@@ -668,7 +668,7 @@ td h5 {
 }
 
 .card-header {
-    font-size: 20px !important;
+    font-size: 16px !important;
     font-weight: 400 !important;
     font-family: medium-font !important;
 }
@@ -687,7 +687,7 @@ td h5 {
 
 .head-common-padd {
     padding-bottom: 22px;
-    text-transform: capitalize;
+    text-transform: uppercase;
     padding-right: 0px;
 }
 
@@ -3179,8 +3179,8 @@ i.icon {
 } */
 
 .center-statement {
-    font-size: 26px;
-    line-height: 34px;
+    font-size: 22px;
+    line-height: 26px;
     text-align: center;
     text-transform: capitalize;
     color: #536685;

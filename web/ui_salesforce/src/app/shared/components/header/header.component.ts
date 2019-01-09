@@ -171,16 +171,17 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.search = query;
       this.common.changeMsgType(false)
       this.common.changeType(true)
-      if (this.isPropensityUrl || this.goToPropensityHome) {
-        let data = {"query": query,"page": 'propensity_page'};
-        this.headerService.sendQuery(data);
-        this.router.navigate(['/propensity_home']);
-      }
-      else {
+      // if (this.isPropensityUrl || this.goToPropensityHome) {
+      //   let data = {"query": query,"page": 'propensity_page'};
+      //   this.headerService.sendQuery(data);
+      //   this.router.navigate(['/propensity_home']);
+      // }
+      // else {
         let data = {"query": query};
+        console.log('data',data);
         this.headerService.sendQuery(data);
         this.router.navigate(['/home']);
-      }
+      // }
  
     }
   }

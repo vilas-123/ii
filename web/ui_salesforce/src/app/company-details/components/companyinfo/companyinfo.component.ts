@@ -157,7 +157,7 @@ export class CompanyinfoComponent implements OnInit {
 
               if(!this.common.isEmpty(msg)) {
                   if (!this.common.isEmpty(msg.logo_path)) {
-                        this.logo = msg.logo_path;
+                        this.logo = "https://asmiuat.com/" + msg.logo_path;
                   }
 
                 this.currentOpp = msg.opportunities_in_pipelines;

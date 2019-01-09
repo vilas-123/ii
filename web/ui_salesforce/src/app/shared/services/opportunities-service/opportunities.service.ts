@@ -23,7 +23,9 @@ export class OpportunitiesService {
    }
 
    checkLoginAndUser(){
-     this.socket.emit("check_login", {});
+         console.log('call login');
+         
+     this.socket.emit("check_login", {'salesforce' :true});
    }
 
    getLoginAndUser(){

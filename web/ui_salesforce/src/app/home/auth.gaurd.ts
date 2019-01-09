@@ -19,7 +19,9 @@ export class AuthGuard implements CanActivate {
     ) { }
 
     canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> | boolean {
+        
         this.opService.checkLoginAndUser();
+        console.log('auto call',this.opService.checkLoginAndUser())
 
         return this.opService.getLoginAndUser().
             pipe(map(data => {
@@ -58,6 +60,7 @@ export class AuthGuardHome implements CanActivate {
                       this.common.setLocalData(data, 0);
                       if(state.url.indexOf("/home") ===-1) {
                           this.router.navigate(['/home']);
+                          console.log('call');
                       }
 
                     return true;

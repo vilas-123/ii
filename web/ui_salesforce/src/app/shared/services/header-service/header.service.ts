@@ -14,7 +14,7 @@ export class HeaderService {
 
   // emit query to server
   sendQuery(query: any){
-        this.socket.emit("send_query", query);
+    this.socket.emit("send_query_salesforce", query);
   }
 
 }

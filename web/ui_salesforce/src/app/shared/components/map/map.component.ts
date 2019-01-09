@@ -513,8 +513,8 @@ export class MapComponent implements OnInit , OnChanges{
     //       // div.html("");
     //       //     // .html("");
     //   });
-
-    d3.json("/assets/js/world-110m2.json").then(function(us:any){
+    
+    d3.json("https://asmiuat.com/ui/salesforce/assets/js/world-110m2.json").then(function(us:any){
       g.selectAll("path")
             .data(object(us, us.objects.countries).geometries)
             .enter()

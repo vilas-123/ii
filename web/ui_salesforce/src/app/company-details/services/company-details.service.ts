@@ -94,7 +94,7 @@ export class CompanyDetailsService {
     }
 
    sendInit(query){
-     this.socket.emit("send_query", query);
+     this.socket.emit("send_query_salesforce", query);
    }
 
    sendFeedBackFromData(data){

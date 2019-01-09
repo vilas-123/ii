@@ -23,10 +23,10 @@ export class HomeComponent implements OnInit {
     if(this.opSubscription){
       this.opSubscription.unsubscribe();
     }
-
   }
-opportunitie :any = {"opportunities_in_pipelines": {}, "total": {}};
-opSubscription : Subscription;
+
+  opportunitie :any = {"opportunities_in_pipelines": {}, "total": {}};
+  opSubscription : Subscription;
 
   constructor(
     private opService: OpportunitiesService,
@@ -54,26 +54,28 @@ opSubscription : Subscription;
       this.allData = JSON.parse(localStorage.getItem("searchData"));
       localStorage.removeItem("searchData");
     } else {
-      this.opService.sendInit({});
+      // this.opService.sendInit({});
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
+
+
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
                 this.common.changeMsgType(false);
                 this.common.changeType(false)
                 this.allData = msg;  
-                if(!this.common.isEmpty(msg.page) && msg.page == 'propensity_page'){
-                  this.propensity_page = true;
-                }else{
-                  this.propensity_page = false;
-                }
-                console.log('allData',this.allData)
+                // console.log('if  call ');
+
+                // console.log('allData',this.allData)
               } else {
+                // console.log('elas ');
+                
                 this.common.changeMsgType(true);
                 setTimeout(() => {
                   this.common.changeMsgType(false);
-                },3000);
+                },4000);
                 this.common.changeType(false)
+                // console.log('allData',this.allData)
               }
            }
         );

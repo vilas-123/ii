@@ -16,7 +16,7 @@ import { ScrollToService } from 'ng2-scroll-to-el';
   selector: 'app-companyinfo',
   templateUrl: './companyinfo.component.html',
   animations: [SlideInOutAnimation]
-})
+}) 
 export class CompanyinfoComponent implements OnInit {
   accId = 0;
   animationState = 'out';
@@ -71,6 +71,7 @@ export class CompanyinfoComponent implements OnInit {
   showcheckBox:any
   clickVaue:boolean = true;
   newDataReqArr:any = [];
+  companySub: Subscription;
 
   opportunityId = "" //to redirect show opportunity page
 
@@ -86,6 +87,12 @@ export class CompanyinfoComponent implements OnInit {
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
     private common : CommonServiceService, private opService: OpportunitiesService,
     private recommendationService: RecommendationService, private scrollService: ScrollToService,   private location: Location) {
+   }
+
+   ngOnDestroy(): void{
+    if(this.opSubscription) {
+        this.opSubscription.unsubscribe();      
+      }
    }
 
   ngOnInit() {
@@ -105,7 +112,7 @@ export class CompanyinfoComponent implements OnInit {
 
     this.notfoundimg = 'assets/images/not-found.png';
     //get routing parameters
-    this.route.params.subscribe((params: Params) => {
+    this.companySub = this.route.params.subscribe((params: Params) => {
       if(params['id']){
         this.accId = params['id'];
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
@@ -292,14 +299,7 @@ export class CompanyinfoComponent implements OnInit {
             }
           });
 
-          //to get Sharepoint data
-          this.opSubscription = this.companyDetailsService.getHomeInitData().subscribe((msg: any)  => {
-              if(msg.companies.length == 0){
-                this.common.changeMsgType(true);
-                this.common.changeType(false)
-              }
-          });
-
+         
           //get location map data
           this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
               (msg: any)  => {

@@ -8,7 +8,7 @@ import { map, take } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class OpportunitiesService {
-
+      
   constructor(private socket: Socket) { }
 
   getInit() {
@@ -16,14 +16,14 @@ export class OpportunitiesService {
            .fromEvent("initial_data")
            .pipe(map( data => { return data; } ));
    }
-
-   sendInit(query){
-     this.socket.emit("initial_call", query);
-
-   }
+    
+//    sendInit(query){
+//      this.socket.emit("initial_call", query);
+//       console.log('initial_call');
+//    }
 
    checkLoginAndUser(){
-         console.log('call login');
+      //    console.log('call login');
          
      this.socket.emit("check_login", {'salesforce' :true});
    }

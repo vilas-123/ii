@@ -382,6 +382,21 @@ export class MapComponent implements OnInit , OnChanges{
 
         return htmlContent;
  }
+
+    var focusedElement;
+
+    var setWindowClickListener = function(e) {
+      if (e.target !== focusedElement) {
+        focusedElement = null;
+        window.removeEventListener('click', setWindowClickListener);
+        //  alert('blur');
+        div.transition()
+                  .duration(500)
+                  .style("opacity", 0);
+              div.html("");
+      }
+    }
+
     function drawMap(data) {
       g.selectAll("circle")
          .data(data)
@@ -395,7 +410,10 @@ export class MapComponent implements OnInit , OnChanges{
                  return projection([d.longitude, d.latitude])[1];
          })
          .on("click", function(d:any) {
-                 d3.selectAll('body').style('overflow','hidden')
+                
+                focusedElement = d3.event.target;
+                window.addEventListener('click', setWindowClickListener);
+
                 let closeicon = "<span id='close-tooltip' class='close pointer color-fff absolute top-right-0'>&times;</span>"
                 let htmlContent = '';
                 let city_country_name = '';
@@ -521,7 +539,7 @@ export class MapComponent implements OnInit , OnChanges{
             .append("path").style("fill","#0f71bb").style("stroke", "#7bb4dc").style('stroke-width','1px')
             .attr("d", path);
             drawMap(data);
-
+ 
     });
 
     // zoom and pan

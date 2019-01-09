@@ -61,8 +61,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     )
     {
-      this.common.currentType.subscribe(type => this.type = type)
-      this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
+
 
     }
 
@@ -78,7 +77,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
     }
   
-  ngOnInit() { 
+  ngOnInit() {
     
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
@@ -135,10 +134,22 @@ export class HeaderComponent implements OnInit, OnDestroy{
           this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
         }
       });
+
+      // console.log('this.search',this.search);
+      
+    
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
+    this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType);
+     // //to get Sharepoint data
+          // this.opSubscription = this.companyDetailsService.getHomeInitData().subscribe((msg: any)  => {
+          //     if(msg.companies.length == 0){
+          //       this.common.changeMsgType(true);
+          //       this.common.changeType(false)
+          //     }
+          // });
+
   }
 
   changeSearchBarValue(isPropensityUrl,goToPropensityHome,userType){
@@ -150,6 +161,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.showSearchBar = false;
     }
   }
+
+         
+         
+
 
   getList(popup:IPopup) {
     this.mainLoader = true;
@@ -182,7 +197,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
         this.headerService.sendQuery(data);
         this.router.navigate(['/home']);
       // }
- 
+      this.common.currentType.subscribe(type => this.type = type)
+      this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
     }
   }
 

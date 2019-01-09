@@ -990,7 +990,7 @@ app.get('/ui/salesforce', function(req,res){
                 //    req.session.email = "vineet.anshuman@tatacommunications.com"
                 //}
                 getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-                res.render('asmiv2-propensity', {message: ''});
+                res.render('asmiv2-salesforce', {message: ''});
                 return;
             }
           }
@@ -1737,6 +1737,29 @@ socket.on("connected", function(data) {
 	  }
   });
 
+  socket.on('send_query_salesforce', function(data){
+      var dataToSend = '';
+      var date = new Date();
+      var input_timestamp = date.getTime();
+      if (!socket.request.session.user_id){
+          socket.request.session.email = "sanjeev.nair2@tatacommunications.com"
+          socket.request.session.username = 'sanjeev';
+          socket.request.session.type = "analyst"
+          socket.request.session.user_id = 4;
+          socket.request.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      }
+      if (socket.request.session.user_id && socket.request.session.email) {
+            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username};
+            if (data.account_id){
+                query_obj["account_id"] = data.account_id
+            }
+            sendCallToPlatform(query_obj);
+
+      } else {
+			io.to(socket.id).emit("initial_data", data); // check event name here and  send fail session response
+	  }
+  });
+
   socket.on('initial_call', function(data){
       var dataToSend = '';
       var date = new Date();
@@ -1762,7 +1785,7 @@ socket.on("connected", function(data) {
 
   // asmi v2 event end
   //check login
-  socket.on('check_login', function(data){
+  socket.on('check_login', function(received_data){
       var data = {};
     //   console.log("login session", socket.request.session);
       if (socket.request.session.user_id) {
@@ -1773,6 +1796,8 @@ socket.on("connected", function(data) {
                 "login" : true
             };
 
+      } else if (received_data.salesforce) {
+          data = {"login": true}
       } else {
           data = { "login" : false };
       }

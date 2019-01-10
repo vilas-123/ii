@@ -58,7 +58,7 @@ class InitialPlatform(object):
                     if insights_data.get("companies",[]):
                         insights_data["companies"] = map(lambda comp_dict: dict(filter(lambda y:y[0] in ["account_id", "account_name", "logo_path"], comp_dict.items())), insights_data["companies"])
 
-                insights_data.update({"page":json_data.get("page", "")})
+                insights_data.update({"page":json_data.get("page", ""), "home_page":True})
                 socketIO.emit('landing_page_data', insights_data)
                 # print json.dumps(insights_data, indent=4)
                 print "Landing page data emitted..!!"

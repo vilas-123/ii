@@ -319,7 +319,7 @@ export class MapComponent implements OnInit , OnChanges{
             .style("box-shadow", "0px 0px 2px 0px #a6a6a6")
             .style("position", "absolute")
             .style("opacity", 0)
-            .style('z-index','99999');
+            .style('z-index','999');
 
     function getTooltipHtml(data,city_country_name){
         let htmlContent ="";

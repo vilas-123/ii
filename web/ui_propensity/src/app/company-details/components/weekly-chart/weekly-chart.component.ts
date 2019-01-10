@@ -56,26 +56,30 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
       // this.createMainList(this.chartData);
       if(!this.common.isEmpty(this.chartData.intent_data)){
-        this.createChartData(this.chartData.intent_data);
+        // this.createChartData(this.chartData.intent_data);
+        this.recommendationData ={};
+        this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
+        this.recommendationData['widget_key'] = "blended_intent";
+        this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
+  
+        if(!this.common.isEmpty(this.chartData.default_filter_value)){
+          this.selectedOption_Intent = this.chartData.default_filter_value;
+          this.changedMainValue(this.selectedOption_Intent);
+        }else{
+          this.selectedOption_Intent = 'All';
+          this.createChartData(this.chartData.intent_data);
+        }
+  
+        // this.changedMainValue(this.selectedOption_Intent);
+        this.hidedata(this.legends);
       }
-      this.recommendationData ={};
-      this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
-      this.recommendationData['widget_key'] = "blended_intent";
-      this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
-
-      if(!this.common.isEmpty(this.chartData.default_filter_value)){
-        this.selectedOption_Intent = this.chartData.default_filter_value;
-      }else{
-        this.selectedOption_Intent = 'All';
-      }
-
-      this.changedMainValue(this.selectedOption_Intent);
-      this.hidedata(this.legends);
+     
     }
+    
+    
   }
 
   hidedata(data){
-    // console.log('=======>',data);
     for (let i = 0; i < data.length; i++) {
       // const element = data[i];
       if(i > 15){
@@ -107,6 +111,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       }
 
       this.createProductList(newObj);
+      
       this.createGraph(newObj);
 
     }else {
@@ -118,13 +123,14 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   //generate graph
   createGraph(data){
+
     let productList = [];
     let dataset = [];
     let dummyObj = {};
     productList = Object.keys(data);
 
     let productCount = Object.keys(data).length;
-
+   
     for(let i=0;i<4; i++){
       dataset[i] = {};
       dataset[i]['data'] = [];
@@ -134,7 +140,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         dataset[i]['data'].push(10);
       }
     }
-
+    
     if(!this.common.isEmpty(data)){
       for(let key in data){
         if(!this.common.isEmpty(data[key][0])){
@@ -144,11 +150,13 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       }
     }
 
+    
     if(!this.common.isEmpty(dummyObj)){
       let weekCount = 0;
       for(let key in dummyObj){
-        let obj = <any>{};
-        obj = dummyObj[key];
+        // let obj = <any>{};
+        let obj = Object.assign({},dummyObj[key]);
+
         for(let weekKey in obj){
           switch (weekKey){
             case 'week1':
@@ -173,14 +181,14 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       }
     }
     this.productListcount = productList.length;
-    // console.log('productList',this.productListcount);
     this.chartinIt(dataset,productList,'Relative intrest on Tata Communications website')
   }
 
   //set background color
   createBackground(key,data,weekValue){
     let dataset = data;
-    if(weekValue == ""){
+       
+    if(weekValue == "-"){
       dataset[key]['backgroundColor'].push("#dfe0e0");
       dataset[key]['label'].push("-");
     } else if(weekValue == "E"){
@@ -268,7 +276,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   }
 
   changedMainValue(e) {
-
       if(e){
           // need to add call here
           // this.createMainList(this.chartData, e)
@@ -439,7 +446,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   //show hide product on click
   legendAction(index){
 
-      // console.log('legends',this.legends);
       let chartData = <any>{};
       let deleteKey = "";
       deleteKey = this.legends[index];
@@ -541,7 +547,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
             chartData[key] = this.chartData.intent_data[this.selectedOption][key];
           }
         }
-
+        
         this.createGraph(chartData);
       }
 

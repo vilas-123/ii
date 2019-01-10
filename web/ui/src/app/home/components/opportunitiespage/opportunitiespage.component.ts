@@ -338,7 +338,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
       // let msg = JSON.parse(test);
       console.log("msgggggg",msg);
-        
+         
         this.common.opportunityPageDataStatus = [];
         this.common.opportunityId = "";
         this.commonHasData = false;
@@ -743,19 +743,21 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   checkInputVall(f: NgForm) {
+    console.log('f',f.value)
     for (let index = 0; index < this.feedbackData.length; index++) {
       const element = f.value["value_"+this.feedbackData[index].key];
       const element1 = f.value["rating_"+this.feedbackData[index].key];
         if((element != "") || (element1 > 0)){
           this.SaveType = false;
+          console.log(' if f',f.value)
           return;
         }else{
           this.SaveType = true;
-          return;
+          console.log('esle f',f.value)
         }
     }
   }
-
+  
 
   onSubmit(f: NgForm) {
     console.log('==========>',f);
@@ -965,8 +967,6 @@ export class OpportunitiespageComponent implements OnInit {
 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
-    // console.log('typwe',type);
-    // console.log('toRequestSentDataArr',this.toRequestSentDataArr);
   }
 
   // set data requests
@@ -976,7 +976,8 @@ export class OpportunitiespageComponent implements OnInit {
 
     for (let i = 0; i < this.toRequestSentDataArr.length; i++) {
       this.newDataReqArr.push({name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: []})
-      if(!null){
+      if(object !== null){
+        
         for (const key in object) {
           if (object.hasOwnProperty(key)) {
             const vall = object[key];

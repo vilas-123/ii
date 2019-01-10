@@ -71,10 +71,10 @@ opSubscription : Subscription;
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-             console.log('collllllll',msg);
-             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.home_page)){
+             console.log('call ==>',msg);
+             if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
               this.common.changeMsgType(false);
-                this.common.changeType(false)
+                this.common.changeType(false);
              }else if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
                 this.common.changeMsgType(false);
                 this.common.changeType(false)

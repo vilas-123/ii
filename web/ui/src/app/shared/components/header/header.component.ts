@@ -50,8 +50,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   ResData:any;
   responseText:any;
   // public url = 'http://35.230.19.148:7054/autocomplete';
-  // public url = 'https://asmiuat.com/autocomplete';
-  public url = 'http://115.110.89.110:7054/autocomplete'; 
+  public url = 'https://asmiuat.com/autocomplete';
+  // public url = 'http://115.110.89.110:7054/autocomplete'; 
   public params = {
     hl: 'en',
     ds: 'yt',

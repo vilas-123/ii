@@ -23,7 +23,7 @@
                                 <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;">Account </div>
                                 <div class="color-fff" style="font-size:16px;" suiPopup popupText="{{account_name}}" popupPlacement="bottom left">{{ account_name | words : 3 : ' ...'}}</div>
                             </div>
-                            <div class="pull-right makeFull PortfolioWt">
+                            <div class="pull-right makeFull PortfolioWt" *ngIf="lob_names.length !== 0">
                                 <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;text-align: right">Portfolio Penetration</div>
                                 <div class="grading-list-head color-fff text-right">
                                     <span class="lob_names_list" *ngFor="let item of lob_names">
@@ -56,7 +56,7 @@
 
             <div class="ui segment h-100 blue-bg in" [ngClass]="{loading: mqlloader}" >
                 <div class="card-header color-fff head-common-padd" style="padding-bottom: 16px;font-size: 16px !important;font-family: medium-font !important;">
-                Qualified Leads By Marketing
+                Qualified Leads From Marketing
                 <span *ngIf="mqlArr">
                     <span class="count" *ngIf="mqlArr.length > commonLength">({{mqlArr.length}})</span>
                 </span>
@@ -83,7 +83,7 @@
             <div class="ui segment white-bg not-found-section absolute top-right in" *ngIf="mqlhasdata">
               <div class="h-100 d-table w-100 text-center not-found-block">
                 <div class="d-table-cell">
-                  <div class="not-found-text">Qualified Leads By Marketing<br>Not Available</div>
+                  <div class="not-found-text">Qualified Leads From Marketing<br>Not Available</div>
                 </div>
               </div>
             </div>
@@ -92,10 +92,10 @@
  
          <!-- ======================= propensity chart ================ -->
 
-         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData">
+         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden">
             <div class="ui segment in h-100 dark-blue-bg full-bg"  style="z-index: 1;" >
                 <div id="slideClick" class=" thumbnailShow h-100 pointer">
-                    <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Propensity Grid</div>
+                    <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Affinity Matrix</div>
                     <div class="propensity-chart-section">
                         <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf"></app-propensity-chart>
                     </div>
@@ -184,7 +184,6 @@
             <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open', 'weeklyTag')">
               <div class="card-header color-black head-common-padd">
                 <span class="color-fff">Weekly intent chart</span>
-
               </div>
               <div class="news-list">
                   <div class="center-statement">
@@ -431,4 +430,71 @@
     </div>
 
 </div>
+<!-- 
+<div class="comanyinfo-section w-100" style="padding-bottom:80px">
+  <div class="ui doubling stackable grid container" id="container" *ngIf="newDataReqArr">
+    <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of newDataReqArr" >
+        <div class="ui segment dark-blue-bg in small text-center " id="not-found-section">
+          <div class=" color-fff pull-left"><span>{{item.name | titlecase}}</span></div>
+          <div class="pull-right" [ngClass]="{dataoverlay: item.newArray.length === 0}">
+              <button #requestTag (click)="sendDataReq(requestTag,item.key,item.newArray)"
+                      [ngClass]="{notallowed: item.newArray.length != 0}"
+                      class="request-btn ui button pull-right" style="margin: 0 !important;">
+                <span *ngIf="item.newArray.length == 0; else nottag">Request Data</span>
+                <ng-template #nottag>
+                    Request Sent
+                </ng-template>
+              </button>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="feedbackPopup && ask_feedback">
+  <div class="ui doubling stackable grid container" style="min-height:800px"  id="container">
+      <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column h-100" id="custom-padd" #relationshipTagTag>
+      <div class="ui segment h-100 white-bg in" style="min-height:800px">
+        <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closePopUp()">&times;</div>
+        <div class="w-100" *ngIf="!hideFrom">
+            <div class="head-msg">
+                <label ><span class="color-light-red">Your feedback matters in making ASMI even better!  </span><br><span style="font-size: 14px;color: #777474;">Please do share your review of the data blocks below, along with your thoughts and comments.</span></label>
+            </div>
+
+            <form class="w-100" #f="ngForm" (ngSubmit)="onSubmit(f)" novalidate>
+              <div class="ui grid">
+                <div class="four wide column" *ngFor="let item of feedbackData;index as i" >
+                  <div class="rating_block">
+                    <div class="header">{{item.name}}</div>
+                    <div class="content">
+                       <span style="margin-right: 10px;
+                       display: inline-block;">Rate it!</span> <sui-rating (click)="callInput(f)" class="star" name="rating_{{item.key}}" ngModel #rating_{{item.name}}="ngModel" [maximum]="5"></sui-rating>
+                    </div>
+                    <div class="comment-block fieldAnimInputparent feedBackfieldAnimInputparent">
+                      <textarea name="value_{{item.key}}" ngModel #value_{{item.name}}="ngModel"  placeholder="comment" class="comment-box" (keyup)="checkInputVall(f)"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="w-100 text-center save-btn">
+                  <button class="ui button headCustomBtn addbtn pointer form_save "  [disabled]="SaveType">Save</button>
+              </div>
+            </form>
+        </div>
+        <div class="w-100" *ngIf="showFromMsg" class="thanks-block">
+          <div class="thank-icon bounce">
+              <i class="thumbs up outline icon"></i>
+          </div>
+          <div class="head-msg">
+            <label ><span>Thank you for your feedback!</span><br><span style="font-size: 14px;color: #928e8e;">It means the world to us :-)</span></label>
+        </div>
+        </div>
+
+
+
+      </div>
+    </div>
+  </div>
+</div> -->
  

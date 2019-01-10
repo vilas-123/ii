@@ -52,7 +52,15 @@ opSubscription : Subscription;
     } 
 
     this.common.changeMsgType(false);
-    this.sendQuery();
+    
+    if(this.headerService.getSendInit() !== 'searchCall'){
+      let data = {"query": "","page": 'propensity_page'};
+      this.headerService.sendInit(data);
+    }
+    
+    
+    console.log('this.headerService.initType',this.headerService.initType);
+    
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
       this.allData = JSON.parse(localStorage.getItem("searchData"));
@@ -88,14 +96,6 @@ opSubscription : Subscription;
         );
     }
  
-  }
-
-  sendQuery(){
-      console.log('home calll===>');
-      
-      let data = {"query": "","page": 'propensity_page'};
-      this.headerService.sendInit(data);
-      // this.router.navigate(['/']);
   }
 
   navigateToUrl(id){

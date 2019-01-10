@@ -180,7 +180,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   //set background color
   createBackground(key,data,weekValue){
     let dataset = data;
-    if(weekValue == ""){
+    if(weekValue == "-"){
       dataset[key]['backgroundColor'].push("#dfe0e0");
       dataset[key]['label'].push("-");
     } else if(weekValue == "E"){

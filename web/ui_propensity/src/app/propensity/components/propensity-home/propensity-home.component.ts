@@ -65,15 +65,17 @@ opSubscription : Subscription;
     if(localStorage.getItem("searchData")){
       this.allData = JSON.parse(localStorage.getItem("searchData"));
       localStorage.removeItem("searchData");
-      
-      
     } else {
       // this.opService.sendInit({});
       console.log("called hherer");
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
+             console.log('collllllll',msg);
+             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.home_page)){
+              this.common.changeMsgType(false);
+                this.common.changeType(false)
+             }else if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
                 this.common.changeMsgType(false);
                 this.common.changeType(false)
                 this.allData = msg;
@@ -84,7 +86,6 @@ opSubscription : Subscription;
                   this.propensity_page = false;
                 }
                   
-                console.log('allData',this.allData)
               } else {
                 this.common.changeMsgType(true);
                 setTimeout(() => {

@@ -93,9 +93,9 @@ class VendorInsights(object):
             direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
             company_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
             stripped_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
-            loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(stripped_name),"$options":"i"}},{"_id":0, "account_name":0}))
+            loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(stripped_name),"$options":"i"}},{"_id":0}))
             if not loose_match:
-                loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(company_name),"$options":"i"}},{"_id":0, "account_name":0}))
+                loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(company_name),"$options":"i"}},{"_id":0}))
             if direct_match:
                 contract_info = direct_match
             elif company_match:
@@ -106,6 +106,7 @@ class VendorInsights(object):
                 company_mapping = self.get_comp_mapping(loose_match)
                 for cleaned_name, info_dict in company_mapping.items():
                     if company_name == cleaned_name or stripped_name == cleaned_name:
+                        if "account_name" in info_dict: del info_dict["account_name"]
                         contract_info = info_dict
                         break
             for section, c_list in contract_info.items():

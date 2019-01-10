@@ -640,7 +640,7 @@ class GeoInsights(object):
                 {"$replaceRoot": {"newRoot": "$product_list"}}
                 ]))
 
-            product_list = self.add_mrc_values(mongo_docs, ["product","stage_name","opportunity_owner_region"])
+            product_list = self.add_mrc_values(mongo_docs, ["product","stage_name","opportunity_owner_region","financial_year"])
             if not propensity_page:
                 # data needed for opportunity page
                 product_list = filter(lambda x:x["stage_name"] == "closed won", product_list)
@@ -653,6 +653,7 @@ class GeoInsights(object):
                     "financial_year": sorted(filter(None,list(set(map(lambda x:x["financial_year"],product_list))))),
                     "opportunity_type": sorted(filter(None,list(set(map(lambda x:x["opportunity_type"],product_list)))))
                     }
+
             if mongo_docs and products_data and propensity_page:
                 data_to_save = deepcopy(products_data)
                 data_to_save["product_list"] = mongo_docs
@@ -888,7 +889,7 @@ class GeoInsights(object):
         try:
             filters_inputs = dict(filter(lambda x:filter(None,list(set(map(lambda y:y.strip().lower() != "all", x[1])))),filters_inputs.items()))
             print "\tGeo Filters: ", filters_inputs
-            common_columns = ["product","stage_name","opportunity_owner_region"]
+            common_columns = ["product","stage_name","opportunity_owner_region", "financial_year"]
             common_columns.extend([i for i in filters_inputs.keys() if i not in common_columns])
             if not products_data:
                 products_data = json.loads(self.cache_obj.redis_obj.get(account_id + "_propensity_relationship_summary"))

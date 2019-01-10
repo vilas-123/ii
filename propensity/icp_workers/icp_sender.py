@@ -376,6 +376,7 @@ class ICP_DATA(object):
 
     def generate_insights(self, diary, data_to_send):
         asmi_statements = []
+        intent_insight = ""
         try:
             vendor_lob_mapping = {"Network":"Network Services","Mobility":"MSS","Cloud & Hosting":"Cloud and DC","UCC":"UCC"}
             intent_cat_order = ["Engaging", "Focusing", "Qualifying", "Researching", "Unestablished"]
@@ -389,6 +390,7 @@ class ICP_DATA(object):
                 if high_icp_products:
                     valid_product = sorted(high_icp_products.items(), key=lambda x:int(x[1]['Engagment_rating']), reverse=True)[0]
                     valid_product_name, valid_product_dict = valid_product[0], valid_product[1]
+                    vendor_lob = vendor_lob_mapping.get(self.blended_intent_map.get(valid_product_name,{}).get('Intent_Category',""),"")
                     intent_exists_products = dict(filter(lambda x:x[1].get("degree_of_account's_focus",""), high_icp_products.items()))
                     if intent_exists_products:
                         valid_product = sorted(intent_exists_products.items(), key=lambda x:(int(x[1]['Engagment_rating']), - intent_cat_order.index(x[1]["degree_of_account's_focus"].split(":")[0])), reverse=True)[0]
@@ -398,10 +400,12 @@ class ICP_DATA(object):
                         asmi_statements.append(intent_insight)
 
                     if valid_product_dict.get("related_qualified_lead?","") == "yes":
-                        leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
+                        if intent_insight:
+                            leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
+                        elif vendor_lob:
+                            leads_insights = "We see that there is a Marketing Qualified Lead interested in " + vendor_lob
                         asmi_statements.append(leads_insights)
 
-                    vendor_lob = vendor_lob_mapping.get(self.blended_intent_map.get(valid_product_name,{}).get('Intent_Category',""),"")
                     if diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
                         accounts_data = diary["icp_prediction"]["vendor_data"][vendor_lob]
                         vendor_products = list(set(sum(map(lambda x:map(lambda y:y["product_name"], x["products_list"]), accounts_data['accounts_info']),[])))
@@ -435,8 +439,8 @@ class ICP_DATA(object):
         try:
             mapping = {
                 "icp_fitment": "ICP Fit",
-                "engagment_on_tcl_website": "Engagment on TCL website",
-                "engagment_on_other websites/journals/review portals": "Engagment on other Websites/ Journals/ Review portals",
+                "engagment_on_tcl_website": "Engagement on Tata Communications website",
+                "engagment_on_other websites/journals/review portals": "Engagement on other Websites/ Journals/ Review portals",
                 "degree_of_account's_focus":"Degree of Account's focus",
                 "account_engaging_above_threshold": "Account engaging above relative threshold?",
                 "related_qualified_lead?": "Related Qualified Lead?"

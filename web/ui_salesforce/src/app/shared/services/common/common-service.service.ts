@@ -32,7 +32,9 @@ export class CommonServiceService {
 
   // changing value for search msg
   searchmsg = new BehaviorSubject(false);
+  
   currentmsgType = this.searchmsg.asObservable();
+
   changeMsgType(searchmsg: boolean) {
     this.searchmsg.next(searchmsg)
   }

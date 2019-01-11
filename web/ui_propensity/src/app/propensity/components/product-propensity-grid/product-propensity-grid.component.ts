@@ -1,9 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { ScrollToService } from 'ng2-scroll-to-el';
 import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
-import { ActivatedRoute, Params } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { NgForm } from '@angular/forms';
+import { CompanyDetailsService } from 'src/app/company-details/services/company-details.service';
+import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
+import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 
 
 @Component({
@@ -83,16 +87,66 @@ export class ProductPropensityGridComponent implements OnInit {
   mqlArr: any[];
   mqlloader:boolean = true;
   mqlhasdata:boolean = false;
+  feedbackPopup = false
+  clearTime: any;
+  hideFrom = false;
+  showFromMsg = false;
+  ask_feedback:boolean = true;
+
+  tabName: string = "";
+  sourceFlag : string = "";
+  emailerId : string = "";
+
+  feedbackData:any = [
+    {name:'Product Propensity Grid',key:'recent_news',rating: '',comment:''},
+    {name:'Relationship Summary',key:'chase_content',rating: '',comment:''},
+    {name:'IT Spends & Priorities',key:'contacts',rating: '',comment:''},
+    {name:'Weekly Intent Chart',key:'blended_intent',rating: '',comment:''},
+    {name:'Marketing Campaigns',key:'case_studies',rating: '',comment:''},
+    {name:'Vendor Landscape',key:'vendor_data',rating: '',comment:''},
+  ]
+  SaveType:boolean = true;
+  sendFeedBackArr = [];
+  newDataReqArr = [];
+  toRequestSentDataArr= [];
+
+  newHasData:boolean = false;
+  // added for open div by url
+  @ViewChild('relationshipTag') relationshipTag: ElementRef;
+  @ViewChild('ITSpendsTag') ITSpendsTag: ElementRef;
+  @ViewChild('weeklyTag') weeklyTag: ElementRef;
+  @ViewChild('contracts_info_dataTag') contracts_info_dataTag: ElementRef;
+  @ViewChild('marketingyTag') marketingyTag: ElementRef;
+  
+  
   constructor( 
       private scrollService: ScrollToService,
       private propensityService:ProductPropensityGridService,
       private route: ActivatedRoute,
-      private common : CommonServiceService
+      private common : CommonServiceService,
+      private companyDetailsService : CompanyDetailsService,
+      private recommendationService: RecommendationService,
+      private opService : OpportunitiesService,
+      private router: Router,
       ){ }
 
   ngOnInit() {  
     // console.log("==========> call");
     
+    this.route.params.subscribe((params: Params) => {
+      if(params['accId'] && params['oppId']){
+        this.tabName = this.route.snapshot.queryParamMap.get("tabname");
+        this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
+        this.emailerId = this.route.snapshot.queryParamMap.get("emailerId") ? this.route.snapshot.queryParamMap.get("emailerId") : "";
+        this.accId = params['accId'];
+
+        if(this.common.isEmpty(this.tabName))
+        {
+          this.sendTrackStatus("");
+        }
+
+      }
+    });
 
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -117,8 +171,23 @@ export class ProductPropensityGridComponent implements OnInit {
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
 
               if (!this.common.isEmpty(msg.propensity_data.header_data)) {
+
                 this.headerDataLoaded = true;
                 this.AccountHasData = true;
+
+                if(!this.common.isEmpty(msg.propensity_data.header_data.ask_feedback)){
+                  this.ask_feedback = msg.propensity_data.header_data.ask_feedback;
+                }
+
+                //show data_requests
+                  if(!this.common.isEmpty(msg.propensity_data.header_data.data_requests)){
+                  //show data_requests
+                  // console.log('show data_requests',msg.opportunity_data.data_requests);
+                  this.data_requests(msg.propensity_data.header_data.data_requests);
+                }else{
+                  this.data_requests(null);
+                }
+
                 if(!this.common.isEmpty(msg.propensity_data.header_data.logo_path)){
                   this.logo = msg.propensity_data.header_data.logo_path;
                 }
@@ -133,12 +202,15 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.productsHasData = false;
                 }else{
                   this.productsHasData = true; 
+                  this.toRequestSentDataArrFun({name:'Qualified Leads By Marketing',key:'mql_data'});
                 }
                 if(!this.common.isEmpty(msg.propensity_data.marketing_touch_data)){
                   this.marketingHasData = true;
                   this.marketingData = msg.propensity_data.marketing_touch_data;
+                  // console.log()
                 }else{
                   this.marketingHasData = false;
+                  this.toRequestSentDataArrFun({name:'Marketing Campaigns',key:'marketing_touch_data'});
                 }
                 if(!this.common.isEmpty(msg.propensity_data.header_data.ppr_count)){
                   this.ppr_count = msg.propensity_data.header_data.ppr_count;
@@ -153,7 +225,8 @@ export class ProductPropensityGridComponent implements OnInit {
                   //show recommendation
                   this.hidevender = false;
                 } else {
-                  this.hidevender = true
+                  this.hidevender = true;
+                  this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data'});
                 }
                 
 
@@ -166,6 +239,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
                 } else {
                   this.hidecontractict = true;
+                  // this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
                 }
                 
                 if(!this.hidevender || !this.hidecontractict){
@@ -182,6 +256,7 @@ export class ProductPropensityGridComponent implements OnInit {
                   
                  } else {
                   this.RelationshipHasdata = false;
+                 this.toRequestSentDataArrFun({name:'Relationship Summary',key:'products_sold_data'});
                  }
 
 
@@ -189,6 +264,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.AccountHasData = false;
                 this.headerDataLoaded = true;
               }
+
             }
           });
 
@@ -211,6 +287,7 @@ export class ProductPropensityGridComponent implements OnInit {
               } else {
                 this.ICThasdata = true
                 this.ictDataLoaded = true;
+                this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
               }
           });
 
@@ -230,6 +307,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
               } else {
                 this.weeklyHasData = true;
+                this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
               }
 
               if(!this.common.isEmpty(msg.mql_data)){
@@ -240,6 +318,7 @@ export class ProductPropensityGridComponent implements OnInit {
               }else {
                 this.mqlhasdata = true;
                 this.mqlloader = false;
+                this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
               }
               
 
@@ -250,6 +329,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 } else {
                 this.chartHasData = false; 
                 this.chartDataLoaded = true;
+                this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid'});
               }
 
               if(!this.common.isEmpty(msg.propensity_grid_matrix)){ 
@@ -269,9 +349,131 @@ export class ProductPropensityGridComponent implements OnInit {
             }else{
               this.commonLoader = true;
             }
+
+            
+            clearTimeout(this.clearTime);
+            this.clearTime = setTimeout(() => {
+              this.feedbackPopup = true;
+              this.hideFrom = false;
+              this.showFromMsg = false;
+              console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback); 
+            }, 60000);
+
+            this.setDefaultTab();
+
        }
     })
   }
+
+
+
+
+
+  toRequestSentDataArrFun (type) {
+    this.toRequestSentDataArr.push(type);
+  }
+  
+  // set data requests
+  data_requests(object){
+
+    this.newDataReqArr = []
+
+    for (let i = 0; i < this.toRequestSentDataArr.length; i++) {
+
+      this.newDataReqArr.push({name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: []});
+      if(object !== null){
+        for (const key in object) {
+          if (object.hasOwnProperty(key)) {
+            const vall = object[key];
+            const OBJkey = key;
+            if(OBJkey === this.toRequestSentDataArr[i].key){              
+              this.newDataReqArr[i] = {name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: vall}
+            }
+          }
+        }
+      }
+
+    } 
+  }
+
+  // set set data req
+  sendDataReq(tag, item,ArrData){
+
+    tag.classList.remove('loading')
+    if(!ArrData.length){
+      let newObj = <any>{};
+      // console.log('key ===========',item,'Arrlength');
+
+      newObj['widget_key'] = item;
+      this.recommendationService.sendInit({"request_call": newObj, "account_id": this.accId,'page' :'propensity'});
+
+      tag.innerText = "Requesting...";
+      tag.classList.add('loading');
+      setTimeout(() => {
+        tag.classList.remove('loading')
+        tag.innerText = "Request Sent";
+        tag.classList.add('notallowed');
+      }, 600);
+      ArrData.push(newObj);
+    }else{
+      tag.classList.add('notallowed');
+      tag.classList.remove('loading')
+      tag.innerText = "Request Sent";
+    }
+
+  }
+
+
+  closePopUp() {
+    let SendData = { 'feedback_close' : true,"account_id": this.accId,'page' :'propensity'};
+    this.companyDetailsService.sendFeedBackFromData(SendData);
+    this.feedbackPopup = false;
+  }
+
+  callInput(f){
+    this.checkInputVall(f);
+  }
+
+  checkInputVall(f: NgForm) {
+    // console.log('f',f.value)
+    for (let index = 0; index < this.feedbackData.length; index++) {
+      const element = f.value["value_"+this.feedbackData[index].key];
+      const element1 = f.value["rating_"+this.feedbackData[index].key];
+        if((element != "") || (element1 > 0)){
+          this.SaveType = false;
+          // console.log(' if f',f.value)
+          return;
+        }else{
+          this.SaveType = true;
+          // console.log('esle f',f.value)
+        }
+    }
+  }
+  
+
+  onSubmit(f: NgForm) {
+    // console.log('==========>',f);
+    this.sendFeedBackArr = [];
+    for (let index = 0; index < this.feedbackData.length; index++) {
+      const element = f.value["value_"+this.feedbackData[index].key];
+      const element1 = f.value["rating_"+this.feedbackData[index].key];
+      if(element1 == ''){
+        this.sendFeedBackArr.push({key:this.feedbackData[index].key,rating: 0,comment:element})
+      }else{
+        this.sendFeedBackArr.push({key:this.feedbackData[index].key,rating: element1,comment:element})
+      }
+    }
+    let SendData = { 'feedback_data' : this.sendFeedBackArr,"account_id": this.accId,'page' :'propensity'}
+    this.companyDetailsService.sendFeedBackFromData(SendData);
+    f.reset();
+    this.hideFrom = true;
+    this.showFromMsg = true;
+    setTimeout(() => {
+      this.feedbackPopup = false;
+    }, 3000);
+  }
+
+  
 
   ngOnDestroy()	{
 
@@ -477,9 +679,96 @@ export class ProductPropensityGridComponent implements OnInit {
     this.showClearVendor = false;
   }
 
+    // add turl in main url for link identifications
+    setTurlInParam(){
+      if(!this.route.snapshot.queryParamMap.get("tUrl")) {
+          let orgUrl = this.router.routerState.snapshot.url;
+            this.router.navigate([], { queryParams: { tUrl: window.location.href }, queryParamsHandling: 'merge' });
+      }
+    }
+  
+    sendTrackStatus(tagName){
+      let data = {};
+      data['tabname'] = tagName;
+      data['page'] = 'propensity_page';
+      data['accountId'] = this.accId;
+      data['source'] = this.sourceFlag;
+      data['emailerId'] = this.emailerId;
+      this.opService.saveTrcking(data)
+  
+      if(this.sourceFlag != 'web'){
+        this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
+      }
+  
+      if(!this.common.isEmpty(this.emailerId))
+      {
+        this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
+      }
+  
+      this.setTurlInParam();
+    }
+
+
+    scrollToTop(element) {
+      this.scrollService.scrollTo(element,600,-100);
+    }
+
+    setTypeExpand(key , type) {
+
+      switch (key) {
+        case "contracts_info_dataTag":
+            // this.selectContractNme
+            if(type == "open") {
+              // this.contractsKeySelected = this.contractsKey;
+            } else {
+              this.contractsKeySelected = this.contractsKey;
+            }
+          break;
+  
+        default:
+          break;
+      }
+    }
+
+
+    public setDefaultTab(){
+      switch (this.tabName) {
+          case "relationshipTag":
+            if(!this.newHasData) {
+                this.expandanim(this.relationshipTag.nativeElement, 'open',this.tabName);
+            }
+          break;
+          case "ITSpendsTag":
+            if(!this.ITSpendsTag) {
+                this.expandanim(this.ITSpendsTag.nativeElement, 'open', this.tabName);
+              }
+          break;
+          case "weeklyTag":
+            if(!this.weeklyHasData) {
+                this.expandanim(this.weeklyTag.nativeElement, 'open', this.tabName);
+              }
+          break;
+          case "marketingyTag":
+            if(!this.marketingyTag) {
+                this.expandanim(this.marketingyTag.nativeElement, 'open', this.tabName);
+              }
+          break;
+
+          case "contracts_info_dataTag":
+            if(!this.contractsinfoHasData) {
+                // open one tab by default
+                this.VendorType(this.contracts_info_dataTag.nativeElement,'Software Install');
+              }
+          break;
+        default:
+          break;
+      }
+    }
 
   public expandanim(expandtag, type, tagName) {
 
+
+    this.setTypeExpand(expandtag, type);
     if (type === 'open') {
       expandtag.id = 'makefull';
       setTimeout(() => {
@@ -494,6 +783,7 @@ export class ProductPropensityGridComponent implements OnInit {
           expandtag.children[0].lastChild.classList.add('slideshow');
          }, 300);
          this.scrollToTop(expandtag);
+         this.sendTrackStatus(tagName);
       }, 300);
     }
 
@@ -513,10 +803,9 @@ export class ProductPropensityGridComponent implements OnInit {
       }, 400);
     }
   }
+  
 
-  scrollToTop(element) {
-    this.scrollService.scrollTo(element,600,-100);
-  }
+
 
   classAddRemovefun(classname, type) {
     const animCards = document.getElementsByClassName(classname);

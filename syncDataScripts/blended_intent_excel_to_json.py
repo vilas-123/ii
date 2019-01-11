@@ -8,7 +8,7 @@ import json
 import traceback
 reload(sys)
 sys.setdefaultencoding('utf8')
-import datetime
+from datetime import datetime, timedelta
 import numpy as np
 
 class BlendedIntent(object):
@@ -77,15 +77,31 @@ class BlendedIntent(object):
         All_Accounts = self.processDataframeToDict(df_all_accounts)
         return All_Accounts
 
+    def get_week_list(self, start_date, last_date):
+        try:
+            week_list = []
+            initial_date = start_date
+            for i in range(1,5):
+                end_date = initial_date + timedelta(days=6)
+                period_str = datetime.strftime(initial_date,"%d-%b-%Y") + " to " + datetime.strftime(end_date,"%d-%b-%Y")
+                week_list.append(period_str)
+                initial_date += timedelta(days=7)
+            if datetime.strptime(week_list[-1].split(' to ')[-1],"%d-%b-%Y") == last_date:
+                print "week_list retrieved successfully..!!"
+        except Exception as e:
+            print "Error in get_week_list:\n", traceback.format_exc(),e
+        return week_list
+
     def main(self,):
 
         # *************************** UPDATE ***************************
-        weekly_field = '04Nov -  01Dec'
-        week_list = ['04-Nov-2018 to 10-Nov-2018','11-Nov-2018 to 17-Nov-2018','18-Nov-2018 to 24-Nov-2018','25-Nov-2018 to 01-Dec-2018']
+        file_name = raw_input("Enter full file path: ")
+        start_date = datetime.strptime(raw_input("Enter start_date (01-Jan-2018) : "), "%d-%b-%Y")
+        end_date = datetime.strptime(raw_input("Enter end_date (01-Feb-2018) : "), "%d-%b-%Y")
+        weekly_field = datetime.strftime(start_date,"%d%b") + " -  " + datetime.strftime(end_date,"%d%b")
+        week_list = self.get_week_list(start_date, end_date)
         common_key = ["Account Name", "Domain", "Tracked", "Account ID", "Account RTM", "Region Owner", "HQ Country", "HQ Region", "Project ID", "Intent Category", "Intent Topic",'Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
-        file_name = 'Tata Agent3 - Behavioural Intent Report - 1Dec2018.xlsx'
         # ***************************        ***************************
-
         try:
             if week_list:
                 start_date = week_list[0].split('to')[0]
@@ -96,7 +112,7 @@ class BlendedIntent(object):
             df = xls_file.parse("Intent Report")
             df = df.fillna('')
             df = self.removeEmptyRowSColumns(df)
-            
+
             update_weekly_field = self.columnSelect(df,weekly_field,4)
             for i,each in enumerate(update_weekly_field): df.iloc[0, df.columns.get_loc(each)] = week_list[i]
 

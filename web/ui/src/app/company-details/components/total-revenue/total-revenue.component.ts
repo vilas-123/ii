@@ -17,14 +17,21 @@ export class TotalRevenueComponent implements OnInit{
   pieChartType:string = 'pie';
   yearlychardHead:any = [];
   quarterlychardHead:any = [];
-  public barChartOptions:any = {
+  barChartOptions:any = {
     scaleShowVerticalLines: false,
     responsive: true,
     showInLegend: true,
-    indexLabelPlacement: "outside"
+    indexLabelPlacement: "outside",
+    plugins: {
+      labels: {
+        render: function (args) {
+          return  '';
+        }
+      }
+    }
   };
-  public barChartType:string = 'bar';
-  public barChartLegend:boolean = false;
+  barChartType:string = 'bar';
+  barChartLegend:boolean = false;
 
   yearlytempArr:any = [];
   quarterlytempArr:any = [];

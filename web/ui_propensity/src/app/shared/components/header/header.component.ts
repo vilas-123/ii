@@ -47,7 +47,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   goToPropensityHome:boolean = false
   
   // public url = 'http://35.230.19.148:7054/autocomplete';
-  public url = 'https://asmiuat.com/autocomplete';
+  public url = 'https://asmiuat.com/autocomplete'; 
   // public url = 'http://115.110.89.110:7054/autocomplete'; 
 
   public search = '';
@@ -244,8 +244,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
   sendQuery(query){
     
     if(query) {
-      console.log('head calll===>');
-
+      console.log('send_query===>');
+      this.headerService.setSendInit('searchCall');
+      console.log('initial_call ====>\n');
       this.search = query;
       this.common.changeMsgType(false)
       this.common.changeType(true)
@@ -270,6 +271,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   // only for Propensity
   goToHome(){
+      this.headerService.setSendInit('logoCall')
       this.router.navigate(['/']);
   }
 

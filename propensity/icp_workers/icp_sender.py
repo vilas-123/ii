@@ -75,8 +75,8 @@ class ICP_DATA(object):
             print "Error in get_relative_threshold:\n", traceback.format_exc(), e
         return above_threshold
 
-    def related_open_opportunity_lead(self, diary, erg_product):
-        open_lead = "no"
+    def related_qualified_opportunity_lead(self, diary, erg_product):
+        qualified_lead = "no"
         soltion_lob_mapping = {
             "Network": "NWS",
             "Mobility": "Mobility",
@@ -88,12 +88,12 @@ class ICP_DATA(object):
         try:
             leads_data = diary.get("icp_prediction",{}).get("leads",[])
             solution_value = soltion_lob_mapping.get(self.blended_intent_map.get(erg_product['Product'].upper(),{}).get('Intent_Category',""))
-            valid_open_leads = filter(lambda x:x.get("Status","") in ["Open"] and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
-            if valid_open_leads:
-                open_lead = "yes"
+            valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
+            if valid_qualified_leads:
+                qualified_lead = "yes"
         except Exception as e:
-            print "Error in related_open_opportunity_lead:\n", traceback.format_exc(), e
-        return open_lead
+            print "Error in related_qualified_opportunity_lead:\n", traceback.format_exc(), e
+        return qualified_lead
 
     def blended_intent_operation(self,diary,erg_product):
         bi = {}
@@ -243,7 +243,7 @@ class ICP_DATA(object):
         elif icp_basic["degree_of_account's_focus"].startswith(("Researching")):
             value += 0.25
 
-        if icp_basic["related_open_lead?"] == "yes":
+        if icp_basic["related_qualified_lead?"] == "yes":
             value += 1
 
         if icp_basic["account_engaging_above_threshold"] == "yes":
@@ -376,6 +376,7 @@ class ICP_DATA(object):
 
     def generate_insights(self, diary, data_to_send):
         asmi_statements = []
+        intent_insight = ""
         try:
             vendor_lob_mapping = {"Network":"Network Services","Mobility":"MSS","Cloud & Hosting":"Cloud and DC","UCC":"UCC"}
             intent_cat_order = ["Engaging", "Focusing", "Qualifying", "Researching", "Unestablished"]
@@ -389,6 +390,7 @@ class ICP_DATA(object):
                 if high_icp_products:
                     valid_product = sorted(high_icp_products.items(), key=lambda x:int(x[1]['Engagment_rating']), reverse=True)[0]
                     valid_product_name, valid_product_dict = valid_product[0], valid_product[1]
+                    vendor_lob = vendor_lob_mapping.get(self.blended_intent_map.get(valid_product_name,{}).get('Intent_Category',""),"")
                     intent_exists_products = dict(filter(lambda x:x[1].get("degree_of_account's_focus",""), high_icp_products.items()))
                     if intent_exists_products:
                         valid_product = sorted(intent_exists_products.items(), key=lambda x:(int(x[1]['Engagment_rating']), - intent_cat_order.index(x[1]["degree_of_account's_focus"].split(":")[0])), reverse=True)[0]
@@ -397,11 +399,13 @@ class ICP_DATA(object):
                         intent_insight = "{company_name} is a good candidate for {product_name} and the {intent_desc}".format(company_name=diary["sfdc_name"], product_name=str(valid_product_name), intent_desc=desc)
                         asmi_statements.append(intent_insight)
 
-                    if valid_product_dict.get("related_open_lead?","") == "yes":
-                        leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
+                    if valid_product_dict.get("related_qualified_lead?","") == "yes":
+                        if intent_insight:
+                            leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
+                        elif vendor_lob:
+                            leads_insights = "We see that there is a Marketing Qualified Lead interested in " + vendor_lob
                         asmi_statements.append(leads_insights)
 
-                    vendor_lob = vendor_lob_mapping.get(self.blended_intent_map.get(valid_product_name,{}).get('Intent_Category',""),"")
                     if diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
                         accounts_data = diary["icp_prediction"]["vendor_data"][vendor_lob]
                         vendor_products = list(set(sum(map(lambda x:map(lambda y:y["product_name"], x["products_list"]), accounts_data['accounts_info']),[])))
@@ -414,13 +418,18 @@ class ICP_DATA(object):
     def get_mql_data(self, diary, data_to_send):
         mql_data = {}
         valid_vars = ["Marketing Qualified Lead","Qualified"]
+        salesforce_url = "https://eu9.salesforce.com/{id}"
         try:
             leads_data = diary["icp_prediction"]["leads"]
             qualified_leads = filter(lambda x:x.get("Status","") in valid_vars and x["Solution_Interested_In__c"], leads_data)
             for each in qualified_leads:
                 solutions_list = each["Solution_Interested_In__c"].split(";")
                 for lob_name in solutions_list:
-                    mql_data.setdefault(lob_name,[]).append(each["Name"])
+                    person_dict = {
+                        "name": each["Name"],
+                        "link": salesforce_url.format(id=each["Id"][:-3])
+                        }
+                    mql_data.setdefault(lob_name,[]).append(person_dict)
         except Exception as e:
             print "Error in get_mql_data:\n", traceback.format_exc(), e
         return mql_data
@@ -430,11 +439,11 @@ class ICP_DATA(object):
         try:
             mapping = {
                 "icp_fitment": "ICP Fit",
-                "engagment_on_tcl_website": "Engagment on TCL website",
-                "engagment_on_other websites/journals/review portals": "Engagment on other Websites/ Journals/ Review portals",
+                "engagment_on_tcl_website": "Engagement on Tata Communications website",
+                "engagment_on_other websites/journals/review portals": "Engagement on other Websites/ Journals/ Review portals",
                 "degree_of_account's_focus":"Degree of Account's focus",
                 "account_engaging_above_threshold": "Account engaging above relative threshold?",
-                "related_open_lead?": "Related Open Lead?"
+                "related_qualified_lead?": "Related Qualified Lead?"
                 }
             for product_name, info in data.items():
                 modified_data[product_name] = {}
@@ -493,8 +502,8 @@ class ICP_DATA(object):
                      "value": self.get_relative_threshold(diary, erg_product)
                     },
                     {
-                     "key":"related_open_lead?",
-                     "value": self.related_open_opportunity_lead(diary, erg_product)
+                     "key":"related_qualified_lead?",
+                     "value": self.related_qualified_opportunity_lead(diary, erg_product)
                     }
                 ]
                 diary["response"][erg_product["Product"]].append(

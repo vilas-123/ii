@@ -52,20 +52,30 @@ opSubscription : Subscription;
     } 
 
     this.common.changeMsgType(false);
-    this.sendQuery();
+    
+    if(this.headerService.getSendInit() !== 'searchCall'){
+      let data = {"query": "","page": 'propensity_page'};
+      this.headerService.sendInit(data);
+    }
+    
+    
+    console.log('this.headerService.initType',this.headerService.initType);
+    
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
       this.allData = JSON.parse(localStorage.getItem("searchData"));
       localStorage.removeItem("searchData");
-      
-      
     } else {
       // this.opService.sendInit({});
       console.log("called hherer");
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
+             console.log('call ==>',msg);
+             if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
+              this.common.changeMsgType(false);
+                this.common.changeType(false);
+             }else if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
                 this.common.changeMsgType(false);
                 this.common.changeType(false)
                 this.allData = msg;
@@ -76,7 +86,6 @@ opSubscription : Subscription;
                   this.propensity_page = false;
                 }
                   
-                console.log('allData',this.allData)
               } else {
                 this.common.changeMsgType(true);
                 setTimeout(() => {
@@ -88,14 +97,6 @@ opSubscription : Subscription;
         );
     }
  
-  }
-
-  sendQuery(){
-      console.log('home calll===>');
-      
-      let data = {"query": "","page": 'propensity_page'};
-      this.headerService.sendInit(data);
-      // this.router.navigate(['/']);
   }
 
   navigateToUrl(id){

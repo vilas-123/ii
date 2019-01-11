@@ -627,9 +627,9 @@ html {
 
 .grading-list-head {
     font-size: 16px;
-    font-weight: 400;
-    letter-spacing: 0.5px;
-    font-family: medium-font;
+    /* font-weight: 400; */
+    /* letter-spacing: 0.5px; */
+    /* font-family: medium-font; */
 }
 
 .grading-list-subhead {
@@ -2915,7 +2915,7 @@ li {
 }
 
 .tile-minht {
-    min-height: 280px;
+    min-height: 240px;
 }
 
 .dark-blue-bg .dotlisted-name a {
@@ -3703,7 +3703,7 @@ button {
 
 .propensity-chart-section {
     width: 94%;
-    margin: 32px 0;
+    margin: 48px 0;
     margin-top: 4%;
     margin-left: 4%;
 }
@@ -3929,10 +3929,14 @@ button {
 .engagment_rating {
     color: #fff;
     position: absolute;
-    top: 15px;
+    top: 19px;
     left: 50%;
+    -webkit-transform: translateX(-50%);
     transform: translateX(-50%);
-    font-size: 12px;
+    font-size: 10px;
+    line-height: 14px;
+    text-align: center;
+    width: 100%;
 }
 
 .high {
@@ -3944,7 +3948,7 @@ button {
 }
 
 .lob_names_list {
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .Hidethis {
@@ -4184,6 +4188,45 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
 #tableCustonStyle:last-child .segemtstyle{
     border-bottom: 1px solid rgba(34,36,38,.15) !important;
 }
+.AccountWt{
+    width:30% !important
+}
+.PortfolioWt{
+    width:70% !important
+}
+.IfNoInsights{
+    min-height: 100% !important;
+    height: 100% !important;
+    display: table !important;
+    width: 100%;
+}
+
+.IfNoInsights>.ui.grid{
+    display: table-cell !important;
+    vertical-align: middle;
+}
+
+.IfNoInsights .chart-select.relative.Opportunityselect.pull-left {
+    width: 50% !important;
+}
+
+.IfNoInsights .makeFull .CustomlabelField,.IfNoInsights .grading-list-head{
+    text-align: left !important;
+}   
+
+.IfNoInsights .AccountWt{
+    width:50% !important
+}
+.IfNoInsights .PortfolioWt{
+    width:50% !important
+}
+
+/* .findeNextDev ~ #custom-padd.tile-minht:nth-child(1){
+    min-height: auto !important;
+} 
+.findeNextDev ~ #custom-padd.tile-minht .center-statement{
+    padding-top: 0px !important;
+} */
 
 @media only screen and (max-width: 768px) {
     .search-result-block {

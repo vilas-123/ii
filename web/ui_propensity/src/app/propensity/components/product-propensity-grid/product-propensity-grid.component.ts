@@ -175,7 +175,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.headerDataLoaded = true;
                 this.AccountHasData = true;
 
-                if(!this.common.isEmpty(msg.propensity_data.header_data.ask_feedback)){
+                if(msg.propensity_data.header_data.hasOwnProperty('ask_feedback')){
                   this.ask_feedback = msg.propensity_data.header_data.ask_feedback;
                 }
 
@@ -364,7 +364,6 @@ export class ProductPropensityGridComponent implements OnInit {
        }
     })
   }
-
 
 
 
@@ -691,6 +690,7 @@ export class ProductPropensityGridComponent implements OnInit {
       let data = {};
       data['tabname'] = tagName;
       data['page'] = 'propensity_page';
+      data['opportunityId'] = "";
       data['accountId'] = this.accId;
       data['source'] = this.sourceFlag;
       data['emailerId'] = this.emailerId;

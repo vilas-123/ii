@@ -157,6 +157,7 @@ class KableLogin(Helper):
             print "Error While reaching sources :: ", traceback.print_exc()
             self.telegramAlert(e)
         data["search_resources"]["kable"] = result
+        data["crawler_name"] = "kable"
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
         print "Data sent"
         print "------"*20

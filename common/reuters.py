@@ -25,7 +25,7 @@ class GetReutersData(Helper):
         self.gm_worker.register_task(str(self.config["reuters_login"]), self.getCompanyTicker)
         self.telegram_alarm = TelegramAlarm()
 
-    
+
     def storeInMongo(self,company_data,timestamp):
         try:
             data_to_mongo = {
@@ -62,7 +62,7 @@ class GetReutersData(Helper):
                     if status_code != 200:
                         print "Session Expired..", status_code
                         self.storeInMongo(company_entity,data.get("timestamp",""))
-                    
+
                     if status_code == 200:
                         soup = BeautifulSoup(response, "lxml")
                         DataGrid = soup.find('table')
@@ -89,6 +89,7 @@ class GetReutersData(Helper):
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc(), e
         data["search_resources"]["reuters"] = search_list
+        data["crawler_name"] = "reuters"
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
         print "Data sent"
         print "------"*20

@@ -56,6 +56,7 @@ class MbaSkoolData(object):
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
             self.telegramAlert(e)
         data["search_resources"]["mbaskool"] = search_list
+        data["crawler_name"] = "mbaskool"
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
         print "Data sent"
         print "------"*20

@@ -44,8 +44,8 @@ class GetYahooFinanceData(Helper):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-    
-    
+
+
     def getCompanyTicker(self , gjob, gdata):
         data = json.loads(gdata.data)
         companies_list = data["companies_list"]
@@ -69,8 +69,8 @@ class GetYahooFinanceData(Helper):
                     if status_code != 200:
                         print "Session Expired..", status_code
                         self.storeInMongo(company_entity,data.get("timestamp",""))
-                    
-                    
+
+
                     if status_code == 200 and comp_details.get("items",[]):
                         list_compName_symbols = comp_details["items"]
                         for comp_details in list_compName_symbols:
@@ -90,6 +90,7 @@ class GetYahooFinanceData(Helper):
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
             self.telegramAlert(e)
         data["search_resources"]["yahoo_finance"] = search_list
+        data["crawler_name"] = "yahoo_finance"
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
         print "Data sent"
         print "------"*20

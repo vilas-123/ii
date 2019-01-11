@@ -63,6 +63,7 @@ class PivotalLogin(object):
             print "Error in pivotal :: ", traceback.format_exc()
             self.telegramAlert(e)
         data["search_resources"]["pivotal"] = output
+        data["crawler_name"] = "pivotal"
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
         print "Data sent"
         print "------"*20

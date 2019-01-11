@@ -544,8 +544,11 @@ class Sender(object):
                 for company_dict in companies_list:
                     company_search_results = self.searchResults(company_dict, search_resources)
                     company_search_results = self.mongo_obj.getSortedResults(company_search_results, company_dict)
+                    map(lambda d: d.update({"unique_ids" : company_dict["unique_ids"]}) if "unique_ids" not in d else {}, company_search_results)
                     matched_search_dict = self.get_matched_dict(company_dict, company_search_results)
-                    matched_search_dict_ = dict(matched_search_dict)
+                    matched_search_dict_ = deepcopy(matched_search_dict)
+                    if "unique_ids" not in matched_search_dict:
+                        matched_search_dict["unique_ids"] = company_dict["unique_ids"]
                     if "unique_ids" in matched_search_dict_:
                         del matched_search_dict_["unique_ids"]
                     self.mongo_obj.save_company_dict(matched_search_dict_)

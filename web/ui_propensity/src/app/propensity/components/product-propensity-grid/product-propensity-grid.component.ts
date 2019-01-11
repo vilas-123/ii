@@ -405,7 +405,7 @@ export class ProductPropensityGridComponent implements OnInit {
       // console.log('key ===========',item,'Arrlength');
 
       newObj['widget_key'] = item;
-      this.recommendationService.sendInit({"request_call": newObj, "opportunity_id": this.opportunityId});
+      this.recommendationService.sendInit({"request_call": newObj, "account_id": this.accId,'page' :'propensity'});
 
       tag.innerText = "Requesting...";
       tag.classList.add('loading');

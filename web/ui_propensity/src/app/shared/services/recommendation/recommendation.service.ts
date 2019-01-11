@@ -10,6 +10,7 @@ export class RecommendationService {
   constructor(private socket: Socket) { }
 
   sendInit(query){
+    
      this.socket.emit("save_user_inputs", query);
    }
 

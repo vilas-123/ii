@@ -574,6 +574,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 }
 
  public chartinIt (dataSet, labels, type) {
+
+
+  // console.log('dataSet',dataSet);
+  // console.log('labels',labels);
    let barPercentage = (dataSet[0].data.length >= 3) ? 0.2 : 0.1;
    let divId = "";
    let chartObject: Chart;

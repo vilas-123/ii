@@ -4,6 +4,7 @@ import { SimpleChanges } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { PipeTransform } from '@angular/core';
 import { Pipe } from '@angular/core';
+import 'chartjs-plugin-labels';
 
 @Component({
   selector: 'app-ict',
@@ -17,9 +18,23 @@ export class IctComponent implements OnChanges {
   channelChartData: any = [];
   functionChartLabels:string[] = [];
   functionChartData:any = [];
-  // tslint:disable-next-line:no-inferrable-types
   doughnutChartType: string = 'doughnut';
-  doughnutChartOptions: any = { responsive: true,maintainAspectRatio: true };
+  doughnutChartOptions: any = { 
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      labels: {
+        render: function (args) {
+          return  args.value+'%';
+        },
+        fontSize: 8,
+        fontColor: '#333',
+        fontStyle: 'normal',
+        fontFamily: 'regular-font',
+        showActualPercentages: true
+      }
+    }
+  };
   // tslint:disable-next-line:no-inferrable-types
   doughnutChartLegend: boolean = true;
   showByFunctionChart: boolean = false;
@@ -36,6 +51,7 @@ export class IctComponent implements OnChanges {
   recommendationData = {};
   channelTotal: any;
   functionTotal: any;
+  
 
   constructor(private common: CommonServiceService) {
   }
@@ -66,44 +82,6 @@ export class IctComponent implements OnChanges {
       this.createTable(this.ictDatas.company_data.bySegment,'');
       console.log('functionChartLabels',this.ictDatas.company_data.bySegment);
     }
-
-
-     // Define a plugin to provide data labels
-    //  this.charttext = new Chart.plugins.register({
-    //   afterDatasetsDraw: function(chart) {
-    //     var ctx = chart.ctx;
-    //     chart.data.datasets.forEach(function(dataset, i) {
-    //       console.log('dataset=============>',dataset,i)
-
-    //       var meta = chart.getDatasetMeta(i);
-    //       if (!meta.hidden) {
-    //         meta.data.forEach(function(element, index) {
-    //           // Draw the text in black, with the specified font
-    //           ctx.fillStyle = '#333';
-
-    //           var fontSize = 12;
-    //           var fontStyle = '300';
-    //           var fontFamily = 'regular-font';
-    //           // ctx.font = Chart.helpers.fontString(fontSize, fontStyle, fontFamily);
-
-    //           // Just naively convert to string for now
-    //           var dataString = dataset.data[index].toString();
-
-    //           // Make sure alignment settings are correct
-    //           ctx.textAlign = 'center';
-    //           ctx.textBaseline = 'middle';
-
-    //           var padding = 5;
-    //           var position = element.tooltipPosition();
-    //           ctx.fillText(dataString, position.x, position.y - (fontSize / 2) - padding + 10);
-    //         });
-    //       }else{
-    //         ctx.fillText("", "", "");
-    //       }
-    //     });
-    //   }
-    // });
-
 
   }
 

@@ -50,36 +50,6 @@ class PptReceiver(object):
             pass
         return original_item
 
-    def getPptFromMongo(self,company_id):
-        document= {}
-        try:
-            client = pymongo.MongoClient()
-            if self.config["mongo_security_flag"] :
-                client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            source_collection = client.tata_company_data.ppt_company_list
-            documents = list(source_collection.find({"company_id" : company_id},{"_id" : 0.0}).sort("generated_timestamp",pymongo.DESCENDING))
-            client.close()
-            if documents: document = documents[0]
-        except Exception as e:
-            print ("ERROR in getting saved ppt details from mongo : \n", traceback.format_exc())
-        return document
-
-    def checkMongo(self,company_id,mod_company_id):
-        ppt_url = ''
-        mongo_ppt_exist_flag = False
-        exists_in_folder = False
-        ppt_doc = self.getPptFromMongo(company_id)
-        ppt_url = ppt_doc.get('ppt_link','')
-        present_in_folder = ppt_doc.get('exists',False)
-        generated_timestamp =  ppt_doc.get('generated_timestamp','')
-        tabs_present_in_ppt = ppt_doc.get("tabs_present",[])
-        if ppt_url : mongo_ppt_exist_flag = True
-        if present_in_folder :
-            exists_in_folder = True
-        else:
-            ppt_url = ''
-        return mongo_ppt_exist_flag,ppt_url,exists_in_folder,generated_timestamp,tabs_present_in_ppt
-
     def savePDF(self, ppt_path):
         try:
             if ppt_path.startswith("/doc"):
@@ -117,63 +87,7 @@ class PptReceiver(object):
                 if len(file_name)>1:
                     new_file_name = "/"+file_name[0]+'_'+f+'.'+file_name[1]
                     ppt_url = ('/').join(splited_file_path[3:-1])+new_file_name
-                    #ppt_url = ppt_url.replace('/All/','/selected_tab_ppt/')
-
         return ppt_url
-
-    # def main(self, gjob, gdata):
-    #     try:
-    #         print "Call received"
-    #         data_dict = json.loads(gdata.data)
-    #         exists_in_folder,mongo_ppt_exist_flag = False,False
-    #         ppt_url,ppt_name,generated_timestamp = '','',''
-    #         tabs_present_in_ppt = []
-    #         socket_id = data_dict.get("socket_id",'')
-    #         selected_tab_flag = data_dict.get("selected_tab_flag",False)
-    #         if selected_tab_flag : data_dict['tab_label']='selected_tab_flag'
-    #         label  = data_dict.get('tab_label','UI')
-    #         print ("CALL For",data_dict.get('tab_label','UI'))
-    #         company_dict = data_dict.get("company_data",[])
-    #         account_id = data_dict.get("accountId","")
-    #         selected_tab_list = data_dict.get("selectedTab",[])
-    #         if selected_tab_list:
-    #             data_dict["selected_tab_list"] =[self.ppt_tab_mapping[key] for key in selected_tab_list]
-    #         if not company_dict:
-    #             company_dict = self.mongo_obj.get_company_dict(account_id)
-    #             if company_dict:
-    #                 company_dict = [company_dict]
-    #                 data_dict['company_data'] = company_dict   
-    #         if company_dict:
-    #             company_id = company_dict[0]["id"]
-    #             company_name = company_dict[0]["company_name"]
-    #             ppt_name = self.getpptName(company_name)
-    #             if company_id:
-    #                 mod_company_id = self.cleanCompanyId(company_id)
-    #                 company_name = self.getCompanyName(company_id)
-    #                 data_dict['company_data'][0]["company_name"] = company_name
-    #                 mongo_ppt_exist_flag,ppt_url,exists_in_folder,generated_timestamp,tabs_present_in_ppt = self.checkMongo(company_id,mod_company_id)
-    # 
-    #         if not data_dict.get('filePath',''):
-    #             data_dict['mongo_ppt_exist_flag'] = mongo_ppt_exist_flag
-    #             data_dict['exists_in_folder'] = exists_in_folder
-    #             data_dict['company_data'][0]['mod_company_id'] = mod_company_id
-    #             data_dict['generated_timestamp'] = generated_timestamp
-    #             data_dict['link'] = ppt_url
-    #             data_dict['ppt_name'] = ppt_name
-    #             data_dict['tabs_present_in_ppt'] = tabs_present_in_ppt
-    # 
-    #             self.gm_client.submit_job("tata_ppt_accumulator", json.dumps(data_dict), background= True)
-    #             print (":::-----CALL TO ACCUMULATOR------::::")
-    # 
-    #         else:
-    #             ppt_url = self.getSelectedTabFileName(str(data_dict.get("filePath","")),data_dict.get("selected_tab_list",[]))
-    #             data_dict['selected_tab_ppt_link'] = ppt_url
-    #             print (":::-----CALL TO SELECTION TAB PPT------::::")
-    #             self.gm_client.submit_job("selected_tab_ppt",json.dumps(data_dict),background = True)
-    #     except Exception as e:
-    #         print ("Exception in PPT receiver", e )
-    #     return json.dumps({})
-    
     def main(self, gjob, gdata):
         try:
             instant = json.loads(gdata.data)
@@ -211,8 +125,11 @@ class PptReceiver(object):
                     print (":::-----CALL TO ACCUMULATOR------::::")
                     self.gm_client.submit_job("tata_ppt_accumulator", json.dumps(instant), background= True)
                 else:
+                    instant['filePath'] = mongo_data.get('ppt_link','')
                     ppt_url = self.getSelectedTabFileName(str(instant.get("filePath","")),instant.get("selected_tab_list",[]))
                     instant['selected_tab_ppt_link'] = ppt_url
+                    instant['tabs_present_in_ppt'] = mongo_data.get("tabs_present",[])
+                    instant['timestamp'] = mongo_data.get('generated_timestamp','')
                     print (":::-----CALL TO SELECTION TAB PPT------::::")
                     self.gm_client.submit_job("selected_tab_ppt",json.dumps(instant),background = True)
             else:

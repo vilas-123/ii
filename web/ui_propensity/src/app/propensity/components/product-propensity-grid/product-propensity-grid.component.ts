@@ -175,7 +175,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.headerDataLoaded = true;
                 this.AccountHasData = true;
 
-                if(!this.common.isEmpty(msg.propensity_data.header_data.ask_feedback)){
+                if(msg.propensity_data.header_data.hasOwnProperty('ask_feedback')){
                   this.ask_feedback = msg.propensity_data.header_data.ask_feedback;
                 }
 
@@ -368,7 +368,6 @@ export class ProductPropensityGridComponent implements OnInit {
 
 
 
-
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
   }
@@ -405,7 +404,7 @@ export class ProductPropensityGridComponent implements OnInit {
       // console.log('key ===========',item,'Arrlength');
 
       newObj['widget_key'] = item;
-      this.recommendationService.sendInit({"request_call": newObj, "opportunity_id": this.opportunityId});
+      this.recommendationService.sendInit({"request_call": newObj, "account_id": this.accId,'page' :'propensity'});
 
       tag.innerText = "Requesting...";
       tag.classList.add('loading');
@@ -691,6 +690,7 @@ export class ProductPropensityGridComponent implements OnInit {
       let data = {};
       data['tabname'] = tagName;
       data['page'] = 'propensity_page';
+      data['opportunityId'] = "";
       data['accountId'] = this.accId;
       data['source'] = this.sourceFlag;
       data['emailerId'] = this.emailerId;

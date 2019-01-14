@@ -1,10 +1,13 @@
 import re
 import json
+import time
+import redis
 import traceback
 from copy import deepcopy
 from pymongo import MongoClient
 from unidecode import unidecode
 from socketIO_client import SocketIO
+from datetime import datetime, timedelta
 from gearman import GearmanWorker, GearmanClient
 from common.mongo_get_store import MongoGetStore
 from opportunity.vendor_insights_worker import VendorInsights
@@ -21,6 +24,8 @@ class Propensity(object):
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.marketing_touch_collection = mongo_conn["tata_sfdc_data"]["MarketingTouch"]
+        self.user_inputs_propensity = mongo_conn["tata_sfdc_data"]["propensity_user_inputs"]
+        self.propensity_feedback_collection = mongo_conn["tata_sfdc_data"]["propensity_feedback"]
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker.register_task("propensity_page_call", self.get_propensity_grid)
@@ -73,7 +78,8 @@ class Propensity(object):
                 "logo_path": logo_path,
                 "lob_names": self.get_products_lob(account_id),
                 "ppr_count": len(set(map(lambda x:x["product"].strip().lower(),filter(lambda y:y["stage_name"] == "closed won", propensity_data["products_sold_data"].get("product_list",[]))))),
-                "mql_data": [{"name":"Move","link":""},{"name":"Ethernet","link":""}]
+                "data_requests": self.add_data_requests(json_data),
+                "ask_feedback": self.track_feedback(json_data)
                 }
             self.call_workers(json_data, account_id, company_dict)
         except Exception as e:
@@ -175,6 +181,44 @@ class Propensity(object):
         except Exception as e:
             print "Error in get_products_lob:\n", traceback.format_exc(), e
         return lob_list
+
+    def add_data_requests(self, json_data):
+        data_requests = {}
+        mongo_doc = {}
+        try:
+            account_id = json_data["account_id"]
+            mongo_doc = self.user_inputs_propensity.find({"account_id": account_id,"$nor":[{"data_requests":{"$elemMatch":{"email":{"$nin":[json_data["email_id"].strip().lower()]}}}}]},{"_id":0,"data_requests":1})
+            if mongo_doc:
+                for m_doc in mongo_doc:
+                    if m_doc.get("data_requests",[]):
+                        for req in m_doc["data_requests"]:
+                            data_requests.setdefault(req["widget_key"],[]).append(req)
+        except Exception as e:
+            print "Error in add_data_requests:\n", traceback.format_exc(),e
+        return data_requests
+
+    def track_feedback(self, json_data):
+        ask_feedback = True
+        current_timestamp = int(time.time())
+        try:
+            current_date = datetime.utcnow()
+            mongo_doc = list(self.propensity_feedback_collection.find({"email": json_data["email_id"], "account_id": json_data["account_id"]},{"_id":0}))
+            if mongo_doc:
+                last_feedback_date = datetime.utcfromtimestamp(max(map(lambda x:int(x["time"]), mongo_doc)) / 1000)
+                if (current_date - last_feedback_date).days <= 2:
+                    ask_feedback = False
+
+            if ask_feedback:
+                redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
+                key_name = json_data["email_id"] + "_feedback_closed_propensity"
+                current_closed_feedbacks = filter(lambda x:x["account_id"] == json_data["account_id"], json.loads(redis_obj.get(key_name)) if key_name in redis_obj.keys() else [])
+                recent_timestamp = max(map(lambda x:x.get("timestamp",0), current_closed_feedbacks)) if current_closed_feedbacks else 0
+                if current_timestamp - recent_timestamp <= 3600:
+                    ask_feedback = False
+                del redis_obj
+        except Exception as e:
+            print "Error in track_feedback:\n", traceback.format_exc(), e
+        return ask_feedback
 
     def call_workers(self, json_data, account_id, company_dict):
         try:

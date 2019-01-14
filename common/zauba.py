@@ -56,8 +56,8 @@ class companySearchResultsZauba(Helper):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-    
-    
+
+
     def dataCrawler(self, gjob, gdata):
         '''Extracting list of companies and their site links for the given company name'''
         data = json.loads(gdata.data)
@@ -77,8 +77,8 @@ class companySearchResultsZauba(Helper):
                     if status_code != 200:
                         print "Session Expired..", status_code
                         self.storeInMongo(company_entity,data.get("timestamp",""))
-                    
-                    
+
+
                     if status_code == 200:
                         soup = BeautifulSoup(response,'lxml')
                         table_data = soup.find("table",{"id":"results"})
@@ -115,6 +115,7 @@ class companySearchResultsZauba(Helper):
             self.telegramAlert(e)
 
         data["search_resources"]["zauba"] = search_list
+        data["crawler_name"] = "zauba"
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
         print "Data sent"
         print "------"*20

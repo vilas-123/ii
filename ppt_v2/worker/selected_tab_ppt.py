@@ -6,7 +6,6 @@ from pptx import Presentation
 import json
 import time
 
-
 class Selected_Tab_Ppt(object):
     def __init__(self):
         with open("./web/config.json") as filename : self.config = json.load(filename)
@@ -24,7 +23,6 @@ class Selected_Tab_Ppt(object):
                       'sharepoint':'sharepoint',
                       'geographical_presence':'geographical_presence',
                       'geographic' :'geographical_presence'    #patch
-                      
                       # 'people':'key_people',
                       # 'vendor':'vendor_landscape',
                       # 'client_relations':'client_relations',
@@ -34,7 +32,6 @@ class Selected_Tab_Ppt(object):
         # ordered according to the slide in orignal ppt
         # self.key_in_order = ['company_overview','financial_overview','swot_analysis','strategy','ict','key_people','recent_developments','vendor_landscape','client_relations','research','heatmap','sharepoint','geographical_presence']
         self.key_in_order = ['company_overview','financial_overview','swot_analysis','strategy','ict','recent_developments','sharepoint','geographical_presence']
-        
         self.dir ="web/docs/"
         
     def get_slides_title(self,prs):
@@ -85,7 +82,6 @@ class Selected_Tab_Ppt(object):
         sld_title_list = self.get_slides_title(prs)    
         last_slide_index = max(sld_title_list.keys())
         first_slide_index = min(sld_title_list.keys())
-        # print raw_input(json.dumps(sld_title_list))
         for index, value in sorted(sld_title_list.items()):
             word_found = [word for word in self.dirlist.values() if self.find_word(word, ('_').join(value['title'].split(' ')).lower())]
             # word_found = [word for word in self.dirlist.values() if value['title'].lower().find(word) != -1]
@@ -115,13 +111,12 @@ class Selected_Tab_Ppt(object):
             for key, value in selected_sld.items():
                 if key in selected_tab_list_key : selected_sld_ids += value
             selected_sld_ids.append(first_slide_index)
-        # print raw_input(json.dumps({"0":selected_tab_list,"1":sorted(selected_sld_ids),"2":selected_sld}))    
         return selected_sld_ids
     
     def main(self,gearman_job,job):
         data  = json.loads(job.data)
         link = ""   
-        try :
+        try:
             file_path = ''
             selected_tab_list = data.get("selected_tab_list",list())           
             tmp_file_path = str(data.get("filePath","")).split('/docs/')
@@ -131,7 +126,9 @@ class Selected_Tab_Ppt(object):
             selected_tab_ppt = selected_tab_ppt.replace('/All','')
             file_name = os.path.basename(selected_tab_ppt)
             saving_path = selected_tab_ppt
-            saving_path = saving_path.strip(file_name)
+            #strip not working properly
+            saving_path = saving_path.rstrip(file_name)
+            if not saving_path.startswith('web'):saving_path = "web"+saving_path 
             if not os.path.exists(saving_path):
               os.makedirs(saving_path)
             if file_path and selected_tab_list and selected_tab_ppt :
@@ -143,10 +140,7 @@ class Selected_Tab_Ppt(object):
             link = selected_tab_ppt
             print "ERROR in main",traceback.format_exc()
         data["link"] = './web'+link
-        data['timestamp'] = int(time.time())
-        # data["tabs_present_in_ppt"] = selected_tab_list
-        # data["current_tabs_present"] = selected_tab_list
-        
+        # data['timestamp'] = int(time.time())
         self.gm_client.submit_job("tata_ppt_sender",json.dumps(data),background = True)
         print (":::::::----------CALL TO SENDER-----------::::::::")
         return ""

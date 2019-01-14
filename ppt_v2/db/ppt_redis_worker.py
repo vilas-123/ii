@@ -17,8 +17,8 @@ class RedisReadWrite(object):
             "getCompanyRedisData" : self.getCompanyRedisData,
             "getKeyRedisData":self.getKeyRedisData,
             "deleteRedisData" : self.deleteRedisData,
-            "setGenerateStatus": self.setPptStatus,
-            "getGenerateStatus":self.getPptStatus
+            # "setGenerateStatus": self.setPptStatus,
+            # "getGenerateStatus":self.getPptStatus
         }
     
     def getRedisKeys(self, gm_data):
@@ -56,24 +56,24 @@ class RedisReadWrite(object):
             print ("ERROR in getCompanyRedisData : ",traceback.format_exc())
         return output
     
-    def setPptStatus(self,gm_data):
-        company_id = gm_data.get("company_id", "")
-        try:
-            if company_id:
-                self.redis_obj.setex(company_id+"generate_status", self.ttl,True)
-        except Exception as e:
-            print (e)
-    
-    def getPptStatus(self,gm_data):
-        generate_status =  False
-        company_id = gm_data.get("company_id", "")
-        try:
-            if company_id:
-                if self.redis_obj.exists(company_id + "generate_status"):
-                    generate_status = self.redis_obj.get(company_id + "generate_status")           
-        except Exception:
-            print (e)
-        return generate_status
+    # def setPptStatus(self,gm_data):
+    #     company_id = gm_data.get("company_id", "")
+    #     try:
+    #         if company_id:
+    #             self.redis_obj.setex(company_id+"generate_status", self.ttl,True)
+    #     except Exception as e:
+    #         print (e)
+    # 
+    # def getPptStatus(self,gm_data):
+    #     generate_status =  False
+    #     company_id = gm_data.get("company_id", "")
+    #     try:
+    #         if company_id:
+    #             if self.redis_obj.exists(company_id + "generate_status"):
+    #                 generate_status = self.redis_obj.get(company_id + "generate_status")           
+    #     except Exception:
+    #         print (e)
+    #     return generate_status
 
     def deleteRedisData(self, gm_data):
         company_id = gm_data.get("company_id", "")

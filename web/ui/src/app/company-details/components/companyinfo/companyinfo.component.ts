@@ -11,6 +11,7 @@ import { RecommendationService } from '../../../shared/services/recommendation/r
 import { ElementRef } from '@angular/core';
 import { ViewChild } from '@angular/core';
 import { ScrollToService } from 'ng2-scroll-to-el';
+import { e } from '@angular/core/src/render3';
 
 @Component({
   selector: 'app-companyinfo',
@@ -83,6 +84,8 @@ export class CompanyinfoComponent implements OnInit {
   @ViewChild('Revenuetag') Revenuetag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
   pptDataArr:any = [];
+  toRequestSentDataArr = [];
+  firstArrr = [];
   
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
@@ -136,9 +139,10 @@ export class CompanyinfoComponent implements OnInit {
 
         //get overview of company
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(
-            (msg: any)  => {
-                 this.companyOverView = msg;
-                //  console.log('companyOverViewddddddddddddddddd',msg);
+            (data: any)  => {
+                let msg;
+                msg = Object.assign({},data);
+                this.companyOverView = msg;
 
                  if(!this.common.isEmpty(msg)) {
                   if(!this.common.isEmpty(msg.company_data) || !this.common.isEmpty(msg.company_name || !this.common.isEmpty(msg.company_name))) {
@@ -158,8 +162,9 @@ export class CompanyinfoComponent implements OnInit {
           );
 
           //to get logo & opportunuty details
-          this.opSubscription = this.companyDetailsService.getLogo().subscribe((msg: any)  => {
-
+          this.opSubscription = this.companyDetailsService.getLogo().subscribe((data: any)  => {
+              let msg;
+              msg = Object.assign({},data);
 
               if(!this.common.isEmpty(msg)) {
                   if (!this.common.isEmpty(msg.logo_path)) {
@@ -190,7 +195,10 @@ export class CompanyinfoComponent implements OnInit {
           });
 
           //to get ICT data
-          this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getIctData().subscribe((data: any)  => {
+            let msg;
+            msg = Object.assign({},data);
+
               if(!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.ict_data)
                 && !this.common.isEmpty(msg.ict_data.company_data)
@@ -215,7 +223,9 @@ export class CompanyinfoComponent implements OnInit {
           });
 
           //to get get RecentDevelopment Data
-          this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
+          this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((data:any)  => {
+            let msg;
+              msg = Object.assign({},data);
 
             if(!this.common.isEmpty(msg)
               && !this.common.isEmpty(msg.recent_development_data)
@@ -228,13 +238,17 @@ export class CompanyinfoComponent implements OnInit {
               } else {
                 this.newHasData = true;
                 this.showNewsBlock = true;
+                console.log('calllllllll')
                 this.toRequestSentDataArrFun({name:'News',key:'recent_development_data'});
               }
 
           })
 
           //to get Finance data
-          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((data: any)  => {
+            let msg;
+            msg = Object.assign({},data);
+
               if(!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.company_data)
                 && (!this.common.isEmpty(msg.company_data.quarterly) ||!this.common.isEmpty(msg.company_data.yearly)|| !this.common.isEmpty(msg.company_data.country_pie_dict))
@@ -252,7 +266,9 @@ export class CompanyinfoComponent implements OnInit {
           });
 
           //to get SWOT data
-          this.opSubscription = this.companyDetailsService.getSwotData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getSwotData().subscribe((data: any)  => {
+            let msg;
+            msg = Object.assign({},data);
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
                 this.swotData = msg.company_data
                 this.ShowswotData = true;
@@ -265,7 +281,10 @@ export class CompanyinfoComponent implements OnInit {
           });
 
           //to get Strategy data
-          this.opSubscription = this.companyDetailsService.getStrategyData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getStrategyData().subscribe((data: any)  => {
+            let msg;
+            msg = Object.assign({},data);
+
             if(!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.company_data)
                 && !this.common.isEmpty(msg.company_data.strategy)) {
@@ -280,7 +299,10 @@ export class CompanyinfoComponent implements OnInit {
         });
 
           //to get Sharepoint data
-          this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((data: any)  => {
+            let msg;
+            msg = Object.assign({},data);
+
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)) {
               this.sharePointData = msg.data;
               this.showsharePoint = true;
@@ -293,7 +315,10 @@ export class CompanyinfoComponent implements OnInit {
           });
 
           //to get heatmap data
-          this.opSubscription = this.companyDetailsService.getHeatmapData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getHeatmapData().subscribe((data: any)  => {
+            let msg;
+              msg = Object.assign({},data);
+
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)){
               this.heatmapData = msg.data;
               this.ShowHeatMap = true;
@@ -306,7 +331,9 @@ export class CompanyinfoComponent implements OnInit {
           });
 
           //to get Sharepoint data
-          this.opSubscription = this.companyDetailsService.getHomeInitData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getHomeInitData().subscribe((data: any)  => {
+            let msg;
+              msg = Object.assign({},data);
               if(msg.companies.length == 0){
                 this.common.changeMsgType(true);
                 this.common.changeType(false)
@@ -315,7 +342,9 @@ export class CompanyinfoComponent implements OnInit {
 
           //get location map data
           this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
-              (msg: any)  => {
+              (data: any)  => {
+                let msg;
+              msg = Object.assign({},data);
                     this.mapData = {};
                    if(msg && msg.hasOwnProperty('geographic_presence_data') &&
                     msg.geographic_presence_data.hasOwnProperty('company_data_v2')){
@@ -338,11 +367,13 @@ export class CompanyinfoComponent implements OnInit {
       }
     })
 
-  }
 
-  toRequestSentDataArr = [];
 
-  toRequestSentDataArrFun (type) {
+  } 
+
+  
+
+  toRequestSentDataArrFun (type) {   
     this.toRequestSentDataArr.push(type);
   }
 

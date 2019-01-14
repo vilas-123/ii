@@ -461,16 +461,16 @@ class Opportunity(object):
         data_requests = {}
         mongo_doc = {}
         try:
-                opportunity_id = json_data["opportunity_id"]
-                if json_data["user_type"] == "analyst":
-                    mongo_doc = self.user_inputs_collection.find({"opportunity_id": opportunity_id},{"data_requests":1})
-                else:
-                    mongo_doc = self.user_inputs_collection.find({"opportunity_id": opportunity_id,"$nor":[{"data_requests":{"$elemMatch":{"email":{"$nin":[json_data["email_id"].strip().lower()]}}}}]},{"_id":0,"data_requests":1})
-                if mongo_doc:
-                    for m_doc in mongo_doc:
-                        if m_doc.get("data_requests",[]):
-                            for req in m_doc["data_requests"]:
-                                data_requests.setdefault(req["widget_key"],[]).append(req)
+            opportunity_id = json_data["opportunity_id"]
+            if json_data["user_type"] == "analyst":
+                mongo_doc = self.user_inputs_collection.find({"opportunity_id": opportunity_id},{"data_requests":1})
+            else:
+                mongo_doc = self.user_inputs_collection.find({"opportunity_id": opportunity_id,"$nor":[{"data_requests":{"$elemMatch":{"email":{"$nin":[json_data["email_id"].strip().lower()]}}}}]},{"_id":0,"data_requests":1})
+            if mongo_doc:
+                for m_doc in mongo_doc:
+                    if m_doc.get("data_requests",[]):
+                        for req in m_doc["data_requests"]:
+                            data_requests.setdefault(req["widget_key"],[]).append(req)
         except Exception as e:
             print "Error in add_data_requests:\n", traceback.format_exc(),e
         return data_requests
@@ -498,7 +498,7 @@ class Opportunity(object):
 
             if ask_feedback:
                 redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
-                key_name = json_data["email_id"] + "_feedback_closed"
+                key_name = json_data["email_id"] + "_feedback_closed_opportunity"
                 all_closed_feedbacks = json.loads(redis_obj.get(key_name)) if key_name in redis_obj.keys() else []
                 recent_timestamp = max(map(lambda x:x.get("timestamp",0), all_closed_feedbacks)) if all_closed_feedbacks else 0
                 if current_timestamp - recent_timestamp <= 3600:

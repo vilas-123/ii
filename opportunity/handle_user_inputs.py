@@ -30,7 +30,9 @@ class UserInputs(object):
         self.sfdeals_collection = self.mongo_obj.sfdc_db["SFDeals"]
         self.mailer_collection = self.mongo_obj.sfdc_db["OpportunityMailer"]
         self.user_inputs_collection = self.mongo_obj.sfdc_db["opportunity_user_inputs"]
+        self.user_inputs_propensity = self.mongo_obj.sfdc_db["propensity_user_inputs"]
         self.opportunity_feedback_collection = self.mongo_obj.sfdc_db["opportunity_feedback"]
+        self.propensity_feedback_collection = self.mongo_obj.sfdc_db["propensity_feedback"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("emailer_worker", self.main)
@@ -345,7 +347,7 @@ class UserInputs(object):
         except Exception as e:
             print "Error in handle_competitors:\n", traceback.format_exc(), e
 
-    def save_data_requests(self, json_data):
+    def save_opportunity_requests(self, json_data):
         try:
             opportunity_id = json_data["opportunity_id"]
             data_dict = json_data["request_call"]
@@ -387,7 +389,23 @@ class UserInputs(object):
                 {"opportunity_id": opportunity_id, "data_requests": {"$elemMatch": data_to_save}},
                 {"$set":{"data_requests.$.toaddrs_dict":toaddrs_dict}})
         except Exception as e:
-            print "Error in save_data_requests:\n", traceback.format_exc(), e
+            print "Error in save_opportunity_requests:\n", traceback.format_exc(), e
+
+    def save_propensity_requests(self, json_data):
+        print "Propensity data request"
+        try:
+            account_id = json_data["account_id"]
+            data_dict = json_data["request_call"]
+            data_to_save = {
+                "widget_key": data_dict["widget_key"],
+                "email": json_data["email"].strip().lower(),
+                "username": json_data["username"],
+                "time": int(time.time() * 1000)
+                }
+            print data_to_save
+            self.user_inputs_propensity.update({"account_id": account_id},{"$push":{"data_requests":data_to_save}}, upsert=True)
+        except Exception as e:
+            print "Error in save_propensity_requests:\n", traceback.format_exc(), e
 
     def save_feedback(self, json_data):
         try:
@@ -396,10 +414,14 @@ class UserInputs(object):
                 if key in json_data:
                     del json_data[key]
             json_data["time"] = int(time.time() * 1000)
-            self.opportunity_feedback_collection.insert(json_data)
-            print "Feedback saved Successfully..!!"
+            if json_data.get("page","") == "propensity":
+                self.propensity_feedback_collection.insert(json_data)
+                print "Propensity Feedback saved Successfully..!!"
+            else:
+                self.opportunity_feedback_collection.insert(json_data)
+                print "Opportunity Feedback saved Successfully..!!"
         except Exception as e:
-            print "Error in save_feedback:\n", traceback.format_exc(),e
+            print "Error in save_opportunity_feedback:\n", traceback.format_exc(),e
 
     def save_closed_clicks(self, json_data):
         redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
@@ -407,10 +429,10 @@ class UserInputs(object):
             closed_clicks = []
             doc = {
                 "account_id": json_data["account_id"],
-                "opportunity_id": json_data["opportunity_id"],
+                "opportunity_id": json_data.get("opportunity_id",""),
                 "timestamp": int(time.time())
                 }
-            key_name = json_data["email"] + "_feedback_closed"
+            key_name = json_data["email"] + "_feedback_closed_" + ("propensity" if json_data.get("page","") == "propensity" else "opportunity")
             if key_name in redis_obj.keys():
                 closed_clicks = json.loads(redis_obj.get(key_name))
             closed_clicks.append(doc)
@@ -446,7 +468,10 @@ class UserInputs(object):
                 self.handle_recommendations(json_data)
 
             if json_data.get("request_call", {}):
-                self.save_data_requests(json_data)
+                if json_data.get("page","") == "propensity":
+                    self.save_propensity_requests(json_data)
+                else:
+                    self.save_opportunity_requests(json_data)
 
             if json_data.get("feedback_data", {}):
                 self.save_feedback(json_data)

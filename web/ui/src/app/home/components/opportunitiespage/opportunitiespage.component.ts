@@ -170,7 +170,7 @@ export class OpportunitiespageComponent implements OnInit {
   pdfdata:any = {};
   pdflayout:boolean = false;
   region_question_panel:boolean = false;
-
+ 
   hideFrom = false;
   showFromMsg = false;
   popuntime:any;
@@ -572,6 +572,7 @@ export class OpportunitiespageComponent implements OnInit {
           if (!this.common.isEmpty(msg.opportunity_data.ict_data) && !this.common.isEmpty(msg.opportunity_data.ict_data.statement)) {
             this.ict_data = msg.opportunity_data.ict_data;
             if(!this.common.isEmpty(msg.opportunity_data.ict_data.statement)){
+              // this.hotTipArr.push({'statement': msg.opportunity_data.ict_data.statement,'tagName': ''});
               this.hotTipArr.push(msg.opportunity_data.ict_data.statement);
               this.hotTipClickArr.push({});
             }
@@ -1704,61 +1705,22 @@ export class OpportunitiespageComponent implements OnInit {
     this.changedProductValue(this.selectedOption);
   }
 
-  triggerClick(index){
+  triggerClick(index,item){
+
+    console.log('loggggg==>',item);
+    console.log('index==>',index);
+    // debugger;
     let obj = <any>{};
     obj = this.hotTipClickArr[index];
     if(obj['functionName'] === 'statementClick'){
+      console.log('=====>',obj.params[0],obj.params[1]);
       this.statementClick(obj.params[0],obj.params[1]);
+    }else{
+
     }
+
   }
 
-    // public resetAllValue() {
-  //   this.newHasData = false;
-  //   this.commonHasData = false;
 
-  //   this.selectOppHasData = false;
-  //   this.productHasData = false;
-  //   this.totaloppHasData = false;
-  //   this.chaseoppHasData = false;
-  //   this.contactsHasData = false;
-  //   this.contractHasData = false;
-  //   this.ICPHasData = false;
-  //   this.analystHasData = false;
-  //   this.convPointHasData = false;
-  //   this.competitorsHasData = false;
-  //   this.RevenueHasData = false;
-  //   this.revenueHasData = false;
-  //   this.stepHasData = false;
-  //   this.showstep  = false;
-  //   this.contractsinfoHasData = false;
-  //   this.competitorsDataHasData = false;
-
-  //   this.opportunitiesArr = [];
-  //   this.stepArr = [];
-  //   this.stepClassArr = [];
-  //   this.stepClassObj = {};
-  //   this.chaseArr = []
-  //   this.contacts_list = [];
-  //   this.revenue_analysis = [];
-  //   this.RevenueKeyArr = [];
-  //   this.RevenueVallArr = [];
-  //   this.case_studies = [];
-  //   this.product_lob = "";
-
-  //   this.stepArr = ['identified','qualified','shortlisted','proposal sent','verbal agreement'];
-  //   this.stepClassArr = ['steps', 'steps-1', 'relative', 'Unidentied-step'];
-  //   this.stepClassObj = {};
-  //   this.setDefaultClasses();
-  //   this.contractsKey = [];
-  //   this.contractsKey = [];
-  //   this.hotTipArr = [];
-  //   this.hotTipClickArr = [];
-  //   this.SoftwareInstall = false;
-  //   this.ICTContracts = false;
-  //   this.hidevender = true;
-  //   this.hidecontractict = true;
-  //   this.toRequestSentDataArr = [];
-  //   this.newDataReqArr = [];
-  // }
 
 }

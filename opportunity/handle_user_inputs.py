@@ -417,7 +417,7 @@ class UserInputs(object):
             if json_data.get("product_feedback",{}):
                 data_to_save = json_data.pop("product_feedback")
                 data_to_save.update(dict(filter(lambda x:x[0] in ["email", "username", "time"], json_data.items())))
-                self.user_inputs_propensity.update({"account_id": "TEST"},{"$push":{"product_feedback":data_to_save}}, upsert=True)
+                self.user_inputs_propensity.update({"account_id": json_data["account_id"]},{"$push":{"product_feedback":data_to_save}}, upsert=True)
                 print "Product feedback saved Successfully..!!"
             elif json_data.get("page","") == "propensity":
                 self.propensity_feedback_collection.insert(json_data)

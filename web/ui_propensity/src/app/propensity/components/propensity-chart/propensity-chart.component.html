@@ -1,3 +1,61 @@
+<div class="addProduct"
+suiPopup 
+[popupTemplate]="AddTemplate"  
+popupTrigger="outsideClick"  
+popupPlacement="bottom right"    
+>
+    <i class="plus square outline icon"  suiPopup popupText='Add Product' popupPlacement="right"></i>
+</div>
+<ng-template let-popup #AddTemplate>
+    <div class="addpopup">
+        <form >
+            <div class="w-100">
+                <h4 style="padding-bottom: 10px;">Add Product</h4>
+            </div>
+            <div class="w-100 feildpadd">
+                <!-- <input type="text" formControlName="productName"> -->
+                <div class="w-100 pull-left relative">
+                    <div class="relative w-100 relative formselecter" >
+                        <label class="selectLable">Product Name</label>
+                        <ng-select class="W-100"
+                        [items]="productArr"
+                        [searchable]="false"
+                        bindLabel="product"
+                        [closeOnSelect]="true"
+                        style="padding-bottom: 0 !important;" [(ngModel)]="productName" name="productName" [ngModelOptions]="{standalone: true}">
+                        </ng-select>
+                    </div>
+                </div>
+            </div>
+            <div class="w-100 feildpadd">
+                <label class="formCustomLable w-100">Confidence Level</label>
+                <div class="w-100 customBtngroup grouped fields">
+                    <input type="radio" class="rarioInput" [(ngModel)]="Level" name="Level" value="low" id="low" hidden [checked]="Level === 'low'">
+                    <label class="ui button mini" for="low">Low</label>
+
+                    <input type="radio" class="rarioInput" [(ngModel)]="Level" name="Level" value="medium" id="medium" hidden [checked]="Level === 'medium'">
+                    <label class="ui button mini" for="medium">Medium </label>
+
+                    <input type="radio" class="rarioInput" [(ngModel)]="Level" name="Level" value="high" id="high" hidden [checked]="Level === 'high'">
+                    <label class="ui button mini" for="high">High</label>
+                </div>
+            </div>
+            <div class="w-100 feildpadd">
+                <label class="formCustomLable w-100" style="padding-bottom:0 !important">Reason</label>
+                <div  class="comment-block fieldAnimInputparent feedBackfieldAnimInputparent">
+                    <textarea  class="comment-box" required [(ngModel)]="addProductComment" name="addProductComment"></textarea>
+                </div>
+            </div>
+            <div class="w-100 feildpadd" style="padding-bottom:0 !important">
+                <div class="w-100 customBtngroup">
+                    <button class="ui button mini pull-right active" (click)="productAction(productName,addProductComment,Level,'Add')">Save</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</ng-template>
+
+
 <div class="lagend-section" *ngIf="showLagend">
     <div class="ui secondary">
         <div class="W-100 CustomlabelField color-fff-imp">ICP Fitment</div>
@@ -32,12 +90,86 @@
 
                             <ng-template let-popup #popupTemplate>
                                 <div id="customtootip">
+                                    <div class="w-100">
+                                        <div class="ui buttons tooltipCustom_btn">
+                                            <button class="ui button remove"
+                                                suiPopup 
+                                                [popupTemplate]="RemoveTemplate"  
+                                                popupTrigger="outsideClick"  
+                                                popupPlacement="bottom right"
+                                            >Remove</button>
+                                            <div class="or"></div>
+                                            <button class="ui positive button modify"
+                                                suiPopup 
+                                                [popupTemplate]="ModifyTemplate"  
+                                                popupTrigger="outsideClick"  
+                                                popupPlacement="bottom left"
+                                            >Modify</button>
+                                        </div>
+                                        <ng-template let-popup #RemoveTemplate>
+                                            <div class="popRemove" style="width:300px">
+                                                <div class="removePopup">
+                                                    <form>
+                                                        <div class="w-100">
+                                                            <h4 style="padding-bottom: 10px;">Remove Product</h4>
+                                                        </div>
+                                                        <div class="w-100 feildpadd">
+                                                            <label class="formCustomLable w-100" style="padding-bottom:0 !important">Reason</label>
+                                                            <div  class="comment-block fieldAnimInputparent feedBackfieldAnimInputparent">
+                                                                <textarea  class="comment-box" name="RComment" required [(ngModel)]="RComment"></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="w-100 feildpadd" style="padding-bottom:0 !important">
+                                                            <div class="w-100 customBtngroup">
+                                                                <button class="ui button mini pull-right active" (click)="productAction(row.product,RComment,null,'Remove')">Save</button>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                        <ng-template let-popup #ModifyTemplate>
+                                            <div class="popModify" style="width:300px">
+                                                <div class="removePopup">
+                                                    <form >
+                                                        <div class="w-100">
+                                                            <h4 style="padding-bottom: 10px;">Modify Product</h4>
+                                                        </div>
+                                                        <div class="w-100 feildpadd">
+                                                            <label class="formCustomLable w-100">Confidence Level</label>
+                                                            <div class="w-100 customBtngroup grouped fields">
+                                                                <input type="radio" class="rarioInput" [(ngModel)]="MLevel" name="MLevel" value="low" id="low" hidden [checked]="MLevel === 'low'">
+                                                                <label class="ui button mini" for="low">Low</label>
+                                            
+                                                                <input type="radio" class="rarioInput" [(ngModel)]="MLevel" name="MLevel" value="medium" id="medium" hidden [checked]="MLevel === 'medium'">
+                                                                <label class="ui button mini" for="medium">Medium </label>
+                                            
+                                                                <input type="radio" class="rarioInput" [(ngModel)]="MLevel" name="MLevel" value="high" id="high" hidden [checked]="MLevel === 'high'">
+                                                                <label class="ui button mini" for="high">High</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="w-100 feildpadd">
+                                                            <label class="formCustomLable w-100" style="padding-bottom:0 !important">Reason</label>
+                                                            <div  class="comment-block fieldAnimInputparent feedBackfieldAnimInputparent">
+                                                                <textarea  class="comment-box" name="MComment" required [(ngModel)]="MComment"></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="w-100 feildpadd" style="padding-bottom:0 !important">
+                                                            <div class="w-100 customBtngroup">
+                                                                <button class="ui button mini pull-right active" (click)="productAction(row.product,MComment,MLevel,'Modify')">Save</button>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </div>
                                     <table class="ui very basic collapsing
-                                        celled table">
+                                        celled table" style="margin-top:0 !important">
                                         <thead>
                                             <tr>
-                                                <th width="100%" colspan="2" class="headrow">
-                                                    <a class="ui mini empty circular label light-red" id="chart-status"></a><span style="color:#333;">{{row.product}} </span>
+                                                <th width="100%" colspan="2" class="headrow" style="height: 30px;">
+                                                    <a class="ui mini empty circular label light-red" id="chart-status"></a><span style="color:#333;">{{ row.product | words : 4 : ' ...'}}</span>
                                                 </th>
                                             </tr> 
                                         </thead>

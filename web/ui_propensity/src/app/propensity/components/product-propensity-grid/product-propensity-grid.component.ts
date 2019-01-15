@@ -99,7 +99,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
   feedbackData:any = [
     {name:'Product Propensity Grid',key:'recent_news',rating: '',comment:''},
-    {name:'Relationship Summary',key:'chase_content',rating: '',comment:''},
+    // {name:'Relationship Summary',key:'chase_content',rating: '',comment:''},
     {name:'IT Spends & Priorities',key:'contacts',rating: '',comment:''},
     {name:'Weekly Intent Chart',key:'blended_intent',rating: '',comment:''},
     {name:'Marketing Campaigns',key:'case_studies',rating: '',comment:''},
@@ -131,20 +131,21 @@ export class ProductPropensityGridComponent implements OnInit {
       ){ }
 
   ngOnInit() {  
-    // console.log("==========> call");
-    
     this.route.params.subscribe((params: Params) => {
       if(params['accId'] && params['oppId']){
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
         this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
         this.emailerId = this.route.snapshot.queryParamMap.get("emailerId") ? this.route.snapshot.queryParamMap.get("emailerId") : "";
         this.accId = params['accId'];
-
         if(this.common.isEmpty(this.tabName))
         {
           this.sendTrackStatus("");
         }
-
+      }else{
+        this.tabName = "";
+        this.sourceFlag = "web";
+        this.emailerId = "";
+        this.accId = this.accId;
       }
     });
 

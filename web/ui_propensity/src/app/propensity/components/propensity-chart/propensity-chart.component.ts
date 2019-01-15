@@ -1,5 +1,7 @@
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
 
 
 @Component({
@@ -22,12 +24,34 @@ export class PropensityChartComponent implements OnInit {
   showLagend: boolean = false;
   color = ['rgb(225, 252, 231)','rgb(168, 247, 185)','rgb(106, 240, 134)','rgb(48, 234, 80)']
 
+  Addform: FormGroup;
+  submitted = false;
 
-  constructor(private elementRef: ElementRef, private common: CommonServiceService) { }
+  productArr = ['a','b','c']
+  addProductComment:any;
+  Level = 'low';
+  MLevel = 'low';
+
+  constructor( private elementRef: ElementRef,
+               private common: CommonServiceService,
+               private propensityService:ProductPropensityGridService) { }
+
 
   ngOnInit() {
+  
   }
- 
+
+  productAction(name,comment,Level,type){
+    console.log(name,comment,Level,type)
+     let data = {
+       'product_name' : name,
+       'comment': comment,
+       'confidence_level': Level,
+       'action': type
+     }
+     this.propensityService.sentProductFeedBack({"product_feedback":data})
+  }
+
 
   ngOnChanges(changes: SimpleChanges) {
     // console.log('this.matrixOf====>',this.matrixOf)

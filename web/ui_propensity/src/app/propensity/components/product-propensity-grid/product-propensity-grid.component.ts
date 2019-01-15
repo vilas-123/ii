@@ -117,6 +117,8 @@ export class ProductPropensityGridComponent implements OnInit {
   @ViewChild('weeklyTag') weeklyTag: ElementRef;
   @ViewChild('contracts_info_dataTag') contracts_info_dataTag: ElementRef;
   @ViewChild('marketingyTag') marketingyTag: ElementRef;
+
+  all_product_names = [];
   
   
   constructor( 
@@ -336,6 +338,14 @@ export class ProductPropensityGridComponent implements OnInit {
               if(!this.common.isEmpty(msg.propensity_grid_matrix)){ 
                 // console.log('propensity_grid_matrix',msg.propensity_grid_matrix)
                 this.matrixOf = msg.propensity_grid_matrix;
+              }
+
+              if(!this.common.isEmpty(msg.all_product_names)){ 
+                
+                this.all_product_names = msg.all_product_names;
+                console.log('all_product_names',this.all_product_names)
+              }else{
+                this.all_product_names = [];
               }
 
               if(!this.common.isEmpty(msg.propensity_grid_matrix)){ 

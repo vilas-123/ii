@@ -2,7 +2,7 @@ import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
-
+import { IPopup } from 'ng2-semantic-ui';
 
 @Component({
   selector: 'app-propensity-chart',
@@ -13,6 +13,8 @@ export class PropensityChartComponent implements OnInit {
 
   @Input() chartData;
   @Input() matrixOf;
+  @Input() productArr;
+  @Input() accId;
   setChartData: any = {};
   showStatusBar = false;
   yAxis = [3,2,1];
@@ -24,13 +26,17 @@ export class PropensityChartComponent implements OnInit {
   showLagend: boolean = false;
   color = ['rgb(225, 252, 231)','rgb(168, 247, 185)','rgb(106, 240, 134)','rgb(48, 234, 80)']
 
-  Addform: FormGroup;
-  submitted = false;
-
-  productArr = ['a','b','c']
-  addProductComment:any;
   Level = 'low';
   MLevel = 'low';
+
+  RComment = '';
+  MComment = '';
+  addProductComment = '';
+  productName = '';
+  addnewClick = true;
+  hideAddFrom = true;
+  hideRemoveFrom = true;
+  hideModifyFrom = true;
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
@@ -41,18 +47,55 @@ export class PropensityChartComponent implements OnInit {
   
   }
 
-  productAction(name,comment,Level,type){
+  productAction(name,comment,Level,type,popup:IPopup){
     console.log(name,comment,Level,type)
-     let data = {
-       'product_name' : name,
-       'comment': comment,
-       'confidence_level': Level,
-       'action': type
-     }
-     this.propensityService.sentProductFeedBack({"product_feedback":data})
+    if(type == 'Add'){
+      this.hideAddFrom = false;
+      setTimeout(() => {
+        this.addProductComment = '';
+        this.productName = '';
+        this.Level = 'low';
+        this.hideAddFrom = true;
+        popup.close();
+      }, 4000);
+    }
+
+    if (type == 'Remove') {
+      this.hideRemoveFrom = false;
+      setTimeout(() => {
+        this.hideRemoveFrom = true;
+        this.RComment = '';
+        popup.close();
+      }, 4000);
+    }
+    
+    if (type == 'Modify') {
+      this.hideModifyFrom = false;
+      setTimeout(() => {
+        this.hideModifyFrom = true;
+        this.MComment = '';
+        popup.close();
+      }, 4000);
+    }
+    
+    let data = {
+      'product_name' : name,
+      'comment': comment,
+      'confidence_level': Level,
+      'action': type
+    }
+
+     this.propensityService.sentProductFeedBack({'account_id' : this.accId,"product_feedback":data})
   }
 
+  AddNewProduct(){
+    this.productName = '';
+    this.addnewClick = !this.addnewClick;
+  }
 
+  formsubmet(e){
+    console.dir(e);
+  }
   ngOnChanges(changes: SimpleChanges) {
     // console.log('this.matrixOf====>',this.matrixOf)
     if (!this.common.isEmpty(this.matrixOf)) {

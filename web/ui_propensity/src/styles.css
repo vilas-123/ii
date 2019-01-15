@@ -2281,7 +2281,7 @@ ul.m-0.p-0.legend-list li.Researching .legend-bg {
     left: 0;
     overflow-y: scroll;
     height: 100%;
-    z-index: 999;
+    z-index: 999999;
     margin-top: 0;
     padding-top: 30px;
     padding-bottom: 118px;
@@ -4078,7 +4078,45 @@ div.afterthedeadline-button {
 }
 
 .formselecter .ng-select .ng-select-container{
-    min-height: 42px !important;
+    min-height: 48px !important;
+}
+.thankumsg{
+    display: table;
+    width: 100%;
+}
+.thankumsg .msg{
+    display: table-cell;
+    width: 100%;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 18px;
+    line-height: 20px;
+    padding: 17px;
+    color: #333;
+}
+
+.done {
+    background: #31b667;
+    position: relative;
+    content: url('assets/images/checkmark.svg');
+    height: 46px;
+    width: 46px;
+    border-radius: 50%;
+    z-index: 1;
+    border: 2px solid #31b667;
+    padding-top: 1px;
+    padding-left: 4px;
+    margin: 8px auto;
+}
+.donetext{
+    font-size: 18px;
+}
+.smallmsg .done{
+    height: 34px;
+    width: 34px;
+}
+.smallmsg .donetext{
+    font-size: 16px;
 }
 .feildpadd{
     padding-bottom: 16px;
@@ -4299,6 +4337,10 @@ input[type=radio]:checked.rarioInput + label {
     background: #244ebb !important;
     color: #fff !important;
 } 
+
+.feildpadd .ng-select .ng-select-container .ng-value-container{
+  padding:  10px 0 !important;
+}
 
 @media only screen and (max-width: 768px) {
     .search-result-block {

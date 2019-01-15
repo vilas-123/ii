@@ -437,7 +437,7 @@ class UserInputs(object):
                 "opportunity_id": json_data.get("opportunity_id",""),
                 "timestamp": int(time.time())
                 }
-            key_name = json_data["email"] + "_feedback_closed_" + ("propensity" if json_data.get("page","") == "propensity" else "opportunity")
+            key_name = json_data["email"].strip().lower() + "_feedback_closed_" + ("propensity" if json_data.get("page","") == "propensity" else "opportunity")
             if key_name in redis_obj.keys():
                 closed_clicks = json.loads(redis_obj.get(key_name))
             closed_clicks.append(doc)

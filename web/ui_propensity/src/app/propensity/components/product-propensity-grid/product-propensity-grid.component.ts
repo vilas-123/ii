@@ -92,10 +92,12 @@ export class ProductPropensityGridComponent implements OnInit {
   hideFrom = false;
   showFromMsg = false;
   ask_feedback:boolean = true;
+  userType = "";
 
   tabName: string = "";
   sourceFlag : string = "";
   emailerId : string = "";
+  store_icon:any = "/assets/images/store-icon.png"
 
   feedbackData:any = [
     {name:'Product Propensity Grid',key:'recent_news',rating: '',comment:''},
@@ -119,6 +121,7 @@ export class ProductPropensityGridComponent implements OnInit {
   @ViewChild('marketingyTag') marketingyTag: ElementRef;
 
   all_product_names = [];
+  dataReq: any;
   
   
   constructor( 
@@ -133,6 +136,10 @@ export class ProductPropensityGridComponent implements OnInit {
       ){ }
 
   ngOnInit() {  
+    let localData = <any>{};
+    localData = this.common.getLocalData(0);
+    this.userType = localData.usertype;
+
     this.route.params.subscribe((params: Params) => {
       if(params['accId'] && params['oppId']){
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
@@ -167,6 +174,7 @@ export class ProductPropensityGridComponent implements OnInit {
         let sendquery = {"query": "", "account_id": params['id'],'page':'propensity_page'};
         this.propensityService.sendInit(sendquery);
         //get PropensityData 
+        
         this.HeadReq = this.opSubscription = this.propensityService.getPropensityData().subscribe(
           (msg: any)  => {
             this.commonLoader = false  ;
@@ -183,12 +191,15 @@ export class ProductPropensityGridComponent implements OnInit {
                 }
 
                 //show data_requests
-                  if(!this.common.isEmpty(msg.propensity_data.header_data.data_requests)){
-                  //show data_requests
-                  // console.log('show data_requests',msg.opportunity_data.data_requests);
-                  this.data_requests(msg.propensity_data.header_data.data_requests);
+                if(!this.common.isEmpty(msg.propensity_data.header_data.data_requests)){                  
+                  setTimeout(() => {
+                    this.data_requests(msg.propensity_data.header_data.data_requests);
+                  }, 4000);
+                  
                 }else{
-                  this.data_requests(null);
+                  setTimeout(() => {
+                    this.data_requests(null);
+                  }, 4000);
                 }
 
                 if(!this.common.isEmpty(msg.propensity_data.header_data.logo_path)){
@@ -199,13 +210,6 @@ export class ProductPropensityGridComponent implements OnInit {
                 }
                 if(!this.common.isEmpty(msg.propensity_data.header_data.lob_names)){
                   this.lob_names = msg.propensity_data.header_data.lob_names
-                } 
-                if(!this.common.isEmpty(msg.propensity_data.header_data.mql_data)){
-                  this.products = msg.propensity_data.header_data.mql_data;
-                  this.productsHasData = false;
-                }else{
-                  this.productsHasData = true; 
-                  this.toRequestSentDataArrFun({name:'Qualified Leads By Marketing',key:'mql_data'});
                 }
                 if(!this.common.isEmpty(msg.propensity_data.marketing_touch_data)){
                   this.marketingHasData = true;
@@ -242,7 +246,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
                 } else {
                   this.hidecontractict = true;
-                  // this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
+                  this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
                 }
                 
                 if(!this.hidevender || !this.hidecontractict){
@@ -321,7 +325,7 @@ export class ProductPropensityGridComponent implements OnInit {
               }else {
                 this.mqlhasdata = true;
                 this.mqlloader = false;
-                this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
+                this.toRequestSentDataArrFun({name:'Qualified Leads By Marketing',key:'mql_data'});
               }
               
 
@@ -371,8 +375,8 @@ export class ProductPropensityGridComponent implements OnInit {
             }, 60000);
 
             this.setDefaultTab();
-
-       }
+            
+       }  
     })
   }
 
@@ -381,15 +385,18 @@ export class ProductPropensityGridComponent implements OnInit {
 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
+    console.log('toRequestSentDataArr',this.toRequestSentDataArr);
   }
-  
+
   // set data requests
   data_requests(object){
 
+    console.log('object------>',object)
+
     this.newDataReqArr = []
-
+    console.log('toRequestSentDataArr',this.toRequestSentDataArr.length);
     for (let i = 0; i < this.toRequestSentDataArr.length; i++) {
-
+      console.log('toRequestSentDataArr',this.toRequestSentDataArr[i]);
       this.newDataReqArr.push({name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: []});
       if(object !== null){
         for (const key in object) {

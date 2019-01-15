@@ -187,7 +187,10 @@ class Propensity(object):
         mongo_doc = {}
         try:
             account_id = json_data["account_id"]
-            mongo_doc = self.user_inputs_propensity.find({"account_id": account_id,"$nor":[{"data_requests":{"$elemMatch":{"email":{"$nin":[json_data["email_id"].strip().lower()]}}}}]},{"_id":0,"data_requests":1})
+            if json_data["user_type"] == "analyst":
+                mongo_doc = self.user_inputs_propensity.find({"account_id": account_id},{"data_requests":1})
+            else:
+                mongo_doc = self.user_inputs_propensity.find({"account_id": account_id,"$nor":[{"data_requests":{"$elemMatch":{"email":{"$nin":[json_data["email_id"].strip().lower()]}}}}]},{"_id":0,"data_requests":1})
             if mongo_doc:
                 for m_doc in mongo_doc:
                     if m_doc.get("data_requests",[]):

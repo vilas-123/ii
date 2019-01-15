@@ -1433,9 +1433,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
     def icp_fitment(self,diary,data_to_send):
         data_to_send["propensity_grid_matrix"] = {}
         data_to_send["product_propensity_grid"] = {}
+        data_to_send["all_product_names"] = []
         try:
-            data_to_send["propensity_grid_matrix"] = {}
-            data_to_send["product_propensity_grid"] = {}
             # print "Account_id:",diary["icp_prediction"]["icp_data"]["account_id"]
             if diary["icp_prediction"]["icp_data"].get("segment","") in ["Enterprise"]:
                 for erg_product in list(self.icp_consolidated):
@@ -1473,6 +1472,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 data_to_send["insights"] = self.generate_insights(diary, data_to_send)
                 data_to_send["mql_data"] = self.get_mql_data(diary, data_to_send)
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
+                if data_to_send["propensity_grid_matrix"].get("y","") != 1:
+                    data_to_send["all_product_names"] = list(set(map(lambda x:x['Product'], self.icp_consolidated)) - set(data_to_send["product_propensity_grid"].keys()))
                 # print json.dumps({
                 #     "product_propensity_grid" : data_to_send["product_propensity_grid"],
                 #     "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"]

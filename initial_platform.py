@@ -21,8 +21,11 @@ class InitialPlatform(object):
         self.logo_crawler = LogoCrawler()
         self.opportunity_obj = Opportunity()
         self.sfdeals_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDeals"]
-        self.resolution_collection = self.mongo_obj.client["tata_compname_resolution"]["tata_sfdc_companies"]
+        self.sfaccounts_collection = self.mongo_obj.client["tata_sfdc_data"]["SFAccounts"]
         self.triggers_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDCTriggerData"]
+        self.propensity_access_collection = self.mongo_obj.client["tata_sfdc_data"]["propensity_access"]
+        self.resolution_collection = self.mongo_obj.client["tata_compname_resolution"]["tata_sfdc_companies"]
+        self.all_icp_companies = self.mongo_obj.client["tata_sfdc_data"]["icp_5000_accounts"].distinct("account_name")
         self.filters_mapping = {
             "opportunity_owner_regions": "Opportunity_Owner_s_Region__c",
             "opportunity_owner_names": "Opportunity_Owner_Name__c",
@@ -44,21 +47,18 @@ class InitialPlatform(object):
                 filters = json_data.get("filters",{})
                 self.get_analyst_page(json_data, filters)
             else:
-                insights_data = self.get_opp_owner_page(json_data, person_email)
-                insights_data.update({"sId":json_data["uId"]})
+                if json_data.get("page","") == "propensity_page":
+                    print "propensity_page call"
+                    insights_data = self.get_propensity_companies(person_email)
+                else:
+                    insights_data = self.get_opp_owner_page(json_data, person_email)
+
                 for i in insights_data.get("companies",[]):
                     if not i["logo_path"]:
                         i["logo_path"] = "logo_images/company.jpg"
                     i["logo_path"] = "../../../" + i["logo_path"]
 
-                if json_data.get("page", "") == "propensity_page":
-                    print "propensity_page call"
-                    if insights_data.get("user_statistics",{}):
-                        del insights_data["user_statistics"]
-                    if insights_data.get("companies",[]):
-                        insights_data["companies"] = map(lambda comp_dict: dict(filter(lambda y:y[0] in ["account_id", "account_name", "logo_path"], comp_dict.items())), insights_data["companies"])
-
-                insights_data.update({"page":json_data.get("page", ""), "home_page":True})
+                insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""), "home_page":True})
                 socketIO.emit('landing_page_data', insights_data)
                 # print json.dumps(insights_data, indent=4)
                 print "Landing page data emitted..!!"
@@ -66,6 +66,37 @@ class InitialPlatform(object):
         except Exception as e:
             print "Exception in get_insights:\n", traceback.format_exc(),e
         return json.dumps({})
+
+    def get_propensity_companies(self, person_email):
+        insights_data = {"companies": []}
+        try:
+            company_names = self.propensity_access_collection.distinct("Account Name",{
+                "Customer Type": {"$nin":["SMB","GVS"]},
+                "$or":[
+                    {"Account Owner: Email":{"$regex":"^" + person_email + "$", "$options":"i"}},
+                    {"Email":{"$regex":"^" + person_email + "$", "$options":"i"}}
+                ]})
+
+            valid_company_names = list(set(self.all_icp_companies) & set(company_names))
+            companies_data = list(self.sfaccounts_collection.aggregate([
+                {"$match":{"Name":{"$in":valid_company_names}}},
+                {"$sort":{"No_of_Opportunities_Closed_Won__c":-1}},
+                {"$project":{
+                    "_id": 0,
+                    "account_id": "$Id",
+                    "account_name": "$Name"
+                    }}
+                ]))
+            print "\t====>", person_email, len(company_names), len(companies_data)
+            companies_data = companies_data[:20]
+            for each in companies_data:
+                company_dict = self.mongo_obj.get_company_dict(each["account_id"], each["account_name"])
+                each["logo_path"] = self.logo_crawler.get_image_link(company_dict) if company_dict else ""
+
+            insights_data["companies"] = sorted(companies_data, key=lambda x:x["logo_path"], reverse=True)
+        except Exception as e:
+            print "Error in get_propensity_companies:\n", traceback.format_exc(), e
+        return insights_data
 
     def get_opp_owner_page(self, json_data, person_email):
         insights_data = {}

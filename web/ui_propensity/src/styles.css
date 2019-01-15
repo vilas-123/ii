@@ -2044,8 +2044,8 @@ ul.ui.list li:last-child {
     /* background: rgb(17, 9, 56) !important; */
     border-radius: 4px !important;
     /* color: #fff !important; */
-    padding: 7px 14px !important;
-    font-size: 14px !important;
+    padding: 10px 10px !important;
+    font-size: 12px !important;
     /* border: 0 !important;
     margin: 0 !important; */
 }
@@ -2281,7 +2281,7 @@ ul.m-0.p-0.legend-list li.Researching .legend-bg {
     left: 0;
     overflow-y: scroll;
     height: 100%;
-    z-index: 999;
+    z-index: 999999;
     margin-top: 0;
     padding-top: 30px;
     padding-bottom: 118px;
@@ -4073,7 +4073,80 @@ div.afterthedeadline-button {
     text-align: center;
     font-size: 40px;
 }
+.addpopup{
+    width: 400px;
+}
 
+.formselecter .ng-select .ng-select-container{
+    min-height: 48px !important;
+}
+.thankumsg{
+    display: table;
+    width: 100%;
+}
+.thankumsg .msg{
+    display: table-cell;
+    width: 100%;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 18px;
+    line-height: 20px;
+    padding: 17px;
+    color: #333;
+}
+
+.done {
+    background: #31b667;
+    position: relative;
+    content: url('assets/images/checkmark.svg');
+    height: 46px;
+    width: 46px;
+    border-radius: 50%;
+    z-index: 1;
+    border: 2px solid #31b667;
+    padding-top: 1px;
+    padding-left: 4px;
+    margin: 8px auto;
+}
+.donetext{
+    font-size: 18px;
+}
+.smallmsg .done{
+    height: 34px;
+    width: 34px;
+}
+.smallmsg .donetext{
+    font-size: 16px;
+}
+.feildpadd{
+    padding-bottom: 16px;
+    float: left;
+}
+.formCustomLable{
+    color: #000000;
+    padding-bottom: 6px;
+    display: block;
+}
+.customBtngroup .button{
+    background: transparent !important;
+    border: 1px solid #244ebb !important;
+    color: #244ebb !important;
+}
+
+.customBtngroup .button.active{
+    background: #244ebb !important;
+    color: #fff !important;
+}
+.feildpadd .comment-block,.feildpadd .comment-box{
+    height: 31px !important;
+    border-bottom: 1px solid #959595 !important;
+}
+.feildpadd .fieldAnimInputparent::before{
+    bottom: -1px;
+}
+.feildpadd .ng-select .ng-select-container .ng-value-container .ng-placeholder{
+    color: #000000;
+}
 @-webkit-keyframes bounce {
     from,
     20%,
@@ -4157,7 +4230,7 @@ ul.ui.list.list-white-dot li:before {
 }
 .lagend-section{
     position: absolute;
-    right: 0;
+    right: 32px;
     top: 8px;
     width: auto;
 }
@@ -4221,12 +4294,53 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     width:50% !important
 }
 
-/* .findeNextDev ~ #custom-padd.tile-minht:nth-child(1){
-    min-height: auto !important;
+
+.innerLink{
+    color: #212121;
+}
+.innerLink:hover,.innerLink:focus{
+    color: #1c3f9a;
+    text-decoration: underline;
+}
+.tooltipCustom_btn .button{
+    padding: 4px 12px;
+    height: 23px;
+    font-size: 10px !important;
+}
+.tooltipCustom_btn .or::before{
+    margin-top: -14px !important;
+    margin-left: -10px !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 17px !important;
+    font-size: 10px !important;
+    color: rgb(115, 113, 113) !important;
+}
+.tooltipCustom_btn{
+    position: absolute;
+    right: 12px;
+    top: 9px;
+}
+.addProduct{
+    position: absolute;
+    top: 0px;
+    right: 0;
+    font-size: 24px;
+    color: #ece8ff;
+}
+.selectLable{
+    position: absolute;
+    top: -1px;
+    left: 0;
+}
+input[type=radio]:checked.rarioInput + label {
+    background: #244ebb !important;
+    color: #fff !important;
 } 
-.findeNextDev ~ #custom-padd.tile-minht .center-statement{
-    padding-top: 0px !important;
-} */
+
+.feildpadd .ng-select .ng-select-container .ng-value-container{
+  padding:  10px 0 !important;
+}
 
 @media only screen and (max-width: 768px) {
     .search-result-block {

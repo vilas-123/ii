@@ -414,7 +414,12 @@ class UserInputs(object):
                 if key in json_data:
                     del json_data[key]
             json_data["time"] = int(time.time() * 1000)
-            if json_data.get("page","") == "propensity":
+            if json_data.get("product_feedback",{}):
+                data_to_save = json_data.pop("product_feedback")
+                data_to_save.update(dict(filter(lambda x:x[0] in ["email", "username", "time"], json_data.items())))
+                self.user_inputs_propensity.update({"account_id": json_data["account_id"]},{"$push":{"product_feedback":data_to_save}}, upsert=True)
+                print "Product feedback saved Successfully..!!"
+            elif json_data.get("page","") == "propensity":
                 self.propensity_feedback_collection.insert(json_data)
                 print "Propensity Feedback saved Successfully..!!"
             else:
@@ -432,7 +437,7 @@ class UserInputs(object):
                 "opportunity_id": json_data.get("opportunity_id",""),
                 "timestamp": int(time.time())
                 }
-            key_name = json_data["email"] + "_feedback_closed_" + ("propensity" if json_data.get("page","") == "propensity" else "opportunity")
+            key_name = json_data["email"].strip().lower() + "_feedback_closed_" + ("propensity" if json_data.get("page","") == "propensity" else "opportunity")
             if key_name in redis_obj.keys():
                 closed_clicks = json.loads(redis_obj.get(key_name))
             closed_clicks.append(doc)
@@ -473,11 +478,12 @@ class UserInputs(object):
                 else:
                     self.save_opportunity_requests(json_data)
 
-            if json_data.get("feedback_data", {}):
+            if json_data.get("feedback_data", {}) or json_data.get("product_feedback",{}):
                 self.save_feedback(json_data)
 
             if json_data.get("feedback_close", False):
                 self.save_closed_clicks(json_data)
+
             ######## Opportunity Page Requests Ends ############
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e

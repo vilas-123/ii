@@ -256,12 +256,11 @@ class MongoReader(object):
         return response
 
     def add_propensity_data_requests(self, parameter_dict):
+        print("\tcall received to get data requests on Propensity")
         data_dict = parameter_dict.get("data_dict",{})
         data_requests = {}
         try:
             work_dict = data_dict["widget_data"] if data_dict.get("widget_data","") else data_dict
-            print("\t===>",list(work_dict.keys()))
-
             user_inputs_propensity = self.sfdc_db["propensity_user_inputs"]
             account_id = parameter_dict["account_id"]
             filter_conditions = [{"$in": ["$$items.widget_key",list(work_dict.keys())]}]
@@ -288,9 +287,9 @@ class MongoReader(object):
                     data_dict.setdefault("data_requests",[]).append(request)
                 elif request["widget_key"] in data_dict:
                     data_dict[request["widget_key"]].setdefault("data_requests",[]).append(request)
-
         except Exception as e:
             print("Error in add_propensity_data_requests:\n", traceback.format_exc(), e)
+        print("\tRetrieved data requests successfully..!!")
         return data_dict
 
     def interface(self,_,g_d):

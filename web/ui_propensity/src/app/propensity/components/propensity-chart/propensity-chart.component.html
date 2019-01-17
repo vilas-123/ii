@@ -13,7 +13,7 @@ popupPlacement="bottom right"
             <div class="w-100">
                 <h4 style="padding-bottom: 14px;padding-top: 1px">Add Product</h4>
             </div>
-            <div class="w-100 pull-left">
+            <div class="w-100 pull-left" *ngIf="productArr.length !== 0;else fullinput">
                 <div class="w-100 feildpadd" style="width: 90%;" *ngIf="addnewClick">
                     <!-- <input type="text" formControlName="productName"> -->
                     <div class="w-100 pull-left relative">
@@ -42,6 +42,15 @@ popupPlacement="bottom right"
                     <i class="plus circle icon" (click)="AddNewProduct()" style="margin-right: 0;margin-left: 14px;transform: rotate(134deg);" suiPopup popupText='Close' popupPlacement="right" *ngIf="!addnewClick"></i>
                 </div>
             </div>
+            
+            <ng-template #fullinput>
+                <div class="w-100 feildpadd" style="width: 100%;">
+                    <label class="formCustomLable w-100" style="padding-bottom:0 !important">Product Name</label>
+                    <div  class="comment-block fieldAnimInputparent feedBackfieldAnimInputparent">
+                        <textarea  class="comment-box" required [(ngModel)]="productName" name="productName"></textarea>
+                    </div>
+                </div>
+            </ng-template>
 
             <div class="w-100 feildpadd">
                 <label class="formCustomLable w-100">Confidence Level</label>

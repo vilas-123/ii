@@ -4230,7 +4230,7 @@ ul.ui.list.list-white-dot li:before {
 }
 .lagend-section{
     position: absolute;
-    right: 0;
+    right: 32px;
     top: 8px;
     width: auto;
 }

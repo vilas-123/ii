@@ -1416,6 +1416,15 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             self.storeInMongo(diary,data_to_send)
         try:
             # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
+            print "\tCall sent to get data requests"
+            data_to_send = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "operation":"getPropensityDataRequests",
+                "account_id": instant["sfdc_id"],
+                "email_id": instant["email_id"],
+                "user_type": instant["user_type"],
+                "data_dict": data_to_send,
+                }),background=False).result)
+
             if "response_to" not in instant:
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
@@ -1474,6 +1483,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
                 if data_to_send["propensity_grid_matrix"].get("y","") != 1:
                     data_to_send["all_product_names"] = list(set(map(lambda x:x['Product'], self.icp_consolidated)) - set(data_to_send["product_propensity_grid"].keys()))
+
                 # print json.dumps({
                 #     "product_propensity_grid" : data_to_send["product_propensity_grid"],
                 #     "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"]

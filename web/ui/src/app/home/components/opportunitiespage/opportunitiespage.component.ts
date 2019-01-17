@@ -963,7 +963,8 @@ export class OpportunitiespageComponent implements OnInit {
     this.market_movements_questions_statement= "";
     this.region_question_statement= "";
     clearInterval(this.popuntime);
-
+    this.toRequestSentDataArr = [];
+    this.newDataReqArr = [];
   }
 
   toRequestSentDataArrFun (type) {
@@ -999,7 +1000,6 @@ export class OpportunitiespageComponent implements OnInit {
     tag.classList.remove('loading')
     if(!ArrData.length){
       let newObj = <any>{};
-      // console.log('key ===========',item,'Arrlength');
 
       newObj['widget_key'] = item;
       this.recommendationService.sendInit({"request_call": newObj, "opportunity_id": this.opportunityId});

@@ -52,29 +52,30 @@ export class PropensityChartComponent implements OnInit {
     if(type == 'Add'){
       this.hideAddFrom = false;
       setTimeout(() => {
+        popup.close();
         this.addProductComment = '';
         this.productName = '';
         this.Level = 'low';
         this.hideAddFrom = true;
-        popup.close();
+        this.addnewClick = true;
       }, 4000);
     }
 
     if (type == 'Remove') {
       this.hideRemoveFrom = false;
       setTimeout(() => {
+        popup.close();
         this.hideRemoveFrom = true;
         this.RComment = '';
-        popup.close();
       }, 4000);
     }
     
     if (type == 'Modify') {
       this.hideModifyFrom = false;
       setTimeout(() => {
+        popup.close();
         this.hideModifyFrom = true;
         this.MComment = '';
-        popup.close();
       }, 4000);
     }
     

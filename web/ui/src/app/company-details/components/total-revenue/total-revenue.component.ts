@@ -10,7 +10,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
   styleUrls: ['./total-revenue.component.css']
 }) 
 export class TotalRevenueComponent implements OnInit{
-  @Input() revenueR;
+  @Input() revenueR; 
   countryPieDict:any = [];
   pieChartLabels:any = [];
   pieChartData:any = [];
@@ -43,49 +43,51 @@ export class TotalRevenueComponent implements OnInit{
   constructor(private common : CommonServiceService) { }
 
   ngOnChanges(changes: SimpleChanges){
-
-  }
-
-  ngOnInit() {
+    this.yearlychardHead = [];
+    this.quarterlychardHead = [];
+    this.yearlytempArr = [];
+    this.quarterlytempArr = [];
     this.showPieChart = false;
     let yearlydata = {};
     let quarterlydata = {};
-    if(this.revenueR && this.revenueR.hasOwnProperty('company_data')){
-      // console.log('revenueR',this.revenueR)
-      if(this.revenueR.company_data.hasOwnProperty('country_pie_dict') && !this.common.isEmpty(this.revenueR.company_data.country_pie_dict)){
-        this.countryPieDict = this.revenueR.company_data.country_pie_dict;
-        this.channelDataInit(this.countryPieDict);
-      }
-
-      if(this.revenueR.company_data.hasOwnProperty('yearly') && !this.common.isEmpty(this.revenueR.company_data.yearly)){
-        yearlydata = this.revenueR.company_data.yearly;
-
-        if(yearlydata){
-          for (let row in yearlydata) {
-            this.yearlychardHead.push(row);
-            this.createArray(yearlydata[row],row,'yearly');
+    if(!this.common.isEmpty(this.revenueR)){
+      if(!this.common.isEmpty(this.revenueR) && !this.common.isEmpty(this.revenueR.company_data)){
+        // console.log('revenueR',this.revenueR)
+        if(!this.common.isEmpty(this.revenueR.company_data.country_pie_dict)){
+          this.countryPieDict = this.revenueR.company_data.country_pie_dict;
+          this.channelDataInit(this.countryPieDict);
+        }
+  
+        if(!this.common.isEmpty(this.revenueR.company_data.yearly)){
+          yearlydata = this.revenueR.company_data.yearly;
+  
+          if(yearlydata){
+            for (let row in yearlydata) {
+              this.yearlychardHead.push(row);
+              this.createArray(yearlydata[row],row,'yearly');
+            }
+          }
+  
+        }
+  
+        if(!this.common.isEmpty(this.revenueR.company_data.quarterly)){
+          quarterlydata = this.revenueR.company_data.quarterly;
+  
+          if(quarterlydata){
+            for (let row in quarterlydata) {
+                  this.quarterlychardHead.push(row);
+                  this.createArray(quarterlydata[row],row,'quarterly');
+            }
           }
         }
-
+  
       }
-
-      if(this.revenueR.company_data.hasOwnProperty('quarterly') && !this.common.isEmpty(this.revenueR.company_data.quarterly)){
-        quarterlydata = this.revenueR.company_data.quarterly;
-
-        if(quarterlydata){
-          for (let row in quarterlydata) {
-                this.quarterlychardHead.push(row);
-                this.createArray(quarterlydata[row],row,'quarterly');
-          }
-        }
-      }
-
     }
   }
 
-  ngAfterContentInit() {
-  }
+  ngOnInit() {
 
+  }
 
 
   public createArray(yearly,row,Datatype) {

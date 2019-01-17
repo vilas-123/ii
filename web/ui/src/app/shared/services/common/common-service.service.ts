@@ -13,7 +13,7 @@ export class CommonServiceService {
   contractsInfoRecommendations = <any>[];
   relationshipRecommendations = <any>[];
   competitorsRecommendations = <any>[];
-
+  PrivId:any = ''
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";
@@ -69,6 +69,27 @@ export class CommonServiceService {
       // true to store
       localStorage.removeItem("=="+index);
   }
+
+  setCompanyId(data){
+    // true to store
+    if(data){
+        data = JSON.stringify(data);
+        localStorage.setItem('company_id',data);
+    }
+
+  }
+
+  getCompanyId(){
+    // true to store    
+    let data = localStorage.getItem("company_id");
+    if (data) {
+      data = JSON.parse(data);
+    }
+
+    return data;
+  }
+
+
 
   isEmpty(object) {
     // check empty variable

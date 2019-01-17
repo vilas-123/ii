@@ -44,6 +44,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     'height': '261px'
   }
 
+  datesArr = <any>[];
+
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
 
@@ -121,6 +123,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     let productList = [];
     let dataset = [];
     let dummyObj = {};
+    this.datesArr = [];
     productList = Object.keys(data);
 
     let productCount = Object.keys(data).length;
@@ -139,6 +142,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       for(let key in data){
         if(!this.common.isEmpty(data[key][0])){
           let weeklyData = data[key][0].Weekly_Status;
+          if(this.datesArr){
+            this.datesArr=data[key][0].sorted_dates;
+          }
             dummyObj[key] = weeklyData;
         }
       }
@@ -568,6 +574,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 }
 
  public chartinIt (dataSet, labels, type) {
+   let newXLabels = this.datesArr;
    let barPercentage = (dataSet[0].data.length >= 3) ? 0.2 : 0.1;
    let divId = "";
    let chartObject: Chart;
@@ -611,28 +618,30 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
                     beginAtZero:true,
                     fontFamily: "'Open Sans Bold', sans-serif",
                     fontSize:11,
+                    labelMaxWidth: 10,
                     callback: function (value)
                       {
+                              console.log("dd", newXLabels);
                               var label = "";
                               let newValue = <any>0;
                               newValue = parseInt(value);
                               switch (newValue)
                               {
                                   case 10:
-                                      label = "week1";
+                                      label = newXLabels[0];
                                       break;
                                   case 20:
-                                      label = "week2";
+                                      label = newXLabels[1];
                                       break;
                                   case 30:
-                                      label = "week3";
+                                      label = newXLabels[2];
                                       break;
                                   case 40:
-                                      label = "week4";
+                                      label = newXLabels[3];
                                       break;
 
                                   case 50:
-                                      label = "week5";
+                                      label = (newXLabels[4]) ? newXLabels[4] : "";
                                       break;
 
                               }

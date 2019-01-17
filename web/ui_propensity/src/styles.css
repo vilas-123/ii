@@ -542,7 +542,8 @@ html {
 }
 
 .home-padd {
-    padding-top: 10%;
+    padding-top: 4%;
+    padding-bottom: 8%;
 }
 
 .head-sub-text {
@@ -3825,7 +3826,7 @@ button {
 
 #chart-status {
     margin-right: 6px;
-    margin-left: 12px;
+    margin-left: 0px;
     background-color: #1ae727 !important;
     border-color: #1ae727 !important;
 }
@@ -4303,13 +4304,13 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     text-decoration: underline;
 }
 .tooltipCustom_btn .button{
-    padding: 4px 12px;
-    height: 23px;
-    font-size: 10px !important;
+    padding: 6px 12px;
+    height: 25px;
+    font-size: 12px !important;
 }
 .tooltipCustom_btn .or::before{
-    margin-top: -14px !important;
-    margin-left: -10px !important;
+    margin-top: -13px !important;
+    margin-left: -9px !important;
     width: 16px !important;
     height: 16px !important;
     line-height: 17px !important;
@@ -4318,8 +4319,8 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
 }
 .tooltipCustom_btn{
     position: absolute;
-    right: 12px;
-    top: 9px;
+    right: 10px;
+    top: 14px;
 }
 .addProduct{
     position: absolute;

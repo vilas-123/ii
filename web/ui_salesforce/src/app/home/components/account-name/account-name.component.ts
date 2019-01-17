@@ -29,7 +29,7 @@ export class AccountNameComponent implements OnInit {
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
     this.cover = document.getElementById('cover');
-    this.companyIcon = 'assets/images/company-icon.png';
+    this.companyIcon = 'https://asmiuat.com/ui/salesforce/assets/images/company-icon.png';
   }
   ngOnChanges(changes: SimpleChanges) {
     // console.log('propensity_page===>',this.propensity_page)

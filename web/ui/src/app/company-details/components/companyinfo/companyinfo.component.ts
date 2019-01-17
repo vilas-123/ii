@@ -11,6 +11,7 @@ import { RecommendationService } from '../../../shared/services/recommendation/r
 import { ElementRef } from '@angular/core';
 import { ViewChild } from '@angular/core';
 import { ScrollToService } from 'ng2-scroll-to-el';
+import { e } from '@angular/core/src/render3';
 
 @Component({
   selector: 'app-companyinfo',
@@ -83,6 +84,8 @@ export class CompanyinfoComponent implements OnInit {
   @ViewChild('Revenuetag') Revenuetag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
   pptDataArr:any = [];
+  toRequestSentDataArr = [];
+  firstArrr = [];
   
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
@@ -136,9 +139,10 @@ export class CompanyinfoComponent implements OnInit {
 
         //get overview of company
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(
-            (msg: any)  => {
-                 this.companyOverView = msg;
-                //  console.log('companyOverViewddddddddddddddddd',msg);
+            (data: any)  => {
+                let msg;
+                msg = Object.assign({},data);
+                this.companyOverView = msg;
 
                  if(!this.common.isEmpty(msg)) {
                   if(!this.common.isEmpty(msg.company_data) || !this.common.isEmpty(msg.company_name || !this.common.isEmpty(msg.company_name))) {
@@ -148,9 +152,11 @@ export class CompanyinfoComponent implements OnInit {
                     this.aboutCompany = msg.company_data.overview.summarized_description;
                     this.loadOverview = true;
                     this.pptDataArr.push('Overview');
+                    this.checkPPTandREQData('Overview','','if_case');
                   }else {
                     this.loadOverview = true;
                     this.LogoAndOpphasdataOv = true;
+                    this.checkPPTandREQData('Overview','overview','else_case')
                    }
                  }
 
@@ -158,8 +164,9 @@ export class CompanyinfoComponent implements OnInit {
           );
 
           //to get logo & opportunuty details
-          this.opSubscription = this.companyDetailsService.getLogo().subscribe((msg: any)  => {
-
+          this.opSubscription = this.companyDetailsService.getLogo().subscribe((data: any)  => {
+              let msg;
+              msg = Object.assign({},data);
 
               if(!this.common.isEmpty(msg)) {
                   if (!this.common.isEmpty(msg.logo_path)) {
@@ -190,7 +197,11 @@ export class CompanyinfoComponent implements OnInit {
           });
 
           //to get ICT data
-          this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getIctData().subscribe((data: any)  => {
+              let msg;
+
+              msg = Object.assign({},data);
+              
               if(!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.ict_data)
                 && !this.common.isEmpty(msg.ict_data.company_data)
@@ -198,102 +209,149 @@ export class CompanyinfoComponent implements OnInit {
                 || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
 
-                this.ictData = msg.ict_data;
-
-                // console.log('ictData===>',msg)
-
+                // this.common.setCompanyId(msg.ict_data.company_id);
+                // console.log('id - =====>',this.common.getCompanyId());
+                this.ictData = Object.assign({},msg.ict_data);
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
 
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                 this.showICT = true;
-                this.pptDataArr.push('ICT Expense');
+                this.ICThasdata = false;
+
+                this.checkPPTandREQData('ICT Expense','','if_case') 
+
               } else {
+                // console.log('call');
+                
                 this.showICT = true;
-                this.ICThasdata = true
-                this.toRequestSentDataArrFun({name:'ICT Expense',key:'ict_data'});
+                this.ICThasdata = true;
+                this.checkPPTandREQData('ICT Expense','ict_data','else_case')
+               
               }
           });
 
           //to get get RecentDevelopment Data
-          this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
+          this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((data:any)  => {
+            let msg;
+              msg = Object.assign({},data);
 
             if(!this.common.isEmpty(msg)
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
+                // console.log('msg',msg.recent_development_data.company_data.data)
+                this.allNewsData = {};
+                this.newslist = {};
+
                 this.allNewsData = msg.recent_development_data.company_data.data;
                 this.newslist =  msg.recent_development_data.company_data.widget_data;
                 this.showNewsBlock = true;
-                this.pptDataArr.push('News');
+                
+                this.checkPPTandREQData('News','ict_data','if_case');
+                
               } else {
                 this.newHasData = true;
                 this.showNewsBlock = true;
-                this.toRequestSentDataArrFun({name:'News',key:'recent_development_data'});
+
+                this.checkPPTandREQData('News','recent_development_data','else_case');
               }
 
           })
 
           //to get Finance data
-          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
-              if(!this.common.isEmpty(msg)
-                && !this.common.isEmpty(msg.company_data)
-                && (!this.common.isEmpty(msg.company_data.quarterly) ||!this.common.isEmpty(msg.company_data.yearly)|| !this.common.isEmpty(msg.company_data.country_pie_dict))
-              ) {
-                this.financeData = msg;
-                this.TotalfinanceData = msg.company_data.widget_data.total_revenue;
-                this.financeDataType = msg.company_data.format;
-                this.showRevenue = true;
-                this.pptDataArr.push('Total Revenue');
-              } else {
-                this.showRevenue = true
-                this.Revenuehasdata = true;
-                this.toRequestSentDataArrFun({name:'Total Revenue',key:'total_revenue'});
-              }
+          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((data: any)  => {
+            let msg;
+           
+            
+            msg = Object.assign({},data);
+
+            if(!this.common.isEmpty(msg)
+              && !this.common.isEmpty(msg.company_data)
+              && (!this.common.isEmpty(msg.company_data.quarterly) ||!this.common.isEmpty(msg.company_data.yearly)|| !this.common.isEmpty(msg.company_data.country_pie_dict))
+            ) {
+              this.financeData = {};
+              this.financeData = msg;
+              this.TotalfinanceData = msg.company_data.widget_data.total_revenue;
+              this.financeDataType = msg.company_data.format;
+              this.showRevenue = true;
+              
+              this.checkPPTandREQData('Total Revenue','','if_case');
+            } else {
+              this.showRevenue = true
+              this.Revenuehasdata = true;
+              
+              this.checkPPTandREQData('Total Revenue','total_revenue','else_case');
+            }
+
           });
 
           //to get SWOT data
-          this.opSubscription = this.companyDetailsService.getSwotData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getSwotData().subscribe((data: any)  => {
+            let msg;
+            msg = Object.assign({},data);
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
                 this.swotData = msg.company_data
                 this.ShowswotData = true;
-                this.pptDataArr.push('SWOT Analysis');
+                
+                this.checkPPTandREQData('SWOT Analysis','','if_case');
+
               } else {
                 this.swothasdata = true;
                 this.ShowswotData = true;
-                this.toRequestSentDataArrFun({name:'SWOT Analysis',key:'swotData'});
+               
+                this.checkPPTandREQData('SWOT Analysis','swotData','else_case');
+
               }
           });
 
           //to get Strategy data
-          this.opSubscription = this.companyDetailsService.getStrategyData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getStrategyData().subscribe((data: any)  => {
+            let msg;
+            msg = Object.assign({},data);
+
             if(!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.company_data)
                 && !this.common.isEmpty(msg.company_data.strategy)) {
+              
+              this.StrategyData = [];
               this.StrategyData = msg.company_data.strategy
               this.ShowStrategyData = true;
-              this.pptDataArr.push('Strategy');
+
+              this.checkPPTandREQData('Strategy','','if_case')
+             
             } else {
               this.Strategyhasdat = true;
               this.ShowStrategyData = true;
-              this.toRequestSentDataArrFun({name:'Strategy',key:'StrategyData'});
+             
+              this.checkPPTandREQData('Strategy','StrategyData','else_case');
+              
             }
         });
 
           //to get Sharepoint data
-          this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((data: any)  => {
+            let msg;
+            msg = Object.assign({},data);
+
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)) {
+              
+              this.sharePointData = [];
               this.sharePointData = msg.data;
               this.showsharePoint = true;
-              this.pptDataArr.push('Sharepoint Assets');
+             
+              this.checkPPTandREQData('Sharepoint Assets','','if_case');
             } else {
               this.showsharePoint = true;
               this.sharePointhasdata = true;
-              this.toRequestSentDataArrFun({name:'Sharepoint Assets',key:'sharePointData'});
+              this.checkPPTandREQData('Sharepoint Assets','sharePointData','else_case')
             }
           });
 
           //to get heatmap data
-          this.opSubscription = this.companyDetailsService.getHeatmapData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getHeatmapData().subscribe((data: any)  => {
+            let msg;
+              msg = Object.assign({},data);
+
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)){
               this.heatmapData = msg.data;
               this.ShowHeatMap = true;
@@ -306,7 +364,9 @@ export class CompanyinfoComponent implements OnInit {
           });
 
           //to get Sharepoint data
-          this.opSubscription = this.companyDetailsService.getHomeInitData().subscribe((msg: any)  => {
+          this.opSubscription = this.companyDetailsService.getHomeInitData().subscribe((data: any)  => {
+            let msg;
+              msg = Object.assign({},data);
               if(msg.companies.length == 0){
                 this.common.changeMsgType(true);
                 this.common.changeType(false)
@@ -315,34 +375,62 @@ export class CompanyinfoComponent implements OnInit {
 
           //get location map data
           this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
-              (msg: any)  => {
+              (data: any)  => {
+                let msg;
+              msg = Object.assign({},data);
                     this.mapData = {};
-                   if(msg && msg.hasOwnProperty('geographic_presence_data') &&
-                    msg.geographic_presence_data.hasOwnProperty('company_data_v2')){
+                   if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.geographic_presence_data) && !this.common.isEmpty(msg.geographic_presence_data.company_data_v2)){
                       this.mapData.key = "";
                       this.mapData.data = msg.geographic_presence_data['company_data_v2'];
-                      this.pptDataArr.push('Geographic Presence');
+                     
+                      this.checkPPTandREQData('Geographic Presence','','if_case')
                    }else {
                       this.mapData.key = "";
                       this.mapData.data = [];
-                      this.toRequestSentDataArrFun({name:'Geographical Presence',key:'geographic_presence_data'});
+                      this.checkPPTandREQData('Geographic Presence','geographic_presence_data','else_case')
+                      
                    }
                }
             );
 
             this.setDefaultTab();
-            // console.log('pptDataArr=============>',this.pptDataArr)
             this.opService.setpptDataList(this.pptDataArr);
       } else {
         this.router.navigate(['/']);
       }
     })
 
+
+
+  } 
+
+
+
+  checkPPTandREQData(name_vall,key_vall,case_vall) {
+    if(case_vall === 'if_case' && !this.pptDataArr.includes(name_vall)){
+        this.pptDataArr.push(name_vall);
+        for(var i = 0; i < this.toRequestSentDataArr.length; i++) {
+          if(this.toRequestSentDataArr[i].name == name_vall) {
+            this.toRequestSentDataArr.splice(i, 1);
+              break;
+          }
+        }
+        // console.log(name_vall,'if call')
+    }
+    if(case_vall === 'else_case' && !this.toRequestSentDataArr.find(item => item.name == name_vall)){
+        this.toRequestSentDataArrFun({name:name_vall,key:key_vall});
+        for(var i = 0; i < this.pptDataArr.length; i++) {
+          if(this.pptDataArr[i] == name_vall) {
+            this.pptDataArr.splice(i, 1);
+              break;
+          }
+        }
+        // console.log(name_vall,'else call')
+    }
   }
+  
 
-  toRequestSentDataArr = [];
-
-  toRequestSentDataArrFun (type) {
+  toRequestSentDataArrFun (type) {   
     this.toRequestSentDataArr.push(type);
   }
 

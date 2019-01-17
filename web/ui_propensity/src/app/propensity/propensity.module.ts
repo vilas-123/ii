@@ -26,7 +26,8 @@ import { TruncateModule } from 'ng2-truncate';
     NgSelectModule,
     FormsModule,
     ChartsModule,
-    TruncateModule
+    TruncateModule,
+    ReactiveFormsModule
   ],
   declarations: [
     ProductPropensityGridComponent,

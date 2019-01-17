@@ -17,10 +17,6 @@ import random
 import re,os,shlex,time
 import traceback
 from ppt_v2.worker.ppt_receiver import PptReceiver
-
-
-
-
 # from ppt.ppl_ppt import KeyPeople
 # from ppt.vendor import Vendor_Ppt
 # from ppt.research_product_ppt import ResearchProductPpt
@@ -47,6 +43,8 @@ class fullPPtGenerator(object):
         self.tab_names = ['overview','finance','swot','strategy','ict',"recent_development","sharepoint","geographic"]
         self.rec_obj = PptReceiver()
         self.common = Common()
+        # self.tab_names = ['overview','finance','swot','strategy','ict']
+        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.functionCall = dict(
                     overview = ComapanyOverview().main,
                     finance = Financial_Ppt().main,
@@ -66,9 +64,9 @@ class fullPPtGenerator(object):
                     # research_plantlocations = ResearchLocationPpt().main,
                     # financial_analysis = FinancialAnalysisPpt().main
                     # research_expansion = ResearchExpansionPpt().main,
-                    # research_technology = ResearchTechnologyPpt().main,            
+                    # research_technology = ResearchTechnologyPpt().main,
                 )
-    
+
     def checkPptInFolder(self,ppt_url):
         found_ppt = False
         try:
@@ -83,24 +81,7 @@ class fullPPtGenerator(object):
         except Exception:
             print ("ERROR in checkPptInFolder : ",traceback.format_exc())
         return found_ppt
-    
-    def getRedisSocketInfo(self,company_id):
-        redis_socket_info = self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "getKeyRedisData", "company_id" : company_id+'_ppt_calls'}))
-        redis_socket_info = json.loads(redis_socket_info.result).get('result',{})
-        if not redis_socket_info: redis_socket_info = {'full_ppt':{},'selected_tab_ppt':{}}
-        return redis_socket_info
-    
-    def save_in_mongo(self,data_to_save):
-        try:
-            client = MongoClient()
-            if self.config["mongo_security_flag"] :
-                client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            source_collection = client.tata_company_data.ppt_company_list
-            source_collection.insert_one(data_to_save)
-            client.close()
-        except Exception as e:
-            print ("ERROR in save ppt details in mongo : \n", traceback.format_exc())
-        return ""
+
 
     def savePDF(self, ppt_path):
         try:
@@ -112,7 +93,7 @@ class fullPPtGenerator(object):
         except Exception as e:
             print ("Error in savePDF:\n", traceback.format_exc())
 
-        
+
     def getPathWithID(self, path, modified_company_id):
         try:
             path = str(path).rstrip("/") + "/" + str(modified_company_id)
@@ -121,15 +102,29 @@ class fullPPtGenerator(object):
         except Exception as e:
             print ("Error in getPathWithID")
         return path
-        
-        
+
+    def storeinMongo(self,company_id,link,company_name,timestamp,exists,tabs_present_in_ppt):
+        try:
+            data_to_save ={
+              "company_id":company_id,
+              "ppt_link":str(link),
+              "company_name":company_name,
+              "generated_timestamp":timestamp,
+              "exists":exists,
+              "tabs_present":tabs_present_in_ppt}
+            source_collection = self.client.tata_company_data.ppt_company_list
+            source_collection.insert_one(data_to_save)
+        except Exception as e:
+            print ("ERROR in save ppt details in mongo : \n", traceback.format_exc())
+        return ""
+
     def fullPptCreator(self,gearman_job,job):
         try:
             json_data  = json.loads(job.data)
             company_name = json_data.get("company_name","")
             timestamp = json_data.get("timestamp","")
             company_id  = json_data.get("company_id","")
-            modified_company_id  = json_data.get("modified_company_id","")            
+            modified_company_id  = json_data.get("modified_company_id","")
             ppt_name  = json_data.get("ppt_name","")
             ppt_data  = json_data.get("ppt_data",{})
             selected_tab_list =  json_data.get("selected_tab_list",[])
@@ -141,15 +136,11 @@ class fullPPtGenerator(object):
             tab_present_in_ppt = []
             ordered_labels = [ data for data in self.dir_list[ : -1] if data in ppt_data.keys()]
             link = ""
-            research_title_flag = False
-            generation_progress = self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "getGenerateStatus", "company_id" : company_id}))
-            generation_progress = json.loads(generation_progress.result).get('result',False)
-            
+
             for label in ordered_labels:
                if ppt_data[label].get("data",{}):
                   tmp_link=""
                   slide_append_flag = True
-               if ppt_data[label]:
                   print ("call sent for :>>>>>>",label)
                   tab_present_in_ppt.append(label)
                   final_ppt_data = {
@@ -159,45 +150,38 @@ class fullPPtGenerator(object):
                      }
                   try:
                      if not link: slide_append_flag = False
-                     
                      tmp_link = self.functionCall[label](final_ppt_data,prs,slide_append_flag)
                      if tmp_link : link = tmp_link
                   except Exception:
                      print ("ERROR in  >>>>>>>>>>>",label)
             if link:
-                timestamp = ppt_name.split('_')[-1]
-                self.common.deleteSlide(link, 0)
-                redis_socket_info = self.getRedisSocketInfo(company_id)
-                self.savePDF("/web"+self.path + modified_company_id + "/" + str(ppt_name) + ".pptx")
-                exists = self.checkPptInFolder(link)
-                data_to_save ={
-                  "company_id":company_id,
-                  "ppt_link":str(link),
-                  "company_name":company_name,
-                  "generated_timestamp":timestamp,
-                  "exists":exists,
-                  "tabs_present":tab_present_in_ppt}
-                self.save_in_mongo(data_to_save)
-            
-            
-            if len(selected_tab_list)<8 and link:
-                    json_data['filePath'] = link
-                    ppt_url = self.rec_obj.getSelectedTabFileName(str(link),json_data.get("selected_tab_list",[]))
-                    json_data['selected_tab_ppt_link'] = ppt_url
-                    print (":::-----CALL TO SELECTION TAB PPT------::::")
-                    self.gm_client.submit_job("selected_tab_ppt",json.dumps(json_data),background = True)
+               timestamp = ppt_name.split('_')[-1]
+               self.common.deleteSlide(link, 0)
+               self.savePDF("/web"+self.path + modified_company_id + "/" + str(ppt_name) + ".pptx")
+               exists = self.checkPptInFolder(link)
+               self.storeinMongo(company_id,link,company_name,timestamp,exists,tab_present_in_ppt)
+
+            if len(selected_tab_list)<len(self.tab_names) and link:
+               json_data['filePath'] = link
+               json_data['timestamp'] = timestamp
+               # tab_present_in_ppt = selected_tab_list
+               json_data['tabs_present_in_ppt'] = tab_present_in_ppt
+               ppt_url = self.rec_obj.getSelectedTabFileName(str(link),json_data.get("selected_tab_list",[]))
+               json_data['selected_tab_ppt_link'] = ppt_url
+               print (":::-----CALL TO SELECTION TAB PPT------::::")
+               self.gm_client.submit_job("selected_tab_ppt",json.dumps(json_data),background = True)
             else:
+                json_data['filePath'] = link
                 json_data['link'] = str(link)
-                json_data['generated_timestamp'] = timestamp
+                json_data['timestamp'] = timestamp
                 json_data['tabs_present_in_ppt'] = tab_present_in_ppt
                 self.gm_client.submit_job("tata_ppt_sender",json.dumps(json_data),background = True)
                 print (":::::::----------CALL TO SENDER-----------::::::::")
-                # self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "deleteRedisData", "company_id" : company_id+"generate_status"})) 
             print ("Final ppt :: ", link)
-          
+
         except Exception:
             print ("Error in final ppt generation", traceback.format_exc())
         return json.dumps({'link' : link})
 
 if __name__ == '__main__':
-   fullPPtGenerator().gm_worker.work()  
+   fullPPtGenerator().gm_worker.work()

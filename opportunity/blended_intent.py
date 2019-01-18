@@ -79,6 +79,7 @@ class IntentData(object):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
         intent_data = {}
+        sorted_dates = []
         lob_mapping_dict = {
             "Cloud & MHS": "Cloud & Hosting",
             "NWS": "Network",
@@ -105,9 +106,14 @@ class IntentData(object):
                         matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}}))
                 if matched_docs:
                     map(lambda d: self.delId(d,mongo_list),matched_docs)
+                    sorted_dates = sorted(map(lambda x:x.split(" to ")[1], matched_docs[0]['Weekly_Status'].keys()), key=lambda x:datetime.strptime(x,"%d-%b-%Y"))
+                    first_date = datetime.strftime(datetime.strptime(sorted_dates[0],"%d-%b-%Y")-timedelta(days=7),"%d-%b-%Y")
+                    sorted_dates.insert(0,first_date)
+                    sorted_dates = map(lambda x: datetime.strftime(datetime.strptime(x,"%d-%b-%Y"),"%d-%b-%y"), sorted_dates)
                     result = [a[0] for a in itertools.groupby(mongo_list)]
                     for d in result:
                         d = self.dates_to_week(d)
+                        d["sorted_dates"] = sorted_dates
                         blended_dict.setdefault(d['Intent_Category'].strip(),{}).setdefault(d['Intent_Topic'],[]).append(d)
             if "TCS Europe" in blended_dict: del blended_dict["TCS Europe"]
         except Exception as e:

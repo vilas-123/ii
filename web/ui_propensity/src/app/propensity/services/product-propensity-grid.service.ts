@@ -56,5 +56,10 @@ export class ProductPropensityGridService {
           return data; 
       } ));
   }
+  sentProductFeedBack(data){
+    console.log("--->", data);
+    
+    this.socket.emit("save_user_inputs", data);
+  }
 }
  

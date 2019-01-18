@@ -11,6 +11,7 @@ html {
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
+    scroll-behavior: smooth;
 } 
 
 @font-face {

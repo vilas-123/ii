@@ -294,18 +294,19 @@ class ICP_DATA(object):
         icp_fitment_value = "0"
         score = float(score)
         try:
-            if "icp_fitment" in erg_product:
-                for key,each in erg_product["icp_fitment"].items():
-                    list_ = each.split('-')
-                    if len(list_)==1 and '+' in list_[0]:
-                        value = float(list_[0].split('+')[0])
-                        if float(score)>=value:
-                            icp_fitment_value = key
-                    else:
-                        value_1 = float(list_[0])
-                        value_2 = float(list_[1])
-                        if score>=value_1 and score<value_2:
-                            icp_fitment_value = key
+            if score:
+                if "icp_fitment" in erg_product:
+                    for key,each in erg_product["icp_fitment"].items():
+                        list_ = each.split('-')
+                        if len(list_)==1 and '+' in list_[0]:
+                            value = float(list_[0].split('+')[0])
+                            if float(score)>=value:
+                                icp_fitment_value = key
+                        else:
+                            value_1 = float(list_[0])
+                            value_2 = float(list_[1])
+                            if score>=value_1 and score<value_2:
+                                icp_fitment_value = key
         except Exception:
             print traceback.format_exc()
 
@@ -613,6 +614,7 @@ class ICP_RULES(object):
             elif region_rec.lower() =="mecca" and region_check.lower() =="mecaa":
                 diary["icp_prediction"]["icp_data"]["hq_region"] = "MECCA"
                 matched_region = True
+            
         except Exception:
             exception_import_pdb()
         return matched_region
@@ -1443,10 +1445,12 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                         rulebase_score = {}
                         applicable_rules,rules_blank_cond= self.rulesExtractor(erg_product)
                         # print "--P---",erg_product["Product"], " -->>-- ",erg_product["Region"]
+                        # print "--select--",json.dumps(applicable_rules,indent =4 )
                         # print "--++---"*7
                         for each_applicable in applicable_rules:
                             self.applicable_rules_map[each_applicable](diary,dict(erg_product),rulebase_score)
                         score,rulebase_score_ = self.return_icp_score(rulebase_score)
+                        # print "score :",score
                         star = self.return_icp_star(erg_product,score)
                         # print "Star :",star
                         # print json.dumps(rulebase_score, indent =2)
@@ -1492,13 +1496,40 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         if False:
             mongo_data = [
                 {
-                    "no_of_offices_in_france" : "0", "global_250" : "No", "total_no_of_offices" : "130","hq_country" : "USA", "no_of_offices_in_india" : "1","no_of_offices_in_nordics" : "0",
-                    "account_name" : "Qualys Security Techservices Private Limited", "salesgroup" : "","apac_region_presence_no_of_offices" : "0", "no_of_offices_in_mecaa_region" : "0",
-                    "turnover_mn" : "197.9", "no_of_offices_in_north_america" : "0","no_of_countries" : "130", "no_of_offices_in_hongkong" : "0","account_id" : "00120000018QKW0",
-                    "no_of_offices_in_australia" : "0", "no_of_offices_in_singapore" : "0", "no_of_offices_in_uk" : "0", "no_of_offices_in_japan" : "0", "americas_region_presence_no_of_offices" : "0",
-                    "no_of_offices_in_rest_of_apac" : "0", "no_of_offices_in_south_america" : "0", "no_of_offices_in_rest_of_europe" : "0","remarks" : "",
-                    "segment" : "Enterprise", "account_owner_region" : "India","account_rtm" : "Partner", "europe_region_presence_no_of_offices" : "0","ict_spending__mn" : "",
-                    "employees" : "1001", "et500_yes_no" : "No","industry" : "Information Technology", "no_of_offices_in_germany" : "0", "hq_region" : "India"
+                    "ict_spending__mn" : "",
+                    "americas_region_presence_no_of_offices" : "0",
+                    "hq_region" : "Americas",
+                    "no_of_offices_in_france" : "0",
+                    "no_of_offices_in_india" : "0",
+                    "total_no_of_offices" : "1",
+                    "hq_country" : "Trinidad",
+                    "no_of_countries" : "1",
+                    "et500_yes_no" : "No",
+                    "account_name" : "103FM",
+                    "turnover_mn" : "",
+                    "segment" : "Enterprise",
+                    "no_of_offices_in_mecaa_region" : "0",
+                    "no_of_offices_in_australia" : "0",
+                    "no_of_offices_in_north_america" : "1",
+                    "global_250" : "No",
+                    "no_of_offices_in_hongkong" : "0",
+                    "account_id" : "0010O00001iMQhh",
+                    "no_of_offices_in_singapore" : "0",
+                    "no_of_offices_in_uk" : "0",
+                    "no_of_offices_in_japan" : "0",
+                    "salesgroup" : "103FM",
+                    "no_of_offices_in_south_america" : "0",
+                    "no_of_offices_in_rest_of_europe" : "0",
+                    "remarks" : "",
+                    "apac_region_presence_no_of_offices" : "0",
+                    "account_owner_region" : "Americas",
+                    "account_rtm" : "New Logo",
+                    "europe_region_presence_no_of_offices" : "0",
+                    "employees" : "",
+                    "no_of_offices_in_nordics" : "0",
+                    "no_of_offices_in_rest_of_apac" : "0",
+                    "industry" : "Media & Entertainment",
+                    "no_of_offices_in_germany" : "0"
                 }
             ]
         if mongo_data:

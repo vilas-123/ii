@@ -177,6 +177,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
         this.HeadReq = this.opSubscription = this.propensityService.getPropensityData().subscribe(
           (msg: any)  => {
+
             this.commonLoader = false  ;
               console.log('getPropensityData==>',msg);
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
@@ -550,7 +551,7 @@ export class ProductPropensityGridComponent implements OnInit {
   public setMQLData(data){
     this.mqlArr = []
     for (const key in data) {
-      if (data.hasOwnProperty(key)) {
+      if (data.hasOwnProperty(key) && key != 'data_requests') {
         this.mqlArr.push({name: key,vall:data[key]});
       }
     }
@@ -560,7 +561,7 @@ export class ProductPropensityGridComponent implements OnInit {
   public createContractTable(object){
     // console.log('contracts_info_data',object);
     for (const key in object) {
-      if (object.hasOwnProperty(key) && (key != "analyst_recommendations")) {
+      if (object.hasOwnProperty(key) && (key != "analyst_recommendations") && key != 'data_requests') {
         const keyValue = key;
         this.contractsKey.push(keyValue);
         this.contractHeadings[keyValue] = [];
@@ -603,7 +604,7 @@ export class ProductPropensityGridComponent implements OnInit {
     this.productCategaryArr = [];
     this.accountsInfoArr = [];
     for (const key in object) {
-      if (!this.common.isEmpty(key) && key != "analyst_recommendations" && key != "default_filter_value") {
+      if (!this.common.isEmpty(key) && key != "analyst_recommendations" && key != "default_filter_value" && key != 'data_requests') {
         this.vendersFiltertArr.push(key)
         let productTempArr = object[key]['product_categories'];
         let accountsTempArr = object[key]['accounts_info'];

@@ -140,7 +140,7 @@ class IctSender(object):
         try:
             data_key = filter(lambda key : "ict@#@upvote:" in key , data_dict.keys())
             diff_proc = ["country_segment_list"]
-            ignore_it = ["source_link","country_segment_list"]
+            ignore_it = ["source_link","country_segment_list","byFunction"]
             if data_key:
                 data_key = data_key[0]
                 for key in data_dict[data_key]:
@@ -176,7 +176,7 @@ class IctSender(object):
 
     def changeFormat(self,key_data):
         try:
-            ignore_it = ["source_link","country_segment_list"]
+            ignore_it = ["source_link","country_segment_list","byFunction"]
             if isinstance(key_data,dict):
                 sel_keys = filter(lambda key : key not in ignore_it , key_data)
                 if sel_keys:
@@ -297,7 +297,6 @@ class IctSender(object):
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
 
-
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
 
@@ -373,6 +372,15 @@ class IctSender(object):
                             self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
                             print "\tCall to opportunity_page_accumulator"
                         else:
+                            if json_data.get("page","") == "propensity_page":
+                                print "\tCall sent to get data requests"
+                                ui_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                                    "operation":"getPropensityDataRequests",
+                                    "account_id": json_data["company_data"][0]["SFAccounts_Id"],
+                                    "email_id": json_data["email_id"],
+                                    "user_type": json_data["user_type"],
+                                    "data_dict": ui_data,
+                                    }),background=False).result)
                             socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
                             print "::::::::::::::Response to Platform:::::::::::::::"
                             if (endmost or receiver_to_sender) and not skip_receiver_to_sender:

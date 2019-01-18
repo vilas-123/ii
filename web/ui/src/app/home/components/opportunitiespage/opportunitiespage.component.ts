@@ -176,6 +176,13 @@ export class OpportunitiespageComponent implements OnInit {
   popuntime:any;
   SaveType:boolean = true;
 
+  page: number;
+  totalPages: number;
+  isLoaded: boolean = false;
+  path:string;
+  pdfloader:boolean = true;
+  interval:any;
+
   // added for open div by url
   @ViewChild('contactsTag') contactsTag: ElementRef;
   @ViewChild('contracts_info_dataTag') contracts_info_dataTag: ElementRef;
@@ -216,6 +223,7 @@ export class OpportunitiespageComponent implements OnInit {
   sendFeedBackArr = [];
   ask_feedback:boolean = true;
   clearTime: any;
+  PData: any;
 
 
 
@@ -812,7 +820,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   setQustion(path,page_num, index=-1) {
-    //add active class
+    this.haspdf = true;
     if(index != -1){
       this.isClicked = [];
       this.isClicked[index] = true;
@@ -821,6 +829,8 @@ export class OpportunitiespageComponent implements OnInit {
     this.pdflayout = true;
     this.pdfdata = {'path':path ,'page_num': page_num};
     console.log('pdfdata: ',this.pdfdata);
+    this.pfdCall(this.pdfdata);
+    // window.scrollBy(0, 300);
   }
 
   closeQustion() {
@@ -831,6 +841,34 @@ export class OpportunitiespageComponent implements OnInit {
   closeLOBpopUp(){
     this.showLOBmsg = false;
   }
+
+  pfdCall(PData){
+    this.path = '../../' + this.PData.path;
+    this.PData = PData;
+    // this.path = 'assets/CI_Scan_Live.pdf';
+    this.totalPages = PData.numPages;
+    this.isLoaded = true;
+    this.page = PData.page_num;
+    this.pdfloader =  false;
+    console.log(this.path);
+  }
+  
+
+  nextPage() {
+    this.page++;
+  }
+
+  prevPage() {
+    this.page--;
+  }
+
+  NumberNotFound(val: any) {
+    if (val > this.totalPages) {
+      alert('page not found');
+      this.page = this.totalPages;
+    }
+  }
+
 
 
 
@@ -965,11 +1003,18 @@ export class OpportunitiespageComponent implements OnInit {
     clearInterval(this.popuntime);
     this.toRequestSentDataArr = [];
     this.newDataReqArr = [];
+
+    this.page = 0;
+    this.totalPages = 0;
+    this.isLoaded = false;
+    this.path = '';
+    this.pdfloader = true;
+    this.interval = '';
   }
 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
-  }
+  } 
 
   // set data requests
   data_requests(object){

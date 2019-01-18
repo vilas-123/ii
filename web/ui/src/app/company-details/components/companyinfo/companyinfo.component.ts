@@ -86,6 +86,8 @@ export class CompanyinfoComponent implements OnInit {
   pptDataArr:any = [];
   toRequestSentDataArr = [];
   firstArrr = [];
+  priviesId: string = '';
+  currentId: string = '';
   
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
@@ -122,19 +124,6 @@ export class CompanyinfoComponent implements OnInit {
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
         this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
         this.emailerId = this.route.snapshot.queryParamMap.get("emailerId") ? this.route.snapshot.queryParamMap.get("emailerId") : "";
-
-
-        // this.opSubscription = this.opService.getInit().subscribe(
-        //     (msg: any)  => {
-        //           this.common.showloader = false;
-        //          this.allData = msg;
-        //          if(msg && msg.hasOwnProperty('companies') && msg.companies.length){
-        //            //store in local storage
-        //            localStorage.setItem("searchData", JSON.stringify(msg));
-        //            this.router.navigate(['/']);
-        //          } 
-        //      }
-        //   );
 
 
         //get overview of company
@@ -209,16 +198,26 @@ export class CompanyinfoComponent implements OnInit {
                 || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
 
-                // this.common.setCompanyId(msg.ict_data.company_id);
-                // console.log('id - =====>',this.common.getCompanyId());
-                this.ictData = Object.assign({},msg.ict_data);
-                this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+                // let currentId = msg.ict_data.company_id
+                // this.priviesId = this.common.getCompanyId()
+                
+                // console.log('status',this.priviesId == currentId);
+                
+                // if(this.priviesId == currentId || this.priviesId == ''){
+                //   console.log('yes in')
+                //   this.common.setCompanyId(msg.ict_data.company_id);
+                // }
+                  
 
-                this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
-                this.showICT = true;
-                this.ICThasdata = false;
+                  this.ictData = Object.assign({},msg.ict_data);
+                  this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+                  this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
+                  this.showICT = true;
+                  this.ICThasdata = false;
+                  this.checkPPTandREQData('ICT Expense','','if_case');  
 
-                this.checkPPTandREQData('ICT Expense','','if_case') 
+                
+
 
               } else {
                 // console.log('call');

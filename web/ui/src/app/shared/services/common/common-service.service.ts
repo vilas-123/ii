@@ -71,21 +71,17 @@ export class CommonServiceService {
   }
 
   setCompanyId(data){
-    // true to store
     if(data){
         data = JSON.stringify(data);
         localStorage.setItem('company_id',data);
     }
-
   }
 
   getCompanyId(){
-    // true to store    
     let data = localStorage.getItem("company_id");
     if (data) {
       data = JSON.parse(data);
     }
-
     return data;
   }
 

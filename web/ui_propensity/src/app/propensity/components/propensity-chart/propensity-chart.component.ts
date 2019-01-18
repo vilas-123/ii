@@ -1,6 +1,8 @@
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
-
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
+import { IPopup } from 'ng2-semantic-ui';
 
 @Component({
   selector: 'app-propensity-chart',
@@ -11,6 +13,8 @@ export class PropensityChartComponent implements OnInit {
 
   @Input() chartData;
   @Input() matrixOf;
+  @Input() productArr;
+  @Input() accId;
   setChartData: any = {};
   showStatusBar = false;
   yAxis = [3,2,1];
@@ -22,13 +26,77 @@ export class PropensityChartComponent implements OnInit {
   showLagend: boolean = false;
   color = ['rgb(225, 252, 231)','rgb(168, 247, 185)','rgb(106, 240, 134)','rgb(48, 234, 80)']
 
+  Level = 'low';
+  MLevel = 'low';
 
-  constructor(private elementRef: ElementRef, private common: CommonServiceService) { }
+  RComment = '';
+  MComment = '';
+  addProductComment = '';
+  productName = '';
+  addnewClick = true;
+  hideAddFrom = true;
+  hideRemoveFrom = true;
+  hideModifyFrom = true;
+
+  constructor( private elementRef: ElementRef,
+               private common: CommonServiceService,
+               private propensityService:ProductPropensityGridService) { }
+
 
   ngOnInit() {
-  }
- 
 
+  }
+
+  productAction(name,comment,Level,type,popup:IPopup){
+    console.log(name,comment,Level,type)
+    if(type == 'Add'){
+      this.hideAddFrom = false;
+      setTimeout(() => {
+        popup.close();
+        this.addProductComment = '';
+        this.productName = '';
+        this.Level = 'low';
+        this.hideAddFrom = true;
+        this.addnewClick = true;
+      }, 4000);
+    }
+
+    if (type == 'Remove') {
+      this.hideRemoveFrom = false;
+      setTimeout(() => {
+        popup.close();
+        this.hideRemoveFrom = true;
+        this.RComment = '';
+      }, 4000);
+    }
+
+    if (type == 'Modify') {
+      this.hideModifyFrom = false;
+      setTimeout(() => {
+        popup.close();
+        this.hideModifyFrom = true;
+        this.MComment = '';
+      }, 4000);
+    }
+
+    let data = {
+      'product_name' : name,
+      'comment': comment,
+      'confidence_level': Level,
+      'action': type
+    }
+
+     this.propensityService.sentProductFeedBack({'account_id' : this.accId,"product_feedback":data})
+  }
+
+  AddNewProduct(){
+    this.productName = '';
+    this.addnewClick = !this.addnewClick;
+  }
+
+  formsubmet(e){
+    console.dir(e);
+  }
   ngOnChanges(changes: SimpleChanges) {
     // console.log('this.matrixOf====>',this.matrixOf)
     if (!this.common.isEmpty(this.matrixOf)) {
@@ -43,11 +111,11 @@ export class PropensityChartComponent implements OnInit {
             }
           }else if(key === 'x'){
             this.xAxislenght = element;
-            this.xAxis = []; 
+            this.xAxis = [];
             for (let x = 0; x <= element; x++) {
               this.xAxis.push(x)
             }
-          } 
+          }
         }
       }
     }
@@ -59,7 +127,7 @@ export class PropensityChartComponent implements OnInit {
     }
 
   }
-  
+
 
   createMatrix(matData){
     if(this.yAxislenght != 1){
@@ -76,18 +144,18 @@ export class PropensityChartComponent implements OnInit {
       }
     }
     // console.log('matData ====>',matData);
-    
+
     return matData;
   }
 
   chartinIt(setChartData) {
     this.showStatusBar = false;
     let matData = {};
-    matData = this.createMatrix(matData);    
+    matData = this.createMatrix(matData);
     for (const key in setChartData) {
-      if (setChartData.hasOwnProperty(key)) {
-        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": key, "tooltip": setChartData[key].tooltip_data,'color': setChartData[key].color} ); 
-        this.matrixData = matData;         
+      if (setChartData.hasOwnProperty(key) && key != 'data_requests') {
+        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": key, "tooltip": setChartData[key].tooltip_data,'color': setChartData[key].color} );
+        this.matrixData = matData;
       }
     }
     this.showStatusBar = true;

@@ -4,7 +4,7 @@
     <div class="ui text loader">{{loaderMsg}}</div>
   </div>
 </div>
- 
+
 
 
 <div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace" >
@@ -44,8 +44,8 @@
                       </div>
                   </div>
                 </div>
-              </div> 
- 
+              </div>
+
 
               <div class="ui segment blue-bg segment-mt segment-min-ht relative">
                 <div class="ui four column grid m-0 stat-padd" >
@@ -402,7 +402,7 @@
                         </span>
                     </div>
 
-                    
+
                     <!--===================list===============-->
                     <div class="news-list">
                        <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
@@ -680,9 +680,9 @@
                 </div>
                 <div id="slideSection" class="slidehide ICTAddRecommendation" id="custom-padd">
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -6px;" (click)="expandanim(contracts_info_dataTag,'close', 'contracts_info_dataTag')">&times;</div>
-                   
-                  
-                  
+
+
+
                   <!-- ================ See Software Install ================= -->
                     <div class="ui one column grid" *ngIf="ICTContracts">
                         <div class="card-header color-black head-common-padd" style="padding-top:10px">
@@ -1046,7 +1046,7 @@
                         <img suiPopup popupText='{{ recommendationData["relationship_analysis"]["recommendations"].length }} Recommendation' popupPlacement="right" [src]="starpath" alt="">
                     </a>  </div>
 
-                     
+
 
                       <!-- add buttons-->
                       <!-- <button class="request-btn pointer ui button" >{{item.heading}}</button> -->
@@ -1294,7 +1294,7 @@
               <div class="head-msg">
                   <label ><span>Your feedback matters in making ASMI even better!  </span><br><span style="font-size: 14px;color: #928e8e;">Please do share your review of the data blocks below, along with your thoughts and comments.</span></label>
               </div>
-    
+
               <form class="w-100" #f="ngForm" (ngSubmit)="onSubmit(f)" novalidate>
                 <div class="ui grid">
                   <div class="four wide column" *ngFor="let item of feedbackData;index as i" >
@@ -1323,9 +1323,9 @@
               <label ><span>Thank you for your feedback!</span><br><span style="font-size: 14px;color: #928e8e;">It means the world to us :-)</span></label>
           </div>
           </div>
-          
 
-         
+
+
         </div>
       </div>
     </div>

@@ -39,7 +39,7 @@ export class OpportunitiespageComponent implements OnInit {
   region:any;
   owner_name:any;
   total_mrc:any;
-  stage_name:any; 
+  stage_name:any;
   insights_total_count:any;
   insights_total_mrc:any;
   insights_user_opportunities_count:any;
@@ -176,6 +176,13 @@ export class OpportunitiespageComponent implements OnInit {
   popuntime:any;
   SaveType:boolean = true;
 
+  page: number;
+  totalPages: number;
+  isLoaded: boolean = false;
+  path:string;
+  pdfloader:boolean = true;
+  interval:any;
+
   // added for open div by url
   @ViewChild('contactsTag') contactsTag: ElementRef;
   @ViewChild('contracts_info_dataTag') contracts_info_dataTag: ElementRef;
@@ -216,6 +223,7 @@ export class OpportunitiespageComponent implements OnInit {
   sendFeedBackArr = [];
   ask_feedback:boolean = true;
   clearTime: any;
+  PData: any;
 
 
 
@@ -260,9 +268,9 @@ export class OpportunitiespageComponent implements OnInit {
       this.headSpace = this.headerHt + 30;
     } else {
       this.headSpace = this.headerHt;
-    } 
+    }
 
- 
+
     this.classAddRemovefun('segment', 'add');
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
@@ -338,7 +346,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
       // let msg = JSON.parse(test);
       console.log("msgggggg",msg);
-         
+
         this.common.opportunityPageDataStatus = [];
         this.common.opportunityId = "";
         this.commonHasData = false;
@@ -348,12 +356,12 @@ export class OpportunitiespageComponent implements OnInit {
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
           this.ask_feedback = msg.opportunity_data.ask_feedback;
-          
+
           this.clearTime = setTimeout(() => {
             this.feedbackPopup = true;
             this.hideFrom = false;
             this.showFromMsg = false;
-            console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback); 
+            console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback);
           }, 60000);
 
           // to get logo and company id
@@ -479,7 +487,7 @@ export class OpportunitiespageComponent implements OnInit {
           //   this.contractHasData = true;
           //   // this.toRequestSentDataArrFun('Contracts');
           // }
-          
+
           // to get contacts data
 
           if(!this.common.isEmpty(msg.opportunity_data.contacts)){
@@ -508,7 +516,7 @@ export class OpportunitiespageComponent implements OnInit {
           // } else {
           //   this.revenueHasData = true;
           //   this.toRequestSentDataArrFun({name:'Contacts',key:'contacts'});
-          // } 
+          // }
           // to get Intent chart data
           if (!this.common.isEmpty(msg.opportunity_data.blended_intent)
               && ( !this.common.isEmpty(msg.opportunity_data.blended_intent.analyst_recommendations)
@@ -572,6 +580,7 @@ export class OpportunitiespageComponent implements OnInit {
           if (!this.common.isEmpty(msg.opportunity_data.ict_data) && !this.common.isEmpty(msg.opportunity_data.ict_data.statement)) {
             this.ict_data = msg.opportunity_data.ict_data;
             if(!this.common.isEmpty(msg.opportunity_data.ict_data.statement)){
+              // this.hotTipArr.push({'statement': msg.opportunity_data.ict_data.statement,'tagName': ''});
               this.hotTipArr.push(msg.opportunity_data.ict_data.statement);
               this.hotTipClickArr.push({});
             }
@@ -757,7 +766,7 @@ export class OpportunitiespageComponent implements OnInit {
         }
     }
   }
-  
+
 
   onSubmit(f: NgForm) {
     console.log('==========>',f);
@@ -811,7 +820,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   setQustion(path,page_num, index=-1) {
-    //add active class
+    this.haspdf = true;
     if(index != -1){
       this.isClicked = [];
       this.isClicked[index] = true;
@@ -820,6 +829,8 @@ export class OpportunitiespageComponent implements OnInit {
     this.pdflayout = true;
     this.pdfdata = {'path':path ,'page_num': page_num};
     console.log('pdfdata: ',this.pdfdata);
+    this.pfdCall(this.pdfdata);
+    // window.scrollBy(0, 300);
   }
 
   closeQustion() {
@@ -830,6 +841,34 @@ export class OpportunitiespageComponent implements OnInit {
   closeLOBpopUp(){
     this.showLOBmsg = false;
   }
+
+  pfdCall(PData){
+    this.path = '../../' + PData.path;
+    this.PData = PData;
+    // this.path = 'assets/CI_Scan_Live.pdf';
+    this.totalPages = PData.numPages;
+    this.isLoaded = true;
+    this.page = PData.page_num;
+    this.pdfloader =  false;
+    console.log(this.path);
+  }
+
+
+  nextPage() {
+    this.page++;
+  }
+
+  prevPage() {
+    this.page--;
+  }
+
+  NumberNotFound(val: any) {
+    if (val > this.totalPages) {
+      alert('page not found');
+      this.page = this.totalPages;
+    }
+  }
+
 
 
 
@@ -962,7 +1001,15 @@ export class OpportunitiespageComponent implements OnInit {
     this.market_movements_questions_statement= "";
     this.region_question_statement= "";
     clearInterval(this.popuntime);
+    this.toRequestSentDataArr = [];
+    this.newDataReqArr = [];
 
+    this.page = 0;
+    this.totalPages = 0;
+    this.isLoaded = false;
+    this.path = '';
+    this.pdfloader = true;
+    this.interval = '';
   }
 
   toRequestSentDataArrFun (type) {
@@ -977,7 +1024,7 @@ export class OpportunitiespageComponent implements OnInit {
     for (let i = 0; i < this.toRequestSentDataArr.length; i++) {
       this.newDataReqArr.push({name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: []})
       if(object !== null){
-        
+
         for (const key in object) {
           if (object.hasOwnProperty(key)) {
             const vall = object[key];
@@ -998,7 +1045,6 @@ export class OpportunitiespageComponent implements OnInit {
     tag.classList.remove('loading')
     if(!ArrData.length){
       let newObj = <any>{};
-      // console.log('key ===========',item,'Arrlength');
 
       newObj['widget_key'] = item;
       this.recommendationService.sendInit({"request_call": newObj, "opportunity_id": this.opportunityId});
@@ -1054,7 +1100,7 @@ export class OpportunitiespageComponent implements OnInit {
   public showpop() {
     this.shoeRelationpop = !this.shoeRelationpop;
     if(this.shoeRelationpop){
-      document.getElementsByTagName('body')[0].style.overflowY = 'hidden'; 
+      document.getElementsByTagName('body')[0].style.overflowY = 'hidden';
     }else{
       document.getElementsByTagName('body')[0].style.overflowY = 'auto';
     }
@@ -1704,61 +1750,22 @@ export class OpportunitiespageComponent implements OnInit {
     this.changedProductValue(this.selectedOption);
   }
 
-  triggerClick(index){
+  triggerClick(index,item){
+
+    console.log('loggggg==>',item);
+    console.log('index==>',index);
+    // debugger;
     let obj = <any>{};
     obj = this.hotTipClickArr[index];
     if(obj['functionName'] === 'statementClick'){
+      console.log('=====>',obj.params[0],obj.params[1]);
       this.statementClick(obj.params[0],obj.params[1]);
+    }else{
+
     }
+
   }
 
-    // public resetAllValue() {
-  //   this.newHasData = false;
-  //   this.commonHasData = false;
 
-  //   this.selectOppHasData = false;
-  //   this.productHasData = false;
-  //   this.totaloppHasData = false;
-  //   this.chaseoppHasData = false;
-  //   this.contactsHasData = false;
-  //   this.contractHasData = false;
-  //   this.ICPHasData = false;
-  //   this.analystHasData = false;
-  //   this.convPointHasData = false;
-  //   this.competitorsHasData = false;
-  //   this.RevenueHasData = false;
-  //   this.revenueHasData = false;
-  //   this.stepHasData = false;
-  //   this.showstep  = false;
-  //   this.contractsinfoHasData = false;
-  //   this.competitorsDataHasData = false;
-
-  //   this.opportunitiesArr = [];
-  //   this.stepArr = [];
-  //   this.stepClassArr = [];
-  //   this.stepClassObj = {};
-  //   this.chaseArr = []
-  //   this.contacts_list = [];
-  //   this.revenue_analysis = [];
-  //   this.RevenueKeyArr = [];
-  //   this.RevenueVallArr = [];
-  //   this.case_studies = [];
-  //   this.product_lob = "";
-
-  //   this.stepArr = ['identified','qualified','shortlisted','proposal sent','verbal agreement'];
-  //   this.stepClassArr = ['steps', 'steps-1', 'relative', 'Unidentied-step'];
-  //   this.stepClassObj = {};
-  //   this.setDefaultClasses();
-  //   this.contractsKey = [];
-  //   this.contractsKey = [];
-  //   this.hotTipArr = [];
-  //   this.hotTipClickArr = [];
-  //   this.SoftwareInstall = false;
-  //   this.ICTContracts = false;
-  //   this.hidevender = true;
-  //   this.hidecontractict = true;
-  //   this.toRequestSentDataArr = [];
-  //   this.newDataReqArr = [];
-  // }
 
 }

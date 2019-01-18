@@ -351,8 +351,8 @@ class ICP_DATA(object):
     def modify_blended_intent(self, diary, data_to_send):
         blended_intent = []
         try:
-            intent_data = deepcopy(diary['icp_prediction']['blended_intent']['intent_data'])
-            flat_intent_list = sum(sum([i.values() for i in intent_data.values()], []),[])
+            intent_data = deepcopy(diary['icp_prediction']['blended_intent'])
+            flat_intent_list = sum(sum([i.values() for i in intent_data["intent_data"].values()], []),[])
             # ['Project_ID', 'end_date', 'Website_Intent_Locations', 'Intent_Topic', 'Response', 'B2B_Intent_Locations', 'B2B Intent', 'Account_Name', 'Website Intent', 'Weekly_Status', 'Intent_Category', 'start_date', 'Final_Category']
             for d in flat_intent_list:
                 try:
@@ -370,7 +370,7 @@ class ICP_DATA(object):
 
             diary['icp_prediction']['blended_intent']['intent_data'] = blended_intent
             if intent_data:
-                data_to_send["blended_intent"] = {"intent_data": intent_data}
+                data_to_send["blended_intent"] = intent_data
         except Exception as e:
             print "Error in modify_blended_intent:\n", traceback.format_exc(),e
 
@@ -543,6 +543,17 @@ class ICP_DATA(object):
             except Exception:
                 print traceback.format_exc()
         # print json.dumps(diary["icp_prediction"]["icp_data"],indent =4)
+
+    def get_data_requests(self, instant, data_to_send):
+        print "\tCall sent to get data requests"
+        data_to_send = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+            "operation":"getPropensityDataRequests",
+            "account_id": instant["sfdc_id"],
+            "email_id": instant["email_id"],
+            "user_type": instant["user_type"],
+            "data_dict": data_to_send,
+            }),background=False).result)
+        return data_to_send
 
     def storeInMongo(self,diary,data_to_send = {}):
         try:
@@ -1417,11 +1428,13 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
+                data_to_send = self.get_data_requests(instant, data_to_send)
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
                 print "Emitted to UI..!!", instant["socket_id"]
             else:
                 for user_data in instant["response_to"]:
+                    data_to_send = self.get_data_requests(user_data, data_to_send)
                     data_to_send["sId"] = user_data["socket_id"]
                     socketIO.emit('propensity_grid_data', data_to_send)
                     print "Emitted to UI..!!", user_data["socket_id"]
@@ -1433,9 +1446,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
     def icp_fitment(self,diary,data_to_send):
         data_to_send["propensity_grid_matrix"] = {}
         data_to_send["product_propensity_grid"] = {}
+        data_to_send["all_product_names"] = []
         try:
-            data_to_send["propensity_grid_matrix"] = {}
-            data_to_send["product_propensity_grid"] = {}
             # print "Account_id:",diary["icp_prediction"]["icp_data"]["account_id"]
             if diary["icp_prediction"]["icp_data"].get("segment","") in ["Enterprise"]:
                 for erg_product in list(self.icp_consolidated):
@@ -1473,6 +1485,9 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 data_to_send["insights"] = self.generate_insights(diary, data_to_send)
                 data_to_send["mql_data"] = self.get_mql_data(diary, data_to_send)
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
+                if data_to_send["propensity_grid_matrix"].get("y","") != 1:
+                    data_to_send["all_product_names"] = list(set(map(lambda x:x['Product'], self.icp_consolidated)) - set(data_to_send["product_propensity_grid"].keys()))
+
                 # print json.dumps({
                 #     "product_propensity_grid" : data_to_send["product_propensity_grid"],
                 #     "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"]

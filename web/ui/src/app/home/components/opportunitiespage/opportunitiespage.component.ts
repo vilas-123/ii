@@ -39,7 +39,7 @@ export class OpportunitiespageComponent implements OnInit {
   region:any;
   owner_name:any;
   total_mrc:any;
-  stage_name:any; 
+  stage_name:any;
   insights_total_count:any;
   insights_total_mrc:any;
   insights_user_opportunities_count:any;
@@ -170,7 +170,7 @@ export class OpportunitiespageComponent implements OnInit {
   pdfdata:any = {};
   pdflayout:boolean = false;
   region_question_panel:boolean = false;
- 
+
   hideFrom = false;
   showFromMsg = false;
   popuntime:any;
@@ -268,9 +268,9 @@ export class OpportunitiespageComponent implements OnInit {
       this.headSpace = this.headerHt + 30;
     } else {
       this.headSpace = this.headerHt;
-    } 
+    }
 
- 
+
     this.classAddRemovefun('segment', 'add');
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
@@ -346,7 +346,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
       // let msg = JSON.parse(test);
       console.log("msgggggg",msg);
-         
+
         this.common.opportunityPageDataStatus = [];
         this.common.opportunityId = "";
         this.commonHasData = false;
@@ -356,12 +356,12 @@ export class OpportunitiespageComponent implements OnInit {
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
           this.ask_feedback = msg.opportunity_data.ask_feedback;
-          
+
           this.clearTime = setTimeout(() => {
             this.feedbackPopup = true;
             this.hideFrom = false;
             this.showFromMsg = false;
-            console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback); 
+            console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback);
           }, 60000);
 
           // to get logo and company id
@@ -487,7 +487,7 @@ export class OpportunitiespageComponent implements OnInit {
           //   this.contractHasData = true;
           //   // this.toRequestSentDataArrFun('Contracts');
           // }
-          
+
           // to get contacts data
 
           if(!this.common.isEmpty(msg.opportunity_data.contacts)){
@@ -516,7 +516,7 @@ export class OpportunitiespageComponent implements OnInit {
           // } else {
           //   this.revenueHasData = true;
           //   this.toRequestSentDataArrFun({name:'Contacts',key:'contacts'});
-          // } 
+          // }
           // to get Intent chart data
           if (!this.common.isEmpty(msg.opportunity_data.blended_intent)
               && ( !this.common.isEmpty(msg.opportunity_data.blended_intent.analyst_recommendations)
@@ -766,7 +766,7 @@ export class OpportunitiespageComponent implements OnInit {
         }
     }
   }
-  
+
 
   onSubmit(f: NgForm) {
     console.log('==========>',f);
@@ -843,7 +843,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   pfdCall(PData){
-    this.path = '../../' + this.PData.path;
+    this.path = '../../' + PData.path;
     this.PData = PData;
     // this.path = 'assets/CI_Scan_Live.pdf';
     this.totalPages = PData.numPages;
@@ -852,7 +852,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.pdfloader =  false;
     console.log(this.path);
   }
-  
+
 
   nextPage() {
     this.page++;
@@ -1014,7 +1014,7 @@ export class OpportunitiespageComponent implements OnInit {
 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
-  } 
+  }
 
   // set data requests
   data_requests(object){
@@ -1024,7 +1024,7 @@ export class OpportunitiespageComponent implements OnInit {
     for (let i = 0; i < this.toRequestSentDataArr.length; i++) {
       this.newDataReqArr.push({name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: []})
       if(object !== null){
-        
+
         for (const key in object) {
           if (object.hasOwnProperty(key)) {
             const vall = object[key];
@@ -1100,7 +1100,7 @@ export class OpportunitiespageComponent implements OnInit {
   public showpop() {
     this.shoeRelationpop = !this.shoeRelationpop;
     if(this.shoeRelationpop){
-      document.getElementsByTagName('body')[0].style.overflowY = 'hidden'; 
+      document.getElementsByTagName('body')[0].style.overflowY = 'hidden';
     }else{
       document.getElementsByTagName('body')[0].style.overflowY = 'auto';
     }

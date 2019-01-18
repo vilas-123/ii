@@ -587,6 +587,49 @@
                         </div>
                       </div>
 
+                      <div class="relative pdfsection w-100" *ngIf="pdflayout" style="margin-top:20px"> 
+                          <div class="ui segment h-100 white-bg in">
+                            <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closeQustion()">&times;</div>
+                            <div *ngIf="pdflayout">
+                              <div class="relative h-100" style="padding-top: 34px;">
+                                  <div class="ui active dimmer absolute h-100 w-100 top-right"
+                                      style="position: absolute !important;" *ngIf="pdfloader">
+                                      <div class="ui active dimmer">
+                                          <div class="ui text loader">PPT Loading...</div>
+                                      </div>
+                                  </div>
+                              
+                                  <div *ngIf="isLoaded" style="text-align: right;margin-bottom: 12px">
+                                      <button class="ui button" (click)="prevPage()" [disabled]="page === 1">
+                                          <i class="angle left icon"></i>
+                                          Prev</button>
+                                      <span>{{ page }} / {{ totalPages }}</span>
+                                      <button class="ui button" (click)="nextPage()" [disabled]="page ===
+                                          totalPages">Next
+                                          <i class="angle right icon"></i>
+                                      </button>
+                                      <div class="ui category search float" style="display:inline-block">
+                                          <div class="ui icon input">
+                                              <input style="width:40px !important;padding: 10px !important;text-align: center !important;height: 35px !important;" type="text" #searchNumber id='searchBox' name="page"
+                                                  [value]='page' placeholder="Page" [(ngModel)]="page"
+                                                  (input)="NumberNotFound($event.target.value)">
+                                          </div>
+                                          <div class="results"></div>
+                                      </div>
+                                  </div>
+                                  <div class="w-100" *ngIf="path != ''">
+                                      <pdf-viewer 
+                                      [src]="path"
+                                      [show-all]="false"
+                                      [page]="page"
+                                      >
+                                  </pdf-viewer>
+                                  </div>
+                              </div> 
+                          </div>
+                        </div>
+                      </div>
+
                     </div>
                   </div>
                     <!-- /////////////////////////////////////////////////// -->
@@ -595,16 +638,16 @@
             </div>
           </div>
 
-          <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="pdflayout">
+          <!-- <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="pdflayout">
             <div class="ui doubling stackable grid container"  id="container">
-              <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
+              <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" >
                 <div class="ui segment h-100 white-bg in">
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closeQustion()">&times;</div>
                     <app-pdf-viewer [PData]="pdfdata" class="h-100 w-100"></app-pdf-viewer>
                 </div>
               </div>
-            </div>
-          </div>
+            </div> 
+          </div> -->
 
 
       <!-- ======================= Chase content section================ -->
@@ -1055,7 +1098,7 @@
                                 </div>
                               </div>
                             </li>
-                          </ul>
+                          </ul> 
                       </div>
                       <div class="arrow bottom-left-0 absolute pointer" (click)="showpop()">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">

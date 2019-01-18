@@ -140,7 +140,7 @@ class IctSender(object):
         try:
             data_key = filter(lambda key : "ict@#@upvote:" in key , data_dict.keys())
             diff_proc = ["country_segment_list"]
-            ignore_it = ["source_link","country_segment_list"]
+            ignore_it = ["source_link","country_segment_list","byFunction"]
             if data_key:
                 data_key = data_key[0]
                 for key in data_dict[data_key]:
@@ -176,7 +176,7 @@ class IctSender(object):
 
     def changeFormat(self,key_data):
         try:
-            ignore_it = ["source_link","country_segment_list"]
+            ignore_it = ["source_link","country_segment_list","byFunction"]
             if isinstance(key_data,dict):
                 sel_keys = filter(lambda key : key not in ignore_it , key_data)
                 if sel_keys:
@@ -296,7 +296,6 @@ class IctSender(object):
 
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
-
 
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]

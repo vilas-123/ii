@@ -136,12 +136,15 @@ export class CompanyinfoComponent implements OnInit {
                  if(!this.common.isEmpty(msg)) {
                   if(!this.common.isEmpty(msg.company_data) || !this.common.isEmpty(msg.company_name || !this.common.isEmpty(msg.company_name))) {
                     
-                    this.CompanyName = msg.company_name;
-                    // console.log('CompanyName====>',this.CompanyName);
-                    this.aboutCompany = msg.company_data.overview.summarized_description;
-                    this.loadOverview = true;
-                    this.pptDataArr.push('Overview');
-                    this.checkPPTandREQData('Overview','','if_case');
+                    let dataId = msg.company_id;
+                    if(this.currentId == dataId){
+                      this.CompanyName = msg.company_name;
+                      this.aboutCompany = msg.company_data.overview.summarized_description;
+                      this.loadOverview = true;
+                      this.pptDataArr.push('Overview');
+                      this.checkPPTandREQData('Overview','','if_case');
+                    }
+
                   }else {
                     this.loadOverview = true;
                     this.LogoAndOpphasdataOv = true;
@@ -157,10 +160,16 @@ export class CompanyinfoComponent implements OnInit {
               let msg;
               msg = Object.assign({},data);
 
+              
               if(!this.common.isEmpty(msg)) {
-                  if (!this.common.isEmpty(msg.logo_path)) {
-                        this.logo = msg.logo_path;
-                  }
+                if (!this.common.isEmpty(msg.logo_path)) {
+                    this.logo = msg.logo_path;
+                }
+
+                if(!this.common.isEmpty(msg.company_id)){
+                  this.currentId = msg.company_id;
+                  console.log('currentId',this.currentId)
+                }
 
                 this.currentOpp = msg.opportunities_in_pipelines;
                 this.mrc = msg.mrc;
@@ -198,26 +207,15 @@ export class CompanyinfoComponent implements OnInit {
                 || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
 
-                // let currentId = msg.ict_data.company_id
-                // this.priviesId = this.common.getCompanyId()
-                
-                // console.log('status',this.priviesId == currentId);
-                
-                // if(this.priviesId == currentId || this.priviesId == ''){
-                //   console.log('yes in')
-                //   this.common.setCompanyId(msg.ict_data.company_id);
-                // }
-                  
-
+                let dataId = msg.ict_data.company_id;
+                if(this.currentId == dataId){
                   this.ictData = Object.assign({},msg.ict_data);
                   this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                   this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                   this.showICT = true;
                   this.ICThasdata = false;
                   this.checkPPTandREQData('ICT Expense','','if_case');  
-
-                
-
+                }
 
               } else {
                 // console.log('call');
@@ -238,16 +236,15 @@ export class CompanyinfoComponent implements OnInit {
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
-                // console.log('msg',msg.recent_development_data.company_data.data)
-                this.allNewsData = {};
-                this.newslist = {};
-
-                this.allNewsData = msg.recent_development_data.company_data.data;
-                this.newslist =  msg.recent_development_data.company_data.widget_data;
-                this.showNewsBlock = true;
-                
-                this.checkPPTandREQData('News','ict_data','if_case');
-                
+                let dataId = msg.company_id;
+                if(this.currentId == dataId){
+                  this.allNewsData = {};
+                  this.newslist = {};
+                  this.allNewsData = msg.recent_development_data.company_data.data;
+                  this.newslist =  msg.recent_development_data.company_data.widget_data;
+                  this.showNewsBlock = true;
+                  this.checkPPTandREQData('News','ict_data','if_case');
+                }
               } else {
                 this.newHasData = true;
                 this.showNewsBlock = true;
@@ -268,13 +265,16 @@ export class CompanyinfoComponent implements OnInit {
               && !this.common.isEmpty(msg.company_data)
               && (!this.common.isEmpty(msg.company_data.quarterly) ||!this.common.isEmpty(msg.company_data.yearly)|| !this.common.isEmpty(msg.company_data.country_pie_dict))
             ) {
-              this.financeData = {};
-              this.financeData = msg;
-              this.TotalfinanceData = msg.company_data.widget_data.total_revenue;
-              this.financeDataType = msg.company_data.format;
-              this.showRevenue = true;
+              let dataId = msg.company_id;
+              if(this.currentId == dataId){
+                this.financeData = {};
+                this.financeData = msg;
+                this.TotalfinanceData = msg.company_data.widget_data.total_revenue;
+                this.financeDataType = msg.company_data.format;
+                this.showRevenue = true;
+                this.checkPPTandREQData('Total Revenue','','if_case');
+              }
               
-              this.checkPPTandREQData('Total Revenue','','if_case');
             } else {
               this.showRevenue = true
               this.Revenuehasdata = true;
@@ -289,11 +289,12 @@ export class CompanyinfoComponent implements OnInit {
             let msg;
             msg = Object.assign({},data);
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
-                this.swotData = msg.company_data
-                this.ShowswotData = true;
-                
-                this.checkPPTandREQData('SWOT Analysis','','if_case');
-
+                let dataId = msg.company_id;
+                if(this.currentId == dataId){
+                  this.swotData = msg.company_data
+                  this.ShowswotData = true;
+                  this.checkPPTandREQData('SWOT Analysis','','if_case');
+                }
               } else {
                 this.swothasdata = true;
                 this.ShowswotData = true;
@@ -308,16 +309,14 @@ export class CompanyinfoComponent implements OnInit {
             let msg;
             msg = Object.assign({},data);
 
-            if(!this.common.isEmpty(msg)
-                && !this.common.isEmpty(msg.company_data)
-                && !this.common.isEmpty(msg.company_data.strategy)) {
-              
-              this.StrategyData = [];
-              this.StrategyData = msg.company_data.strategy
-              this.ShowStrategyData = true;
-
-              this.checkPPTandREQData('Strategy','','if_case')
-             
+              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data) && !this.common.isEmpty(msg.company_data.strategy)) {
+                let dataId = msg.company_id;
+                if(this.currentId == dataId){
+                  this.StrategyData = [];
+                  this.StrategyData = msg.company_data.strategy
+                  this.ShowStrategyData = true;
+                  this.checkPPTandREQData('Strategy','','if_case')
+                }
             } else {
               this.Strategyhasdat = true;
               this.ShowStrategyData = true;
@@ -333,7 +332,11 @@ export class CompanyinfoComponent implements OnInit {
             msg = Object.assign({},data);
 
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)) {
-              
+              console.log('this.id',msg)
+                let dataId = msg.company_id;
+                if(this.currentId == dataId){
+                  console.log('yes in');
+                }
               this.sharePointData = [];
               this.sharePointData = msg.data;
               this.showsharePoint = true;

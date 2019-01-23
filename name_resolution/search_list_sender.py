@@ -364,6 +364,7 @@ class Sender(object):
         # mongo_obj.close()
         channel = json_data.get("channel","")
         if channel not in ["SFB","sfb_online"]:#channel != "SFB" :
+            self.emit_company_data(comp_data[0], json_data)
             self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
@@ -377,7 +378,6 @@ class Sender(object):
             self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
             self.gm_client.submit_job("swot_strategy", json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("tata_ppt", json.dumps(data_to_send), background = True)
-            self.emit_company_data(comp_data[0], json_data)
             print "<<====== Background call to all tab workers...!! ======>>"
             if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
                 # self.call_top_companies(json_data,data_to_send)
@@ -420,7 +420,8 @@ class Sender(object):
                 "logo_path": company_dict.get("logo_path",""),
                 "opportunities_in_pipelines": 0,
                 "mrc":0,
-                "opportunity_page_flag": self.opportunity_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
+                "opportunity_page_flag": self.opportunity_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"]),
+                "company_id": company_dict["id"]
                 }
             if data_to_send["opportunity_page_flag"]:
                 opportunities = self.opportunity_obj.get_opportunities(company_dict["SFAccounts_Id"], json_data["email_id"])
@@ -435,7 +436,7 @@ class Sender(object):
                 data_to_send["logo_path"] = "logo_images/company.jpg"
             data_to_send["logo_path"] = "../../../" + data_to_send["logo_path"]
             socketIO.emit("logo_and_opp", data_to_send)
-            # print "Logo and opportunities emitted to ui",data_to_send
+            print "Logo and opportunities emitted to ui",data_to_send
         except Exception as e:
             print "Error in emit_company_data:\n", traceback.format_exc(), e
 

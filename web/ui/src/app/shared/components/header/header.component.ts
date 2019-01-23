@@ -67,6 +67,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   count= 0
 
   pptSubscription : Subscription;
+  currentId: string;
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -189,11 +190,15 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }else{
             this.pptSubscription = this.opService.getpptData().subscribe(data => {
               if(!this.common.isEmpty(data)){
-                this.showpptBnt = this.common.isEmpty(data['last_generated']);
-                this.ResData = data['last_generated'];
-                this.responseText = data['response'];
-                this.pptPath = data['last_generated']['path'];
-                this.pptDataloaded = true;
+                let dataId = data['company_id'];
+                this.currentId = this.common.getCompanyId();
+                if( this.currentId == dataId){
+                  this.showpptBnt = this.common.isEmpty(data['last_generated']);
+                  this.ResData = data['last_generated'];
+                  this.responseText = data['response'];
+                  this.pptPath = data['last_generated']['path'];
+                  this.pptDataloaded = true;
+                }
               }else{
                 this.pptDataloaded = false;
               }

@@ -25,7 +25,8 @@ export class IctComponent implements OnChanges {
     plugins: {
       labels: {
         render: function (args) {
-          return  args.value+'%';
+          // return  args.value+'%';
+          return  args.value;
         },
         fontSize: 8,
         fontColor: '#333',
@@ -53,7 +54,7 @@ export class IctComponent implements OnChanges {
   functionTotal: any;
 
   constructor(private common: CommonServiceService) {
-  } 
+  }
 
   ngOnChanges(changes: SimpleChanges){
 
@@ -167,8 +168,8 @@ export class IctComponent implements OnChanges {
     for (let j = 0; j < e.length; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
-        this.channelChartData.push(e[j].y);
-      }else{        
+        this.channelChartData.push(e[j].value);
+      }else{
         this.functionTotal = e[j].y;
       }
     }
@@ -187,7 +188,7 @@ export class IctComponent implements OnChanges {
       if(e[j].name != "Total ICT Expenditure") {
         this.functionChartLabels.push(e[j].name);
 
-        this.functionChartData.push(e[j].y);
+        this.functionChartData.push(e[j].value);
       }else{
         this.functionTotal = e[j].y;
       }

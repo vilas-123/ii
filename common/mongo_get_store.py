@@ -1338,3 +1338,10 @@ class MongoGetStore(object):
         except Exception as e:
             print "Error in sfdc_rule_validation:\n", traceback.format_exc(), e
         return valid_ids
+    
+    def UpdateCompanyDictSFDC(self,sfdc_id,response_json):
+        try:
+            source_collection = self.source_db["tata_company_search_sfdc"]
+            source_collection.update({"SFAccounts_Id":sfdc_id},response_json,upsert=True)
+        except:
+            print "\t\t Exception in CheckSFDCDb: ",traceback.format_exc()

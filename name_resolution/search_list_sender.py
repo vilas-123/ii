@@ -522,7 +522,98 @@ class Sender(object):
         except Exception:
             print traceback.format_exc()
         return search_resources_keys
-
+    
+    def storeInMongo(self,company_data,timestamp):
+        try:
+            data_to_mongo = {
+                "operation" : "storeNameResolution",
+                "collection_name" : "finalizer_issue" ,
+                "SFAccounts_Name" :  company_data["SFAccounts_Name"],
+                "SFAccounts_Id" : company_data["SFAccounts_Id"],
+                "crawl_timestamp" : str(timestamp),
+                "source_name" : "merging_issue"
+            }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+            
+    def merge_sfdc_data(self,stored_data,merged_data,timestamp):
+        try:
+            version_data = stored_data.get("version",[])
+            version_data = sorted(version_data,key = lambda x: x["timestamp"],reverse = True)
+            merged_data["version"] = list(version_data)
+            keys_completed = []
+            if version_data:
+                for version_dict in version_data:
+                    if "." in version_dict["key"] and version_dict["by"] not in ["ASMI"]:
+                        outer_key,inner_key = version_dict["key"].split(".")
+                        if version_dict["updated"] and version_dict["key"] not in keys_completed:
+                            merged_data[outer_key][inner_key] = version_dict["updated"]
+                            keys_completed.append(outer_key+"."+inner_key)
+        
+                        elif not version_dict["updated"] and version_dict["key"] not in keys_completed:
+                            merged_data[outer_key].pop(inner_key,None)
+                            keys_completed.append(outer_key+"."+inner_key)
+                        
+                    elif "." not in version_dict["key"] and version_dict["by"] not in ["ASMI"]:
+                        key = version_dict["key"]
+                        if version_dict["key"] not in keys_completed:
+                            merged_data[key] =  version_dict["updated"]
+                            keys_completed.append(key)
+            for key,value in merged_data.items():
+                version_dict = {}
+                if not (isinstance(value,dict) or isinstance(value,list)):
+                    if stored_data[key] != value:
+                        version_dict["key"] = key
+                        version_dict["previous"] = stored_data[key]
+                        version_dict["updated"] = merged_data[key]
+                        version_dict["timestamp"] = timestamp
+                        version_dict["by"] = "ASMI"
+                        merged_data["version"].append(version_dict)
+                        
+                elif isinstance(value,dict):
+                    parent_key = key
+                    stored_value = stored_data.get(parent_key,{})
+                    stored_keys = stored_value.keys()
+                    merged_keys = value.keys()
+                    all_keys = list(set(stored_data[key].keys() + value.keys()))
+                    keys_left = list(set(stored_data[key].keys()) ^ set(value.keys()))
+                    common_keys = list(set(stored_data[key].keys()).intersection(set(value.keys())))
+                    for inner_key in all_keys:
+                        version_dict = {}
+                        if  inner_key in keys_left and inner_key in stored_keys and inner_key not in merged_keys:
+                            version_dict["key"] = parent_key+"."+inner_key
+                            version_dict["previous"] = stored_data[parent_key][inner_key]
+                            version_dict["updated"] = ""
+                            version_dict["timestamp"] = timestamp
+                            version_dict["by"] = "ASMI"
+                            merged_data["version"].append(version_dict)
+                    
+                        elif inner_key in keys_left and inner_key in merged_keys and inner_key not in stored_keys:
+                            version_dict["key"] = parent_key+"."+inner_key
+                            version_dict["previous"] = ""
+                            version_dict["updated"] = merged_data[parent_key][inner_key]
+                            version_dict["timestamp"] = timestamp
+                            version_dict["by"] = "ASMI"
+                            merged_data["version"].append(version_dict)
+                        
+                        elif inner_key in common_keys:
+                            merged_value = merged_data[parent_key][inner_key]
+                            stored_value = stored_data[parent_key][inner_key]
+                            if merged_value != stored_value:
+                                version_dict["key"] = parent_key+"."+inner_key
+                                version_dict["previous"] = stored_value
+                                version_dict["updated"] = merged_value
+                                version_dict["timestamp"] = timestamp
+                                version_dict["by"] = "ASMI"
+                                merged_data["version"].append(version_dict)
+        except Exception:
+            self.storeInMongo(stored_data,timestamp)
+            merged_data = stored_data
+        return merged_data
+    
     def main(self, gjob, gdata):
         print "in sender"
         try:
@@ -543,6 +634,7 @@ class Sender(object):
                 search_resources.update(json_data["search_resources"])
             else:
                 companies_list = companies_.values()
+            
             if search_resources:
                 for company_dict in companies_list:
                     company_search_results = self.searchResults(company_dict, search_resources)
@@ -554,7 +646,18 @@ class Sender(object):
                         matched_search_dict["unique_ids"] = company_dict["unique_ids"]
                     if "unique_ids" in matched_search_dict_:
                         del matched_search_dict_["unique_ids"]
-                    self.mongo_obj.save_company_dict(matched_search_dict_)
+                    # self.mongo_obj.save_company_dict(matched_search_dict_)
+                    #######################FAILED NAME RESOLUTION START##############
+                    affected_account = self.mongo_obj.get_company_dict(matched_search_dict['SFAccounts_Id'])
+                    if affected_account:
+                        print "AFFECTED ACCOUNT FOUND"
+                        account_update = self.merge_sfdc_data(affected_account,matched_search_dict_,int(time.time()))
+                        self.mongo_obj.UpdateCompanyDictSFDC(matched_search_dict['SFAccounts_Id'],account_update)
+                    else:
+                        print "NEW ACCOUNT"
+                        self.mongo_obj.save_company_dict(matched_search_dict_)
+                    
+                    ######################FAILED NAME RESOLUTION END##############
                     if matched_search_dict["id"] not in map(lambda x:x["id"], results):
                         results.append(matched_search_dict)
                     if self.display_company_options:
@@ -596,7 +699,17 @@ class Sender(object):
                             }}
                         )
     
-                if (json_data.get("account_id","") and sfdc_companies):
+                ################# V1 SECTION ############################
+                if json_data["email_id"] == "asmiv1@test.com":
+                    if sfdc_companies or results:
+                        self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
+                        json_data["company_dict"] = sfdc_companies[0] if sfdc_companies else results[0]
+                        self.loadrunner(json_data)
+                    else:
+                        data_to_ui = {"session_id":json_data["uId"],"search_results":results}
+                        socketIO.emit("platform_return_data",data_to_ui)
+                ################ V1 SECTION ENDS ########################
+                elif (json_data.get("account_id","") and sfdc_companies):
                     json_data["company_dict"] = sfdc_companies[0]
                     self.loadrunner(json_data)
                 else:
@@ -604,21 +717,6 @@ class Sender(object):
                     landing_page_data.update({"sId":json_data["uId"]})
                     socketIO.emit('landing_page_data', landing_page_data)
                     print "Landing page data emitted..!!"
-                ################# V1 SECTION ############################
-                if json_data["email_id"] == "asmiv1@test.com":
-                    if sfdc_companies or results_:
-                        self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results_))
-                        json_data["company_dict"] = sfdc_companies[0] if sfdc_companies else results_[0]
-                        self.loadrunner(json_data)
-                    else:
-                        data_to_ui = {"session_id":json_data["uId"],"search_results":results_}
-                        socketIO.emit("platform_return_data",data_to_ui)
-                ################ V1 SECTION ENDS ########################
-                    # if len(sfdc_companies) == 1:
-                    #     json_data["company_dict"] = sfdc_companies[0]
-                    #     self.loadrunner(json_data)
-                    # else:
-                    #     print "More than 1 company found: ", map(lambda x:x["company_name"], sfdc_companies)
     
                 if not results_ and channel not in ["SFB","sfb_online"]:
                     coverage_data = {'query':json_data.get('query',''),'channel': 'ui'}

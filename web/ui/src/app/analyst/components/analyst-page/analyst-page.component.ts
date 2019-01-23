@@ -491,5 +491,6 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   //redirect opportunity details page
   showOpportunityDetails(item){
     this.router.navigate(['/show-opportunities/'+item.account_id+'/'+item.opportunity_id]);
+    this.common.setoppId(item.opportunity_id);
   }
 }

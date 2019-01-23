@@ -45,7 +45,7 @@ class companySearchResultsZauba(Helper):
         try:
             data_to_mongo = {
                 "operation" : "storeNameResolution",
-                "collection_name" : "nameresolution_fizzle" ,
+                "collection_name" : "source_issue" ,
                 "SFAccounts_Name" :  company_data["SFAccounts_Name"],
                 "SFAccounts_Id" : company_data["SFAccounts_Id"],
                 "crawl_timestamp" : str(timestamp),

@@ -203,6 +203,34 @@ class IctPivotalCrawler(object):
             print "\n Error in processICT : ", traceback.format_exc()
         return bySegement, by_function
 
+
+    def Calculatevalue(self,data_to_convert):
+        total_value = [dicts['y'] for dicts in data_to_convert if dicts["name"] =="Total ICT Expenditure"]
+        if total_value: total_value = float(total_value[0])/1000000
+        try:
+            percentage = 0.0
+            other_flag = False
+            if total_value:
+                for each in data_to_convert:
+                    if each['name'] not in["Total ICT Expenditure"] and 'value' not in each:
+                        if each['name'].lower() in ['others','other']: other_flag = True
+                        value = round(float((total_value)*(float(each['y'])/100.00)),2)
+                        each.update({'value':value})
+                        percentage = percentage + float(each['y'])
+                    else:
+                        each.update({"y":round(total_value,3)})
+            if percentage!=100.00 and not other_flag:
+                rem_percentage = 100.00 - percentage
+                value = round(float((total_value)*(float(each['y'])/100.00)),2)
+                name = 'Others'
+                data_to_convert.append({'value':value,'name':name,'y':rem_percentage})
+
+
+        except Exception as e:
+            print "\n Error in Calculatevalue:",traceback.format_exc()
+        return data_to_convert
+
+
     def processCountryITC(self, duns_id, timestamp,spend_country_data):
         country_list = []
         dump_mongo_list = []
@@ -216,6 +244,7 @@ class IctPivotalCrawler(object):
                     country_mapping["duns"] = duns_id
                     country_list.append(country_mapping)
                     bySegement, by_function = self.processICT(country_spend)
+                    by_function = self.Calculatevalue(by_function)
                     company_data = {
 
                         "byFunction":by_function,
@@ -240,7 +269,7 @@ class IctPivotalCrawler(object):
         if isinstance(data,list) and [each for each in data if each.get('y','')]:status=True
         if isinstance(data,dict ) and {key:val for key,val in data.items() if val.get('value','') or [each.get('value') for each in val.get('subSegment',{}) if each.get('value')]} : status=True
         return status
-    
+
     def ictPivotalCrawler(self,  job, gearman_job):
         print "\n inside ictPivotalCrawler......"
         json_data = json.loads(gearman_job.data)
@@ -269,9 +298,9 @@ class IctPivotalCrawler(object):
             SFAccounts_Name = company_dict[0].get('SFAccounts_Name','')
             SFAccounts_Id = company_dict[0].get('SFAccounts_Id','')
         else: SFAccounts_Name , SFAccounts_Id = "" , ""
-        
+
         try:
-            
+
             bySegement_data_found_status,byFunction_data_found_status = False,False
             if SFAccounts_Name:
                 spend_data = self.mongo_obj.getSpendViewDocument(SFAccounts_Name)
@@ -285,15 +314,18 @@ class IctPivotalCrawler(object):
                 else : byFunction_data_found_status = True
             if "company_data" in json_data and json_data["company_data"] and "duns" in json_data["company_data"][0] and (not bySegement_data_found_status or not byFunction_data_found_status):
                 duns_id = json_data["company_data"][0]["duns"]
-                spend_data,spend_country_data = self.arbiter(duns_id,recrawler_status)
+                spend_data_,spend_country_data = self.arbiter(duns_id,recrawler_status)
+                if not spend_data:spend_data = spend_data_
                 if spend_data:
                     bySegement, by_function = self.processICT(spend_data)
                     source_link = "https://client-beta.pivotal.iq/#/company/" + str(duns_id) + "/spendview"
                     country_list , dump_mongo_list = self.processCountryITC(duns_id, timestamp,spend_country_data)
-            
+
             if any([by_function, bySegement, dump_mongo_list,SpendView_bySegement,SpendView_byFunction]):
                 print "SpendView_byFunction" if SpendView_byFunction else "by_function"
-                print "SpendView_bySegement" if SpendView_byFunction else "bySegement"
+                print "SpendView_bySegement" if SpendView_bySegement else "bySegement"
+                if SpendView_byFunction:
+                    SpendView_byFunction = self.Calculatevalue(SpendView_byFunction)
                 company_data = {
                     "ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_pivotal" : {
                         "byFunction": SpendView_byFunction if SpendView_byFunction else by_function,

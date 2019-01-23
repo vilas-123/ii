@@ -294,18 +294,19 @@ class ICP_DATA(object):
         icp_fitment_value = "0"
         score = float(score)
         try:
-            if "icp_fitment" in erg_product:
-                for key,each in erg_product["icp_fitment"].items():
-                    list_ = each.split('-')
-                    if len(list_)==1 and '+' in list_[0]:
-                        value = float(list_[0].split('+')[0])
-                        if float(score)>=value:
-                            icp_fitment_value = key
-                    else:
-                        value_1 = float(list_[0])
-                        value_2 = float(list_[1])
-                        if score>=value_1 and score<value_2:
-                            icp_fitment_value = key
+            if score:
+                if "icp_fitment" in erg_product:
+                    for key,each in erg_product["icp_fitment"].items():
+                        list_ = each.split('-')
+                        if len(list_)==1 and '+' in list_[0]:
+                            value = float(list_[0].split('+')[0])
+                            if float(score)>=value:
+                                icp_fitment_value = key
+                        else:
+                            value_1 = float(list_[0])
+                            value_2 = float(list_[1])
+                            if score>=value_1 and score<value_2:
+                                icp_fitment_value = key
         except Exception:
             print traceback.format_exc()
 
@@ -351,8 +352,8 @@ class ICP_DATA(object):
     def modify_blended_intent(self, diary, data_to_send):
         blended_intent = []
         try:
-            intent_data = deepcopy(diary['icp_prediction']['blended_intent']['intent_data'])
-            flat_intent_list = sum(sum([i.values() for i in intent_data.values()], []),[])
+            intent_data = deepcopy(diary['icp_prediction']['blended_intent'])
+            flat_intent_list = sum(sum([i.values() for i in intent_data["intent_data"].values()], []),[])
             # ['Project_ID', 'end_date', 'Website_Intent_Locations', 'Intent_Topic', 'Response', 'B2B_Intent_Locations', 'B2B Intent', 'Account_Name', 'Website Intent', 'Weekly_Status', 'Intent_Category', 'start_date', 'Final_Category']
             for d in flat_intent_list:
                 try:
@@ -370,7 +371,7 @@ class ICP_DATA(object):
 
             diary['icp_prediction']['blended_intent']['intent_data'] = blended_intent
             if intent_data:
-                data_to_send["blended_intent"] = {"intent_data": intent_data}
+                data_to_send["blended_intent"] = intent_data
         except Exception as e:
             print "Error in modify_blended_intent:\n", traceback.format_exc(),e
 
@@ -544,6 +545,17 @@ class ICP_DATA(object):
                 print traceback.format_exc()
         # print json.dumps(diary["icp_prediction"]["icp_data"],indent =4)
 
+    def get_data_requests(self, instant, data_to_send):
+        print "\tCall sent to get data requests"
+        data_to_send = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+            "operation":"getPropensityDataRequests",
+            "account_id": instant["sfdc_id"],
+            "email_id": instant["email_id"],
+            "user_type": instant["user_type"],
+            "data_dict": data_to_send,
+            }),background=False).result)
+        return data_to_send
+
     def storeInMongo(self,diary,data_to_send = {}):
         try:
             data_to_mongo = {
@@ -613,6 +625,7 @@ class ICP_RULES(object):
             elif region_rec.lower() =="mecca" and region_check.lower() =="mecaa":
                 diary["icp_prediction"]["icp_data"]["hq_region"] = "MECCA"
                 matched_region = True
+            
         except Exception:
             exception_import_pdb()
         return matched_region
@@ -1417,11 +1430,13 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
+                data_to_send = self.get_data_requests(instant, data_to_send)
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
                 print "Emitted to UI..!!", instant["socket_id"]
             else:
                 for user_data in instant["response_to"]:
+                    data_to_send = self.get_data_requests(user_data, data_to_send)
                     data_to_send["sId"] = user_data["socket_id"]
                     socketIO.emit('propensity_grid_data', data_to_send)
                     print "Emitted to UI..!!", user_data["socket_id"]
@@ -1442,10 +1457,12 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                         rulebase_score = {}
                         applicable_rules,rules_blank_cond= self.rulesExtractor(erg_product)
                         # print "--P---",erg_product["Product"], " -->>-- ",erg_product["Region"]
+                        # print "--select--",json.dumps(applicable_rules,indent =4 )
                         # print "--++---"*7
                         for each_applicable in applicable_rules:
                             self.applicable_rules_map[each_applicable](diary,dict(erg_product),rulebase_score)
                         score,rulebase_score_ = self.return_icp_score(rulebase_score)
+                        # print "score :",score
                         star = self.return_icp_star(erg_product,score)
                         # print "Star :",star
                         # print json.dumps(rulebase_score, indent =2)
@@ -1474,6 +1491,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
                 if data_to_send["propensity_grid_matrix"].get("y","") != 1:
                     data_to_send["all_product_names"] = list(set(map(lambda x:x['Product'], self.icp_consolidated)) - set(data_to_send["product_propensity_grid"].keys()))
+
                 # print json.dumps({
                 #     "product_propensity_grid" : data_to_send["product_propensity_grid"],
                 #     "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"]
@@ -1493,13 +1511,40 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         if False:
             mongo_data = [
                 {
-                    "no_of_offices_in_france" : "0", "global_250" : "No", "total_no_of_offices" : "130","hq_country" : "USA", "no_of_offices_in_india" : "1","no_of_offices_in_nordics" : "0",
-                    "account_name" : "Qualys Security Techservices Private Limited", "salesgroup" : "","apac_region_presence_no_of_offices" : "0", "no_of_offices_in_mecaa_region" : "0",
-                    "turnover_mn" : "197.9", "no_of_offices_in_north_america" : "0","no_of_countries" : "130", "no_of_offices_in_hongkong" : "0","account_id" : "00120000018QKW0",
-                    "no_of_offices_in_australia" : "0", "no_of_offices_in_singapore" : "0", "no_of_offices_in_uk" : "0", "no_of_offices_in_japan" : "0", "americas_region_presence_no_of_offices" : "0",
-                    "no_of_offices_in_rest_of_apac" : "0", "no_of_offices_in_south_america" : "0", "no_of_offices_in_rest_of_europe" : "0","remarks" : "",
-                    "segment" : "Enterprise", "account_owner_region" : "India","account_rtm" : "Partner", "europe_region_presence_no_of_offices" : "0","ict_spending__mn" : "",
-                    "employees" : "1001", "et500_yes_no" : "No","industry" : "Information Technology", "no_of_offices_in_germany" : "0", "hq_region" : "India"
+                    "ict_spending__mn" : "",
+                    "americas_region_presence_no_of_offices" : "0",
+                    "hq_region" : "Americas",
+                    "no_of_offices_in_france" : "0",
+                    "no_of_offices_in_india" : "0",
+                    "total_no_of_offices" : "1",
+                    "hq_country" : "Trinidad",
+                    "no_of_countries" : "1",
+                    "et500_yes_no" : "No",
+                    "account_name" : "103FM",
+                    "turnover_mn" : "",
+                    "segment" : "Enterprise",
+                    "no_of_offices_in_mecaa_region" : "0",
+                    "no_of_offices_in_australia" : "0",
+                    "no_of_offices_in_north_america" : "1",
+                    "global_250" : "No",
+                    "no_of_offices_in_hongkong" : "0",
+                    "account_id" : "0010O00001iMQhh",
+                    "no_of_offices_in_singapore" : "0",
+                    "no_of_offices_in_uk" : "0",
+                    "no_of_offices_in_japan" : "0",
+                    "salesgroup" : "103FM",
+                    "no_of_offices_in_south_america" : "0",
+                    "no_of_offices_in_rest_of_europe" : "0",
+                    "remarks" : "",
+                    "apac_region_presence_no_of_offices" : "0",
+                    "account_owner_region" : "Americas",
+                    "account_rtm" : "New Logo",
+                    "europe_region_presence_no_of_offices" : "0",
+                    "employees" : "",
+                    "no_of_offices_in_nordics" : "0",
+                    "no_of_offices_in_rest_of_apac" : "0",
+                    "industry" : "Media & Entertainment",
+                    "no_of_offices_in_germany" : "0"
                 }
             ]
         if mongo_data:

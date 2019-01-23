@@ -24,14 +24,14 @@ export class ProductPropensityGridComponent implements OnInit {
   headSpace: number;
   accId = 0;
   opSubscription : Subscription;
-   
+
   logo: any = '';
   account_name: any = '';
   lob_names: any = [];
   products: any = [];
   productsHasData: boolean = false;
   commonLength:number = 4;
-  ppr_count: any = 0; 
+  ppr_count: any = 0;
   ictData: any;
   opportunityId: any;
   total_ict_expenditure: any;
@@ -122,9 +122,9 @@ export class ProductPropensityGridComponent implements OnInit {
 
   all_product_names = [];
   dataReq: any;
-  
-  
-  constructor( 
+
+
+  constructor(
       private scrollService: ScrollToService,
       private propensityService:ProductPropensityGridService,
       private route: ActivatedRoute,
@@ -135,7 +135,7 @@ export class ProductPropensityGridComponent implements OnInit {
       private router: Router,
       ){ }
 
-  ngOnInit() {  
+  ngOnInit() {
     let localData = <any>{};
     localData = this.common.getLocalData(0);
     this.userType = localData.usertype;
@@ -167,16 +167,17 @@ export class ProductPropensityGridComponent implements OnInit {
       this.headSpace = this.headerHt;
     }
     this.classAddRemovefun('segment', 'add');
-    
+
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
         this.accId = params['id'];
         let sendquery = {"query": "", "account_id": params['id'],'page':'propensity_page'};
         this.propensityService.sendInit(sendquery);
-        //get PropensityData 
-        
+        //get PropensityData
+
         this.HeadReq = this.opSubscription = this.propensityService.getPropensityData().subscribe(
           (msg: any)  => {
+
             this.commonLoader = false  ;
               console.log('getPropensityData==>',msg);
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
@@ -191,16 +192,16 @@ export class ProductPropensityGridComponent implements OnInit {
                 }
 
                 //show data_requests
-                if(!this.common.isEmpty(msg.propensity_data.header_data.data_requests)){                  
-                  setTimeout(() => {
-                    this.data_requests(msg.propensity_data.header_data.data_requests);
-                  }, 4000);
-                  
-                }else{
-                  setTimeout(() => {
-                    this.data_requests(null);
-                  }, 4000);
-                }
+                // if(!this.common.isEmpty(msg.propensity_data.header_data.data_requests)){
+                //   setTimeout(() => {
+                //     this.data_requests(msg.propensity_data.header_data.data_requests);
+                //   }, 4000);
+                //
+                // }else{
+                //   setTimeout(() => {
+                //     this.data_requests(null);
+                //   }, 4000);
+                // }
 
                 if(!this.common.isEmpty(msg.propensity_data.header_data.logo_path)){
                   this.logo = msg.propensity_data.header_data.logo_path;
@@ -215,55 +216,75 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.marketingHasData = true;
                   this.marketingData = msg.propensity_data.marketing_touch_data;
                   // console.log()
+                  this.checkReqData('Marketing Campaings');
                 }else{
                   this.marketingHasData = false;
-                  this.toRequestSentDataArrFun({name:'Marketing Campaigns',key:'marketing_touch_data'});
+                  this.newDataReqArr.push({name:'Marketing Campaigns',key:'marketing_touch_data', newArray:[]});
                 }
                 if(!this.common.isEmpty(msg.propensity_data.header_data.ppr_count)){
                   this.ppr_count = msg.propensity_data.header_data.ppr_count;
                 }
 
-                
+
 
                 // to get vendor_data data
-                if (!this.common.isEmpty(msg.propensity_data.vendor_data)) {
+                if (!this.common.isEmpty(msg.propensity_data.vendor_data) && (Object.keys(msg.propensity_data.vendor_data).length > 1)) {
+                  console.log("ggg", msg.propensity_data.vendor_data);
                   this.vendorData = msg.propensity_data.vendor_data;
                   this.setVendorData(this.vendorData,false);
                   //show recommendation
                   this.hidevender = false;
+                  this.checkReqData('Vendor Landscape');
                 } else {
                   this.hidevender = true;
-                  this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data'});
+                  // this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data'});
+                  if(!this.common.isEmpty(msg.propensity_data)
+                  && !this.common.isEmpty(msg.propensity_data.data_requests)){
+                    this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data', 'newArray':msg.propensity_data.data_requests});
+                  } else {
+                    this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data', 'newArray':[]});
+                  }
                 }
-                
 
                 // to get contracts data
                 if (!this.common.isEmpty(msg.propensity_data.contracts_info)
-                && (!this.common.isEmpty(msg.propensity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.propensity_data.contracts_info.contracts)) ) {
+                && (!this.common.isEmpty(msg.propensity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.propensity_data.contracts_info.contracts)) && Object.keys(msg.propensity_data.contracts_info).length > 1) {
                   this.contracts_info_data = msg.propensity_data.contracts_info;
                   this.createContractTable(this.contracts_info_data);
                   this.hidecontractict = false;
-
+                  this.checkReqData('Contracts Info');
                 } else {
                   this.hidecontractict = true;
-                  this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
+                  // this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
+                  if(!this.common.isEmpty(msg.propensity_data.contracts_info)
+                  && !this.common.isEmpty(msg.propensity_data.contracts_info.data_requests)){
+                    this.toRequestSentDataArrFun({name:'Contracts Info',key:'contracts_info', 'newArray':msg.propensity_data.contracts_info.data_requests});
+                  } else {
+                    this.toRequestSentDataArrFun({name:'Contracts Info',key:'contracts_info', 'newArray':[]});
+                  }
                 }
-                
+
                 if(!this.hidevender || !this.hidecontractict){
                   this.contractsinfoHasData = true;
                 }else{
                   this.contractsinfoHasData = false;
                 }
                  // to get products_sold_data
-                 if(!this.common.isEmpty(msg.propensity_data.products_sold_data)){
+                 if(!this.common.isEmpty(msg.propensity_data.products_sold_data) && Object.keys(msg.propensity_data.products_sold_data).length > 1){
                   this.RelationshipHasdata = true;
                   // debugger;
                   this.relationshipDataTable = msg.propensity_data.products_sold_data;
 
-                  
+                  this.checkReqData('Relationship Summary');
                  } else {
                   this.RelationshipHasdata = false;
-                 this.toRequestSentDataArrFun({name:'Relationship Summary',key:'products_sold_data'});
+                 // this.toRequestSentDataArrFun({name:'Relationship Summary',key:'products_sold_data'});
+                   if(!this.common.isEmpty(msg.propensity_data.products_sold_data)
+                   && !this.common.isEmpty(msg.propensity_data.products_sold_data.data_requests)){
+                     this.toRequestSentDataArrFun({name:'Relationship Summary',key:'products_sold_data', 'newArray':msg.propensity_data.products_sold_data.data_requests});
+                   } else {
+                     this.toRequestSentDataArrFun({name:'Relationship Summary',key:'products_sold_data', 'newArray':[]});
+                   }
                  }
 
 
@@ -279,7 +300,8 @@ export class ProductPropensityGridComponent implements OnInit {
         //get IctData data
         this.ictReq = this.opSubscription = this.propensityService.getIctData().subscribe(
           (msg: any)  => {
-            // console.log('getIctData==>',msg);
+            console.log('getIctData==>',msg);
+
             if(!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.ict_data)
                 && !this.common.isEmpty(msg.ict_data.company_data)
@@ -291,68 +313,97 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                 this.ICThasdata = false;
+                this.checkReqData('IT Spends & Priorities');
               } else {
                 this.ICThasdata = true
                 this.ictDataLoaded = true;
-                this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
+                // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
+                if(!this.common.isEmpty(msg.ict_data)
+                && !this.common.isEmpty(msg.ict_data.data_requests)){
+                  this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure', 'newArray':msg.ict_data.data_requests});
+                } else {
+                  this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure', 'newArray':[]});
+                }
               }
           });
 
           //get chart data
          this.charReq = this.opSubscription = this.propensityService.getChartData().subscribe(
             (msg: any)  => {
-              
+
                 console.log('blended_intent=======>',msg);
-              
+
               // to get Intent chart data
               if (!this.common.isEmpty(msg.blended_intent)
-              && ( !this.common.isEmpty(msg.blended_intent.analyst_recommendations)
-              || !this.common.isEmpty(msg.blended_intent.intent_data) )) {
+              && !this.common.isEmpty(msg.blended_intent.intent_data) ) {
 
                   this.intentChart = msg.blended_intent;
                   this.weeklyHasData = false;
-
+                  this.checkReqData('Weekly Intent Chart');
               } else {
                 this.weeklyHasData = true;
-                this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
+                // this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
+                if(!this.common.isEmpty(msg.blended_intent)
+                && !this.common.isEmpty(msg.blended_intent.data_requests)){
+                  this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'blended_intent', 'newArray':msg.blended_intent.data_requests});
+                } else {
+                  this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'blended_intent', 'newArray':[]});
+                }
+
               }
 
-              if(!this.common.isEmpty(msg.mql_data)){
+              if(!this.common.isEmpty(msg.mql_data) && (Object.keys(msg.mql_data).length > 1)){
                 this.mqlData = Object.assign({},msg.mql_data);
                 this.setMQLData(this.mqlData);
                 this.mqlloader = false;
                 this.mqlhasdata = false;
+                this.checkReqData('Qualified Leads By Marketing');
               }else {
                 this.mqlhasdata = true;
                 this.mqlloader = false;
-                this.toRequestSentDataArrFun({name:'Qualified Leads By Marketing',key:'mql_data'});
-              }
-              
+                // this.toRequestSentDataArrFun({name:'Qualified Leads By Marketing',key:'mql_data'});
 
-              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid)) {
+                if(!this.common.isEmpty(msg.mql_data)
+                && !this.common.isEmpty(msg.mql_data.data_requests)){
+                  this.toRequestSentDataArrFun({name:'Qualified Leads By Marketing',key:'mql_data', 'newArray':msg.mql_data.data_requests});
+                } else {
+                  this.toRequestSentDataArrFun({name:'Qualified Leads By Marketing',key:'mql_data', 'newArray':[]});
+                }
+
+              }
+
+
+              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && (Object.keys(msg.product_propensity_grid).length > 1)) {
                 this.chartHasData = true;
                 this.chartDataLoaded = true;
                 this.chartData = msg.product_propensity_grid;
                 } else {
-                this.chartHasData = false; 
+                this.chartHasData = false;
                 this.chartDataLoaded = true;
-                this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid'});
+                this.checkReqData('Product Propensity Grid');
+                // this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid'});
+                if(!this.common.isEmpty(msg.product_propensity_grid)
+                && !this.common.isEmpty(msg.product_propensity_grid.data_requests)){
+                  this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid', 'newArray':msg.product_propensity_grid.data_requests});
+                } else {
+                  this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid', 'newArray':[]});
+                }
               }
 
-              if(!this.common.isEmpty(msg.propensity_grid_matrix)){ 
+              if(!this.common.isEmpty(msg.propensity_grid_matrix)){
                 // console.log('propensity_grid_matrix',msg.propensity_grid_matrix)
                 this.matrixOf = msg.propensity_grid_matrix;
               }
 
-              if(!this.common.isEmpty(msg.all_product_names)){ 
-                
+              if(!this.common.isEmpty(msg.all_product_names)){
+
                 this.all_product_names = msg.all_product_names;
                 console.log('all_product_names',this.all_product_names)
               }else{
                 this.all_product_names = [];
               }
 
-              if(!this.common.isEmpty(msg.propensity_grid_matrix)){ 
+              if(!this.common.isEmpty(msg.propensity_grid_matrix)){
                 this.propensityinsights = msg.insights;
               }
 
@@ -365,53 +416,60 @@ export class ProductPropensityGridComponent implements OnInit {
               this.commonLoader = true;
             }
 
-            
+
             clearTimeout(this.clearTime);
             this.clearTime = setTimeout(() => {
               this.feedbackPopup = true;
               this.hideFrom = false;
               this.showFromMsg = false;
-              console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback); 
+              console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback);
             }, 60000);
 
             this.setDefaultTab();
-            
-       }  
+
+       }
     })
   }
 
 
-
-
   toRequestSentDataArrFun (type) {
-    this.toRequestSentDataArr.push(type);
-    console.log('toRequestSentDataArr',this.toRequestSentDataArr);
+
+  this.newDataReqArr.push(type);
+  }
+
+  checkReqData(type){
+    for(var i = 0; i < this.toRequestSentDataArr.length; i++) {
+      if(this.toRequestSentDataArr[i].name == type) {
+        this.toRequestSentDataArr.splice(i, 1);
+          break;
+      }
+    }
   }
 
   // set data requests
-  data_requests(object){
-
-    console.log('object------>',object)
-
-    this.newDataReqArr = []
-    console.log('toRequestSentDataArr',this.toRequestSentDataArr.length);
-    for (let i = 0; i < this.toRequestSentDataArr.length; i++) {
-      console.log('toRequestSentDataArr',this.toRequestSentDataArr[i]);
-      this.newDataReqArr.push({name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: []});
-      if(object !== null){
-        for (const key in object) {
-          if (object.hasOwnProperty(key)) {
-            const vall = object[key];
-            const OBJkey = key;
-            if(OBJkey === this.toRequestSentDataArr[i].key){              
-              this.newDataReqArr[i] = {name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: vall}
-            }
-          }
-        }
-      }
-
-    } 
-  }
+  // data_requests(object){
+  //
+  //   console.log('object------>',object)
+  //
+  //   this.newDataReqArr = []
+  //   console.log('toRequestSentDataArr',this.toRequestSentDataArr.length);
+  //   // for (let i = 0; i < this.toRequestSentDataArr.length; i++) {
+  //   //   console.log('toRequestSentDataArr',this.toRequestSentDataArr[i]);
+  //   //   this.newDataReqArr.push({name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: []});
+  //   //   if(object !== null){
+  //   //     for (const key in object) {
+  //   //       if (object.hasOwnProperty(key)) {
+  //   //         const vall = object[key];
+  //   //         const OBJkey = key;
+  //   //         if(OBJkey === this.toRequestSentDataArr[i].key){
+  //   //           this.newDataReqArr[i] = {name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: vall}
+  //   //         }
+  //   //       }
+  //   //     }
+  //   //   }
+  //   //
+  //   // }
+  // }
 
   // set set data req
   sendDataReq(tag, item,ArrData){
@@ -466,7 +524,7 @@ export class ProductPropensityGridComponent implements OnInit {
         }
     }
   }
-  
+
 
   onSubmit(f: NgForm) {
     // console.log('==========>',f);
@@ -490,7 +548,7 @@ export class ProductPropensityGridComponent implements OnInit {
     }, 3000);
   }
 
-  
+
 
   ngOnDestroy()	{
 
@@ -505,17 +563,17 @@ export class ProductPropensityGridComponent implements OnInit {
   public setMQLData(data){
     this.mqlArr = []
     for (const key in data) {
-      if (data.hasOwnProperty(key)) {
+      if (data.hasOwnProperty(key) && key != 'data_requests') {
         this.mqlArr.push({name: key,vall:data[key]});
       }
     }
     console.log('mqlArr=====>',this.mqlArr);
   }
- 
+
   public createContractTable(object){
     // console.log('contracts_info_data',object);
     for (const key in object) {
-      if (object.hasOwnProperty(key) && (key != "analyst_recommendations")) {
+      if (object.hasOwnProperty(key) && (key != "analyst_recommendations") && key != 'data_requests') {
         const keyValue = key;
         this.contractsKey.push(keyValue);
         this.contractHeadings[keyValue] = [];
@@ -536,7 +594,7 @@ export class ProductPropensityGridComponent implements OnInit {
     }
     return headings;
   }
-  
+
 
 
   VendorType(e,type) {
@@ -558,7 +616,7 @@ export class ProductPropensityGridComponent implements OnInit {
     this.productCategaryArr = [];
     this.accountsInfoArr = [];
     for (const key in object) {
-      if (!this.common.isEmpty(key) && key != "analyst_recommendations" && key != "default_filter_value") {
+      if (!this.common.isEmpty(key) && key != "analyst_recommendations" && key != "default_filter_value" && key != 'data_requests') {
         this.vendersFiltertArr.push(key)
         let productTempArr = object[key]['product_categories'];
         let accountsTempArr = object[key]['accounts_info'];
@@ -703,7 +761,7 @@ export class ProductPropensityGridComponent implements OnInit {
             this.router.navigate([], { queryParams: { tUrl: window.location.href }, queryParamsHandling: 'merge' });
       }
     }
-  
+
     sendTrackStatus(tagName){
       let data = {};
       data['tabname'] = tagName;
@@ -713,16 +771,16 @@ export class ProductPropensityGridComponent implements OnInit {
       data['source'] = this.sourceFlag;
       data['emailerId'] = this.emailerId;
       this.opService.saveTrcking(data)
-  
+
       if(this.sourceFlag != 'web'){
         this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
       }
-  
+
       if(!this.common.isEmpty(this.emailerId))
       {
         this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
       }
-  
+
       this.setTurlInParam();
     }
 
@@ -742,7 +800,7 @@ export class ProductPropensityGridComponent implements OnInit {
               this.contractsKeySelected = this.contractsKey;
             }
           break;
-  
+
         default:
           break;
       }
@@ -821,7 +879,7 @@ export class ProductPropensityGridComponent implements OnInit {
       }, 400);
     }
   }
-  
+
 
 
 

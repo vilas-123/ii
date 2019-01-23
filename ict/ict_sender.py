@@ -140,7 +140,7 @@ class IctSender(object):
         try:
             data_key = filter(lambda key : "ict@#@upvote:" in key , data_dict.keys())
             diff_proc = ["country_segment_list"]
-            ignore_it = ["source_link","country_segment_list"]
+            ignore_it = ["source_link","country_segment_list","byFunction"]
             if data_key:
                 data_key = data_key[0]
                 for key in data_dict[data_key]:
@@ -176,7 +176,7 @@ class IctSender(object):
 
     def changeFormat(self,key_data):
         try:
-            ignore_it = ["source_link","country_segment_list"]
+            ignore_it = ["source_link","country_segment_list","byFunction"]
             if isinstance(key_data,dict):
                 sel_keys = filter(lambda key : key not in ignore_it , key_data)
                 if sel_keys:
@@ -205,6 +205,21 @@ class IctSender(object):
 
         return sources_present
 
+    
+    def valueFormat(self,data_Visualize_dict):
+        try:
+            for keys in ["byFunction","byChannel"]:
+                data_ = {}
+                data_ = data_Visualize_dict[keys]
+                for each in data_:
+                    value  = str(each['value']).replace(',','')
+                    each.update({'value':value})
+                data_Visualize_dict[keys] =  data_ 
+        except Exception as e:
+            print("Error in valueFormat:",traceback.format_exc(e))
+        
+        return data_Visualize_dict
+    
     def main(self, job, gearman_job):
         print "Call received"
         try:
@@ -297,10 +312,10 @@ class IctSender(object):
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
 
-
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
-
+            data_Visualize_dict =  self.valueFormat(data_Visualize_dict)
+            
             if not self.config["source_link"]:
                 print "Removing source link"
                 data_Visualize_dict['source_link'] = []
@@ -340,7 +355,6 @@ class IctSender(object):
                                 dict_value =  dict_value[0].get(key_to_pick,"")
                         except Exception:
                             dict_value=''
-
                         ui_data = {"channel":channel,
                                    "company_id": comp_id,
                                    "company_data" : data_Visualize_dict,
@@ -373,6 +387,15 @@ class IctSender(object):
                             self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
                             print "\tCall to opportunity_page_accumulator"
                         else:
+                            if json_data.get("page","") == "propensity_page":
+                                print "\tCall sent to get data requests"
+                                ui_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                                    "operation":"getPropensityDataRequests",
+                                    "account_id": json_data["company_data"][0]["SFAccounts_Id"],
+                                    "email_id": json_data["email_id"],
+                                    "user_type": json_data["user_type"],
+                                    "data_dict": ui_data,
+                                    }),background=False).result)
                             socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
                             print "::::::::::::::Response to Platform:::::::::::::::"
                             if (endmost or receiver_to_sender) and not skip_receiver_to_sender:

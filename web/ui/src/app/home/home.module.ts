@@ -15,6 +15,8 @@ import { MailerComponent } from '../shared/components/mailer/mailer.component';
 import { ManageCompetitorComponent } from './components/manage-competitor/manage-competitor.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { from } from 'rxjs';
+import { PdfViewerModule } from 'ng2-pdf-viewer';
+
 
 @NgModule({
   imports: [
@@ -25,7 +27,8 @@ import { from } from 'rxjs';
     FormsModule,
     ReactiveFormsModule,
     MatSelectModule,
-    NgSelectModule
+    NgSelectModule,
+    PdfViewerModule
   ],
   declarations: [HomeComponent, OpportunitiespageComponent, ManageCompetitorComponent],
   entryComponents: [ModalPopupComponent, MailerComponent]

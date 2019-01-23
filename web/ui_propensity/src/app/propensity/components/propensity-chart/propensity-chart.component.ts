@@ -44,7 +44,7 @@ export class PropensityChartComponent implements OnInit {
 
 
   ngOnInit() {
-  
+
   }
 
   productAction(name,comment,Level,type,popup:IPopup){
@@ -52,32 +52,33 @@ export class PropensityChartComponent implements OnInit {
     if(type == 'Add'){
       this.hideAddFrom = false;
       setTimeout(() => {
+        popup.close();
         this.addProductComment = '';
         this.productName = '';
         this.Level = 'low';
         this.hideAddFrom = true;
-        popup.close();
+        this.addnewClick = true;
       }, 4000);
     }
 
     if (type == 'Remove') {
       this.hideRemoveFrom = false;
       setTimeout(() => {
+        popup.close();
         this.hideRemoveFrom = true;
         this.RComment = '';
-        popup.close();
       }, 4000);
     }
-    
+
     if (type == 'Modify') {
       this.hideModifyFrom = false;
       setTimeout(() => {
+        popup.close();
         this.hideModifyFrom = true;
         this.MComment = '';
-        popup.close();
       }, 4000);
     }
-    
+
     let data = {
       'product_name' : name,
       'comment': comment,
@@ -110,11 +111,11 @@ export class PropensityChartComponent implements OnInit {
             }
           }else if(key === 'x'){
             this.xAxislenght = element;
-            this.xAxis = []; 
+            this.xAxis = [];
             for (let x = 0; x <= element; x++) {
               this.xAxis.push(x)
             }
-          } 
+          }
         }
       }
     }
@@ -126,7 +127,7 @@ export class PropensityChartComponent implements OnInit {
     }
 
   }
-  
+
 
   createMatrix(matData){
     if(this.yAxislenght != 1){
@@ -143,18 +144,18 @@ export class PropensityChartComponent implements OnInit {
       }
     }
     // console.log('matData ====>',matData);
-    
+
     return matData;
   }
 
   chartinIt(setChartData) {
     this.showStatusBar = false;
     let matData = {};
-    matData = this.createMatrix(matData);    
+    matData = this.createMatrix(matData);
     for (const key in setChartData) {
-      if (setChartData.hasOwnProperty(key)) {
-        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": key, "tooltip": setChartData[key].tooltip_data,'color': setChartData[key].color} ); 
-        this.matrixData = matData;         
+      if (setChartData.hasOwnProperty(key) && key != 'data_requests') {
+        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": key, "tooltip": setChartData[key].tooltip_data,'color': setChartData[key].color} );
+        this.matrixData = matData;
       }
     }
     this.showStatusBar = true;

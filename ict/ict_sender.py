@@ -210,14 +210,18 @@ class IctSender(object):
         try:
             for keys in ["byFunction","byChannel"]:
                 data_ = {}
-                data_ = data_Visualize_dict[keys]
+                data_ = data_Visualize_dict.get(keys,[])
                 for each in data_:
-                    value  = str(each['value']).replace(',','')
-                    each.update({'value':value})
+                    if each['name'] in ["Total ICT Expenditure"]:
+                        total_value = each['value'] if each.get('value','') else each.get('y')
+                        each.update({'y':total_value})
+                        each.update({'value':''})
+                    else:
+                        value  = str(each['value']).replace(',','')
+                        each.update({'value':value})
                 data_Visualize_dict[keys] =  data_ 
         except Exception as e:
             print("Error in valueFormat:",traceback.format_exc(e))
-        
         return data_Visualize_dict
     
     def main(self, job, gearman_job):
@@ -311,10 +315,9 @@ class IctSender(object):
 
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
-
+            data_Visualize_dict =  self.valueFormat(data_Visualize_dict)            
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
-            data_Visualize_dict =  self.valueFormat(data_Visualize_dict)
             
             if not self.config["source_link"]:
                 print "Removing source link"

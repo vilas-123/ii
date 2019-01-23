@@ -268,10 +268,6 @@ class IctKableCrawler(Helper):
                     data_Visualize_dict = {}
                     print "no data found"
                 if data_Visualize_dict:
-                    for each in data_Visualize_dict["byChannel"]:
-                        if each['name'] in ["Total ICT Expenditure"]:
-                            each.update({'y':each['value']})
-                            each['value'] = ''
                     company_data ={"ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_kable" : data_Visualize_dict}
                 else:
                     company_data = {}

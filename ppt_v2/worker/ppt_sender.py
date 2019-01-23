@@ -25,12 +25,13 @@ class PptSender(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_ppt_sender",self.main)
     
-    def senderInterface(self,group_socket_id,button_enable_call,ppt_path,filePath):
+    def senderInterface(self,group_socket_id,button_enable_call,ppt_path,filePath,company_id):
         try:
             result = {}
             reverse_ppt_tab_mapping = {v:k for k,v in self.ppt_tab_mapping.items()}
             for each_socket_id,socket_data in group_socket_id.items():
                 result['last_generated'] = {}
+                result['company_id'] = company_id
                 result["sId"] = each_socket_id
                 tabs_present = socket_data.get('tabs_present_in_ppt',[])
                 tabs_present = [reverse_ppt_tab_mapping[tab] for tab in tabs_present]
@@ -71,15 +72,15 @@ class PptSender(object):
             ppt_path = data_dict.get("link",'')
             filePath = data_dict.get("filePath","")
             button_enable_call = data_dict.get("button_enable",False)
-            if button_enable_call:
-                self.senderInterface(group_socket_id,button_enable_call,ppt_path,filePath)
-            else:
-                redis_socket_info = self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "getKeyRedisData", "company_id" : company_id+'_ppt_calls'}))
-                redis_socket_info = json.loads(redis_socket_info.result).get('result',{})
-                for key,value in group_socket_id.items():redis_socket_info.update({key:value})
-                self.senderInterface(redis_socket_info,button_enable_call,ppt_path,filePath)
+            # if button_enable_call:
+            #     self.senderInterface(group_socket_id,button_enable_call,ppt_path,filePath)
+            # else:
+            #     redis_socket_info = self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "getKeyRedisData", "company_id" : company_id+'_ppt_calls'}))
+            #     redis_socket_info = json.loads(redis_socket_info.result).get('result',{})
+            #     for key,value in group_socket_id.items():redis_socket_info.update({key:value})
+            self.senderInterface(group_socket_id,button_enable_call,ppt_path,filePath,company_id)
             print (":::-----DONE------::::")
-            self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "deleteRedisData", "company_id" : company_id+"_ppt_calls"}))
+            # self.gm_client.submit_job("tata_ppt_redis", json.dumps({"worker_function" : "deleteRedisData", "company_id" : company_id+"_ppt_calls"}))
         except Exception as e:
           print traceback.format_exc(),e
         return json.dumps({})

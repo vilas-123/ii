@@ -1,8 +1,8 @@
 <div class="addProduct"
-suiPopup 
-[popupTemplate]="AddTemplate"  
-popupTrigger="outsideClick"  
-popupPlacement="bottom right"    
+suiPopup
+[popupTemplate]="AddTemplate"
+popupTrigger="outsideClick"
+popupPlacement="bottom right"
 >
     <i class="plus square outline icon"  suiPopup popupText='Add Product' popupPlacement="right"></i>
 </div>
@@ -27,7 +27,7 @@ popupPlacement="bottom right"
                                 [(ngModel)]="productName"
                                 style="padding-bottom: 0 !important;" [ngModelOptions]="{standalone: true}">
                             </ng-select>
-    
+
                         </div>
                     </div>
                 </div>
@@ -42,7 +42,7 @@ popupPlacement="bottom right"
                     <div suiPopup popupText="Close" popupPlacement="right" class="close pointer relative" style="font-size: 26px; padding: 4px;top:2px;right: -4px;margin-left: 4px;height: 28px; width: 28px;" (click)="AddNewProduct()" *ngIf="!addnewClick">&times;</div>
                 </div>
             </div>
-            
+
             <ng-template #fullinput>
                 <div class="w-100 feildpadd" style="width: 100%;">
                     <label class="formCustomLable w-100" style="padding-bottom:0 !important">Product Name</label>
@@ -97,20 +97,20 @@ popupPlacement="bottom right"
     </div>
 </div>
 <div class="h-100 w-100 relative">
-    
+
     <div class="chat-block">
-        
+
         <div class="chat-table">
             <span class="icp_rating" *ngIf="showYaxisLable">ICP Fit Rating</span>
-            
+
             <div class="chat-tr relative" *ngFor="let item of yAxis;index as i">
                 <div class="absolute row-num" *ngIf="showYaxisLable">{{yAxis[i]}}</div>
                 <div class="chat-td" *ngFor="let item1 of xAxis;index as j" >
                     <div class="table-inner-text" id="id{{xAxis[i]}}{{3-item1}}" class="text-left" >
                         <!-- {{yAxis[i]}}{{j}} -->
-                        
+
                         <span *ngFor="let row of matrixData[yAxis[i]][j]" >
-                                
+
                             <span class="ui label customdiv" suiPopup [popupTemplate]="popupTemplate"  popupTrigger="outsideClick"  popupPlacement="bottom left" *ngIf="row.product">
                                 <span suiPopup popupText="{{row.product}}"
                                  [ngStyle]="{'background':  row.color == 'red' ? '#ffff' : (row.color == 'green' ? '#2bea4a' : '#fff'),
@@ -124,16 +124,16 @@ popupPlacement="bottom right"
                                     <div class="w-100">
                                         <div class="ui buttons tooltipCustom_btn">
                                             <button class="ui button remove"
-                                                suiPopup 
-                                                [popupTemplate]="RemoveTemplate"  
-                                                popupTrigger="outsideClick"  
+                                                suiPopup
+                                                [popupTemplate]="RemoveTemplate"
+                                                popupTrigger="outsideClick"
                                                 popupPlacement="bottom right"
                                             >Remove</button>
                                             <div class="or"></div>
                                             <button class="ui positive button modify"
-                                                suiPopup 
-                                                [popupTemplate]="ModifyTemplate"  
-                                                popupTrigger="outsideClick"  
+                                                suiPopup
+                                                [popupTemplate]="ModifyTemplate"
+                                                popupTrigger="outsideClick"
                                                 popupPlacement="bottom left"
                                             >Modify</button>
                                         </div>
@@ -179,10 +179,10 @@ popupPlacement="bottom right"
                                                             <div class="w-100 customBtngroup grouped fields">
                                                                 <input type="radio" class="rarioInput" [(ngModel)]="MLevel" name="MLevel" value="low" id="low" hidden [checked]="MLevel === 'low'">
                                                                 <label class="ui button mini" for="low">Low</label>
-                                            
+
                                                                 <input type="radio" class="rarioInput" [(ngModel)]="MLevel" name="MLevel" value="medium" id="medium" hidden [checked]="MLevel === 'medium'">
                                                                 <label class="ui button mini" for="medium">Medium </label>
-                                            
+
                                                                 <input type="radio" class="rarioInput" [(ngModel)]="MLevel" name="MLevel" value="high" id="high" hidden [checked]="MLevel === 'high'">
                                                                 <label class="ui button mini" for="high">High</label>
                                                             </div>
@@ -218,7 +218,7 @@ popupPlacement="bottom right"
                                                 <th width="100%" colspan="2" class="headrow" style="height: 40px;">
                                                     <a class="ui mini empty circular label light-red" style="position: relative;top: -1px;" id="chart-status"></a><span style="color:#333;font-size: 14px;">{{ row.product | words : 4 : ' ...'}}</span>
                                                 </th>
-                                            </tr> 
+                                            </tr>
                                         </thead>
                                         <tbody>
                                             <tr *ngFor="let subRow of row.tooltip">
@@ -239,7 +239,7 @@ popupPlacement="bottom right"
             <div class="statusBar absolute statusBar_ht">
                 <span class="low">Low</span>
                 <span class="engagment_rating">
-                    <span style="font-size:12px">Engagement of Customer with Tata Communications</span><br> (based on relevant qualified leads, Customer’s focus areas & Engagement with Tata Communications’ Assets)
+                    <span style="font-size:12px">Engagement of Customer with Tata Communications</span><br> (Based on relevant qualified leads, Customer’s focus areas & Engagement with Tata Communications’ Assets)
                 </span>
                 <span class="high">High</span>
             </div>

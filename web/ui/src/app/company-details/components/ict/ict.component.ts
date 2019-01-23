@@ -19,13 +19,14 @@ export class IctComponent implements OnChanges {
   functionChartLabels:string[] = [];
   functionChartData:any = [];
   doughnutChartType: string = 'doughnut';
-  doughnutChartOptions: any = { 
+  doughnutChartOptions: any = {
     responsive: true,
     maintainAspectRatio: true,
     plugins: {
       labels: {
         render: function (args) {
-          return  args.value+'%';
+          // return  args.value+'%';
+          return  args.value;
         },
         fontSize: 8,
         fontColor: '#333',
@@ -51,20 +52,20 @@ export class IctComponent implements OnChanges {
   recommendationData = {};
   channelTotal: any;
   functionTotal: any;
-  
+
 
   constructor(private common: CommonServiceService) {
   }
 
   ngOnChanges(changes: SimpleChanges){
-    
-    
+
+
     //for byfunction data
     if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byFunction')){
-      
+      console.log("dd",this.ictDatas);
       let functionList = []
       functionList  =  this.ictDatas.company_data.byFunction;
-      
+
       this.functionDataInit(functionList);
       //create recommendation data for ict
       this.recommendationData['widget_data'] = 'ict_data';
@@ -137,13 +138,13 @@ export class IctComponent implements OnChanges {
     for (let j = 0; j < e.length; j++) {
       if(e[j].name !== "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
-        this.channelChartData.push(parseFloat(e[j].y));
-      }else{        
+        this.channelChartData.push(parseFloat(e[j].value));
+      }else{
         this.functionTotal = e[j].y;
       }
     }
-      
-      
+
+
     // function getSum(total, num) {
     //   return total + num;
     // }
@@ -163,11 +164,11 @@ export class IctComponent implements OnChanges {
     for ( let  j = 0; j < e.length ; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.functionChartLabels.push(e[j].name);
-        this.functionChartData.push(parseFloat(e[j].y));
+        this.functionChartData.push(parseFloat(e[j].value));
       }else{
         this.functionTotal = e[j].y;
       }
-      
+
     }
 
     if(this.functionChartData.length){

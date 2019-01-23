@@ -177,6 +177,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
         this.HeadReq = this.opSubscription = this.propensityService.getPropensityData().subscribe(
           (msg: any)  => {
+
             this.commonLoader = false  ;
               console.log('getPropensityData==>',msg);
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
@@ -215,6 +216,7 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.marketingHasData = true;
                   this.marketingData = msg.propensity_data.marketing_touch_data;
                   // console.log()
+                  this.checkReqData('Marketing Campaings');
                 }else{
                   this.marketingHasData = false;
                   this.newDataReqArr.push({name:'Marketing Campaigns',key:'marketing_touch_data', newArray:[]});
@@ -232,6 +234,7 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.setVendorData(this.vendorData,false);
                   //show recommendation
                   this.hidevender = false;
+                  this.checkReqData('Vendor Landscape');
                 } else {
                   this.hidevender = true;
                   // this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data'});
@@ -249,15 +252,15 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.contracts_info_data = msg.propensity_data.contracts_info;
                   this.createContractTable(this.contracts_info_data);
                   this.hidecontractict = false;
-
+                  this.checkReqData('Contracts Info');
                 } else {
                   this.hidecontractict = true;
                   // this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
                   if(!this.common.isEmpty(msg.propensity_data.contracts_info)
                   && !this.common.isEmpty(msg.propensity_data.contracts_info.data_requests)){
-                    this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data', 'newArray':msg.propensity_data.contracts_info.data_requests});
+                    this.toRequestSentDataArrFun({name:'Contracts Info',key:'contracts_info', 'newArray':msg.propensity_data.contracts_info.data_requests});
                   } else {
-                    this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data', 'newArray':[]});
+                    this.toRequestSentDataArrFun({name:'Contracts Info',key:'contracts_info', 'newArray':[]});
                   }
                 }
 
@@ -272,7 +275,7 @@ export class ProductPropensityGridComponent implements OnInit {
                   // debugger;
                   this.relationshipDataTable = msg.propensity_data.products_sold_data;
 
-
+                  this.checkReqData('Relationship Summary');
                  } else {
                   this.RelationshipHasdata = false;
                  // this.toRequestSentDataArrFun({name:'Relationship Summary',key:'products_sold_data'});
@@ -310,6 +313,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                 this.ICThasdata = false;
+                this.checkReqData('IT Spends & Priorities');
               } else {
                 this.ICThasdata = true
                 this.ictDataLoaded = true;
@@ -335,15 +339,15 @@ export class ProductPropensityGridComponent implements OnInit {
 
                   this.intentChart = msg.blended_intent;
                   this.weeklyHasData = false;
-
+                  this.checkReqData('Weekly Intent Chart');
               } else {
                 this.weeklyHasData = true;
                 // this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
                 if(!this.common.isEmpty(msg.blended_intent)
                 && !this.common.isEmpty(msg.blended_intent.data_requests)){
-                  this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data', 'newArray':msg.blended_intent.data_requests});
+                  this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'blended_intent', 'newArray':msg.blended_intent.data_requests});
                 } else {
-                  this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data', 'newArray':[]});
+                  this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'blended_intent', 'newArray':[]});
                 }
 
               }
@@ -353,6 +357,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.setMQLData(this.mqlData);
                 this.mqlloader = false;
                 this.mqlhasdata = false;
+                this.checkReqData('Qualified Leads By Marketing');
               }else {
                 this.mqlhasdata = true;
                 this.mqlloader = false;
@@ -375,6 +380,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 } else {
                 this.chartHasData = false;
                 this.chartDataLoaded = true;
+                this.checkReqData('Product Propensity Grid');
                 // this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid'});
                 if(!this.common.isEmpty(msg.product_propensity_grid)
                 && !this.common.isEmpty(msg.product_propensity_grid.data_requests)){
@@ -426,11 +432,18 @@ export class ProductPropensityGridComponent implements OnInit {
   }
 
 
-
-
   toRequestSentDataArrFun (type) {
 
   this.newDataReqArr.push(type);
+  }
+
+  checkReqData(type){
+    for(var i = 0; i < this.toRequestSentDataArr.length; i++) {
+      if(this.toRequestSentDataArr[i].name == type) {
+        this.toRequestSentDataArr.splice(i, 1);
+          break;
+      }
+    }
   }
 
   // set data requests
@@ -550,7 +563,7 @@ export class ProductPropensityGridComponent implements OnInit {
   public setMQLData(data){
     this.mqlArr = []
     for (const key in data) {
-      if (data.hasOwnProperty(key)) {
+      if (data.hasOwnProperty(key) && key != 'data_requests') {
         this.mqlArr.push({name: key,vall:data[key]});
       }
     }
@@ -560,7 +573,7 @@ export class ProductPropensityGridComponent implements OnInit {
   public createContractTable(object){
     // console.log('contracts_info_data',object);
     for (const key in object) {
-      if (object.hasOwnProperty(key) && (key != "analyst_recommendations")) {
+      if (object.hasOwnProperty(key) && (key != "analyst_recommendations") && key != 'data_requests') {
         const keyValue = key;
         this.contractsKey.push(keyValue);
         this.contractHeadings[keyValue] = [];
@@ -603,7 +616,7 @@ export class ProductPropensityGridComponent implements OnInit {
     this.productCategaryArr = [];
     this.accountsInfoArr = [];
     for (const key in object) {
-      if (!this.common.isEmpty(key) && key != "analyst_recommendations" && key != "default_filter_value") {
+      if (!this.common.isEmpty(key) && key != "analyst_recommendations" && key != "default_filter_value" && key != 'data_requests') {
         this.vendersFiltertArr.push(key)
         let productTempArr = object[key]['product_categories'];
         let accountsTempArr = object[key]['accounts_info'];

@@ -623,7 +623,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
             xAxes: [{
                 ticks: {
                     beginAtZero:true,
-                    fontFamily: "'Open Sans Bold', sans-serif",
+                    fontFamily: "regular-font",
                     fontSize:11,
                     callback: function (value)
                       {
@@ -632,20 +632,20 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
                               newValue = parseInt(value);
                               switch (newValue)
                               {
-                                  case 10:
+                                  case 0:
                                       label = newXLabels[0];
                                       break;
-                                  case 20:
+                                  case 10:
                                       label = newXLabels[1];
                                       break;
-                                  case 30:
+                                  case 20:
                                       label = newXLabels[2];
                                       break;
-                                  case 40:
+                                  case 30:
                                       label = newXLabels[3];
                                       break;
 
-                                  case 50:
+                                  case 40:
                                       label = (newXLabels[4]) ? newXLabels[4] : "";
                                       break;
 

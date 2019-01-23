@@ -591,13 +591,13 @@
                           <div class="ui segment h-100 white-bg in">
                             <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closeQustion()">&times;</div>
                             <div *ngIf="pdflayout">
-                              <div class="relative h-100" style="padding-top: 34px;">
+                              <div class="relative h-100" style="padding-top: 34px;position: inherit;">
                                   <div class="ui active dimmer absolute h-100 w-100 top-right"
                                       style="position: absolute !important;" *ngIf="pdfloader">
                                       <div class="ui active dimmer">
                                           <div class="ui text loader">PPT Loading...</div>
                                       </div>
-                                  </div>
+                                  </div> 
                               
                                   <div *ngIf="isLoaded" style="text-align: right;margin-bottom: 12px">
                                       <button class="ui button" (click)="prevPage()" [disabled]="page === 1">
@@ -621,6 +621,7 @@
                                       <pdf-viewer 
                                       [src]="path"
                                       [show-all]="false"
+                                      (after-load-complete)="afterLoadComplete($event)"
                                       [page]="page"
                                       >
                                   </pdf-viewer>

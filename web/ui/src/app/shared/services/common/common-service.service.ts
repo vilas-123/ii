@@ -85,7 +85,7 @@ export class CommonServiceService {
   getCompanyId(){
     let data = localStorage.getItem("company_id");
     if (data) {
-      data = JSON.parse(data);
+      data = JSON.parse(data); 
     }
     
     return data;

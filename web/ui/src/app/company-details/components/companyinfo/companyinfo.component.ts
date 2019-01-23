@@ -138,6 +138,7 @@ export class CompanyinfoComponent implements OnInit {
                     
                     let dataId = msg.company_id;
                     if(this.currentId == dataId){
+                      // console.log('dataId',dataId);
                       this.CompanyName = msg.company_name;
                       this.aboutCompany = msg.company_data.overview.summarized_description;
                       this.loadOverview = true;
@@ -168,7 +169,7 @@ export class CompanyinfoComponent implements OnInit {
 
                 if(!this.common.isEmpty(msg.company_id)){
                   this.currentId = msg.company_id;
-                  console.log('currentId',this.currentId)
+                  this.common.setCompanyId(this.currentId);
                 }
 
                 this.currentOpp = msg.opportunities_in_pipelines;
@@ -208,6 +209,8 @@ export class CompanyinfoComponent implements OnInit {
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
 
                 let dataId = msg.ict_data.company_id;
+
+
                 if(this.currentId == dataId){
                   this.ictData = Object.assign({},msg.ict_data);
                   this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
@@ -332,16 +335,14 @@ export class CompanyinfoComponent implements OnInit {
             msg = Object.assign({},data);
 
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)) {
-              console.log('this.id',msg)
-                let dataId = msg.company_id;
-                if(this.currentId == dataId){
-                  console.log('yes in');
-                }
-              this.sharePointData = [];
-              this.sharePointData = msg.data;
-              this.showsharePoint = true;
-             
-              this.checkPPTandREQData('Sharepoint Assets','','if_case');
+              let dataId = msg.company_id;
+              if(this.currentId == dataId){
+                this.sharePointData = [];
+                this.sharePointData = msg.data;
+                this.showsharePoint = true;
+                this.checkPPTandREQData('Sharepoint Assets','','if_case');
+              }
+              
             } else {
               this.showsharePoint = true;
               this.sharePointhasdata = true;
@@ -355,8 +356,12 @@ export class CompanyinfoComponent implements OnInit {
               msg = Object.assign({},data);
 
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)){
-              this.heatmapData = msg.data;
-              this.ShowHeatMap = true;
+                let dataId = msg.company_id;
+                if(this.currentId == dataId){
+                  this.heatmapData = msg.data;
+                  this.ShowHeatMap = true;
+                }
+              
 
             }else{
               this.ShowHeatMap = true;
@@ -369,6 +374,7 @@ export class CompanyinfoComponent implements OnInit {
           this.opSubscription = this.companyDetailsService.getHomeInitData().subscribe((data: any)  => {
             let msg;
               msg = Object.assign({},data);
+
               if(msg.companies.length == 0){
                 this.common.changeMsgType(true);
                 this.common.changeType(false)
@@ -382,10 +388,12 @@ export class CompanyinfoComponent implements OnInit {
               msg = Object.assign({},data);
                     this.mapData = {};
                    if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.geographic_presence_data) && !this.common.isEmpty(msg.geographic_presence_data.company_data_v2)){
+                    let dataId = msg.company_id;
+                    if(this.currentId == dataId){
                       this.mapData.key = "";
                       this.mapData.data = msg.geographic_presence_data['company_data_v2'];
-                     
                       this.checkPPTandREQData('Geographic Presence','','if_case')
+                    }
                    }else {
                       this.mapData.key = "";
                       this.mapData.data = [];
@@ -585,6 +593,7 @@ export class CompanyinfoComponent implements OnInit {
   //show opportunities
   showOpportunity(){
      if(this.opportunityId){
+       this.common.setoppId(this.opportunityId);
        this.router.navigate(['/show-opportunities/'+this.accId+'/'+this.opportunityId]);
      }
 

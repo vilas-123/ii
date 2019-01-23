@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, SimpleChanges } from '@angular/core';
 import { map,} from 'rxjs/operators';
 import { Observable ,BehaviorSubject} from 'rxjs';
 @Injectable({
@@ -14,6 +14,8 @@ export class CommonServiceService {
   relationshipRecommendations = <any>[];
   competitorsRecommendations = <any>[];
   PrivId:any = ''
+  CompanyId: any;
+
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";
@@ -21,6 +23,7 @@ export class CommonServiceService {
     this.contractsInfoRecommendations = [];
     this.relationshipRecommendations = [];
     this.competitorsRecommendations = [];
+    console.log('company Id :',this.CompanyId);
   }
 
   // changing value for loader
@@ -74,17 +77,35 @@ export class CommonServiceService {
     if(data){
         data = JSON.stringify(data);
         localStorage.setItem('company_id',data);
+        console.log('set comp id',data);
     }
+    // this.CompanyId = data;
   }
 
   getCompanyId(){
     let data = localStorage.getItem("company_id");
     if (data) {
+      data = JSON.parse(data); 
+    }
+    
+    return data;
+  }
+
+  setoppId(data){
+    if(data){
+      data = JSON.stringify(data);
+      localStorage.setItem('opp_id',data);
+      console.log('set opp',data);
+    }
+  }
+  
+  getOppId() {
+    let data = localStorage.getItem("oop_id");
+    if (data) {
       data = JSON.parse(data);
     }
     return data;
   }
-
 
 
   isEmpty(object) {

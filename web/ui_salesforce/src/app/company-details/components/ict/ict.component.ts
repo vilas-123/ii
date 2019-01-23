@@ -114,7 +114,7 @@ export class IctComponent implements OnChanges {
     for (let j = 0; j < e.length; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
-        this.channelChartData.push(e[j].y);
+        this.channelChartData.push(e[j].value);
       }
     }
 
@@ -132,7 +132,7 @@ export class IctComponent implements OnChanges {
       if(e[j].name != "Total ICT Expenditure") {
         this.functionChartLabels.push(e[j].name);
 
-        this.functionChartData.push(e[j].y);
+        this.functionChartData.push(e[j].value);
       }
 
     }

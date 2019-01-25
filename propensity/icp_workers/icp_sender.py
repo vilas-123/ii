@@ -32,6 +32,8 @@ class ICP_DATA(object):
             self.blended_category_map = json.load(mapp)
         with open('propensity/data/blended_product_mapping.json') as c:
             self.blended_intent_map = json.load(c)
+        with open('propensity/data/leads_lob_mapping.json') as f:
+            self.leads_lob_mapping = json.load(f)
         print ("LOADED ICP_DATA_FUNCT")
 
     def blended_category_operation(self,blended_intent_data):
@@ -77,17 +79,9 @@ class ICP_DATA(object):
 
     def related_qualified_opportunity_lead(self, diary, erg_product):
         qualified_lead = "no"
-        soltion_lob_mapping = {
-            "Network": "NWS",
-            "Mobility": "Mobility",
-            "Cloud & Hosting":"Cloud & MHS",
-            "Digital":"",
-            "UCC": "UCC",
-            "Security":"Security"
-            }
         try:
             leads_data = diary.get("icp_prediction",{}).get("leads",[])
-            solution_value = soltion_lob_mapping.get(self.blended_intent_map.get(erg_product['Product'].upper(),{}).get('Intent_Category',""))
+            solution_value = self.leads_lob_mapping.get(erg_product['Product'].strip().lower(),"")
             valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
             if valid_qualified_leads:
                 qualified_lead = "yes"
@@ -136,7 +130,7 @@ class ICP_DATA(object):
         category_prior_list = []
         final_list = []
         try:
-            if segment.upper() in ["ENTERPRISE","SP","Service Provider"]:
+            if segment.upper() in ["ENTERPRISE","SP","SERVICE PROVIDER"]:
                 if product_name in ["GSIP","IOT CONNECT","SIM CONNECT","MOVE"]:
                     list_1,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR1",category_prior_list,segment)
                     list_2,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR2",category_prior_list,segment)
@@ -379,7 +373,12 @@ class ICP_DATA(object):
         asmi_statements = []
         intent_insight = ""
         try:
-            vendor_lob_mapping = {"Network":"Network Services","Mobility":"MSS","Cloud & Hosting":"Cloud and DC","UCC":"UCC"}
+            vendor_lob_mapping = {
+                "Cloud & MHS":"Cloud and DC",
+                "NWS":"Network Services",
+                "Security":"MSS",
+                "UCC":"UCC"
+                }
             intent_cat_order = ["Engaging", "Focusing", "Qualifying", "Researching", "Unestablished"]
             if diary.get("response",{}) and data_to_send.get("propensity_grid_matrix",{}):
                 threshold_value = str(1 if data_to_send["propensity_grid_matrix"]["y"] == 1 else 3)
@@ -391,7 +390,7 @@ class ICP_DATA(object):
                 if high_icp_products:
                     valid_product = sorted(high_icp_products.items(), key=lambda x:int(x[1]['Engagment_rating']), reverse=True)[0]
                     valid_product_name, valid_product_dict = valid_product[0], valid_product[1]
-                    vendor_lob = vendor_lob_mapping.get(self.blended_intent_map.get(valid_product_name,{}).get('Intent_Category',""),"")
+                    product_lob = self.leads_lob_mapping.get(valid_product_name.strip().lower(),"")
                     intent_exists_products = dict(filter(lambda x:x[1].get("degree_of_account's_focus",""), high_icp_products.items()))
                     if intent_exists_products:
                         valid_product = sorted(intent_exists_products.items(), key=lambda x:(int(x[1]['Engagment_rating']), - intent_cat_order.index(x[1]["degree_of_account's_focus"].split(":")[0])), reverse=True)[0]
@@ -403,11 +402,13 @@ class ICP_DATA(object):
                     if valid_product_dict.get("related_qualified_lead?","") == "yes":
                         if intent_insight:
                             leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
-                        elif vendor_lob:
-                            leads_insights = "We see that there is a Marketing Qualified Lead interested in " + vendor_lob
-                        asmi_statements.append(leads_insights)
+                            asmi_statements.append(leads_insights)
+                        elif product_lob:
+                            leads_insights = "We see that there is a Marketing Qualified Lead interested in " + product_lob
+                            asmi_statements.append(leads_insights)
 
-                    if diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
+                    vendor_lob = vendor_lob_mapping.get(product_lob, "")
+                    if vendor_lob and diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
                         accounts_data = diary["icp_prediction"]["vendor_data"][vendor_lob]
                         vendor_products = list(set(sum(map(lambda x:map(lambda y:y["product_name"], x["products_list"]), accounts_data['accounts_info']),[])))
                         vendor_insight = "{company_name} is currently using {product_names}.".format(company_name=diary["sfdc_name"], product_names=", ".join(vendor_products))
@@ -625,7 +626,7 @@ class ICP_RULES(object):
             elif region_rec.lower() =="mecca" and region_check.lower() =="mecaa":
                 diary["icp_prediction"]["icp_data"]["hq_region"] = "MECCA"
                 matched_region = True
-            
+
         except Exception:
             exception_import_pdb()
         return matched_region

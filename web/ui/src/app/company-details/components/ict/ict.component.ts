@@ -85,6 +85,10 @@ export class IctComponent implements OnChanges {
       this.createTable(this.ictDatas.company_data.bySegment,'');
     }
 
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('widget_data') && this.ictDatas.widget_data.hasOwnProperty('total_ict_expenditure')){
+      this.functionTotal = this.ictDatas.widget_data.total_ict_expenditure;
+    }
+
   }
 
   createTable(data,type){
@@ -139,8 +143,6 @@ export class IctComponent implements OnChanges {
       if(e[j].name !== "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
         this.channelChartData.push(parseFloat(e[j].value));
-      }else{
-        this.functionTotal = e[j].y;
       }
     }
 
@@ -165,8 +167,6 @@ export class IctComponent implements OnChanges {
       if(e[j].name != "Total ICT Expenditure") {
         this.functionChartLabels.push(e[j].name);
         this.functionChartData.push(parseFloat(e[j].value));
-      }else{
-        this.functionTotal = e[j].y;
       }
 
     }

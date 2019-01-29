@@ -1,0 +1,458 @@
+{
+  "AAN Advanced Reporting": [
+    "AAN Advanced Reporting"
+  ],
+  "AAN Audit": [
+    "AAN Audit"
+  ],
+  "APO": [
+    "APO"
+  ],
+  "ATM, Card and Switch Services": [
+    "ATM, Card and Switch Services",
+    "ATM Card Switch Services"
+  ],
+  "Audio Conference": [
+    "Audio Conference"
+  ],
+  "Broadcasting Solutions": [
+    "Broadcasting Solutions"
+  ],
+  "Bulk LNS": [
+    "Bulk LNS",
+    "BLNS"
+  ],
+  "CDN": [
+    "CDN",
+    "Content Distribution Network"
+  ],
+  "CPE Overlay": [
+    "CPE Overlay",
+    "CPEO"
+  ],
+  "CUG Dial OUT": [
+    "CUG Dial OUT"
+  ],
+  "Cisco WebEx CCA": [
+    "Cisco WebEx CCA",
+    "Cisco WebExCCA",
+    "Cisco WebEx",
+    "webex"
+  ],
+  "Clearing Service": [
+    "Clearing Service"
+  ],
+  "Click2RTC": [
+    "Click2RTC"
+  ],
+  "Co branding Tata Communications": [
+    "Co branding Tata Communications"
+  ],
+  "Content": [
+    "Content"
+  ],
+  "Content Aggregation Management (CAM)": [
+    "Content Aggregation Management",
+    "CAM"
+  ],
+  "Content Distribution Network": [
+    "Content Distribution Network",
+    "CDN"
+  ],
+  "Content Service": [
+    "Content Service"
+  ],
+  "Cross LOB Bundle": [
+    "Cross LOB Bundle"
+  ],
+  "DRB": [
+    "DRB"
+  ],
+  "DSX": [
+    "DSX"
+  ],
+  "Data Center Co Location": [
+    "Data Center Co Location"
+  ],
+  "Dedicated Collaboration Solutions": [
+    "Dedicated Collaboration Solutions"
+  ],
+  "Dedicated Ethernet 10 GE": [
+    "Dedicated Ethernet 10 GE",
+    "Dedicated Ethernet"
+  ],
+  "Dedicated Ethernet Point to Point": [
+    "Dedicated Ethernet Point to Point",
+    "Dedicated Ethernet"
+  ],
+  "EOS Service Point to Point": [
+    "EOS Service Point to Point"
+  ],
+  "EoSecure": [
+    "EoSecure"
+  ],
+  "Ethernet Hub Setup": [
+    "Ethernet Hub Setup"
+  ],
+  "Fraud Management Platform": [
+    "Fraud Management Platform"
+  ],
+  "GSC National": [
+    "GSC National"
+  ],
+  "Global Dedicated Ethernet": [
+    "Global Dedicated Ethernet",
+    "Dedicated Ethernet",
+    "Global Ethernet"
+  ],
+  "Global SIP Connect(GSC)": [
+    "Global SIP Connect",
+    "GSC",
+    "GSIP",
+    "Global SIP",
+    "SIP Connect",
+    "sip"
+  ],
+  "Global UC Connect": [
+    "Global UC Connect",
+    "GUC Connect"
+  ],
+  "Global VPN": [
+    "Global VPN",
+    "GVPN"
+  ],
+  "HCC Europe": [
+    "HCC Europe"
+  ],
+  "HPE": [
+    "HPE"
+  ],
+  "Hosted / White Label Conferencing": [
+    "Hosted White Label Conferencing",
+    "White Label Conferencing",
+    "Hosted Label Conferencing"
+  ],
+  "Hosted Contact Center (HIPCC)": [
+    "Hosted Contact Center",
+    "HIPCC"
+  ],
+  "Hub Global Dedicated Ethernet": [
+    "Hub Global Dedicated Ethernet",
+    "Dedicated Ethernet"
+  ],
+  "Hub-National Dedicated Ethernet": [
+    "Hub-National Dedicated Ethernet",
+    "Dedicated Ethernet"
+  ],
+  "ICX": [
+    "ICX"
+  ],
+  "IP Telephony & UC": [
+    "IP Telephony & UC",
+    "IP Telephony and UC",
+    "IP Telephony",
+    "UC"
+  ],
+  "IP Transit": [
+    "IP Transit"
+  ],
+  "IP Voice Connect": [
+    "IP Voice Connect",
+    "IPVC"
+  ],
+  "IPL": [
+    "IPL"
+  ],
+  "IPX New IPX Interconnect": [
+    "IPX New IPX Interconnect",
+    "IPX New",
+    "IPX Interconnect"
+  ],
+  "IRS": [
+    "IRS"
+  ],
+  "IT IMS": [
+    "IT IMS"
+  ],
+  "ITFS": [
+    "ITFS"
+  ],
+  "IZO Internet WAN": [
+    "IZO Internet WAN",
+    "IZO WAN",
+    "Internet WAN"
+  ],
+  "IZO SDWAN": [
+    "IZO SDWAN",
+    "IZO WAN",
+    "SDWAN"
+  ],
+  "Insta Compute": [
+    "Insta Compute"
+  ],
+  "InstaCC": [
+    "InstaCC"
+  ],
+  "InstaCC Global": [
+    "InstaCC Global"
+  ],
+  "InstaHCM": [
+    "InstaHCM"
+  ],
+  "InstaMEET": [
+    "InstaMEET"
+  ],
+  "InstaOffice": [
+    "InstaOffice"
+  ],
+  "Internet Access Service": [
+    "Internet Access Service"
+  ],
+  "LNS/DID": [
+    "LNS/DID",
+    "LNS",
+    "DID"
+  ],
+  "LTE MRS": [
+    "LTE MRS"
+  ],
+  "Low Latency GDE": [
+    "Low Latency GDE"
+  ],
+  "Low Latency ME": [
+    "Low Latency ME"
+  ],
+  "MCX Mobile Commerce Hub": [
+    "MCX Mobile Commerce Hub",
+    "MCX"
+  ],
+  "MDNS": [
+    "MDNS"
+  ],
+  "MRS": [
+    "MRS"
+  ],
+  "MSS SIEM": [
+    "MSS SIEM"
+  ],
+  "MVNx": [
+    "MVNx"
+  ],
+  "MVOIP": [
+    "MVOIP",
+    "Mobile VOIP",
+    "MobileVOIP"
+  ],
+  "Managed Hosting": [
+    "Managed Hosting"
+  ],
+  "Managed LAN and WLAN": [
+    "Managed LAN and WLAN",
+    "Managed LAN",
+    "Managed LAN WLAN",
+    "Managed WLAN"
+  ],
+  "Managed Messaging": [
+    "Managed Messaging"
+  ],
+  "Managed SMS Firewall": [
+    "Managed SMS Firewall",
+    "Managed Firewall",
+    "SMS Firewall",
+    "Firewall"
+  ],
+  "Managed Security Services": [
+    "Managed Security Services",
+    "MSS"
+  ],
+  "Managed Storage": [
+    "Managed Storage"
+  ],
+  "Managed Termination": [
+    "Managed Termination"
+  ],
+  "Media Management": [
+    "Media Management"
+  ],
+  "Media Solutions": [
+    "Media Solutions"
+  ],
+  "Mobile Messaging Exchange": [
+    "Mobile Messaging Exchange",
+    "Mobile Messaging",
+    "Mobile Msg"
+  ],
+  "Mobile Top Up": [
+    "Mobile Top Up"
+  ],
+  "Mobile VOIP": [
+    "Mobile VOIP",
+    "MobileVOIP",
+    "MVOIP"
+  ],
+  "MobileVOIP": [
+    "MobileVOIP",
+    "Mobile VOIP",
+    "MVOIP"
+  ],
+  "Multipoint Ethernet": [
+    "Multipoint Ethernet"
+  ],
+  "NPL": [
+    "NPL"
+  ],
+  "National Dedicated Ethernet": [
+    "National Dedicated Ethernet",
+    "Dedicated Ethernet",
+    "NDE"
+  ],
+  "Neotel Service": [
+    "Neotel Service"
+  ],
+  "Off Net Voice": [
+    "Off Net Voice"
+  ],
+  "Other": [
+    "Other",
+    "Others"
+  ],
+  "Others": [
+    "Others",
+    "Other"
+  ],
+  "Priority Ethernet": [
+    "Priority Ethernet"
+  ],
+  "Priority Ethernet Point to MultiPoint": [
+    "Priority Ethernet Point to MultiPoint",
+    "Ethernet"
+  ],
+  "Priority Ethernet Point to Point": [
+    "Priority Ethernet Point to Point"
+  ],
+  "Priority Stretch": [
+    "Priority Stretch"
+  ],
+  "Professional Services": [
+    "Professional Services"
+  ],
+  "Ready Access": [
+    "Ready Access"
+  ],
+  "RoamPulse": [
+    "RoamPulse"
+  ],
+  "SCCP": [
+    "SCCP"
+  ],
+  "SCCP Farming": [
+    "SCCP Farming"
+  ],
+  "SDH Video Connect": [
+    "SDH Video Connect"
+  ],
+  "SDX": [
+    "SDX"
+  ],
+  "SMS Hub Enablement": [
+    "SMS Hub Enablement",
+    "SMS Hub"
+  ],
+  "SMS Hubbing": [
+    "SMS Hubbing",
+    "SMS Hub"
+  ],
+  "SMS Translation": [
+    "SMS Translation"
+  ],
+  "STP Transit": [
+    "STP Transit",
+    "STPT"
+  ],
+  "Spark": [
+    "Spark"
+  ],
+  "Streaming Audio Service": [
+    "Streaming Audio Service"
+  ],
+  "TCTSL": [
+    "TCTSL"
+  ],
+  "TTXL Voice": [
+    "TTXL Voice"
+  ],
+  "TV Uplinking": [
+    "TV Uplinking"
+  ],
+  "Tata Communications MOVE": [
+    "Tata Communications MOVE",
+    "TATA MOVE",
+    "MOVE"
+  ],
+  "Tata Communications w Skype for Business": [
+    "Tata Communications w Skype for Business",
+    "Tata Communications Skype for Business",
+    "Tata Skype for Business",
+    "Skype for Business"
+  ],
+  "Tele Medicine": [
+    "Tele Medicine"
+  ],
+  "Tele Radiology": [
+    "Tele Radiology"
+  ],
+  "Telepresence": [
+    "Telepresence"
+  ],
+  "UIFN": [
+    "UIFN"
+  ],
+  "VAS": [
+    "VAS"
+  ],
+  "VCIPLC": [
+    "VCIPLC"
+  ],
+  "VNO Services (CIPRIS)": [
+    "VNO Services",
+    "CIPRIS"
+  ],
+  "VSAT": [
+    "VSAT"
+  ],
+  "VTS": [
+    "VTS"
+  ],
+  "VTS Outbound & Circuit": [
+    "VTS Outbound & Circuit"
+  ],
+  "Video Connect": [
+    "Video Connect"
+  ],
+  "Video Connect OU": [
+    "Video Connect OU"
+  ],
+  "Virtual POP": [
+    "Virtual POP"
+  ],
+  "Voice Access Numbers for Jamvee": [
+    "Voice Access Numbers for Jamvee"
+  ],
+  "Voice Trading Tool Kit": [
+    "Voice Trading Tool Kit"
+  ],
+  "Voice VPN": [
+    "Voice VPN",
+    "VVPN"
+  ],
+  "WGR": [
+    "WGR"
+  ],
+  "Web Conference": [
+    "Web Conference"
+  ],
+  "Wholesale Calling Plan": [
+    "Wholesale Calling Plan",
+    "Wholesale Calling"
+  ]
+}

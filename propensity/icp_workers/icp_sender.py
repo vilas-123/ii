@@ -402,7 +402,7 @@ class ICP_DATA(object):
                         desc = " ".join(valid_product_dict["degree_of_account's_focus"].split(":")[1:]).strip().lower()
                         intent_insight = "{company_name} is a good candidate for {product_name} and the {intent_desc}".format(company_name=diary["sfdc_name"], product_name=str(valid_product_name), intent_desc=desc)
                         asmi_statements.append(intent_insight)
-            
+
                     if valid_product_dict.get("related_qualified_lead?","") == "yes":
                         if intent_insight:
                             leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
@@ -410,7 +410,7 @@ class ICP_DATA(object):
                         elif product_lob:
                             leads_insights = "We see that there is a Marketing Qualified Lead interested in " + product_lob
                             asmi_statements.append(leads_insights)
-            
+
                     vendor_lob = vendor_lob_mapping.get(product_lob, "")
                     if vendor_lob and diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
                         accounts_data = diary["icp_prediction"]["vendor_data"][vendor_lob]
@@ -578,7 +578,7 @@ class ICP_DATA(object):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-    
+
 
 class ICP_RULES(object):
     def __init__(self):
@@ -1428,12 +1428,14 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
+                data_to_send["company_id"] = instant["company_id"]
                 data_to_send = self.get_data_requests(instant, data_to_send)
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
                 print "Emitted to UI..!!", instant["socket_id"]
             else:
                 for user_data in instant["response_to"]:
+                    data_to_send["company_id"] = user_data["company_id"]
                     data_to_send = self.get_data_requests(user_data, data_to_send)
                     data_to_send["sId"] = user_data["socket_id"]
                     socketIO.emit('propensity_grid_data', data_to_send)
@@ -1472,7 +1474,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                             self.gen_response(diary,erg_product,star, score,rulebase_score_)
                         if float(score):FOUND.append(True)
                         # print "--**---"*7
-                
+
                 data_to_send["propensity_grid_matrix"] = {
                     "x": 3,
                     "y": 3

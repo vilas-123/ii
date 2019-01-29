@@ -208,7 +208,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }
 
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
-
+          
           this.goToPropensityHome = (url.indexOf("propensity") !== -1);          
           if (url.indexOf("company-details") !== -1) {
               this.location = "company-details";
@@ -219,6 +219,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.location = "";
           }
           this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
+          if(url.indexOf("alexa-resonse") !== -1){
+            this.showSearchBar = false;
+          }
         }
       });
 

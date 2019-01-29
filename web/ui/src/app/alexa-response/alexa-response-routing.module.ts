@@ -5,7 +5,7 @@ import { AlexaResponseComponent } from './components/alexa-response.component';
 import { AuthGuardHome } from '../home/auth.gaurd';
 
 const routes: Routes = [
-  {path:"alexa-resonse", component: AlexaResponseComponent}
+  {path:"alexa-response", component: AlexaResponseComponent}
 ];
 
 @NgModule({

@@ -65,7 +65,7 @@ class Propensity(object):
         try:
             account_id = json_data["account_id"]
             company_dict = self.mongo_obj.get_company_dict(account_id)
-            propensity_data["company_id"] = company_dict["id"]
+            propensity_data["account_id"] = account_id
             propensity_data["vendor_data"] = self.vendor_obj.get_vendor_data({"company_data": [company_dict]})
             propensity_data["contracts_info"] = self.vendor_obj.get_contracts(company_dict)
             propensity_data["products_sold_data"] = self.geo_insights_obj.get_products_data(account_id, propensity_page=True)

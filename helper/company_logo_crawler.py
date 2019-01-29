@@ -71,7 +71,7 @@ class LogoCrawler(Helper):
             discover_id = discover_link.split("/")[-1]
             discover_id = discover_id if discover_id.isdigit() else ""
             mongo_doc = self.mongo_obj.get_discover_raw_data(discover_id)
-            discover_logo_url = mongo_doc.get("raw_data",{}).get("main_data",{}).get("logoFilename","")
+            discover_logo_url = mongo_doc.get("raw_data",{}).get("main_data",{}).get("logoFilename","") if mongo_doc else ""
             if discover_logo_url:
                 prefix = "https://cdn1.aws.discoverydb.com/"
                 _, status_code, image = self.requestHandler("discover", prefix + discover_logo_url, timeout=15, session_obj_needed=True)

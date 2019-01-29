@@ -1458,14 +1458,14 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
-                data_to_send["company_id"] = instant["company_id"]
+                data_to_send["account_id"] = instant["sfdc_id"]
                 data_to_send = self.get_data_requests(instant, data_to_send)
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
                 print "Emitted to UI..!!", instant["socket_id"]
             else:
                 for user_data in instant["response_to"]:
-                    data_to_send["company_id"] = user_data["company_id"]
+                    data_to_send["account_id"] = user_data["sfdc_id"]
                     data_to_send = self.get_data_requests(user_data, data_to_send)
                     data_to_send["sId"] = user_data["socket_id"]
                     socketIO.emit('propensity_grid_data', data_to_send)

@@ -205,7 +205,7 @@ class IctSender(object):
 
         return sources_present
 
-    
+
     def valueFormat(self,data_Visualize_dict):
         try:
             for keys in ["byFunction","byChannel"]:
@@ -219,11 +219,11 @@ class IctSender(object):
                     else:
                         value  = str(each['value']).replace(',','')
                         each.update({'value':value})
-                data_Visualize_dict[keys] =  data_ 
+                data_Visualize_dict[keys] =  data_
         except Exception as e:
             print("Error in valueFormat:",traceback.format_exc(e))
         return data_Visualize_dict
-    
+
     def main(self, job, gearman_job):
         print "Call received"
         try:
@@ -315,10 +315,10 @@ class IctSender(object):
 
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
-            data_Visualize_dict =  self.valueFormat(data_Visualize_dict)            
+            data_Visualize_dict =  self.valueFormat(data_Visualize_dict)
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
-            
+
             if not self.config["source_link"]:
                 print "Removing source link"
                 data_Visualize_dict['source_link'] = []
@@ -392,6 +392,7 @@ class IctSender(object):
                         else:
                             if json_data.get("page","") == "propensity_page":
                                 print "\tCall sent to get data requests"
+                                ui_data["account_id"] = socket_data["company_data"][0].get("SFAccounts_Id","") if socket_data.get("company_data",[]) else ""
                                 ui_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                                     "operation":"getPropensityDataRequests",
                                     "account_id": json_data["company_data"][0]["SFAccounts_Id"],

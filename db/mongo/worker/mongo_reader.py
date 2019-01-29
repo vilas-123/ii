@@ -34,11 +34,23 @@ class MongoReader(object):
           "getICPData": self.getICPData,
           "getICPALLData": self.getICPALLData,
           "getPptFromMongo": self.getPptFromMongo,
-          "getPropensityDataRequests": self.add_propensity_data_requests
+          "getPropensityDataRequests": self.add_propensity_data_requests,
+          "getAsmiIcpData":self.getAsmiIcpData
           # "getMappedCompanyData" : self.getMappedCompanyData
         }
         print ("LOADED")
-
+        
+    def getAsmiIcpData(self, req_obj):
+        result={}
+        company_id = req_obj["sfdc_id"]
+        collection_name = req_obj["collection_name"]
+        try:
+            source_collection = self.sfdc_db[str(collection_name)]
+            result = source_collection.find_one({"sfdc_id": company_id},{"_id":0})
+        except Exception as e:
+            self.log_traceback(e)
+        return result
+    
     def log_traceback(self,ex,ex_traceback = None):
         alert = {
             "alert": " :: MONGO READER ERROR :: ",

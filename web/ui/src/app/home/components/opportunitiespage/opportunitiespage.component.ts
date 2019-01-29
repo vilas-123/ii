@@ -150,7 +150,7 @@ export class OpportunitiespageComponent implements OnInit {
   gertnerReports = [];
   competitorsList = <any>{};
   showClearVendor = false;
-  store_icon: any = "/assets/images/store-icon.png"
+  store_icon: any = "assets/images/store-icon.png"
   new_req_data: void;
   newDataReqArr: any = [];
   detailed_view: boolean = false;
@@ -851,7 +851,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.pdfdata = {};
     this.pdflayout = true;
     this.pdfdata = { 'path': path, 'page_num': page_num };
-    console.log('pdfdata: ', this.pdfdata);
+    // console.log('pdfdata: ', this.pdfdata);
     this.pfdCall(this.pdfdata);
     // window.scrollBy(0, 300);
   }
@@ -867,13 +867,23 @@ export class OpportunitiespageComponent implements OnInit {
 
   pfdCall(PData) {
     this.path = '../../' + PData.path;
+    console.log('pfdCall funn call');
     this.PData = PData;
     // this.path = 'assets/CI_Scan_Live.pdf';
-    this.totalPages = PData.numPages;
     this.isLoaded = true;
     this.page = PData.page_num;
-    this.pdfloader = false;
-    console.log(this.path);
+
+  }
+
+  afterLoadComplete(pdfData: any) {
+    console.log('pdfData',pdfData)
+    this.totalPages = pdfData.numPages;
+    this.isLoaded = true;
+    setTimeout(() => {
+      this.page = this.PData.page_num;
+      // console.log('timeeeeeeeeeeeeeeee');
+      this.pdfloader =  false;
+    }, 1000);
   }
 
 
@@ -886,8 +896,10 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   NumberNotFound(val: any) {
+    console.log('call',val)
     if (val > this.totalPages) {
       alert('page not found');
+      console.log('call2',val)
       this.page = this.totalPages;
     }
   }

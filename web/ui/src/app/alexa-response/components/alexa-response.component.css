@@ -1,0 +1,19 @@
+.Alexa-head{
+    margin-bottom: 6px;
+    font-size: 20px;
+    line-height: 20px;
+    color: #333 !important;
+    font-weight: 400 !important;
+    font-family: medium-font;
+}
+.Response-padd{
+    padding-bottom: 22px;
+}
+.ans-icon{
+
+}
+.custom-hr{
+    margin-bottom: 16px !important;
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: none;
+}

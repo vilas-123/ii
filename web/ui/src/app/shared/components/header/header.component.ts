@@ -148,7 +148,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
                         this.mailComp.mainLoader = false;
 
                       }
-                      // console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
                       let flag = "";
                       if(this.prviewReqFlag) {
                           flag = "preview";
@@ -191,6 +190,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
             this.pptSubscription = this.opService.getpptData().subscribe(data => {
               if(!this.common.isEmpty(data)){
                 let dataId = data['company_id'];
+                
                 this.currentId = this.common.getCompanyId();
                 if( this.currentId == dataId){
                   this.showpptBnt = this.common.isEmpty(data['last_generated']);
@@ -198,6 +198,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   this.responseText = data['response'];
                   this.pptPath = data['last_generated']['path'];
                   this.pptDataloaded = true;
+                  
+                  
                 }
               }else{
                 this.pptDataloaded = false;
@@ -206,7 +208,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }
 
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
-
+          
           this.goToPropensityHome = (url.indexOf("propensity") !== -1);          
           if (url.indexOf("company-details") !== -1) {
               this.location = "company-details";
@@ -217,6 +219,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.location = "";
           }
           this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
+          if(url.indexOf("alexa-resonse") !== -1){
+            this.showSearchBar = false;
+          }
         }
       });
 

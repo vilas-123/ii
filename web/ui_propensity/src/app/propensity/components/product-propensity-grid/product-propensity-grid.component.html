@@ -180,7 +180,7 @@
 
         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
         id="custom-padd" #weeklyTag *ngIf="!weeklyHasData">
-          <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;">
+          <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;" [ngClass]="{loading: weeklyloader}">
             <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open', 'weeklyTag')">
               <div class="card-header color-black head-common-padd">
                 <span class="color-fff">Weekly intent chart</span>
@@ -431,28 +431,6 @@
 
 </div>
 
-<!-- <div class="comanyinfo-section w-100" style="padding-bottom:80px">
-  <div class="ui doubling stackable grid container" id="container" *ngIf="newDataReqArr">
-    <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of newDataReqArr" >
-        <div class="ui segment dark-blue-bg in small text-center " id="not-found-section">
-          <div class=" color-fff pull-left"><span>{{item.name | titlecase}}</span></div>
-          <div class="pull-right" [ngClass]="{dataoverlay: item.newArray.length === 0}">
-              <button #requestTag (click)="sendDataReq(requestTag,item.key,item.newArray)"
-                      [ngClass]="{notallowed: item.newArray.length != 0}"
-                      class="request-btn ui button pull-right" style="margin: 0 !important;">
-                <span *ngIf="item.newArray.length == 0; else nottag">Request Data</span>
-                <ng-template #nottag>
-                    Request Sent
-                </ng-template>
-              </button>
-          </div>
-        </div>
-    </div>
-  </div>
-</div> -->
-<!-- <div class="color-fff">
-    {{newDataReqArr | json}}=============================== {{userType}}
-</div> -->
 <div class="comanyinfo-section w-100" style="padding-bottom:80px">
     <div class="ui doubling stackable grid container" id="container" *ngIf="newDataReqArr">
       <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of newDataReqArr" >

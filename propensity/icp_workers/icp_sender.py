@@ -132,7 +132,7 @@ class ICP_DATA(object):
         category_prior_list = []
         final_list = []
         try:
-            if segment.upper() in ["ENTERPRISE","SP","SERVICE PROVIDER"]:
+            if segment.upper() in ["ENTERPRISE","SP","SERVICE PROVIDER","NEXT - GEN","GVS"]:
                 if product_name in ["GSIP","IOT CONNECT","SIM CONNECT","MOVE"]:
                     list_1,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR1",category_prior_list,segment)
                     list_2,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR2",category_prior_list,segment)
@@ -1535,7 +1535,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             # print "Account_id:",diary["icp_prediction"]["icp_data"]["account_id"]
             FOUND = []
-            if segment in ["Enterprise"] or (segment in ["Service Provider"] and icp_data.get("given_rule",{})):
+            # print "--++---"*7
+            if segment in ["Enterprise","GVS","Next - Gen"] or (segment in ["Service Provider"] and icp_data.get("given_rule",{})):
                 print "RULE BASED FITMENT CALCULATION"
                 for erg_product in list(self.icp_consolidated):
                     if self.region_match_status(diary,erg_product):
@@ -1543,7 +1544,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                         applicable_rules,rules_blank_cond= self.rulesExtractor(erg_product)
                         # print "--P---",erg_product["Product"], " -->>-- ",erg_product["Region"]
                         # print "--select--",json.dumps(applicable_rules,indent =4 )
-                        # print "--++---"*7
                         for each_applicable in applicable_rules:
                             self.applicable_rules_map[each_applicable](diary,dict(erg_product),rulebase_score)
                         score,rulebase_score_ = self.return_icp_score(rulebase_score)
@@ -1554,7 +1554,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                         if star != "0":
                             self.gen_response(diary,erg_product,star, score,rulebase_score_)
                         if float(score):FOUND.append(True)
-                        # print "--**---"*7
 
                 data_to_send["propensity_grid_matrix"] = {
                     "x": 3,
@@ -1571,6 +1570,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "x": 3,
                     "y": 1
                 }
+            # print "--**---"*7
             if not FOUND:
                 # print "NO DATA HQ_REGION : ",   diary["icp_prediction"]["icp_data"]["hq_region"]
                 print "NO DATA ACCOUNT ID : ",diary["icp_prediction"]["icp_data"]["account_id"]

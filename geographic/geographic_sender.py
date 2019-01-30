@@ -31,6 +31,14 @@ class GeographicSender(object):
         self.gm_worker.register_task("tata_geographic_sender", self.main )
         self.telegram_alarm = TelegramAlarm()
         self.country_lat_long_details = self.countryLatLongDetails()
+        with open('./propensity/data/country_code_mapped.json','r') as js:
+            self.country_dict_mapped = json.load(js)
+            self.country_dict_mapped = self.country_dict_mapped['country_code']
+        with open('./geographic/tata_region_mapping.json','r') as rg:
+            self.region_mapping_dict = json.load(rg)
+        
+        
+        
 
     def telegramAlert(self,error):
         error_dict = {"worker_name" : "tata_geographic_sender", "error_desc" : str(error)}
@@ -44,6 +52,47 @@ class GeographicSender(object):
                 country_lat_long_details[each['code']] = each
         return country_lat_long_details
 
+    def countryCountExtractor(self,data):
+        try:
+            country_key_list  = self.country_dict_mapped.keys()
+            country_value_list =  self.country_dict_mapped.values()
+            region_value_list = self.region_mapping_dict.values()
+            region_key_list = self.region_mapping_dict.keys()
+            total_number_of_offices,total_number_of_countries = 0,0
+            country_dict = {}
+            region_dict = {"apac":0,"india":0,"other":0,"mecca":0,"europe":0,"americas":0,"africa":0}
+            total_number_of_countries  = len(data.keys())
+            country_region_nf = []
+            for country,cities in data.items():
+              country_name,region_name = '','other'
+              if country in country_value_list:
+                country_name  = country_key_list[country_value_list.index(country)]
+              for each_list in region_value_list:
+                 if country_name.lower() in each_list:
+                    region_name = region_key_list[region_value_list.index(each_list)].lower()
+                    break
+              if region_name=='other':country_region_nf.append(country_name)
+              country_count = 0
+             
+              if not cities:
+                country_count = country_count+1
+              else:
+                for city,address in cities.items():
+                  if len(address)>=1:
+                    country_count = country_count+len(address)
+                  else:
+                    country_count = country_count+1
+              if country_name != '':
+                country_dict[country_name] = country_count
+              region_dict.update({region_name:int(region_dict[region_name])+int(country_count)})
+            
+            total_number_of_offices = sum(country_dict.values())
+          
+        except Exception as e:
+          print ("Error in CountryCount",traceback.format_exc(),e)
+        
+        return country_dict,region_dict,total_number_of_offices,total_number_of_countries
+    
     def getAlteranativesName(self,code,search_city):
         # city_name = self.getAlteranativesName('IN','bangalore')
         try:
@@ -242,6 +291,24 @@ class GeographicSender(object):
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 print ":::::::::::::: Emitting data to BOT ::::::::::::::",each_socket_id
 
+            if channel in ["icp_prediction"]:
+                try:
+                    instant_ = deepcopy(socket_data)
+                    data  = deepcopy(merged_address_list if merged_address_list else data_dict["geographic_address_data"])
+                    country_dict,region_dict,total_number_of_offices,total_number_of_countries = self.countryCountExtractor(data)
+                    region_country_count_dict  = {
+                        "country_count_dict":country_dict,
+                        "region_count_dict":region_dict,
+                        "total_offices_count":total_number_of_offices,
+                        "total_countries_count":total_number_of_countries
+                    }
+                    instant_["source_data"] = region_country_count_dict
+                    instant_["source_name"] = "geography"
+                except Exception as e:
+                    print ("Error in Country Count!",traceback.format_exc(),e)
+                self.gm_client.submit_job("icp_prediction_accumulator",json.dumps(instant_),background = True)
+                print 'icp_prediction_accumulator-------------->>>>'
+            
             if channel not in ["SFB","sfb_online"] :
                 if data_status  :
                     platform_data = {
@@ -286,25 +353,23 @@ class GeographicSender(object):
                     print "\tDATA PRESENT --->>", bool(old_geo_with_latlong)
                     socketIO.emit('tata_geographic_presence', platform_data)
                     print "::::::::::: Emitting data to PLATFORM ::::::::::::", each_socket_id
-
-            if acmlr_endmost_call and not skip_call:
-
-                heatmap_dict = {
-                    "timestamp": socket_data["timestamp"],
-                    "socket_id": each_socket_id,
-                    "query": socket_data["query"],
-                    "data": old_geo_with_latlong,
-                    "company_id": company_id,
-                    "unique_id":each_socket_id+"_"+str(socket_data["timestamp"]),
-                    "tab_name": "geographic",
-                    "crawler_name": "geographic",
-                    "company_data": data_dict["company_data"],
-                    "channel" :channel,
-                    "query_details": socket_data.get("query_details",{})
-                }
-                self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
-                print ":::::::::::::::: Call to HEATMAP :::::::::::::::::"
-
+                if acmlr_endmost_call and not skip_call:
+                    heatmap_dict = {
+                        "timestamp": socket_data["timestamp"],
+                        "socket_id": each_socket_id,
+                        "query": socket_data["query"],
+                        "data": old_geo_with_latlong,
+                        "company_id": company_id,
+                        "unique_id":each_socket_id+"_"+str(socket_data["timestamp"]),
+                        "tab_name": "geographic",
+                        "crawler_name": "geographic",
+                        "company_data": data_dict["company_data"],
+                        "channel" :channel,
+                        "query_details": socket_data.get("query_details",{})
+                    }
+                    self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
+                    print ":::::::::::::::: Call to HEATMAP :::::::::::::::::"
+            
 
         if acmlr_endmost_call and not skip_call and company_id and channel == 'ui' :
             coverage_data= {'query':data_dict.get('query',''),'company_id': company_id,'company_name' :company_name, 'tab':'geography','data_status': data_status,'channel' : 'ui'}

@@ -34,6 +34,8 @@ class ICP_DATA(object):
             self.blended_intent_map = json.load(c)
         with open('propensity/data/leads_lob_mapping.json') as f:
             self.leads_lob_mapping = json.load(f)
+        with open('geographic/tata_region_mapping.json') as file:
+            self.regionMapping = json.loads(file.read())
         print ("LOADED ICP_DATA_FUNCT")
 
     def blended_category_operation(self,blended_intent_data):
@@ -526,13 +528,62 @@ class ICP_DATA(object):
                 diary["response"][erg_product["Product"]] = category_score_priority
         except Exception:
             print traceback.format_exc()
+            
+    def mergeGeoData(self, diary):
+        try:
+            if diary["icp_prediction"].get("geography"):
+                # print ">>>>>>",json.dumps(comp_dict)
+                data = diary["icp_prediction"]["geography"]
+                comp_dict = deepcopy(diary["icp_prediction"]["icp_data"])
+                
+                for k in ["no_of_offices_in_uk","no_of_offices_in_germany","no_of_offices_in_japan","no_of_offices_in_france",
+                      "no_of_offices_in_india","no_of_offices_in_hongkong","no_of_offices_in_australia","no_of_offices_in_singapore",
+                      "no_of_offices_in_rest_of_apac","no_of_offices_in_south_america","no_of_offices_in_nordics","no_of_offices_in_rest_of_europe",
+                      "no_of_offices_in_north_america","americas_region_presence_no_of_offices","europe_region_presence_no_of_offices",
+                      "no_of_offices_in_mecaa_region","apac_region_presence_no_of_offices","no_of_offices_in_india","total_no_of_offices","no_of_countries"]:
+                    comp_dict[k] = 0
+                
+                comp_dict['no_of_countries'] = data.get('total_countries_count',0)
+                comp_dict['total_no_of_offices'] = data.get('total_offices_count',0)
+                mecca = nordics = north_america = south_america = rest_of_apac = rest_of_europe = 0 
+                for key,values in data.get('region_count_dict',{}).items():
+                    key = str(key).lower()
+                    if key != 'other':
+                        if key in ['africa', 'mecca']: mecca += values
+                        elif key == "india": comp_dict['no_of_offices_in_india'] = values
+                        else: comp_dict[key+'_region_presence_no_of_offices'] = values
+        
+                for keys, value in data.get('country_count_dict',{}).items():
+                    keys = str(keys).lower()
+                    if(keys == 'australia' or keys == 'france' or keys == 'germany' or keys == 'hong kong' or keys == 'japan' or keys == 'singapore'): comp_dict['no_of_offices_in_'+keys.replace(' ', '')] = value
+                    if keys == "united kingdom": comp_dict['no_of_offices_in_uk'] = value
+                    if keys in ["sweden", "norway", "finland", "denmark", "iceland"]: nordics += value
+                    if keys in ["canada", "united states"]: north_america += value
+                    if keys in self.regionMapping['americas'] and keys not in ["canada", "united states"]: 
+                        south_america += value
+                    if keys in self.regionMapping['apac'] and keys not in ["australia", "hong kong", "india", "japan", "singapore"]: rest_of_apac += value
+                    if keys in self.regionMapping['europe'] and keys not in ["france", "germany", "united kingdom", "sweden", "norway", "finland", "denmark", "iceland"]: rest_of_europe += value
+                
+                if mecca > 0: comp_dict['no_of_offices_in_mecaa_region'] = mecca      
+                if nordics > 0: comp_dict['no_of_offices_in_nordics'] = nordics      
+                if north_america > 0: comp_dict['no_of_offices_in_north_america'] = north_america      
+                if south_america > 0: comp_dict['no_of_offices_in_south_america'] = south_america      
+                if rest_of_europe > 0: comp_dict['no_of_offices_in_rest_of_europe'] = rest_of_europe      
+                if rest_of_apac > 0: comp_dict['no_of_offices_in_rest_of_apac'] = rest_of_apac   
+        
+                diary["icp_prediction"]["icp_data"] = comp_dict
+                # print "<<<<<<",json.dumps(comp_dict)
+        except Exception:
+            print "MISSED TO MERGE GEO DATA"
+            print traceback.format_exc()
 
     def modify_icp_data(self,diary):
         if not diary["icp_prediction"]["icp_data"].get("turnover_mn") and diary["icp_prediction"].get("finance",{}).get("value"):
             diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"]["finance"]["value"]
         if not diary["icp_prediction"]["icp_data"]["employees"] and diary["icp_prediction"].get("overview",{}).get("employees"):
             diary["icp_prediction"]["icp_data"]["employees"] = str(diary["icp_prediction"]["overview"]["employees"])
-
+        if not float(diary["icp_prediction"]["icp_data"]["no_of_countries"] or 0) and not float(diary["icp_prediction"]["icp_data"]["total_no_of_offices"] or 0):
+            self.mergeGeoData(diary)
         for k,v in diary["icp_prediction"]["icp_data"].items():
             try:
                 if k not in ["account_id",'account_name','suggested_products'] and not any([isinstance(v,list),isinstance(v,dict),isinstance(v,int),isinstance(v,float)]):
@@ -547,7 +598,7 @@ class ICP_DATA(object):
                   "no_of_offices_in_mecaa_region","apac_region_presence_no_of_offices","no_of_offices_in_india","total_no_of_offices","no_of_countries"]:
                     diary["icp_prediction"]["icp_data"][k] = float(diary["icp_prediction"]["icp_data"].get(k,"") or 0)
             except Exception:
-                exception_import_pdb(diary,"WHILE ICP DATA ALTERATION")
+                exception_import_pdb(diary,"MODIFY_ICP_DATA")
         # print json.dumps(diary["icp_prediction"]["icp_data"],indent =4)
 
     def get_data_requests(self, instant, data_to_send):
@@ -579,6 +630,35 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
 
+        
+    def storeAsmiDataInMongo(self,diary,sources):
+        exclude=["blended_intent","vendor_data"]
+        try:
+            data_to_mongo = {
+                "operation" : "storeAsmiIcpData",
+                "collection_name" : "asmi_icp_data",
+                "sfdc_name" :  diary["sfdc_name"],
+                "sfdc_id" : diary["sfdc_id"],
+                "crawl_timestamp" : int(time.time()*1000),
+                "asmi_data":{k:diary.get('icp_prediction',{}).get(k,{}) for k in sources if k not in exclude}
+            }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+            
+    def getAsmiDataFromMongo(self,sfdc_id):
+        mongo_data = []
+        try:
+            mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "collection_name" : "asmi_icp_data",
+                "operation":"getAsmiIcpData",
+                "sfdc_id":sfdc_id,
+                }),background = False).result)
+        except Exception:
+            print traceback.format_exc()
+        return mongo_data
 
 class ICP_RULES(object):
     def __init__(self):
@@ -1399,7 +1479,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "Enterprise_type" : self.et_interface
         }
         print ("LOADED ICP_SENDER")
-
+    
     def interface(self,_,gd):
         print "CALL RECEIVED ... "
         instant = json.loads(gd.data)
@@ -1416,10 +1496,11 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"]
         },indent=4)
-
+        
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
         else:
+            # self.storeAsmiDataInMongo(diary,instant.get('sources',[]))
             self.modify_blended_intent(diary, data_to_send)
             self.modify_icp_data(diary)
             self.icp_fitment(diary,data_to_send)
@@ -1428,14 +1509,14 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
-                data_to_send["company_id"] = instant["company_id"]
+                data_to_send["account_id"] = instant["sfdc_id"]
                 data_to_send = self.get_data_requests(instant, data_to_send)
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
                 print "Emitted to UI..!!", instant["socket_id"]
             else:
                 for user_data in instant["response_to"]:
-                    data_to_send["company_id"] = user_data["company_id"]
+                    data_to_send["account_id"] = user_data["sfdc_id"]
                     data_to_send = self.get_data_requests(user_data, data_to_send)
                     data_to_send["sId"] = user_data["socket_id"]
                     socketIO.emit('propensity_grid_data', data_to_send)
@@ -1569,6 +1650,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "sfdc_id" : instant["account_id"],
                 }
                 try:
+                    # self.getAsmiDataFromMongo(diary["sfdc_id"])
                     self.modify_icp_data(diary)
                     self.icp_fitment(diary,{})
                     self.storeInMongo(diary,{})

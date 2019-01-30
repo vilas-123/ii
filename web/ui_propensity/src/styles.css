@@ -542,8 +542,8 @@ html {
 }
 
 .home-padd {
-    padding-top: 4%;
-    padding-bottom: 8%;
+    padding-top: 0%;
+    padding-bottom: 40px;
 }
 
 .head-sub-text {
@@ -4341,6 +4341,24 @@ input[type=radio]:checked.rarioInput + label {
 
 .feildpadd .ng-select .ng-select-container .ng-value-container{
   padding:  10px 0 !important;
+}
+
+.pagination-section{
+    margin-top: 30px;
+}
+
+.pagination-section .ui.pagination.menu .item{
+    min-width: 2em !important;
+    width: auto !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    text-align: center;
+}
+.pagination-section .ui.menu .active.item{
+    background-color: transparent !important;
+}
+.pagination-section .ui.menu .active.item{
+    background-color: rgba(0,0,0,.05) !important;
 }
 
 @media only screen and (max-width: 768px) {

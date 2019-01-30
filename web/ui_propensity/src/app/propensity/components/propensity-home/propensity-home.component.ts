@@ -21,14 +21,10 @@ export class PropensityHomeComponent implements OnInit {
   headSpace:number;
   allData:any = {"user_statistics":{}, "companies":[]}
   propensity_page: boolean = true;
-  ngOnDestroy(): void {
-    if(this.opSubscription){
-      this.opSubscription.unsubscribe();
-    }
-
-  }
-opportunitie :any = {"opportunities_in_pipelines": {}, "total": {}};
-opSubscription : Subscription;
+  
+  opportunitie :any = {"opportunities_in_pipelines": {}, "total": {}};
+  opSubscription : Subscription;
+  collectionnum:number;
 
   constructor(
     private opService: OpportunitiesService,
@@ -37,6 +33,12 @@ opSubscription : Subscription;
     private router: Router,
     private headerService : HeaderService,
   ) { }
+  ngOnDestroy(): void {
+    if(this.opSubscription){
+      this.opSubscription.unsubscribe();
+    }
+
+  }
 
   ngOnInit() {
     console.log("====================================,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,");
@@ -84,6 +86,9 @@ opSubscription : Subscription;
                   this.propensity_page = true;
                 }else{
                   this.propensity_page = false;
+                }
+                if(!this.common.isEmpty(msg.count)){ 
+                  this.collectionnum = msg.count;
                 }
                   
               } else {

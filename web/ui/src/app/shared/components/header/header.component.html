@@ -1,4 +1,4 @@
-<div class="header-section">
+<header class="header-section">
     <div class="ui container" id="container">
       <div id="custom-padd">
           <div class="custom-menu-style w-100 text-center">
@@ -112,7 +112,7 @@
           </div> 
       </div>
     </div>
-</div>
+  </header>
 
 <app-generate-ppt *ngIf="pptPopup" [pptResData]="pptResData" (closeVall)='closeVallfunn($event)'></app-generate-ppt>
 <app-mailer *ngIf="mailerpopup" [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-mailer>

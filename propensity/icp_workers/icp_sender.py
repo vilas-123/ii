@@ -579,6 +579,35 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
 
+        
+    def storeAsmiDataInMongo(self,diary,sources):
+        exclude=["blended_intent","vendor_data"]
+        try:
+            data_to_mongo = {
+                "operation" : "storeAsmiIcpData",
+                "collection_name" : "asmi_icp_data",
+                "sfdc_name" :  diary["sfdc_name"],
+                "sfdc_id" : diary["sfdc_id"],
+                "crawl_timestamp" : int(time.time()*1000),
+                "asmi_data":{k:diary.get('icp_prediction',{}).get(k,{}) for k in sources if k not in exclude}
+            }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+            
+    def getAsmiDataInMongo(self,sfdc_id):
+        mongo_data = []
+        try:
+            mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "collection_name" : "asmi_icp_data",
+                "operation":"getAsmiIcpData",
+                "sfdc_id":sfdc_id,
+                }),background = False).result)
+        except Exception:
+            print traceback.format_exc()
+        return mongo_data
 
 class ICP_RULES(object):
     def __init__(self):
@@ -1399,7 +1428,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "Enterprise_type" : self.et_interface
         }
         print ("LOADED ICP_SENDER")
-
+    
     def interface(self,_,gd):
         print "CALL RECEIVED ... "
         instant = json.loads(gd.data)
@@ -1416,10 +1445,11 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"]
         },indent=4)
-
+        
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
         else:
+            # self.storeAsmiDataInMongo(diary,instant.get('sources',[]))
             self.modify_blended_intent(diary, data_to_send)
             self.modify_icp_data(diary)
             self.icp_fitment(diary,data_to_send)
@@ -1569,6 +1599,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "sfdc_id" : instant["account_id"],
                 }
                 try:
+                    # self.getAsmiDataInMongo(diary["sfdc_id"])
                     self.modify_icp_data(diary)
                     self.icp_fitment(diary,{})
                     self.storeInMongo(diary,{})

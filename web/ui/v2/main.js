@@ -326,7 +326,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 var routes = [
-    { path: "alexa-resonse", component: _components_alexa_response_component__WEBPACK_IMPORTED_MODULE_2__["AlexaResponseComponent"] }
+    { path: "alexa-response", component: _components_alexa_response_component__WEBPACK_IMPORTED_MODULE_2__["AlexaResponseComponent"] }
 ];
 var AlexaResponseRoutingModule = /** @class */ (function () {
     function AlexaResponseRoutingModule() {
@@ -403,7 +403,7 @@ var AlexaResponseModule = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ".Alexa-head{\n    margin-bottom: 6px;\n    font-size: 20px;\n    line-height: 20px;\n    color: #333 !important;\n    font-weight: 400 !important;\n    font-family: medium-font;\n}\n.Response-padd{\n    padding-bottom: 22px;\n}\n.ans-icon{\n\n}\n.custom-hr{\n    margin-bottom: 16px !important;\n    border-color: rgba(255, 255, 255, 0.6);\n    box-shadow: none;\n}"
+module.exports = ".Alexa-head{\n    margin-bottom: 6px;\n    font-size: 20px;\n    line-height: 20px;\n    color: #333 !important;\n    font-weight: 400 !important;\n    font-family: medium-font;\n}\n.Response-padd{\n    padding-bottom: 22px;\n}\n.ans-icon{\n\n}\n.custom-hr{\n    margin-bottom: 16px !important;\n    border-color: rgba(255, 255, 255, 0.6);\n    box-shadow: none;\n}\n.CssToHideheader{\n    position: relative;\n    z-index: 9999999;\n    background: #262d7d;\n    background: linear-gradient(to left, #262d7d, #5c368d);\n}\n.alexaPageCss{\n    position: relative;\n}\n.alexaPageCss::before{\n    content: \"\";\n    background: url('/ui/v2/Top-left-pattern.png') top left content-box no-repeat;\n    width: 30%;\n    height: 490px;\n    position: fixed;\n    top: -2.2rem;\n    left: 0;\n    z-index: -1;\n    background-size: contain;\n}\n.alexaPageCss::after{\n    content: \"\";\n    background: url('/ui/v2/bottom-right-pattern.png') bottom right content-box no-repeat;\n    width: 30%;\n    height: 490px;\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    z-index: -1;\n    background-size: contain;\n}\n.alexa-loader{\n    width:auto;\n    text-align: center;\n    position: fixed;\n    top: 50%;\n    left: 50%;\n    -webkit-transform:translate(-50%,-50%) scale(1);\n            transform:translate(-50%,-50%) scale(1);\n    transition: all 0.4s ease;\n    opacity: 1;\n}\n.hide-alexa-loader{\n    -webkit-transform: translate(-50%,-50%) scale(0);\n            transform: translate(-50%,-50%) scale(0);\n    opacity: 1;\n}\n.hidecontentDiv{\n    -webkit-transform: scale(0);\n            transform: scale(0);\n    opacity: 0;\n    transition: all 0.4s ease;\n}\n.showcontentDiv{\n    -webkit-transform:scale(1);\n            transform:scale(1);\n    opacity: 1;\n}\n.loader-text{\n    font-size: 22px;\n    color: #fff;\n    font-family: medium-font;\n    font-weight: 400;\n    padding-bottom: 70px;\n}\n.loader-anim{\n    width: 146px;\n    height: 146px;\n    margin: 0 auto;\n    border: 2px solid #4d47b1;\n    border-radius: 50%;\n    box-shadow: 0px 3px 18px rgba(0, 0, 0, 0.34);\n}\n.loader-anim img{\n    position: absolute;\n    top: 50%;\n    width: 86px;\n    left: 50%;\n    -webkit-transform: translate(-50%,-50%);\n            transform: translate(-50%,-50%);\n}\n/* ================= Anim Css================== */\n.loading {\n    position: relative;\n    border-radius: 100%;\n    border: 2px solid #00d8ff;\n    box-shadow: 0 0 0 0 #17262b, 0 0 2px 3px #00d8ff, 0 0 4px 25px #17262b, 0 0 1px 32px #17262b, 0 0 32px 25px #00d8ff, 0 0 32px 25px #17262b;\n    -webkit-animation: pulse 1.4s linear infinite;\n            animation: pulse 1.4s linear infinite;\n    transition: all 0.3s ease;\n  }\n.loading:before {\n    box-sizing: border-box;\n    content: \"\";\n    border-radius: 100%;\n    -webkit-animation: rotate 0.9s linear infinite;\n    animation: rotate 0.9s linear infinite;\n    transition: opacity 1s ease 0.6s, border 0.4s ease 0s, width 0.4s ease 0.2s, height 0.4s ease 0.2s, margin 0.4s ease 0.2s;\n    position: absolute;\n    left: 5px;\n    top: 5px;\n    width: calc(100% - 10px);\n    height: calc(100% - 10px);\n    border-top: 1px solid #3bff00;\n    border-bottom: 1px solid #ff3f00;\n}\n.loading.danger {\n    border-color: #ff3f00;\n    box-shadow: 0 0 10px 2px #ff3f00;\n    -webkit-animation: none;\n            animation: none;\n  }\n.loading.danger:before {\n    border-color: #ff3f00;\n    opacity: 0;\n    width: 14em;\n    height: 14em;\n    margin-left: -2.5em;\n    margin-top: -2.5em;\n  }\n.loading.ok {\n    border-color: #3bff00;\n    box-shadow: 0 0 10px 0px #3bff00;\n    -webkit-animation: none;\n            animation: none;\n  }\n.loading.ok:before {\n    border-color: #3bff00;\n    opacity: 0;\n    width: 14em;\n    height: 14em;\n    margin-left: -2.5em;\n    margin-top: -2.5em;\n  }\n@-webkit-keyframes rotate {\n    0% {\n      -webkit-transform: rotate(0deg);\n              transform: rotate(0deg);\n    }\n    100% {\n      -webkit-transform: rotate(360deg);\n              transform: rotate(360deg);\n    }\n  }\n@keyframes rotate {\n    0% {\n      -webkit-transform: rotate(0deg);\n              transform: rotate(0deg);\n    }\n    100% {\n      -webkit-transform: rotate(360deg);\n              transform: rotate(360deg);\n    }\n  }\n@-webkit-keyframes pulse {\n    0% {\n      box-shadow: 0 0 0 0 #403285, 0 0 2px 3px #00d8ff, 0 0 1px 32px #403285, 0 0 32px 25px #00d8ff;\n    }\n    49.9% {\n      box-shadow: 0 0 1px 32px #403285, 0 0 32px 25px #00d8ff, 0 0 1px 64px #403285, 0 0 60px 25px #00d8ff;\n    }\n    50% {\n      box-shadow: 0 0 0 0 #403285, 0 0 2px 3px #00d8ff, 0 0 1px 32px #403285, 0 0 32px 25px #00d8ff;\n    }\n    100% {\n      box-shadow: 0 0 1px 32px #403285, 0 0 32px 25px #00d8ff, 0 0 1px 64px #403285, 0 0 60px 25px #00d8ff;\n    }\n  }\n@keyframes pulse {\n    0% {\n      box-shadow: 0 0 0 0 #403285, 0 0 2px 3px #00d8ff, 0 0 1px 32px #403285, 0 0 32px 25px #00d8ff;\n    }\n    49.9% {\n      box-shadow: 0 0 1px 32px #403285, 0 0 32px 25px #00d8ff, 0 0 1px 64px #403285, 0 0 60px 25px #00d8ff;\n    }\n    50% {\n      box-shadow: 0 0 0 0 #403285, 0 0 2px 3px #00d8ff, 0 0 1px 32px #403285, 0 0 32px 25px #00d8ff;\n    }\n    100% {\n      box-shadow: 0 0 1px 32px #403285, 0 0 32px 25px #00d8ff, 0 0 1px 64px #403285, 0 0 60px 25px #00d8ff;\n    }\n  }\n\n  "
 
 /***/ }),
 
@@ -414,7 +414,7 @@ module.exports = ".Alexa-head{\n    margin-bottom: 6px;\n    font-size: 20px;\n 
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\" [style.padding-top.px]=\"headSpace\">\n\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column h-100\" id=\"custom-padd\">\n\n      <div class=\"ui dimmer h-100\" [ngClass]=\"{active: resLoader}\" style=\"background: linear-gradient(to left, rgba(38, 45, 125, 0.8), rgba(92, 54, 141, 0.8))\">\n          <div class=\"ui small text loader\">\n            <span *ngIf=\"showmsg;else elseMsg\">\n              Understanding your query..\n            </span>\n            <ng-template #elseMsg>\n              Extracting results based on your query..\n            </ng-template>\n          </div>\n        </div>\n\n      <div class=\"ui segment h-100 relative white-bg in\" *ngIf=\"alexa_query !=''\">\n        \n        \n        <div class=\"w-100\">\n            <div class=\"card-header head-common-padd toanim\"><span\n              class=\"color-light-red\" style=\"font-size: 32px;\">Alexa Response</span></div>\n          <div class=\"query-section Response-padd\">\n            <h2 class=\"Alexa-head\">Query</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_query}}</span>\n            </p>\n          </div>\n\n          <div class=\"query-section Response-padd\">\n            <h2 class=\"Alexa-head\">Response</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_ans}}</span>\n            </p>\n          </div>\n\n          <div class=\"w-100\" *ngIf=\"extractedEntitiesArr.length !== 0\">\n            <!-- <hr class=\"custom-hr\">  -->\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\">Extracted Entities</h2>\n              <table class=\"ui very basic collapsing celled table\"\n                style=\"width:100% !important;background: rgb(249, 250,\n                251);padding: 10px;border-radius: 4px;\">\n                <tbody>\n                  <tr *ngFor=\"let item of extractedEntitiesArr\">\n                    <td style=\"width:30%\">\n                      <h4 class=\"ui image header\">\n                        <div class=\"content\" style=\"font-family:\n                          medium-font;font-weight: 600;font-size: 12px;\">\n                          {{item.key}}\n                        </div>\n                      </h4>\n                    </td>\n                    <td style=\"width:70%\">\n                      {{item.Value}}\n                    </td>\n                  </tr>\n                </tbody>\n              </table>\n            </div>\n          </div>\n\n          <div class=\"w-100\" *ngIf=\"resRow.length !== 0\">\n            <!-- <hr class=\"custom-hr\">  -->\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\">Response Table</h2>\n              <table class=\"ui celled table\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let row of resColum\" style=\"position: sticky;\"\n                      [style.top.px]=\"headSpace-2\">{{row | removeUnderscore |\n                      titlecase}}</th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let row of resRow\">\n                    <td *ngFor=\"let col of resColum\">\n                      {{row[col]}}\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n          </div>\n        </div>\n\n\n      </div>\n    </div>\n  </div>\n</div>"
+module.exports = "<div class=\"comanyinfo-section w-100 CssToHideheader h-100 alexaPageCss\">\n\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column relative\" id=\"custom-padd\">\n\n      <div #alexAloaderDiv class=\"alexa-loader\">\n        <div class=\"loader-text\" >\n            <span *ngIf=\"fistText;else secondText\">\n                Connecting...\n            </span>\n            <ng-template #secondText>\n                <span *ngIf=\"showmsg;else elseMsg\">\n                  <span *ngIf=\"resultDone\">Understanding your query...</span>\n                </span>\n                <ng-template #elseMsg>\n                  Extracting results based on your query...\n                </ng-template>\n            </ng-template>\n            \n        </div>\n\n        <div #laderTag class=\"loader-anim relative\" (click)=\"loading(laderTag)\">\n          <img src=\"../../../assets/images/Asmi-logo-alexa.png\" >\n        </div>\n\n      </div>\n\n      <div #contentDiv class=\"w-100 hidecontentDiv\">\n\n      <div class=\"ui segment h-100 relative white-bg in\" *ngIf=\"alexa_query !=''\">\n          <div class=\"card-header head-common-padd toanim w-100\"><span class=\"color-light-red\" style=\"font-size: 32px;\">Alexa Response</span></div>\n\n          <div class=\"query-section Response-padd w-100\">\n            <h2 class=\"Alexa-head\">Query</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_query}}</span>\n            </p>\n          </div>\n\n          <div class=\"query-section Response-padd w-100\">\n            <h2 class=\"Alexa-head\">Response</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_ans}}</span>\n            </p>\n          </div>\n\n          <div class=\"w-100\" *ngIf=\"extractedEntitiesArr.length !== 0\">\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\">Extracted Entities</h2>\n              <table class=\"ui very basic collapsing celled table\"\n                style=\"width:100% !important;background: rgb(249, 250,\n                251);padding: 10px;border-radius: 4px;\">\n                <tbody>\n                  <tr *ngFor=\"let item of extractedEntitiesArr\">\n                    <td style=\"width:30%\">\n                      <h4 class=\"ui image header\">\n                        <div class=\"content\" style=\"font-family:\n                          medium-font;font-weight: 600;font-size: 12px;\">\n                          {{item.key}}\n                        </div>\n                      </h4>\n                    </td>\n                    <td style=\"width:70%\">\n                      {{item.Value}}\n                    </td>\n                  </tr>\n                </tbody>\n              </table>\n            </div>\n          </div>\n\n          <div class=\"w-100 relative\" *ngIf=\"resRow.length !== 0\">\n            <a *ngIf=\"excel_path !== ''\" href=\"{{excel_path}}\" class=\"ui primary basic button tiny\"target=\"blank\" style=\"position: absolute;right: 0;top: 0;\">Download</a>\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\" style=\"margin-bottom: 30px;\">Response Table</h2>\n              <table class=\"ui celled table\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let row of resColum\" style=\"position: sticky;top:-1px\">{{row | removeUnderscore |\n                      titlecase}}</th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let row of resRow\">\n                    <td *ngFor=\"let col of resColum\">\n                      {{row[col]}}\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n          </div>\n      </div>\n      </div>\n    </div>\n  </div>\n</div>"
 
 /***/ }),
 
@@ -431,6 +431,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var src_app_shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! src/app/shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
 /* harmony import */ var _services_alexa_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../services/alexa.service */ "./src/app/alexa-response/services/alexa.service.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -443,35 +444,42 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var AlexaResponseComponent = /** @class */ (function () {
-    function AlexaResponseComponent(common, alexaService) {
+    function AlexaResponseComponent(common, alexaService, router) {
         this.common = common;
         this.alexaService = alexaService;
+        this.router = router;
         this.alexa_query = "";
         this.alexa_ans = "";
+        this.excel_path = "";
         this.extractedEntitiesArr = [];
         this.resColum = [];
         this.resRow = [];
         this.resLoader = false;
         this.showmsg = true;
         this.alexaRes = {};
+        this.fistText = true;
+        this.resultDone = true;
     }
     AlexaResponseComponent.prototype.ngOnInit = function () {
         var _this = this;
-        this.winHT = window.innerHeight;
-        this.winWT = window.innerWidth;
-        this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
-        if (this.winWT <= 768) {
-            this.headSpace = this.headerHt + 30;
-        }
-        else {
-            this.headSpace = this.headerHt;
-        }
-        this.classAddRemovefun('segment', 'add');
+        console.dir(this.loaderTag.nativeElement.classList.remove('loading'));
         this.alexaService.getAlexaLoader().subscribe(function () {
             console.log('loader Call');
-            _this.resLoader = true;
-            _this.showmsg = true;
+            _this.fistText = false;
+            _this.resultDone = true;
+            setTimeout(function () {
+                _this.contentTag.nativeElement.classList.remove('showcontentDiv');
+            }, 500);
+            setTimeout(function () {
+                _this.alexAloaderDiv.nativeElement.classList.remove('hide-alexa-loader');
+            }, 800);
+            setTimeout(function () {
+                _this.resLoader = true;
+                _this.showmsg = true;
+                _this.loaderTag.nativeElement.classList.add('loading');
+            }, 10000);
             setTimeout(function () {
                 _this.showmsg = false;
             }, 3000);
@@ -480,12 +488,26 @@ var AlexaResponseComponent = /** @class */ (function () {
             _this.extractedEntitiesArr = [];
             _this.resColum = [];
             _this.resRow = [];
+            _this.excel_path = '';
+            _this.alexa_query = "";
+            _this.alexa_ans = "";
             console.log('data ', data);
             _this.alexaRes = Object.assign({}, data);
-            console.log('alexaRes', _this.alexaRes);
             if (!_this.common.isEmpty(_this.alexaRes)) {
                 if (!_this.common.isEmpty(_this.alexaRes.query)) {
                     _this.alexa_query = _this.alexaRes.query;
+                    _this.loaderTag.nativeElement.classList.add('ok');
+                    _this.fistText = false;
+                    _this.resultDone = false;
+                    setTimeout(function () {
+                        _this.alexAloaderDiv.nativeElement.classList.add('hide-alexa-loader');
+                    }, 2000);
+                    setTimeout(function () {
+                        _this.contentTag.nativeElement.classList.add('showcontentDiv');
+                    }, 3000);
+                    setTimeout(function () {
+                        _this.loaderTag.nativeElement.classList.remove('ok', 'loading');
+                    }, 6000);
                 }
                 if (!_this.common.isEmpty(_this.alexaRes.text)) {
                     _this.alexa_ans = _this.alexaRes.text;
@@ -499,9 +521,22 @@ var AlexaResponseComponent = /** @class */ (function () {
                     ;
                     _this.createResponseTable(data_2);
                 }
+                if (!_this.common.isEmpty(_this.alexaRes.excel_path)) {
+                    _this.excel_path = _this.alexaRes.excel_path;
+                }
                 _this.resLoader = false;
+                _this.showmsg = true;
+            }
+            else {
+                _this.loaderTag.nativeElement.classList.add('danger');
+                setTimeout(function () {
+                    _this.loaderTag.nativeElement.classList.remove('loading', 'danger');
+                }, 10000);
             }
         });
+    };
+    AlexaResponseComponent.prototype.loading = function (e) {
+        console.log('event', e);
     };
     AlexaResponseComponent.prototype.createExtractedData = function (data) {
         for (var key in data) {
@@ -531,38 +566,25 @@ var AlexaResponseComponent = /** @class */ (function () {
         }
         return rowarr;
     };
-    AlexaResponseComponent.prototype.classAddRemovefun = function (classname, type) {
-        var animCards = document.getElementsByClassName(classname);
-        for (var i = 0; i < animCards.length; i++) {
-            if (type === 'add') {
-                this.addClass(animCards[i], i, classname);
-            }
-            if (type === 'remove') {
-                this.removeClass(animCards[i], i, classname);
-            }
-        }
-    };
-    AlexaResponseComponent.prototype.addClass = function (el, i, classname) {
-        setTimeout(function () {
-            if (classname === 'segment') {
-                el.classList.add('in');
-            }
-        }, 60 * i);
-    };
-    AlexaResponseComponent.prototype.removeClass = function (el, i, classname) {
-        setTimeout(function () {
-            if (classname === 'segment') {
-                el.classList.remove('in');
-            }
-        }, 60 * i);
-    };
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('laderTag'),
+        __metadata("design:type", _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"])
+    ], AlexaResponseComponent.prototype, "loaderTag", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('contentDiv'),
+        __metadata("design:type", _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"])
+    ], AlexaResponseComponent.prototype, "contentTag", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('alexAloaderDiv'),
+        __metadata("design:type", _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"])
+    ], AlexaResponseComponent.prototype, "alexAloaderDiv", void 0);
     AlexaResponseComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-alexa-response',
             template: __webpack_require__(/*! ./alexa-response.component.html */ "./src/app/alexa-response/components/alexa-response.component.html"),
             styles: [__webpack_require__(/*! ./alexa-response.component.css */ "./src/app/alexa-response/components/alexa-response.component.css")]
         }),
-        __metadata("design:paramtypes", [src_app_shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"], _services_alexa_service__WEBPACK_IMPORTED_MODULE_2__["AlexaService"]])
+        __metadata("design:paramtypes", [src_app_shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"], _services_alexa_service__WEBPACK_IMPORTED_MODULE_2__["AlexaService"], _angular_router__WEBPACK_IMPORTED_MODULE_3__["Router"]])
     ], AlexaResponseComponent);
     return AlexaResponseComponent;
 }());
@@ -3549,7 +3571,7 @@ var CompanyDetailsService = /** @class */ (function () {
             .fromEvent("tata_overview_to_ui")
             .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
     };
-    //get company logo 
+    //get company logo
     CompanyDetailsService.prototype.getLogo = function () {
         return this.socket
             .fromEvent("logo_and_opp_to_ui")
@@ -7254,7 +7276,7 @@ var GeneratePPTComponent = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\"> \n              <img [src]=\"logo_path\">\n            </div>\n\n            <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\">\n        \n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                [taItemTpl]=\"itemTpl\"\n                (taSelected)=\"sendQuery($event)\"> \n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n\n              <!-- <ng-template #itemTpl let-result class=\"list-item\">\n                <div class=\"bg-danger\">\n                  <i class=\"fa fa-heart\"></i> <strong>{{ result.result }}</strong>\n                </div>\n              </ng-template> -->\n              \n            </div> \n            <div class=\"pull-right user-detail\">\n              <ng-template let-popup #popupTemplate >\n                <div class=\"w-100\"  style=\"width: 540px\">\n                  <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n                    <div class=\"ui text loader\">Loading</div>\n                </div>\n                <button [ngClass]=\"btnClases\" (click)=\"addMailer(popup)\" style=\"margin-right: 25px !important;\">Add Mailer</button>\n \n                <div class=\"content fixht\" *ngIf=\"emailerData.length > 0\" >\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                  <table  class=\"ui small table headsticky\" style=\"width:100% !important;margin-top: 0 !important\" >\n                    <thead>\n                      <tr>\n                        <th>Sent to</th>\n                        <th>Opportunity Name</th>\n                        <th>Account Name</th>\n                        <th>Day & Time</th>\n                        <th>Status</th>\n                        <th></th>\n                      </tr>\n                    </thead> \n                    <tbody>\n                      <tr *ngFor=\"let row of emailerData\">\n                        <td>\n                            <span suiPopup popupText=\"{{row.userName}}\" popupPlacement=\"bottom\">{{row.userName | truncate:15 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.opportunity_name}}\" popupPlacement=\"bottom\">{{row.opportunity_name | truncate:10 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:10 }}</span>\n                        </td>\n                        <td>{{row.time | date :'medium'}}</td>\n                        <td>{{row.status}}</td>\n                        <td style=\"text-align: center;\">\n                            <button class=\"ui icon button\" (click)=\"getPreview(row.mail_id, popup)\" suiPopup popupText=\"Preview\" popupPlacement=\"left\">\n                              <i class=\"eye icon\"></i>\n                            </button>\n                        </td> \n                      </tr>\n\n                    </tbody>\n                  </table>\n                </div>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(userType=='analyst' && this.location=='show-opportunities')\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Manage Emailers\n              </button>\n            </div>\n\n            <!-- PPT section -->\n              \n            <div class=\"pull-right user-detail\">\n              <ng-template let-popup #PPTTemplate >\n                <div class=\"w-100\">\n                  <!-- <div class=\"ui active dimmer\">\n                    <div class=\"ui text loader\">Loading</div>\n                  </div> -->\n                  \n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;padding: 8px;\" (click)=\"popup.close()\">&times;</div>\n                  <div style=\"width:460px\" class=\"text-center\">\n                      <label class=\"bigText w-100\" style=\"padding: 37px 0 12px;display: block;\">{{responseText}}</label>\n                      <div *ngIf=\"showpptBnt;else regenerate\">\n                        <button [ngClass]=\"btnClases\" (click)=\"generatePPT(popup,'generate');\" style=\"margin-bottom: 14px !important;\">Generate</button>\n                      </div>\n                      <ng-template #regenerate>\n                          <button [ngClass]=\"btnClases\" (click)=\"generatePPT(popup,'Regenerate');\" style=\"margin-right: 10px !important;margin-bottom: 14px !important;\" >Regenerate</button>\n                          <button [ngClass]=\"btnClases\" (click)=\"generatePPT(popup,'Partial');\" style=\"margin-right: 10px !important;margin-bottom: 14px !important;\" >Download</button>\n                          <!-- <a class=\"link-btn\" [href]=\"pptPath\" target=\"blank\"  style=\"margin-bottom: 14px !important;display: inline-block\" >Download</a>   -->\n                      </ng-template>\n                  </div>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(this.location == 'company-details') && pptDataloaded\" suiPopup #popup=\"suiPopup\" [popupTemplate]=\"PPTTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Generate Report\n              </button>\n            </div>\n            <!-- end PPT section-->\n          </div> \n      </div>\n    </div>\n</div>\n\n<app-generate-ppt *ngIf=\"pptPopup\" [pptResData]=\"pptResData\" (closeVall)='closeVallfunn($event)'></app-generate-ppt>\n<app-mailer *ngIf=\"mailerpopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-mailer>\n"
+module.exports = "<header class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\"> \n              <img [src]=\"logo_path\">\n            </div>\n\n            <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\">\n        \n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                [taItemTpl]=\"itemTpl\"\n                (taSelected)=\"sendQuery($event)\"> \n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n\n              <!-- <ng-template #itemTpl let-result class=\"list-item\">\n                <div class=\"bg-danger\">\n                  <i class=\"fa fa-heart\"></i> <strong>{{ result.result }}</strong>\n                </div>\n              </ng-template> -->\n              \n            </div> \n            <div class=\"pull-right user-detail\">\n              <ng-template let-popup #popupTemplate >\n                <div class=\"w-100\"  style=\"width: 540px\">\n                  <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n                    <div class=\"ui text loader\">Loading</div>\n                </div>\n                <button [ngClass]=\"btnClases\" (click)=\"addMailer(popup)\" style=\"margin-right: 25px !important;\">Add Mailer</button>\n \n                <div class=\"content fixht\" *ngIf=\"emailerData.length > 0\" >\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                  <table  class=\"ui small table headsticky\" style=\"width:100% !important;margin-top: 0 !important\" >\n                    <thead>\n                      <tr>\n                        <th>Sent to</th>\n                        <th>Opportunity Name</th>\n                        <th>Account Name</th>\n                        <th>Day & Time</th>\n                        <th>Status</th>\n                        <th></th>\n                      </tr>\n                    </thead> \n                    <tbody>\n                      <tr *ngFor=\"let row of emailerData\">\n                        <td>\n                            <span suiPopup popupText=\"{{row.userName}}\" popupPlacement=\"bottom\">{{row.userName | truncate:15 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.opportunity_name}}\" popupPlacement=\"bottom\">{{row.opportunity_name | truncate:10 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:10 }}</span>\n                        </td>\n                        <td>{{row.time | date :'medium'}}</td>\n                        <td>{{row.status}}</td>\n                        <td style=\"text-align: center;\">\n                            <button class=\"ui icon button\" (click)=\"getPreview(row.mail_id, popup)\" suiPopup popupText=\"Preview\" popupPlacement=\"left\">\n                              <i class=\"eye icon\"></i>\n                            </button>\n                        </td> \n                      </tr>\n\n                    </tbody>\n                  </table>\n                </div>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(userType=='analyst' && this.location=='show-opportunities')\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Manage Emailers\n              </button>\n            </div>\n\n            <!-- PPT section -->\n              \n            <div class=\"pull-right user-detail\">\n              <ng-template let-popup #PPTTemplate >\n                <div class=\"w-100\">\n                  <!-- <div class=\"ui active dimmer\">\n                    <div class=\"ui text loader\">Loading</div>\n                  </div> -->\n                  \n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;padding: 8px;\" (click)=\"popup.close()\">&times;</div>\n                  <div style=\"width:460px\" class=\"text-center\">\n                      <label class=\"bigText w-100\" style=\"padding: 37px 0 12px;display: block;\">{{responseText}}</label>\n                      <div *ngIf=\"showpptBnt;else regenerate\">\n                        <button [ngClass]=\"btnClases\" (click)=\"generatePPT(popup,'generate');\" style=\"margin-bottom: 14px !important;\">Generate</button>\n                      </div>\n                      <ng-template #regenerate>\n                          <button [ngClass]=\"btnClases\" (click)=\"generatePPT(popup,'Regenerate');\" style=\"margin-right: 10px !important;margin-bottom: 14px !important;\" >Regenerate</button>\n                          <button [ngClass]=\"btnClases\" (click)=\"generatePPT(popup,'Partial');\" style=\"margin-right: 10px !important;margin-bottom: 14px !important;\" >Download</button>\n                          <!-- <a class=\"link-btn\" [href]=\"pptPath\" target=\"blank\"  style=\"margin-bottom: 14px !important;display: inline-block\" >Download</a>   -->\n                      </ng-template>\n                  </div>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(this.location == 'company-details') && pptDataloaded\" suiPopup #popup=\"suiPopup\" [popupTemplate]=\"PPTTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Generate Report\n              </button>\n            </div>\n            <!-- end PPT section-->\n          </div> \n      </div>\n    </div>\n  </header>\n\n<app-generate-ppt *ngIf=\"pptPopup\" [pptResData]=\"pptResData\" (closeVall)='closeVallfunn($event)'></app-generate-ppt>\n<app-mailer *ngIf=\"mailerpopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-mailer>\n"
 
 /***/ }),
 
@@ -7447,7 +7469,7 @@ var HeaderComponent = /** @class */ (function () {
                     _this.location = "";
                 }
                 _this.changeSearchBarValue(_this.isPropensityUrl, _this.goToPropensityHome, _this.userType);
-                if (url.indexOf("alexa-resonse") !== -1) {
+                if (url.indexOf("alexa-response") !== -1) {
                     _this.showSearchBar = false;
                 }
             }

@@ -404,7 +404,7 @@ class ICP_DATA(object):
                         desc = " ".join(valid_product_dict["degree_of_account's_focus"].split(":")[1:]).strip().lower()
                         intent_insight = "{company_name} is a good candidate for {product_name} and the {intent_desc}".format(company_name=diary["sfdc_name"], product_name=str(valid_product_name), intent_desc=desc)
                         asmi_statements.append(intent_insight)
-            
+
                     if valid_product_dict.get("related_qualified_lead?","") == "yes":
                         if intent_insight:
                             leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
@@ -412,7 +412,7 @@ class ICP_DATA(object):
                         elif product_lob:
                             leads_insights = "We see that there is a Marketing Qualified Lead interested in " + product_lob
                             asmi_statements.append(leads_insights)
-            
+
                     vendor_lob = vendor_lob_mapping.get(product_lob, "")
                     if vendor_lob and diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
                         accounts_data = diary["icp_prediction"]["vendor_data"][vendor_lob]
@@ -629,7 +629,36 @@ class ICP_DATA(object):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-    
+
+        
+    def storeAsmiDataInMongo(self,diary,sources):
+        exclude=["blended_intent","vendor_data"]
+        try:
+            data_to_mongo = {
+                "operation" : "storeAsmiIcpData",
+                "collection_name" : "asmi_icp_data",
+                "sfdc_name" :  diary["sfdc_name"],
+                "sfdc_id" : diary["sfdc_id"],
+                "crawl_timestamp" : int(time.time()*1000),
+                "asmi_data":{k:diary.get('icp_prediction',{}).get(k,{}) for k in sources if k not in exclude}
+            }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+            
+    def getAsmiDataFromMongo(self,sfdc_id):
+        mongo_data = []
+        try:
+            mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "collection_name" : "asmi_icp_data",
+                "operation":"getAsmiIcpData",
+                "sfdc_id":sfdc_id,
+                }),background = False).result)
+        except Exception:
+            print traceback.format_exc()
+        return mongo_data
 
 class ICP_RULES(object):
     def __init__(self):
@@ -1450,7 +1479,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "Enterprise_type" : self.et_interface
         }
         print ("LOADED ICP_SENDER")
-
+    
     def interface(self,_,gd):
         print "CALL RECEIVED ... "
         instant = json.loads(gd.data)
@@ -1467,11 +1496,11 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"]
         },indent=4)
-
+        
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
         else:
-            
+            # self.storeAsmiDataInMongo(diary,instant.get('sources',[]))
             self.modify_blended_intent(diary, data_to_send)
             self.modify_icp_data(diary)
             self.icp_fitment(diary,data_to_send)
@@ -1480,12 +1509,14 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
+                data_to_send["account_id"] = instant["sfdc_id"]
                 data_to_send = self.get_data_requests(instant, data_to_send)
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
                 print "Emitted to UI..!!", instant["socket_id"]
             else:
                 for user_data in instant["response_to"]:
+                    data_to_send["account_id"] = user_data["sfdc_id"]
                     data_to_send = self.get_data_requests(user_data, data_to_send)
                     data_to_send["sId"] = user_data["socket_id"]
                     socketIO.emit('propensity_grid_data', data_to_send)
@@ -1524,7 +1555,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                             self.gen_response(diary,erg_product,star, score,rulebase_score_)
                         if float(score):FOUND.append(True)
                         # print "--**---"*7
-                
+
                 data_to_send["propensity_grid_matrix"] = {
                     "x": 3,
                     "y": 3
@@ -1619,6 +1650,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "sfdc_id" : instant["account_id"],
                 }
                 try:
+                    # self.getAsmiDataFromMongo(diary["sfdc_id"])
                     self.modify_icp_data(diary)
                     self.icp_fitment(diary,{})
                     self.storeInMongo(diary,{})

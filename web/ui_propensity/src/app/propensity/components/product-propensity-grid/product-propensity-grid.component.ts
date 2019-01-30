@@ -366,7 +366,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
               }
 
-              if (!this.common.isEmpty(msg.mql_data) && (Object.keys(msg.mql_data).length > 1)) {
+              if (!this.common.isEmpty(msg.mql_data) && (Object.keys(msg.mql_data).length >= 1)) {
                 this.mqlData = Object.assign({}, msg.mql_data);
                 this.setMQLData(this.mqlData);
                 this.mqlloader = false;
@@ -552,7 +552,7 @@ export class ProductPropensityGridComponent implements OnInit {
   }
 
   public setMQLData(data) {
-    this.mqlArr = []
+    this.mqlArr = [];
     for (const key in data) {
       if (data.hasOwnProperty(key) && key != 'data_requests') {
         this.mqlArr.push({ name: key, vall: data[key] });

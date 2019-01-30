@@ -23,7 +23,8 @@ class MongoWriter(object):
         "storeCrawlerDataStatus" :self.storeCrawlerDataStatus,
         "storeSSData" : self.storeSSData,
         "storeIcpData" : self.storeIcpData,
-        "storeNameResolution" : self.storeNameResolution
+        "storeNameResolution" : self.storeNameResolution,
+        "storeAsmiIcpData" : self.storeAsmiIcpData
         }
         print ("LOADED")
 
@@ -148,7 +149,19 @@ class MongoWriter(object):
         except Exception as e:
             self.log_traceback(e)
         return dump_status
-
+    
+    def storeAsmiIcpData(self, resp_obj):
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.sfdc_db[str(collection_name)]
+        dump_status = False
+        try:
+            resp_obj = {k:v for k,v in resp_obj.items() if k not in ["operation","collection_name"] }
+            source_collection.update({"sfdc_id": resp_obj['sfdc_id']}, resp_obj, upsert = True)
+            dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+    
     def storeNameResolution(self, resp_obj):
         collection_name = resp_obj["collection_name"]
         source_collection = self.name_resolve_db[str(collection_name)]

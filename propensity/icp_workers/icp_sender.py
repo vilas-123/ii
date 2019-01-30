@@ -2,6 +2,7 @@ import re
 import json
 import traceback
 import time
+from math import floor
 from copy import deepcopy
 from gearman import GearmanClient,GearmanWorker
 from tqdm import tqdm
@@ -243,7 +244,7 @@ class ICP_DATA(object):
         if icp_basic["account_engaging_above_threshold"] == "yes":
             value += 1
 
-        value = int(round(value))
+        value = int(floor(value))
         return str(value)
 
     def return_icp_score(self,rulebase_score):
@@ -579,7 +580,7 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
 
-        
+
     def storeAsmiDataInMongo(self,diary,sources):
         exclude=["blended_intent","vendor_data"]
         try:
@@ -596,7 +597,7 @@ class ICP_DATA(object):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-            
+
     def getAsmiDataInMongo(self,sfdc_id):
         mongo_data = []
         try:
@@ -1428,7 +1429,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "Enterprise_type" : self.et_interface
         }
         print ("LOADED ICP_SENDER")
-    
+
     def interface(self,_,gd):
         print "CALL RECEIVED ... "
         instant = json.loads(gd.data)
@@ -1445,7 +1446,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"]
         },indent=4)
-        
+
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
         else:

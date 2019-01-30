@@ -60,6 +60,7 @@ class GeographicReceiver():
             
     def redis_interface(self,instant,diary,module):
         try:
+            instant["geographic_address_data"] = self.cache_obj.getTabData("geographic_address_details",diary["company_id"]).get('company_data',{})
             instant[module]["redis_data"]= self.cache_obj.getTabData(module, diary["company_id"])
             if instant[module]["redis_data"]:
                 diary["crawl_status_list"].extend(instant[module]["redis_data"]["crawled_timestamp_dict"].values())

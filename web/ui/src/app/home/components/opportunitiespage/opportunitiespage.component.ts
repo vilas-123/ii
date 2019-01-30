@@ -150,7 +150,7 @@ export class OpportunitiespageComponent implements OnInit {
   gertnerReports = [];
   competitorsList = <any>{};
   showClearVendor = false;
-  store_icon: any = "/assets/images/store-icon.png"
+  store_icon: any = "assets/images/store-icon.png"
   new_req_data: void;
   newDataReqArr: any = [];
   detailed_view: boolean = false;
@@ -866,7 +866,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   pfdCall(PData) {
-    // this.path = '../../' + PData.path;
+    this.path = '../../' + PData.path;
     console.log('pfdCall funn call');
     this.PData = PData;
     // this.path = 'assets/CI_Scan_Live.pdf';

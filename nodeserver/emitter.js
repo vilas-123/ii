@@ -290,6 +290,21 @@ io.sockets.on("connection", function(socket) {
          io_redis.to(socket_id).emit("propensity_grid_data_to_ui", propensity_grid_data);
      });
 
+
+     /*
+     * this event added for send alexa loader on platform
+     */
+     socket.on('alexa_loader', function(data){
+         io_redis.emit("alexa_loader", data);
+     });
+
+     /*
+     * this event added for send alexa results on platform
+     */
+     socket.on('alexa_results', function(data){
+         io_redis.emit("alexa_results", JSON.parse(data));
+     });
+
      /*
      * this event added for send data overveiw tab on platform
      */

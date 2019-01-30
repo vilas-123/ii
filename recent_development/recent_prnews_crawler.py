@@ -36,7 +36,7 @@ class PrnewsCrawler(Helper):
             data = {
                     'date': soup.small.text,
                     'heading': re.sub(r'\s+', ' ', soup.a.text).strip().capitalize(),
-                    'link': soup.a['href'],
+                    'link': ("https://www.prnewswire.com/" + soup.a['href']) if soup.a['href'] else "",
                     'snippet': re.sub(r'\s+', ' ', soup.p.text).strip()
                     }
         except Exception:
@@ -88,7 +88,7 @@ class PrnewsCrawler(Helper):
             n_date = ""
             try:
                 if "date" in n_dict and n_dict["date"]:
-                    n_date = parser.parse(n_dict["date"]).date() 
+                    n_date = parser.parse(n_dict["date"]).date()
             except Exception:
                 continue
             if n_date and n_date > last_crawl_date and n_dict.get('heading')\

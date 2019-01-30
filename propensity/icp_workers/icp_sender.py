@@ -2,6 +2,7 @@ import re
 import json
 import traceback
 import time
+from math import floor
 from copy import deepcopy
 from gearman import GearmanClient,GearmanWorker
 from tqdm import tqdm
@@ -245,7 +246,7 @@ class ICP_DATA(object):
         if icp_basic["account_engaging_above_threshold"] == "yes":
             value += 1
 
-        value = int(round(value))
+        value = int(floor(value))
         return str(value)
 
     def return_icp_score(self,rulebase_score):
@@ -528,48 +529,48 @@ class ICP_DATA(object):
                 diary["response"][erg_product["Product"]] = category_score_priority
         except Exception:
             print traceback.format_exc()
-            
+
     def mergeGeoData(self, diary):
         try:
             if diary["icp_prediction"].get("geography"):
                 # print ">>>>>>",json.dumps(comp_dict)
                 data = diary["icp_prediction"]["geography"]
                 comp_dict = deepcopy(diary["icp_prediction"]["icp_data"])
-                
+
                 for k in ["no_of_offices_in_uk","no_of_offices_in_germany","no_of_offices_in_japan","no_of_offices_in_france",
                       "no_of_offices_in_india","no_of_offices_in_hongkong","no_of_offices_in_australia","no_of_offices_in_singapore",
                       "no_of_offices_in_rest_of_apac","no_of_offices_in_south_america","no_of_offices_in_nordics","no_of_offices_in_rest_of_europe",
                       "no_of_offices_in_north_america","americas_region_presence_no_of_offices","europe_region_presence_no_of_offices",
                       "no_of_offices_in_mecaa_region","apac_region_presence_no_of_offices","no_of_offices_in_india","total_no_of_offices","no_of_countries"]:
                     comp_dict[k] = 0
-                
+
                 comp_dict['no_of_countries'] = data.get('total_countries_count',0)
                 comp_dict['total_no_of_offices'] = data.get('total_offices_count',0)
-                mecca = nordics = north_america = south_america = rest_of_apac = rest_of_europe = 0 
+                mecca = nordics = north_america = south_america = rest_of_apac = rest_of_europe = 0
                 for key,values in data.get('region_count_dict',{}).items():
                     key = str(key).lower()
                     if key != 'other':
                         if key in ['africa', 'mecca']: mecca += values
                         elif key == "india": comp_dict['no_of_offices_in_india'] = values
                         else: comp_dict[key+'_region_presence_no_of_offices'] = values
-        
+
                 for keys, value in data.get('country_count_dict',{}).items():
                     keys = str(keys).lower()
                     if(keys == 'australia' or keys == 'france' or keys == 'germany' or keys == 'hong kong' or keys == 'japan' or keys == 'singapore'): comp_dict['no_of_offices_in_'+keys.replace(' ', '')] = value
                     if keys == "united kingdom": comp_dict['no_of_offices_in_uk'] = value
                     if keys in ["sweden", "norway", "finland", "denmark", "iceland"]: nordics += value
                     if keys in ["canada", "united states"]: north_america += value
-                    if keys in self.regionMapping['americas'] and keys not in ["canada", "united states"]: 
+                    if keys in self.regionMapping['americas'] and keys not in ["canada", "united states"]:
                         south_america += value
                     if keys in self.regionMapping['apac'] and keys not in ["australia", "hong kong", "india", "japan", "singapore"]: rest_of_apac += value
                     if keys in self.regionMapping['europe'] and keys not in ["france", "germany", "united kingdom", "sweden", "norway", "finland", "denmark", "iceland"]: rest_of_europe += value
-                
-                if mecca > 0: comp_dict['no_of_offices_in_mecaa_region'] = mecca      
-                if nordics > 0: comp_dict['no_of_offices_in_nordics'] = nordics      
-                if north_america > 0: comp_dict['no_of_offices_in_north_america'] = north_america      
-                if south_america > 0: comp_dict['no_of_offices_in_south_america'] = south_america      
-                if rest_of_europe > 0: comp_dict['no_of_offices_in_rest_of_europe'] = rest_of_europe      
-                if rest_of_apac > 0: comp_dict['no_of_offices_in_rest_of_apac'] = rest_of_apac   
+
+                if mecca > 0: comp_dict['no_of_offices_in_mecaa_region'] = mecca
+                if nordics > 0: comp_dict['no_of_offices_in_nordics'] = nordics
+                if north_america > 0: comp_dict['no_of_offices_in_north_america'] = north_america
+                if south_america > 0: comp_dict['no_of_offices_in_south_america'] = south_america
+                if rest_of_europe > 0: comp_dict['no_of_offices_in_rest_of_europe'] = rest_of_europe
+                if rest_of_apac > 0: comp_dict['no_of_offices_in_rest_of_apac'] = rest_of_apac
         
                 diary["icp_prediction"]["icp_data"] = comp_dict
                 # print "<<<<<<",json.dumps(comp_dict)
@@ -630,7 +631,7 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
 
-        
+
     def storeAsmiDataInMongo(self,diary,sources):
         exclude=["blended_intent","vendor_data"]
         try:
@@ -647,7 +648,7 @@ class ICP_DATA(object):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-            
+
     def getAsmiDataFromMongo(self,sfdc_id):
         mongo_data = []
         try:
@@ -1479,7 +1480,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "Enterprise_type" : self.et_interface
         }
         print ("LOADED ICP_SENDER")
-    
+
     def interface(self,_,gd):
         print "CALL RECEIVED ... "
         instant = json.loads(gd.data)
@@ -1496,7 +1497,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"]
         },indent=4)
-        
+
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
         else:

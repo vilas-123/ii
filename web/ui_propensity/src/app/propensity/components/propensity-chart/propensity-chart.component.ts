@@ -48,7 +48,7 @@ export class PropensityChartComponent implements OnInit {
   }
 
   productAction(name,comment,Level,type,popup:IPopup){
-    console.log(name,comment,Level,type)
+    // console.log(name,comment,Level,type)
     if(type == 'Add'){
       this.hideAddFrom = false;
       setTimeout(() => {

@@ -68,6 +68,15 @@ export class CommonServiceService {
       localStorage.removeItem("=="+index);
   }
 
+  setAccountId(data){
+    if(data){
+        data = JSON.stringify(data);
+        localStorage.setItem('account_id',data);
+        console.log('account_id',data);
+    }
+    // this.CompanyId = data;
+  }
+
   isEmpty(object) {
     // check empty variable
     if(!object)

@@ -8,6 +8,8 @@
          
             <!-- // only for Propensity -->
             <div class="custom-search-box d-inline-block" *ngIf="showSearchBar">
+                <!-- <div class="custom-search-box d-inline-block"> -->
+
             <!-- /////////// -->
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}">
                 <input type="text" id="search-box" #query placeholder="Search by company"
@@ -24,6 +26,7 @@
               </div>
             </div> 
             <div class="pull-right user-detail">
+              <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a>
               <ng-template let-popup #popupTemplate>
                 <div class="ui active dimmer" *ngIf="mainLoader">
                     <div class="ui text loader">Loading</div>

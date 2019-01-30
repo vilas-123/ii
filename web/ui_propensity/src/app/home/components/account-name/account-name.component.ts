@@ -11,7 +11,8 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 export class AccountNameComponent implements OnInit {
   @Input() companies:any;
   @Input() propensity_page:boolean;
-  title = "Your Account";
+  @Input() collectionnum:any;
+  title = "Your Account"; 
 
   pageIsOpen = false;
   windowWidth;
@@ -21,7 +22,11 @@ export class AccountNameComponent implements OnInit {
   cards;
   cover:any;
   companyIcon:string; 
- 
+  
+  maxpage:number = 4;
+  selectedPage:any;
+  currentPage:any = 0;
+  limit:any = 16;
 
   constructor(private router: Router,private common : CommonServiceService) { }
 
@@ -30,12 +35,31 @@ export class AccountNameComponent implements OnInit {
     this.windowHeight = window.innerHeight;
     this.cover = document.getElementById('cover');
     this.companyIcon = 'assets/images/company-icon.png';
+
+    
   }
   ngOnChanges(changes: SimpleChanges) {
-    console.log('propensity_page===>',this.propensity_page) 
+    console.log('collectionnum aaouut===>',this.collectionnum) 
+    this.selectedPage = 1;
+    
   }
   
+  pageUpdate(pagenum){
+   let pageoffset = (pagenum - 1) * 16;
+   let sendPageDta ={
+     offset: pageoffset,
+     limit: this.limit
+   }
+   console.log('sendPageDta',sendPageDta);
+  }
 
+  ngDoCheck(): void {
+    if(this.currentPage !== this.selectedPage){
+      let pagenum = this.selectedPage;
+      this.pageUpdate(pagenum);
+      this.currentPage = this.selectedPage;
+    }
+  }
 
   /* When a card is clicked */
   public onCardClick(card, accountData) {
@@ -45,16 +69,6 @@ export class AccountNameComponent implements OnInit {
       this.animateCoverUp(this.currentCard)
     }, 200)
 
-    // for normal
-    // setTimeout (() => {
-    //   if(!this.propensity_page){
-    //     this.router.navigate(['/company-details/'+accountData.account_id]);
-    //   }else{
-    //     this.router.navigate(['/propensity/'+accountData.account_id]);
-    //   }
-    // }, 500);
-
-    // only for Propensity
     setTimeout (() => {
         this.router.navigate(['/'+accountData.account_id]);
         this.common.setAccountId(accountData.account_id);

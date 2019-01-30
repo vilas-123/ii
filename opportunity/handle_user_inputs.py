@@ -291,7 +291,7 @@ class UserInputs(object):
                 "analyst_name": json_data["username"].strip().title()
                 }
             if call_type == "save":
-                document["time"] = int(time.time()*1000)
+                # document["time"] = int(time.time()*1000)
                 self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$push":{"analyst_recommendations":document}}, upsert=True)
                 print "saved Successfully..!!"
             if call_type in ["edit","delete"]:

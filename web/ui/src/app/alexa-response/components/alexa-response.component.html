@@ -9,7 +9,7 @@
       <div #alexAloaderDiv class="alexa-loader">
         <div class="loader-text" >
             <span *ngIf="fistText;else secondText">
-                Connecting...
+                Ask Alexa
             </span>
             <ng-template #secondText>
                 <span *ngIf="showmsg;else elseMsg">
@@ -23,7 +23,7 @@
         </div>
 
         <div #laderTag class="loader-anim relative" (click)="loading(laderTag)">
-          <img src="../../../assets/images/Asmi-logo-alexa.png" >
+          <img [src]="logopath" >
         </div>
 
       </div>
@@ -75,7 +75,7 @@
           </div>
 
           <div class="w-100 relative" *ngIf="resRow.length !== 0">
-            <a *ngIf="excel_path !== ''" href="{{excel_path}}" class="ui primary basic button tiny"target="blank" style="position: absolute;right: 0;top: 0;">Download</a>
+            <a *ngIf="excel_path !== ''" href="../../{{excel_path}}" class="ui primary basic button tiny"target="blank" style="position: absolute;right: 0;top: 0;">Download</a>
             <div class="query-section Response-padd">
               <h2 class="Alexa-head" style="margin-bottom: 30px;">Response Table</h2>
               <table class="ui celled table">

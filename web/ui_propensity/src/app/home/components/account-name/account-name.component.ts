@@ -57,6 +57,7 @@ export class AccountNameComponent implements OnInit {
     // only for Propensity
     setTimeout (() => {
         this.router.navigate(['/'+accountData.account_id]);
+        this.common.setAccountId(accountData.account_id);
     }, 500);
   }
 

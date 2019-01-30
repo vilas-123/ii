@@ -21,6 +21,7 @@ export class AlexaResponseComponent implements OnInit {
   alexaRes:any = {};
   fistText:boolean = true;
   resultDone:boolean = true;
+  logopath ='assets/images/Asmi-logo-alexa.png'
 
   @ViewChild('laderTag') loaderTag: ElementRef;
   @ViewChild('contentDiv') contentTag: ElementRef;
@@ -38,18 +39,18 @@ export class AlexaResponseComponent implements OnInit {
             this.resultDone = true;
             setTimeout(() => {
                 this.contentTag.nativeElement.classList.remove('showcontentDiv');
-            }, 500);
+            }, 1000);
             setTimeout(() => {
                 this.alexAloaderDiv.nativeElement.classList.remove('hide-alexa-loader');
-            }, 800);
+            }, 2000);
             setTimeout(() => {
                 this.resLoader = true;
                 this.showmsg = true;
                 this.loaderTag.nativeElement.classList.add('loading');
-            }, 10000);
+            }, 500);
             setTimeout(() => {
                 this.showmsg = false;
-            }, 3000);
+            }, 4000);
         });
 
         this.alexaService.getAlexaRes().subscribe((data) =>{

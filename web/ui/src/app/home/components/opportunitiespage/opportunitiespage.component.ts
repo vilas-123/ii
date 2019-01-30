@@ -354,7 +354,7 @@ export class OpportunitiespageComponent implements OnInit {
 
         // set opp id
         let dataId = '"' + msg.opportunity_data.opportunity_id + '"';
-        
+
         this.route.params.subscribe(
           (params: Params) => {
           if(params['oppId']){
@@ -476,6 +476,8 @@ export class OpportunitiespageComponent implements OnInit {
             this.allNewsData['analyst_recommendations'] = [];
 
             if (!this.common.isEmpty(msg.opportunity_data.recent_news['analyst_recommendations'])) {
+              //set hottip for news
+              this.addToHottip(msg.opportunity_data.recent_news['analyst_recommendations']);
               this.allNewsData['analyst_recommendations'] = msg.opportunity_data.recent_news['analyst_recommendations'];
               this.allNewsData['recommendations_length'] = msg.opportunity_data.recent_news['analyst_recommendations'].length;
             }
@@ -550,6 +552,9 @@ export class OpportunitiespageComponent implements OnInit {
 
             console.log("blended_intent_recomm", msg.opportunity_data.blended_intent);
             if (!this.common.isEmpty(msg.opportunity_data.blended_intent['analyst_recommendations'])) {
+              //set hottip for news
+              this.addToHottip(msg.opportunity_data.blended_intent['analyst_recommendations']);
+
               this.intentChart['analyst_recommendations'] = msg.opportunity_data.blended_intent['analyst_recommendations'];
               this.intentChart['recommendations_length'] = msg.opportunity_data.blended_intent['analyst_recommendations'].length;
             }
@@ -1122,11 +1127,17 @@ export class OpportunitiespageComponent implements OnInit {
 
   //create hottips
   addToHottip(data) {
+    // console.log("data", data);
     if (!this.common.isEmpty(data)) {
       data.forEach(element => {
         if (element.flag) {
           this.hotTipArr.push(element.statement);
-          this.hotTipClickArr.push({});
+
+          let obj = {};
+          obj['params'] = [];
+          obj['params'].push(element.widget_key);
+          this.hotTipClickArr.push(obj);
+          // this.hotTipClickArr.push({});
         }
       });
     }
@@ -1473,7 +1484,6 @@ export class OpportunitiespageComponent implements OnInit {
 
   public expandanim(expandtag, type, tagName) {
 
-
     this.setTypeExpand(expandtag, type);
     if (type === 'open') {
       expandtag.id = 'makefull';
@@ -1557,7 +1567,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   displayHotTip(item) {
-    if (item.operation == "delete" || (!item.flag)) {
+    if (item.operation == "delete" || ((!item.flag) && item.operation == "edit")) {
       this.hotTipArr.forEach(element => {
         if (element === item.statement) {
           let index = this.hotTipArr.indexOf(element);
@@ -1568,19 +1578,67 @@ export class OpportunitiespageComponent implements OnInit {
 
     } else if (item.flag) {
       if (item.operation == "edit") {
-        let index = (item.oldValue) ? this.hotTipArr.indexOf(item.oldValue) : -1;
-        if (index == -1) {
+        // let index = (item.oldValue) ? this.hotTipArr.indexOf(item.oldValue) : -1;
+
+        let indexes = this.getAllIndexes(item.oldValue);
+
+        if(!indexes.length){
           this.hotTipArr.push(item.statement);
-          this.hotTipClickArr.push({});
+
+          let obj = {};
+          obj['params'] = [];
+          obj['params'].push(item.widget_key);
+          this.hotTipClickArr.push(obj);
         } else {
-          this.hotTipArr[index] = item.statement;
-          this.hotTipClickArr[index] = {};
+          indexes.forEach(el => {
+            if(this.hotTipClickArr[el].params[0] == item.widget_key){
+              this.hotTipArr[el] = item.statement;
+              // let obj = {};
+              // obj['params'] = [];
+              // obj['params'].push(item.widget_key);
+              // this.hotTipClickArr.push(obj);
+            }
+          });
         }
+
+        // if (index == -1) {
+        //   console.log("hi", item);
+        //   this.hotTipArr.push(item.statement);
+        //
+        //   let obj = {};
+        //   obj['params'] = [];
+        //   obj['params'].push(item.widget_key);
+        //   this.hotTipClickArr.push(obj);
+        //
+        //   // this.hotTipClickArr.push({});
+        // } else {
+        //   console.log("hi2", item, this.hotTipArr);
+        //   //same statement for different widget
+        //   if(this.hotTipClickArr[index] == item.widget_key){
+        //     this.hotTipArr[index] = item.statement;
+        //     let obj = {};
+        //     obj['params'] = [];
+        //     obj['params'].push(item.widget_key);
+        //     this.hotTipClickArr.push(obj);
+        //   } else {
+        //     this.hotTipArr.push(item.statement);
+        //     // this.hotTipClickArr.push({});
+        //     let obj = {};
+        //     obj['params'] = [];
+        //     obj['params'].push(item.widget_key);
+        //     this.hotTipClickArr.push(obj);
+        //   }
+        //
+        //   // this.hotTipClickArr[index] = {};
+        // }
 
       } else {
         this.hotTipArr.push(item.statement);
-        this.hotTipClickArr.push({});
-
+        // this.hotTipClickArr.push({});
+        let obj = {};
+        obj['params'] = [];
+        obj['params'].push(item.widget_key);
+        this.hotTipClickArr.push(obj);
       }
 
 
@@ -1622,6 +1680,14 @@ export class OpportunitiespageComponent implements OnInit {
       this.recommendationData['relationship_analysis']['recommendations_length'] = item.length;
     }
 
+  }
+
+  getAllIndexes(value){
+    var indexes = [], i = -1;
+    while ((i = this.hotTipArr.indexOf(value, i+1)) != -1){
+        indexes.push(i);
+    }
+    return indexes;
   }
 
   clearVendorFilters() {
@@ -1795,7 +1861,29 @@ export class OpportunitiespageComponent implements OnInit {
       console.log('=====>', obj.params[0], obj.params[1]);
       this.statementClick(obj.params[0], obj.params[1]);
     } else {
-
+      // console.log("param", obj);
+      if(!this.common.isEmpty(obj) && obj.params[0] == 'contacts'){
+        this.tabName = "contactsTag";
+        this.setDefaultTab();
+      }else if(!this.common.isEmpty(obj) && obj.params[0] == "predictive_data"){
+        this.tabName = "icptag";
+        this.setDefaultTab();
+      }else if(!this.common.isEmpty(obj) && obj.params[0] == "competitors_data"){
+        this.tabName = "competitorTag";
+        this.setDefaultTab();
+      }else if(!this.common.isEmpty(obj) && obj.params[0] == "vendor_data"){
+        this.tabName = "contracts_info_dataTag";
+        this.setDefaultTab();
+      }else if(!this.common.isEmpty(obj) && obj.params[0] == "recent_news"){
+        this.tabName = "newstag";
+        this.setDefaultTab();
+      }else if(!this.common.isEmpty(obj) && obj.params[0] == "blended_intent"){
+        this.tabName = "weeklyTag";
+        this.setDefaultTab();
+      }else if(!this.common.isEmpty(obj) && obj.params[0] == "relationship_analysis"){
+        this.tabName = "relationshipTagTag";
+        this.setDefaultTab();
+      }
     }
 
   }

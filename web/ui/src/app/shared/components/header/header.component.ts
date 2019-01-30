@@ -219,7 +219,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.location = "";
           }
           this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
-          if(url.indexOf("alexa-resonse") !== -1){
+          if(url.indexOf("alexa-response") !== -1){
             this.showSearchBar = false;
           }
         }

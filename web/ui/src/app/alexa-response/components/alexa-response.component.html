@@ -1,28 +1,39 @@
-<div class="comanyinfo-section w-100" [style.padding-top.px]="headSpace">
+<div class="comanyinfo-section w-100 CssToHideheader h-100 alexaPageCss">
 
   <div class="ui doubling stackable grid container" id="container">
 
-    <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile
-      column h-100" id="custom-padd">
 
-      <div class="ui dimmer h-100" [ngClass]="{active: resLoader}" style="background: linear-gradient(to left, rgba(38, 45, 125, 0.8), rgba(92, 54, 141, 0.8))">
-          <div class="ui small text loader">
-            <span *ngIf="showmsg;else elseMsg">
-              Understanding your query..
+    <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile
+      column relative" id="custom-padd">
+
+      <div #alexAloaderDiv class="alexa-loader">
+        <div class="loader-text" >
+            <span *ngIf="fistText;else secondText">
+                Ask Alexa
             </span>
-            <ng-template #elseMsg>
-              Extracting results based on your query..
+            <ng-template #secondText>
+                <span *ngIf="showmsg;else elseMsg">
+                  <span *ngIf="resultDone">Understanding your query...</span>
+                </span>
+                <ng-template #elseMsg>
+                  Extracting results based on your query...
+                </ng-template>
             </ng-template>
-          </div>
+            
         </div>
 
+        <div #laderTag class="loader-anim relative" (click)="loading(laderTag)">
+          <img [src]="logopath" >
+        </div>
+
+      </div>
+
+      <div #contentDiv class="w-100 hidecontentDiv">
+
       <div class="ui segment h-100 relative white-bg in" *ngIf="alexa_query !=''">
-        
-        
-        <div class="w-100">
-            <div class="card-header head-common-padd toanim"><span
-              class="color-light-red" style="font-size: 32px;">Alexa Response</span></div>
-          <div class="query-section Response-padd">
+          <div class="card-header head-common-padd toanim w-100"><span class="color-light-red" style="font-size: 32px;">Alexa Response</span></div>
+
+          <div class="query-section Response-padd w-100">
             <h2 class="Alexa-head">Query</h2>
             <p class="Alexa-dis">
               <span class="ans-icon"><i class="angle double right icon"></i></span>
@@ -30,7 +41,7 @@
             </p>
           </div>
 
-          <div class="query-section Response-padd">
+          <div class="query-section Response-padd w-100">
             <h2 class="Alexa-head">Response</h2>
             <p class="Alexa-dis">
               <span class="ans-icon"><i class="angle double right icon"></i></span>
@@ -39,7 +50,6 @@
           </div>
 
           <div class="w-100" *ngIf="extractedEntitiesArr.length !== 0">
-            <!-- <hr class="custom-hr">  -->
             <div class="query-section Response-padd">
               <h2 class="Alexa-head">Extracted Entities</h2>
               <table class="ui very basic collapsing celled table"
@@ -64,15 +74,14 @@
             </div>
           </div>
 
-          <div class="w-100" *ngIf="resRow.length !== 0">
-            <!-- <hr class="custom-hr">  -->
+          <div class="w-100 relative" *ngIf="resRow.length !== 0">
+            <a *ngIf="excel_path !== ''" href="../../{{excel_path}}" class="ui primary basic button tiny"target="blank" style="position: absolute;right: 0;top: 0;">Download</a>
             <div class="query-section Response-padd">
-              <h2 class="Alexa-head">Response Table</h2>
+              <h2 class="Alexa-head" style="margin-bottom: 30px;">Response Table</h2>
               <table class="ui celled table">
                 <thead>
                   <tr>
-                    <th *ngFor="let row of resColum" style="position: sticky;"
-                      [style.top.px]="headSpace-2">{{row | removeUnderscore |
+                    <th *ngFor="let row of resColum" style="position: sticky;top:-1px">{{row | removeUnderscore |
                       titlecase}}</th>
                   </tr>
                 </thead>
@@ -87,9 +96,7 @@
               </table>
             </div>
           </div>
-        </div>
-
-
+      </div>
       </div>
     </div>
   </div>

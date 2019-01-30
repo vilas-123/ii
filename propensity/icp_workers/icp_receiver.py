@@ -38,8 +38,8 @@ class icpReceiver():
             'no_of_offices_in_singapore': '',
             'no_of_offices_in_south_america': '',
             'no_of_offices_in_uk': '',
-            'remarks': '',
             'total_no_of_offices': '',
+            'remarks': '',
             'turnover_mn': '',
             'segment': ''
         }
@@ -140,6 +140,7 @@ class icpReceiver():
         self.gm_client.submit_job("get_blended_intent", json.dumps(instant), background=True)
         self.gm_client.submit_job("tata_finance", json.dumps(instant), background=True)
         self.gm_client.submit_job("tata_overview", json.dumps(instant), background=True)
+        self.gm_client.submit_job("tata_geographic", json.dumps(instant), background=True)
         print (":::-----CALL TO CRAWLER------::::")
 
     def accumulator_interface(self,instant):

@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { AlexaService } from '../services/alexa.service';
+import { Router, NavigationEnd } from '@angular/router';
 
 @Component({
   selector: 'app-alexa-response',
@@ -9,55 +10,73 @@ import { AlexaService } from '../services/alexa.service';
 })
 export class AlexaResponseComponent implements OnInit {
 
-  winHT: number;
-  winWT: number;
-  headerHt: number;
-  resultHT: number;
-  headSpace: number;
   alexa_query:any="";
   alexa_ans: any = "";
+  excel_path:any = "";
   extractedEntitiesArr = [];
   resColum = [];
   resRow = [];
   resLoader:boolean = false;
   showmsg:boolean = true;
   alexaRes:any = {};
+  fistText:boolean = true;
+  resultDone:boolean = true;
+  logopath ='assets/images/Asmi-logo-alexa.png'
 
-  constructor(private common : CommonServiceService,private alexaService: AlexaService) { }
+  @ViewChild('laderTag') loaderTag: ElementRef;
+  @ViewChild('contentDiv') contentTag: ElementRef;
+  @ViewChild('alexAloaderDiv') alexAloaderDiv: ElementRef;
+
+  constructor(private common : CommonServiceService,private alexaService: AlexaService,private  router: Router) { }
  
     ngOnInit() {
-        this.winHT = window.innerHeight;
-          this.winWT = window.innerWidth;
-        this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
-        if ( this.winWT <= 768 ) {
-        this.headSpace = this.headerHt + 30;
-        } else {
-        this.headSpace = this.headerHt;
-        }
-        this.classAddRemovefun('segment', 'add');        
-        
+
+        console.dir(this.loaderTag.nativeElement.classList.remove('loading'))
+
         this.alexaService.getAlexaLoader().subscribe(()=> {
-            
             console.log('loader Call');
-            
-            this.resLoader = true;
-            this.showmsg = true;
+            this.fistText = false;
+            this.resultDone = true;
+            setTimeout(() => {
+                this.contentTag.nativeElement.classList.remove('showcontentDiv');
+            }, 1000);
+            setTimeout(() => {
+                this.alexAloaderDiv.nativeElement.classList.remove('hide-alexa-loader');
+            }, 2000);
+            setTimeout(() => {
+                this.resLoader = true;
+                this.showmsg = true;
+                this.loaderTag.nativeElement.classList.add('loading');
+            }, 500);
             setTimeout(() => {
                 this.showmsg = false;
-            }, 3000);
+            }, 4000);
         });
 
         this.alexaService.getAlexaRes().subscribe((data) =>{
             this.extractedEntitiesArr = [];
             this.resColum = [];
             this.resRow = [];
-
+            this.excel_path = ''
+            this.alexa_query ="";
+            this.alexa_ans = "";
             console.log('data ',data);  
             this.alexaRes = Object.assign({},data);
-            console.log('alexaRes',this.alexaRes);
             if(!this.common.isEmpty(this.alexaRes)){
                 if(!this.common.isEmpty(this.alexaRes.query)){
                     this.alexa_query = this.alexaRes.query;
+                    this.loaderTag.nativeElement.classList.add('ok');
+                    this.fistText = false;
+                    this.resultDone = false;
+                    setTimeout(() => {
+                        this.alexAloaderDiv.nativeElement.classList.add('hide-alexa-loader');
+                    }, 2000);
+                    setTimeout(() => {
+                        this.contentTag.nativeElement.classList.add('showcontentDiv');
+                    }, 3000);
+                    setTimeout(() => {
+                        this.loaderTag.nativeElement.classList.remove('ok','loading');
+                    }, 6000);
                 }
                 if(!this.common.isEmpty(this.alexaRes.text)){
                     this.alexa_ans = this.alexaRes.text;
@@ -70,12 +89,27 @@ export class AlexaResponseComponent implements OnInit {
                     let data = this.alexaRes.response_table;;
                     this.createResponseTable(data)
                 }
-                this.resLoader = false
+                if(!this.common.isEmpty(this.alexaRes.excel_path)){
+                    this.excel_path = this.alexaRes.excel_path
+                }
+                this.resLoader = false;
+                this.showmsg = true;
+            }else{
+                this.loaderTag.nativeElement.classList.add('danger');
+                setTimeout(() => {
+                    this.loaderTag.nativeElement.classList.remove('loading','danger');
+                }, 10000);
             }
-        });
-
-        
+        });    
    }
+
+
+    loading(e){
+        console.log('event',e)
+    }
+
+
+
 
     createExtractedData(data){
         for (const key in data) {
@@ -107,34 +141,6 @@ export class AlexaResponseComponent implements OnInit {
         }
         }
         return rowarr;
-    }
-
-    classAddRemovefun(classname, type) {
-        const animCards = document.getElementsByClassName(classname);
-        for (let i = 0; i < animCards.length; i++) {
-        if (type === 'add') {
-            this.addClass(animCards[i], i, classname);
-        }
-        if (type === 'remove') {
-            this.removeClass(animCards[i], i, classname);
-        }
-        }
-    }
-
-    addClass(el, i, classname) {
-        setTimeout (() => {
-        if (classname === 'segment') {
-            el.classList.add('in');
-        }
-        }, 60 * i);
-    }
-
-    removeClass(el, i, classname) {
-        setTimeout (() => {
-        if (classname === 'segment') {
-            el.classList.remove('in');
-        }
-        }, 60 * i);
     }
   
 }

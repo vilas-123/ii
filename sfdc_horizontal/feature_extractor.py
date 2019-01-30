@@ -15,7 +15,8 @@ from copy import deepcopy
 # from datetime import datetime
 from itertools import compress
 # from date_extractor import DateExtractor
-from FY_date_extractor import *
+# from FY_date_extractor import *
+from sfdc_horizontal.FY_date_extractor import *
 from helper.cleaner import Cleaner
 
 class FeatureExtractor(object):
@@ -770,13 +771,14 @@ class FeatureExtractor(object):
                 else:
                     query_cond, query_id, not_count_format = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
 
-                unwind_cond = [{"$unwind":"$Products_Services__r.records"},
-                                {"$addFields":{
-                                    "Product_Type":"$Products_Services__r.records.Product_Type__c",
-                                    "Product_Line_of_Business":"$Products_Services__r.records.Product_Line_of_Business__c"}}
-                                    ]
-
-                final_cond = unwind_cond + query_cond if query_cond else []
+                final_cond = query_cond
+                if 'product_type' in feature_found.keys() or 'line_of_business' in feature_found.keys() or 'Product_Type' in feature_found.get('asked_info',[]):
+                    unwind_cond = [{"$unwind":"$Products_Services__r.records"},
+                    {"$addFields":{
+                                       "Product_Type":"$Products_Services__r.records.Product_Type__c",
+                                       "Product_Line_of_Business":"$Products_Services__r.records.Product_Line_of_Business__c"
+                                    }}]
+                    final_cond = unwind_cond+query_cond if query_cond else []
                 cursor = self.sfdc_database.SFDeals.aggregate(final_cond)
                 result = [document for document in cursor if document]
                 if not_count_format:
@@ -1071,7 +1073,6 @@ class FeatureExtractor(object):
                                 column_name['SummedQuantity'] = 'Count'
                         else:
                             column_name['SummedQuantity'] = 'Average_Win_Ratio'
-
                     if "userinfo" not in result[0]:
                         parameters_pass["result"] = self.change_column_names(parameters_pass["result"], column_name)
                 if len(result) > 5:
@@ -1126,14 +1127,19 @@ class FeatureExtractor(object):
                                 info += "Opportunity Name: "+str(dic["OpportunityName"])+"Company Name: "+str(dic["Company Name"])+" MRC: "+str(dic["SummedQuantity"])+" ACV: "+str(dic["AccQuantity"])
                             resp_text += info
                 else:
-                    column_name = {"_id": "Opportunity Name", "SummedQuantity": "Count"}
+                    column_name = {"_id": "Opportunity Name", "SummedQuantity": "Count","AccQuantity": "Actual Contract Value"}
                     parameters_pass["result"] = self.change_column_names(result_count, column_name)
-                    resp_text += "Number of Opportunities: "+str(len(result_count))
-
+                    if asked_info.get('Account_Owner__c',0):
+                        resp_text += "Number of Account Managers: "+str(len(result_count))
+                    else:
+                        resp_text += "Number of Opportunities: "+str(len(result_count))
             elif match_dict.get('StageName',[]):
-                column_name = {"_id": "Stage Name", "SummedQuantity": "Count"}
+                column_name = {"_id": "Stage Name", "SummedQuantity": "Count","AccQuantity": "Actual Contract Value"}
                 parameters_pass["result"] = self.change_column_names(result_count, column_name)
-                resp_text += "Number of Opportunities: "+str(len(result_count))
+                if asked_info.get('Account_Owner__c',0):
+                    resp_text += "Number of Account Managers: "+str(len(result_count))
+                else:
+                    resp_text += "Number of Opportunities: "+str(len(result_count))
 
         except Exception:
             print traceback.format_exc()
@@ -1277,7 +1283,7 @@ class FeatureExtractor(object):
         parameters_pass = {}
         resp_dict = {}
         org_query = deepcopy(query)
-        aggregation_words = ["min","max","most","much","largest","maximum","minimum","many","number of","count","biggest",'best','list','total','highest','top',"lowest","worst"]
+        aggregation_words = ["min","max","most","much","largest","maximum","minimum","many","number of","count","biggest",'best','list','total','highest','top',"lowest","worst","least"]
         try:
             query = query.lower()
             if feature_found.get("person_name",""):
@@ -1313,6 +1319,18 @@ class FeatureExtractor(object):
             feature_found = {k:v for k,v in feature_found.items() if v}
             parameters_pass, feature_found, match_dict = self.build_mongo_query(feature_found, parameters_pass)
             resp_text,excel_path = self.frame_response(parameters_pass, match_dict)
+            if parameters_pass.get("result",{}):
+                if 'SummedQuantity' and 'AccQuantity' in parameters_pass.get("result",{})[0]:
+                    column_name = {"SummedQuantity": "MRC Value",
+                            "AccQuantity": "Actual Contract Value","_id":"_id"}
+                    if "Opportunity Owner" in parameters_pass.get("query_entities",{}):
+                        column_name['_id'] = 'Account_Owner__c'
+                    elif "Region" in parameters_pass.get("query_entities",{}):
+                        column_name['_id'] = 'AccountOwnerRegion__c'
+                    elif "Product" in parameters_pass.get("query_entities",{}):
+                        column_name['_id'] = 'Product_Type'
+                    parameters_pass["result"] = self.change_column_names(parameters_pass.get("result",{}), column_name)
+                    
             print "query_entities: ", json.dumps(parameters_pass.get("query_entities",{}), indent=4), len(parameters_pass.get("result",{}))
             print "result: ", json.dumps(parameters_pass.get("result",{})[:1], indent=4)
             print "Text: ", resp_text

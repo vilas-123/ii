@@ -701,12 +701,12 @@ class Sender(object):
     
                 ################# V1 SECTION ############################
                 if json_data["email_id"] == "asmiv1@test.com":
-                    if sfdc_companies or results:
-                        self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
-                        json_data["company_dict"] = sfdc_companies[0] if sfdc_companies else results[0]
+                    if sfdc_companies or results_:
+                        self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results_))
+                        json_data["company_dict"] = sfdc_companies[0] if sfdc_companies else results_[0]
                         self.loadrunner(json_data)
                     else:
-                        data_to_ui = {"session_id":json_data["uId"],"search_results":results}
+                        data_to_ui = {"session_id":json_data["uId"],"search_results":results_}
                         socketIO.emit("platform_return_data",data_to_ui)
                 ################ V1 SECTION ENDS ########################
                 elif (json_data.get("account_id","") and sfdc_companies):

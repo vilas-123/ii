@@ -2,6 +2,7 @@ import re
 import json
 import traceback
 import time
+from math import floor
 from copy import deepcopy
 from gearman import GearmanClient,GearmanWorker
 from tqdm import tqdm
@@ -58,22 +59,18 @@ class ICP_DATA(object):
 
     def get_relative_threshold(self, diary, erg_product):
         above_threshold = "no"
-        maroon_data = {}
         current_score = 0
         threshold_score = 0
         try:
-            erg_product_name = erg_product["Product"].strip().lower()
-            for product_info in diary['icp_prediction'].get('maroon_data',[]):
-                quest_product = self.get_quest_product(product_info["product_name"])
-                if quest_product and quest_product == erg_product_name:
-                    maroon_data = deepcopy(product_info)
-                    break
-            for statement in maroon_data.get("activity",[]):
-                if re.search(r'Current Activty Score :(.+?)$',statement, flags=re.I):
-                    current_score = float(statement.split(":")[-1].strip())
-                if re.search(r'Ripe Opportunity Threshold :(.+?)$',statement, flags=re.I):
-                    threshold_score = float(statement.split(":")[-1].strip())
-            if current_score and threshold_score and current_score >= threshold_score:
+            maroon_data = diary['icp_prediction'].get('maroon_data',[])
+            if maroon_data:
+                for statement in maroon_data[0].get("activity",[]):
+                    if re.search(r'Current Activty Score :(.+?)$',statement, flags=re.I):
+                        current_score = float(statement.split(":")[-1].strip())
+                    if re.search(r'Ripe Opportunity Threshold :(.+?)$',statement, flags=re.I):
+                        threshold_score = float(statement.split(":")[-1].strip())
+
+            if current_score > 0 and current_score >= threshold_score:
                 above_threshold = "yes"
         except Exception as e:
             print "Error in get_relative_threshold:\n", traceback.format_exc(), e
@@ -84,7 +81,7 @@ class ICP_DATA(object):
         try:
             leads_data = diary.get("icp_prediction",{}).get("leads",[])
             solution_value = self.leads_lob_mapping.get(erg_product['Product'].strip().lower(),"")
-            valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
+            valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(";"), leads_data)
             if valid_qualified_leads:
                 qualified_lead = "yes"
         except Exception as e:
@@ -226,26 +223,36 @@ class ICP_DATA(object):
     def engagment_rating(self,icp_basic):
         value = 0
         icp_basic = dict(map(lambda x: (x["key"],x["value"]),icp_basic))
-        # if icp_basic["engagment_on_tcl_website"] == "yes" == icp_basic["engagment_on_other websites/journals/review portals"]:
-        #     value += 1
-        # elif icp_basic["engagment_on_tcl_website"] == "yes" or icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
-        #     value += 0.5
-        if icp_basic["degree_of_account's_focus"].startswith(("Focusing")):
-            value += 1
-        elif icp_basic["degree_of_account's_focus"].startswith(("Engaging")):
-            value += 0.75
-        elif icp_basic["degree_of_account's_focus"].startswith(("Qualifying")):
-            value += 0.5
-        elif icp_basic["degree_of_account's_focus"].startswith(("Researching")):
-            value += 0.25
+        # ORDER ::: account_engaging_above_threshold ==> degree_of_account's_focus ==> related_qualified_lead?
+        engagement_mapping = {
+            "No_Researching_No": 1,
+            "No_Unestablished_Yes": 1,
+            "No_Qualifying_No": 1,
+            "Yes_Researching_No": 1,
+            "Yes_Qualifying_No": 2,
+            "No_Qualifying_Yes": 2,
+            "Yes_Researching_Yes": 2,
+            "No_Engaging_No": 2,
+            "No_Focusing_No": 2,
+            "No_Researching_Yes": 2,
+            "Yes_Unestablished_Yes": 2,
+            "Yes_Qualifying_Yes": 3,
+            "No_Engaging_Yes": 3,
+            "No_Focusing_Yes": 3,
+            "Yes_Engaging_No": 3,
+            "Yes_Focusing_No": 3,
+            "Yes_Engaging_Yes": 3,
+            "Yes_Focusing_Yes": 3
+            }
 
-        if icp_basic["related_qualified_lead?"] == "yes":
-            value += 1
+        threshold_val = icp_basic["account_engaging_above_threshold"]
+        lead_val = icp_basic["related_qualified_lead?"]
 
-        if icp_basic["account_engaging_above_threshold"] == "yes":
-            value += 1
+        intent_val = icp_basic["degree_of_account's_focus"].split(":")[0]
+        if not intent_val: intent_val = "Unestablished"
 
-        value = int(round(value))
+        check_key = "_".join(map(lambda x:x.title(), [threshold_val, intent_val, lead_val]))
+        value = engagement_mapping.get(check_key,0)
         return str(value)
 
     def return_icp_score(self,rulebase_score):
@@ -528,49 +535,49 @@ class ICP_DATA(object):
                 diary["response"][erg_product["Product"]] = category_score_priority
         except Exception:
             print traceback.format_exc()
-            
+
     def mergeGeoData(self, diary):
         try:
             if diary["icp_prediction"].get("geography"):
                 # print ">>>>>>",json.dumps(comp_dict)
                 data = diary["icp_prediction"]["geography"]
                 comp_dict = deepcopy(diary["icp_prediction"]["icp_data"])
-                
+
                 for k in ["no_of_offices_in_uk","no_of_offices_in_germany","no_of_offices_in_japan","no_of_offices_in_france",
                       "no_of_offices_in_india","no_of_offices_in_hongkong","no_of_offices_in_australia","no_of_offices_in_singapore",
                       "no_of_offices_in_rest_of_apac","no_of_offices_in_south_america","no_of_offices_in_nordics","no_of_offices_in_rest_of_europe",
                       "no_of_offices_in_north_america","americas_region_presence_no_of_offices","europe_region_presence_no_of_offices",
                       "no_of_offices_in_mecaa_region","apac_region_presence_no_of_offices","no_of_offices_in_india","total_no_of_offices","no_of_countries"]:
                     comp_dict[k] = 0
-                
+
                 comp_dict['no_of_countries'] = data.get('total_countries_count',0)
                 comp_dict['total_no_of_offices'] = data.get('total_offices_count',0)
-                mecca = nordics = north_america = south_america = rest_of_apac = rest_of_europe = 0 
+                mecca = nordics = north_america = south_america = rest_of_apac = rest_of_europe = 0
                 for key,values in data.get('region_count_dict',{}).items():
                     key = str(key).lower()
                     if key != 'other':
                         if key in ['africa', 'mecca']: mecca += values
                         elif key == "india": comp_dict['no_of_offices_in_india'] = values
                         else: comp_dict[key+'_region_presence_no_of_offices'] = values
-        
+
                 for keys, value in data.get('country_count_dict',{}).items():
                     keys = str(keys).lower()
                     if(keys == 'australia' or keys == 'france' or keys == 'germany' or keys == 'hong kong' or keys == 'japan' or keys == 'singapore'): comp_dict['no_of_offices_in_'+keys.replace(' ', '')] = value
                     if keys == "united kingdom": comp_dict['no_of_offices_in_uk'] = value
                     if keys in ["sweden", "norway", "finland", "denmark", "iceland"]: nordics += value
                     if keys in ["canada", "united states"]: north_america += value
-                    if keys in self.regionMapping['americas'] and keys not in ["canada", "united states"]: 
+                    if keys in self.regionMapping['americas'] and keys not in ["canada", "united states"]:
                         south_america += value
                     if keys in self.regionMapping['apac'] and keys not in ["australia", "hong kong", "india", "japan", "singapore"]: rest_of_apac += value
                     if keys in self.regionMapping['europe'] and keys not in ["france", "germany", "united kingdom", "sweden", "norway", "finland", "denmark", "iceland"]: rest_of_europe += value
-                
-                if mecca > 0: comp_dict['no_of_offices_in_mecaa_region'] = mecca      
-                if nordics > 0: comp_dict['no_of_offices_in_nordics'] = nordics      
-                if north_america > 0: comp_dict['no_of_offices_in_north_america'] = north_america      
-                if south_america > 0: comp_dict['no_of_offices_in_south_america'] = south_america      
-                if rest_of_europe > 0: comp_dict['no_of_offices_in_rest_of_europe'] = rest_of_europe      
-                if rest_of_apac > 0: comp_dict['no_of_offices_in_rest_of_apac'] = rest_of_apac   
-        
+
+                if mecca > 0: comp_dict['no_of_offices_in_mecaa_region'] = mecca
+                if nordics > 0: comp_dict['no_of_offices_in_nordics'] = nordics
+                if north_america > 0: comp_dict['no_of_offices_in_north_america'] = north_america
+                if south_america > 0: comp_dict['no_of_offices_in_south_america'] = south_america
+                if rest_of_europe > 0: comp_dict['no_of_offices_in_rest_of_europe'] = rest_of_europe
+                if rest_of_apac > 0: comp_dict['no_of_offices_in_rest_of_apac'] = rest_of_apac
+
                 diary["icp_prediction"]["icp_data"] = comp_dict
                 # print "<<<<<<",json.dumps(comp_dict)
         except Exception:
@@ -630,7 +637,7 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
 
-        
+
     def storeAsmiDataInMongo(self,diary,sources):
         exclude=["blended_intent","vendor_data"]
         try:
@@ -647,7 +654,7 @@ class ICP_DATA(object):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-            
+
     def getAsmiDataFromMongo(self,sfdc_id):
         mongo_data = []
         try:
@@ -1479,7 +1486,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "Enterprise_type" : self.et_interface
         }
         print ("LOADED ICP_SENDER")
-    
+
     def interface(self,_,gd):
         print "CALL RECEIVED ... "
         instant = json.loads(gd.data)
@@ -1496,7 +1503,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"]
         },indent=4)
-        
+
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
         else:

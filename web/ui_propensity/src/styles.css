@@ -542,8 +542,8 @@ html {
 }
 
 .home-padd {
-    padding-top: 4%;
-    padding-bottom: 8%;
+    padding-top: 0%;
+    padding-bottom: 40px;
 }
 
 .head-sub-text {
@@ -2128,6 +2128,10 @@ ul.m-0.p-0.legend-list li.Qualifying .legend-bg {
 ul.m-0.p-0.legend-list li.Researching .legend-bg {
     background: #de8246;
 }
+ul.m-0.p-0.legend-list li.Unestablished .legend-bg {
+    background: #dfe0e0;
+}
+
 
 .legend-bg {
     display: inline-block;
@@ -4341,6 +4345,44 @@ input[type=radio]:checked.rarioInput + label {
 
 .feildpadd .ng-select .ng-select-container .ng-value-container{
   padding:  10px 0 !important;
+}
+.ui.segment.in.no-segmentstyle{
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    padding-top: 20px !important;
+}
+.ui.segment.in.no-segmentstyle.loading::before{
+    background: linear-gradient(to left, rgba(38, 45, 125, 0.82), rgba(92, 54, 141, 0.82)) !important;
+}
+.ui.loading.segment:after{
+    border-color: #fff1f1 rgba(0,0,0,.25) rgba(0,0,0,.25) rgba(0,0,0,.25) !important;
+}
+.pagination-section{
+    margin-top: 0px;
+}
+
+.pagination-section .ui.pagination.menu .item{
+    min-width: 2em !important;
+    width: auto !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    text-align: center;
+}
+.pagination-section .ui.menu .active.item{
+    background-color: transparent !important;
+}
+.pagination-section .ui.menu .active.item{
+    background-color: rgba(0,0,0,.05) !important;
+}
+.cardRequesBtn{
+    top: 1em !important;
+    right: 1em !important;
+    background: #3856a6 !important;
+    color: #fff !important;
+    padding: 7px !important;
+    font-size: 10px !important;
 }
 
 @media only screen and (max-width: 768px) {

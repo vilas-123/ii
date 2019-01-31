@@ -188,7 +188,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     let dataset = data;
     if(weekValue == "-"){
       dataset[key]['backgroundColor'].push("#dfe0e0");
-      dataset[key]['label'].push("-");
+      dataset[key]['label'].push("Unestablished");
     } else if(weekValue == "E"){
       dataset[key]['backgroundColor'].push("#489954");
       dataset[key]['label'].push("Engaging");
@@ -198,10 +198,11 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     } else if(weekValue == "Q"){
       dataset[key]['backgroundColor'].push("#3b88ed");
       dataset[key]['label'].push("Qualifying");
-    } else if(weekValue == "F"){
-      dataset[key]['backgroundColor'].push("#cb2d21");
-      dataset[key]['label'].push("Focusing");
     }
+    //  else if(weekValue == "F"){
+    //   dataset[key]['backgroundColor'].push("#cb2d21");
+    //   dataset[key]['label'].push("Focusing");
+    // }
     return dataset;
   }
 

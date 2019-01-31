@@ -414,7 +414,7 @@ module.exports = ".Alexa-head{\n    margin-bottom: 6px;\n    font-size: 20px;\n 
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100 CssToHideheader h-100 alexaPageCss\">\n\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column relative\" id=\"custom-padd\">\n\n      <div #alexAloaderDiv class=\"alexa-loader\">\n        <div class=\"loader-text\" >\n            <span *ngIf=\"fistText;else secondText\">\n                Connecting...\n            </span>\n            <ng-template #secondText>\n                <span *ngIf=\"showmsg;else elseMsg\">\n                  <span *ngIf=\"resultDone\">Understanding your query...</span>\n                </span>\n                <ng-template #elseMsg>\n                  Extracting results based on your query...\n                </ng-template>\n            </ng-template>\n            \n        </div>\n\n        <div #laderTag class=\"loader-anim relative\" (click)=\"loading(laderTag)\">\n          <img [src]=\"logopath\" >\n        </div>\n\n      </div>\n\n      <div #contentDiv class=\"w-100 hidecontentDiv\">\n\n      <div class=\"ui segment h-100 relative white-bg in\" *ngIf=\"alexa_query !=''\">\n          <div class=\"card-header head-common-padd toanim w-100\"><span class=\"color-light-red\" style=\"font-size: 32px;\">Alexa Response</span></div>\n\n          <div class=\"query-section Response-padd w-100\">\n            <h2 class=\"Alexa-head\">Query</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_query}}</span>\n            </p>\n          </div>\n\n          <div class=\"query-section Response-padd w-100\">\n            <h2 class=\"Alexa-head\">Response</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_ans}}</span>\n            </p>\n          </div>\n\n          <div class=\"w-100\" *ngIf=\"extractedEntitiesArr.length !== 0\">\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\">Extracted Entities</h2>\n              <table class=\"ui very basic collapsing celled table\"\n                style=\"width:100% !important;background: rgb(249, 250,\n                251);padding: 10px;border-radius: 4px;\">\n                <tbody>\n                  <tr *ngFor=\"let item of extractedEntitiesArr\">\n                    <td style=\"width:30%\">\n                      <h4 class=\"ui image header\">\n                        <div class=\"content\" style=\"font-family:\n                          medium-font;font-weight: 600;font-size: 12px;\">\n                          {{item.key}}\n                        </div>\n                      </h4>\n                    </td>\n                    <td style=\"width:70%\">\n                      {{item.Value}}\n                    </td>\n                  </tr>\n                </tbody>\n              </table>\n            </div>\n          </div>\n\n          <div class=\"w-100 relative\" *ngIf=\"resRow.length !== 0\">\n            <a *ngIf=\"excel_path !== ''\" href=\"../../{{excel_path}}\" class=\"ui primary basic button tiny\"target=\"blank\" style=\"position: absolute;right: 0;top: 0;\">Download</a>\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\" style=\"margin-bottom: 30px;\">Response Table</h2>\n              <table class=\"ui celled table\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let row of resColum\" style=\"position: sticky;top:-1px\">{{row | removeUnderscore |\n                      titlecase}}</th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let row of resRow\">\n                    <td *ngFor=\"let col of resColum\">\n                      {{row[col]}}\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n          </div>\n      </div>\n      </div>\n    </div>\n  </div>\n</div>"
+module.exports = "<div class=\"comanyinfo-section w-100 CssToHideheader h-100 alexaPageCss\">\n\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column relative\" id=\"custom-padd\">\n\n      <div #alexAloaderDiv class=\"alexa-loader\">\n        <div class=\"loader-text\" >\n            <span *ngIf=\"fistText;else secondText\">\n                Ask Alexa\n            </span>\n            <ng-template #secondText>\n                <span *ngIf=\"showmsg;else elseMsg\">\n                  <span *ngIf=\"resultDone\">Understanding your query...</span>\n                </span>\n                <ng-template #elseMsg>\n                  Extracting results based on your query...\n                </ng-template>\n            </ng-template>\n            \n        </div>\n\n        <div #laderTag class=\"loader-anim relative\" (click)=\"loading(laderTag)\">\n          <img [src]=\"logopath\" >\n        </div>\n\n      </div>\n\n      <div #contentDiv class=\"w-100 hidecontentDiv\">\n\n      <div class=\"ui segment h-100 relative white-bg in\" *ngIf=\"alexa_query !=''\">\n          <div class=\"card-header head-common-padd toanim w-100\"><span class=\"color-light-red\" style=\"font-size: 32px;\">Alexa Response</span></div>\n\n          <div class=\"query-section Response-padd w-100\">\n            <h2 class=\"Alexa-head\">Query</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_query}}</span>\n            </p>\n          </div>\n\n          <div class=\"query-section Response-padd w-100\">\n            <h2 class=\"Alexa-head\">Response</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_ans}}</span>\n            </p>\n          </div>\n\n          <div class=\"w-100\" *ngIf=\"extractedEntitiesArr.length !== 0\">\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\">Extracted Entities</h2>\n              <table class=\"ui very basic collapsing celled table\"\n                style=\"width:100% !important;background: rgb(249, 250,\n                251);padding: 10px;border-radius: 4px;\">\n                <tbody>\n                  <tr *ngFor=\"let item of extractedEntitiesArr\">\n                    <td style=\"width:30%\">\n                      <h4 class=\"ui image header\">\n                        <div class=\"content\" style=\"font-family:\n                          medium-font;font-weight: 600;font-size: 12px;\">\n                          {{item.key}}\n                        </div>\n                      </h4>\n                    </td>\n                    <td style=\"width:70%\">\n                      {{item.Value}}\n                    </td>\n                  </tr>\n                </tbody>\n              </table>\n            </div>\n          </div>\n\n          <div class=\"w-100 relative\" *ngIf=\"resRow.length !== 0\">\n            <a *ngIf=\"excel_path !== ''\" href=\"../../{{excel_path}}\" class=\"ui primary basic button tiny\"target=\"blank\" style=\"position: absolute;right: 0;top: 0;\">Download</a>\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\" style=\"margin-bottom: 30px;\">Response Table</h2>\n              <table class=\"ui celled table\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let row of resColum\" style=\"position: sticky;top:-1px\">{{row | removeUnderscore |\n                      titlecase}}</th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let row of resRow\">\n                    <td *ngFor=\"let col of resColum\">\n                      {{row[col]}}\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n          </div>\n      </div>\n      </div>\n    </div>\n  </div>\n</div>"
 
 /***/ }),
 
@@ -2878,7 +2878,7 @@ module.exports = "#chartjs-tooltip {\n\t\t\topacity: 1;\n\t\t\tposition: absolut
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doubling stackable grid\">\n\n    <div class=\"card-header color-black head-common-padd w-100\"\n      id=\"custom-padd\">\n      <span class=\"color-light-red\">Weekly intent chart</span>\n    </div>\n    <div class=\"w-100\">\n      <app-recommendation [recommendations]= 'recommendationData'\n        *ngIf=\"recommendationData\" (valueChange)=\"displayChange($event)\"></app-recommendation><!--for recommendation-->\n    </div>\n\n    <div class=\"w-100\" id=\"custom-padd\" style=\"margin-top:10px\">\n      <div class=\"chart-select pull-left relative\">\n        <div class=\"W-100 CustomlabelField\">Intent Category</div>\n        <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n          primary button chart-btn m-0\"\n          (selectedOptionChange)=\"changedMainValue($event)\"\n          [(ngModel)]=\"selectedOption_Intent\"\n          [options]=\"mainCatList\"\n          [isSearchable]=\"false\"\n          [isDisabled]=\"false\"\n          #selectCat2>\n          <sui-select-option *ngFor=\"let option1 of selectCat2.filteredOptions\"\n            [value]=\"option1\">\n          </sui-select-option>\n        </sui-select>\n\n      </div> \n \n\n      <div class=\"ui secondary pointing  pull-left pointing-cutom-css\n        relative\">\n        <div class=\"W-100 CustomlabelField\">Status</div>\n        <!-- <a tab class=\"pull-left\"\n          [ngClass]=\"menuClasses[i]\"\n          (click)=\"catCount[i]> 0 && changedValue(cat, i)\"\n          [ngStyle]=\"catCount[i] === 0 ? {'opacity':'0.6','cursor':\n          'not-allowed'}:{'opacity':'1','cursor': 'pointer'}\"\n          *ngFor=\"let cat of catList; let i=index;\">\n          {{cat}} - <span style=\"color:#6a6e73\"> ({{catCount[i]}}) </span>\n        </a> -->\n        <ul class=\"m-0 p-0 legend-list\">\n          <li class=\"Focusing\"><span class=\"legend-bg\"></span>Focusing</li>\n          <li class=\"Engaging\"><span class=\"legend-bg\"></span>Engaging</li>\n          <li class=\"Qualifying\"><span class=\"legend-bg\"></span>Qualifying</li>\n          <li class=\"Researching\"><span class=\"legend-bg\"></span>Researching</li> \n        </ul>\n      </div>\n    </div>\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"w-100 Topics-head\">Topics</div>\n        <button class=\"button-list\"\n          *ngFor=\"let legend of legends; let i=index;\"\n          (click)=\"legendAction(i)\"\n          [ngStyle]=\"topicClasses[i]\">\n            <span >{{legend}}</span> \n        </button>\n      </div>\n    </div>\n\n    <div class=\"ten wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\" [ngClass]=\"{fullwt: (selectedOption_Intent == 'All') && (productListcount > 10)}\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"h-100 w-100\">\n          <canvas id=\"first_chart\" [ngStyle]=\"{'max-height.px': (productListcount <= 4) ? '260' : ( (productListcount <= 14) ? '380': ( (productListcount < 30) ? '620': '9200')) }\" ></canvas>\n        </div>\n      </div>\n    </div>\n    <div class=\"six wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\" [ngClass]=\"{fullwt: (selectedOption_Intent == 'All') && (productListcount > 10)}\">\n      <div class=\"ui segment h-100 box-shadow-0 in legenddis\">\n        <ol class=\"h-100 w-100 m-0 ui list legenddislist-ht\" [ngStyle]=\"{'max-height.px': (productListcount <= 4) ? '260' : ( (productListcount <= 14) ? '380': '420') }\">\n          <li\n          *ngFor=\"let legend of legends; let i=index;\"\n          [ngStyle]=\"legendClasses[i]\">\n            <div class=\"legendHeading\">{{legend}}</div>\n            <div>\n              <div class=\"content w-100\">\n                  <div *ngIf=\"productResponse[i].description\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Description : </b>{{productResponse[i].description}}\n                  </div>\n                  <div *ngIf=\"productResponse[i].primary_action\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Primary Action : </b>{{productResponse[i].primary_action}}\n                  </div>\n                  <div *ngIf=\"productResponse[i].supporting_action\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Supporting Action : </b>{{productResponse[i].supporting_action}}\n                  </div>\n              </div>\n            </div>\n          </li>\n        </ol>\n      </div>\n    </div>\n  </div>\n</div>\n"
+module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doubling stackable grid\">\n\n    <div class=\"card-header color-black head-common-padd w-100\"\n      id=\"custom-padd\">\n      <span class=\"color-light-red\">Weekly intent chart</span>\n    </div>\n    <div class=\"w-100\">\n      <app-recommendation [recommendations]= 'recommendationData'\n        *ngIf=\"recommendationData\" (valueChange)=\"displayChange($event)\"></app-recommendation><!--for recommendation-->\n    </div>\n\n    <div class=\"w-100\" id=\"custom-padd\" style=\"margin-top:10px\">\n      <div class=\"chart-select pull-left relative\">\n        <div class=\"W-100 CustomlabelField\">Intent Category</div>\n        <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n          primary button chart-btn m-0\"\n          (selectedOptionChange)=\"changedMainValue($event)\"\n          [(ngModel)]=\"selectedOption_Intent\"\n          [options]=\"mainCatList\"\n          [isSearchable]=\"false\"\n          [isDisabled]=\"false\"\n          #selectCat2>\n          <sui-select-option *ngFor=\"let option1 of selectCat2.filteredOptions\"\n            [value]=\"option1\">\n          </sui-select-option>\n        </sui-select>\n\n      </div> \n \n\n      <div class=\"ui secondary pointing  pull-left pointing-cutom-css\n        relative\">\n        <div class=\"W-100 CustomlabelField\">Status</div>\n        <!-- <a tab class=\"pull-left\"\n          [ngClass]=\"menuClasses[i]\"\n          (click)=\"catCount[i]> 0 && changedValue(cat, i)\"\n          [ngStyle]=\"catCount[i] === 0 ? {'opacity':'0.6','cursor':\n          'not-allowed'}:{'opacity':'1','cursor': 'pointer'}\"\n          *ngFor=\"let cat of catList; let i=index;\">\n          {{cat}} - <span style=\"color:#6a6e73\"> ({{catCount[i]}}) </span>\n        </a> -->\n        <ul class=\"m-0 p-0 legend-list\">\n          <!-- <li class=\"Focusing\"><span class=\"legend-bg\"></span>Focusing</li> -->\n          <li class=\"Engaging\"><span class=\"legend-bg\"></span>Engaging</li>\n          <li class=\"Qualifying\"><span class=\"legend-bg\"></span>Qualifying</li>\n          <li class=\"Researching\"><span class=\"legend-bg\"></span>Researching</li> \n          <li class=\"Unestablished\"><span class=\"legend-bg\"></span>Unestablished</li> \n        </ul>\n      </div>\n    </div>\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"w-100 Topics-head\">Topics</div>\n        <button class=\"button-list\"\n          *ngFor=\"let legend of legends; let i=index;\"\n          (click)=\"legendAction(i)\"\n          [ngStyle]=\"topicClasses[i]\">\n            <span >{{legend}}</span> \n        </button>\n      </div>\n    </div>\n\n    <div class=\"ten wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\" [ngClass]=\"{fullwt: (selectedOption_Intent == 'All') && (productListcount > 10)}\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"h-100 w-100\">\n          <canvas id=\"first_chart\" [ngStyle]=\"{'max-height.px': (productListcount <= 4) ? '260' : ( (productListcount <= 14) ? '380': ( (productListcount < 30) ? '620': '9200')) }\" ></canvas>\n        </div>\n      </div>\n    </div>\n    <div class=\"six wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\" [ngClass]=\"{fullwt: (selectedOption_Intent == 'All') && (productListcount > 10)}\">\n      <div class=\"ui segment h-100 box-shadow-0 in legenddis\">\n        <ol class=\"h-100 w-100 m-0 ui list legenddislist-ht\" [ngStyle]=\"{'max-height.px': (productListcount <= 4) ? '260' : ( (productListcount <= 14) ? '380': '420') }\">\n          <li\n          *ngFor=\"let legend of legends; let i=index;\"\n          [ngStyle]=\"legendClasses[i]\">\n            <div class=\"legendHeading\">{{legend}}</div>\n            <div>\n              <div class=\"content w-100\">\n                  <div *ngIf=\"productResponse[i].description\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Description : </b>{{productResponse[i].description}}\n                  </div>\n                  <div *ngIf=\"productResponse[i].primary_action\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Primary Action : </b>{{productResponse[i].primary_action}}\n                  </div>\n                  <div *ngIf=\"productResponse[i].supporting_action\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Supporting Action : </b>{{productResponse[i].supporting_action}}\n                  </div>\n              </div>\n            </div>\n          </li>\n        </ol>\n      </div>\n    </div>\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -3055,7 +3055,7 @@ var WeeklyChartComponent = /** @class */ (function () {
         var dataset = data;
         if (weekValue == "-") {
             dataset[key]['backgroundColor'].push("#dfe0e0");
-            dataset[key]['label'].push("-");
+            dataset[key]['label'].push("Unestablished");
         }
         else if (weekValue == "E") {
             dataset[key]['backgroundColor'].push("#489954");
@@ -3069,10 +3069,10 @@ var WeeklyChartComponent = /** @class */ (function () {
             dataset[key]['backgroundColor'].push("#3b88ed");
             dataset[key]['label'].push("Qualifying");
         }
-        else if (weekValue == "F") {
-            dataset[key]['backgroundColor'].push("#cb2d21");
-            dataset[key]['label'].push("Focusing");
-        }
+        //  else if(weekValue == "F"){
+        //   dataset[key]['backgroundColor'].push("#cb2d21");
+        //   dataset[key]['label'].push("Focusing");
+        // }
         return dataset;
     };
     WeeklyChartComponent.prototype.createProductList = function (productData) {
@@ -4687,6 +4687,8 @@ var OpportunitiespageComponent = /** @class */ (function () {
                         //set recommendations
                         _this.allNewsData['analyst_recommendations'] = [];
                         if (!_this.common.isEmpty(msg.opportunity_data.recent_news['analyst_recommendations'])) {
+                            //set hottip for news
+                            _this.addToHottip(msg.opportunity_data.recent_news['analyst_recommendations']);
                             _this.allNewsData['analyst_recommendations'] = msg.opportunity_data.recent_news['analyst_recommendations'];
                             _this.allNewsData['recommendations_length'] = msg.opportunity_data.recent_news['analyst_recommendations'].length;
                         }
@@ -4752,6 +4754,8 @@ var OpportunitiespageComponent = /** @class */ (function () {
                         _this.intentChart['analyst_recommendations'] = [];
                         console.log("blended_intent_recomm", msg.opportunity_data.blended_intent);
                         if (!_this.common.isEmpty(msg.opportunity_data.blended_intent['analyst_recommendations'])) {
+                            //set hottip for news
+                            _this.addToHottip(msg.opportunity_data.blended_intent['analyst_recommendations']);
                             _this.intentChart['analyst_recommendations'] = msg.opportunity_data.blended_intent['analyst_recommendations'];
                             _this.intentChart['recommendations_length'] = msg.opportunity_data.blended_intent['analyst_recommendations'].length;
                         }
@@ -5261,11 +5265,16 @@ var OpportunitiespageComponent = /** @class */ (function () {
     //create hottips
     OpportunitiespageComponent.prototype.addToHottip = function (data) {
         var _this = this;
+        // console.log("data", data);
         if (!this.common.isEmpty(data)) {
             data.forEach(function (element) {
                 if (element.flag) {
                     _this.hotTipArr.push(element.statement);
-                    _this.hotTipClickArr.push({});
+                    var obj = {};
+                    obj['params'] = [];
+                    obj['params'].push(element.widget_key);
+                    _this.hotTipClickArr.push(obj);
+                    // this.hotTipClickArr.push({});
                 }
             });
         }
@@ -5631,7 +5640,7 @@ var OpportunitiespageComponent = /** @class */ (function () {
     };
     OpportunitiespageComponent.prototype.displayHotTip = function (item) {
         var _this = this;
-        if (item.operation == "delete" || (!item.flag)) {
+        if (item.operation == "delete" || ((!item.flag) && item.operation == "edit")) {
             this.hotTipArr.forEach(function (element) {
                 if (element === item.statement) {
                     var index = _this.hotTipArr.indexOf(element);
@@ -5642,19 +5651,64 @@ var OpportunitiespageComponent = /** @class */ (function () {
         }
         else if (item.flag) {
             if (item.operation == "edit") {
-                var index = (item.oldValue) ? this.hotTipArr.indexOf(item.oldValue) : -1;
-                if (index == -1) {
+                // let index = (item.oldValue) ? this.hotTipArr.indexOf(item.oldValue) : -1;
+                var indexes = this.getAllIndexes(item.oldValue);
+                if (!indexes.length) {
                     this.hotTipArr.push(item.statement);
-                    this.hotTipClickArr.push({});
+                    var obj = {};
+                    obj['params'] = [];
+                    obj['params'].push(item.widget_key);
+                    this.hotTipClickArr.push(obj);
                 }
                 else {
-                    this.hotTipArr[index] = item.statement;
-                    this.hotTipClickArr[index] = {};
+                    indexes.forEach(function (el) {
+                        if (_this.hotTipClickArr[el].params[0] == item.widget_key) {
+                            _this.hotTipArr[el] = item.statement;
+                            // let obj = {};
+                            // obj['params'] = [];
+                            // obj['params'].push(item.widget_key);
+                            // this.hotTipClickArr.push(obj);
+                        }
+                    });
                 }
+                // if (index == -1) {
+                //   console.log("hi", item);
+                //   this.hotTipArr.push(item.statement);
+                //
+                //   let obj = {};
+                //   obj['params'] = [];
+                //   obj['params'].push(item.widget_key);
+                //   this.hotTipClickArr.push(obj);
+                //
+                //   // this.hotTipClickArr.push({});
+                // } else {
+                //   console.log("hi2", item, this.hotTipArr);
+                //   //same statement for different widget
+                //   if(this.hotTipClickArr[index] == item.widget_key){
+                //     this.hotTipArr[index] = item.statement;
+                //     let obj = {};
+                //     obj['params'] = [];
+                //     obj['params'].push(item.widget_key);
+                //     this.hotTipClickArr.push(obj);
+                //   } else {
+                //     this.hotTipArr.push(item.statement);
+                //     // this.hotTipClickArr.push({});
+                //     let obj = {};
+                //     obj['params'] = [];
+                //     obj['params'].push(item.widget_key);
+                //     this.hotTipClickArr.push(obj);
+                //   }
+                //
+                //   // this.hotTipClickArr[index] = {};
+                // }
             }
             else {
                 this.hotTipArr.push(item.statement);
-                this.hotTipClickArr.push({});
+                // this.hotTipClickArr.push({});
+                var obj = {};
+                obj['params'] = [];
+                obj['params'].push(item.widget_key);
+                this.hotTipClickArr.push(obj);
             }
         }
         // if(item.operation == "save" && item.widget_key == "relationship_analysis"){
@@ -5684,6 +5738,13 @@ var OpportunitiespageComponent = /** @class */ (function () {
         if (item.widget_key === "relationship_analysis") {
             this.recommendationData['relationship_analysis']['recommendations_length'] = item.length;
         }
+    };
+    OpportunitiespageComponent.prototype.getAllIndexes = function (value) {
+        var indexes = [], i = -1;
+        while ((i = this.hotTipArr.indexOf(value, i + 1)) != -1) {
+            indexes.push(i);
+        }
+        return indexes;
     };
     OpportunitiespageComponent.prototype.clearVendorFilters = function () {
         var _this = this;
@@ -5820,6 +5881,35 @@ var OpportunitiespageComponent = /** @class */ (function () {
             this.statementClick(obj.params[0], obj.params[1]);
         }
         else {
+            // console.log("param", obj);
+            if (!this.common.isEmpty(obj) && obj.params[0] == 'contacts') {
+                this.tabName = "contactsTag";
+                this.setDefaultTab();
+            }
+            else if (!this.common.isEmpty(obj) && obj.params[0] == "predictive_data") {
+                this.tabName = "icptag";
+                this.setDefaultTab();
+            }
+            else if (!this.common.isEmpty(obj) && obj.params[0] == "competitors_data") {
+                this.tabName = "competitorTag";
+                this.setDefaultTab();
+            }
+            else if (!this.common.isEmpty(obj) && obj.params[0] == "vendor_data") {
+                this.tabName = "contracts_info_dataTag";
+                this.setDefaultTab();
+            }
+            else if (!this.common.isEmpty(obj) && obj.params[0] == "recent_news") {
+                this.tabName = "newstag";
+                this.setDefaultTab();
+            }
+            else if (!this.common.isEmpty(obj) && obj.params[0] == "blended_intent") {
+                this.tabName = "weeklyTag";
+                this.setDefaultTab();
+            }
+            else if (!this.common.isEmpty(obj) && obj.params[0] == "relationship_analysis") {
+                this.tabName = "relationshipTagTag";
+                this.setDefaultTab();
+            }
         }
     };
     __decorate([
@@ -9609,10 +9699,10 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    // ws_url: "https://asmiuat.com" // asmiuat path
+    ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path 
     // ws_url: "http://35.230.19.148:8054" // staging path
-    ws_url: "http://192.168.1.186:8054" // shashank path
+    // ws_url: "http://192.168.1.186:8054" // shashank path
     // ws_url: "http://192.168.1.77:8054" // pawan path 
     // ws_url: "http://192.168.1.147:8054" // vir path 
     // ws_url: "http://localhost:8054"

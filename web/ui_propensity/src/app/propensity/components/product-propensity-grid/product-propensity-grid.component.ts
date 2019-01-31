@@ -93,6 +93,7 @@ export class ProductPropensityGridComponent implements OnInit {
   showFromMsg = false;
   ask_feedback: boolean = true;
   userType = "";
+  cnt = 0;
 
   tabName: string = "";
   sourceFlag: string = "";
@@ -186,9 +187,8 @@ export class ProductPropensityGridComponent implements OnInit {
             msg = Object.assign({}, data);
 
             this.commonLoader = false;
-            // console.log('getPropensityData==>',msg);
-
-
+            console.log('getPropensityData==>',msg);
+            this.headerDataLoaded = true;
 
             if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
 
@@ -199,7 +199,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
                 if (!this.common.isEmpty(msg.propensity_data.header_data)) {
 
-                  this.headerDataLoaded = true;
+                  
                   this.AccountHasData = true;
 
                   if (msg.propensity_data.header_data.hasOwnProperty('ask_feedback')) {
@@ -294,7 +294,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
                 } else {
                   this.AccountHasData = false;
-                  this.headerDataLoaded = true;
+                  
                 }
               }
             }
@@ -306,6 +306,8 @@ export class ProductPropensityGridComponent implements OnInit {
           (data: any) => {
             let msg;
             msg = Object.assign({}, data);
+            this.commonLoader = false;
+            this.ictDataLoaded = true;
             console.log('getIctData==>',msg);
             let dataId = msg.ict_data.account_id;
             if (this.currentId == dataId) {
@@ -316,7 +318,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 && (!this.common.isEmpty(msg.ict_data.company_data.byChannel)
                   || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                   || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
-                this.ictDataLoaded = true;
+                
                 this.ictData = Object.assign({}, msg.ict_data);
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
@@ -325,7 +327,6 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.checkReqData('IT Spends & Priorities');
               } else {
                 this.ICThasdata = true;
-                this.ictDataLoaded = true;
                 // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
                 if (!this.common.isEmpty(msg.ict_data)
                   && !this.common.isEmpty(msg.ict_data.data_requests)) {
@@ -342,7 +343,9 @@ export class ProductPropensityGridComponent implements OnInit {
           (data: any) => {
             let msg;
             msg = Object.assign({}, data);
-            // console.log('blended_intent=======>',msg);
+            this.commonLoader = false;
+            this.chartDataLoaded = true;
+            console.log('blended_intent=======>',msg);
             let dataId = msg.account_id;
             if (this.currentId == dataId) {
               console.log('==== blended_intent in === \n')
@@ -366,7 +369,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
               }
 
-              if (!this.common.isEmpty(msg.mql_data) && (Object.keys(msg.mql_data).length > 1)) {
+              if (!this.common.isEmpty(msg.mql_data) && (Object.keys(msg.mql_data).length >= 1)) {
                 this.mqlData = Object.assign({}, msg.mql_data);
                 this.setMQLData(this.mqlData);
                 this.mqlloader = false;
@@ -389,11 +392,9 @@ export class ProductPropensityGridComponent implements OnInit {
 
               if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && (Object.keys(msg.product_propensity_grid).length > 1)) {
                 this.chartHasData = true;
-                this.chartDataLoaded = true;
                 this.chartData = msg.product_propensity_grid;
               } else {
                 this.chartHasData = false;
-                this.chartDataLoaded = true;
                 this.checkReqData('Product Propensity Grid');
                 // this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid'});
                 if (!this.common.isEmpty(msg.product_propensity_grid)
@@ -423,21 +424,9 @@ export class ProductPropensityGridComponent implements OnInit {
             }
           });
 
-        // hide loader
-        if (this.chartDataLoaded && this.ictDataLoaded && this.headerDataLoaded) {
-          this.commonLoader = false;
-        } else {
-          this.commonLoader = true;
-        }
+        
 
 
-        clearTimeout(this.clearTime);
-        this.clearTime = setTimeout(() => {
-          this.feedbackPopup = true;
-          this.hideFrom = false;
-          this.showFromMsg = false;
-          // console.log('this.feedbackPopup',this.feedbackPopup,'this.ask_feedback',this.ask_feedback);
-        }, 60000);
 
         this.setDefaultTab();
 
@@ -447,9 +436,30 @@ export class ProductPropensityGridComponent implements OnInit {
     })
   }
 
+  ngDoCheck(): void{
+    // show  feedback popup
+    if ((this.chartDataLoaded) && (this.ictDataLoaded) && (this.headerDataLoaded) && (this.cnt == 0)) {
+      clearTimeout(this.clearTime);
+      console.log('chartDataLoaded',this.chartDataLoaded);
+      console.log('ictDataLoaded',this.ictDataLoaded);
+      console.log('headerDataLoaded',this.headerDataLoaded);
+      this.clearTime = setTimeout(() => {
+        this.feedbackPopup = true;
+        this.hideFrom = false;
+        this.showFromMsg = false;
+        console.log('feedbackPopup',this.feedbackPopup);
+        console.log('ask_feedback',this.ask_feedback);
+      }, 30000);
+      this.cnt++;
+    }
+  }
+
 
   toRequestSentDataArrFun(type) {
-    this.newDataReqArr.push(type);
+    if(!this.newDataReqArr.find(item => item.name == type.name)){
+      this.newDataReqArr.push(type);
+    }
+    console.log('newDataReqArr',this.newDataReqArr);
   }
 
   checkReqData(type) {
@@ -552,7 +562,7 @@ export class ProductPropensityGridComponent implements OnInit {
   }
 
   public setMQLData(data) {
-    this.mqlArr = []
+    this.mqlArr = [];
     for (const key in data) {
       if (data.hasOwnProperty(key) && key != 'data_requests') {
         this.mqlArr.push({ name: key, vall: data[key] });

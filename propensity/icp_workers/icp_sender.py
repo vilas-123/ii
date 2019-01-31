@@ -85,7 +85,7 @@ class ICP_DATA(object):
         try:
             leads_data = diary.get("icp_prediction",{}).get("leads",[])
             solution_value = self.leads_lob_mapping.get(erg_product['Product'].strip().lower(),"")
-            valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
+            valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(";"), leads_data)
             if valid_qualified_leads:
                 qualified_lead = "yes"
         except Exception as e:
@@ -227,26 +227,36 @@ class ICP_DATA(object):
     def engagment_rating(self,icp_basic):
         value = 0
         icp_basic = dict(map(lambda x: (x["key"],x["value"]),icp_basic))
-        # if icp_basic["engagment_on_tcl_website"] == "yes" == icp_basic["engagment_on_other websites/journals/review portals"]:
-        #     value += 1
-        # elif icp_basic["engagment_on_tcl_website"] == "yes" or icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
-        #     value += 0.5
-        if icp_basic["degree_of_account's_focus"].startswith(("Focusing")):
-            value += 1
-        elif icp_basic["degree_of_account's_focus"].startswith(("Engaging")):
-            value += 0.75
-        elif icp_basic["degree_of_account's_focus"].startswith(("Qualifying")):
-            value += 0.5
-        elif icp_basic["degree_of_account's_focus"].startswith(("Researching")):
-            value += 0.25
+        # ORDER ::: account_engaging_above_threshold ==> degree_of_account's_focus ==> related_qualified_lead?
+        engagement_mapping = {
+            "No_Researching_No": 1,
+            "No_Unestablished_Yes": 1,
+            "No_Qualifying_No": 1,
+            "Yes_Researching_No": 1,
+            "Yes_Qualifying_No": 2,
+            "No_Qualifying_Yes": 2,
+            "Yes_Researching_Yes": 2,
+            "No_Engaging_No": 2,
+            "No_Focusing_No": 2,
+            "No_Researching_Yes": 2,
+            "Yes_Unestablished_Yes": 2,
+            "Yes_Qualifying_Yes": 3,
+            "No_Engaging_Yes": 3,
+            "No_Focusing_Yes": 3,
+            "Yes_Engaging_No": 3,
+            "Yes_Focusing_No": 3,
+            "Yes_Engaging_Yes": 3,
+            "Yes_Focusing_Yes": 3
+            }
 
-        if icp_basic["related_qualified_lead?"] == "yes":
-            value += 1
+        threshold_val = icp_basic["account_engaging_above_threshold"]
+        lead_val = icp_basic["related_qualified_lead?"]
 
-        if icp_basic["account_engaging_above_threshold"] == "yes":
-            value += 1
+        intent_val = icp_basic["degree_of_account's_focus"].split(":")[0]
+        if not intent_val: intent_val = "Unestablished"
 
-        value = int(floor(value))
+        check_key = "_".join(map(lambda x:x.title(), [threshold_val, intent_val, lead_val]))
+        value = engagement_mapping.get(check_key,0)
         return str(value)
 
     def return_icp_score(self,rulebase_score):
@@ -571,7 +581,7 @@ class ICP_DATA(object):
                 if south_america > 0: comp_dict['no_of_offices_in_south_america'] = south_america
                 if rest_of_europe > 0: comp_dict['no_of_offices_in_rest_of_europe'] = rest_of_europe
                 if rest_of_apac > 0: comp_dict['no_of_offices_in_rest_of_apac'] = rest_of_apac
-        
+
                 diary["icp_prediction"]["icp_data"] = comp_dict
                 # print "<<<<<<",json.dumps(comp_dict)
         except Exception:

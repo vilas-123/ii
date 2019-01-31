@@ -1,6 +1,6 @@
 from pymongo import MongoClient, DESCENDING, ASCENDING
 from pymongo.errors import DuplicateKeyError
-from sshtunnel import SSHTunnelForwarder
+# from sshtunnel import SSHTunnelForwarder
 from copy import deepcopy
 import traceback
 import json
@@ -334,50 +334,50 @@ class MongoGetStore(object):
 
         return all_data
 
-    def getCompanyDataServer(self, req_obj):
-        # ------ server's mongo -----
-        MONGO_HOST = self.config["serverip"]
-        MONGO_DB = self.config["mongo_data_dump_db"]
-        MONGO_USER = "azureuser"
-        MONGO_PASS = "lightapp@2015#"
-
-        server = SSHTunnelForwarder(
-            MONGO_HOST,
-            ssh_username=MONGO_USER,
-            ssh_password=MONGO_PASS,
-            remote_bind_address=('127.0.0.1', 27017)
-        )
-        # ------ server's mongo -----
-
-
-        result = {}
-        company_id = req_obj["company_id"]
-        collection_name = req_obj["collection_name"]
-        print "starting remote server overview..."
-        server.start()
-        print "started remote server overview..."
-        try:
-            url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(server.local_bind_port)+"/?authSource=users_db"
-            # client = pymongo.MongoClient('127.0.0.1', server.local_bind_port) # server.local_bind_port is assigned local port
-            if self.config["mongo_security_flag"]:
-                client = MongoClient(url) # server.local_bind_port is assigned local port
-            else:
-                client = MongoClient()
-
-            source_db = client[MONGO_DB]
-            source_collection = source_db[str(collection_name)]
-            records = source_collection.find({"company_id": company_id})
-            for record  in records:
-                print "Data retreived for! ", collection_name , "from mongo."
-                del record["_id"]
-                result = record["company_data"]
-                break
-        except:
-            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
-        print "stopping remote server overview..."
-        server.stop()
-        print "stopp remote server overview..."
-        return result
+    # def getCompanyDataServer(self, req_obj):
+    #     # ------ server's mongo -----
+    #     MONGO_HOST = self.config["serverip"]
+    #     MONGO_DB = self.config["mongo_data_dump_db"]
+    #     MONGO_USER = "azureuser"
+    #     MONGO_PASS = "lightapp@2015#"
+    # 
+    #     server = SSHTunnelForwarder(
+    #         MONGO_HOST,
+    #         ssh_username=MONGO_USER,
+    #         ssh_password=MONGO_PASS,
+    #         remote_bind_address=('127.0.0.1', 27017)
+    #     )
+    #     # ------ server's mongo -----
+    # 
+    # 
+    #     result = {}
+    #     company_id = req_obj["company_id"]
+    #     collection_name = req_obj["collection_name"]
+    #     print "starting remote server overview..."
+    #     server.start()
+    #     print "started remote server overview..."
+    #     try:
+    #         url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(server.local_bind_port)+"/?authSource=users_db"
+    #         # client = pymongo.MongoClient('127.0.0.1', server.local_bind_port) # server.local_bind_port is assigned local port
+    #         if self.config["mongo_security_flag"]:
+    #             client = MongoClient(url) # server.local_bind_port is assigned local port
+    #         else:
+    #             client = MongoClient()
+    # 
+    #         source_db = client[MONGO_DB]
+    #         source_collection = source_db[str(collection_name)]
+    #         records = source_collection.find({"company_id": company_id})
+    #         for record  in records:
+    #             print "Data retreived for! ", collection_name , "from mongo."
+    #             del record["_id"]
+    #             result = record["company_data"]
+    #             break
+    #     except:
+    #         print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+    #     print "stopping remote server overview..."
+    #     server.stop()
+    #     print "stopp remote server overview..."
+    #     return result
 
     def getPeopleData(self, req_obj):
         result = {}

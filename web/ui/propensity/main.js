@@ -2436,7 +2436,7 @@ module.exports = "#chartjs-tooltip {\n\t\t\topacity: 1;\n\t\t\tposition: absolut
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doubling stackable grid\">\n\n    <div class=\"card-header color-black head-common-padd w-100\"\n      id=\"custom-padd\">\n      <span class=\"color-light-red\">Weekly intent chart</span>\n    </div>\n    <div class=\"w-100\">\n      <app-recommendation [recommendations]= 'recommendationData'\n        *ngIf=\"recommendationData\" (valueChange)=\"displayChange($event)\"></app-recommendation><!--for recommendation-->\n    </div>\n\n    <div class=\"w-100\" id=\"custom-padd\" style=\"margin-top:10px\">\n      <div class=\"chart-select pull-left relative\">\n        <div class=\"W-100 CustomlabelField\">Intent Category</div>\n        <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n          primary button chart-btn m-0\"\n          (selectedOptionChange)=\"changedMainValue($event)\"\n          [(ngModel)]=\"selectedOption_Intent\"\n          [options]=\"mainCatList\"\n          [isSearchable]=\"false\"\n          [isDisabled]=\"false\"\n          #selectCat>\n          <sui-select-option *ngFor=\"let option1 of selectCat.filteredOptions\"\n            [value]=\"option1\">\n          </sui-select-option>\n        </sui-select>\n\n      </div>  \n\n\n      <div class=\"ui secondary pointing  pull-left pointing-cutom-css\n        relative\">\n        <div class=\"W-100 CustomlabelField\">Status</div>\n        <ul class=\"m-0 p-0 legend-list\">\n          <li class=\"Focusing\"><span class=\"legend-bg\"></span>Focusing</li>\n          <li class=\"Engaging\"><span class=\"legend-bg\"></span>Engaging</li>\n          <li class=\"Qualifying\"><span class=\"legend-bg\"></span>Qualifying</li>\n          <li class=\"Researching\"><span class=\"legend-bg\"></span>Researching</li> \n        </ul>\n      </div>\n    </div>\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"w-100 Topics-head\">Topics</div>\n        <button class=\"button-list\"\n          *ngFor=\"let legend of legends; let i=index;\"\n          (click)=\"legendAction(i)\"\n          [ngStyle]=\"topicClasses[i]\">\n            <span >{{legend}}</span> \n        </button>\n      </div>\n    </div>\n\n    <div class=\"ten wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"h-100 w-100\" >\n          <canvas id=\"first_chart\" ></canvas>\n        </div>\n      </div> \n    </div>\n    <div class=\"six wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in legenddis\">\n        <ol class=\"h-100 w-100 m-0 ui list legenddislist-ht\">\n          <li\n          *ngFor=\"let legend of legends; let i=index;\"\n          [ngStyle]=\"legendClasses[i]\">\n            <div class=\"legendHeading\">{{legend}}</div>\n            <div>\n              <div class=\"content w-100\">\n                  <div *ngIf=\"productResponse[i].description\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Description : </b>{{productResponse[i].description}}\n                  </div>\n                  <div *ngIf=\"productResponse[i].primary_action\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Primary Action : </b>{{productResponse[i].primary_action}}\n                  </div>\n                  <div *ngIf=\"productResponse[i].supporting_action\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Supporting Action : </b>{{productResponse[i].supporting_action}}\n                  </div>\n              </div>\n            </div>\n          </li>\n        </ol>\n      </div>\n    </div>\n  </div>\n</div>\n"
+module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doubling stackable grid\">\n\n    <div class=\"card-header color-black head-common-padd w-100\"\n      id=\"custom-padd\">\n      <span class=\"color-light-red\">Weekly intent chart</span>\n    </div>\n    <div class=\"w-100\">\n      <app-recommendation [recommendations]= 'recommendationData'\n        *ngIf=\"recommendationData\" (valueChange)=\"displayChange($event)\"></app-recommendation><!--for recommendation-->\n    </div>\n\n    <div class=\"w-100\" id=\"custom-padd\" style=\"margin-top:10px\">\n      <div class=\"chart-select pull-left relative\">\n        <div class=\"W-100 CustomlabelField\">Intent Category</div>\n        <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n          primary button chart-btn m-0\"\n          (selectedOptionChange)=\"changedMainValue($event)\"\n          [(ngModel)]=\"selectedOption_Intent\"\n          [options]=\"mainCatList\"\n          [isSearchable]=\"false\"\n          [isDisabled]=\"false\"\n          #selectCat>\n          <sui-select-option *ngFor=\"let option1 of selectCat.filteredOptions\"\n            [value]=\"option1\">\n          </sui-select-option>\n        </sui-select>\n\n      </div>  \n\n\n      <div class=\"ui secondary pointing  pull-left pointing-cutom-css\n        relative\">\n        <div class=\"W-100 CustomlabelField\">Status</div>\n        <ul class=\"m-0 p-0 legend-list\">\n          <!-- <li class=\"Focusing\"><span class=\"legend-bg\"></span>Focusing</li> -->\n          <li class=\"Engaging\"><span class=\"legend-bg\"></span>Engaging</li>\n          <li class=\"Qualifying\"><span class=\"legend-bg\"></span>Qualifying</li>\n          <li class=\"Researching\"><span class=\"legend-bg\"></span>Researching</li> \n          <li class=\"Unestablished\"><span class=\"legend-bg\"></span>Unestablished</li> \n          \n        </ul>\n      </div>\n    </div>\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"w-100 Topics-head\">Topics</div>\n        <button class=\"button-list\"\n          *ngFor=\"let legend of legends; let i=index;\"\n          (click)=\"legendAction(i)\"\n          [ngStyle]=\"topicClasses[i]\">\n            <span >{{legend}}</span> \n        </button>\n      </div>\n    </div>\n\n    <div class=\"ten wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"h-100 w-100\" >\n          <canvas id=\"first_chart\" ></canvas>\n        </div>\n      </div> \n    </div>\n    <div class=\"six wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in legenddis\">\n        <ol class=\"h-100 w-100 m-0 ui list legenddislist-ht\">\n          <li\n          *ngFor=\"let legend of legends; let i=index;\"\n          [ngStyle]=\"legendClasses[i]\">\n            <div class=\"legendHeading\">{{legend}}</div>\n            <div>\n              <div class=\"content w-100\">\n                  <div *ngIf=\"productResponse[i].description\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Description : </b>{{productResponse[i].description}}\n                  </div>\n                  <div *ngIf=\"productResponse[i].primary_action\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Primary Action : </b>{{productResponse[i].primary_action}}\n                  </div>\n                  <div *ngIf=\"productResponse[i].supporting_action\" class=\"legendlistpadd\">\n                      <b style=\"font-family: semibold-font;\">Supporting Action : </b>{{productResponse[i].supporting_action}}\n                  </div>\n              </div>\n            </div>\n          </li>\n        </ol>\n      </div>\n    </div>\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -2613,7 +2613,7 @@ var WeeklyChartComponent = /** @class */ (function () {
         var dataset = data;
         if (weekValue == "-") {
             dataset[key]['backgroundColor'].push("#dfe0e0");
-            dataset[key]['label'].push("-");
+            dataset[key]['label'].push("Unestablished");
         }
         else if (weekValue == "E") {
             dataset[key]['backgroundColor'].push("#489954");
@@ -2627,10 +2627,10 @@ var WeeklyChartComponent = /** @class */ (function () {
             dataset[key]['backgroundColor'].push("#3b88ed");
             dataset[key]['label'].push("Qualifying");
         }
-        else if (weekValue == "F") {
-            dataset[key]['backgroundColor'].push("#cb2d21");
-            dataset[key]['label'].push("Focusing");
-        }
+        //  else if(weekValue == "F"){
+        //   dataset[key]['backgroundColor'].push("#cb2d21");
+        //   dataset[key]['label'].push("Focusing");
+        // }
         return dataset;
     };
     WeeklyChartComponent.prototype.createProductList = function (productData) {
@@ -3331,7 +3331,7 @@ var AuthGuardHome = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "\n.account-title {\n    margin-top: 36px !important;\n}\n"
+module.exports = "\n.account-title {\n    margin-top: 0px !important;\n}\n"
 
 /***/ }),
 
@@ -3342,7 +3342,7 @@ module.exports = "\n.account-title {\n    margin-top: 36px !important;\n}\n"
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"ui row\" *ngIf=\"(companies.length)\">\n  <div class=\"ui one column grid mx-0\" style=\"width: 100%;display:\n    inline-block;margin-bottom: 4px;margin-top: 4px\">\n    <h1 class=\"account-title pull-left\">{{title}}</h1>\n    <!-- <div class=\"pull-right pagination-section\">\n        <sui-pagination [collectionSize]=\"collectionnum\"\n                [pageSize]=\"limit\"\n                [maxSize]=\"maxpage\"\n                [hasEllipses]=\"true\"\n                [canRotate]=\"true\"\n                [hasBoundaryLinks] =\"true\"\n                [(page)]=\"selectedPage\"\n                >\n        </sui-pagination>\n    </div> -->\n  </div>\n\n  <div class=\"doubling stackable four column ui grid mx-0\">\n    <div class=\"column card-anm\" #columnAnim1 id=\"custom-padd\" *ngFor=\"let\n      accountData of companies\">\n      <div class=\"search-result-block bg-fff rounded w-100 pull-left\">\n        <div class=\"w-100 pull-left pointer\"\n          (click)=\"onCardClick(columnAnim1,accountData)\"\n          suiPopup popupText=\"View Company Profile\"\n          popupPlacement=\"right\">\n          <div class=\"search-top-section w-100 pull-left search-common-padd\">\n            <div class=\"pull-left search-company-logo\">\n              <img [src]=\"accountData.logo_path\" class=\"w-100 d-inline-block\"\n                alt=\"img\">\n              <!-- <img src=\"./../../../../assets/images/microsoft.com.png\" class=\"w-100 d-inline-block\" alt=\"img\">                 -->\n            </div>\n            <div class=\"pull-right notification relative\"\n              *ngIf=\"accountData.notification\">\n              <a class=\"ui mini empty circular label absolute custom-notice-dot\"\n                [ngClass]=\"(accountData.notificationstate=='active')?'green':'red'\"></a>\n              <i class=\"bell icon\"></i>\n            </div>\n          </div>\n          <div class=\"search-middle-section search-common-padd w-100 pull-left\"\n            [ngClass]=\"{propensity_page_css: propensity_page}\">\n            <div>\n              <span class=\"account-head-val search-heads-vall ellipsis\"\n                style=\"width: calc(100% - 40px)\">\n                <span suiPopup popupText=\"{{accountData.account_name}}\"\n                  popupPlacement=\"bottom\">{{accountData.account_name}}</span>\n              </span>\n              <span class=\"pointer\" style=\"display:inline-block;width: 40px;\">\n                <img style=\"width:100%\" [src]=\"companyIcon\" alt=\"\">\n              </span>\n            </div>\n          </div>\n        </div>\n\n        <!-- <div class=\"w-100 pointer\" (click)=\"accountData.opportunity_page_flag && opportunitieClick(columnAnim1,accountData)\" *ngIf=\"!propensity_page\">\n              <div class=\"search-bottom-section w-100 pull-left\">\n                <div class=\"opportunties-head search-heads\" >Your Opportunities in pipeline for this account.</div>\n                <div class=\"opportunties-head-val search-heads-vall search-heads-vall-num pull-left pointer\"\n                        *ngIf=\"accountData.opportunity_page_flag;else noopportunity\" >\n                      {{accountData.opportunities_in_pipelines}}\n                </div>\n                <ng-template #noopportunity>\n                    <div suiPopup popupText=\"Opportunity Data not available\" class=\"opportunties-head-val search-heads-vall search-heads-vall-num pull-left notallowed\" >\n                    {{accountData.opportunities_in_pipelines}}\n                  </div>\n                </ng-template>\n              </div>\n            </div>\n              \n              <div class=\"arrow bottom-left absolute black hover-blue pointer\" \n                  [ngClass]=\"{notallowed: !accountData.opportunity_page_flag}\"  *ngIf=\"!propensity_page\">\n                  <svg height=\"13\" viewBox=\"0 0 18 13\" width=\"18\" xmlns=\"http://www.w3.org/2000/svg\"><defs><style> .cls-1 { fill: #4c4c4c; fill-rule: evenodd; } </style></defs><path class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\" data-name=\"Forma 1 copy 15\" id=\"Forma_1_copy_15\"></path></svg> -->\n        <!-- </div> -->\n      </div>\n    </div>\n  </div>\n</div>"
+module.exports = "<div class=\"ui row\"*ngIf=\"(companies.length)\">\n  <!-- <div class=\"ui segment in no-segmentstyle\" style=\" margin-top: 42px;\" [ngClass]=\"{loading: companieDataLoading}\" > -->\n    <div class=\"ui one column grid mx-0\" style=\"width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 42px;\" >\n      <h1 class=\"account-title pull-left\">{{title}}</h1>\n      <!-- <div class=\"pull-right pagination-section\" *ngIf=\"collectionnum\">\n        <sui-pagination [collectionSize]=\"collectionnum\"\n          [pageSize]=\"limit\"\n          [maxSize]=\"maxpage\"\n          [hasEllipses]=\"true\"\n          [canRotate]=\"true\"\n          [hasBoundaryLinks]=\"true\"\n          [(page)]=\"selectedPage\">\n        </sui-pagination>\n      </div> -->\n    </div>\n\n\n    <div class=\"doubling stackable four column ui grid mx-0\">\n      <div class=\"column card-anm\" #columnAnim1 id=\"custom-padd\" *ngFor=\"let\n        accountData of companies\">\n       \n        <div class=\"search-result-block bg-fff rounded w-100 pull-left\">\n            <!-- <button class=\"ui button absolute cardRequesBtn mini\" *ngIf=\"!companies.account_access\">Request Send</button> -->\n          <div class=\"w-100 pull-left pointer\"\n            (click)=\"onCardClick(columnAnim1,accountData)\"\n            suiPopup popupText=\"View Company Profile\"\n            popupPlacement=\"right\">\n            \n            <div class=\"search-top-section w-100 pull-left search-common-padd\">\n              <div class=\"pull-left search-company-logo\">\n                <img [src]=\"accountData.logo_path\" class=\"w-100 d-inline-block\"\n                  alt=\"img\">\n                <!-- <img src=\"./../../../../assets/images/microsoft.com.png\" class=\"w-100 d-inline-block\" alt=\"img\">                 -->\n              </div>\n              <div class=\"pull-right notification relative\"\n                *ngIf=\"accountData.notification\">\n                <a class=\"ui mini empty circular label absolute\n                  custom-notice-dot\"\n                  [ngClass]=\"(accountData.notificationstate=='active')?'green':'red'\"></a>\n                <i class=\"bell icon\"></i>\n              </div>\n            </div>\n            <div class=\"search-middle-section search-common-padd w-100\n              pull-left\"\n              [ngClass]=\"{propensity_page_css: propensity_page}\">\n              <div>\n                <span class=\"account-head-val search-heads-vall ellipsis\"\n                  style=\"width: calc(100% - 40px)\">\n                  <span suiPopup popupText=\"{{accountData.account_name}}\"\n                    popupPlacement=\"bottom\">{{accountData.account_name}}</span>\n                </span>\n                <span class=\"pointer\" style=\"display:inline-block;width: 40px;\">\n                  <img style=\"width:100%\" [src]=\"companyIcon\" alt=\"\">\n                </span>\n              </div>\n            </div>\n          </div>\n\n          <!-- <div class=\"w-100 pointer\" (click)=\"accountData.opportunity_page_flag && opportunitieClick(columnAnim1,accountData)\" *ngIf=\"!propensity_page\">\n              <div class=\"search-bottom-section w-100 pull-left\">\n                <div class=\"opportunties-head search-heads\" >Your Opportunities in pipeline for this account.</div>\n                <div class=\"opportunties-head-val search-heads-vall search-heads-vall-num pull-left pointer\"\n                        *ngIf=\"accountData.opportunity_page_flag;else noopportunity\" >\n                      {{accountData.opportunities_in_pipelines}}\n                </div>\n                <ng-template #noopportunity>\n                    <div suiPopup popupText=\"Opportunity Data not available\" class=\"opportunties-head-val search-heads-vall search-heads-vall-num pull-left notallowed\" >\n                    {{accountData.opportunities_in_pipelines}}\n                  </div>\n                </ng-template>\n              </div>\n            </div>\n              \n              <div class=\"arrow bottom-left absolute black hover-blue pointer\" \n                  [ngClass]=\"{notallowed: !accountData.opportunity_page_flag}\"  *ngIf=\"!propensity_page\">\n                  <svg height=\"13\" viewBox=\"0 0 18 13\" width=\"18\" xmlns=\"http://www.w3.org/2000/svg\"><defs><style> .cls-1 { fill: #4c4c4c; fill-rule: evenodd; } </style></defs><path class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\" data-name=\"Forma 1 copy 15\" id=\"Forma_1_copy_15\"></path></svg> -->\n          <!-- </div> -->\n        </div>\n      </div>\n    </div>\n  <!-- </div> -->\n</div>"
 
 /***/ }),
 
@@ -3359,6 +3359,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+/* harmony import */ var src_app_shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! src/app/shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -3372,40 +3373,52 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var AccountNameComponent = /** @class */ (function () {
-    function AccountNameComponent(router, common) {
+    function AccountNameComponent(router, common, oppservice) {
         this.router = router;
         this.common = common;
-        this.title = "Your Account";
+        this.oppservice = oppservice;
         this.pageIsOpen = false;
         this.maxpage = 4;
-        this.currentPage = 0;
+        this.currentPage = 1;
         this.limit = 16;
+        this.companieDataLoading = true;
     }
     AccountNameComponent.prototype.ngOnInit = function () {
         this.windowWidth = window.innerWidth;
         this.windowHeight = window.innerHeight;
         this.cover = document.getElementById('cover');
         this.companyIcon = 'assets/images/company-icon.png';
-    };
-    AccountNameComponent.prototype.ngOnChanges = function (changes) {
-        console.log('collectionnum aaouut===>', this.collectionnum);
         this.selectedPage = 1;
     };
-    AccountNameComponent.prototype.pageUpdate = function (pagenum) {
-        var pageoffset = (pagenum - 1) * 16;
-        var sendPageDta = {
-            offset: pageoffset,
-            limit: this.limit
-        };
-        console.log('sendPageDta', sendPageDta);
+    AccountNameComponent.prototype.ngOnChanges = function (changes) {
+        this.title = this.headingText;
+        console.log('collectionnum aaouut===>', this.collectionnum);
+        if (this.companies.length !== 0) {
+            this.companieDataLoading = false;
+        }
     };
     AccountNameComponent.prototype.ngDoCheck = function () {
-        if (this.currentPage !== this.selectedPage) {
+        if ((this.currentPage !== this.selectedPage) && (this.collectionnum !== 0)) {
+            console.log('currentPage', this.currentPage);
+            console.log('selectedPage', this.selectedPage);
             var pagenum = this.selectedPage;
             this.pageUpdate(pagenum);
             this.currentPage = this.selectedPage;
         }
+    };
+    AccountNameComponent.prototype.pageUpdate = function (pagenum) {
+        var query = {
+            filters: {
+                offset: (pagenum - 1) * 16,
+                limit: this.limit
+            },
+            page: 'propensity_page'
+        };
+        console.log('sendPageDta send emit', query);
+        this.companieDataLoading = true;
+        this.oppservice.sendInit(query);
     };
     /* When a card is clicked */
     AccountNameComponent.prototype.onCardClick = function (card, accountData) {
@@ -3491,13 +3504,17 @@ var AccountNameComponent = /** @class */ (function () {
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"])(),
         __metadata("design:type", Object)
     ], AccountNameComponent.prototype, "collectionnum", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"])(),
+        __metadata("design:type", Object)
+    ], AccountNameComponent.prototype, "headingText", void 0);
     AccountNameComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-account-name',
             template: __webpack_require__(/*! ./account-name.component.html */ "./src/app/home/components/account-name/account-name.component.html"),
             styles: [__webpack_require__(/*! ./account-name.component.css */ "./src/app/home/components/account-name/account-name.component.css")],
         }),
-        __metadata("design:paramtypes", [_angular_router__WEBPACK_IMPORTED_MODULE_1__["Router"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"]])
+        __metadata("design:paramtypes", [_angular_router__WEBPACK_IMPORTED_MODULE_1__["Router"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"], src_app_shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesService"]])
     ], AccountNameComponent);
     return AccountNameComponent;
 }());
@@ -5779,6 +5796,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
         this.showFromMsg = false;
         this.ask_feedback = true;
         this.userType = "";
+        this.cnt = 0;
         this.tabName = "";
         this.sourceFlag = "";
         this.emailerId = "";
@@ -5800,7 +5818,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
         this.all_product_names = [];
         this.weeklyloader = true;
         this.ICTloader = true;
-        this.cnt = 0;
     }
     ProductPropensityGridComponent.prototype.ngOnInit = function () {
         var _this = this;
@@ -6753,7 +6770,7 @@ module.exports = ""
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div id=\"cover\" class=\"cover\"></div>\n<div class=\"search-result-section w-100 \" [style.padding-top.px]=\"headSpace\">\n    <div class=\"ui container home-padd\" id=\"container\">\n      <app-account-name [companies]=\"allData.companies\" [propensity_page]=\"'true'\" [collectionnum]=\"collectionnum\"></app-account-name>\n    </div>\n</div>  "
+module.exports = "<div id=\"cover\" class=\"cover\"></div>\n<div class=\"search-result-section w-100 \" [style.padding-top.px]=\"headSpace\">\n    <div class=\"ui container home-padd\" id=\"container\">\n      <app-account-name [companies]=\"allData.companies\" [propensity_page]=\"'true'\" [collectionnum]=\"collectionnum\" [headingText]=\"headingText\"></app-account-name>\n    </div>\n</div>  "
 
 /***/ }),
 
@@ -6805,7 +6822,6 @@ var PropensityHomeComponent = /** @class */ (function () {
     };
     PropensityHomeComponent.prototype.ngOnInit = function () {
         var _this = this;
-        console.log("====================================,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,");
         this.winHT = window.innerHeight;
         this.winWT = window.innerWidth;
         this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -6829,10 +6845,9 @@ var PropensityHomeComponent = /** @class */ (function () {
         }
         else {
             // this.opService.sendInit({});
-            console.log("called hherer");
             // this.common.showloader = fa;
             this.opSubscription = this.opService.getInit().subscribe(function (msg) {
-                console.log('call ==>', msg);
+                console.log('call', msg);
                 if (!_this.common.isEmpty(msg) && msg.home_page && _this.common.isEmpty(msg.companies)) {
                     _this.common.changeMsgType(false);
                     _this.common.changeType(false);
@@ -6841,15 +6856,25 @@ var PropensityHomeComponent = /** @class */ (function () {
                     _this.common.changeMsgType(false);
                     _this.common.changeType(false);
                     _this.allData = msg;
-                    console.log("all data", msg);
                     if (!_this.common.isEmpty(msg.page) && msg.page == 'propensity_page') {
                         _this.propensity_page = true;
                     }
                     else {
                         _this.propensity_page = false;
                     }
-                    if (!_this.common.isEmpty(msg.count)) {
+                    if (msg.hasOwnProperty('count')) {
                         _this.collectionnum = msg.count;
+                        console.log('else');
+                    }
+                    else {
+                        _this.collectionnum = 0;
+                        console.log('else');
+                    }
+                    if (msg.hasOwnProperty('heading')) {
+                        _this.headingText = msg.heading;
+                    }
+                    else {
+                        _this.headingText = "Your Accounts";
                     }
                 }
                 else {

@@ -59,22 +59,18 @@ class ICP_DATA(object):
 
     def get_relative_threshold(self, diary, erg_product):
         above_threshold = "no"
-        maroon_data = {}
         current_score = 0
         threshold_score = 0
         try:
-            erg_product_name = erg_product["Product"].strip().lower()
-            for product_info in diary['icp_prediction'].get('maroon_data',[]):
-                quest_product = self.get_quest_product(product_info["product_name"])
-                if quest_product and quest_product == erg_product_name:
-                    maroon_data = deepcopy(product_info)
-                    break
-            for statement in maroon_data.get("activity",[]):
-                if re.search(r'Current Activty Score :(.+?)$',statement, flags=re.I):
-                    current_score = float(statement.split(":")[-1].strip())
-                if re.search(r'Ripe Opportunity Threshold :(.+?)$',statement, flags=re.I):
-                    threshold_score = float(statement.split(":")[-1].strip())
-            if current_score and threshold_score and current_score >= threshold_score:
+            maroon_data = diary['icp_prediction'].get('maroon_data',[])
+            if maroon_data:
+                for statement in maroon_data[0].get("activity",[]):
+                    if re.search(r'Current Activty Score :(.+?)$',statement, flags=re.I):
+                        current_score = float(statement.split(":")[-1].strip())
+                    if re.search(r'Ripe Opportunity Threshold :(.+?)$',statement, flags=re.I):
+                        threshold_score = float(statement.split(":")[-1].strip())
+
+            if current_score > 0 and current_score >= threshold_score:
                 above_threshold = "yes"
         except Exception as e:
             print "Error in get_relative_threshold:\n", traceback.format_exc(), e
@@ -85,7 +81,7 @@ class ICP_DATA(object):
         try:
             leads_data = diary.get("icp_prediction",{}).get("leads",[])
             solution_value = self.leads_lob_mapping.get(erg_product['Product'].strip().lower(),"")
-            valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
+            valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(";"), leads_data)
             if valid_qualified_leads:
                 qualified_lead = "yes"
         except Exception as e:

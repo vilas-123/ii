@@ -2,6 +2,7 @@ import { Component, OnInit,SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { Input } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 
 @Component({
   selector: 'app-account-name',
@@ -12,7 +13,8 @@ export class AccountNameComponent implements OnInit {
   @Input() companies:any;
   @Input() propensity_page:boolean;
   @Input() collectionnum:any;
-  title = "Your Account"; 
+  @Input() headingText:any;
+  title:string; 
 
   pageIsOpen = false;
   windowWidth;
@@ -25,41 +27,54 @@ export class AccountNameComponent implements OnInit {
   
   maxpage:number = 4;
   selectedPage:any;
-  currentPage:any = 0;
+  currentPage:any = 1;
   limit:any = 16;
-
-  constructor(private router: Router,private common : CommonServiceService) { }
+  companieDataLoading = true;
+ 
+  constructor(private router: Router,private common : CommonServiceService,private oppservice:OpportunitiesService) { }
 
   ngOnInit() {
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
     this.cover = document.getElementById('cover');
     this.companyIcon = 'assets/images/company-icon.png';
-
-    
+    this.selectedPage = 1;
   }
   ngOnChanges(changes: SimpleChanges) {
-    console.log('collectionnum aaouut===>',this.collectionnum) 
-    this.selectedPage = 1;
-    
-  }
-  
-  pageUpdate(pagenum){
-   let pageoffset = (pagenum - 1) * 16;
-   let sendPageDta ={
-     offset: pageoffset,
-     limit: this.limit
-   }
-   console.log('sendPageDta',sendPageDta);
+    this.title = this.headingText;
+    console.log('collectionnum aaouut===>',this.collectionnum);
+    if(this.companies.length !== 0 ){
+      this.companieDataLoading = false;
+    }
   }
 
   ngDoCheck(): void {
-    if(this.currentPage !== this.selectedPage){
+    if((this.currentPage !== this.selectedPage) && (this.collectionnum !== 0)){
+      console.log('currentPage',this.currentPage);
+      console.log('selectedPage',this.selectedPage);
       let pagenum = this.selectedPage;
       this.pageUpdate(pagenum);
       this.currentPage = this.selectedPage;
     }
+    
   }
+  
+  pageUpdate(pagenum){
+   let query = {
+      filters:{
+        offset: (pagenum - 1) * 16,
+        limit: this.limit
+      },
+      page: 'propensity_page'
+    }
+   console.log('sendPageDta send emit',query);
+   this.companieDataLoading = true;
+   this.oppservice.sendInit(query);
+  }
+  
+
+
+
 
   /* When a card is clicked */
   public onCardClick(card, accountData) {

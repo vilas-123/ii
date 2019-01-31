@@ -179,31 +179,35 @@ class Sender(object):
     def add_company_domain(self, company_dict,collection_change = False):
         url = ""
         try:
-            if collection_change:
-                domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top300_domains_collection"]
-            else:
-                domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top7000_domains_collection"]
-            sfdc_name = company_dict["SFAccounts_Name"]
-            company_name = company_dict["company_name"]
-            stripped_name = company_dict["stripped_name"]
-            direct_match = domain_collection.find_one({"Account Name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"},"domain":{"$type":"string"}})
-            company_match = domain_collection.find_one({"Account Name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"},"domain":{"$type":"string"}})
-            stripped_match = domain_collection.find_one({"Account Name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"},"domain":{"$type":"string"}})
-            loose_match = list(domain_collection.find({"Account Name":{"$regex":re.escape(stripped_name),"$options":"i"},"domain":{"$type":"string"}},{"_id":0}))
-            if not loose_match:
-                loose_match = list(domain_collection.find({"Account Name":{"$regex":re.escape(company_name),"$options":"i"},"domain":{"$type":"string"}},{"_id":0}))
-            if direct_match:
-                url = direct_match["domain"]
-            elif company_match:
-                url = company_match["domain"]
-            elif stripped_match:
-                url = stripped_match["domain"]
-            elif loose_match:
-                company_mapping = self.get_comp_mapping(loose_match)
-                for cleaned_name, info_dict in company_mapping.items():
-                    if company_name == cleaned_name or stripped_name == cleaned_name:
-                        url = info_dict["domain"]
-                        break
+            url = self.mongo_obj.client["tata_sfdc_data"]["maroonScore"].find_one({'SFDC Id':company_dict['SFAccounts_Id']},{"_id":0,"website":1})
+            url = url.get("website","") if url else ""
+            if not url :
+                if collection_change:
+                    domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top300_domains_collection"]
+                else:
+                    domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top7000_domains_collection"]
+                    
+                sfdc_name = company_dict["SFAccounts_Name"]
+                company_name = company_dict["company_name"]
+                stripped_name = company_dict["stripped_name"]
+                direct_match = domain_collection.find_one({"Account Name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"},"domain":{"$type":"string"}})
+                company_match = domain_collection.find_one({"Account Name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"},"domain":{"$type":"string"}})
+                stripped_match = domain_collection.find_one({"Account Name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"},"domain":{"$type":"string"}})
+                loose_match = list(domain_collection.find({"Account Name":{"$regex":re.escape(stripped_name),"$options":"i"},"domain":{"$type":"string"}},{"_id":0}))
+                if not loose_match:
+                    loose_match = list(domain_collection.find({"Account Name":{"$regex":re.escape(company_name),"$options":"i"},"domain":{"$type":"string"}},{"_id":0}))
+                if direct_match:
+                    url = direct_match["domain"]
+                elif company_match:
+                    url = company_match["domain"]
+                elif stripped_match:
+                    url = stripped_match["domain"]
+                elif loose_match:
+                    company_mapping = self.get_comp_mapping(loose_match)
+                    for cleaned_name, info_dict in company_mapping.items():
+                        if company_name == cleaned_name or stripped_name == cleaned_name:
+                            url = info_dict["domain"]
+                            break
             if url:
                 company_dict["company_url"] = url
                 company_dict["stripped_url"] = self.transformURL(url)
@@ -701,12 +705,12 @@ class Sender(object):
     
                 ################# V1 SECTION ############################
                 if json_data["email_id"] == "asmiv1@test.com":
-                    if sfdc_companies or results:
-                        self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
-                        json_data["company_dict"] = sfdc_companies[0] if sfdc_companies else results[0]
+                    if sfdc_companies or results_:
+                        self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results_))
+                        json_data["company_dict"] = sfdc_companies[0] if sfdc_companies else results_[0]
                         self.loadrunner(json_data)
                     else:
-                        data_to_ui = {"session_id":json_data["uId"],"search_results":results}
+                        data_to_ui = {"session_id":json_data["uId"],"search_results":results_}
                         socketIO.emit("platform_return_data",data_to_ui)
                 ################ V1 SECTION ENDS ########################
                 elif (json_data.get("account_id","") and sfdc_companies):

@@ -25,6 +25,7 @@ export class PropensityHomeComponent implements OnInit {
   opportunitie :any = {"opportunities_in_pipelines": {}, "total": {}};
   opSubscription : Subscription;
   collectionnum:number;
+  headingText: any;
 
   constructor(
     private opService: OpportunitiesService,
@@ -40,9 +41,7 @@ export class PropensityHomeComponent implements OnInit {
 
   }
 
-  ngOnInit() {
-    console.log("====================================,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,");
-    
+  ngOnInit() {    
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -69,11 +68,10 @@ export class PropensityHomeComponent implements OnInit {
       localStorage.removeItem("searchData");
     } else {
       // this.opService.sendInit({});
-      console.log("called hherer");
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-             console.log('call ==>',msg);
+             console.log('call',msg);
              if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
               this.common.changeMsgType(false);
                 this.common.changeType(false);
@@ -81,14 +79,23 @@ export class PropensityHomeComponent implements OnInit {
                 this.common.changeMsgType(false);
                 this.common.changeType(false)
                 this.allData = msg;
-                console.log("all data", msg);
                 if(!this.common.isEmpty(msg.page) && msg.page == 'propensity_page'){
                   this.propensity_page = true;
                 }else{
                   this.propensity_page = false;
                 }
-                if(!this.common.isEmpty(msg.count)){ 
+                if(msg.hasOwnProperty('count')){ 
                   this.collectionnum = msg.count;
+                  console.log('else');
+                }else{
+                  this.collectionnum = 0;
+                  console.log('else');
+                }
+
+                if(msg.hasOwnProperty('heading')){ 
+                  this.headingText = msg.heading;
+                }else{
+                  this.headingText = "Your Accounts";
                 }
                   
               } else {

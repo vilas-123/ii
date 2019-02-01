@@ -1,8 +1,8 @@
 <div class="ui row"*ngIf="(companies.length)">
-  <!-- <div class="ui segment in no-segmentstyle" style=" margin-top: 42px;" [ngClass]="{loading: companieDataLoading}" > -->
+  <div class="ui segment in no-segmentstyle" style=" margin-top: 42px;" [ngClass]="{loading: companieDataLoading}" >
     <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 42px;" >
       <h1 class="account-title pull-left">{{title}}</h1>
-      <!-- <div class="pull-right pagination-section" *ngIf="collectionnum">
+      <div class="pull-right pagination-section" *ngIf="collectionnum">
         <sui-pagination [collectionSize]="collectionnum"
           [pageSize]="limit"
           [maxSize]="maxpage"
@@ -11,7 +11,7 @@
           [hasBoundaryLinks]="true"
           [(page)]="selectedPage">
         </sui-pagination>
-      </div> -->
+      </div>
     </div>
 
 
@@ -78,5 +78,5 @@
         </div>
       </div>
     </div>
-  <!-- </div> -->
+  </div>
 </div>

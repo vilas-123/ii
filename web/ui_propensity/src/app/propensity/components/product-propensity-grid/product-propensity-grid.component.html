@@ -63,7 +63,7 @@
                 </div>
                 <div class="sharepoint-list ng-star-inserted">
                 <ol class="ui list color-fff list-Products-ht" *ngIf="mqlArr">
-                    <li *ngFor="let product of mqlArr">
+                    <li *ngFor="let product of mqlArr" (click)="sendTrackStatus('MQLTag')">
                       <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" >{{product.name}}</span>
                       <ng-template let-popup #popupTemplate>
                           <div class="content">

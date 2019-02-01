@@ -146,6 +146,17 @@ export class ProductPropensityGridComponent implements OnInit {
     this.userType = localData.usertype;
 
     this.route.params.subscribe((params: Params) => {
+      if(params['id']){
+        let data = {};
+          data['tabname'] = "";
+          data['page'] = 'propensity_page';
+          data['opportunityId'] = "";
+          data['accountId'] = params['id'];;
+          data['source'] = "web";
+          data['emailerId'] = "";
+          this.opService.saveTrcking(data)
+        }
+
       if (params['accId'] && params['oppId']) {
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
         this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
@@ -160,6 +171,9 @@ export class ProductPropensityGridComponent implements OnInit {
         this.emailerId = "";
         this.accId = this.accId;
       }
+
+      
+
     });
 
     this.winHT = window.innerHeight;

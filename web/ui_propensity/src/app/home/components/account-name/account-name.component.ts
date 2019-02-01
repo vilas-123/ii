@@ -31,7 +31,7 @@ export class AccountNameComponent implements OnInit {
   currentPage:any = 1;
   limit:any = 16;
   companieDataLoading = true;
- 
+  newCompaniersData = [];
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
@@ -46,16 +46,41 @@ export class AccountNameComponent implements OnInit {
   }
   ngOnChanges(changes: SimpleChanges) {
     this.title = this.headingText;
-    console.log('collectionnum aaouut===>',this.collectionnum);
+    // console.log('collectionnum aaouut===>',this.collectionnum);
     if(this.companies.length !== 0 ){
       this.companieDataLoading = false;
+    }
+    if(!this.common.isEmpty(this.companies)){ 
+      this.newCompaniersData = [];
+      this.companies.forEach(obj => {
+        let account_access = true;
+        let request_sent = false;
+        let clickable = true;
+        if(obj.hasOwnProperty('account_access')){
+          account_access =  obj.account_access;
+          clickable = false;
+        }
+        if(obj.hasOwnProperty('request_sent')){
+          request_sent = obj.request_sent;
+          clickable = false;
+        }
+        let newObjectData = {
+          account_access,
+          account_id: obj.account_id,
+          account_name:obj.account_name,
+          logo_path: obj.logo_path,
+          request_sent,
+          clickable 
+        }
+        this.newCompaniersData.push(newObjectData);
+      });
+      console.log('oldCompaniersData\n',this.companies)
+      console.log('newCompaniersData\n',this.newCompaniersData)
     }
   }
 
   ngDoCheck(): void {
     if((this.currentPage !== this.selectedPage) && (this.collectionnum !== 0)){
-      console.log('currentPage',this.currentPage);
-      console.log('selectedPage',this.selectedPage);
       let pagenum = this.selectedPage;
       this.pageUpdate(pagenum);
       this.currentPage = this.selectedPage;
@@ -81,9 +106,17 @@ export class AccountNameComponent implements OnInit {
     console.dir(tag.classList);
   } 
 
-  sendReq(e,data){
+  sendReq(e,data,i){
     e.stopPropagation();
     console.log('data',{ "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
+    this.newCompaniersData[i] = {
+      account_access:data.account_access,
+      account_id: data.account_id,
+      account_name:data.account_name,
+      logo_path: data.logo_path,
+      request_sent:true,
+      clickable:data.clickable
+    }
     this.recommendationService.sendInit({ "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
   }
 

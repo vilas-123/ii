@@ -1,4 +1,4 @@
-<div class="ui row"*ngIf="(companies.length)">
+<div class="ui row" *ngIf="newCompaniersData.length !== 0">
   <div class="ui segment in no-segmentstyle" style=" margin-top: 42px;" [ngClass]="{loading: companieDataLoading}" >
     <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 42px;" >
       <h1 class="account-title pull-left">{{title}}</h1>
@@ -16,16 +16,17 @@
 
 
     <div class="doubling stackable four column ui grid mx-0">
-      <div class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let
-        accountData of companies">
+      <div class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of newCompaniersData;index as i">
        
         <div class="search-result-block bg-fff rounded w-100 pull-left">
-         
-          <div #noAccess class="noAccess" *ngIf="!companies.account_access" (click)="noAccessClick(noAccess)">
-             <button class="ui button absolute cardRequesBtn mini" (click)="sendReq($event,accountData)">Request Send</button>
+          <div #noAccess class="noAccess" *ngIf="!accountData.clickable" (click)="noAccessClick(noAccess)">
+             <button class="ui button absolute cardRequesBtn mini" [ngClass]="{changbg: accountData.request_sent}">
+               <span *ngIf="accountData.request_sent;else reqtag">Request Sent</span>
+               <ng-template #reqtag><span (click)="sendReq($event,accountData,i)">Request Access </span></ng-template>
+             </button>
           </div>
           <div class="w-100 pull-left pointer"
-            (click)="(companies.account_access) && onCardClick(columnAnim1,accountData)"
+            (click)="(accountData.clickable) && onCardClick(columnAnim1,accountData)"
             suiPopup popupText="View Company Profile"
             popupPlacement="right">
             
@@ -47,11 +48,11 @@
               [ngClass]="{propensity_page_css: propensity_page}">
               <div>
                 <span class="account-head-val search-heads-vall ellipsis"
-                  style="width: calc(100% - 40px)">
+                  style="width: calc(100% - 40px)" [ngClass]="{addpadd: !accountData.clickable}">
                   <span suiPopup popupText="{{accountData.account_name}}"
-                    popupPlacement="bottom">{{accountData.account_name}}</span>
+                    popupPlacement="bottom" >{{accountData.account_name}}</span>
                 </span>
-                <span class="pointer" style="display:inline-block;width: 40px;">
+                <span class="pointer" style="display:inline-block;width: 40px;" *ngIf="accountData.clickable">
                   <img style="width:100%" [src]="companyIcon" alt="">
                 </span>
               </div>

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Input } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
+import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
 
 @Component({
   selector: 'app-account-name',
@@ -31,7 +32,10 @@ export class AccountNameComponent implements OnInit {
   limit:any = 16;
   companieDataLoading = true;
  
-  constructor(private router: Router,private common : CommonServiceService,private oppservice:OpportunitiesService) { }
+  constructor(private router: Router,
+    private common : CommonServiceService,
+    private oppservice:OpportunitiesService,
+    private recommendationService: RecommendationService,) { }
 
   ngOnInit() {
     this.windowWidth = window.innerWidth;
@@ -72,8 +76,16 @@ export class AccountNameComponent implements OnInit {
    this.oppservice.sendInit(query);
   }
   
+  noAccessClick(tag){  
+    tag.classList.add('ShowPopUP');
+    console.dir(tag.classList);
+  } 
 
-
+  sendReq(e,data){
+    e.stopPropagation();
+    console.log('data',{ "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
+    this.recommendationService.sendInit({ "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
+  }
 
 
   /* When a card is clicked */

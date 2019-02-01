@@ -20,9 +20,12 @@
         accountData of companies">
        
         <div class="search-result-block bg-fff rounded w-100 pull-left">
-            <!-- <button class="ui button absolute cardRequesBtn mini" *ngIf="!companies.account_access">Request Send</button> -->
+         
+          <div #noAccess class="noAccess" *ngIf="!companies.account_access" (click)="noAccessClick(noAccess)">
+             <button class="ui button absolute cardRequesBtn mini" (click)="sendReq($event,accountData)">Request Send</button>
+          </div>
           <div class="w-100 pull-left pointer"
-            (click)="onCardClick(columnAnim1,accountData)"
+            (click)="(companies.account_access) && onCardClick(columnAnim1,accountData)"
             suiPopup popupText="View Company Profile"
             popupPlacement="right">
             
@@ -30,7 +33,6 @@
               <div class="pull-left search-company-logo">
                 <img [src]="accountData.logo_path" class="w-100 d-inline-block"
                   alt="img">
-                <!-- <img src="./../../../../assets/images/microsoft.com.png" class="w-100 d-inline-block" alt="img">                 -->
               </div>
               <div class="pull-right notification relative"
                 *ngIf="accountData.notification">

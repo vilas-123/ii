@@ -328,6 +328,11 @@ export class OpportunitiespageComponent implements OnInit {
     this.recommendationData['competitors_data']['recommendations'] = [];
     this.recommendationData['competitors_data']['recommendations_length'] = 0;
 
+    this.recommendationData['case_studies'] = {};
+    this.recommendationData['case_studies']['recommendations'] = [];
+    this.recommendationData['case_studies']['recommendations_length'] = 0;
+
+
     this.allNewsData['analyst_recommendations'] = [];
     this.allNewsData['recommendations_length'] = 0;
     this.intentChart['analyst_recommendations'] = [];
@@ -574,11 +579,15 @@ export class OpportunitiespageComponent implements OnInit {
             this.productsHasData = true;
           }
           // to get case_studies data
-          if (!this.common.isEmpty(msg.opportunity_data.case_studies)) {
-            // console.log("case sudies", msg.opportunity_data.case_studies);
+          if (!this.common.isEmpty(msg.opportunity_data.case_studies) && !this.common.isEmpty(msg.opportunity_data.case_studies.case_links)) {
+            console.log("case sudies==>", msg.opportunity_data.case_studies.case_links);
 
-            this.case_studies = msg.opportunity_data.case_studies;
+            this.case_studies = msg.opportunity_data.case_studies.case_links;
             this.casestudiesHasData = false;
+
+            //show recommendation
+            this.recommendationData['case_studies'] = this.createRecommendations("case_studies", msg.opportunity_data.case_studies);
+
             this.setDataStatus("Case Studies");
 
           } else {
@@ -589,7 +598,7 @@ export class OpportunitiespageComponent implements OnInit {
           if (!this.common.isEmpty(msg.opportunity_data.predictive_data) && !this.common.isEmpty(msg.opportunity_data.predictive_data['product_list'])) {
             this.icp_data = msg.opportunity_data.predictive_data['product_list'];
             this.ICPHasData = false;
-
+ 
             //show recommendation
             this.recommendationData['predictive_data'] = this.createRecommendations("predictive_data", msg.opportunity_data.predictive_data);
 
@@ -819,8 +828,9 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
 
-  openpdf() {
+  openpdf(tag) {
     this.haspdf = true;
+    this.sendTrackStatus(tag)
   }
 
   openPanel(type) {
@@ -947,15 +957,14 @@ export class OpportunitiespageComponent implements OnInit {
         break;
       case "competitorTag":
         if (!this.competitorsDataHasData) {
-          this.openpdf();
-          this.sendTrackStatus(this.tabName);
+          this.openpdf('competitorTag');
           // this.expandanim(this.competitorTag.nativeElement,'open', this.tabName);
         }
         break;
       case "relationshipTagTag":
         if (!this.relationshipHasData) {
           this.showpop();
-          this.sendTrackStatus(this.tabName);
+          // this.sendTrackStatus(this.tabName);
         }
         break;
       default:
@@ -1143,10 +1152,11 @@ export class OpportunitiespageComponent implements OnInit {
     }
   }
 
-  public showpop() {
+  public showpop() {  
     this.shoeRelationpop = !this.shoeRelationpop;
     if (this.shoeRelationpop) {
       document.getElementsByTagName('body')[0].style.overflowY = 'hidden';
+      this.sendTrackStatus('relationshipTagTag');
     } else {
       document.getElementsByTagName('body')[0].style.overflowY = 'auto';
     }
@@ -1652,6 +1662,10 @@ export class OpportunitiespageComponent implements OnInit {
       this.recommendationData['predictive_data']['recommendations_length'] = item.length;
     }
 
+    if (item.widget_key === "case_studies") {
+      this.recommendationData['case_studies']['recommendations_length'] = item.length;
+    }
+
     if (item.widget_key === "contacts") {
       this.recommendationData['contacts']['recommendations_length'] = item.length;
     }
@@ -1852,13 +1866,13 @@ export class OpportunitiespageComponent implements OnInit {
 
   triggerClick(index, item) {
 
-    console.log('loggggg==>', item);
-    console.log('index==>', index);
+    // console.log('loggggg==>', item);
+    // console.log('index==>', index);
     // debugger;
     let obj = <any>{};
     obj = this.hotTipClickArr[index];
     if (obj['functionName'] === 'statementClick') {
-      console.log('=====>', obj.params[0], obj.params[1]);
+      // console.log('=====>', obj.params[0], obj.params[1]);
       this.statementClick(obj.params[0], obj.params[1]);
     } else {
       // console.log("param", obj);
@@ -1882,6 +1896,9 @@ export class OpportunitiespageComponent implements OnInit {
         this.setDefaultTab();
       }else if(!this.common.isEmpty(obj) && obj.params[0] == "relationship_analysis"){
         this.tabName = "relationshipTagTag";
+        this.setDefaultTab();
+      }else if(!this.common.isEmpty(obj) && obj.params[0] == "case_studies"){
+        this.tabName = "casestudiesTag";
         this.setDefaultTab();
       }
     }

@@ -3192,6 +3192,7 @@ i.icon {
     border: none !important;
     box-shadow: none !important;
     background: transparent !important;
+    z-index: 3;
 }
 
 .VendorLandscape .AddRecommendation {

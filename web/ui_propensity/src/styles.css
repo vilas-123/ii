@@ -4384,7 +4384,23 @@ input[type=radio]:checked.rarioInput + label {
     padding: 7px !important;
     font-size: 10px !important;
 }
-
+.cardRequesBtn:hover{
+    background: #fff !important;
+    color: #3856a6 !important; 
+    border: 1px solid #3856a6 !important;
+}
+.changbg{
+    background: #fff !important;
+    color: #3ed056 !important; 
+    border: 1px solid #3ed056 !important;
+    cursor: none;
+}
+.changbg:hover{
+    background: #fff !important;
+    color: #3ed056 !important; 
+    border: 1px solid #3ed056 !important;
+    cursor: not-allowed !important;
+}
 @media only screen and (max-width: 768px) {
     .search-result-block {
         min-height: 235px;

@@ -41,7 +41,8 @@ class icpReceiver():
             'total_no_of_offices': '',
             'remarks': '',
             'turnover_mn': '',
-            'segment': ''
+            'segment': '',
+            'default_structure' : True
         }
         print ("ready to receive ...")
 
@@ -132,6 +133,8 @@ class icpReceiver():
                     instant["icp_prediction"].update(mongo_status)
                 if not instant["icp_prediction"].get("icp_data"):
                     instant["icp_prediction"]["icp_data"] = dict(self.default_icp_data)
+                    instant["icp_prediction"]["icp_data"]["account_id"] = instant["icp_prediction"]["account_id"]
+                    instant["icp_prediction"]["icp_data"]["account_name"] = instant["company_data"][0]["SFAccounts_Name"]
         except Exception as e:
             print (traceback.format_exc())
 
@@ -161,8 +164,7 @@ class icpReceiver():
             if self.confirm_crawl_status(instant):
                 self.crawler_interface(instant)
                 self.set_crawl_status(instant)
-            else:
-                self.accumulator_interface(instant)
+            self.accumulator_interface(instant)
         else:
             self.sender_interface(instant)
         print ("DONE WITH THE JOB")

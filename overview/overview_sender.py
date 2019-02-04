@@ -8,6 +8,8 @@ from socketIO_client import SocketIO
 from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
+from geographic.common import getCountryDetails,pycountry,unidecode
+
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -24,6 +26,9 @@ class OverviewSender(object):
         self.gm_worker.register_task("tata_overview_sender", self.overviewSender)
         self.telegram_alarm = TelegramAlarm()
         self.overview_json_format = json.load(open("./overview/overview.json", "r"))
+        self.country_syn = self.getCountrySyn()
+        self.city_syn = self.getCitySyn()
+        with open('./geographic/tata_region_mapping.json','r') as rg:self.region_mapping_dict = json.load(rg)
 
     def telegramAlert(self, error):
         error_dict = {"worker_name": "tata_overview_sender", "error_desc": str(error)}
@@ -168,11 +173,14 @@ class OverviewSender(object):
                 if instant["channel"] in ["icp_prediction"]:
                     instant_ = dict(instant)
                     try:
+                        headquarters,region_name = self.getHeadquarterByCountryAndCity(overview_json)
                         overview_dict = {
                             "class":overview_json.get("overview",{}).get("class",""),
                             "industry" : overview_json.get("overview",{}).get("industry_type",""),
                             "account_rtm": overview_json.get("overview",{}).get("account_rtm",""),
-                            "employees": overview_json.get("overview",{}).get("employees","")
+                            "employees": overview_json.get("overview",{}).get("employees",""),
+                            "hq_region" : region_name,
+                            "hq_country" : headquarters,
                         }
                         instant_["source_data"] = overview_dict
                         instant_["source_name"] = "overview"
@@ -344,6 +352,67 @@ class OverviewSender(object):
                 "source_name": source_name,
                 "crawled_timestamp": str(instant["timestamp"])},
                 "tata_crawler_failed_status")
+            
+    def getHeadquarterByCountryAndCity(self,overview_json):
+        try:
+            headquarters = overview_json.get("overview",{}).get("headquarter","")
+            region_name = ""
+            headquarters_=""
+            if headquarters:
+                 for country in list(set(re.findall(r'\b('+'|'.join(self.country_syn.keys())+r')\b', headquarters, re.IGNORECASE))):
+                     if isinstance(country, list) or isinstance(country, tuple) :
+                         country = [x for x in country if x]
+                         if country:country = country[0].lower()
+                     if isinstance(country, str): country = country.lower()
+                     country_key  = self.country_syn.get(country.lower()).split('|')[0]
+                     if country_key and country is not None: headquarters_ = country
+                     if headquarters_: break
+                 
+                 if not headquarters_:
+                     for country, all_cities in self.city_syn.items():
+                         matched_city = list(set(re.findall(r'\b('+'|'.join(all_cities)+r')\b', headquarters)))
+                         if matched_city:matched_city = list(matched_city[0])
+                         matched_city = filter(None, matched_city)
+                         matched_city = matched_city[0] if matched_city else ""
+                         if matched_city:
+                             for country_name,country_code in self.country_syn.items():
+                                 matched_country = list(set(re.findall(r'\b('+country_code+r')\b', country)))
+                                 if matched_country:
+                                     headquarters_ = country_name
+                                     break
+                 if headquarters_:
+                     region_value_list = self.region_mapping_dict.values()
+                     region_key_list = self.region_mapping_dict.keys()
+                     for each_list in region_value_list:
+                          if headquarters_.lower() in each_list:
+                             region_name = region_key_list[region_value_list.index(each_list)].lower()
+                             break
+                         
+            headquarters = headquarters_
+        except Exception:
+            print "Error in getHeadquarterByCountryAndCity",traceback.format_exc()
+    
+        return str(headquarters),str(region_name)
+    
+    def getCountrySyn(self,):
+        try:
+            country_syn = self.mongo_obj.getCountryCityRegion('country_code_name_mapped')
+            country_syn = country_syn.get('country_code_name_mapped',{})
+            country_syn = {str(name):code for code,name in country_syn.iteritems()}
+        except Exception as e:
+            print "Error: country_syn",traceback.format_exc()
+            country_syn={}
+        return country_syn
+    
+    def getCitySyn(self,):
+        try:
+            city_syn = self.mongo_obj.getCountryCityRegion('country_city_mapped')
+            city_syn = city_syn.get('country_city_mapped',{})
+            city_syn = {code:data.get('all_cities',[]) for code,data in city_syn.iteritems()}
+        except Exception as e:
+            print "Error: country_syn",traceback.format_exc()
+            city_syn={}
+        return city_syn
 
 
 if __name__ == '__main__':

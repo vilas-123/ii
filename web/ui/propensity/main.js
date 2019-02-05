@@ -3427,8 +3427,6 @@ var AccountNameComponent = /** @class */ (function () {
                 };
                 _this.newCompaniersData.push(newObjectData);
             });
-            console.log('oldCompaniersData\n', this.companies);
-            console.log('newCompaniersData\n', this.newCompaniersData);
         }
     };
     AccountNameComponent.prototype.ngDoCheck = function () {
@@ -3456,7 +3454,7 @@ var AccountNameComponent = /** @class */ (function () {
     };
     AccountNameComponent.prototype.sendReq = function (e, data, i) {
         e.stopPropagation();
-        console.log('data', { "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
+        // console.log('data',{ "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
         this.newCompaniersData[i] = {
             account_access: data.account_access,
             account_id: data.account_id,
@@ -5929,7 +5927,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                     if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.propensity_data)) {
                         var dataId = msg.propensity_data.account_id;
                         if (_this.currentId == dataId) {
-                            console.log('==== propensity_data  in === \n');
                             if (!_this.common.isEmpty(msg.propensity_data.header_data)) {
                                 _this.AccountHasData = true;
                                 if (msg.propensity_data.header_data.hasOwnProperty('ask_feedback')) {
@@ -5958,7 +5955,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.ppr_count = msg.propensity_data.header_data.ppr_count;
                                 }
                                 // to get vendor_data data
-                                if (!_this.common.isEmpty(msg.propensity_data.vendor_data) && (Object.keys(msg.propensity_data.vendor_data).length > 1)) {
+                                if (!_this.common.isEmpty(msg.propensity_data.vendor_data) && (Object.keys(msg.propensity_data.vendor_data).length >= 1)) {
                                     // console.log("ggg", msg.propensity_data.vendor_data);
                                     _this.vendorData = msg.propensity_data.vendor_data;
                                     _this.setVendorData(_this.vendorData, false);
@@ -5979,7 +5976,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 }
                                 // to get contracts data
                                 if (!_this.common.isEmpty(msg.propensity_data.contracts_info)
-                                    && (!_this.common.isEmpty(msg.propensity_data.contracts_info.iot_deployment) || !_this.common.isEmpty(msg.propensity_data.contracts_info.contracts)) && Object.keys(msg.propensity_data.contracts_info).length > 1) {
+                                    && (!_this.common.isEmpty(msg.propensity_data.contracts_info.iot_deployment) || !_this.common.isEmpty(msg.propensity_data.contracts_info.contracts)) && Object.keys(msg.propensity_data.contracts_info).length >= 1) {
                                     _this.contracts_info_data = msg.propensity_data.contracts_info;
                                     _this.createContractTable(_this.contracts_info_data);
                                     _this.hidecontractict = false;
@@ -6003,7 +6000,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.contractsinfoHasData = false;
                                 }
                                 // to get products_sold_data
-                                if (!_this.common.isEmpty(msg.propensity_data.products_sold_data) && Object.keys(msg.propensity_data.products_sold_data).length > 1) {
+                                if (!_this.common.isEmpty(msg.propensity_data.products_sold_data) && Object.keys(msg.propensity_data.products_sold_data).length >= 1) {
                                     _this.RelationshipHasdata = true;
                                     // debugger;
                                     _this.relationshipDataTable = msg.propensity_data.products_sold_data;
@@ -6036,7 +6033,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                     console.log('getIctData==>', msg);
                     var dataId = msg.ict_data.account_id;
                     if (_this.currentId == dataId) {
-                        console.log('====== ict in === \n');
                         if (!_this.common.isEmpty(msg)
                             && !_this.common.isEmpty(msg.ict_data)
                             && !_this.common.isEmpty(msg.ict_data.company_data)
@@ -6072,8 +6068,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                     console.log('blended_intent=======>', msg);
                     var dataId = msg.account_id;
                     if (_this.currentId == dataId) {
-                        console.log('==== blended_intent in === \n');
-                        // to get Intent chart data
                         if (!_this.common.isEmpty(msg.blended_intent)
                             && !_this.common.isEmpty(msg.blended_intent.intent_data)) {
                             _this.intentChart = msg.blended_intent;
@@ -6111,7 +6105,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.toRequestSentDataArrFun({ name: 'Qualified Leads By Marketing', key: 'mql_data', 'newArray': [] });
                             }
                         }
-                        if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.product_propensity_grid) && (Object.keys(msg.product_propensity_grid).length > 1)) {
+                        if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.product_propensity_grid) && (Object.keys(msg.product_propensity_grid).length >= 1)) {
                             _this.chartHasData = true;
                             _this.chartData = msg.product_propensity_grid;
                         }
@@ -6187,7 +6181,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
         tag.classList.remove('loading');
         if (!ArrData.length) {
             var newObj = {};
-            // console.log('key ===========',item,'Arrlength');
             newObj['widget_key'] = item;
             this.recommendationService.sendInit({ "request_call": newObj, "account_id": this.accId, 'page': 'propensity' });
             tag.innerText = "Requesting...";
@@ -6266,10 +6259,10 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                 this.mqlArr.push({ name: key, vall: data[key] });
             }
         }
-        console.log('mqlArr=====>', this.mqlArr);
     };
     ProductPropensityGridComponent.prototype.createContractTable = function (object) {
         // console.log('contracts_info_data',object);
+        this.contractsKeySelected = [];
         for (var key in object) {
             if (object.hasOwnProperty(key) && (key != "analyst_recommendations") && key != 'data_requests') {
                 var keyValue = key;
@@ -6291,7 +6284,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
     };
     ProductPropensityGridComponent.prototype.VendorType = function (e, type) {
         this.expandanim(e, 'open', 'contracts_info_dataTag');
-        // console.log('type=========',type);
         if (type === "Software Install") {
             this.ICTContracts = false;
             this.SoftwareInstall = true;
@@ -6962,6 +6954,16 @@ var PropensityHomeComponent = /** @class */ (function () {
                     else {
                         _this.headingText = "Your Accounts";
                     }
+                    if (msg.hasOwnProperty('access_requests') && !_this.common.isEmpty(msg.access_requests)) {
+                        // console.log('access_requests',msg.access_requests);
+                        var AccData = [];
+                        AccData = msg.access_requests;
+                        _this.common.setAccesReqData(AccData);
+                    }
+                    else {
+                        var AccData = [];
+                        _this.common.setAccesReqData(AccData);
+                    }
                 }
                 else {
                     _this.common.changeMsgType(true);
@@ -7512,7 +7514,7 @@ var ProductPropensityGridService = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n         \n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div> \n            <div class=\"pull-right user-detail\">\n              <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a>\n              <ng-template let-popup #popupTemplate>\n                <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n                    <div class=\"ui text loader\">Loading</div>\n                </div>\n                <button [ngClass]=\"btnClases\" (click)=\"addMailer(popup)\" style=\"margin-right: 25px !important;\">Add Mailer</button>\n\n                <div class=\"content fixht\" *ngIf=\"emailerData.length > 0\" >\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                  <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 0 !important\" >\n                    <thead>\n                      <tr>\n                        <th>Sent to</th>\n                        <th>Opportunity Name</th>\n                        <th>Account Name</th>\n                        <th>Day & Time</th>\n                        <th>Status</th>\n                        <th></th>\n                      </tr>\n                    </thead> \n                    <tbody>\n                      <tr *ngFor=\"let row of emailerData\">\n                        <td>\n                            <span suiPopup popupText=\"{{row.userName}}\" popupPlacement=\"bottom\">{{row.userName | truncate:15 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.opportunity_name}}\" popupPlacement=\"bottom\">{{row.opportunity_name | truncate:10 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:10 }}</span>\n                        </td>\n                        <td>{{row.time | date :'medium'}}</td>\n                        <td>{{row.status}}</td>\n                        <td style=\"text-align: center;\">\n                            <button class=\"ui icon button\" (click)=\"getPreview(row.mail_id, popup)\" suiPopup popupText=\"Preview\" popupPlacement=\"left\">\n                              <i class=\"eye icon\"></i>\n                            </button>\n                        </td> \n                      </tr>\n\n                    </tbody>\n                  </table>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(userType=='analyst' && this.location=='show-opportunities')\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Manage Emailers\n              </button>\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<app-mailer *ngIf=\"mailerpopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-mailer>\n"
+module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n         \n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div> \n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn\" style=\"margin-right: 10px !important;\"\n                suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">Access Requests</button>\n  \n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" >\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 18px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th>Action</th>\n                            </tr>\n                          </thead> \n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <input type=\"radio\" class=\"rarioInput\"\n                                    value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                    [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                    (click)=\"onAllowChange(row.email_id,row.account_id,row.time,'granted',parentdiv,'Allow')\">\n                                    <label class=\"ui button mini\" for=\"Allow{{i}}\" >Allow</label>\n\n                                    <input type=\"radio\" class=\"rarioInput\" \n                                    value=\"Deny\" id=\"Deny{{i}}\" hidden \n                                    [checked]=\"row.access == 'denied' && row.access !== 'requested'\" \n                                    (click)=\"onAllowChange(row.email_id,row.account_id,row.time,'denied',parentdiv,'Deny')\">\n                                    <label class=\"ui button mini\" for=\"Deny{{i}}\" >Deny</label>\n\n                                </div>\n                              </td>\n                            </tr>\n      \n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a>\n              <ng-template let-popup #popupTemplate>\n                <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n                    <div class=\"ui text loader\">Loading</div>\n                </div>\n                <button [ngClass]=\"btnClases\" (click)=\"addMailer(popup)\" style=\"margin-right: 25px !important;\">Add Mailer</button>\n\n                <div class=\"content fixht\" *ngIf=\"emailerData.length > 0\" >\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                  <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 0 !important\" >\n                    <thead>\n                      <tr>\n                        <th>Sent to</th>\n                        <th>Opportunity Name</th>\n                        <th>Account Name</th>\n                        <th>Day & Time</th>\n                        <th>Status</th>\n                        <th></th>\n                      </tr>\n                    </thead> \n                    <tbody>\n                      <tr *ngFor=\"let row of emailerData\">\n                        <td>\n                            <span suiPopup popupText=\"{{row.userName}}\" popupPlacement=\"bottom\">{{row.userName | truncate:15 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.opportunity_name}}\" popupPlacement=\"bottom\">{{row.opportunity_name | truncate:10 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:10 }}</span>\n                        </td>\n                        <td>{{row.time | date :'medium'}}</td>\n                        <td>{{row.status}}</td>\n                        <td style=\"text-align: center;\">\n                            <button class=\"ui icon button\" (click)=\"getPreview(row.mail_id, popup)\" suiPopup popupText=\"Preview\" popupPlacement=\"left\">\n                              <i class=\"eye icon\"></i>\n                            </button>\n                        </td> \n                      </tr>\n\n                    </tbody>\n                  </table>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(userType=='analyst' && this.location=='show-opportunities')\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Manage Emailers\n              </button>\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<app-mailer *ngIf=\"mailerpopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-mailer>\n"
 
 /***/ }),
 
@@ -7535,6 +7537,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../modal-popup/modal-popup.component */ "./src/app/shared/components/modal-popup/modal-popup.component.ts");
 /* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
 /* harmony import */ var _mailer_mailer_component__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../mailer/mailer.component */ "./src/app/shared/components/mailer/mailer.component.ts");
+/* harmony import */ var _services_recommendation_recommendation_service__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../services/recommendation/recommendation.service */ "./src/app/shared/services/recommendation/recommendation.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -7554,8 +7557,9 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var HeaderComponent = /** @class */ (function () {
-    function HeaderComponent(router, _routerAct, headerService, common, opService, route, modalService) {
+    function HeaderComponent(router, _routerAct, headerService, common, opService, route, modalService, recommendationService) {
         var _this = this;
         this.router = router;
         this._routerAct = _routerAct;
@@ -7564,6 +7568,7 @@ var HeaderComponent = /** @class */ (function () {
         this.opService = opService;
         this.route = route;
         this.modalService = modalService;
+        this.recommendationService = recommendationService;
         this.showmsg = false;
         this.showcheckbox = false;
         this.mailerpopup = false;
@@ -7597,12 +7602,16 @@ var HeaderComponent = /** @class */ (function () {
             this.opPrSubscription.unsubscribe();
         }
     };
-    // ngOnChanges(changes: SimpleChanges){
-    //   console.log('sdsddd => ',this.route.url)
-    // }
     HeaderComponent.prototype.ngOnInit = function () {
-        // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
         var _this = this;
+        this.AccessReqInterval = setInterval(function () {
+            _this.AccessReqData = _this.common.getAccesReqData();
+            if (_this.AccessReqData !== undefined && _this.AccessReqData.length !== 0) {
+                console.log('AccessReqData==========>\n', _this.AccessReqData);
+                clearInterval(_this.AccessReqInterval);
+            }
+        }, 500);
+        // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
         this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
         this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
         this.mainLoader = true;
@@ -7670,6 +7679,23 @@ var HeaderComponent = /** @class */ (function () {
                 }
             }
         });
+    };
+    HeaderComponent.prototype.onAllowChange = function (email_id, account_id, time, type, parentdiv, typeInput) {
+        if (typeInput == 'Allow') {
+            parentdiv.children[0].checked = true;
+            parentdiv.children[2].checked = false;
+        }
+        else if (typeInput == 'Deny') {
+            parentdiv.children[0].checked = false;
+            parentdiv.children[2].checked = true;
+        }
+        var data = {
+            "account_id": account_id,
+            'time': time,
+            'email_id': email_id,
+            'access': type
+        };
+        this.recommendationService.sendInit({ "account_access_action": data, 'page': 'propensity' });
     };
     HeaderComponent.prototype.addMailer = function (popup) {
         var _this = this;
@@ -7795,7 +7821,8 @@ var HeaderComponent = /** @class */ (function () {
             _services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__["CommonServiceService"],
             _services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__["OpportunitiesService"],
             _angular_router__WEBPACK_IMPORTED_MODULE_1__["ActivatedRoute"],
-            ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_7__["SuiModalService"]])
+            ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_7__["SuiModalService"],
+            _services_recommendation_recommendation_service__WEBPACK_IMPORTED_MODULE_9__["RecommendationService"]])
     ], HeaderComponent);
     return HeaderComponent;
 }());
@@ -9388,6 +9415,14 @@ var CommonServiceService = /** @class */ (function () {
         }
         return false;
     };
+    CommonServiceService.prototype.setAccesReqData = function (Data) {
+        console.log('set Acc Data', Data);
+        this.AccReqData = [];
+        this.AccReqData = Data;
+    };
+    CommonServiceService.prototype.getAccesReqData = function () {
+        return this.AccReqData;
+    };
     CommonServiceService = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Injectable"])({
             providedIn: 'root'
@@ -9745,10 +9780,10 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    ws_url: "https://asmiuat.com" // asmiuat path
+    // ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
     // ws_url: "http://35.230.19.148:8054" // staging path
-    // ws_url: "http://192.168.1.186:8054" // shashank path
+    ws_url: "http://192.168.1.186:8054" // shashank path
     // ws_url: "http://192.168.1.127:8054" // pawan path 
     // ws_url: "http://localhost:8054"
 };

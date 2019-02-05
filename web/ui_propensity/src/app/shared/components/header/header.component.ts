@@ -15,6 +15,7 @@ import { ViewChild } from '@angular/core';
 import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
+import { RecommendationService } from '../../services/recommendation/recommendation.service';
 declare function require(path: string); 
 @Component({
   selector: 'app-header',
@@ -50,10 +51,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // public url = 'http://192.168.1.186:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete'; 
   // public url = 'http://115.110.89.110:7054/autocomplete'; 
-
   public search = '';
-
-    public size:ModalSize = ModalSize.Normal;
+  public size:ModalSize = ModalSize.Normal;
+  AccessReqData: any[];
+  AccessReqInterval: any;
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -62,6 +63,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private opService : OpportunitiesService,
     private route: ActivatedRoute,
     public modalService:SuiModalService,
+    private recommendationService: RecommendationService
 
     )
     {
@@ -82,10 +84,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
     }
 
-  // ngOnChanges(changes: SimpleChanges){
-  //   console.log('sdsddd => ',this.route.url)
-  // }
+
+
   ngOnInit() {
+
+    this.AccessReqInterval = setInterval(() => {
+      this.AccessReqData = this.common.getAccesReqData();
+      if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
+        console.log('AccessReqData==========>\n',this.AccessReqData);
+        clearInterval(this.AccessReqInterval);
+      }
+    }, 500);
+
     // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
     
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
@@ -175,8 +185,26 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }
         }
       });
+  
   }
 
+  
+  onAllowChange(email_id,account_id,time,type,parentdiv,typeInput){
+    if(typeInput == 'Allow'){
+      parentdiv.children[0].checked = true;
+      parentdiv.children[2].checked = false;
+    }else if(typeInput == 'Deny'){
+      parentdiv.children[0].checked = false;
+      parentdiv.children[2].checked = true;
+    }
+    let data = {
+      "account_id": account_id,
+      'time' : time,
+      'email_id': email_id,
+      'access':type
+    }
+    this.recommendationService.sendInit({ "account_access_action": data, 'page': 'propensity'});
+  }
 
   addMailer(popup:IPopup) {
 
@@ -201,7 +229,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
               popup.close();
               this.mailerpopup = true;
-
           }
       });
   }

@@ -12,6 +12,7 @@ export class CommonServiceService {
   vendorRecommendations = <any>[]; 
   contractsInfoRecommendations = <any>[];
   relationshipRecommendations = <any>[];
+  AccReqData: any[];
 
   constructor() {
     this.opportunityPageDataStatus = [];
@@ -94,6 +95,15 @@ export class CommonServiceService {
       }
     }
     return false;
+  }
+
+  setAccesReqData(Data){
+    console.log('set Acc Data',Data);
+    this.AccReqData = [];
+    this.AccReqData = Data;
+  }
+  getAccesReqData(){
+    return this.AccReqData;
   }
 
 

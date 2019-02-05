@@ -208,18 +208,11 @@ export class ProductPropensityGridComponent implements OnInit {
 
               let dataId = msg.propensity_data.account_id;
               if (this.currentId == dataId) {
-
-                console.log('==== propensity_data  in === \n');
-
                 if (!this.common.isEmpty(msg.propensity_data.header_data)) {
-
-                  
                   this.AccountHasData = true;
-
                   if (msg.propensity_data.header_data.hasOwnProperty('ask_feedback')) {
                     this.ask_feedback = msg.propensity_data.header_data.ask_feedback;
                   }
-
                   if (!this.common.isEmpty(msg.propensity_data.header_data.logo_path)) {
                     this.logo = msg.propensity_data.header_data.logo_path;
                   }
@@ -246,7 +239,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
 
                   // to get vendor_data data
-                  if (!this.common.isEmpty(msg.propensity_data.vendor_data) && (Object.keys(msg.propensity_data.vendor_data).length > 1)) {
+                  if (!this.common.isEmpty(msg.propensity_data.vendor_data) && (Object.keys(msg.propensity_data.vendor_data).length >= 1)) {
                     // console.log("ggg", msg.propensity_data.vendor_data);
                     this.vendorData = msg.propensity_data.vendor_data;
                     this.setVendorData(this.vendorData, false);
@@ -266,7 +259,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
                   // to get contracts data
                   if (!this.common.isEmpty(msg.propensity_data.contracts_info)
-                    && (!this.common.isEmpty(msg.propensity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.propensity_data.contracts_info.contracts)) && Object.keys(msg.propensity_data.contracts_info).length > 1) {
+                    && (!this.common.isEmpty(msg.propensity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.propensity_data.contracts_info.contracts)) && Object.keys(msg.propensity_data.contracts_info).length >= 1) {
                     this.contracts_info_data = msg.propensity_data.contracts_info;
                     this.createContractTable(this.contracts_info_data);
                     this.hidecontractict = false;
@@ -288,7 +281,7 @@ export class ProductPropensityGridComponent implements OnInit {
                     this.contractsinfoHasData = false;
                   }
                   // to get products_sold_data
-                  if (!this.common.isEmpty(msg.propensity_data.products_sold_data) && Object.keys(msg.propensity_data.products_sold_data).length > 1) {
+                  if (!this.common.isEmpty(msg.propensity_data.products_sold_data) && Object.keys(msg.propensity_data.products_sold_data).length >= 1) {
                     this.RelationshipHasdata = true;
                     // debugger;
                     this.relationshipDataTable = msg.propensity_data.products_sold_data;
@@ -325,7 +318,6 @@ export class ProductPropensityGridComponent implements OnInit {
             console.log('getIctData==>',msg);
             let dataId = msg.ict_data.account_id;
             if (this.currentId == dataId) {
-              console.log('====== ict in === \n')
               if (!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.ict_data)
                 && !this.common.isEmpty(msg.ict_data.company_data)
@@ -362,8 +354,6 @@ export class ProductPropensityGridComponent implements OnInit {
             console.log('blended_intent=======>',msg);
             let dataId = msg.account_id;
             if (this.currentId == dataId) {
-              console.log('==== blended_intent in === \n')
-              // to get Intent chart data
               if (!this.common.isEmpty(msg.blended_intent)
                 && !this.common.isEmpty(msg.blended_intent.intent_data)) {
 
@@ -404,7 +394,7 @@ export class ProductPropensityGridComponent implements OnInit {
               }
 
 
-              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && (Object.keys(msg.product_propensity_grid).length > 1)) {
+              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && (Object.keys(msg.product_propensity_grid).length >= 1)) {
                 this.chartHasData = true;
                 this.chartData = msg.product_propensity_grid;
               } else {
@@ -492,8 +482,6 @@ export class ProductPropensityGridComponent implements OnInit {
     tag.classList.remove('loading')
     if (!ArrData.length) {
       let newObj = <any>{};
-      // console.log('key ===========',item,'Arrlength');
-
       newObj['widget_key'] = item;
       this.recommendationService.sendInit({ "request_call": newObj, "account_id": this.accId, 'page': 'propensity' });
 
@@ -582,11 +570,11 @@ export class ProductPropensityGridComponent implements OnInit {
         this.mqlArr.push({ name: key, vall: data[key] });
       }
     }
-    console.log('mqlArr=====>', this.mqlArr);
   }
 
   public createContractTable(object) {
     // console.log('contracts_info_data',object);
+    this.contractsKeySelected = [];
     for (const key in object) {
       if (object.hasOwnProperty(key) && (key != "analyst_recommendations") && key != 'data_requests') {
         const keyValue = key;
@@ -614,7 +602,6 @@ export class ProductPropensityGridComponent implements OnInit {
 
   VendorType(e, type) {
     this.expandanim(e, 'open', 'contracts_info_dataTag');
-    // console.log('type=========',type);
     if (type === "Software Install") {
       this.ICTContracts = false;
       this.SoftwareInstall = true;

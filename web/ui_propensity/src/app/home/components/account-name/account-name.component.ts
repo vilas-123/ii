@@ -35,7 +35,7 @@ export class AccountNameComponent implements OnInit {
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
-    private recommendationService: RecommendationService,) { }
+    private recommendationService: RecommendationService) { }
 
   ngOnInit() {
     this.windowWidth = window.innerWidth;
@@ -74,8 +74,7 @@ export class AccountNameComponent implements OnInit {
         }
         this.newCompaniersData.push(newObjectData);
       });
-      console.log('oldCompaniersData\n',this.companies)
-      console.log('newCompaniersData\n',this.newCompaniersData)
+
     }
   }
 
@@ -108,7 +107,7 @@ export class AccountNameComponent implements OnInit {
 
   sendReq(e,data,i){
     e.stopPropagation();
-    console.log('data',{ "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
+    // console.log('data',{ "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
     this.newCompaniersData[i] = {
       account_access:data.account_access,
       account_id: data.account_id,

@@ -7514,7 +7514,7 @@ var ProductPropensityGridService = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n         \n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div> \n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn\" style=\"margin-right: 10px !important;\"\n                suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">Access Requests</button>\n  \n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" >\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 18px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th>Action</th>\n                            </tr>\n                          </thead> \n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <input type=\"radio\" class=\"rarioInput\"\n                                    value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                    [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                    (click)=\"onAllowChange(row.email_id,row.account_id,row.time,'granted',parentdiv,'Allow')\">\n                                    <label class=\"ui button mini\" for=\"Allow{{i}}\" >Allow</label>\n\n                                    <input type=\"radio\" class=\"rarioInput\" \n                                    value=\"Deny\" id=\"Deny{{i}}\" hidden \n                                    [checked]=\"row.access == 'denied' && row.access !== 'requested'\" \n                                    (click)=\"onAllowChange(row.email_id,row.account_id,row.time,'denied',parentdiv,'Deny')\">\n                                    <label class=\"ui button mini\" for=\"Deny{{i}}\" >Deny</label>\n\n                                </div>\n                              </td>\n                            </tr>\n      \n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a>\n              <ng-template let-popup #popupTemplate>\n                <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n                    <div class=\"ui text loader\">Loading</div>\n                </div>\n                <button [ngClass]=\"btnClases\" (click)=\"addMailer(popup)\" style=\"margin-right: 25px !important;\">Add Mailer</button>\n\n                <div class=\"content fixht\" *ngIf=\"emailerData.length > 0\" >\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                  <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 0 !important\" >\n                    <thead>\n                      <tr>\n                        <th>Sent to</th>\n                        <th>Opportunity Name</th>\n                        <th>Account Name</th>\n                        <th>Day & Time</th>\n                        <th>Status</th>\n                        <th></th>\n                      </tr>\n                    </thead> \n                    <tbody>\n                      <tr *ngFor=\"let row of emailerData\">\n                        <td>\n                            <span suiPopup popupText=\"{{row.userName}}\" popupPlacement=\"bottom\">{{row.userName | truncate:15 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.opportunity_name}}\" popupPlacement=\"bottom\">{{row.opportunity_name | truncate:10 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:10 }}</span>\n                        </td>\n                        <td>{{row.time | date :'medium'}}</td>\n                        <td>{{row.status}}</td>\n                        <td style=\"text-align: center;\">\n                            <button class=\"ui icon button\" (click)=\"getPreview(row.mail_id, popup)\" suiPopup popupText=\"Preview\" popupPlacement=\"left\">\n                              <i class=\"eye icon\"></i>\n                            </button>\n                        </td> \n                      </tr>\n\n                    </tbody>\n                  </table>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(userType=='analyst' && this.location=='show-opportunities')\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Manage Emailers\n              </button>\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<app-mailer *ngIf=\"mailerpopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-mailer>\n"
+module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n         \n            <!-- // only for Propensity -->\n            <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\">\n                <!-- <div class=\"custom-search-box d-inline-block\"> -->\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div> \n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\" \n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" \n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n  \n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead> \n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <input type=\"radio\" class=\"rarioInput\"\n                                    value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                    [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                    (click)=\"onAllowChange(i,row,'granted')\">\n                                    <label class=\"ui button mini\" for=\"Allow{{i}}\" >Allow</label>\n\n                                    <input type=\"radio\" class=\"rarioInput\" \n                                    value=\"Deny\" id=\"Deny{{i}}\" hidden \n                                    [checked]=\"row.access == 'denied' && row.access !== 'requested'\" \n                                    (click)=\"onAllowChange(i,row,'denied')\">\n                                    <label class=\"ui button mini\" for=\"Deny{{i}}\" >Deny</label>\n\n                                </div>\n                              </td>\n                            </tr>\n      \n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a>\n              <ng-template let-popup #popupTemplate>\n                <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n                    <div class=\"ui text loader\">Loading</div>\n                </div>\n                <button [ngClass]=\"btnClases\" (click)=\"addMailer(popup)\" style=\"margin-right: 25px !important;\">Add Mailer</button>\n\n                <div class=\"content fixht\" *ngIf=\"emailerData.length > 0\" >\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                  <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 0 !important\" >\n                    <thead>\n                      <tr>\n                        <th>Sent to</th>\n                        <th>Opportunity Name</th>\n                        <th>Account Name</th>\n                        <th>Day & Time</th>\n                        <th>Status</th>\n                        <th></th>\n                      </tr>\n                    </thead> \n                    <tbody>\n                      <tr *ngFor=\"let row of emailerData\">\n                        <td>\n                            <span suiPopup popupText=\"{{row.userName}}\" popupPlacement=\"bottom\">{{row.userName | truncate:15 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.opportunity_name}}\" popupPlacement=\"bottom\">{{row.opportunity_name | truncate:10 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:10 }}</span>\n                        </td>\n                        <td>{{row.time | date :'medium'}}</td>\n                        <td>{{row.status}}</td>\n                        <td style=\"text-align: center;\">\n                            <button class=\"ui icon button\" (click)=\"getPreview(row.mail_id, popup)\" suiPopup popupText=\"Preview\" popupPlacement=\"left\">\n                              <i class=\"eye icon\"></i>\n                            </button>\n                        </td> \n                      </tr>\n\n                    </tbody>\n                  </table>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(userType=='analyst' && this.location=='show-opportunities')\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Manage Emailers\n              </button>\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<app-mailer *ngIf=\"mailerpopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-mailer>\n"
 
 /***/ }),
 
@@ -7582,12 +7582,15 @@ var HeaderComponent = /** @class */ (function () {
         this.showSearchBar = false;
         this.isPropensityUrl = false;
         this.goToPropensityHome = false;
+        this.privType = "";
+        this.requestedCount = 0;
         // public url = 'http://35.230.19.148:7054/autocomplete';
         // public url = 'http://192.168.1.186:7054/autocomplete';
         this.url = 'https://asmiuat.com/autocomplete';
         // public url = 'http://115.110.89.110:7054/autocomplete'; 
         this.search = '';
         this.size = ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_7__["ModalSize"].Normal;
+        this.AccessReqDatatype = false;
         this.common.currentType.subscribe(function (type) { return _this.type = type; });
         this.common.currentmsgType.subscribe(function (res) { _this.showmsg = res; });
     }
@@ -7604,12 +7607,18 @@ var HeaderComponent = /** @class */ (function () {
     };
     HeaderComponent.prototype.ngOnInit = function () {
         var _this = this;
+        this.AccessReqData = [];
         this.AccessReqInterval = setInterval(function () {
             _this.AccessReqData = _this.common.getAccesReqData();
             if (_this.AccessReqData !== undefined && _this.AccessReqData.length !== 0) {
-                console.log('AccessReqData==========>\n', _this.AccessReqData);
                 clearInterval(_this.AccessReqInterval);
+                console.log('AccessReqData==========>\n', _this.AccessReqData);
+                _this.setReqCount(_this.AccessReqData);
+                if (_this.AccessReqData.length > 0) {
+                    _this.AccessReqDatatype = true;
+                }
             }
+            ;
         }, 500);
         // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
         this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
@@ -7680,22 +7689,38 @@ var HeaderComponent = /** @class */ (function () {
             }
         });
     };
-    HeaderComponent.prototype.onAllowChange = function (email_id, account_id, time, type, parentdiv, typeInput) {
-        if (typeInput == 'Allow') {
-            parentdiv.children[0].checked = true;
-            parentdiv.children[2].checked = false;
+    HeaderComponent.prototype.setReqCount = function (arr) {
+        var _this = this;
+        arr.map(function (data) {
+            if (data.access == 'requested') {
+                _this.requestedCount++;
+            }
+            ;
+        });
+        console.log('requestedCount', this.requestedCount);
+    };
+    HeaderComponent.prototype.onAllowChange = function (i, data, type) {
+        if (this.privType !== type) {
+            this.privType = type;
+            var obj = {
+                access: type,
+                account_id: data.account_id,
+                account_name: data.account_name,
+                email_id: data.email_id,
+                time: data.time,
+                username: data.username
+            };
+            var setdatr = {
+                "account_id": data.account_id,
+                'time': data.time,
+                'email_id': data.email_id,
+                'access': type
+            };
+            this.requestedCount = 0;
+            this.AccessReqData[i] = obj;
+            this.setReqCount(this.AccessReqData);
+            this.recommendationService.sendInit({ "account_access_action": setdatr, 'page': 'propensity' });
         }
-        else if (typeInput == 'Deny') {
-            parentdiv.children[0].checked = false;
-            parentdiv.children[2].checked = true;
-        }
-        var data = {
-            "account_id": account_id,
-            'time': time,
-            'email_id': email_id,
-            'access': type
-        };
-        this.recommendationService.sendInit({ "account_access_action": data, 'page': 'propensity' });
     };
     HeaderComponent.prototype.addMailer = function (popup) {
         var _this = this;
@@ -9392,7 +9417,6 @@ var CommonServiceService = /** @class */ (function () {
         if (data) {
             data = JSON.stringify(data);
             localStorage.setItem('account_id', data);
-            console.log('account_id', data);
         }
         // this.CompanyId = data;
     };
@@ -9416,7 +9440,6 @@ var CommonServiceService = /** @class */ (function () {
         return false;
     };
     CommonServiceService.prototype.setAccesReqData = function (Data) {
-        console.log('set Acc Data', Data);
         this.AccReqData = [];
         this.AccReqData = Data;
     };
@@ -9780,10 +9803,10 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    // ws_url: "https://asmiuat.com" // asmiuat path
+    ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
     // ws_url: "http://35.230.19.148:8054" // staging path
-    ws_url: "http://192.168.1.186:8054" // shashank path
+    // ws_url: "http://192.168.1.186:8054" // shashank path
     // ws_url: "http://192.168.1.127:8054" // pawan path 
     // ws_url: "http://localhost:8054"
 };

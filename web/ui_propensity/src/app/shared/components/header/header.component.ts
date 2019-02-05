@@ -45,16 +45,19 @@ export class HeaderComponent implements OnInit, OnDestroy{
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
   isPropensityUrl:boolean = false;
-  goToPropensityHome:boolean = false
-  
+  goToPropensityHome:boolean = false;
+  privType:any = "";
+  requestedCount = 0;
   // public url = 'http://35.230.19.148:7054/autocomplete';
   // public url = 'http://192.168.1.186:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete'; 
   // public url = 'http://115.110.89.110:7054/autocomplete'; 
   public search = '';
   public size:ModalSize = ModalSize.Normal;
-  AccessReqData: any[];
+  AccessReqData:any[];
   AccessReqInterval: any;
+  AccessReqDatatype:boolean = false;
+
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -85,15 +88,20 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
 
+  
 
   ngOnInit() {
-
+    this.AccessReqData = [];
     this.AccessReqInterval = setInterval(() => {
       this.AccessReqData = this.common.getAccesReqData();
       if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
-        console.log('AccessReqData==========>\n',this.AccessReqData);
         clearInterval(this.AccessReqInterval);
-      }
+        console.log('AccessReqData==========>\n',this.AccessReqData);
+        this.setReqCount(this.AccessReqData);
+        if(this.AccessReqData.length > 0){
+          this.AccessReqDatatype = true;
+        }     
+      };
     }, 500);
 
     // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
@@ -188,22 +196,40 @@ export class HeaderComponent implements OnInit, OnDestroy{
   
   }
 
-  
-  onAllowChange(email_id,account_id,time,type,parentdiv,typeInput){
-    if(typeInput == 'Allow'){
-      parentdiv.children[0].checked = true;
-      parentdiv.children[2].checked = false;
-    }else if(typeInput == 'Deny'){
-      parentdiv.children[0].checked = false;
-      parentdiv.children[2].checked = true;
+  setReqCount(arr){
+    arr.map(data => {
+      if(data.access == 'requested'){
+        this.requestedCount ++;
+      };
+    });
+    console.log('requestedCount',this.requestedCount);
+  }
+
+  onAllowChange(i,data,type){
+    if(this.privType !== type){
+      
+      this.privType = type;
+      let obj = {
+        access: type,
+        account_id: data.account_id,
+        account_name: data.account_name,
+        email_id: data.email_id,
+        time: data.time,
+        username: data.username
+      }
+      let setdatr = {
+        "account_id": data.account_id,
+        'time' : data.time,
+        'email_id': data.email_id,
+        'access':type
+      }
+
+      this.requestedCount = 0;
+      this.AccessReqData[i] = obj;
+      this.setReqCount(this.AccessReqData);
+      this.recommendationService.sendInit({ "account_access_action": setdatr, 'page': 'propensity'});
     }
-    let data = {
-      "account_id": account_id,
-      'time' : time,
-      'email_id': email_id,
-      'access':type
-    }
-    this.recommendationService.sendInit({ "account_access_action": data, 'page': 'propensity'});
+    
   }
 
   addMailer(popup:IPopup) {

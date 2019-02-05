@@ -73,7 +73,6 @@ export class CommonServiceService {
     if(data){
         data = JSON.stringify(data);
         localStorage.setItem('account_id',data);
-        console.log('account_id',data);
     }
     // this.CompanyId = data;
   }
@@ -98,7 +97,6 @@ export class CommonServiceService {
   }
 
   setAccesReqData(Data){
-    console.log('set Acc Data',Data);
     this.AccReqData = [];
     this.AccReqData = Data;
   }

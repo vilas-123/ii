@@ -2,6 +2,7 @@ import re
 import json
 import traceback
 import time
+from math import floor
 from copy import deepcopy
 from gearman import GearmanClient,GearmanWorker
 from tqdm import tqdm
@@ -13,7 +14,7 @@ if ASMI_FLOW_CALL:
     socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
-def exception_import_pdb():
+def exception_import_pdb(diary,operation):
     try:
         print traceback.format_exc()
         if not ASMI_FLOW_CALL:
@@ -32,6 +33,10 @@ class ICP_DATA(object):
             self.blended_category_map = json.load(mapp)
         with open('propensity/data/blended_product_mapping.json') as c:
             self.blended_intent_map = json.load(c)
+        with open('propensity/data/leads_lob_mapping.json') as f:
+            self.leads_lob_mapping = json.load(f)
+        with open('geographic/tata_region_mapping.json') as file:
+            self.regionMapping = json.loads(file.read())
         print ("LOADED ICP_DATA_FUNCT")
 
     def blended_category_operation(self,blended_intent_data):
@@ -54,22 +59,18 @@ class ICP_DATA(object):
 
     def get_relative_threshold(self, diary, erg_product):
         above_threshold = "no"
-        maroon_data = {}
         current_score = 0
         threshold_score = 0
         try:
-            erg_product_name = erg_product["Product"].strip().lower()
-            for product_info in diary['icp_prediction'].get('maroon_data',[]):
-                quest_product = self.get_quest_product(product_info["product_name"])
-                if quest_product and quest_product == erg_product_name:
-                    maroon_data = deepcopy(product_info)
-                    break
-            for statement in maroon_data.get("activity",[]):
-                if re.search(r'Current Activty Score :(.+?)$',statement, flags=re.I):
-                    current_score = float(statement.split(":")[-1].strip())
-                if re.search(r'Ripe Opportunity Threshold :(.+?)$',statement, flags=re.I):
-                    threshold_score = float(statement.split(":")[-1].strip())
-            if current_score and threshold_score and current_score >= threshold_score:
+            maroon_data = diary['icp_prediction'].get('maroon_data',[])
+            if maroon_data:
+                for statement in maroon_data[0].get("activity",[]):
+                    if re.search(r'Current Activty Score :(.+?)$',statement, flags=re.I):
+                        current_score = float(statement.split(":")[-1].strip())
+                    if re.search(r'Ripe Opportunity Threshold :(.+?)$',statement, flags=re.I):
+                        threshold_score = float(statement.split(":")[-1].strip())
+
+            if current_score > 0 and current_score >= threshold_score:
                 above_threshold = "yes"
         except Exception as e:
             print "Error in get_relative_threshold:\n", traceback.format_exc(), e
@@ -77,18 +78,10 @@ class ICP_DATA(object):
 
     def related_qualified_opportunity_lead(self, diary, erg_product):
         qualified_lead = "no"
-        soltion_lob_mapping = {
-            "Network": "NWS",
-            "Mobility": "Mobility",
-            "Cloud & Hosting":"Cloud & MHS",
-            "Digital":"",
-            "UCC": "UCC",
-            "Security":"Security"
-            }
         try:
             leads_data = diary.get("icp_prediction",{}).get("leads",[])
-            solution_value = soltion_lob_mapping.get(self.blended_intent_map.get(erg_product['Product'].upper(),{}).get('Intent_Category',""))
-            valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(), leads_data)
+            solution_value = self.leads_lob_mapping.get(erg_product['Product'].strip().lower(),"")
+            valid_qualified_leads = filter(lambda x:x.get("Status","") in ["Marketing Qualified Lead","Qualified"] and solution_value in x.get("Solution_Interested_In__c","").split(";"), leads_data)
             if valid_qualified_leads:
                 qualified_lead = "yes"
         except Exception as e:
@@ -136,7 +129,7 @@ class ICP_DATA(object):
         category_prior_list = []
         final_list = []
         try:
-            if segment.upper() in ["ENTERPRISE","SP","Service Provider"]:
+            if segment.upper() in ["ENTERPRISE","SP","SERVICE PROVIDER","NEXT - GEN","GVS"]:
                 if product_name in ["GSIP","IOT CONNECT","SIM CONNECT","MOVE"]:
                     list_1,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR1",category_prior_list,segment)
                     list_2,category_prior_list = self.blendedProductHelper(product_list,str(product_name)+" PR2",category_prior_list,segment)
@@ -230,26 +223,36 @@ class ICP_DATA(object):
     def engagment_rating(self,icp_basic):
         value = 0
         icp_basic = dict(map(lambda x: (x["key"],x["value"]),icp_basic))
-        # if icp_basic["engagment_on_tcl_website"] == "yes" == icp_basic["engagment_on_other websites/journals/review portals"]:
-        #     value += 1
-        # elif icp_basic["engagment_on_tcl_website"] == "yes" or icp_basic["engagment_on_other websites/journals/review portals"] == "yes":
-        #     value += 0.5
-        if icp_basic["degree_of_account's_focus"].startswith(("Focusing")):
-            value += 1
-        elif icp_basic["degree_of_account's_focus"].startswith(("Engaging")):
-            value += 0.75
-        elif icp_basic["degree_of_account's_focus"].startswith(("Qualifying")):
-            value += 0.5
-        elif icp_basic["degree_of_account's_focus"].startswith(("Researching")):
-            value += 0.25
+        # ORDER ::: account_engaging_above_threshold ==> degree_of_account's_focus ==> related_qualified_lead?
+        engagement_mapping = {
+            "No_Researching_No": 1,
+            "No_Unestablished_Yes": 1,
+            "No_Qualifying_No": 1,
+            "Yes_Researching_No": 1,
+            "Yes_Qualifying_No": 2,
+            "No_Qualifying_Yes": 2,
+            "Yes_Researching_Yes": 2,
+            "No_Engaging_No": 2,
+            "No_Focusing_No": 2,
+            "No_Researching_Yes": 2,
+            "Yes_Unestablished_Yes": 2,
+            "Yes_Qualifying_Yes": 3,
+            "No_Engaging_Yes": 3,
+            "No_Focusing_Yes": 3,
+            "Yes_Engaging_No": 3,
+            "Yes_Focusing_No": 3,
+            "Yes_Engaging_Yes": 3,
+            "Yes_Focusing_Yes": 3
+            }
 
-        if icp_basic["related_qualified_lead?"] == "yes":
-            value += 1
+        threshold_val = icp_basic["account_engaging_above_threshold"]
+        lead_val = icp_basic["related_qualified_lead?"]
 
-        if icp_basic["account_engaging_above_threshold"] == "yes":
-            value += 1
+        intent_val = icp_basic["degree_of_account's_focus"].split(":")[0]
+        if not intent_val: intent_val = "Unestablished"
 
-        value = int(round(value))
+        check_key = "_".join(map(lambda x:x.title(), [threshold_val, intent_val, lead_val]))
+        value = engagement_mapping.get(check_key,0)
         return str(value)
 
     def return_icp_score(self,rulebase_score):
@@ -294,18 +297,19 @@ class ICP_DATA(object):
         icp_fitment_value = "0"
         score = float(score)
         try:
-            if "icp_fitment" in erg_product:
-                for key,each in erg_product["icp_fitment"].items():
-                    list_ = each.split('-')
-                    if len(list_)==1 and '+' in list_[0]:
-                        value = float(list_[0].split('+')[0])
-                        if float(score)>=value:
-                            icp_fitment_value = key
-                    else:
-                        value_1 = float(list_[0])
-                        value_2 = float(list_[1])
-                        if score>=value_1 and score<value_2:
-                            icp_fitment_value = key
+            if score:
+                if "icp_fitment" in erg_product:
+                    for key,each in erg_product["icp_fitment"].items():
+                        list_ = each.split('-')
+                        if len(list_)==1 and '+' in list_[0]:
+                            value = float(list_[0].split('+')[0])
+                            if float(score)>=value:
+                                icp_fitment_value = key
+                        else:
+                            value_1 = float(list_[0])
+                            value_2 = float(list_[1])
+                            if score>=value_1 and score<value_2:
+                                icp_fitment_value = key
         except Exception:
             print traceback.format_exc()
 
@@ -378,8 +382,17 @@ class ICP_DATA(object):
         asmi_statements = []
         intent_insight = ""
         try:
-            vendor_lob_mapping = {"Network":"Network Services","Mobility":"MSS","Cloud & Hosting":"Cloud and DC","UCC":"UCC"}
+            vendor_lob_mapping = {
+                "Cloud & MHS":"Cloud and DC",
+                "NWS":"Network Services",
+                "Security":"MSS",
+                "UCC":"UCC"
+                }
             intent_cat_order = ["Engaging", "Focusing", "Qualifying", "Researching", "Unestablished"]
+            segment = diary["icp_prediction"]["icp_data"].get("segment","").upper()
+            icp_data = diary["icp_prediction"]["icp_data"]
+            if segment in ["SERVICE PROVIDER"] and not icp_data.get("given_rule",{}) and icp_data.get("tier_sp","").upper() == "OTHERS":
+                asmi_statements.append("In case the account is not an MNO, MOVE, MMX and Mobile Core are not recommended")
             if diary.get("response",{}) and data_to_send.get("propensity_grid_matrix",{}):
                 threshold_value = str(1 if data_to_send["propensity_grid_matrix"]["y"] == 1 else 3)
                 propensity_grid_data = deepcopy(diary.get("response",{}))
@@ -390,7 +403,7 @@ class ICP_DATA(object):
                 if high_icp_products:
                     valid_product = sorted(high_icp_products.items(), key=lambda x:int(x[1]['Engagment_rating']), reverse=True)[0]
                     valid_product_name, valid_product_dict = valid_product[0], valid_product[1]
-                    vendor_lob = vendor_lob_mapping.get(self.blended_intent_map.get(valid_product_name,{}).get('Intent_Category',""),"")
+                    product_lob = self.leads_lob_mapping.get(valid_product_name.strip().lower(),"")
                     intent_exists_products = dict(filter(lambda x:x[1].get("degree_of_account's_focus",""), high_icp_products.items()))
                     if intent_exists_products:
                         valid_product = sorted(intent_exists_products.items(), key=lambda x:(int(x[1]['Engagment_rating']), - intent_cat_order.index(x[1]["degree_of_account's_focus"].split(":")[0])), reverse=True)[0]
@@ -402,11 +415,13 @@ class ICP_DATA(object):
                     if valid_product_dict.get("related_qualified_lead?","") == "yes":
                         if intent_insight:
                             leads_insights = "We also see that there is a Marketing Qualified Lead interested in this product type."
-                        elif vendor_lob:
-                            leads_insights = "We see that there is a Marketing Qualified Lead interested in " + vendor_lob
-                        asmi_statements.append(leads_insights)
+                            asmi_statements.append(leads_insights)
+                        elif product_lob:
+                            leads_insights = "We see that there is a Marketing Qualified Lead interested in " + product_lob
+                            asmi_statements.append(leads_insights)
 
-                    if diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
+                    vendor_lob = vendor_lob_mapping.get(product_lob, "")
+                    if vendor_lob and diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
                         accounts_data = diary["icp_prediction"]["vendor_data"][vendor_lob]
                         vendor_products = list(set(sum(map(lambda x:map(lambda y:y["product_name"], x["products_list"]), accounts_data['accounts_info']),[])))
                         vendor_insight = "{company_name} is currently using {product_names}.".format(company_name=diary["sfdc_name"], product_names=", ".join(vendor_products))
@@ -521,12 +536,86 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
 
+    def mergeGeoData(self, diary):
+        try:
+            if diary["icp_prediction"].get("geography"):
+                # print ">>>>>>",json.dumps(comp_dict)
+                data = diary["icp_prediction"]["geography"]
+                comp_dict = deepcopy(diary["icp_prediction"]["icp_data"])
+
+                for k in ["no_of_offices_in_uk","no_of_offices_in_germany","no_of_offices_in_japan","no_of_offices_in_france",
+                      "no_of_offices_in_india","no_of_offices_in_hongkong","no_of_offices_in_australia","no_of_offices_in_singapore",
+                      "no_of_offices_in_rest_of_apac","no_of_offices_in_south_america","no_of_offices_in_nordics","no_of_offices_in_rest_of_europe",
+                      "no_of_offices_in_north_america","americas_region_presence_no_of_offices","europe_region_presence_no_of_offices",
+                      "no_of_offices_in_mecaa_region","apac_region_presence_no_of_offices","no_of_offices_in_india","total_no_of_offices","no_of_countries"]:
+                    comp_dict[k] = 0
+
+                comp_dict['no_of_countries'] = data.get('total_countries_count',0)
+                comp_dict['total_no_of_offices'] = data.get('total_offices_count',0)
+                mecca = nordics = north_america = south_america = rest_of_apac = rest_of_europe = 0
+                for key,values in data.get('region_count_dict',{}).items():
+                    key = str(key).lower()
+                    if key != 'other':
+                        if key in ['africa', 'mecca']: mecca += values
+                        elif key == "india": comp_dict['no_of_offices_in_india'] = values
+                        else: comp_dict[key+'_region_presence_no_of_offices'] = values
+
+                for keys, value in data.get('country_count_dict',{}).items():
+                    keys = str(keys).lower()
+                    if(keys == 'australia' or keys == 'france' or keys == 'germany' or keys == 'hong kong' or keys == 'japan' or keys == 'singapore'): comp_dict['no_of_offices_in_'+keys.replace(' ', '')] = value
+                    if keys == "united kingdom": comp_dict['no_of_offices_in_uk'] = value
+                    if keys in ["sweden", "norway", "finland", "denmark", "iceland"]: nordics += value
+                    if keys in ["canada", "united states"]: north_america += value
+                    if keys in self.regionMapping['americas'] and keys not in ["canada", "united states"]:
+                        south_america += value
+                    if keys in self.regionMapping['apac'] and keys not in ["australia", "hong kong", "india", "japan", "singapore"]: rest_of_apac += value
+                    if keys in self.regionMapping['europe'] and keys not in ["france", "germany", "united kingdom", "sweden", "norway", "finland", "denmark", "iceland"]: rest_of_europe += value
+
+                if mecca > 0: comp_dict['no_of_offices_in_mecaa_region'] = mecca
+                if nordics > 0: comp_dict['no_of_offices_in_nordics'] = nordics
+                if north_america > 0: comp_dict['no_of_offices_in_north_america'] = north_america
+                if south_america > 0: comp_dict['no_of_offices_in_south_america'] = south_america
+                if rest_of_europe > 0: comp_dict['no_of_offices_in_rest_of_europe'] = rest_of_europe
+                if rest_of_apac > 0: comp_dict['no_of_offices_in_rest_of_apac'] = rest_of_apac
+
+                diary["icp_prediction"]["icp_data"] = comp_dict
+                # print "<<<<<<",json.dumps(comp_dict)
+        except Exception:
+            print "MISSED TO MERGE GEO DATA"
+            print traceback.format_exc()
+
     def modify_icp_data(self,diary):
         if not diary["icp_prediction"]["icp_data"].get("turnover_mn") and diary["icp_prediction"].get("finance",{}).get("value"):
             diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"]["finance"]["value"]
+            print "UPDATED REVENUE"
         if not diary["icp_prediction"]["icp_data"]["employees"] and diary["icp_prediction"].get("overview",{}).get("employees"):
-            diary["icp_prediction"]["icp_data"]["employees"] = str(diary["icp_prediction"]["overview"]["employees"])
-
+            employees = str(diary["icp_prediction"]["overview"]["employees"])
+            try:
+                if isinstance(employees,unicode):
+                    employees = employees.encode('ascii', 'ignore').decode('ascii')
+                else:
+                    employees = str(employees)
+                employees = re.sub(r'(\[|{|\().*?(\]|}|\))','',employees)
+                employees = re.sub(r'[^\d\.\+\-]','',employees)
+            except Exception:
+                print traceback.format_exc()
+            diary["icp_prediction"]["icp_data"]["employees"] = employees
+            print "UPDATED EMPLOYEES"
+        if not diary["icp_prediction"]["icp_data"].get("hq_region") and diary["icp_prediction"].get("overview",{}).get("hq_region"):
+            diary["icp_prediction"]["icp_data"]["hq_region"] = str(diary["icp_prediction"]["overview"]["hq_region"])
+            print "UPDATED HQ REGION"
+        if not diary["icp_prediction"]["icp_data"].get("hq_country") and diary["icp_prediction"].get("overview",{}).get("hq_country"):
+            diary["icp_prediction"]["icp_data"]["hq_country"] = str(diary["icp_prediction"]["overview"]["hq_country"])
+            print "UPDATED HQ COUNTRY"
+        if not float(diary["icp_prediction"]["icp_data"]["no_of_countries"] or 0) and not float(diary["icp_prediction"]["icp_data"]["total_no_of_offices"] or 0):
+            self.mergeGeoData(diary)    
+            print "UPDATED GEO-LOCATIONS"
+        if not diary["icp_prediction"]["icp_data"]["industry"] and diary["icp_prediction"].get("overview",{}).get("industry"):
+            diary["icp_prediction"]["icp_data"]["industry"] = str(diary["icp_prediction"]["overview"]["industry"])
+            print "UPDATED INDUSTRY"
+        if diary["icp_prediction"]["icp_data"].get("default_structure") and diary["icp_prediction"]["icp_data"]["industry"] and not self.industry_match_status(diary,{"Industry":{"condition" : ["Telecom"]}}):
+            diary["icp_prediction"]["icp_data"]["segment"] = "Enterprise"   #IF Account not in ICP Sheet and its Industry not a Telecom then apply Enterprise rule on It 
+            print "LETS CONSIDER IT IS AS ENTERPRISE"
         for k,v in diary["icp_prediction"]["icp_data"].items():
             try:
                 if k not in ["account_id",'account_name','suggested_products'] and not any([isinstance(v,list),isinstance(v,dict),isinstance(v,int),isinstance(v,float)]):
@@ -541,7 +630,7 @@ class ICP_DATA(object):
                   "no_of_offices_in_mecaa_region","apac_region_presence_no_of_offices","no_of_offices_in_india","total_no_of_offices","no_of_countries"]:
                     diary["icp_prediction"]["icp_data"][k] = float(diary["icp_prediction"]["icp_data"].get(k,"") or 0)
             except Exception:
-                print traceback.format_exc()
+                exception_import_pdb(diary,"MODIFY_ICP_DATA")
         # print json.dumps(diary["icp_prediction"]["icp_data"],indent =4)
 
     def get_data_requests(self, instant, data_to_send):
@@ -555,15 +644,17 @@ class ICP_DATA(object):
             }),background=False).result)
         return data_to_send
 
-    def storeInMongo(self,diary,data_to_send = {}):
+    def storeInMongo(self,diary,data_to_send):
         try:
             data_to_mongo = {
                 "operation" : "storeIcpData",
-                "collection_name" : "predicted_icp" if ASMI_FLOW_CALL else "icp_data_collection_dump" ,
+                "collection_name" : "icp_fitment" if ASMI_FLOW_CALL else "icp_fitment_dump",
                 "sfdc_name" :  diary["sfdc_name"],
                 "sfdc_id" : diary["sfdc_id"],
                 "response" : data_to_send if ASMI_FLOW_CALL else diary["response"] ,
+                "icp_data" : diary["icp_prediction"]["icp_data"],
                 "region" : diary["icp_prediction"]["icp_data"]["hq_region"],
+                "segment" : diary["icp_prediction"]["icp_data"].get("segment",""),
                 "crawl_timestamp" : int(time.time()*1000)
             }
             stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
@@ -572,35 +663,74 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
 
+
+    def storeAsmiDataInMongo(self,diary,sources):
+        exclude=["blended_intent","vendor_data"]
+        try:
+            if diary["icp_prediction"]["icp_data"]["account_id"]:
+                data_to_mongo = {
+                    "operation" : "storeAsmiIcpData",
+                    "collection_name" : "icp_asmi_data",
+                    "sfdc_name" :  diary["sfdc_name"],
+                    "sfdc_id" : diary["sfdc_id"],
+                    "account_id" : diary["icp_prediction"]["icp_data"]["account_id"],
+                    "crawl_timestamp" : int(time.time()*1000),
+                    "asmi_data":{k:diary.get('icp_prediction',{}).get(k,{}) for k in sources if k not in exclude}
+                }
+                stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+                if not stored_data:
+                    print ("FAILED TO SAVE IN MONGO")
+            else:
+                print ("ACCOUNT ID MISSING : NOT SAVED ASMI DATA IN MONGO")
+                
+        except Exception:
+            print traceback.format_exc()
+
+    def getAsmiDataFromMongo(self,account_id):
+        mongo_data = {}
+        try:
+            mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "collection_name" : "icp_asmi_data",
+                "operation":"getAsmiIcpData",
+                "account_id":account_id,
+                }),background = False).result)
+        except Exception:
+            print traceback.format_exc()
+        return mongo_data
+
 class ICP_RULES(object):
     def __init__(self):
         super(ICP_RULES, self).__init__()
         with open('propensity/data/country_code_mapped.json') as c_code:
             self.country_codes = json.load(c_code)
         self.mapping_industry = {
-            "Information Technology":["IT"],
-            "IT Enabled Services (ITES)": ["ITES","ITes","IT Enabled Services","IT Enabled Services (ITeS)"],
-            "Manufacturing":["Mfg","mfg"],
-            "Government":["Govt/PSU","Govt","PSU"],
-            "Media and Entertainment":["Media & Entertainment","Media","Entertainment"],
-            "Construction, Infrastructure & Real Estate":["Infrastructure and Real Estate","Infrastructure & Real Estate","Infrastructure","Real Estate","Construction"],
-            "Telecom":["Telco","Telcos"],
-            "Education":["edu"],
-            "Financial":["Finance"],
-            "Trade Reatail & Logistics":["Trade Retail & Logistics","T&L","Trade Retail and Logistics"],
-            "Utility":["Utilities"],
-            "Hospitality & Travel":["Hospitality and Travel","Hospitality & Travel","Hospitality","Travel"],
-            "Oil & Gas":["Oil and Gas","Oil","Gas"],
-            "Healthcare & Pharma":["Healthcare","Healthcare and Pharma","Pharma","Healthcare & Pharma","Healthcare Pharma","Healthcare companies"],
-            "Mfg Automation":["Mfg Automation","Manufacturing Automation","Automation"],
-            "Professional":["Professional Services","Professional"],
-            "E-commerce":["E-commerce","e-commerce","e commerce"],
-            "Associations, Clubs & Membership":["Associations, Clubs and Membership","Associations","Clubs and Membership","Clubs & Membership","Clubs","Membership","Associations,Clubs and Membership"],
-            "Conglomerates":["Conglomerate","Conglomerates"],
-            "Logistics":["Logistics","Trade Retail and Logistics","Trade Retail & Logistics"],
-            "Design at Offshore locations":["Design","Design at Offshore locations"],
-            "Construction, Infrastructure & Real Sites":["Construction","Construction Infrastructure & Real Sites","Infrastructure","Real Sites","Infrastructure & Real Sites","Infrastructure and Real Sites","Infrastructure","Real Sites"],
-            "Service":["Services"]
+            "Information Technology": ["IT", "it consultant", "it/ites/telecom", "computer software"],
+            "IT Enabled Services (ITES)": ["ITES", "ITes", "IT Enabled Services", "IT Enabled Services (ITeS)", "it/ites/telecom", "it services"],
+            "Manufacturing": ["Mfg", "mfg", "manufacturing - non-durables", "manufacturing - durables"],
+            "Government": ["Govt/PSU", "Govt", "PSU"],
+            "Media and Entertainment": ["Media & Entertainment", "Media", "Entertainment", "media and entertainment services", "mes"],
+            "Construction, Infrastructure & Real Estate": ["Infrastructure and Real Estate", "Infrastructure & Real Estate", "Infrastructure", "Real Estate", "Construction"],
+            "Telecom": ["Telco", "Telcos", "communications", "telecommunications", "it/ites/telecom", "telecom / communication services"],
+            "Education": ["edu"],
+            "Financial": ["Finance", "financial services", "banking", "insurance", "banking & financial services"],
+            "Trade Reatail & Logistics": ["Trade Retail & Logistics", "T&L", "Trade Retail and Logistics", "trade, retail, logistics"],
+            "Utility": ["Utilities", "engineering company / utility", "engineering", "energy / utilities"],
+            "Hospitality & Travel": ["Hospitality and Travel", "Hospitality & Travel", "Hospitality", "Travel"],
+            "Oil & Gas": ["Oil and Gas", "Oil", "Gas"],
+            "Healthcare & Pharma": ["Healthcare", "Healthcare and Pharma", "Pharma", "Healthcare & Pharma", "Healthcare Pharma", "Healthcare companies",
+                                                            "pharmaceuticals", "health insurance", "hospitals / health care", "medical devices"],
+            "Mfg Automation": ["Mfg Automation", "Manufacturing Automation", "Automation"],
+            "Professional": ["Professional Services", "Professional"],
+            "E-commerce": ["E-commerce", "e-commerce", "e commerce", "ecommerce"],
+            "Associations, Clubs & Membership": ["Associations, Clubs and Membership", "Associations", "Clubs and Membership", "Clubs & Membership", "Clubs",
+                                                                                        "Membership", "Associations,Clubs and Membership"],
+            "Conglomerates": ["Conglomerate", "Conglomerates"],
+            "Logistics": ["Logistics", "Trade Retail and Logistics", "Trade Retail & Logistics"],
+            "Design at Offshore locations": ["Design", "Design at Offshore locations"],
+            "Construction, Infrastructure & Real Sites": ["Construction", "Construction Infrastructure & Real Sites", "Infrastructure", "Real Sites",
+                                                                                                        "Infrastructure & Real Sites", "Infrastructure and Real Sites", "Infrastructure", "Real Sites", "construction / engineering"],
+            "Service": ["Services"],
+            "Transportation & Logistics": ["transportation and logistics", "logistics / transportation", "Logistics", "Transportation", "transport and logistics"]
         }
         self.segment_map_dict = {
             "ent":"Enterprise",
@@ -624,13 +754,14 @@ class ICP_RULES(object):
             elif region_rec.lower() =="mecca" and region_check.lower() =="mecaa":
                 diary["icp_prediction"]["icp_data"]["hq_region"] = "MECCA"
                 matched_region = True
+
         except Exception:
-            exception_import_pdb()
+            exception_import_pdb(diary,"REGION MATCH")
         return matched_region
 
     def industry_match_status(self,diary,erg_product):
         result = False
-        # print "--->Industry"
+        # print "--->Industry "
         try:
             icp_ind = diary["icp_prediction"]["icp_data"]["industry"]
             rule_ind = erg_product["Industry"]["condition"]
@@ -645,7 +776,7 @@ class ICP_RULES(object):
                         result = True
                         break
         except Exception:
-            exception_import_pdb()
+            exception_import_pdb(diary,"INDUSTRY MATCH")
         return result
 
     def hq_match_status(self,diary,erg_product):
@@ -675,7 +806,7 @@ class ICP_RULES(object):
             if country_code and (country_code.upper() in HQ_list):
                 matched = True
         except Exception:
-            exception_import_pdb()
+            exception_import_pdb(diary,"HQ MATCH")
         return matched
 
     def enterprise_type_match_status(self,diary,productRules):
@@ -689,7 +820,7 @@ class ICP_RULES(object):
                 if re.match(r'^-$', EnterpriseRule[0].strip(), flags=re.I): EnterpriseRule[0] = re.sub(r'^-$', '', EnterpriseRule[0].strip(), flags=re.I)
                 if re.match(r'^N\/?A$', EnterpriseRule[0].strip(), flags=re.I): EnterpriseRule[0] = re.sub(r'^N\/?A$', '', EnterpriseRule[0].strip(), flags=re.I)
         except Exception:
-            exception_import_pdb()
+            print traceback.format_exc()
 
         try:
             finalResult = []
@@ -750,7 +881,7 @@ class ICP_RULES(object):
                 finalResult.append(matched)
 
         except Exception as e:
-            print(traceback.format_exc())
+            exception_import_pdb(diary,"ENTERPRISE MATCH")
         # print "Enterprise Status : ",   (any(finalResult))
         return any(finalResult)
 
@@ -765,7 +896,7 @@ class ICP_RULES(object):
             else:
                 tierType = 'Tier 2/3'
         except Exception:
-            exception_import_pdb()
+            exception_import_pdb(diary,"TIER MATCH")
         return tierType
 
     def regularExp(self, pattern, keyword, ops = None):
@@ -796,67 +927,65 @@ class ICP_RULES(object):
                     if result[2]:
                         region = result[2]
         except Exception:
-            exception_import_pdb()
+            print (traceback.format_exc())
         return int(operand or 0), operator, region
 
     def global_footprint_match_status(self,diary,erg_product):
         matched = []
         # print "--->Global Footprint"
-        try:
-            # [
-            #     ">10 countries ",
-            #     ">5 countries ",
-            #     ">10 countries (ideally spread across North America, EU and AP) (Not applicable for IT/ITeS)",
-            #     "Multi geography deployment preferred (US, EU, APAC) ",
-            #     ">5 countries",
-            #     "International",
-            #     "<10 countries",
-            #     "",
-            #     "Sell- thru Telco partners offering services to their customers Regional MNC Enterprises with >10 countries incl US and EU ",
-            #     "Domestic or International",
-            #     ">10 countries (ideally spread across North America, EU and AP)",
-            #     ">10 countries",
-            #     ">2 regions",
-            #     ">10 countries",
-            #     ">5 countries",
-            #     "Domestic & International",
-            #     "Domestic",
-            #     ">2 countries ",
-            #     ">4 countries",
-            #     "<10 countries",
-            #     ">3 countries",
-            #     ">2 regions"
-            # ]
-            total_countries = diary["icp_prediction"]["icp_data"]['no_of_countries']
-            if total_countries:
-                for keyword in erg_product["Global footprint"]["condition"]:
-                    status = False
-                    try:
-                        keyword = keyword.strip().lower()
-                        operator = "<" if "<" in keyword else ">" if ">" in keyword else ""
-                        number = ""
-                        if keyword and re.compile(r"\s?\d+\s?").search(keyword):
-                            number = str(re.compile(r"\s?\d+\s?").search(keyword).group())
-                        dom_int = re.findall(r"\bdomestic\b|\binternational\b|\bmulti national\b|\bmulti geography\b",keyword,re.MULTILINE | re.IGNORECASE)
-                        count_region = re.findall(r"\d*\bcountries\b|\bregion?s?\b",keyword,re.MULTILINE | re.IGNORECASE)
-                        # countries = re.findall(r"(\beu\b|\bap\b|\bnorth america\b|\bus\b|\bapac\b)",keyword,re.MULTILINE | re.IGNORECASE)
-                        if count_region and operator and number:
-                            if ">" == operator:  operator = ">="
-                            if "<" == operator:  operator = "<="
-                            status = bool(total_countries and eval(str(total_countries)+operator+str(number)))
-                        elif dom_int:
-                            if "domestic" in dom_int and len(dom_int)>1:
-                                status= bool(total_countries)
-                            elif "domestic" in dom_int:
-                                status= bool(total_countries == 1)
-                            else:
-                                status= bool(total_countries > 1)
-                        matched.append(status)
-                    except Exception:
-                        exception_import_pdb()
-                    # print keyword ,"---->",status, "---->",total_countries
-        except Exception:
-            exception_import_pdb()
+        # [
+        #     ">10 countries ",
+        #     ">5 countries ",
+        #     ">10 countries (ideally spread across North America, EU and AP) (Not applicable for IT/ITeS)",
+        #     "Multi geography deployment preferred (US, EU, APAC) ",
+        #     ">5 countries",
+        #     "International",
+        #     "<10 countries",
+        #     "",
+        #     "Sell- thru Telco partners offering services to their customers Regional MNC Enterprises with >10 countries incl US and EU ",
+        #     "Domestic or International",
+        #     ">10 countries (ideally spread across North America, EU and AP)",
+        #     ">10 countries",
+        #     ">2 regions",
+        #     ">10 countries",
+        #     ">5 countries",
+        #     "Domestic & International",
+        #     "Domestic",
+        #     ">2 countries ",
+        #     ">4 countries",
+        #     "<10 countries",
+        #     ">3 countries",
+        #     ">2 regions"
+        # ]
+        total_countries = diary["icp_prediction"]["icp_data"]['no_of_countries']
+        if total_countries:
+            for keyword in erg_product["Global footprint"]["condition"]:
+                status = False
+                try:
+                    keyword = keyword.strip().lower()
+                    operator = "<" if "<" in keyword else ">" if ">" in keyword else ""
+                    number = ""
+                    if keyword and re.compile(r"\s?\d+\s?").search(keyword):
+                        number = str(re.compile(r"\s?\d+\s?").search(keyword).group())
+                    dom_int = re.findall(r"\bdomestic\b|\binternational\b|\bmulti national\b|\bmulti geography\b",keyword,re.MULTILINE | re.IGNORECASE)
+                    count_region = re.findall(r"\d*\bcountries\b|\bregion?s?\b",keyword,re.MULTILINE | re.IGNORECASE)
+                    # countries = re.findall(r"(\beu\b|\bap\b|\bnorth america\b|\bus\b|\bapac\b)",keyword,re.MULTILINE | re.IGNORECASE)
+                    if count_region and operator and number:
+                        if ">" == operator:  operator = ">="
+                        if "<" == operator:  operator = "<="
+                        status = bool(total_countries and eval(str(total_countries)+operator+str(number)))
+                    elif dom_int:
+                        if "domestic" in dom_int and len(dom_int)>1:
+                            status= bool(total_countries)
+                        elif "domestic" in dom_int:
+                            status= bool(total_countries == 1)
+                        else:
+                            status= bool(total_countries > 1)
+                    matched.append(status)
+                except Exception:
+                    exception_import_pdb(diary,"GLOBAL FOOTPRINT MATCH")
+                # print keyword ,"---->",status, "---->",total_countries
+
         return any(matched)
 
     def ideal_sites_network_match_status(self,diary,productRules):
@@ -893,48 +1022,40 @@ class ICP_RULES(object):
                 # print "condition : ", keyword
                 # print "offices : ", sd["total_no_of_offices"]
                 status = False
-                try:
-                    keyword = keyword.strip().lower()
-                    limit_less = True if "+" in keyword else False
-                    parameters = re.findall(r"\s?\d+\s?",keyword)
-                    dom_int = re.findall(r"\bdomestic\b|\binternational\b|\bmulti national\b|\bmulti-country\b",keyword,re.MULTILINE | re.IGNORECASE)
-                    specific_to_location = re.findall(r"\beurope\b|\bindia\b|\bmecca\b|\bapac\b|\bamericas\b|\bnorth america\b|\bsingapore\b",keyword, re.MULTILINE | re.IGNORECASE)
-                    region_to_remove = re.findall(r"\b(europe|mecca|apac|americas)\s+->",keyword, re.MULTILINE | re.IGNORECASE)
-                    if region_to_remove:
-                        # print "region_to_remove>>>>>",region_to_remove
-                        specific_to_location = list(set(specific_to_location) -set(region_to_remove))
-                    # if "americas" in specific_to_location:
-                    #     specific_to_location.pop("americas")
-                    #     if "north america" not in specific_to_location:
-                    #         specific_to_location.append("north america")
-                    office_locationwise = {
-                    "north america": sd["no_of_offices_in_north_america"],
-                    "india": sd["no_of_offices_in_india"],
-                    "singapore" : sd["no_of_offices_in_singapore"],
-                    "us": sd["no_of_offices_in_north_america"],
-                    "uk": sd["no_of_offices_in_uk"] ,
-                    "germany": sd["no_of_offices_in_germany"],
-                    "japan": sd["no_of_offices_in_japan"],
-                    "france": sd["no_of_offices_in_france"],
-                    "hongkong" : sd["no_of_offices_in_hongkong"] ,
-                    "australia" : sd["no_of_offices_in_australia"],
+                keyword = keyword.strip().lower()
+                limit_less = True if "+" in keyword else False
+                parameters = re.findall(r"\s?\d+\s?",keyword)
+                dom_int = re.findall(r"\bdomestic\b|\binternational\b|\bmulti national\b|\bmulti-country\b",keyword,re.MULTILINE | re.IGNORECASE)
+                specific_to_location = re.findall(r"\beurope\b|\bindia\b|\bmecca\b|\bapac\b|\bamericas\b|\bnorth america\b|\bsingapore\b",keyword, re.MULTILINE | re.IGNORECASE)
+                region_to_remove = re.findall(r"\b(europe|mecca|apac|americas)\s+->",keyword, re.MULTILINE | re.IGNORECASE)
+                if region_to_remove:
+                    specific_to_location = list(set(specific_to_location) -set(region_to_remove))
+                office_locationwise = {
+                "north america": sd["no_of_offices_in_north_america"],
+                "india": sd["no_of_offices_in_india"],
+                "singapore" : sd["no_of_offices_in_singapore"],
+                "us": sd["no_of_offices_in_north_america"],
+                "uk": sd["no_of_offices_in_uk"] ,
+                "germany": sd["no_of_offices_in_germany"],
+                "japan": sd["no_of_offices_in_japan"],
+                "france": sd["no_of_offices_in_france"],
+                "hongkong" : sd["no_of_offices_in_hongkong"] ,
+                "australia" : sd["no_of_offices_in_australia"],
 
-                    "americas" : sd["no_of_offices_in_south_america"] +
-                            sd["no_of_offices_in_north_america"],
-                    "europe" :  sd['no_of_offices_in_france']+
-                            sd['no_of_offices_in_uk']+
-                            sd['no_of_offices_in_germany']+
-                            sd['no_of_offices_in_nordics']+
-                            sd['no_of_offices_in_rest_of_europe'],
-                    "mecca" : sd["no_of_offices_in_mecaa_region"],
-                    "apac" : sd['no_of_offices_in_singapore']+
-                            sd['no_of_offices_in_hongkong']+
-                            sd['no_of_offices_in_australia']+
-                            sd['no_of_offices_in_japan']+
-                            sd['no_of_offices_in_rest_of_apac']
-                    }
-                except Exception:
-                    exception_import_pdb()
+                "americas" : sd["no_of_offices_in_south_america"] +
+                        sd["no_of_offices_in_north_america"],
+                "europe" :  sd['no_of_offices_in_france']+
+                        sd['no_of_offices_in_uk']+
+                        sd['no_of_offices_in_germany']+
+                        sd['no_of_offices_in_nordics']+
+                        sd['no_of_offices_in_rest_of_europe'],
+                "mecca" : sd["no_of_offices_in_mecaa_region"],
+                "apac" : sd['no_of_offices_in_singapore']+
+                        sd['no_of_offices_in_hongkong']+
+                        sd['no_of_offices_in_australia']+
+                        sd['no_of_offices_in_japan']+
+                        sd['no_of_offices_in_rest_of_apac']
+                }
 
                 if specific_to_location:
                     for e_loc in specific_to_location:
@@ -955,11 +1076,10 @@ class ICP_RULES(object):
                 result.append(status)
 
         except Exception:
-            exception_import_pdb()
+            exception_import_pdb(diary,"IDEAL SITE MATCH")
         return any(result)
 
     def estate_match_status(self,diary,erg_product):
-        #
         # print "--->Estate"
         #####Handling:
         # [
@@ -1064,10 +1184,7 @@ class ICP_RULES(object):
                     #     print "COUNTRIES: ",json.dumps(estate_countries_dict,indent =4)
                     #     print "OFFICES: ",json.dumps(estate_region_no_of_offices,indent =4)
                     #     print "Estate: ",estate
-                    try:
-                        number = str(re.compile(r"\d+").search( (re.compile(r"\s?\d+\s?[%]").search(estate).group())).group())
-                    except Exception:
-                        print traceback.format_exc()
+                    number = str(re.compile(r"\d+").search( (re.compile(r"\s?\d+\s?[%]").search(estate).group())).group())
                     operator = "<" if "<" in estate else ">"
                     estate = estate.lower()
                     is_any_one_count = bool("any 1 country" in estate or "any 1 major country" in estate)
@@ -1075,39 +1192,38 @@ class ICP_RULES(object):
                     is_any_one_region = bool("one region" in estate)
                     is_india = bool("india" in estate)
                     is_estate = bool("estate" in estate)
-                    try:
-                        if number:
-                            if is_any_one_count:
-                                if hq_country == "canada":   #assuming for calulations
-                                    hq_country = "usa"
-                                if hq_country not in estate_countries_dict:
-                                    hq_country = "rest_"+hq_region
-                                result = all([ bool(eval(str(value) +operator+ number)) for key ,value in estate_countries_dict.items() if value])
-                                if result:
-                                    countries_list = [key for key ,value in estate_countries_dict.items() if value]
-                                    if hq_country in countries_list:
-                                        result = True
-                                    else:
-                                        result = bool(sum(estate_region_no_of_offices.values()) == total_offices)
-                            elif is_any_one_region:
-                                result = all([ bool(eval(str(value) +operator+ number)) for key ,value in estate_region_dict.items() if value])
-                                if result:
-                                    region_list = [key for key ,value in estate_region_dict.items() if value]
-                                    if hq_region in region_list:
-                                        result = True
-                                    else:
-                                        result = bool(sum(estate_region_no_of_offices.values()) == total_offices)
-                            elif is_india and estate_region_dict["india_region"]:
-                                result = bool(eval(str(estate_region_dict["india_region"]) +operator+ number))
-                            # elif is_estate and estate_region_dict[region + "_region"]:
-                            #     result = bool(eval(str(estate_region_dict[region + "_region"]) +operator+ number))
-                            elif is_estate and (estate_region_dict[region + "_region"] or bool(sum(estate_region_no_of_offices.values()) == total_offices)):
-                                result = bool(eval(str(estate_region_dict[region + "_region"]) +operator+ number))
-                    except Exception:
-                        print traceback.format_exc()
+                    if sd.get("given_rule",{}) and is_any_one_count:
+                        # print ":: GIVEN RULE ::"
+                        if sd["given_rule"]["estate"]["value"].lower() == "no":
+                            result = True
+                    elif number:
+                        if is_any_one_count:
+                            if hq_country == "canada":   #assuming for calulations
+                                hq_country = "usa"
+                            if hq_country not in estate_countries_dict:
+                                hq_country = "rest_"+hq_region
+                            result = all([ bool(eval(str(value) +operator+ number)) for key ,value in estate_countries_dict.items() if value])
+                            if result:
+                                countries_list = [key for key ,value in estate_countries_dict.items() if value]
+                                if hq_country in countries_list:
+                                    result = True
+                                else:
+                                    result = bool(sum(estate_region_no_of_offices.values()) == total_offices)
+                        elif is_any_one_region:
+                            result = all([ bool(eval(str(value) +operator+ number)) for key ,value in estate_region_dict.items() if value])
+                            if result:
+                                region_list = [key for key ,value in estate_region_dict.items() if value]
+                                if hq_region in region_list:
+                                    result = True
+                                else:
+                                    result = bool(sum(estate_region_no_of_offices.values()) == total_offices)
+                        elif is_india and estate_region_dict["india_region"]:
+                            result = bool(eval(str(estate_region_dict["india_region"]) +operator+ number))
+                        elif is_estate and (estate_region_dict[region + "_region"] or bool(sum(estate_region_no_of_offices.values()) == total_offices)):
+                            result = bool(eval(str(estate_region_dict[region + "_region"]) +operator+ number))
                     response.append(result)
             except Exception:
-                exception_import_pdb()
+                exception_import_pdb(diary,"ESTATE MATCH")
         return any(response)
 
     def revenue_match_status(self,diary,erg_product):
@@ -1143,10 +1259,8 @@ class ICP_RULES(object):
 
                         elif 'and' in industry:
                             l_ = industry.split('and')
-
                         else:
                             l_ = [industry]
-
                         for industries in l_:
                             dict_rev = {}
                             if industries.lower() in ["ent","sp","ott/ota providers","sps","csps"]:
@@ -1167,7 +1281,6 @@ class ICP_RULES(object):
                         industry_list = [ind.lower() for ind in self.mapping_industry[industry_extracted]] if industry_extracted in self.mapping_industry else []
                         if industry_list:
                             expectedResult = [d for d in list_dict if str(d['industry'].lower()) in industry_list]
-
                     #segment match
                     if not expectedResult:
                         expectedResult = [d for d in list_dict if str(d['industry'].lower())==str(segment_extracted.lower())]
@@ -1177,7 +1290,6 @@ class ICP_RULES(object):
                             expectedResult = [d for d in list_dict if str(d['industry'].lower())=="global companies"]
                         else:
                             expectedResult = [d for d in list_dict if str(d['industry'].lower())=="regional entities"]
-
                     #values without industry
                     if not expectedResult:
                         expectedResult = filter(lambda a: not a["industry"] , list_dict)
@@ -1187,7 +1299,7 @@ class ICP_RULES(object):
                         result = self.revenueHelper(dict_rev,revenue_dict)
             else : print "Blank Revenue .."
         except Exception:
-            exception_import_pdb()
+            exception_import_pdb(diary,"REVENUE MATCH")
         return result
 
     def revenueConverter(self,first_value,first_format):
@@ -1206,7 +1318,7 @@ class ICP_RULES(object):
                     first_value = int(1000*int(first_value))
                     first_format = "M"
         except Exception:
-            exception_import_pdb()
+            print (traceback.format_exc())
         return int(float(first_value or 0)),first_format
 
     def revenueHelper(self,dict_from_list,dict_to_check):
@@ -1252,7 +1364,7 @@ class ICP_RULES(object):
                                 if int(value_extracted)>=int(min_value):
                                         revenue_matched = True
         except Exception:
-            exception_import_pdb()
+            print (traceback.format_exc())
 
         return revenue_matched
 
@@ -1269,7 +1381,7 @@ class ICP_RULES(object):
             result = []
             employees = str(diary["icp_prediction"]["icp_data"]["employees"])
             employees_list = re.findall(r"(\d+\+?)",employees)
-            max_limit = 500000
+            max_limit = 1000000
             min_limit = 1
             if employees_list and erg_product["No. Of users"]["condition"]:
                for keyword in erg_product["No. Of users"]["condition"]:
@@ -1283,7 +1395,7 @@ class ICP_RULES(object):
                         status = True
                     result.append(status)
         except Exception:
-            exception_import_pdb()
+            exception_import_pdb(diary,"NUMBER OF USERs MATCH")
         return any(result)
 
     def get_range(self,number_list,operator,min_limit,max_limit):
@@ -1307,77 +1419,41 @@ class ICP_RULES(object):
 
     def hq_interface(self,diary,erg_product,rulebase_score):
         erg_product["HQ"]["condition"] = filter(lambda x: x not in ["","NA","N/A",None], erg_product["HQ"]["condition"])
-        # print "HQ:",erg_product["HQ"]["condition"]
         if self.hq_match_status(diary,erg_product):
             self.update_priority_weight("HQ",erg_product,rulebase_score)
-        #     print "--HQ---", True
-        # else:
-        #     print "--HQ---", False
 
     def industry_interface(self,diary,erg_product,rulebase_score):
         erg_product["Industry"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Industry"]["condition"])
-        # print "Industry:",erg_product["Industry"]["condition"]
         if self.industry_match_status(diary,erg_product):
             self.update_priority_weight("Industry",erg_product,rulebase_score)
-        #     print "--Ind---", True
-        # else:
-        #     print "--Ind---", False
 
     def gf_interface(self,diary,erg_product,rulebase_score):
         erg_product["Global footprint"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Global footprint"]["condition"])
-        # print "Global footprint:",erg_product["Global footprint"]["condition"]
         if self.global_footprint_match_status(diary,erg_product):
             self.update_priority_weight("Global footprint",erg_product,rulebase_score)
-        #     print "--G---", True
-        # else:
-        #     print "--G---", False
-
+   
     def estate_interface(self,diary,erg_product,rulebase_score):
-        # print "Estate:",erg_product["Estate"]["condition"]
         if self.estate_match_status(diary,erg_product):
             self.update_priority_weight("Estate",erg_product,rulebase_score)
-        #     print "--Est---", True
-        # else:
-        #     print "--Est---", False
 
     def isn_interface(self,diary,erg_product,rulebase_score):
         erg_product["Ideal sites network"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Ideal sites network"]["condition"])
-        # print "Ideal sites network:",erg_product["Ideal sites network"]["condition"]
         if self.ideal_sites_network_match_status(diary,erg_product):
             self.update_priority_weight("Ideal sites network",erg_product,rulebase_score)
-        #     print "--Isn---", True
-        # else:
-        #     print "--Isn---", False
 
     def employees_interface(self,diary,erg_product,rulebase_score):
-        if diary["icp_prediction"]["icp_data"]["employees"]:
-            # print "Employees : ",diary["icp_prediction"]["icp_data"]["employees"]
-            # print "--P---",erg_product["Product"], " -->>-- ",erg_product["Region"]
-            # print "No. Of users:",erg_product["No. Of users"]["condition"]
-            if self.no_of_users_match_status(diary,erg_product):
-                self.update_priority_weight("No. Of users",erg_product,rulebase_score)
-            #     print "--U---", True
-            # else:
-            #     print "--U---", False
+        if diary["icp_prediction"]["icp_data"]["employees"] and self.no_of_users_match_status(diary,erg_product):
+            self.update_priority_weight("No. Of users",erg_product,rulebase_score)
 
     def revenue_interface(self,diary,erg_product,rulebase_score):
         erg_product["Revenue"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Revenue"]["condition"])
-        # print "Revenue:",erg_product["Revenue"]["condition"]
-        if diary["icp_prediction"]["icp_data"]["turnover_mn"]:
-            if self.revenue_match_status(diary,erg_product):
-                self.update_priority_weight("Revenue",erg_product,rulebase_score)
-            #     print "--Fin---", True
-            # else:
-            #     print "--Fin---", False
+        if diary["icp_prediction"]["icp_data"]["turnover_mn"] and self.revenue_match_status(diary,erg_product):
+            self.update_priority_weight("Revenue",erg_product,rulebase_score)
 
     def et_interface(self,diary,erg_product,rulebase_score):
         erg_product["Enterprise Type"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Enterprise Type"]["condition"])
-        # print "Enterprise Type:",erg_product["Enterprise Type"]["condition"]
         if self.enterprise_type_match_status(diary,erg_product):
             self.update_priority_weight("Enterprise Type",erg_product,rulebase_score)
-        #     print "--Ent---", True
-        # else:
-        #     print "--Ent---", False
 
 
 class ICP_Predict(ICP_RULES,ICP_DATA):
@@ -1388,6 +1464,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("icp_prediction_sender", self.interface)
+        self.account_count = 0
         self.applicable_rules_map = {
             "HQ": self.hq_interface,
             "Industry" : self.industry_interface,
@@ -1411,8 +1488,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         }
         data_to_send = {}
         print json.dumps({
-            # "icp_data" : True if any(diary["icp_prediction"].get("icp_data",{}).values()) else False,
-            "mongo_call" : True if diary["icp_prediction"].get("calculated_icp") else False,
+            "info" : "FROM MONGO" if diary["icp_prediction"].get("calculated_icp") else "NO ICP ACCOUNT" if diary["icp_prediction"].get("icp_data",{}).get("default_structure",False) else "ICP ACCOUNT",
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"]
         },indent=4)
@@ -1420,6 +1496,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
         else:
+            self.storeAsmiDataInMongo(diary,instant.get('sources',[]))
             self.modify_blended_intent(diary, data_to_send)
             self.modify_icp_data(diary)
             self.icp_fitment(diary,data_to_send)
@@ -1428,12 +1505,14 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         try:
             # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
+                data_to_send["account_id"] = instant["sfdc_id"]
                 data_to_send = self.get_data_requests(instant, data_to_send)
                 data_to_send["sId"] = instant["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
                 print "Emitted to UI..!!", instant["socket_id"]
             else:
                 for user_data in instant["response_to"]:
+                    data_to_send["account_id"] = user_data["sfdc_id"]
                     data_to_send = self.get_data_requests(user_data, data_to_send)
                     data_to_send["sId"] = user_data["socket_id"]
                     socketIO.emit('propensity_grid_data', data_to_send)
@@ -1447,30 +1526,39 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         data_to_send["propensity_grid_matrix"] = {}
         data_to_send["product_propensity_grid"] = {}
         data_to_send["all_product_names"] = []
+        segment = diary["icp_prediction"]["icp_data"].get("segment","")
+        icp_data = diary["icp_prediction"]["icp_data"]
         try:
             # print "Account_id:",diary["icp_prediction"]["icp_data"]["account_id"]
-            if diary["icp_prediction"]["icp_data"].get("segment","") in ["Enterprise"]:
+            FOUND = []
+            # print "--++---"*7
+            if segment in ["Enterprise","GVS","Next - Gen"] or (segment in ["Service Provider"] and icp_data.get("given_rule",{})):
+                print "RULE BASED FITMENT CALCULATION"
                 for erg_product in list(self.icp_consolidated):
                     if self.region_match_status(diary,erg_product):
                         rulebase_score = {}
                         applicable_rules,rules_blank_cond= self.rulesExtractor(erg_product)
                         # print "--P---",erg_product["Product"], " -->>-- ",erg_product["Region"]
-                        # print "--++---"*7
+                        # print "--select--",json.dumps(applicable_rules,indent =4 )
                         for each_applicable in applicable_rules:
                             self.applicable_rules_map[each_applicable](diary,dict(erg_product),rulebase_score)
                         score,rulebase_score_ = self.return_icp_score(rulebase_score)
+                        # print "score :",score
                         star = self.return_icp_star(erg_product,score)
                         # print "Star :",star
                         # print json.dumps(rulebase_score, indent =2)
                         if star != "0":
                             self.gen_response(diary,erg_product,star, score,rulebase_score_)
-                        # print "--**---"*7
+                        if float(score):FOUND.append(True)
+
                 data_to_send["propensity_grid_matrix"] = {
                     "x": 3,
                     "y": 3
                 }
-            elif diary["icp_prediction"]["icp_data"].get("segment","") in ["MES","Service Provider"]:
+            elif segment in ["MES","Service Provider"]:
+                print "SUGGESTED FITMENT"
                 for p_name,p_bool in diary["icp_prediction"]["icp_data"].get('suggested_products',{}).items():
+                    FOUND.append(True)
                     erg_product = {"Product" : p_name}
                     star = "1" if p_bool else "0"
                     self.gen_response(diary,erg_product,star, 0,{})
@@ -1478,6 +1566,11 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "x": 3,
                     "y": 1
                 }
+            # print "--**---"*7
+            if not FOUND:
+                # print "NO DATA HQ_REGION : ",   diary["icp_prediction"]["icp_data"]["hq_region"]
+                print "NO DATA ACCOUNT ID : ",diary["icp_prediction"]["icp_data"]["account_id"]
+                print "NO DATA SEGMENT : ",segment
         except Exception:
             print traceback.format_exc()
         try:
@@ -1487,33 +1580,80 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
                 if data_to_send["propensity_grid_matrix"].get("y","") != 1:
                     data_to_send["all_product_names"] = list(set(map(lambda x:x['Product'], self.icp_consolidated)) - set(data_to_send["product_propensity_grid"].keys()))
-
-                # print json.dumps({
-                #     "product_propensity_grid" : data_to_send["product_propensity_grid"],
-                #     "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"]
-                #     }, indent =2)
         except Exception:
             print traceback.format_exc()
 
     def loopOnMongoIcpAccount(self):
         mongo_data = []
-        if True:
+        if False:
             try:
                 mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                     "operation":"getICPALLData",
                     }),background = False).result)
             except Exception:
                 print traceback.format_exc()
-        if False:
+        if True:
             mongo_data = [
                 {
-                    "no_of_offices_in_france" : "0", "global_250" : "No", "total_no_of_offices" : "130","hq_country" : "USA", "no_of_offices_in_india" : "1","no_of_offices_in_nordics" : "0",
-                    "account_name" : "Qualys Security Techservices Private Limited", "salesgroup" : "","apac_region_presence_no_of_offices" : "0", "no_of_offices_in_mecaa_region" : "0",
-                    "turnover_mn" : "197.9", "no_of_offices_in_north_america" : "0","no_of_countries" : "130", "no_of_offices_in_hongkong" : "0","account_id" : "00120000018QKW0",
-                    "no_of_offices_in_australia" : "0", "no_of_offices_in_singapore" : "0", "no_of_offices_in_uk" : "0", "no_of_offices_in_japan" : "0", "americas_region_presence_no_of_offices" : "0",
-                    "no_of_offices_in_rest_of_apac" : "0", "no_of_offices_in_south_america" : "0", "no_of_offices_in_rest_of_europe" : "0","remarks" : "",
-                    "segment" : "Enterprise", "account_owner_region" : "India","account_rtm" : "Partner", "europe_region_presence_no_of_offices" : "0","ict_spending__mn" : "",
-                    "employees" : "1001", "et500_yes_no" : "No","industry" : "Information Technology", "no_of_offices_in_germany" : "0", "hq_region" : "India"
+                    "ict_spending__mn" : "55.5",
+                    "tier_sp" : "Others",
+                    "americas_region_presence_no_of_offices" : "0",
+                    "hq_region" : "Americas",
+                    "no_of_offices_in_france" : "0",
+                    "no_of_offices_in_india" : "3",
+                    "total_no_of_offices" : "22",
+                    "hq_country" : "USA",
+                    "no_of_countries" : "18",
+                    "et500_yes_no" : "No",
+                    "mno" : "",
+                    "account_name" : "Syniverse Technologies LLC",
+                    "turnover_mn" : "782",
+                    "local_region" : "Americas",
+                    "no_of_offices_in_mecaa_region" : "0",
+                    "no_of_offices_in_australia" : "0",
+                    "filename" : "Global_India Research_Merged_DeliveryFile_120218",
+                    "no_of_offices_in_north_america" : "0",
+                    "global_250" : "No",
+                    "no_of_offices_in_hongkong" : "0",
+                    "account_id" : "0012000000aBRTd",
+                    "no_of_offices_in_singapore" : "0",
+                    "no_of_offices_in_uk" : "0",
+                    "no_of_offices_in_japan" : "0",
+                    "salesgroup" : "Syniverse Holdings Inc",
+                    "am_region" : "Americas",
+                    "no_of_offices_in_rest_of_europe" : "0",
+                    "remarks" : "34 Cases due to Delivery done in Global_India Research have told us to capture India Locations only",
+                    "segment" : "GVS",
+                    "mvno" : "",
+                    "account_rtm" : "Direct",
+                    # "suggested_products" : {
+                    #     "MOBILE CORE" : true,
+                    #     "GVPN" : false,
+                    #     "GSIP" : true,
+                    #     "MOVE" : true,
+                    #     "MSS" : false,
+                    #     "HOSTING" : false,
+                    #     "DDOS" : true,
+                    #     "GHCC" : false,
+                    #     "Core Network Services" : true,
+                    #     "MMX" : true
+                    # },
+                    "local_country" : "USA",
+                    "employees" : "",
+                    "europe_region_presence_no_of_offices" : "0",
+                    "no_of_offices_in_nordics" : "0",
+                    "no_of_offices_in_rest_of_apac" : "0",
+                    "apac_region_presence_no_of_offices" : "0",
+                    "no_of_offices_in_south_america" : "0",
+                    "modified_log" : [ 
+                        {
+                            "updated" : "782",
+                            "key" : "turnover_mn",
+                            "previous" : "793"
+                        }
+                    ],
+                    "industry" : "Telecom2",
+                    "no_of_offices_in_germany" : "0"
                 }
             ]
         if mongo_data:
@@ -1528,13 +1668,14 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "sfdc_id" : instant["account_id"],
                 }
                 try:
-                    # if diary["icp_prediction"]["icp_data"]["account_id"] not in ["00120000017JqdL"]:
-                    #     continue
+                    icp_asmi = self.getAsmiDataFromMongo(instant["account_id"])
+                    if icp_asmi and icp_asmi["asmi_data"]:
+                        diary["icp_prediction"].update(icp_asmi["asmi_data"])
                     self.modify_icp_data(diary)
                     self.icp_fitment(diary,{})
-                    self.storeInMongo(diary)
+                    self.storeInMongo(diary,{})
                 except Exception:
-                    exception_import_pdb()
+                    exception_import_pdb(diary,"STATUS DUMPER")
 
 if __name__ == '__main__':
     if ASMI_FLOW_CALL:

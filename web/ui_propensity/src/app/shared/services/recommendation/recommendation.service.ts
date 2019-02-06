@@ -10,7 +10,6 @@ export class RecommendationService {
   constructor(private socket: Socket) { }
 
   sendInit(query){
-    
      this.socket.emit("save_user_inputs", query);
    }
 
@@ -19,6 +18,6 @@ export class RecommendationService {
         return this.socket
             .fromEvent("send_competitor_data_to_ui")
             .pipe(map( data => { return data; } ));
-    }
+    } 
 
 }

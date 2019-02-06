@@ -2129,6 +2129,10 @@ ul.m-0.p-0.legend-list li.Qualifying .legend-bg{
 ul.m-0.p-0.legend-list li.Researching .legend-bg{
     background: #de8246;
 }
+ul.m-0.p-0.legend-list li.Unestablished .legend-bg {
+    background: #dfe0e0;
+}
+
 
 .legend-bg {
     display: inline-block;
@@ -3188,6 +3192,7 @@ i.icon {
     border: none !important;
     box-shadow: none !important;
     background: transparent !important;
+    z-index: 3;
 }
 
 .VendorLandscape .AddRecommendation {

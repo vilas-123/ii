@@ -29,7 +29,7 @@ export class PdfViewerComponent implements OnInit , OnDestroy{
 
     ngOnInit() {
       
-    }
+    } 
 
     afterLoadComplete(pdfData: any) {
       // console.log('pdfData',pdfData)

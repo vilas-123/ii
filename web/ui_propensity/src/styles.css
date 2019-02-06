@@ -542,8 +542,8 @@ html {
 }
 
 .home-padd {
-    padding-top: 4%;
-    padding-bottom: 8%;
+    padding-top: 0%;
+    padding-bottom: 40px;
 }
 
 .head-sub-text {
@@ -2128,6 +2128,10 @@ ul.m-0.p-0.legend-list li.Qualifying .legend-bg {
 ul.m-0.p-0.legend-list li.Researching .legend-bg {
     background: #de8246;
 }
+ul.m-0.p-0.legend-list li.Unestablished .legend-bg {
+    background: #dfe0e0;
+}
+
 
 .legend-bg {
     display: inline-block;
@@ -4148,6 +4152,25 @@ div.afterthedeadline-button {
 .feildpadd .ng-select .ng-select-container .ng-value-container .ng-placeholder{
     color: #000000;
 }
+
+.ui.circular.label.customlablecircle{
+    position: absolute;
+    top: 0px;
+    right: 0;
+    font-size: 10px !important;
+    transform: translate(50%,-50%);
+    width: 20px !important;
+    height: 20px !important;
+    min-height: 20px !important;
+    min-width: 20px !important;
+    line-height: 19px;
+    text-align: center !important;
+    padding: 0 !important;
+    border-color: #f13770 !important;
+    background: #f13770 !important;
+}
+
+
 @-webkit-keyframes bounce {
     from,
     20%,
@@ -4342,7 +4365,62 @@ input[type=radio]:checked.rarioInput + label {
 .feildpadd .ng-select .ng-select-container .ng-value-container{
   padding:  10px 0 !important;
 }
+.ui.segment.in.no-segmentstyle{
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    padding-top: 20px !important;
+}
+.ui.segment.in.no-segmentstyle.loading::before{
+    background: linear-gradient(to left, rgba(38, 45, 125, 0.82), rgba(92, 54, 141, 0.82)) !important;
+}
+.ui.loading.segment:after{
+    border-color: #fff1f1 rgba(0,0,0,.25) rgba(0,0,0,.25) rgba(0,0,0,.25) !important;
+}
+.pagination-section{
+    margin-top: 0px;
+}
 
+.pagination-section .ui.pagination.menu .item{
+    min-width: 2em !important;
+    width: auto !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    text-align: center;
+}
+.pagination-section .ui.menu .active.item{
+    background-color: transparent !important;
+}
+.pagination-section .ui.menu .active.item{
+    background-color: rgba(0,0,0,.05) !important;
+}
+.cardRequesBtn{
+    top: 1em !important;
+    right: 1em !important;
+    background: #3856a6 !important;
+    color: #fff !important;
+    padding: 7px !important;
+    font-size: 10px !important;
+    border: 1px solid #3856a6 !important;
+}
+.cardRequesBtn:hover{
+    background: #fff !important;
+    color: #3856a6 !important; 
+    border: 1px solid #3856a6 !important;
+}
+.changbg{
+    background: #fff !important;
+    color: #3ed056 !important; 
+    border: 1px solid #3ed056 !important;
+    cursor: none;
+}
+.changbg:hover{
+    background: #fff !important;
+    color: #3ed056 !important; 
+    border: 1px solid #3ed056 !important;
+    cursor: not-allowed !important;
+}
 @media only screen and (max-width: 768px) {
     .search-result-block {
         min-height: 235px;

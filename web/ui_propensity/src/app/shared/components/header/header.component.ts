@@ -15,6 +15,7 @@ import { ViewChild } from '@angular/core';
 import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
+import { RecommendationService } from '../../services/recommendation/recommendation.service';
 declare function require(path: string); 
 @Component({
   selector: 'app-header',
@@ -44,16 +45,19 @@ export class HeaderComponent implements OnInit, OnDestroy{
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
   isPropensityUrl:boolean = false;
-  goToPropensityHome:boolean = false
-  
+  goToPropensityHome:boolean = false;
+  privType:any = "";
+  requestedCount = 0;
   // public url = 'http://35.230.19.148:7054/autocomplete';
   // public url = 'http://192.168.1.186:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete'; 
   // public url = 'http://115.110.89.110:7054/autocomplete'; 
-
   public search = '';
+  public size:ModalSize = ModalSize.Normal;
+  AccessReqData:any[];
+  AccessReqInterval: any;
+  AccessReqDatatype:boolean = false;
 
-    public size:ModalSize = ModalSize.Normal;
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -62,6 +66,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private opService : OpportunitiesService,
     private route: ActivatedRoute,
     public modalService:SuiModalService,
+    private recommendationService: RecommendationService
 
     )
     {
@@ -82,10 +87,23 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
     }
 
-  // ngOnChanges(changes: SimpleChanges){
-  //   console.log('sdsddd => ',this.route.url)
-  // }
+
+  
+
   ngOnInit() {
+    this.AccessReqData = [];
+    this.AccessReqInterval = setInterval(() => {
+      this.AccessReqData = this.common.getAccesReqData();
+      if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
+        clearInterval(this.AccessReqInterval);
+        console.log('AccessReqData==========>\n',this.AccessReqData);
+        this.setReqCount(this.AccessReqData);
+        if(this.AccessReqData.length > 0){
+          this.AccessReqDatatype = true;
+        }     
+      };
+    }, 500);
+
     // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
     
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
@@ -175,8 +193,52 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }
         }
       });
+  
   }
 
+  setReqCount(arr){
+    arr.map(data => {
+      if(data.access == 'requested'){
+        this.requestedCount ++;
+      };
+    });
+    console.log('requestedCount',this.requestedCount);
+  }
+
+  onAllowChange(i,data,type){
+
+      let obj = {
+        access: type,
+        account_id: data.account_id,
+        account_name: data.account_name,
+        email_id: data.email_id,
+        time: data.time,
+        resolved_by: {
+          access: type,
+          email_id: data.email_id,
+          time: new Date().getTime(),
+          username: data.account_name,
+        },
+        username: data.username
+      }
+
+      this.privType = type;
+      this.requestedCount = 0;
+      this.AccessReqData[i] = obj;
+
+      console.log('new data',this.AccessReqData[i]);
+      console.log('arr',this.AccessReqData);
+      
+
+      let setdatr = {
+        "account_id": data.account_id,
+        'time' : data.time,
+        'email_id': data.email_id,
+        'access':type
+      }
+      this.setReqCount(this.AccessReqData);
+      this.recommendationService.sendInit({ "account_access_action": setdatr, 'page': 'propensity'});
+  }
 
   addMailer(popup:IPopup) {
 
@@ -201,7 +263,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
               popup.close();
               this.mailerpopup = true;
-
           }
       });
   }

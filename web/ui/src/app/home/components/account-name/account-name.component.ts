@@ -59,6 +59,7 @@ export class AccountNameComponent implements OnInit {
   public opportunitieClick(card,accountData) {
     this.currentCard = card;
     this.animateOutCard()
+    this.common.setoppId(accountData.opportunity_id);
     setTimeout (() => {
       this.animateCoverUp(this.currentCard)
     }, 200)

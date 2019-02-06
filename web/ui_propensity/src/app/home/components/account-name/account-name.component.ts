@@ -2,6 +2,8 @@ import { Component, OnInit,SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { Input } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
+import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
 
 @Component({
   selector: 'app-account-name',
@@ -11,7 +13,9 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 export class AccountNameComponent implements OnInit {
   @Input() companies:any;
   @Input() propensity_page:boolean;
-  title = "Your Account";
+  @Input() collectionnum:any;
+  @Input() headingText:any;
+  title:string; 
 
   pageIsOpen = false;
   windowWidth;
@@ -21,20 +25,99 @@ export class AccountNameComponent implements OnInit {
   cards;
   cover:any;
   companyIcon:string; 
- 
-
-  constructor(private router: Router,private common : CommonServiceService) { }
+  
+  maxpage:number = 4;
+  selectedPage:any;
+  currentPage:any = 1;
+  limit:any = 16;
+  companieDataLoading = true;
+  newCompaniersData = [];
+  constructor(private router: Router,
+    private common : CommonServiceService,
+    private oppservice:OpportunitiesService,
+    private recommendationService: RecommendationService) { }
 
   ngOnInit() {
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
     this.cover = document.getElementById('cover');
     this.companyIcon = 'assets/images/company-icon.png';
+    this.selectedPage = 1;
   }
   ngOnChanges(changes: SimpleChanges) {
-    console.log('propensity_page===>',this.propensity_page) 
+    this.title = this.headingText;
+    // console.log('collectionnum aaouut===>',this.collectionnum);
+    if(this.companies.length !== 0 ){
+      this.companieDataLoading = false;
+    }
+    if(!this.common.isEmpty(this.companies)){ 
+      this.newCompaniersData = [];
+      this.companies.forEach(obj => {
+        let account_access = true;
+        let request_sent = false;
+        let clickable = true;
+        if(obj.hasOwnProperty('account_access')){
+          account_access =  obj.account_access;
+          clickable = false;
+        }
+        if(obj.hasOwnProperty('request_sent')){
+          request_sent = obj.request_sent;
+          clickable = false;
+        }
+        let newObjectData = {
+          account_access,
+          account_id: obj.account_id,
+          account_name:obj.account_name,
+          logo_path: obj.logo_path,
+          request_sent,
+          clickable 
+        }
+        this.newCompaniersData.push(newObjectData);
+      });
+
+    }
+  }
+
+  ngDoCheck(): void {
+    if((this.currentPage !== this.selectedPage) && (this.collectionnum !== 0)){
+      let pagenum = this.selectedPage;
+      this.pageUpdate(pagenum);
+      this.currentPage = this.selectedPage;
+    }
+    
   }
   
+  pageUpdate(pagenum){
+   let query = {
+      filters:{
+        offset: (pagenum - 1) * 16,
+        limit: this.limit
+      },
+      page: 'propensity_page'
+    }
+   console.log('sendPageDta send emit',query);
+   this.companieDataLoading = true;
+   this.oppservice.sendInit(query);
+  }
+  
+  noAccessClick(tag){  
+    tag.classList.add('ShowPopUP');
+    console.dir(tag.classList);
+  } 
+
+  sendReq(e,data,i){
+    e.stopPropagation();
+    // console.log('data',{ "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
+    this.newCompaniersData[i] = {
+      account_access:data.account_access,
+      account_id: data.account_id,
+      account_name:data.account_name,
+      logo_path: data.logo_path,
+      request_sent:true,
+      clickable:data.clickable
+    }
+    this.recommendationService.sendInit({ "account_request": true, "account_id": data.account_id, 'page': 'propensity' });
+  }
 
 
   /* When a card is clicked */
@@ -45,18 +128,9 @@ export class AccountNameComponent implements OnInit {
       this.animateCoverUp(this.currentCard)
     }, 200)
 
-    // for normal
-    // setTimeout (() => {
-    //   if(!this.propensity_page){
-    //     this.router.navigate(['/company-details/'+accountData.account_id]);
-    //   }else{
-    //     this.router.navigate(['/propensity/'+accountData.account_id]);
-    //   }
-    // }, 500);
-
-    // only for Propensity
     setTimeout (() => {
         this.router.navigate(['/'+accountData.account_id]);
+        this.common.setAccountId(accountData.account_id);
     }, 500);
   }
 

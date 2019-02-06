@@ -140,7 +140,7 @@ class IctSender(object):
         try:
             data_key = filter(lambda key : "ict@#@upvote:" in key , data_dict.keys())
             diff_proc = ["country_segment_list"]
-            ignore_it = ["source_link","country_segment_list"]
+            ignore_it = ["source_link","country_segment_list","byFunction"]
             if data_key:
                 data_key = data_key[0]
                 for key in data_dict[data_key]:
@@ -176,7 +176,7 @@ class IctSender(object):
 
     def changeFormat(self,key_data):
         try:
-            ignore_it = ["source_link","country_segment_list"]
+            ignore_it = ["source_link","country_segment_list","byFunction"]
             if isinstance(key_data,dict):
                 sel_keys = filter(lambda key : key not in ignore_it , key_data)
                 if sel_keys:
@@ -204,6 +204,25 @@ class IctSender(object):
                         sources_present.append(record["source_name"])
 
         return sources_present
+
+
+    def valueFormat(self,data_Visualize_dict):
+        try:
+            for keys in ["byFunction","byChannel"]:
+                data_ = {}
+                data_ = data_Visualize_dict.get(keys,[])
+                for each in data_:
+                    if each['name'] in ["Total ICT Expenditure"]:
+                        total_value = each['value'] if each.get('value','') else each.get('y')
+                        each.update({'y':total_value})
+                        each.update({'value':''})
+                    else:
+                        value  = str(each['value']).replace(',','')
+                        each.update({'value':value})
+                data_Visualize_dict[keys] =  data_
+        except Exception as e:
+            print("Error in valueFormat:",traceback.format_exc(e))
+        return data_Visualize_dict
 
     def main(self, job, gearman_job):
         print "Call received"
@@ -296,8 +315,7 @@ class IctSender(object):
 
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
-
-
+            data_Visualize_dict =  self.valueFormat(data_Visualize_dict)
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
 
@@ -340,7 +358,6 @@ class IctSender(object):
                                 dict_value =  dict_value[0].get(key_to_pick,"")
                         except Exception:
                             dict_value=''
-
                         ui_data = {"channel":channel,
                                    "company_id": comp_id,
                                    "company_data" : data_Visualize_dict,
@@ -375,6 +392,7 @@ class IctSender(object):
                         else:
                             if json_data.get("page","") == "propensity_page":
                                 print "\tCall sent to get data requests"
+                                ui_data["account_id"] = socket_data["company_data"][0].get("SFAccounts_Id","") if socket_data.get("company_data",[]) else ""
                                 ui_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                                     "operation":"getPropensityDataRequests",
                                     "account_id": json_data["company_data"][0]["SFAccounts_Id"],

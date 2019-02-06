@@ -26,8 +26,8 @@ class SearchListProvider(object):
 
 
     def searchListCreater(self, gjob, gdata):
+        print "JOB INITIALISE"
         json_data = json.loads(gdata.data)
-        print "RECIEVER DATA : ",json.dumps(json_data,indent = 4)
         unique_id = json_data["uId"] + "_" + str(json_data["timestamp"])
         json_data["unique_id"] = unique_id
         company_id = ""
@@ -42,7 +42,9 @@ class SearchListProvider(object):
         try:
             for company_dict in companies_list:
                 search_data = self.mongo_obj.get_company_dict(company_dict["SFAccounts_Id"], company_dict["SFAccounts_Name"])
-                if not search_data:
+                if not search_data or json_data.get("failed_status",False): #failed_status is to send a company forcefully to nameresolution again
+                    if search_data:
+                        print "Exists in failed name resolution DB"
                     mongo_data_found.append(False)
                     companies_to_crawl.append(company_dict)
                 elif search_data:
@@ -60,7 +62,7 @@ class SearchListProvider(object):
             json_data["intermediate_results"] = results
             json_data["search_resources"] = {}
             if not all(mongo_data_found) and json_data["companies_list"]:
-                print "CRAWLING : ", self.print_table(companies_to_crawl)
+                # print "CRAWLING : ", self.print_table(companies_to_crawl)
                 json_data["companies_list"]  = companies_to_crawl
                 for company in companies_to_crawl:
                     print "CRAWLING COMPANY_NAME : ",company["company_name"]
@@ -86,7 +88,7 @@ class SearchListProvider(object):
         try:
             json_data["results"] = deepcopy(json_data["intermediate_results"])
             json_data["intermediate_results"] = []
-            print "SENDER : ", self.print_table(json_data["companies_list"])
+            # print "SENDER : ", self.print_table(json_data["companies_list"])
             print ":::-----CALL TO SENDER------::::"
             self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps([json_data]), background= True)
         except Exception as e:

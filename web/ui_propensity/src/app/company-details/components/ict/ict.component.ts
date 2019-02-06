@@ -25,7 +25,8 @@ export class IctComponent implements OnChanges {
     plugins: {
       labels: {
         render: function (args) {
-          return  args.value+'%';
+          // return  args.value+'%';
+          return  args.value;
         },
         fontSize: 8,
         fontColor: '#333',
@@ -51,9 +52,9 @@ export class IctComponent implements OnChanges {
   subSegmentArr = <any>[];
   recommendationData = {};
   functionTotal: any;
-
+ 
   constructor(private common: CommonServiceService) {
-  } 
+  }
 
   ngOnChanges(changes: SimpleChanges){
 
@@ -78,42 +79,9 @@ export class IctComponent implements OnChanges {
     if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('bySegment')){
       this.createTable(this.ictDatas.company_data.bySegment,'');
     }
-
-        //  // Define a plugin to provide data labels
-        // new Chart.plugins.register({
-        //   afterDatasetsDraw: function(chart) {
-        //     var ctx = chart.ctx;
-        //     chart.data.datasets.forEach(function(dataset, i) {
-        //       console.log('dataset=============>',dataset,i)
-
-        //       var meta = chart.getDatasetMeta(i);
-        //       if (!meta.hidden) {
-        //         meta.data.forEach(function(element, index) {
-        //           // Draw the text in black, with the specified font
-        //           ctx.fillStyle = '#333';
-
-        //           var fontSize = 12;
-        //           var fontStyle = '300';
-        //           var fontFamily = 'regular-font';
-        //           // ctx.font = Chart.helpers.fontString(fontSize, fontStyle, fontFamily);
-
-        //           // Just naively convert to string for now
-        //           var dataString = dataset.data[index].toString();
-
-        //           // Make sure alignment settings are correct
-        //           ctx.textAlign = 'center';
-        //           ctx.textBaseline = 'middle';
-
-        //           var padding = 5;
-        //           var position = element.tooltipPosition();
-        //           ctx.fillText(dataString, position.x, position.y - (fontSize / 2) - padding + 10);
-        //         });
-        //       }else{
-        //         ctx.fillText("", "", "");
-        //       }
-        //     });
-        //   }
-        // });
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('widget_data') && this.ictDatas.widget_data.hasOwnProperty('total_ict_expenditure')){
+      this.functionTotal = this.ictDatas.widget_data.total_ict_expenditure;
+    }
 
 
   }
@@ -164,12 +132,12 @@ export class IctComponent implements OnChanges {
   }
 
   public channelDataInit(e) {
+    this.channelChartLabels = [];
+    this.channelChartData = [];
     for (let j = 0; j < e.length; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
-        this.channelChartData.push(e[j].y);
-      }else{        
-        this.functionTotal = e[j].y;
+        this.channelChartData.push(e[j].value);
       }
     }
 
@@ -182,14 +150,13 @@ export class IctComponent implements OnChanges {
   }
 
   public functionDataInit(e) {
-
+    this.functionChartLabels = [];
+    this.functionChartData = [];
     for ( let  j = 0; j < e.length ; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.functionChartLabels.push(e[j].name);
 
-        this.functionChartData.push(e[j].y);
-      }else{
-        this.functionTotal = e[j].y;
+        this.functionChartData.push(e[j].value);
       }
 
     }

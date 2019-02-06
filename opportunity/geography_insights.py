@@ -686,7 +686,6 @@ class GeoInsights(object):
         return product_list
 
     def get_financial_year(self, datestring):
-        returnstr = ""
         current_date = datetime.today().date()
         check_date = datetime.strptime(datestring, "%Y-%m-%d")
         financial_year_start_date = datetime.strptime(str(current_date.year) + "-04-01","%Y-%m-%d").date()
@@ -702,6 +701,8 @@ class GeoInsights(object):
             returnstr = "Current Year"
         elif prev_start_date <= check_date <= prev_end_date:
             returnstr = "Previous Year"
+        else:
+            returnstr = "Prior to FY " + str(prev_end_date.year - 1) + "-" + str(prev_end_date.year)[-2:]
         return returnstr
 
     def get_mongo_switch(self, field_name):

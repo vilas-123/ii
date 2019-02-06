@@ -111,7 +111,7 @@ popupPlacement="bottom right"
 
                         <span *ngFor="let row of matrixData[yAxis[i]][j]" >
 
-                            <span class="ui label customdiv" suiPopup [popupTemplate]="popupTemplate"  popupTrigger="outsideClick"  popupPlacement="bottom left" *ngIf="row.product">
+                            <span class="ui label customdiv" suiPopup [popupTemplate]="popupTemplate"  popupTrigger="outsideClick"  popupPlacement="bottom left" *ngIf="row.product" (click)="sendTrackStatus($event,'Product Affinity Matrix')">
                                 <span suiPopup popupText="{{row.product}}"
                                  [ngStyle]="{'background':  row.color == 'red' ? '#ffff' : (row.color == 'green' ? '#2bea4a' : '#fff'),
                                              'color':  row.color == 'red' ? '#333' : (row.color == 'green' ? '#333' : '#333')}">

@@ -1,0 +1,9 @@
+{
+        "india": ["ind","india", "indian"], "europe": ["eu",
+        "european union", "europe"], "americas": ["america", "american",
+        "americas"], "apac": ["apac", "asia pacific"],
+        "mecaa": ["mecaa", "mecca", "meccan"], "mena": ["mena"], "africa":["africa", "african"],
+        "sri lanka": ["sri lanka", "lanka", "srilanka"], "imea": ["imea",
+        "india, middle east and africa", "middle east and africa"],
+        "sea/anz": ["sea/anz", "anz", "sea"], "nam": ["nam"],
+        "south africa": ["south africa", "south african"], "other": ["other", "others"]}

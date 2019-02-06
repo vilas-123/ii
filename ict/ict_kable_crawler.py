@@ -160,13 +160,13 @@ class IctKableCrawler(Helper):
         except Exception as e:
             print "\n Error in ICT scrap : ", traceback.format_exc()
         return jsonFormat,jsonFormat_raw
-    
+
     def dataCheckStatus(self, data):
        status = False
        if isinstance(data,list) and [each for each in data if each.get('y','')]:status=True
        if isinstance(data,dict ) and {key:val for key,val in data.items() if val.get('value','') or [each.get('value') for each in val.get('subSegment',{}) if each.get('value')]} : status=True
        return status
-    
+
     def ictKableCrawler(self, job, gearman_job):
         json_data = json.loads(gearman_job.data)
         data_Visualize_dict = {}
@@ -196,7 +196,7 @@ class IctKableCrawler(Helper):
             "source_link" : []
         }
         json_data["fresh_data"] = True
-        
+
         try:
             if "company_data" in json_data:
                 company_dict = json_data["company_data"]
@@ -211,7 +211,7 @@ class IctKableCrawler(Helper):
                     else:
                         source = "Kable"
                 print "company name :",query_name
-                
+
                 data_from_mongo = self.mongo_obj.getKableExcelData(SFAccountName)
                 if data_from_mongo:
                     total_value = data_from_mongo['ICT budget 2018 (US$m)'] if data_from_mongo['ICT budget 2018 (US$m)'] else ''
@@ -221,9 +221,9 @@ class IctKableCrawler(Helper):
                     data_kable_excel_dict["byChannel"] = [{'name': k.replace('(US$m)','').strip(),'value':str(round(float(v),2)) if v else '','y':str(round((round(float(v),2)/total_value)*100,2)) if v and total_value else ''} for k,v in data_from_mongo.get('By channel',{}).items()]
                     bySegmentDict = [{'name': k.replace('(US$m)','').strip(),'value':str(round(float(v),2)) if v else ''} for k,v in data_from_mongo.get('By Segment',{}).items()]
                     bySegmentDict = {each.get('name',''): {'subSegment' : [] ,'value': each.get('value','')} for each in bySegmentDict}
-                    
+
                     data_kable_excel_dict["byFunction"].append({"name":'Total ICT Expenditure',"y":total_value})
-                    
+
                     keys_to_pick = {'Network and communications':'Communications services','Hardware (including Cloud IaaS)':'Hardware','Software (including Cloud SaaS)':'Software','Consulting':'Consulting','ICT services':'IT services','Other':'Other'}
                     keys_mapping = {'Hardware (including Cloud IaaS)':'Hardware','Software (including Cloud SaaS)':'Software (By Segment)','ICT services':'ICT Services'}
                     temp = {}
@@ -231,7 +231,7 @@ class IctKableCrawler(Helper):
                         temp[keys_to_pick.get(key,'')] = value
                         subSegment_key = keys_mapping.get(key,'') if key in keys_mapping else key
                         temp[keys_to_pick.get(key,'')]["subSegment"] = [{'name': k.replace('(US$m)','').strip(),'value':str(round(float(v),2)) if v else ''} for k,v in data_from_mongo.get(subSegment_key,{}).items()]
-                        
+
                     data_kable_excel_dict["bySegment"] = temp
                     if not self.dataCheckStatus(data_kable_excel_dict["byFunction"]): data_kable_excel_dict["byFunction"] = []
                     if not self.dataCheckStatus(data_kable_excel_dict["byChannel"]): data_kable_excel_dict["byChannel"] = []
@@ -240,10 +240,8 @@ class IctKableCrawler(Helper):
                     byFunction_status = self.dataCheckStatus(data_kable_excel_dict["byFunction"])
                     byChannel_status = self.dataCheckStatus(data_kable_excel_dict["byChannel"])
                     bySegment_status = self.dataCheckStatus(temp)
-                    
                     data_kable_excel_dict["source_link"] = [data_from_mongo['ICT Link 1']] if data_from_mongo['ICT Link 1'] else []
-                    
-                
+
                 if not any(data_kable_excel_dict.values()):
                     print "\nData not found in Excel DB."
                     kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
@@ -263,9 +261,9 @@ class IctKableCrawler(Helper):
                         self.mongo_obj.storeCompanyData(data_to_dump)
                         processed_dict = self.ict_data_transformation.main(jsonFormat)
                         data_Visualize_dict = self.display_data.main(processed_dict,source)
-                        
+
                 data_Visualize_dict = {k: data_kable_excel_dict[k] if data_kable_excel_dict.get(k,{} if k=="bySegment" else [])  else data_Visualize_dict.get(k,{} if k=="bySegment" else [])  for k in ["byFunction","byChannel","bySegment","source_link"]}
-                
+
                 if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) and ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) and ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
                     data_Visualize_dict = {}
                     print "no data found"
@@ -277,7 +275,6 @@ class IctKableCrawler(Helper):
                                 "collection_name" : self.config["ict_collection"],"company_id" : comp_id,
                                 "company_name" : original_company_name,
                                 "company_data" : company_data}
-
         except Exception as e:
             print "\n Error in ICT main : ", traceback.format_exc()
             print "ERROR !!! data not sent"

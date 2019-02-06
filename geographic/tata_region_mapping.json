@@ -13,7 +13,6 @@
         "algeria",
         "uganda",
         "botswana",
-        "tanzania",
         "zimbabwe",
         "mozambique",
         "central african republic",
@@ -32,6 +31,7 @@
         "libya",
         "burkina faso",
         "sudan",
+        "south sudan",
         "cameroon",
         "niger",
         "liberia",
@@ -42,6 +42,10 @@
         "burundi",
         "cote divoire",
         "congo, repulblic of the congo",
+        "congo",
+        "democratic republic of the congo",
+        "republic of the congo",
+        "tanzania",
         "tanzania (united republic)",
         "reunion island"
     ],
@@ -57,11 +61,14 @@
         "u.s. virgin islands",
         "u.s",
         "u.s.",
+        "usa",
         "mississauga",
         "united states of america",
         "united states",
         "netherlands antilles",
         "trinidad and tobago",
+        "trinidad",
+        "tobago",
         "el salvador",
         "chile",
         "belize",
@@ -93,7 +100,9 @@
         "guam",
         "united states",
         "the bahamas",
-        "country of curacao"
+        "country of curacao",
+        "bahamas",
+        "curacao"
     ],
     "apac" : [
         "singapore",
@@ -128,7 +137,9 @@
         "brunei darussalam",
         "macao",
         "burma",
-        "micronesia (federated states)"
+        "micronesia (federated states)",
+        "micronesia",
+        "north korea"
     ],
     "europe" : [
         "netherlands",
@@ -188,7 +199,7 @@
         "south africa"
     ],
     "mecca" : [
-        "ebanon",
+        "lebanon",
         "turkmenistan",
         "iran",
         "kuwait",

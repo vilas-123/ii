@@ -127,7 +127,8 @@ class OverviewSender(object):
                         "tab_label" : "overview",
                         "channel" : instant["channel"],
                         "socket_id" : instant["socket_id"],
-                        "grouped_socket_id":grouped_socket_id
+                        "grouped_socket_id":grouped_socket_id,
+                        "update_flag": update_flag
                 }
                 print "::::::::::CALL TO PPT WORKER:::::::::::"
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)

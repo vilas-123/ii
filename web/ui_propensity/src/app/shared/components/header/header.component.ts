@@ -206,29 +206,39 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   onAllowChange(i,data,type){
-    if(this.privType !== type){
-      
-      this.privType = type;
+
       let obj = {
         access: type,
         account_id: data.account_id,
         account_name: data.account_name,
         email_id: data.email_id,
         time: data.time,
+        resolved_by: {
+          access: type,
+          email_id: data.email_id,
+          time: new Date().getTime(),
+          username: data.account_name,
+        },
         username: data.username
       }
+
+      this.privType = type;
+      this.requestedCount = 0;
+      this.AccessReqData[i] = obj;
+
+      console.log('new data',this.AccessReqData[i]);
+      console.log('arr',this.AccessReqData);
+      
+
       let setdatr = {
         "account_id": data.account_id,
         'time' : data.time,
         'email_id': data.email_id,
         'access':type
       }
-
-      this.requestedCount = 0;
-      this.AccessReqData[i] = obj;
       this.setReqCount(this.AccessReqData);
       this.recommendationService.sendInit({ "account_access_action": setdatr, 'page': 'propensity'});
-    }
+
     
   }
 

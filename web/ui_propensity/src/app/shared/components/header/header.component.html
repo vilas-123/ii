@@ -62,17 +62,49 @@
                               <td>
                                 <div class="w-100 customBtngroup grouped fields" #parentdiv>
                                   <!-- {{row.access}} -->
-                                    <input type="radio" class="rarioInput"
-                                    value="Allow" id="Allow{{i}}" hidden
-                                    [checked]="row.access == 'granted' && row.access !== 'requested'"
-                                    (click)="onAllowChange(i,row,'granted')">
-                                    <label class="ui button mini" for="Allow{{i}}" >Allow</label>
+                                    <span *ngIf="!(row.access == 'granted' && row.access !== 'requested');else AllowChecked">
+                                      <input type="radio" class="rarioInput"
+                                      value="Allow" id="Allow{{i}}" hidden
+                                      [checked]="row.access == 'granted' && row.access !== 'requested'"
+                                      (change)="onAllowChange(i,row,'granted')">
+                                      <label class="ui button mini" for="Allow{{i}}">Allow </label>
+                                    </span>
 
-                                    <input type="radio" class="rarioInput" 
-                                    value="Deny" id="Deny{{i}}" hidden 
-                                    [checked]="row.access == 'denied' && row.access !== 'requested'" 
-                                    (click)="onAllowChange(i,row,'denied')">
-                                    <label class="ui button mini" for="Deny{{i}}" >Deny</label>
+                                    <ng-template let-popup #AllowChecked>
+                                      <input type="radio" class="rarioInput"
+                                      value="Allow" id="Allow{{i}}" hidden
+                                      [checked]="row.access == 'granted' && row.access !== 'requested'"
+                                      (change)="onAllowChange(i,row,'granted')">
+                                      <label class="ui button mini" for="Allow{{i}}" 
+                                      suiPopup #popup="suiPopup" [popupTemplate]="AllowBY" 
+                                      popupPlacement="bottom right">Allow </label>
+                                      <ng-template let-popup #AllowBY>
+                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}
+                                      </ng-template>
+                                    </ng-template>
+                                    
+                                  
+                                    <span *ngIf="!(row.access == 'denied' && row.access !== 'requested');else DenyChecked">
+                                      <input type="radio" class="rarioInput" 
+                                      value="Deny" id="Deny{{i}}" hidden 
+                                      [checked]="row.access == 'denied' && row.access !== 'requested'" 
+                                      (change)="onAllowChange(i,row,'denied')">
+                                      <label class="ui button mini" for="Deny{{i}}">Deny</label>
+                                    </span>
+                                    <ng-template let-popup #DenyChecked>
+                                      <input type="radio" class="rarioInput" 
+                                      value="Deny" id="Deny{{i}}" hidden 
+                                      [checked]="row.access == 'denied' && row.access !== 'requested'" 
+                                      (change)="onAllowChange(i,row,'denied')">
+                                      <label class="ui button mini" for="Deny{{i}}" 
+                                      suiPopup #popup="suiPopup" [popupTemplate]="DenyBY" 
+                                      popupPlacement="bottom right">Deny</label>
+                                      <ng-template let-popup #DenyBY >
+                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}
+                                      </ng-template>
+                                    </ng-template>
+
+                                    
 
                                 </div>
                               </td>

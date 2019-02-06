@@ -202,7 +202,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
         this.requestedCount ++;
       };
     });
-    console.log('requestedCount',this.requestedCount);
   }
 
   onAllowChange(i,data,type){
@@ -225,10 +224,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.privType = type;
       this.requestedCount = 0;
       this.AccessReqData[i] = obj;
-
-      console.log('new data',this.AccessReqData[i]);
-      console.log('arr',this.AccessReqData);
-      
 
       let setdatr = {
         "account_id": data.account_id,

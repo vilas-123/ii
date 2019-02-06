@@ -327,7 +327,8 @@ class SWOTSender(object):
                 "ppt_name" : each_instant["timestamp"],
                 "tab_label" : "swot",
                 "channel" : each_instant["channel"],
-                "grouped_socket_id" : instant["response_to"]
+                "grouped_socket_id" : instant["response_to"],
+                "update_flag": diary["data_changed"]
             }
             diary["ppt_call_sent"] = True
             self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
@@ -351,6 +352,7 @@ class SWOTSender(object):
             coverage_data['source_file_name'] = each_instant.get("source_file_name","")
         self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True )
         print "coverage call sent ...."
+
     def interface(self,_,g_obj):
         print "call received ......"
         instant =  json.loads(g_obj.data)

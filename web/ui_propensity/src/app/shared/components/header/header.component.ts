@@ -238,8 +238,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
       this.setReqCount(this.AccessReqData);
       this.recommendationService.sendInit({ "account_access_action": setdatr, 'page': 'propensity'});
-
-    
   }
 
   addMailer(popup:IPopup) {

@@ -38,7 +38,7 @@ export class PropensityChartComponent implements OnInit {
   addnewClick = true;
   hideAddFrom = true;
   hideRemoveFrom = true;
-  hideModifyFrom = true;
+  hideModifyFrom = true; 
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,

@@ -3192,6 +3192,7 @@ i.icon {
     border: none !important;
     box-shadow: none !important;
     background: transparent !important;
+    z-index: 3;
 }
 
 .VendorLandscape .AddRecommendation {
@@ -3277,7 +3278,7 @@ i.icon {
 }
 
 /* 
-  .cc-section .mat-chip-list-wrapper{
+  .cc-section .mat-chip-list-wrapper{ 
     min-height: 40px !important;
   }
   .Senttoblock input.mat-input-element{

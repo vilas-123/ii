@@ -97,6 +97,17 @@ export class PropensityHomeComponent implements OnInit {
                 }else{
                   this.headingText = "Your Accounts";
                 }
+
+                if(msg.hasOwnProperty('access_requests') && !this.common.isEmpty(msg.access_requests)){ 
+                  // console.log('access_requests',msg.access_requests);
+                  let AccData =[];
+                  AccData = msg.access_requests;
+                  this.common.setAccesReqData(AccData);
+                }else{
+                  let AccData =[];
+                  this.common.setAccesReqData(AccData);
+                }
+
                   
               } else {
                 this.common.changeMsgType(true);

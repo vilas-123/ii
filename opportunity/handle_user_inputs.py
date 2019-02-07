@@ -314,7 +314,6 @@ class UserInputs(object):
             opportunity_id = json_data["opportunity_id"]
             data_dict = json_data["competitor_request"]
             call_type = data_dict["operation"]
-            print json_data
             data_to_save = {
                 "competitor_name": data_dict.get("competitor_name",""),
                 "product_name": data_dict.get("product_name",""),
@@ -407,6 +406,44 @@ class UserInputs(object):
         except Exception as e:
             print "Error in save_propensity_requests:\n", traceback.format_exc(), e
 
+    def handle_propensity_account_requests(self, json_data):
+        print "Propensity Account Access Request"
+        try:
+            user_details = {
+                "email_id": json_data["email"].strip().lower(),
+                "username": json_data["username"],
+                "time": int(time.time() * 1000)
+                }
+            index_name = "account_id_email_index"
+            collection_name = "account_access"
+            collection = self.mongo_obj.sfdc_db[collection_name]
+            if collection_name in self.mongo_obj.sfdc_db.collection_names():
+                index_info = collection.index_information()
+                if index_name not in index_info.keys():
+                    collection.create_index([("account_id", self.mongo_obj.mongo_db_ascending), ("email_id", self.mongo_obj.mongo_db_ascending)], name=index_name, unique=True)
+                    print "created index: ", index_name
+            else:
+                collection.create_index([("account_id", self.mongo_obj.mongo_db_ascending), ("email_id", self.mongo_obj.mongo_db_ascending)], name=index_name, unique=True)
+                print "created index: ", index_name
+
+            if json_data.get("account_access_action",{}):
+                access_action = json_data["account_access_action"]
+                new_access_val = access_action.pop("access")
+                user_details.update({"access": new_access_val})
+                collection.update_one(
+                    access_action,
+                    {"$set":{
+                        "access": new_access_val,
+                        "resolved_by": user_details
+                        }
+                    })
+            else:
+                data_to_save = {"account_id": json_data["account_id"], "access": "requested"}
+                data_to_save.update(user_details)
+                collection.insert(data_to_save)
+        except Exception as e:
+            print "Error in in save_propensity_account_requests:\n", traceback.format_exc(), e
+
     def save_feedback(self, json_data):
         try:
             delete_keys = ["uId", "userId", "user_type"]
@@ -477,6 +514,9 @@ class UserInputs(object):
                     self.save_propensity_requests(json_data)
                 else:
                     self.save_opportunity_requests(json_data)
+
+            if json_data.get("page","") == "propensity" and (json_data.get("account_request", False) or json_data.get("account_access_action",{})):
+                self.handle_propensity_account_requests(json_data)
 
             if json_data.get("feedback_data", {}) or json_data.get("product_feedback",{}):
                 self.save_feedback(json_data)

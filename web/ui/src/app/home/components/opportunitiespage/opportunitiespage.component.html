@@ -406,19 +406,19 @@
                     <!--===================list===============-->
                     <div class="news-list">
                        <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
-                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="openpdf();openPanel('detailed_view')">
+                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="openpdf('competitorTag');openPanel('detailed_view')">
                             {{detailed_view_statement}}
                           </li>
-                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="openpdf();openPanel('market_movements_questions')">
+                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="openpdf('competitorTag');openPanel('market_movements_questions')">
                             {{market_movements_questions_statement}}
                           </li>
-                          <li *ngIf="region_question" class="ng-star-inserted pointer color-fff" style="margin-bottom:8px !important;" (click)="setQustion(region_question_data.file_path,region_question_data.page_num)">
+                          <li *ngIf="region_question" class="ng-star-inserted pointer color-fff" style="margin-bottom:8px !important;" (click)="setQustion(region_question_data.file_path,region_question_data.page_num);sendTrackStatus('competitorTag')">
                             {{region_question_statement}}
 
                           </li>
                         </ul>
                     </div>
-                    <div class="arrow forexpamd-bottom-left absolute white pointer" (click)="openpdf()">
+                    <div class="arrow forexpamd-bottom-left absolute white pointer" (click)="openpdf('competitorTag')">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                         <defs>
                           <style>
@@ -615,7 +615,7 @@
                                                   (input)="NumberNotFound($event.target.value)">
                                           </div>
                                           <div class="results"></div>
-                                      </div>
+                                      </div> 
                                   </div>
                                   <div class="w-100" *ngIf="path != ''">
                                       <pdf-viewer 
@@ -664,7 +664,7 @@
                           <div class="dotlist-msg">{{chase.title}}</div>
                           <div class="dotlist-detail">
                             <span class="dotlisted-name color-fff">
-                              <a [href]="chase.link" target="_blank" class="color-fff">Go to Asset</a>
+                              <a [href]="chase.link" target="_blank" class="color-fff" (click)="sendTrackStatus('Chase content')">Go to Asset</a>
                             </span>
                           </div>
                         </div>
@@ -943,7 +943,10 @@
             <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;">
               <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(casestudiesTag,'open', 'casestudiesTag')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
-                    <span class="color-fff lh-28">Case Studies</span><br>
+                    <span class="color-fff lh-28">Case Studies</span>
+                    <a class="recommendationIsThere pointer" *ngIf='(recommendationData && (recommendationData["case_studies"]["recommendations"].length || recommendationData["case_studies"]["recommendations_length"]))'>
+                      <img suiPopup popupText='{{ recommendationData["case_studies"]["recommendations_length"] }} Recommendation' popupPlacement="right" [src]="starpath" alt="">
+                    </a>
                     <!-- <span class="new-point color-fff" *ngIf="case_studies">
                       <a class="ui mini empty circular label light-red" id="point-status"></a> {{case_studies.length}} NEW
                     </span> -->
@@ -972,11 +975,17 @@
               </div>
               <div id="slideSection" class="slidehide">
                 <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(casestudiesTag,'close', 'casestudiesTag')">&times;</div>
+                
+               
+                
                 <div class="ui one column grid">
                   <div class="column">
-                      <div class="card-header color-black head-common-padd" style="padding-top:10px">
+                      <div class="card-header color-black head-common-padd">
                         <span class="color-light-red">Case Studies</span>
                       </div>
+                      <div class="w-100 " style="padding:0 0px;">
+                          <app-recommendation [recommendations] = 'recommendationData["case_studies"]' (valueChange)="displayHotTip($event)"></app-recommendation>
+                        </div>
                       <table class="ui celled table">
                         <thead>
                           <tr>
@@ -1123,7 +1132,7 @@
 
                 <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="shoeRelationpop">
                   <div class="ui doubling stackable grid container"  id="container">
-                    <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
+                    <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" >
                     <div class="ui segment h-100 white-bg in">
                       <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="showpop()">&times;</div>
                       <div class="card-header color-fff head-common-padd"><span class="color-light-red">Relationship Analysis</span></div>
@@ -1283,7 +1292,7 @@
         </div>
     </div>
     </div>
-  </div>
+  </div> 
  
  
 

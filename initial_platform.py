@@ -1,6 +1,9 @@
 import json
+import time
+import MySQLdb
 import traceback
 from copy import deepcopy
+import pathos.pools as pool
 from itertools import islice
 from datetime import datetime
 from collections import Counter
@@ -32,6 +35,9 @@ class InitialPlatform(object):
             "account_names": "sfdc_name",
             "product_names": "product_type"
             }
+        self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
+        self.db.ping(True)
+        self.cursor = self.db.cursor()
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("landing_page_data",self.get_insights)
 
@@ -49,7 +55,7 @@ class InitialPlatform(object):
             else:
                 if json_data.get("page","") == "propensity_page":
                     print "propensity_page call"
-                    insights_data = self.get_propensity_companies(person_email)
+                    insights_data = self.get_propensity_companies(json_data)
                 else:
                     insights_data = self.get_opp_owner_page(json_data, person_email)
 
@@ -67,41 +73,106 @@ class InitialPlatform(object):
             print "Exception in get_insights:\n", traceback.format_exc(),e
         return json.dumps({})
 
-    def get_propensity_companies(self, person_email):
+    def get_propensity_companies(self, json_data):
+        person_email = json_data["email_id"]
+        heading = "Your Accounts"
         insights_data = {"companies": []}
+        companies_data = []
+        a = time.time()
         try:
-            company_names = self.propensity_access_collection.distinct("Account Name",{
-                "Customer Type": {"$nin":["SMB","GVS"]},
-                "$or":[
-                    {"Account Owner: Email":{"$regex":"^" + person_email + "$", "$options":"i"}},
-                    {"Email":{"$regex":"^" + person_email + "$", "$options":"i"}}
-                ]})
+            if json_data["user_type"] == "analyst":
+                companies_data, heading = self.get_trending_companies(json_data)
+                access_requests = self.mongo_obj.get_access_requests(json_data)
+                insights_data["access_requests"] = sorted(sum(access_requests.values(),[]), key=lambda x:x.get("time",0), reverse=True)
+            else:
+                mongo_doc = self.mongo_obj.get_landing_page_data(person_email, "propensity_page")
+                companies_data = mongo_doc.get("companies", [])
+                if not companies_data:
+                    company_names = self.propensity_access_collection.distinct("Account Name",{
+                        "Customer Type": {"$nin":["SMB","GVS"]},
+                        "$or":[
+                            {"Account Owner: Email":{"$regex":"^" + person_email + "$", "$options":"i"}},
+                            {"Email":{"$regex":"^" + person_email + "$", "$options":"i"}}
+                            ]})
+                    valid_company_names = list(set(self.all_icp_companies) & set(company_names))
+                    companies_data = list(self.sfaccounts_collection.aggregate([
+                        {"$match":{"Name":{"$in":valid_company_names}}},
+                        {"$sort":{"LastModifiedDate":-1}},
+                        {"$project":{
+                            "_id": 0,
+                            "account_id": "$Id",
+                            "account_name": "$Name"
+                            }}
+                        ]))
+                    company_id_list = map(lambda x:x["account_id"], companies_data)
+                    valid_ids = self.mongo_obj.sfdc_rule_validation(company_id_list)
+                    companies_data = filter(lambda x:x["account_id"] in valid_ids, companies_data)
+                    if companies_data:
+                        data_to_save = {"email_id": person_email, "companies": companies_data}
+                        self.mongo_obj.save_landing_page_data(data_to_save, "propensity_page")
 
-            valid_company_names = list(set(self.all_icp_companies) & set(company_names))
-            companies_data = list(self.sfaccounts_collection.aggregate([
-                {"$match":{"Name":{"$in":valid_company_names}}},
-                {"$sort":{"No_of_Opportunities_Closed_Won__c":-1}},
+                if companies_data:
+                    insights_data["count"] = len(companies_data)
+                    companies_data = self.sampling(companies_data, json_data.get("filters",{}), "propensity")
+                else:
+                    companies_data, heading = self.get_trending_companies(json_data)
+                    companies_data = self.mongo_obj.handle_account_access(json_data, companies_data)
+
+            print "Time 1: ", time.time()-a, len(companies_data)
+            p = pool.ThreadPool(4)
+            companies_data = p.map(self.get_logo, companies_data)
+            insights_data["companies"] = companies_data
+            insights_data["heading"] = heading
+            print "Time 2: ", time.time()-a
+        except Exception as e:
+            print "Error in get_propensity_companies:\n", traceback.format_exc(), e
+        return insights_data
+
+    def get_logo(self, comp_data):
+        company_dict = self.mongo_obj.get_company_dict(comp_data["account_id"], comp_data["account_name"])
+        comp_data["logo_path"] = self.logo_crawler.get_image_link(company_dict) if company_dict else ""
+        return comp_data
+
+    def get_trending_companies(self, json_data):
+        trending_companies = []
+        account_ids = []
+        heading = "Trending Accounts"
+        try:
+            if json_data["user_type"] == "analyst":
+                sql_query = "SELECT accountId, COUNT(*) AS search_count FROM trackv2_logs JOIN userDb ON trackv2_logs.user_id = userDb.id WHERE trackv2_logs.page = 'propensity_page' AND userDb.id = {user_id} GROUP BY trackv2_logs.accountId ORDER BY search_count DESC".format(user_id=json_data["user_id"])
+                account_ids = self.get_sql_results(sql_query)
+
+            if account_ids:
+                heading = "Your Most Searched Accounts"
+            else:
+                sql_query = "SELECT accountId, COUNT(*) AS search_count FROM trackv2_logs WHERE page = 'propensity_page' GROUP BY accountId ORDER BY search_count DESC"
+                account_ids = self.get_sql_results(sql_query)
+
+            trending_companies = list(self.sfaccounts_collection.aggregate([
+                {"$match":{"Id":{"$in":account_ids}}},
+                {"$addFields": {"sort_order": {"$indexOfArray": [account_ids, "$Id"]}}},
+                {"$sort": {"sort_order": 1}},
                 {"$project":{
                     "_id": 0,
                     "account_id": "$Id",
                     "account_name": "$Name"
                     }}
                 ]))
-            print "\t====>", person_email, len(company_names), len(companies_data)
-            companies_data = companies_data[:20]
-            for each in companies_data:
-                company_dict = self.mongo_obj.get_company_dict(each["account_id"], each["account_name"])
-                each["logo_path"] = self.logo_crawler.get_image_link(company_dict) if company_dict else ""
-
-            insights_data["companies"] = sorted(companies_data, key=lambda x:x["logo_path"], reverse=True)
         except Exception as e:
-            print "Error in get_propensity_companies:\n", traceback.format_exc(), e
-        return insights_data
+            print "Error in get_most_search_companies:\n", traceback.format_exc(), e
+        return trending_companies, heading
+
+    def get_sql_results(self, sql_query):
+        self.cursor.execute(sql_query)
+        sql_results = self.cursor.fetchall()[:4]
+        self.db.commit()
+        sql_results = map(lambda x:x[0], sql_results)
+        return sql_results
 
     def get_opp_owner_page(self, json_data, person_email):
         insights_data = {}
         try:
-            insights_data = self.mongo_obj.get_landing_page_data(person_email)
+            insights_data = self.mongo_obj.get_landing_page_data(person_email, "opportunity_page")
             if not insights_data:
                 opportunity_info = self.sfdeals_collection.aggregate([
                     {"$match": {"Opportunity_Owner_Email__c":person_email}},
@@ -151,7 +222,7 @@ class InitialPlatform(object):
                     # insights_data["all_statistics"] = self.get_general_stats(insights_data)
 
                     insights_data["email_id"] = person_email
-                    self.mongo_obj.save_landing_page_data(insights_data)
+                    self.mongo_obj.save_landing_page_data(insights_data, "opportunity_page")
                     for company in insights_data["companies"]:
                         if "opportunity_details" in company:
                             del company["opportunity_details"]
@@ -366,9 +437,9 @@ class InitialPlatform(object):
     def filter_keys(self, key_name):
         return dict(filter(lambda x:x[0] != key_name, self.filters_mapping.items())).values()
 
-    def sampling(self, data_list, filter_inputs):
+    def sampling(self, data_list, filter_inputs, page="opportunity"):
         offset = filter_inputs.get("offset",0)
-        limit = filter_inputs.get("limit",10)
+        limit = filter_inputs.get("limit",10) if page == "opportunity" else filter_inputs.get("limit",16)
         return list(islice(islice(data_list, offset, None), limit))
 
     def add_dicts(self, dict1, dict2):

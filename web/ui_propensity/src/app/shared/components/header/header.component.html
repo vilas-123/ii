@@ -26,6 +26,97 @@
               </div>
             </div> 
             <div class="pull-right user-detail">
+
+                <button class="ui button headCustomBtn relative"
+                  style="margin-right: 12px !important;"
+                  suiPopup #popup="suiPopup" [popupTemplate]="AccessReq" 
+                  popupTrigger="outsideClick" popupPlacement="bottom right" 
+                  *ngIf="AccessReqDatatype">
+                    Access Requests
+                    <a class="ui red circular label customlablecircle" *ngIf="requestedCount">{{requestedCount}}</a>
+                </button>
+  
+                <ng-template let-popup #AccessReq>
+                    <div class="content fixht" *ngIf="AccessReqData.length > 0" style="margin-top: 30px;">
+                        <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+                        <table  class="ui small table headsticky" style="width:530px;margin-top: 1px !important" >
+                          <thead>
+                            <tr>
+                              <th>Email Id </th>
+                              <th>Account Name</th>
+                              <th>Day & Time</th>
+                              <th style="text-align:center">Action</th>
+                            </tr>
+                          </thead> 
+                          <tbody>
+                            <tr *ngFor="let row of AccessReqData; index as i;">
+                              <td>
+                                  <span suiPopup popupText="{{row.email_id}}" popupPlacement="bottom">{{row.email_id | truncate:15 }}</span>
+                              </td>
+                              <td>
+                                  <span suiPopup popupText="{{row.account_name}}" popupPlacement="bottom">{{row.account_name | truncate:15 }}</span>
+                              </td>
+                              <td>
+                                  <span>{{row.time | date :'medium'}}</span>
+                              </td>
+                              <td>
+                                <div class="w-100 customBtngroup grouped fields" #parentdiv>
+                                  <!-- {{row.access}} -->
+                                    <span *ngIf="!(row.access == 'granted' && row.access !== 'requested');else AllowChecked">
+                                      <input type="radio" class="rarioInput"
+                                      value="Allow" id="Allow{{i}}" hidden
+                                      [checked]="row.access == 'granted' && row.access !== 'requested'"
+                                      (change)="onAllowChange(i,row,'granted')">
+                                      <label class="ui button mini" for="Allow{{i}}">Allow </label>
+                                    </span>
+
+                                    <ng-template let-popup #AllowChecked>
+                                      <input type="radio" class="rarioInput"
+                                      value="Allow" id="Allow{{i}}" hidden
+                                      [checked]="row.access == 'granted' && row.access !== 'requested'"
+                                      (change)="onAllowChange(i,row,'granted')">
+                                      <label class="ui button mini" for="Allow{{i}}" 
+                                      suiPopup #popup="suiPopup" [popupTemplate]="AllowBY" 
+                                      popupPlacement="bottom right">Allow </label>
+                                      <ng-template let-popup #AllowBY>
+                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}
+                                      </ng-template>
+                                    </ng-template>
+                                    
+                                  
+                                    <span *ngIf="!(row.access == 'denied' && row.access !== 'requested');else DenyChecked">
+                                      <input type="radio" class="rarioInput" 
+                                      value="Deny" id="Deny{{i}}" hidden 
+                                      [checked]="row.access == 'denied' && row.access !== 'requested'" 
+                                      (change)="onAllowChange(i,row,'denied')">
+                                      <label class="ui button mini" for="Deny{{i}}">Deny</label>
+                                    </span>
+                                    <ng-template let-popup #DenyChecked>
+                                      <input type="radio" class="rarioInput" 
+                                      value="Deny" id="Deny{{i}}" hidden 
+                                      [checked]="row.access == 'denied' && row.access !== 'requested'" 
+                                      (change)="onAllowChange(i,row,'denied')">
+                                      <label class="ui button mini" for="Deny{{i}}" 
+                                      suiPopup #popup="suiPopup" [popupTemplate]="DenyBY" 
+                                      popupPlacement="bottom right">Deny</label>
+                                      <ng-template let-popup #DenyBY >
+                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}
+                                      </ng-template>
+                                    </ng-template>
+
+                                    
+
+                                </div>
+                              </td>
+                            </tr>
+      
+                          </tbody>
+                        </table>
+                      </div>
+                </ng-template>
+
+
+
               <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a>
               <ng-template let-popup #popupTemplate>
                 <div class="ui active dimmer" *ngIf="mainLoader">

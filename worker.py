@@ -49,7 +49,7 @@ class Runner(object):
                         self.gm_client.submit_job(str(self.config["refresh_call"]), json.dumps(json_data), background= True)
                         print "Call to finalizer"
                     else:
-                        companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], json_data["email_id"]).values(),[])
+                        companies_list = sum(self.comp_extractor_obj.getCompany(json_data).values(),[])
                         companies_list = self.add_ordered_search_names(companies_list)
                         json_data["companies_list"] = companies_list
                         self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
@@ -64,7 +64,7 @@ class Runner(object):
                     print "Call to propensity worker..."
                 else:
                     if "account_id" not in json_data:
-                        companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], json_data["email_id"]).values(),[])
+                        companies_list = sum(self.comp_extractor_obj.getCompany(json_data).values(),[])
                     else:
                         sfdc_doc = self.sfdc_companies.find_one({"SFAccounts_Id":json_data["account_id"]},{"_id":0})
                         if not sfdc_doc:
@@ -86,6 +86,7 @@ class Runner(object):
             search_names = []
             country_present_name = self.cleaner_obj.synonymsMatch(company_dict["company_name"], True, country_flag=False)
             search_names.append(company_dict["company_name"])
+            if company_dict.get("SFAccounts_Name","") not in search_names: search_names.append(company_dict.get("SFAccounts_Name",""))
             if country_present_name not in search_names: search_names.append(country_present_name)
             if company_dict["stripped_name"] not in search_names: search_names.append(company_dict["stripped_name"])
             variations = sorted(company_dict["variations"], key=len, reverse=True)

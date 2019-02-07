@@ -55,7 +55,8 @@ export class AccountNameComponent implements OnInit {
       this.companies.forEach(obj => {
         let account_access = true;
         let request_sent = false;
-        let clickable = true;
+        let request_denied = false;
+        let clickable = true; 
         if(obj.hasOwnProperty('account_access')){
           account_access =  obj.account_access;
           clickable = false;
@@ -64,15 +65,21 @@ export class AccountNameComponent implements OnInit {
           request_sent = obj.request_sent;
           clickable = false;
         }
+        if(obj.hasOwnProperty('request_denied')){
+          request_denied = obj.request_denied;
+          clickable = false;
+        }
         let newObjectData = {
           account_access,
           account_id: obj.account_id,
           account_name:obj.account_name,
           logo_path: obj.logo_path,
           request_sent,
+          request_denied,
           clickable 
         }
         this.newCompaniersData.push(newObjectData);
+        // console.log('newCompaniersData',this.newCompaniersData);
       });
 
     }
@@ -95,14 +102,14 @@ export class AccountNameComponent implements OnInit {
       },
       page: 'propensity_page'
     }
-   console.log('sendPageDta send emit',query);
+  //  console.log('sendPageDta send emit',query);
    this.companieDataLoading = true;
    this.oppservice.sendInit(query);
   }
   
   noAccessClick(tag){  
     tag.classList.add('ShowPopUP');
-    console.dir(tag.classList);
+    // console.dir(tag.classList);
   } 
 
   sendReq(e,data,i){

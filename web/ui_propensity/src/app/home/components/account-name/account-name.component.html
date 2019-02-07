@@ -12,7 +12,7 @@
           [(page)]="selectedPage">
         </sui-pagination>
       </div>
-    </div>
+    </div> 
 
 
     <div class="doubling stackable four column ui grid mx-0">
@@ -20,9 +20,14 @@
        
         <div class="search-result-block bg-fff rounded w-100 pull-left">
           <div #noAccess class="noAccess" *ngIf="!accountData.clickable" (click)="noAccessClick(noAccess)">
-             <button class="ui button absolute cardRequesBtn mini" [ngClass]="{changbg: accountData.request_sent}">
+             <button class="ui button absolute cardRequesBtn mini" [ngClass]="{changbg: accountData.request_sent,Denied: accountData.request_denied}" >
                <span *ngIf="accountData.request_sent;else reqtag">Request Sent</span>
-               <ng-template #reqtag><span (click)="sendReq($event,accountData,i)">Request Access </span></ng-template>
+               <ng-template #reqtag>
+                <span *ngIf="accountData.request_denied;else Denied">Access Denied</span>
+                <ng-template #Denied>
+                    <span (click)="sendReq($event,accountData,i)">Request Access </span>
+                </ng-template>
+              </ng-template>
              </button>
           </div>
           <div class="w-100 pull-left pointer"
@@ -58,26 +63,6 @@
               </div>
             </div>
           </div>
-
-          <!-- <div class="w-100 pointer" (click)="accountData.opportunity_page_flag && opportunitieClick(columnAnim1,accountData)" *ngIf="!propensity_page">
-              <div class="search-bottom-section w-100 pull-left">
-                <div class="opportunties-head search-heads" >Your Opportunities in pipeline for this account.</div>
-                <div class="opportunties-head-val search-heads-vall search-heads-vall-num pull-left pointer"
-                        *ngIf="accountData.opportunity_page_flag;else noopportunity" >
-                      {{accountData.opportunities_in_pipelines}}
-                </div>
-                <ng-template #noopportunity>
-                    <div suiPopup popupText="Opportunity Data not available" class="opportunties-head-val search-heads-vall search-heads-vall-num pull-left notallowed" >
-                    {{accountData.opportunities_in_pipelines}}
-                  </div>
-                </ng-template>
-              </div>
-            </div>
-              
-              <div class="arrow bottom-left absolute black hover-blue pointer" 
-                  [ngClass]="{notallowed: !accountData.opportunity_page_flag}"  *ngIf="!propensity_page">
-                  <svg height="13" viewBox="0 0 18 13" width="18" xmlns="http://www.w3.org/2000/svg"><defs><style> .cls-1 { fill: #4c4c4c; fill-rule: evenodd; } </style></defs><path class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" data-name="Forma 1 copy 15" id="Forma_1_copy_15"></path></svg> -->
-          <!-- </div> -->
         </div>
       </div>
     </div>

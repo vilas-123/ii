@@ -60,7 +60,7 @@ export class PropensityHomeComponent implements OnInit {
     }
     
     
-    console.log('this.headerService.initType',this.headerService.initType);
+    // console.log('this.headerService.initType',this.headerService.initType);
     
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
@@ -82,7 +82,7 @@ export class PropensityHomeComponent implements OnInit {
                 if(!this.common.isEmpty(msg.page) && msg.page == 'propensity_page'){
                   this.propensity_page = true;
                 }else{
-                  this.propensity_page = false;
+                  this.propensity_page = false; 
                 }
                 if(msg.hasOwnProperty('count')){ 
                   this.collectionnum = msg.count;

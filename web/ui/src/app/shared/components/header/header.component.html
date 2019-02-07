@@ -21,7 +21,7 @@
                 (taSelected)="sendQuery($event)"> 
                 <i class="search icon menu-search-icon"></i>
                 <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
-              </div>
+              </div> 
 
               <!-- <ng-template #itemTpl let-result class="list-item">
                 <div class="bg-danger">
@@ -81,7 +81,7 @@
               </button>
             </div>
 
-            <!-- PPT section -->
+            <!-- PPT  section -->
               
             <div class="pull-right user-detail">
               <ng-template let-popup #PPTTemplate >
@@ -97,7 +97,7 @@
                         <button [ngClass]="btnClases" (click)="generatePPT(popup,'generate');" style="margin-bottom: 14px !important;">Generate</button>
                       </div>
                       <ng-template #regenerate>
-                          <button [ngClass]="btnClases" (click)="generatePPT(popup,'Regenerate');" style="margin-right: 10px !important;margin-bottom: 14px !important;" >Regenerate</button>
+                          <button [ngClass]="btnClases" (click)="generatePPT(popup,'Regenerate');" style="margin-right: 10px !important;margin-bottom: 14px !important;" *ngIf="data_changed">Regenerate</button>
                           <button [ngClass]="btnClases" (click)="generatePPT(popup,'Partial');" style="margin-right: 10px !important;margin-bottom: 14px !important;" >Download</button>
                           <!-- <a class="link-btn" [href]="pptPath" target="blank"  style="margin-bottom: 14px !important;display: inline-block" >Download</a>   -->
                       </ng-template>

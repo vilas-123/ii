@@ -377,6 +377,7 @@ class Opportunity(object):
         return chase_content
 
     def get_case_studies(self, data_dict):
+        case_studies_data = {}
         case_studies = []
         try:
             all_product_names = self.competitor_obj.get_current_lob_products(data_dict)
@@ -406,9 +407,11 @@ class Opportunity(object):
                             study_doc["text_quote"] = i
                     del study_doc["customer_quotes"]
                     case_studies.append(study_doc)
+            if case_studies:
+                case_studies_data['case_links'] = case_studies
         except Exception as e:
             print "Error in get_case_studies:\n", traceback.format_exc(), e
-        return case_studies
+        return case_studies_data
 
     def get_predictive_data(self, account_id):
         predictive_data = {}

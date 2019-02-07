@@ -7697,7 +7697,6 @@ var HeaderComponent = /** @class */ (function () {
             }
             ;
         });
-        console.log('requestedCount', this.requestedCount);
     };
     HeaderComponent.prototype.onAllowChange = function (i, data, type) {
         var obj = {
@@ -7717,8 +7716,6 @@ var HeaderComponent = /** @class */ (function () {
         this.privType = type;
         this.requestedCount = 0;
         this.AccessReqData[i] = obj;
-        console.log('new data', this.AccessReqData[i]);
-        console.log('arr', this.AccessReqData);
         var setdatr = {
             "account_id": data.account_id,
             'time': data.time,

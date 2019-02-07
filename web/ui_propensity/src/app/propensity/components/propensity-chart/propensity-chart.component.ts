@@ -51,6 +51,8 @@ export class PropensityChartComponent implements OnInit {
   }
 
   sendTrackStatus(e,tag){    
+  console.log(tag);
+  
     e.stopPropagation();
     this.route.params.subscribe((params: Params) => {
       if(params['id']){

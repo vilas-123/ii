@@ -62,9 +62,12 @@ class OpportunitySender(object):
                 if mongo_doc:
                     recommendations = mongo_doc[0]
                     for widget_key, statement_list in recommendations.items():
-                        opp_data.setdefault(widget_key,{}).setdefault("analyst_recommendations",[]).extend(statement_list)
+                        try:
+                            opp_data.setdefault(widget_key,{}).setdefault("analyst_recommendations",[]).extend(statement_list)
+                        except Exception as e:
+                            print "Error in adding recommendations: ", e, widget_key
         except Exception as e:
-            print "Error in get_analyst_recommendations:\n", traceback.format_exc(), e, opp_data[widget_key]
+            print "Error in get_analyst_recommendations:\n", traceback.format_exc(), e
 
     def extract_statements(self, opp_data):
         all_statements = {}

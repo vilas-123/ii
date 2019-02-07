@@ -30,6 +30,11 @@ class WeeklyCron(object):
         print "------"*10
         new_accounts = []
         try:
+            print "Deleting landing_page_data..."
+            landing_page_collection = self.resolution_obj.mongo_db["tata_company_data"]["landing_page_data"]
+            landing_page_collection.drop()
+            print "landing_page_data dropped successfully..!!"
+
             print "Updating MongoDB.."
             sfdc_companies_ids = self.resolution_obj.sfdc_companies.distinct("SFAccounts_Id")
             autocomplete_file = "autocomplete_data.json"

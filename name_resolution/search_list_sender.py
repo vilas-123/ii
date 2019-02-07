@@ -186,7 +186,7 @@ class Sender(object):
                     domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top300_domains_collection"]
                 else:
                     domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top7000_domains_collection"]
-                    
+
                 sfdc_name = company_dict["SFAccounts_Name"]
                 company_name = company_dict["company_name"]
                 stripped_name = company_dict["stripped_name"]
@@ -238,7 +238,7 @@ class Sender(object):
         except Exception as e:
             print "Error in get_comp_mapping:\n", traceback.format_exc(), e
         return mapping_dict
-    
+
     def feedbackCall(self, gjob, gdata):
         try :
             json_data = json.loads(gdata.data)
@@ -264,43 +264,52 @@ class Sender(object):
         landing_page_companies = []
         try:
             email_id = json_data["email_id"]
-            user_specific_stats = self.mongo_obj.get_landing_page_data(email_id)
-            # print json.dumps(user_specific_stats, indent=4)
-            pipelined_opportunities = {i["account_id"]: i for i in user_specific_stats.get("companies",[])}
-            for company in companies:
-                if company["SFAccounts_Id"] in pipelined_opportunities:
-                    company_data = pipelined_opportunities[company["SFAccounts_Id"]]
-                    if "opportunity_details" in company_data: del company_data["opportunity_details"]
-                    landing_page_companies.append(company_data)
-                else:
-                    landing_page_companies.append({
-                        "company_info": {
-                            "city": company["city"],
-                            "company_name": company["company_name"],
-                            "country": company["country"]
-                            },
-                        "opportunities_in_pipelines": 0,
-                        "logo_path": company.get("logo_path",""),
+            if json_data.get("page", "") == "propensity_page":
+                for company in companies:
+                    logo_path = "../../../" + (company["logo_path"] if company.get("logo_path","") else "logo_images/company.jpg")
+                    data_to_append = {
+                        "logo_path": logo_path,
                         "account_id": company["SFAccounts_Id"],
-                        "account_name": company["SFAccounts_Name"],
-                        "opportunity_page_flag": self.opportunity_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
-                        })
+                        "account_name": company["SFAccounts_Name"]
+                        }
+                    landing_page_companies.append(data_to_append)
 
+                if json_data["user_type"] != "analyst":
+                    landing_page_companies = self.mongo_obj.handle_account_access(json_data, landing_page_companies)
+                landing_data = {"companies":landing_page_companies, "heading": "Search Results"}
+            else:
+                user_specific_stats = self.mongo_obj.get_landing_page_data(email_id)
+                # print json.dumps(user_specific_stats, indent=4)
+                pipelined_opportunities = {i["account_id"]: i for i in user_specific_stats.get("companies",[])}
+                for company in companies:
+                    if company["SFAccounts_Id"] in pipelined_opportunities:
+                        company_data = pipelined_opportunities[company["SFAccounts_Id"]]
+                        if "opportunity_details" in company_data: del company_data["opportunity_details"]
+                        landing_page_companies.append(company_data)
+                    else:
+                        landing_page_companies.append({
+                            "company_info": {
+                                "city": company["city"],
+                                "company_name": company["company_name"],
+                                "country": company["country"]
+                                },
+                            "opportunities_in_pipelines": 0,
+                            "logo_path": company.get("logo_path",""),
+                            "account_id": company["SFAccounts_Id"],
+                            "account_name": company["SFAccounts_Name"],
+                            "opportunity_page_flag": self.opportunity_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
+                            })
 
-            for i in landing_page_companies:
-                if i["opportunity_page_flag"]:
-                    opportunities = self.opportunity_obj.get_opportunities(i["account_id"], email_id)
-                    i["opportunity_id"] = opportunities[0]["opportunity_id"]
-                if not i["logo_path"]:
-                    i["logo_path"] = "logo_images/company.jpg"
-                i["logo_path"] = "../../../" + i["logo_path"]
+                for i in landing_page_companies:
+                    if i["opportunity_page_flag"]:
+                        opportunities = self.opportunity_obj.get_opportunities(i["account_id"], email_id)
+                        i["opportunity_id"] = opportunities[0]["opportunity_id"]
+                    if not i["logo_path"]:
+                        i["logo_path"] = "logo_images/company.jpg"
+                    i["logo_path"] = "../../../" + i["logo_path"]
+                landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
         except Exception as e:
             print "Error in get_user_companies:\n", traceback.format_exc(),e
-        landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
-        if json_data.get("page", "") == "propensity_page":
-            print "propensity_page call"
-            del landing_data["user_statistics"]
-            landing_data["companies"] = map(lambda comp_dict: dict(filter(lambda y:y[0] in ["account_id", "account_name", "logo_path"], comp_dict.items())), landing_data["companies"])
         landing_data.update({"page":json_data.get("page", "")})
         print json.dumps(landing_data, indent=4)
         return landing_data
@@ -512,8 +521,8 @@ class Sender(object):
             self.req_obj_agent3 = pickle.loads(self.getPickleDumpsVal(login_obj.get("agent3","")))
 
         self.gm_client.submit_job(str(self.config["login_request"]), json.dumps({}), background= True)
-    
-    
+
+
 
     def getSearchResourcesKeys(self, sfdc_dict, search_resources):
         search_resources_keys = {}
@@ -526,7 +535,7 @@ class Sender(object):
         except Exception:
             print traceback.format_exc()
         return search_resources_keys
-    
+
     def storeInMongo(self,company_data,timestamp):
         try:
             data_to_mongo = {
@@ -542,7 +551,7 @@ class Sender(object):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-            
+
     def merge_sfdc_data(self,stored_data,merged_data,timestamp):
         try:
             version_data = stored_data.get("version",[])
@@ -556,11 +565,11 @@ class Sender(object):
                         if version_dict["updated"] and version_dict["key"] not in keys_completed:
                             merged_data[outer_key][inner_key] = version_dict["updated"]
                             keys_completed.append(outer_key+"."+inner_key)
-        
+
                         elif not version_dict["updated"] and version_dict["key"] not in keys_completed:
                             merged_data[outer_key].pop(inner_key,None)
                             keys_completed.append(outer_key+"."+inner_key)
-                        
+
                     elif "." not in version_dict["key"] and version_dict["by"] not in ["ASMI"]:
                         key = version_dict["key"]
                         if version_dict["key"] not in keys_completed:
@@ -576,7 +585,7 @@ class Sender(object):
                         version_dict["timestamp"] = timestamp
                         version_dict["by"] = "ASMI"
                         merged_data["version"].append(version_dict)
-                        
+
                 elif isinstance(value,dict):
                     parent_key = key
                     stored_value = stored_data.get(parent_key,{})
@@ -594,7 +603,7 @@ class Sender(object):
                             version_dict["timestamp"] = timestamp
                             version_dict["by"] = "ASMI"
                             merged_data["version"].append(version_dict)
-                    
+
                         elif inner_key in keys_left and inner_key in merged_keys and inner_key not in stored_keys:
                             version_dict["key"] = parent_key+"."+inner_key
                             version_dict["previous"] = ""
@@ -602,7 +611,7 @@ class Sender(object):
                             version_dict["timestamp"] = timestamp
                             version_dict["by"] = "ASMI"
                             merged_data["version"].append(version_dict)
-                        
+
                         elif inner_key in common_keys:
                             merged_value = merged_data[parent_key][inner_key]
                             stored_value = stored_data[parent_key][inner_key]
@@ -617,7 +626,7 @@ class Sender(object):
             self.storeInMongo(stored_data,timestamp)
             merged_data = stored_data
         return merged_data
-    
+
     def main(self, gjob, gdata):
         print "in sender"
         try:
@@ -638,7 +647,7 @@ class Sender(object):
                 search_resources.update(json_data["search_resources"])
             else:
                 companies_list = companies_.values()
-            
+
             if search_resources:
                 for company_dict in companies_list:
                     company_search_results = self.searchResults(company_dict, search_resources)
@@ -660,7 +669,7 @@ class Sender(object):
                     else:
                         print "NEW ACCOUNT"
                         self.mongo_obj.save_company_dict(matched_search_dict_)
-                    
+
                     ######################FAILED NAME RESOLUTION END##############
                     if matched_search_dict["id"] not in map(lambda x:x["id"], results):
                         results.append(matched_search_dict)
@@ -676,12 +685,12 @@ class Sender(object):
                     if company_dict.get("company_name",""):
                         comp_search_resources = deepcopy(search_resources.get(company_dict["company_name"],{}))
                     self.mongo_obj.save_company_search_results(company_dict["SFAccounts_Name"], company_search_results_, {"search_resources" : comp_search_resources})
-    
+
                 if self.display_company_options:
                     for i in reference_results:
                         if i["id"] not in map(lambda x:x["id"], results):
                             results.append(i)
-                            
+
             for json_data in json_data_list:
                 unique_id = json_data["unique_id"]
                 socket_ID = json_data["uId"]
@@ -702,7 +711,7 @@ class Sender(object):
                             "companies.$.company_info": dict(filter(lambda x:x[0] in ["company_name","city","country"],each.items())) if each else {}
                             }}
                         )
-    
+
                 ################# V1 SECTION ############################
                 if json_data["email_id"] == "asmiv1@test.com":
                     if sfdc_companies or results_:
@@ -721,7 +730,7 @@ class Sender(object):
                     landing_page_data.update({"sId":json_data["uId"]})
                     socketIO.emit('landing_page_data', landing_page_data)
                     print "Landing page data emitted..!!"
-    
+
                 if not results_ and channel not in ["SFB","sfb_online"]:
                     coverage_data = {'query':json_data.get('query',''),'channel': 'ui'}
                     if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
@@ -731,7 +740,7 @@ class Sender(object):
         except Exception:
             print "Error in main",traceback.format_exc()
         return json.dumps({})
-    
+
 if __name__ == "__main__":
     print "LOADING ...."
     Sender().gm_worker.work()

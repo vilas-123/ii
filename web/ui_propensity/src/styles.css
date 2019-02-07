@@ -4421,6 +4421,20 @@ input[type=radio]:checked.rarioInput + label {
     border: 1px solid #3ed056 !important;
     cursor: not-allowed !important;
 }
+
+.Denied{
+    background: #fff !important;
+    color: #fd5555 !important; 
+    border: 1px solid #fd5555 !important;
+    cursor: none;
+}
+.Denied:hover{
+    background: #fff !important;
+    color: #fd5555 !important; 
+    border: 1px solid #fd5555 !important;
+    cursor: not-allowed !important;
+}
+
 @media only screen and (max-width: 768px) {
     .search-result-block {
         min-height: 235px;

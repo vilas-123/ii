@@ -142,7 +142,6 @@ export class ProductPropensityGridComponent implements OnInit {
   ngOnInit() {
     let localData = <any>{};
     localData = this.common.getLocalData(0);
-    // console.log('this.currentId', this.currentId);
     this.userType = localData.usertype;
 
     this.route.params.subscribe((params: Params) => {
@@ -225,7 +224,6 @@ export class ProductPropensityGridComponent implements OnInit {
                   if (!this.common.isEmpty(msg.propensity_data.marketing_touch_data)) {
                     this.marketingHasData = true;
                     this.marketingData = msg.propensity_data.marketing_touch_data;
-                    // console.log()
                     this.checkReqData('Marketing Campaings');
                   } else {
                     this.marketingHasData = false;
@@ -240,7 +238,6 @@ export class ProductPropensityGridComponent implements OnInit {
 
                   // to get vendor_data data
                   if (!this.common.isEmpty(msg.propensity_data.vendor_data) && (Object.keys(msg.propensity_data.vendor_data).length >= 1)) {
-                    // console.log("ggg", msg.propensity_data.vendor_data);
                     this.vendorData = msg.propensity_data.vendor_data;
                     this.setVendorData(this.vendorData, false);
                     //show recommendation
@@ -410,14 +407,12 @@ export class ProductPropensityGridComponent implements OnInit {
               }
 
               if (!this.common.isEmpty(msg.propensity_grid_matrix)) {
-                // console.log('propensity_grid_matrix',msg.propensity_grid_matrix)
                 this.matrixOf = msg.propensity_grid_matrix;
               }
 
               if (!this.common.isEmpty(msg.all_product_names)) {
 
                 this.all_product_names = msg.all_product_names;
-                // console.log('all_product_names',this.all_product_names)
               } else {
                 this.all_product_names = [];
               }
@@ -444,15 +439,10 @@ export class ProductPropensityGridComponent implements OnInit {
     // show  feedback popup
     if ((this.chartDataLoaded) && (this.ictDataLoaded) && (this.headerDataLoaded) && (this.cnt == 0)) {
       clearTimeout(this.clearTime);
-      console.log('chartDataLoaded',this.chartDataLoaded);
-      console.log('ictDataLoaded',this.ictDataLoaded);
-      console.log('headerDataLoaded',this.headerDataLoaded);
       this.clearTime = setTimeout(() => {
         this.feedbackPopup = true;
         this.hideFrom = false;
         this.showFromMsg = false;
-        console.log('feedbackPopup',this.feedbackPopup);
-        console.log('ask_feedback',this.ask_feedback);
       }, 30000);
       this.cnt++;
     }
@@ -463,7 +453,6 @@ export class ProductPropensityGridComponent implements OnInit {
     if(!this.newDataReqArr.find(item => item.name == type.name)){
       this.newDataReqArr.push(type);
     }
-    console.log('newDataReqArr',this.newDataReqArr);
   }
 
   checkReqData(type) {
@@ -513,24 +502,20 @@ export class ProductPropensityGridComponent implements OnInit {
   }
 
   checkInputVall(f: NgForm) {
-    // console.log('f',f.value)
     for (let index = 0; index < this.feedbackData.length; index++) {
       const element = f.value["value_" + this.feedbackData[index].key];
       const element1 = f.value["rating_" + this.feedbackData[index].key];
       if ((element != "") || (element1 > 0)) {
         this.SaveType = false;
-        // console.log(' if f',f.value)
         return;
       } else {
         this.SaveType = true;
-        // console.log('esle f',f.value)
       }
     }
   }
 
 
   onSubmit(f: NgForm) {
-    // console.log('==========>',f);
     this.sendFeedBackArr = [];
     for (let index = 0; index < this.feedbackData.length; index++) {
       const element = f.value["value_" + this.feedbackData[index].key];
@@ -573,7 +558,6 @@ export class ProductPropensityGridComponent implements OnInit {
   }
 
   public createContractTable(object) {
-    // console.log('contracts_info_data',object);
     this.contractsKeySelected = [];
     for (const key in object) {
       if (object.hasOwnProperty(key) && (key != "analyst_recommendations") && key != 'data_requests') {

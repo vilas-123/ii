@@ -3278,7 +3278,7 @@ i.icon {
 }
 
 /* 
-  .cc-section .mat-chip-list-wrapper{
+  .cc-section .mat-chip-list-wrapper{ 
     min-height: 40px !important;
   }
   .Senttoblock input.mat-input-element{
@@ -4149,6 +4149,14 @@ div#custom-padd.fullwt{
 }
 #tableCustonStyle:last-child .segemtstyle{
     border-bottom: 1px solid rgba(34,36,38,.15) !important;
+}
+
+.gobackbtn{
+    margin-top: 38px !important;
+    background: transparent !important;
+    border: 2px solid #fff !important;
+    color: #fff !important;
+    font-size: 17px !important;
 }
 
 @media only screen and (max-width: 768px) {

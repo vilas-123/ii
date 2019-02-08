@@ -943,7 +943,10 @@
             <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;">
               <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(casestudiesTag,'open', 'casestudiesTag')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
-                    <span class="color-fff lh-28">Case Studies</span><br>
+                    <span class="color-fff lh-28">Case Studies</span>
+                    <a class="recommendationIsThere pointer" *ngIf='(recommendationData && (recommendationData["case_studies"]["recommendations"].length || recommendationData["case_studies"]["recommendations_length"]))'>
+                      <img suiPopup popupText='{{ recommendationData["case_studies"]["recommendations_length"] }} Recommendation' popupPlacement="right" [src]="starpath" alt="">
+                    </a>
                     <!-- <span class="new-point color-fff" *ngIf="case_studies">
                       <a class="ui mini empty circular label light-red" id="point-status"></a> {{case_studies.length}} NEW
                     </span> -->
@@ -973,15 +976,16 @@
               <div id="slideSection" class="slidehide">
                 <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(casestudiesTag,'close', 'casestudiesTag')">&times;</div>
                 
-                <div class="w-100" style="padding:0 0px;">
-                  <app-recommendation [recommendations] = 'recommendationData["case_studies"]' (valueChange)="displayHotTip($event)"></app-recommendation>
-                </div>
+               
                 
                 <div class="ui one column grid">
                   <div class="column">
-                      <div class="card-header color-black head-common-padd" style="padding-top:10px">
+                      <div class="card-header color-black head-common-padd">
                         <span class="color-light-red">Case Studies</span>
                       </div>
+                      <div class="w-100 " style="padding:0 0px;">
+                          <app-recommendation [recommendations] = 'recommendationData["case_studies"]' (valueChange)="displayHotTip($event)"></app-recommendation>
+                        </div>
                       <table class="ui celled table">
                         <thead>
                           <tr>
@@ -1288,7 +1292,7 @@
         </div>
     </div>
     </div>
-  </div>
+  </div> 
  
  
 

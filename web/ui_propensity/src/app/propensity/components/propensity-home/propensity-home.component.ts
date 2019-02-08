@@ -60,7 +60,6 @@ export class PropensityHomeComponent implements OnInit {
     }
     
     
-    console.log('this.headerService.initType',this.headerService.initType);
     
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
@@ -82,14 +81,12 @@ export class PropensityHomeComponent implements OnInit {
                 if(!this.common.isEmpty(msg.page) && msg.page == 'propensity_page'){
                   this.propensity_page = true;
                 }else{
-                  this.propensity_page = false;
+                  this.propensity_page = false; 
                 }
                 if(msg.hasOwnProperty('count')){ 
                   this.collectionnum = msg.count;
-                  console.log('else');
                 }else{
                   this.collectionnum = 0;
-                  console.log('else');
                 }
 
                 if(msg.hasOwnProperty('heading')){ 
@@ -99,7 +96,6 @@ export class PropensityHomeComponent implements OnInit {
                 }
 
                 if(msg.hasOwnProperty('access_requests') && !this.common.isEmpty(msg.access_requests)){ 
-                  // console.log('access_requests',msg.access_requests);
                   let AccData =[];
                   AccData = msg.access_requests;
                   this.common.setAccesReqData(AccData);

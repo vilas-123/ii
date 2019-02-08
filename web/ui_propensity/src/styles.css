@@ -3848,6 +3848,7 @@ button {
     height: 100%;
     border-radius: .28571429rem !important;
     background: #fff;
+    cursor: pointer;
 }
 
 .headrow {
@@ -4351,6 +4352,7 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     right: 0;
     font-size: 24px;
     color: #ece8ff;
+    cursor: pointer;
 }
 .selectLable{
     position: absolute;

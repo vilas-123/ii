@@ -65,7 +65,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   pptPath: any;
   pptDataloaded: boolean = false;
   count= 0
-  data_changed:boolean = false;
+  data_changed:boolean = true;
 
   pptSubscription : Subscription;
   currentId: string;
@@ -190,6 +190,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }else{
             this.pptSubscription = this.opService.getpptData().subscribe(data => {              
               if(!this.common.isEmpty(data)){
+                
                 let dataId = data['company_id'];
                 
                 this.currentId = this.common.getCompanyId();
@@ -197,7 +198,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   this.showpptBnt = this.common.isEmpty(data['last_generated']);
                   this.ResData = data['last_generated'];
                   this.responseText = data['response'];
-                  this.data_changed = data['data_changed'];
+                  
+                  if(data.hasOwnProperty('data_changed')){
+                    this.data_changed = data['data_changed'];
+                  }else{
+                    this.data_changed = true;
+                  }
+                  
                   this.pptPath = data['last_generated']['path'];
                   this.pptDataloaded = true;
                 }

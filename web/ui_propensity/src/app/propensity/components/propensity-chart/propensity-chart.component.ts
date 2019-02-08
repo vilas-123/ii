@@ -51,8 +51,6 @@ export class PropensityChartComponent implements OnInit {
   }
 
   sendTrackStatus(e,tag){    
-  console.log(tag);
-  
     e.stopPropagation();
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
@@ -69,7 +67,6 @@ export class PropensityChartComponent implements OnInit {
   }
 
   productAction(name,comment,Level,type,popup:IPopup){
-    // console.log(name,comment,Level,type)
     if(type == 'Add'){
       this.hideAddFrom = false;
       setTimeout(() => {
@@ -119,7 +116,6 @@ export class PropensityChartComponent implements OnInit {
     console.dir(e);
   }
   ngOnChanges(changes: SimpleChanges) {
-    // console.log('this.matrixOf====>',this.matrixOf)
     if (!this.common.isEmpty(this.matrixOf)) {
       for (const key in this.matrixOf) {
         if (this.matrixOf.hasOwnProperty(key)) {
@@ -164,8 +160,6 @@ export class PropensityChartComponent implements OnInit {
         matData[i][x] = [{ product: "", tooltip: [],color:''}];
       }
     }
-    // console.log('matData ====>',matData);
-
     return matData;
   }
 

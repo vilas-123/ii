@@ -1442,7 +1442,7 @@ console.log(sql);
 
     this.salesforceAuth = {
         setUser : function(data, cb) {
-            var sql = 'INSERT INTO salesforceAuth (??, ??, ??, ??) VALUES (?, ?, ?)';
+            var sql = 'INSERT INTO salesforceAuth (??, ??, ??) VALUES (?, ?, ?)';
             var params = [
                   "email_id",
                   "access_token",

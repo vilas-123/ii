@@ -4151,6 +4151,14 @@ div#custom-padd.fullwt{
     border-bottom: 1px solid rgba(34,36,38,.15) !important;
 }
 
+.gobackbtn{
+    margin-top: 38px !important;
+    background: transparent !important;
+    border: 2px solid #fff !important;
+    color: #fff !important;
+    font-size: 17px !important;
+}
+
 @media only screen and (max-width: 768px) {
     .search-result-block {
         min-height: 235px;

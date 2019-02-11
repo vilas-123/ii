@@ -3385,6 +3385,7 @@ button {
     border-radius: 0 0 .28571429rem .28571429rem;
     box-shadow: 0 2px 3px 0 rgba(34, 36, 38, .15);
     background: #fff;
+    left: 0;
 }
 .hideThis{
     display: none !important;

@@ -5,14 +5,13 @@ import { NotfoundComponent } from './shared/components/notfound/notfound.compone
 
 
 const routes: Routes = [
-  
+
   {path: '404', component: NotfoundComponent},
   {path: '**', redirectTo: '/404'}
 ];
 
 @NgModule({
-  imports: [ RouterModule.forRoot(routes) ],
+  imports: [ RouterModule.forRoot(routes,{ useHash: true }) ],
 exports: [ RouterModule ]
 })
 export class AppRoutingModule { }
- 

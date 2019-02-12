@@ -73,7 +73,7 @@ class QueryHandler(object):
                     sfdc_names = map(lambda x: {"name": x}, all_person_names)
                     person_name = self.person_identifier.matchPersonName(sfdc_names, query_grams, cleaned_query)
 
-            found_comp_dict = {i["SFAccounts_Id"]:i["SFAccounts_Name"] for i in sum(self.comp_identifier.getCompany(query, "email_id").values(),[])}
+            found_comp_dict = {i["SFAccounts_Id"]:i["SFAccounts_Name"] for i in sum(self.comp_identifier.getCompany({"query":query}).values(),[])}
             for f_acc_id, f_comp_name in found_comp_dict.items():
                 if f_comp_name.strip().lower() == person_name.strip().lower():
                     del found_comp_dict[f_acc_id]
@@ -90,3 +90,5 @@ if __name__ == '__main__':
     obj = QueryHandler()
     print "Waiting for call..."
     obj.gm_worker.work()
+    #qq = obj.extract_names("tell me about mark sunday from oracle corp",{})
+    #print "===>", qq

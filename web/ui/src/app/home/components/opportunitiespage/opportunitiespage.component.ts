@@ -335,6 +335,7 @@ export class OpportunitiespageComponent implements OnInit {
 
     this.allNewsData['analyst_recommendations'] = [];
     this.allNewsData['recommendations_length'] = 0;
+    
     this.intentChart['analyst_recommendations'] = [];
     this.intentChart['recommendations_length'] = 0;
 
@@ -1862,7 +1863,7 @@ export class OpportunitiespageComponent implements OnInit {
     // this.competitorsList['product'] = this.selectedOption;
 
     this.changedProductValue(this.selectedOption);
-  }
+  } 
 
   triggerClick(index, item) {
 

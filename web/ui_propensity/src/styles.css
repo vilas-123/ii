@@ -3381,6 +3381,7 @@ button {
     border-radius: 0 0 .28571429rem .28571429rem;
     box-shadow: 0 2px 3px 0 rgba(34, 36, 38, .15);
     background: #fff;
+    left: 0;
 }
 .ta-item[_ngcontent-c1] {
     cursor: pointer;
@@ -3848,6 +3849,7 @@ button {
     height: 100%;
     border-radius: .28571429rem !important;
     background: #fff;
+    cursor: pointer;
 }
 
 .headrow {
@@ -4351,6 +4353,7 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     right: 0;
     font-size: 24px;
     color: #ece8ff;
+    cursor: pointer;
 }
 .selectLable{
     position: absolute;
@@ -4421,6 +4424,20 @@ input[type=radio]:checked.rarioInput + label {
     border: 1px solid #3ed056 !important;
     cursor: not-allowed !important;
 }
+
+.Denied{
+    background: #fff !important;
+    color: #fd5555 !important; 
+    border: 1px solid #fd5555 !important;
+    cursor: none;
+}
+.Denied:hover{
+    background: #fff !important;
+    color: #fd5555 !important; 
+    border: 1px solid #fd5555 !important;
+    cursor: not-allowed !important;
+}
+
 @media only screen and (max-width: 768px) {
     .search-result-block {
         min-height: 235px;

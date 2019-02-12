@@ -1440,5 +1440,27 @@ console.log(sql);
 
     }
 
+    this.salesforceAuth = {
+        setUser : function(data, cb) {
+            var sql = 'INSERT INTO salesforceAuth (??, ??, ??) VALUES (?, ?, ?)';
+            var params = [
+                  "email_id",
+                  "access_token",
+                  "subscription_days",
+                  data.email_id,
+                  data.access_token,
+                  data.subscription_days,
+            ];
+            getResult(sql, params,0, cb);
+        },
+        getUser : function(data, cb) {
+            var sql = 'SELECT * FROM salesforceAuth WHERE access_token = ?';
+            var params = [
+                  data.access_token,
+            ];
+            getResult(sql, params,0, cb);
+        },
+    }
+
 
 }

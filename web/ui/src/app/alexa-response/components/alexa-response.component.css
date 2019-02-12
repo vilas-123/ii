@@ -77,11 +77,9 @@
     color: #fff;
     font-family: medium-font;
     font-weight: 400;
-    padding: 0;
-    position: absolute;
-    top: -91px;
     text-align: center;
     width: 100%;
+    padding-bottom: 70px;
 }
 .loader-anim{
     width: 146px;

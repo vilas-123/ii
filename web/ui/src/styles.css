@@ -12,7 +12,7 @@ html {
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
     scroll-behavior: smooth;
-} 
+}
 
 @font-face {
     font-family: semibold-font;
@@ -675,7 +675,7 @@ td h5 {
 
 .head-common-padd {
     padding-bottom: 22px;
-    text-transform: capitalize;
+    /* text-transform: capitalize; */
     padding-right: 0px;
 }
 
@@ -853,10 +853,10 @@ ul.ui.list li:before {
     font-weight: 400;
     padding-bottom: 4px;
     font-family: regular-font !important;
-    
+
 }
 .news-list li{
-    padding-top: 0 !important; 
+    padding-top: 0 !important;
 }
 
 .dotlist {
@@ -2028,7 +2028,7 @@ ul.ui.list li:last-child {
     color: #1c3f9a !important;
 }
 .Downloadfilenormalus{
-    margin-right: 10px !important; 
+    margin-right: 10px !important;
 }
 
 .Download-file i {
@@ -3277,7 +3277,7 @@ i.icon {
     padding-right: 14px;
 }
 
-/* 
+/*
   .cc-section .mat-chip-list-wrapper{
     min-height: 40px !important;
   }
@@ -3385,6 +3385,7 @@ button {
     border-radius: 0 0 .28571429rem .28571429rem;
     box-shadow: 0 2px 3px 0 rgba(34, 36, 38, .15);
     background: #fff;
+    left: 0;
 }
 .hideThis{
     display: none !important;
@@ -3463,7 +3464,7 @@ button {
     color: #212121 !important;
 }
 .moreThenOneLOB-block .ui.selection.dropdown{
-    min-width: auto !important; 
+    min-width: auto !important;
 }
 .lob-icon{
     display: inline-block;
@@ -3526,7 +3527,7 @@ button {
     letter-spacing: 1px;
     color: #e8e7eb;
     padding-right: 10px;
-}    
+}
 
 
 .arrow-up::before {
@@ -3593,11 +3594,11 @@ button {
 .ui.popup.transition.visible.right ol{
     margin-top: 6px !important;
     margin-bottom: 6px !important;
-}  
+}
 .CaseStudies-btn{
     padding: 8px 10px !important;
     font-size: 12px !important;
-} 
+}
 .companyinfo-news .AddRecommendation{
     top: 0px;
     right: 41px;
@@ -3674,7 +3675,7 @@ button {
 }
 .PPR-value{
     color: #fff;
-    font-size: 20px; 
+    font-size: 20px;
 }
 .ppr-data{
     padding-top: 16px !important;
@@ -3789,7 +3790,7 @@ button {
     vertical-align: top !important;
     color: #333 !important;
     text-align: right !important;
-}  
+}
 #chart-status{
     margin-right: 6px;
     margin-left: 12px;
@@ -3878,7 +3879,7 @@ button {
     top: 15px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 12px; 
+    font-size: 12px;
 }
 .high{
     color: #fff;
@@ -4013,7 +4014,7 @@ div.afterthedeadline-button{
       -webkit-transform: translate3d(0, 0, 0);
       transform: translate3d(0, 0, 0);
     }
-  
+
     40%,
     43% {
       -webkit-animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
@@ -4021,20 +4022,20 @@ div.afterthedeadline-button{
       -webkit-transform: translate3d(0, -30px, 0);
       transform: translate3d(0, -30px, 0);
     }
-  
+
     70% {
       -webkit-animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
       animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
       -webkit-transform: translate3d(0, -15px, 0);
       transform: translate3d(0, -15px, 0);
     }
-  
+
     90% {
       -webkit-transform: translate3d(0, -4px, 0);
       transform: translate3d(0, -4px, 0);
     }
   }
-  
+
   @keyframes bounce {
     from,
     20%,
@@ -4046,7 +4047,7 @@ div.afterthedeadline-button{
       -webkit-transform: translate3d(0, 0, 0);
       transform: translate3d(0, 0, 0);
     }
-  
+
     40%,
     43% {
       -webkit-animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
@@ -4054,20 +4055,20 @@ div.afterthedeadline-button{
       -webkit-transform: translate3d(0, -30px, 0);
       transform: translate3d(0, -30px, 0);
     }
-  
+
     70% {
       -webkit-animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
       animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
       -webkit-transform: translate3d(0, -15px, 0);
       transform: translate3d(0, -15px, 0);
     }
-  
+
     90% {
       -webkit-transform: translate3d(0, -4px, 0);
       transform: translate3d(0, -4px, 0);
     }
   }
-  
+
   .bounce {
     -webkit-transform-origin: center bottom;
     transform-origin: center bottom;
@@ -4149,6 +4150,14 @@ div#custom-padd.fullwt{
 }
 #tableCustonStyle:last-child .segemtstyle{
     border-bottom: 1px solid rgba(34,36,38,.15) !important;
+}
+
+.gobackbtn{
+    margin-top: 38px !important;
+    background: transparent !important;
+    border: 2px solid #fff !important;
+    color: #fff !important;
+    font-size: 17px !important;
 }
 
 @media only screen and (max-width: 768px) {

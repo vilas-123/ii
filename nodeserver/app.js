@@ -896,9 +896,9 @@ app.get('/ui/v2', function(req,res){
             req.session.type = "analyst"
             req.session.user_id = 4;
             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
-            //if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+            // if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
             //    req.session.email = "vineet.anshuman@tatacommunications.com"
-            //}
+            // }
             // redirect if only if tUrl is present, to preserve # values
             if (req.query.tUrl) {
                 return res.redirect(req.query.tUrl);
@@ -954,9 +954,9 @@ app.get('/ui/propensity', function(req,res){
         }
 
         if (req.session.username && req.session.type ) {
-          //if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
-          //    req.session.email = "vineet.anshuman@tatacommunications.com"
-          //}
+        //   if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+        //      req.session.email = "hemanathan.mani@tatacommunications.com"
+        //   }
             getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
             res.render('asmiv2-propensity', {message: ''});
         }
@@ -1373,6 +1373,59 @@ app.get('/company/:company/:id/:sid', function(req, res) {
 
 });
 
+app.post('/api/set_user', function (req, res) {
+    try {
+        var date = new Date();
+        var input_timestamp = date.getTime();
+        payload = req.query
+        if (!common.isEmpty(payload) && payload.email_id && payload.subscription_days){
+            getStore.salesforceAuth.getUser(payload, function(err, data){
+                if(!common.isEmpty(data) && data[0].access_token){
+                    res.status(200).send(JSON.stringify({"access_token": data[0].access_token}));
+                } else {
+                    var buff = Buffer.from(payload.email_id + "_" + input_timestamp.toString());
+                    payload['access_token'] = buff.toString('base64');
+                    getStore.salesforceAuth.setUser(payload, function(){err, data});
+                    res.status(200).send(JSON.stringify({"access_token": payload['access_token']}));
+                }
+            });
+        } else {
+            res.status(400).send();
+        }
+    } catch(error) {
+        console.log("Error in /api/create_user", error);
+        res.status(500).send()
+    }
+})
+
+app.get('/api/get_user', function (req, res) {
+    try {
+        var oneDay = 24*60*60*1000; // hours*minutes*seconds*milliseconds
+        var current_timestamp = new Date().getTime();
+        payload = req.query
+        if (!common.isEmpty(payload) && payload.access_token){
+            getStore.salesforceAuth.getUser(payload, function(err, data){
+                if(!common.isEmpty(data)){
+                    sub_days = data[0].subscription_days
+                    insert_timestamp = new Date(data[0].insert_time).getTime();
+                    diffDays = Math.round(Math.abs((current_timestamp - insert_timestamp)/(oneDay)));
+                    if (diffDays <= sub_days){
+                        res.status(200).send(JSON.stringify({"access": true, "user_exists":true}));
+                    } else {
+                        res.status(200).send(JSON.stringify({"access": false, "user_exists":true}));
+                    }
+                } else {
+                    res.status(200).send(JSON.stringify({"access": false, "user_exists":false}));
+                }
+            });
+        } else {
+            res.status(400).send();
+        }
+    } catch(error) {
+        console.log("Error in /api/get_user", error);
+        res.status(500).send()
+    }
+})
 
 /*
 * End Fucntionality for routing ------------------------------------------------------------

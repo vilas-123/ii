@@ -52,7 +52,7 @@ export class IctComponent implements OnChanges {
   subSegmentArr = <any>[];
   recommendationData = {};
   functionTotal: any;
-
+ 
   constructor(private common: CommonServiceService) {
   }
 
@@ -132,6 +132,8 @@ export class IctComponent implements OnChanges {
   }
 
   public channelDataInit(e) {
+    this.channelChartLabels = [];
+    this.channelChartData = [];
     for (let j = 0; j < e.length; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
@@ -148,7 +150,8 @@ export class IctComponent implements OnChanges {
   }
 
   public functionDataInit(e) {
-
+    this.functionChartLabels = [];
+    this.functionChartData = [];
     for ( let  j = 0; j < e.length ; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.functionChartLabels.push(e[j].name);
@@ -168,11 +171,11 @@ export class IctComponent implements OnChanges {
   }
 
   public chartClicked(e: any): void {
-    console.log(e);
+    // console.log(e);
   }
 
   public chartHovered(e: any): void {
-    console.log(e);
+    // console.log(e);
   }
 
 

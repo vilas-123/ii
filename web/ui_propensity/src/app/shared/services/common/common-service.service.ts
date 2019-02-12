@@ -12,6 +12,7 @@ export class CommonServiceService {
   vendorRecommendations = <any>[]; 
   contractsInfoRecommendations = <any>[];
   relationshipRecommendations = <any>[];
+  AccReqData: any[];
 
   constructor() {
     this.opportunityPageDataStatus = [];
@@ -68,6 +69,14 @@ export class CommonServiceService {
       localStorage.removeItem("=="+index);
   }
 
+  setAccountId(data){
+    if(data){
+        data = JSON.stringify(data);
+        localStorage.setItem('account_id',data);
+    }
+    // this.CompanyId = data;
+  }
+
   isEmpty(object) {
     // check empty variable
     if(!object)
@@ -85,6 +94,14 @@ export class CommonServiceService {
       }
     }
     return false;
+  }
+
+  setAccesReqData(Data){
+    this.AccReqData = [];
+    this.AccReqData = Data;
+  }
+  getAccesReqData(){
+    return this.AccReqData;
   }
 
 

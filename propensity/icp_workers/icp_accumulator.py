@@ -16,7 +16,8 @@ class ICPAccumulator(object):
             "blended_intent",
             "finance",
             "overview",
-            "vendor_data"
+            "vendor_data",
+            "geography"
             ]
 
     def getStoredData(self, key_in_redis):
@@ -29,11 +30,10 @@ class ICPAccumulator(object):
             redis_data = json.loads(self.redis_obj.get(key_in_redis+self.crawl_link))
         return redis_data
 
-    def getStoredCall(self, key_in_redis, unique_id, instant):
+    def getStoredCall(self, key_in_redis, instant):
         redis_data = {}
         if self.redis_obj.exists(key_in_redis+self.call_link):
             redis_data = json.loads(self.redis_obj.get(key_in_redis+self.call_link))
-        redis_data[unique_id] = instant
         return redis_data
 
     def icpSender(self,instant,redis_data,re_response_to):
@@ -56,21 +56,18 @@ class ICPAccumulator(object):
         instant["sources"] = self.source_names  #important
         key_in_redis = str(instant["company_data"][0]["id"]) + "__" + str(instant["company_data"][0]["SFAccounts_Id"])
         crawler_name = instant.get("source_name","receiver")
-        unique_id = instant["unique_id"]
+        print "received for ", crawler_name
         module_name = instant["module_name"]
+        response_to = self.getStoredCall(key_in_redis,instant)
+        redis_data = self.getStoredData(key_in_redis)
         if crawler_name in ["receiver"]:
             instant["receiver_to_accumulator"] = True
-        response_to = self.getStoredCall(key_in_redis, unique_id, instant)
-        redis_data = self.getStoredData(key_in_redis)
-        print "received for ", crawler_name
-
+            response_to[instant["unique_id"]] = instant
         if crawler_name not in ["receiver"]:
             redis_data["icp_prediction"].update({crawler_name : instant["source_data"]})
             redis_data["crawler_call"].append(crawler_name)
-
-        if unique_id not in redis_data["notified_to_with"]:
-            redis_data["notified_to_with"][unique_id] = []
-
+        if crawler_name in ["receiver"] and instant["unique_id"] not in redis_data["notified_to_with"]:
+            redis_data["notified_to_with"][instant["unique_id"]] = []
         rule_primary = bool(redis_data["crawler_call"])
         if rule_primary:
             re_response_to = {}

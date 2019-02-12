@@ -65,6 +65,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   pptPath: any;
   pptDataloaded: boolean = false;
   count= 0
+  data_changed:boolean = true;
 
   pptSubscription : Subscription;
   currentId: string;
@@ -187,8 +188,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.pptSubscription.unsubscribe();
             }
           }else{
-            this.pptSubscription = this.opService.getpptData().subscribe(data => {
+            this.pptSubscription = this.opService.getpptData().subscribe(data => {              
               if(!this.common.isEmpty(data)){
+                
                 let dataId = data['company_id'];
                 
                 this.currentId = this.common.getCompanyId();
@@ -196,16 +198,21 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   this.showpptBnt = this.common.isEmpty(data['last_generated']);
                   this.ResData = data['last_generated'];
                   this.responseText = data['response'];
+                  
+                  if(data.hasOwnProperty('data_changed')){
+                    this.data_changed = data['data_changed'];
+                  }else{
+                    this.data_changed = true;
+                  }
+                  
                   this.pptPath = data['last_generated']['path'];
                   this.pptDataloaded = true;
-                  
-                  
                 }
               }else{
                 this.pptDataloaded = false;
               }
             });
-          }
+          } 
 
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
           
@@ -219,7 +226,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.location = "";
           }
           this.changeSearchBarValue(this.isPropensityUrl,this.goToPropensityHome,this.userType)
-          if(url.indexOf("alexa-resonse") !== -1){
+          if(url.indexOf("alexa-response") !== -1){
             this.showSearchBar = false;
           }
         }

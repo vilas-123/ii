@@ -39,7 +39,7 @@ class MongoReader(object):
           "getCrawledTimestamp" : self.getCrawledTimestamp
         }
         print ("LOADED")
-        
+
     def getAsmiIcpData(self, req_obj):
         result = {}
         account_id = req_obj["account_id"]
@@ -51,7 +51,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return result
-    
+
     def log_traceback(self,ex,ex_traceback = None):
         alert = {
             "alert": " :: MONGO READER ERROR :: ",
@@ -86,7 +86,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return result
-    
+
     # def getMappedCompanyData(self,req_obj):
     #     collection_name = req_obj["collection_name"]
     #     SFAccounts_Id = req_obj.get('SFAccounts_Id','')
@@ -100,9 +100,9 @@ class MongoReader(object):
     #     except Exception as e:
     #         self.log_traceback(e)
     #     return result
-    
-    
-    
+
+
+
 
     def getRDCrawledTimestamp(self, parameter_dict):
         record = {}
@@ -174,7 +174,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return record
-    
+
     def getCrawledTimestamp(self, parameter_dict):
         records = []
         try:
@@ -348,7 +348,7 @@ class MongoReader(object):
             print("Error in add_propensity_data_requests:\n", traceback.format_exc(), e)
         print("\tRetrieved data requests successfully..!!")
         return data_dict
-    
+
     def interface(self,_,g_d):
         print("CALL RECEIVED...")
         try:

@@ -121,7 +121,6 @@ class SWOTSTRReceiver(object):
     def mongo_interface(self,diary,module):
         try:
             crawl_status_list = True
-            diary["crawl_status_list"] = []
             diary[module]["redis_data"] = {}
             mongo_status = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                 "operation":"getSSCrawledTimestamp",

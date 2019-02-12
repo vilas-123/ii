@@ -3,6 +3,8 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
 import { IPopup } from 'ng2-semantic-ui';
+import { ActivatedRoute, Params } from '@angular/router';
+import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 
 @Component({
   selector: 'app-propensity-chart',
@@ -36,19 +38,35 @@ export class PropensityChartComponent implements OnInit {
   addnewClick = true;
   hideAddFrom = true;
   hideRemoveFrom = true;
-  hideModifyFrom = true;
+  hideModifyFrom = true; 
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
-               private propensityService:ProductPropensityGridService) { }
+               private propensityService:ProductPropensityGridService,
+               private route: ActivatedRoute,
+               private opService: OpportunitiesService) { }
 
 
   ngOnInit() {
+  }
 
+  sendTrackStatus(e,tag){    
+    e.stopPropagation();
+    this.route.params.subscribe((params: Params) => {
+      if(params['id']){
+        let data = {};
+          data['tabname'] = tag;
+          data['page'] = 'propensity_page';
+          data['opportunityId'] = "";
+          data['accountId'] = params['id'];;
+          data['source'] = "web";
+          data['emailerId'] = "";
+          this.opService.saveTrcking(data)
+        }
+    })
   }
 
   productAction(name,comment,Level,type,popup:IPopup){
-    console.log(name,comment,Level,type)
     if(type == 'Add'){
       this.hideAddFrom = false;
       setTimeout(() => {
@@ -98,7 +116,6 @@ export class PropensityChartComponent implements OnInit {
     console.dir(e);
   }
   ngOnChanges(changes: SimpleChanges) {
-    // console.log('this.matrixOf====>',this.matrixOf)
     if (!this.common.isEmpty(this.matrixOf)) {
       for (const key in this.matrixOf) {
         if (this.matrixOf.hasOwnProperty(key)) {
@@ -143,8 +160,6 @@ export class PropensityChartComponent implements OnInit {
         matData[i][x] = [{ product: "", tooltip: [],color:''}];
       }
     }
-    // console.log('matData ====>',matData);
-
     return matData;
   }
 

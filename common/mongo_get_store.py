@@ -1,6 +1,6 @@
 from pymongo import MongoClient, DESCENDING, ASCENDING
 from pymongo.errors import DuplicateKeyError
-from sshtunnel import SSHTunnelForwarder
+# from sshtunnel import SSHTunnelForwarder
 from copy import deepcopy
 import traceback
 import json
@@ -17,6 +17,7 @@ class MongoGetStore(object):
             self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             self.client = MongoClient()
+        self.mongo_db_ascending = ASCENDING
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
         self.assist_db = self.client[str(self.config["mongo_assist_data_dump_db"])]
         self.sfdc_db = self.client["tata_sfdc_data"]
@@ -334,50 +335,50 @@ class MongoGetStore(object):
 
         return all_data
 
-    def getCompanyDataServer(self, req_obj):
-        # ------ server's mongo -----
-        MONGO_HOST = self.config["serverip"]
-        MONGO_DB = self.config["mongo_data_dump_db"]
-        MONGO_USER = "azureuser"
-        MONGO_PASS = "lightapp@2015#"
-
-        server = SSHTunnelForwarder(
-            MONGO_HOST,
-            ssh_username=MONGO_USER,
-            ssh_password=MONGO_PASS,
-            remote_bind_address=('127.0.0.1', 27017)
-        )
-        # ------ server's mongo -----
-
-
-        result = {}
-        company_id = req_obj["company_id"]
-        collection_name = req_obj["collection_name"]
-        print "starting remote server overview..."
-        server.start()
-        print "started remote server overview..."
-        try:
-            url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(server.local_bind_port)+"/?authSource=users_db"
-            # client = pymongo.MongoClient('127.0.0.1', server.local_bind_port) # server.local_bind_port is assigned local port
-            if self.config["mongo_security_flag"]:
-                client = MongoClient(url) # server.local_bind_port is assigned local port
-            else:
-                client = MongoClient()
-
-            source_db = client[MONGO_DB]
-            source_collection = source_db[str(collection_name)]
-            records = source_collection.find({"company_id": company_id})
-            for record  in records:
-                print "Data retreived for! ", collection_name , "from mongo."
-                del record["_id"]
-                result = record["company_data"]
-                break
-        except:
-            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
-        print "stopping remote server overview..."
-        server.stop()
-        print "stopp remote server overview..."
-        return result
+    # def getCompanyDataServer(self, req_obj):
+    #     # ------ server's mongo -----
+    #     MONGO_HOST = self.config["serverip"]
+    #     MONGO_DB = self.config["mongo_data_dump_db"]
+    #     MONGO_USER = "azureuser"
+    #     MONGO_PASS = "lightapp@2015#"
+    #
+    #     server = SSHTunnelForwarder(
+    #         MONGO_HOST,
+    #         ssh_username=MONGO_USER,
+    #         ssh_password=MONGO_PASS,
+    #         remote_bind_address=('127.0.0.1', 27017)
+    #     )
+    #     # ------ server's mongo -----
+    #
+    #
+    #     result = {}
+    #     company_id = req_obj["company_id"]
+    #     collection_name = req_obj["collection_name"]
+    #     print "starting remote server overview..."
+    #     server.start()
+    #     print "started remote server overview..."
+    #     try:
+    #         url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(server.local_bind_port)+"/?authSource=users_db"
+    #         # client = pymongo.MongoClient('127.0.0.1', server.local_bind_port) # server.local_bind_port is assigned local port
+    #         if self.config["mongo_security_flag"]:
+    #             client = MongoClient(url) # server.local_bind_port is assigned local port
+    #         else:
+    #             client = MongoClient()
+    #
+    #         source_db = client[MONGO_DB]
+    #         source_collection = source_db[str(collection_name)]
+    #         records = source_collection.find({"company_id": company_id})
+    #         for record  in records:
+    #             print "Data retreived for! ", collection_name , "from mongo."
+    #             del record["_id"]
+    #             result = record["company_data"]
+    #             break
+    #     except:
+    #         print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+    #     print "stopping remote server overview..."
+    #     server.stop()
+    #     print "stopp remote server overview..."
+    #     return result
 
     def getPeopleData(self, req_obj):
         result = {}
@@ -592,19 +593,20 @@ class MongoGetStore(object):
         except Exception as e:
             print "Error in save_crawlers_search:\n", traceback.format_exc(), e
 
-    def save_landing_page_data(self, data):
+    def save_landing_page_data(self, data, page_name):
         try:
             data_to_save = deepcopy(data)
-            index_name = "email_id_index"
+            data_to_save["page_name"] = page_name
+            index_name = "email_id_page_name_index"
             collection_name = "landing_page_data"
             collection = self.source_db[collection_name]
             if collection_name in self.source_db.collection_names():
                 index_info = collection.index_information()
                 if index_name not in index_info.keys():
-                    collection.create_index([("email_id", ASCENDING)], name=index_name, unique=True)
+                    collection.create_index([("email_id", ASCENDING), ("page_name", ASCENDING)], name=index_name, unique=True)
                     print "created index: ", index_name
             else:
-                collection.create_index([("email_id", ASCENDING)], name=index_name, unique=True)
+                collection.create_index([("email_id", ASCENDING), ("page_name", ASCENDING)], name=index_name, unique=True)
                 print "created index: ", index_name
             data_to_save["timestamp"] = int(time.time())
             collection.insert(data_to_save)
@@ -612,18 +614,64 @@ class MongoGetStore(object):
         except Exception as e:
             print "Error in save_landing_page_data:\n", traceback.format_exc(), e
 
-    def get_landing_page_data(self, email_id):
+    def get_landing_page_data(self, email_id, page_name="opportunity_page"):
         data = {}
         try:
             collection_name = "landing_page_data"
             collection = self.source_db[collection_name]
-            mongo_doc = collection.find_one({"email_id":email_id},{"_id":0})
+            mongo_doc = collection.find_one({"email_id":email_id, "page_name": page_name},{"_id":0})
             if mongo_doc:
-                if "timestamp" in mongo_doc: del mongo_doc["timestamp"]
-                data = deepcopy(mongo_doc)
+                data = dict(filter(lambda x:x[0] in ["companies", "user_statistics", "email_id"], mongo_doc.items()))
+            if page_name == "propensity_page":
+                access_requests = self.get_access_requests({"user_type":"normal","email_id": email_id}).get("granted", [])
+                access_requests = map(lambda x:dict(filter(lambda y:y[0] in ["account_id","account_name"], x.items())), access_requests)
+                valid_accounts = access_requests + data.get("companies",[])
+                if valid_accounts:
+                    data["companies"] = valid_accounts
         except Exception as e:
             print "Error in get_landing_page_data:\n", traceback.format_exc(), e
         return data
+
+    def handle_account_access(self, json_data, search_results):
+        try:
+            page_name = json_data["page"] if json_data.get("page","") else "opportunity_page"
+            if json_data.get("user_type","") != "analyst":
+                user_specific_stats = self.get_landing_page_data(json_data["email_id"], page_name)
+                user_account_ids = map(lambda x:x["account_id"], user_specific_stats.get("companies",[]))
+                account_access_data = self.get_access_requests(json_data)
+                requested_account_ids = map(lambda x:x["account_id"], account_access_data.get("requested",[]))
+                denied_account_ids = map(lambda x:x["account_id"], account_access_data.get("denied",[]))
+                for each in search_results:
+                    if each["account_id"] not in user_account_ids: each.update({"account_access": False})
+                    if each["account_id"] in requested_account_ids: each.update({"request_sent": True})
+                    if each["account_id"] in denied_account_ids: each.update({"request_denied": True})
+        except Exception as e:
+            print "Error in handle_account_access:\n", traceback.format_exc(), e
+        return search_results
+
+    def get_access_requests(self, json_data):
+        requests_data = {}
+        try:
+            mongo_pipeline = [
+                {"$project":{"_id":0}},
+                {"$lookup": {
+                    "from": "SFAccounts",
+                    "localField": "account_id",
+                    "foreignField": "Id",
+                    "as": "account_data"
+                    },
+                },
+                {"$unwind": {"path": "$account_data","preserveNullAndEmptyArrays": False}},
+                {"$addFields":{"account_name":"$account_data.Name"}},
+                {"$project":{"account_data":0}},
+                {"$group":{"_id":"$access","accounts":{"$push":"$$ROOT"}}}]
+            if json_data["user_type"] != "analyst":
+                mongo_pipeline.insert(0,{"$match":{"email_id": json_data["email_id"]}})
+            mongo_docs = list(self.sfdc_db["account_access"].aggregate(mongo_pipeline))
+            requests_data = {i["_id"]:i["accounts"] for i in mongo_docs}
+        except Exception as e:
+            print "Error in get_access_requests:\n", traceback.format_exc(),e
+        return requests_data
 
     def get_discover_raw_data(self, discover_id):
         doc = {}
@@ -1312,11 +1360,10 @@ class MongoGetStore(object):
            records={}
        return records
 
-    def sfdc_rule_validation(self, company_list):
+    def sfdc_rule_validation(self, company_id_list):
         valid_ids = []
         try:
             sfaccounts_collection = self.sfdc_db["SFAccounts"]
-            company_id_list = map(lambda x:x["SFAccounts_Id"], company_list)
             invalid_companies = []
             valid_segments = ["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES","Mobile"]
             sfdc_info = list(sfaccounts_collection.find({
@@ -1338,7 +1385,7 @@ class MongoGetStore(object):
         except Exception as e:
             print "Error in sfdc_rule_validation:\n", traceback.format_exc(), e
         return valid_ids
-    
+
     def UpdateCompanyDictSFDC(self,sfdc_id,response_json):
         try:
             source_collection = self.source_db["tata_company_search_sfdc"]

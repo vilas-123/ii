@@ -260,86 +260,96 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
     #     #     return matched_company_dict
     #     return matched_companies
 
-    def getCompany(self, query, email_id):
-        query, _, _ = self.city_comp_obj.remove_existing_city_country(query)
-        original_query = query
-        query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
+    def getCompany(self, json_data):
         matched_companies = {}
-        print "Query for company identification: ", query
-        cleaned_query, _ = self.resolution_obj.process_bracket_text(unidecode(original_query))
-        cleaned_query = re.sub("\'s", " ", cleaned_query).strip()
-        cleaned_query = self.cleaner_obj.synonymsMatch(cleaned_query)
-        stripped_query = self.cleaner_obj.synonymsMatch(cleaned_query, True)
-        possible_match = []
-        if original_query:
-            direct_match = self.comp_resolution_collection.find({"SFAccounts_Name":{"$regex":"^" + re.escape(original_query) + "$", "$options":"i"}}, {"_id":0})
-            if direct_match.count():
-                # matched_companies["direct_match"] = list(direct_match)
-                matched_companies.setdefault("variation_match",[]).extend(list(direct_match))
-        if cleaned_query:
-            cleaned_match = self.comp_resolution_collection.find({"company_name":cleaned_query}, {"_id":0})
-            if cleaned_match.count():
-                # matched_companies["cleaned_match"] = list(cleaned_match)
-                matched_companies.setdefault("variation_match",[]).extend(list(cleaned_match))
-            variation_match = self.comp_resolution_collection.find({"variations": {"$in": [cleaned_query]}}, {"_id":0})
-            if variation_match.count():
-                matched_companies.setdefault("variation_match",[]).extend(list(variation_match))
-        if stripped_query:
-            stripped_match = self.comp_resolution_collection.find({"stripped_name":stripped_query}, {"_id":0})
-            if stripped_match.count():
-                # matched_companies["stripped_match"] = list(stripped_match)
-                matched_companies.setdefault("variation_match",[]).extend(list(stripped_match))
-        if not matched_companies:
-            possible_match = self.run(query)
-            if possible_match:
-                matched_companies = possible_match
-        print "1----------------->",json.dumps(matched_companies,indent = 2)
-        matched_companies = self.filter_matched_companies(matched_companies, email_id)
-        # print "2----------------->",json.dumps(matched_companies,indent = 2)
-        # import pdb; pdb.set_trace()
-        if original_query and not any(sum(matched_companies.values(),[])):
-            direct_match = self.comp_resolution_collection.find({"SFAccounts_Name":{"$regex":"^" + re.escape(original_query) + "$", "$options":"i"}}, {"_id":0})
-            if direct_match.count():
-                # matched_companies["direct_match"] = list(direct_match)
-                matched_companies.setdefault("direct_match",[]).extend(list(direct_match))
-            if matched_companies.get("direct_match"):
-                matched_companies = self.filter_matched_companies(matched_companies, email_id)
-        mapping = [
-            ["direct_match", original_query.strip().lower()],
-            ["cleaned_match" , cleaned_query.strip().lower()],
-            ["stripped_match", stripped_query.strip().lower()],
-            ["variation_match" , cleaned_query.strip().lower()]
-        ]
-        print "mapping : ",json.dumps(mapping,indent = 2)
-        temp_matched_companies_ids = []
-        if not possible_match:
-            for each_ in mapping:
-                if each_[0] in matched_companies and matched_companies[each_[0]]:
-                    companies = matched_companies.pop(each_[0])
-                    for c in companies:
-                        if c["SFAccounts_Id"] not in temp_matched_companies_ids:
-                            temp_matched_companies_ids.append(c["SFAccounts_Id"])
-                            matched_companies.setdefault(each_[1],[]).append(c)
-        print "--------->",json.dumps(matched_companies,indent = 2)
+        try:
+            query = json_data["query"]
+            query, _, _ = self.city_comp_obj.remove_existing_city_country(query)
+            original_query = query
+            query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
+            print "Query for company identification: ", query
+            cleaned_query, _ = self.resolution_obj.process_bracket_text(unidecode(original_query))
+            cleaned_query = re.sub("\'s", " ", cleaned_query).strip()
+            cleaned_query = self.cleaner_obj.synonymsMatch(cleaned_query)
+            stripped_query = self.cleaner_obj.synonymsMatch(cleaned_query, True)
+            possible_match = []
+            if original_query:
+                direct_match = self.comp_resolution_collection.find({"SFAccounts_Name":{"$regex":"^" + re.escape(original_query) + "$", "$options":"i"}}, {"_id":0})
+                if direct_match.count():
+                    # matched_companies["direct_match"] = list(direct_match)
+                    matched_companies.setdefault("variation_match",[]).extend(list(direct_match))
+            if cleaned_query:
+                cleaned_match = self.comp_resolution_collection.find({"company_name":cleaned_query}, {"_id":0})
+                if cleaned_match.count():
+                    # matched_companies["cleaned_match"] = list(cleaned_match)
+                    matched_companies.setdefault("variation_match",[]).extend(list(cleaned_match))
+                variation_match = self.comp_resolution_collection.find({"variations": {"$in": [cleaned_query]}}, {"_id":0})
+                if variation_match.count():
+                    matched_companies.setdefault("variation_match",[]).extend(list(variation_match))
+            if stripped_query:
+                stripped_match = self.comp_resolution_collection.find({"stripped_name":stripped_query}, {"_id":0})
+                if stripped_match.count():
+                    # matched_companies["stripped_match"] = list(stripped_match)
+                    matched_companies.setdefault("variation_match",[]).extend(list(stripped_match))
+            if not matched_companies:
+                possible_match = self.run(query)
+                if possible_match:
+                    matched_companies = possible_match
+            # print "1----------------->",json.dumps(matched_companies,indent = 2)
+            matched_companies = self.filter_matched_companies(matched_companies, json_data)
+            # print "2----------------->",json.dumps(matched_companies,indent = 2)
+            # import pdb; pdb.set_trace()
+            if original_query and not any(sum(matched_companies.values(),[])):
+                direct_match = self.comp_resolution_collection.find({"SFAccounts_Name":{"$regex":"^" + re.escape(original_query) + "$", "$options":"i"}}, {"_id":0})
+                if direct_match.count():
+                    # matched_companies["direct_match"] = list(direct_match)
+                    matched_companies.setdefault("direct_match",[]).extend(list(direct_match))
+                if matched_companies.get("direct_match"):
+                    matched_companies = self.filter_matched_companies(matched_companies, json_data)
+            mapping = [
+                ["direct_match", original_query.strip().lower()],
+                ["cleaned_match" , cleaned_query.strip().lower()],
+                ["stripped_match", stripped_query.strip().lower()],
+                ["variation_match" , cleaned_query.strip().lower()]
+            ]
+            # print "mapping : ",json.dumps(mapping,indent = 2)
+            temp_matched_companies_ids = []
+            if not possible_match:
+                for each_ in mapping:
+                    if each_[0] in matched_companies and matched_companies[each_[0]]:
+                        companies = matched_companies.pop(each_[0])
+                        for c in companies:
+                            if c["SFAccounts_Id"] not in temp_matched_companies_ids:
+                                temp_matched_companies_ids.append(c["SFAccounts_Id"])
+                                matched_companies.setdefault(each_[1],[]).append(c)
+            # print "--------->",json.dumps(matched_companies,indent = 2)
+        except Exception as e:
+            print "Error in getCompany:\n", traceback.format_exc(), e
         return matched_companies
 
-    def filter_matched_companies(self,matched_companies, email_id):
+    def filter_matched_companies(self,matched_companies, json_data):
         try:
-            user_specific_stats = self.mongo_obj.get_landing_page_data(email_id)
+            email_id = json_data["email_id"]
+            page_name = json_data["page"] if json_data.get("page","") else "opportunity_page"
+            user_specific_stats = self.mongo_obj.get_landing_page_data(email_id, page_name) if json_data.get("user_type","") != "analyst" else {}
             user_account_ids = map(lambda x:x["account_id"], user_specific_stats.get("companies",[]))
             for catched_name, company_list in matched_companies.items():
                 valid_companies = []
                 if len(company_list) > 1:
                     user_accounts = list(set(map(lambda x:x["SFAccounts_Id"], company_list)).intersection(set(user_account_ids)))
-                    if user_accounts:
+                    if user_accounts and page_name == "opportunity_page":
                         best_user_account = user_accounts[0]
                         if len(user_accounts) > 1:
                             priority_accounts = filter(lambda x:x["account_id"] in user_accounts, user_specific_stats.get("companies",[]))
                             priority_accounts = sorted(priority_accounts, key=lambda x: -x.get("opportunities_in_pipelines",0))
                             best_user_account = priority_accounts[0]["account_id"]
                         valid_companies.extend(filter(lambda x:x["SFAccounts_Id"] == best_user_account, company_list))
+                    elif user_accounts:
+                        # this is for propensity page for normal users
+                        valid_companies.extend(filter(lambda x:x["SFAccounts_Id"] in user_accounts, company_list))
                     else:
-                        valid_ids = self.mongo_obj.sfdc_rule_validation(company_list)
+                        company_id_list = map(lambda x:x["SFAccounts_Id"], company_list)
+                        valid_ids = self.mongo_obj.sfdc_rule_validation(company_id_list)
                         valid_companies.extend(filter(lambda x:x["SFAccounts_Id"] in valid_ids, company_list))
                 elif company_list:
                     company = company_list[0]

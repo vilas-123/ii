@@ -1,58 +1,70 @@
-<div class="ui row" *ngIf="(companies.length)" >
-    <div class="ui one column grid mx-0">
-      <h1 class="account-title column">{{title}}</h1> 
-    </div>  
-    
+<div class="ui row" *ngIf="newCompaniersData.length !== 0">
+  <div class="ui segment in no-segmentstyle" style=" margin-top: 42px;" [ngClass]="{loading: companieDataLoading}" >
+    <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 42px;" >
+      <h1 class="account-title pull-left">{{title}}</h1>
+      <div class="pull-right pagination-section" *ngIf="collectionnum">
+        <sui-pagination [collectionSize]="collectionnum"
+          [pageSize]="limit"
+          [maxSize]="maxpage"
+          [hasEllipses]="true"
+          [canRotate]="true"
+          [hasBoundaryLinks]="true"
+          [(page)]="selectedPage">
+        </sui-pagination>
+      </div>
+    </div> 
+
+
     <div class="doubling stackable four column ui grid mx-0">
-      <div class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of companies"  >
-          <div class="search-result-block bg-fff rounded w-100 pull-left" >
-            <div class="w-100 pull-left pointer" 
-                  (click)="onCardClick(columnAnim1,accountData)"
-                  suiPopup popupText="View Company Profile" 
-                  popupPlacement="right">
-                <div class="search-top-section w-100 pull-left search-common-padd">
-                    <div class="pull-left search-company-logo">
-                      <img [src]="accountData.logo_path" class="w-100 d-inline-block" alt="img">
-                      <!-- <img src="./../../../../assets/images/microsoft.com.png" class="w-100 d-inline-block" alt="img">                 -->
-                    </div>
-                    <div class="pull-right notification relative" *ngIf="accountData.notification">
-                      <a class="ui mini empty circular label absolute custom-notice-dot" [ngClass]="(accountData.notificationstate=='active')?'green':'red'"></a>
-                      <i class="bell icon"></i>
-                    </div>
-                  </div>
-                  <div class="search-middle-section search-common-padd w-100 pull-left" [ngClass]="{propensity_page_css: propensity_page}">
-                    <div >
-                      <span class="account-head-val search-heads-vall ellipsis" style="width: calc(100% - 40px)">
-                        <span suiPopup popupText="{{accountData.account_name}}" popupPlacement="bottom">{{accountData.account_name}}</span>
-                      </span>
-                      <span class="pointer"  style="display:inline-block;width: 40px;">
-                        <img style="width:100%" [src]="companyIcon" alt="" >
-                      </span>
-                    </div>
-                  </div> 
-            </div>
-             
-            <!-- <div class="w-100 pointer" (click)="accountData.opportunity_page_flag && opportunitieClick(columnAnim1,accountData)" *ngIf="!propensity_page">
-              <div class="search-bottom-section w-100 pull-left">
-                <div class="opportunties-head search-heads" >Your Opportunities in pipeline for this account.</div>
-                <div class="opportunties-head-val search-heads-vall search-heads-vall-num pull-left pointer"
-                        *ngIf="accountData.opportunity_page_flag;else noopportunity" >
-                      {{accountData.opportunities_in_pipelines}}
-                </div>
-                <ng-template #noopportunity>
-                    <div suiPopup popupText="Opportunity Data not available" class="opportunties-head-val search-heads-vall search-heads-vall-num pull-left notallowed" >
-                    {{accountData.opportunities_in_pipelines}}
-                  </div>
+      <div class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of newCompaniersData;index as i">
+       
+        <div class="search-result-block bg-fff rounded w-100 pull-left">
+          <div #noAccess class="noAccess" *ngIf="!accountData.clickable" (click)="noAccessClick(noAccess)">
+             <button class="ui button absolute cardRequesBtn mini" [ngClass]="{changbg: accountData.request_sent,Denied: accountData.request_denied}" >
+               <span *ngIf="accountData.request_sent;else reqtag">Request Sent</span>
+               <ng-template #reqtag>
+                <span *ngIf="accountData.request_denied;else Denied">Access Denied</span>
+                <ng-template #Denied>
+                    <span (click)="sendReq($event,accountData,i)">Request Access </span>
                 </ng-template>
+              </ng-template>
+             </button>
+          </div>
+          <div class="w-100 pull-left pointer"
+            (click)="(accountData.clickable) && onCardClick(columnAnim1,accountData)"
+            suiPopup popupText="View Company Profile"
+            popupPlacement="right">
+            
+            <div class="search-top-section w-100 pull-left search-common-padd">
+              <div class="pull-left search-company-logo">
+                <img [src]="accountData.logo_path" class="w-100 d-inline-block"
+                  alt="img">
+              </div>
+              <div class="pull-right notification relative"
+                *ngIf="accountData.notification">
+                <a class="ui mini empty circular label absolute
+                  custom-notice-dot"
+                  [ngClass]="(accountData.notificationstate=='active')?'green':'red'"></a>
+                <i class="bell icon"></i>
               </div>
             </div>
-              
-              <div class="arrow bottom-left absolute black hover-blue pointer" 
-                  [ngClass]="{notallowed: !accountData.opportunity_page_flag}"  *ngIf="!propensity_page">
-                  <svg height="13" viewBox="0 0 18 13" width="18" xmlns="http://www.w3.org/2000/svg"><defs><style> .cls-1 { fill: #4c4c4c; fill-rule: evenodd; } </style></defs><path class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" data-name="Forma 1 copy 15" id="Forma_1_copy_15"></path></svg> -->
-                <!-- </div> -->
+            <div class="search-middle-section search-common-padd w-100
+              pull-left"
+              [ngClass]="{propensity_page_css: propensity_page}">
+              <div>
+                <span class="account-head-val search-heads-vall ellipsis"
+                  style="width: calc(100% - 40px)" [ngClass]="{addpadd: !accountData.clickable}">
+                  <span suiPopup popupText="{{accountData.account_name}}"
+                    popupPlacement="bottom" >{{accountData.account_name}}</span>
+                </span>
+                <span class="pointer" style="display:inline-block;width: 40px;" *ngIf="accountData.clickable">
+                  <img style="width:100%" [src]="companyIcon" alt="">
+                </span>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
     </div>
   </div>
-  
+</div>

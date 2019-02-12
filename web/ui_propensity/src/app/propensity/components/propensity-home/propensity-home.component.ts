@@ -21,14 +21,11 @@ export class PropensityHomeComponent implements OnInit {
   headSpace:number;
   allData:any = {"user_statistics":{}, "companies":[]}
   propensity_page: boolean = true;
-  ngOnDestroy(): void {
-    if(this.opSubscription){
-      this.opSubscription.unsubscribe();
-    }
-
-  }
-opportunitie :any = {"opportunities_in_pipelines": {}, "total": {}};
-opSubscription : Subscription;
+  
+  opportunitie :any = {"opportunities_in_pipelines": {}, "total": {}};
+  opSubscription : Subscription;
+  collectionnum:number;
+  headingText: any;
 
   constructor(
     private opService: OpportunitiesService,
@@ -37,10 +34,14 @@ opSubscription : Subscription;
     private router: Router,
     private headerService : HeaderService,
   ) { }
+  ngOnDestroy(): void {
+    if(this.opSubscription){
+      this.opSubscription.unsubscribe();
+    }
 
-  ngOnInit() {
-    console.log("====================================,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,");
-    
+  }
+
+  ngOnInit() {    
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -59,7 +60,6 @@ opSubscription : Subscription;
     }
     
     
-    console.log('this.headerService.initType',this.headerService.initType);
     
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
@@ -67,11 +67,10 @@ opSubscription : Subscription;
       localStorage.removeItem("searchData");
     } else {
       // this.opService.sendInit({});
-      console.log("called hherer");
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-             console.log('call ==>',msg);
+             console.log('call',msg);
              if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
               this.common.changeMsgType(false);
                 this.common.changeType(false);
@@ -79,12 +78,32 @@ opSubscription : Subscription;
                 this.common.changeMsgType(false);
                 this.common.changeType(false)
                 this.allData = msg;
-                console.log("all data", msg);
                 if(!this.common.isEmpty(msg.page) && msg.page == 'propensity_page'){
                   this.propensity_page = true;
                 }else{
-                  this.propensity_page = false;
+                  this.propensity_page = false; 
                 }
+                if(msg.hasOwnProperty('count')){ 
+                  this.collectionnum = msg.count;
+                }else{
+                  this.collectionnum = 0;
+                }
+
+                if(msg.hasOwnProperty('heading')){ 
+                  this.headingText = msg.heading;
+                }else{
+                  this.headingText = "Your Accounts";
+                }
+
+                if(msg.hasOwnProperty('access_requests') && !this.common.isEmpty(msg.access_requests)){ 
+                  let AccData =[];
+                  AccData = msg.access_requests;
+                  this.common.setAccesReqData(AccData);
+                }else{
+                  let AccData =[];
+                  this.common.setAccesReqData(AccData);
+                }
+
                   
               } else {
                 this.common.changeMsgType(true);

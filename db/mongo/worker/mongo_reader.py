@@ -34,11 +34,24 @@ class MongoReader(object):
           "getICPData": self.getICPData,
           "getICPALLData": self.getICPALLData,
           "getPptFromMongo": self.getPptFromMongo,
-          "getPropensityDataRequests": self.add_propensity_data_requests
-          # "getMappedCompanyData" : self.getMappedCompanyData
+          "getPropensityDataRequests": self.add_propensity_data_requests,
+          "getAsmiIcpData":self.getAsmiIcpData,
+          "getCrawledTimestamp" : self.getCrawledTimestamp
         }
         print ("LOADED")
-
+        
+    def getAsmiIcpData(self, req_obj):
+        result = {}
+        account_id = req_obj["account_id"]
+        collection_name = req_obj["collection_name"]
+        try:
+            source_collection = self.sfdc_db[str(collection_name)]
+            result = source_collection.find_one({"account_id": account_id},{"_id":0})
+            if not result: result = {}
+        except Exception as e:
+            self.log_traceback(e)
+        return result
+    
     def log_traceback(self,ex,ex_traceback = None):
         alert = {
             "alert": " :: MONGO READER ERROR :: ",
@@ -161,6 +174,31 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return record
+    
+    def getCrawledTimestamp(self, parameter_dict):
+        records = []
+        try:
+            records = list(self.source_db[parameter_dict["collection_name"]].aggregate([
+                {
+                    "$match" : {
+                        '$and':[
+                            {
+                                "company_id":parameter_dict["company_id"]
+                            }
+                        ]
+                      }
+                },
+                { "$project": {
+                    "crawled_timestamp": 1,
+                    "_id":0,
+                    "source_name":1,
+                    "relevancy_checked" : 1
+                    }
+                }
+            ]))
+        except Exception as e:
+            self.log_traceback(e)
+        return records
 
     def readRecentBlacklist(self, parameter_dict):
         source_collection = self.source_db["tata_recent_development_blacklist"]
@@ -256,7 +294,9 @@ class MongoReader(object):
             source_collection = self.sfdc_db["icp_5000_accounts"]
             # response = list(source_collection.find({"segment":"Service Provider","given_rule" : {"$exists":False,"$eq": None}},{"_id":0}))
             # response = list(source_collection.find({"segment":"MES"},{"_id":0}))
-            response = list(source_collection.find({"segment":"Enterprise"},{"_id":0}))
+            # response = list(source_collection.find({"segment":"Enterprise"},{"_id":0}))
+            response = list(source_collection.find({"segment":"Next - Gen"},{"_id":0}))
+            # response = list(source_collection.find({},{"_id":0}))
         except Exception as e:
             self.log_traceback(e)
         return response
@@ -308,7 +348,7 @@ class MongoReader(object):
             print("Error in add_propensity_data_requests:\n", traceback.format_exc(), e)
         print("\tRetrieved data requests successfully..!!")
         return data_dict
-
+    
     def interface(self,_,g_d):
         print("CALL RECEIVED...")
         try:

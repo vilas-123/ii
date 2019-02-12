@@ -108,11 +108,11 @@ class CraftLocation(object):
             continent_name = "other"
             country_code = "XX"
         return continent_name, country_code
-    
+
     def unidecodeCheck(self,data):
         if isinstance(data,unicode): data = unidecode(data)
         return data
-    
+
     def generateFinalResult(self, craftContent, url_to_hit):
         CityWiseCount = []
         StateWiseCount = []
@@ -123,14 +123,14 @@ class CraftLocation(object):
         countryWiseCityCount = {}
         continent_wise_company_data = {"Asia":[], "Africa":[], "Antarctica":[], "Oceania":[], "Europe":[], "North America":[], "South America":[], "other":[]}
         totalOfficeCount = len(craftContent)
-        
+
         for eachLocation in craftContent:
-            
+
             temp_city = self.unidecodeCheck(eachLocation.get("city", "other").replace(".", "")).lower()
             temp_country = self.unidecodeCheck(eachLocation.get("country", "other").replace(".", "")).lower()
             state = self.unidecodeCheck(eachLocation.get("state", "unavailable")).lower()
             address = self.unidecodeCheck(eachLocation.get("address", "unavailable"))
-            
+
             CityWiseCount.append(temp_city)
             StateWiseCount.append(state)
             CountryWiseCount.append(temp_country)
@@ -147,7 +147,7 @@ class CraftLocation(object):
                 "state":state
                 })
             complete_results[temp_country] = temp_dict
-            
+
             country_code = eachLocation.get("countryCode","")
             if country_code not in address_details : address_details[country_code] = {}
             if temp_city in address_details[country_code]:
@@ -168,7 +168,7 @@ class CraftLocation(object):
         if CountryWiseCount.get("", ""):
             CountryWiseCount["other"] = CountryWiseCount.get("other", 0) + CountryWiseCount[""]
             del CountryWiseCount[""]
-        
+
         for i, (key, value) in enumerate(complete_results.iteritems()):
             country_code = value.get('countryCode')
             pycountry_country_details = ''
@@ -180,15 +180,15 @@ class CraftLocation(object):
                 except OfficialNameException as one:
                     pycountry_country_details = pycountry.countries.get(name = key)
                 except NameException as ne:
-                    print "Error in getting continent name", e                      
-            if pycountry_country_details :               
+                    print "Error in getting continent name", e
+            if pycountry_country_details :
                 country_code = pycountry_country_details.alpha_2
                 continent_name = Country(pycountry_country_details.alpha_2).continent.name
                 CountryCodeWiseCount[country_code] = CountryWiseCount[value.get("country",'')]
             else : continent_name = 'unavailable'; country_code = 'XX'
-            
+
             # if country_code : countryWiseCityCount[country_code] = address_details[value["country"]].keys()
-            if country_code : countryWiseCityCount[country_code] = address_details[country_code].keys()           
+            if country_code : countryWiseCityCount[country_code] = address_details[country_code].keys()
             total_office_count = len(value["city_list"])
             city_wise_count = dict(Counter(value["city_list"]))
             city_set = list(set(value["city_list"]))
@@ -218,15 +218,17 @@ class CraftLocation(object):
         Fetches the Company Spread using fetchCompanyLocations
         """
         print ":::-----------CALL RECIVED------------::::"
-        data_dic = json.loads(gearman_job.data)        
+        # import pdb; pdb.set_trace()
+        data_dic = json.loads(gearman_job.data)
         data_dic["module_data"] = { "source_link" : [], "country_list": [], "location_info":{}}
         data_dic["crawler_type"] = "geographic"
         data_dic["crawler_name"] = "craft"
         data_dic["fresh_data"] = False
         try :
             country_list = []
-            craft_crawler_response = self.gm_client.submit_job('craft_crawler', json.dumps(data_dic))       
-            craft_crawler_data = json.loads(craft_crawler_response.result)
+            craft_crawler_response = self.gm_client.submit_job('craft_crawler', json.dumps(data_dic))
+            craft_crawler_data = json.loads(craft_crawler_response.result) if craft_crawler_response.result else {}
+
             if craft_crawler_data:
                 locations = craft_crawler_data.get('craft_data',{}).get('locations',[])
                 if locations :
@@ -236,7 +238,7 @@ class CraftLocation(object):
                             for eachCountry in ContinetList:
                                 country_list.append(eachCountry.get("country_details", "").split("@#@")[0])
                     data_dic.update({"fresh_data": True, "module_data":{"country_list":country_list, "source_link":craft_crawler_data.get('source_link',[]), "location_info":final_response}})
-        
+
         except Exception as e:
             print "Error:\n", traceback.format_exc(),e
 

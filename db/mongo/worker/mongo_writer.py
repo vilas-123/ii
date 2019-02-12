@@ -23,7 +23,8 @@ class MongoWriter(object):
         "storeCrawlerDataStatus" :self.storeCrawlerDataStatus,
         "storeSSData" : self.storeSSData,
         "storeIcpData" : self.storeIcpData,
-        "storeNameResolution" : self.storeNameResolution
+        "storeNameResolution" : self.storeNameResolution,
+        "storeCompanyData":self.storeCompanyData
         }
         print ("LOADED")
 
@@ -63,6 +64,24 @@ class MongoWriter(object):
             dump_status = True
         except Exception as e:
             self.log_traceback(e)
+        return dump_status
+
+    def storeCompanyData(self, resp_obj):
+        company_id = resp_obj["company_id"]
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.source_db[str(collection_name)]
+        query_dict = {"source_name": resp_obj["source_name"], "company_id": resp_obj["company_id"]}
+        dump_status = False
+        try:
+            # if not source_collection.find({"company_name": company_name}).count():
+            # source_collection.insert_one(resp_obj)
+            source_collection.update(query_dict, resp_obj, upsert = True)
+            dump_status = True
+            print(resp_obj["company_id"], ":==>> data inserted in mongo!")
+            # else: print "Data is already avaliable for: ", collection_name
+        except:
+            print("\t\t Exception in storeCompanyData: ", traceback.format_exc())
+
         return dump_status
 
     def storeRecentDev(self, mongo_data):
@@ -131,7 +150,7 @@ class MongoWriter(object):
         except Exception as e:
             self.log_traceback(e)
         return dump_status
-    
+
     def storeIcpData(self, resp_obj):
         company_id = resp_obj["sfdc_id"]
         collection_name = resp_obj["collection_name"]

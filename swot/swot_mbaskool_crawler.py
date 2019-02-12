@@ -10,7 +10,7 @@ from common.get_proxy import GetProxyClass
 from common.mongo_get_store import MongoGetStore
 
 class SWOTMBACrawler(object):
-    
+
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -23,8 +23,8 @@ class SWOTMBACrawler(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["swot_mbaskool"]), self.swotMbaskoolCrawler )
-        
-        
+
+
     def swotMbaskoolCrawler(self, gjob, gdata):
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
@@ -37,18 +37,18 @@ class SWOTMBACrawler(object):
         data_from_mongo = data_dict[unique_id].get("mbaskool", {})
         crawl_status = data_dict[unique_id].get("mbaskool_crawl_status", True)
         site_link = ""
-        
+        flag = False
         try:
             if company_dict:
                 company_name = company_dict[0]["company_name"]
                 site_link = company_dict[0]["site_link"].get("mbaskool", "")
-                
+
             if crawl_status:
                 data_dict["fresh_data"] = True
                 swot_json = json.load(open("./swot/swot_analysis.json", "r"))
                 if site_link:
                     site_link = "http://www.mbaskool.com" + site_link
-                    main_link = requests.get(site_link, proxies = self.proxy_dict) 
+                    main_link = requests.get(site_link, proxies = self.proxy_dict)
                     new_soup = BeautifulSoup(main_link.text, "lxml")
                     DataGrid = new_soup.find('table')
                     temp_list = swot_json["swot"].keys()
@@ -65,8 +65,8 @@ class SWOTMBACrawler(object):
                             if key in temp_list: key = temp_list[temp_list.index(key)]
                             value = all_td[1].text.strip("\n")
                             swot_json["swot"][key] = [{"Type":key,"Description":value, "Title": ""}]
-                            
-                    swot_json = self.getSummerizedSwot(deepcopy(swot_json))                                    
+
+                    swot_json = self.getSummerizedSwot(deepcopy(swot_json))
                 data_dict["data"] = swot_json
             else:
                 data_dict["data"] = data_from_mongo
@@ -76,8 +76,8 @@ class SWOTMBACrawler(object):
         self.gm_client.submit_job(str(self.worker_names["swot_accumulator"]), json.dumps(data_dict), background= True)
         print "call sent to accumulator ..."
         return json.dumps({})
-        
-    
+
+
     def getSummerizedSwot(self, swot_json):
 
         try:
@@ -101,9 +101,6 @@ class SWOTMBACrawler(object):
             print "Exception in getSummerizedSwot", traceback.format_exc()
         # return json.dumps(swot_json, indent = 4)
         return swot_json
-    
+
 if __name__ == '__main__':
     SWOTMBACrawler().gm_worker.work()
-
-
-

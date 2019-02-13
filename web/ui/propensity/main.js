@@ -6591,7 +6591,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "#chartjs-tooltip{\n    position: absolute;\n    z-index: 999;\n}"
+module.exports = "#chartjs-tooltip{\n    position: absolute;\n    z-index: 999;\n}\n\n.ui.popup{\n  max-width: 100% !important;\n}\n"
 
 /***/ }),
 

@@ -325,6 +325,9 @@ class IctSender(object):
 
             if any(data_changed):
                 update_flag = True
+                   
+            if data_Visualize_dict.get('source_link',[]) : data_Visualize_dict['source_link'] = [SourceLink(link) for link in data_Visualize_dict['source_link']]
+            
             if (endmost or receiver_to_sender) and not skip_receiver_to_sender:
                 if not ppt_found_flag and not "ppt_flag" in json_data:
                     data_for_ppt = {

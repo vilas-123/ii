@@ -2,6 +2,7 @@ import json
 import traceback
 from socketIO_client import SocketIO
 from gearman import GearmanClient,GearmanWorker
+from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
@@ -298,6 +299,14 @@ class StrategySender():
     #         print(traceback.format_exc())
             
     def post_office(self,diary,instant):
+        strategy_data_={}
+        for k,v in diary["strategy_data"].items():
+            if k == 'source_link':
+                strategy_data_[k] = [SourceLink(link) for link in v]
+            else:
+                strategy_data_[k] = [{a:SourceLink(b) if a=='source_link' else b for a,b in ech.items()} for ech in v]
+        if strategy_data_: diary["strategy_data"] = strategy_data_
+        
         for each_instant in instant["response_to"]:
             print "CHANNEL : ", each_instant["channel"]
             try:

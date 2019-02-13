@@ -11,7 +11,7 @@ html {
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
-} 
+}
 
 @font-face {
     font-family: semibold-font;
@@ -27,7 +27,7 @@ html {
     font-family: medium-font;
     src: url(./assets/font/NotoSans-Medium.ttf);
 }
- 
+
 @font-face {
     font-family: light-font;
     src: url(./assets/font/NotoSans-Light.ttf);
@@ -3273,7 +3273,7 @@ i.icon {
     padding-right: 14px;
 }
 
-/* 
+/*
   .cc-section .mat-chip-list-wrapper{
     min-height: 40px !important;
   }
@@ -3381,6 +3381,7 @@ button {
     border-radius: 0 0 .28571429rem .28571429rem;
     box-shadow: 0 2px 3px 0 rgba(34, 36, 38, .15);
     background: #fff;
+    left: 0;
 }
 .ta-item[_ngcontent-c1] {
     cursor: pointer;
@@ -3602,6 +3603,10 @@ button {
     font-size: 12px !important;
 }
 */
+
+.ui.popup{
+  max-width: 100% !important;
+}
 
 .ui.popup.transition.visible.right ol {
     margin-top: 6px !important;
@@ -4310,7 +4315,7 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
 
 .IfNoInsights .makeFull .CustomlabelField,.IfNoInsights .grading-list-head{
     text-align: left !important;
-}   
+}
 
 .IfNoInsights .AccountWt{
     width:50% !important
@@ -4362,7 +4367,7 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
 input[type=radio]:checked.rarioInput + label {
     background: #244ebb !important;
     color: #fff !important;
-} 
+}
 
 .feildpadd .ng-select .ng-select-container .ng-value-container{
   padding:  10px 0 !important;
@@ -4408,31 +4413,31 @@ input[type=radio]:checked.rarioInput + label {
 }
 .cardRequesBtn:hover{
     background: #fff !important;
-    color: #3856a6 !important; 
+    color: #3856a6 !important;
     border: 1px solid #3856a6 !important;
 }
 .changbg{
     background: #fff !important;
-    color: #3ed056 !important; 
+    color: #3ed056 !important;
     border: 1px solid #3ed056 !important;
     cursor: none;
 }
 .changbg:hover{
     background: #fff !important;
-    color: #3ed056 !important; 
+    color: #3ed056 !important;
     border: 1px solid #3ed056 !important;
     cursor: not-allowed !important;
 }
 
 .Denied{
     background: #fff !important;
-    color: #fd5555 !important; 
+    color: #fd5555 !important;
     border: 1px solid #fd5555 !important;
     cursor: none;
 }
 .Denied:hover{
     background: #fff !important;
-    color: #fd5555 !important; 
+    color: #fd5555 !important;
     border: 1px solid #fd5555 !important;
     cursor: not-allowed !important;
 }
@@ -4467,6 +4472,11 @@ input[type=radio]:checked.rarioInput + label {
     .half-col {
         padding: 6px;
     }
+}
+
+.chart-select .ng-select .ng-select-container{
+  overflow: hidden;
+  padding-bottom: 13px;
 }
 
 @media only screen and (max-width: 700px) {

@@ -2,91 +2,99 @@ import json
 import sys
 from copy import deepcopy
 import traceback
-import gearman
+from gearman import GearmanClient,GearmanWorker
 import redis
 
 class GeographicAccumulator(object):
-    
-    def __init__(self):
-        with open("./web/config.json") as filename: self.config = json.load(filename)
-        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
-        self.all_calls_data = {}
-        self.total_sources =["kable", "excel", "ask", "craft"]
-        self.ttl = 800000
-        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task("tata_geographic_accumulator", self.main )
 
-        
-    def getStoredData(self, key_in_redis,module):
-        redis_data = { "crawler_call" : [],"notified_to_with" : {}}
-        redis_data[module] = {}
-        if self.redis_obj.exists(key_in_redis+"_tata_"+module):
-            redis_data = json.loads(self.redis_obj.get(key_in_redis+"_tata_"+module))
+    def __init__(self):
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
+        self.ttl = 800000
+        self.gm_worker = GearmanWorker(["localhost:4730"])
+        self.gm_client = GearmanClient(["localhost:4730"])
+        self.gm_worker.register_task("tata_geographic_accumulator", self.main )
+        self.crawl_link = "_tata_geographic"
+        self.call_link = "_tata_tata_geographic"
+        print "READY TO RECEIVE"
+
+    def getStoredData(self, key_in_redis):
+        redis_data = {
+            "geographic" : {},
+            "crawler_call" : [],
+            "notified_to_with" : {}
+        }
+        if self.redis_obj.exists(key_in_redis+ self.crawl_link):
+            redis_data = json.loads(self.redis_obj.get(key_in_redis+self.crawl_link).decode('utf-8'))
         return redis_data
-    
-    def getSetCall(self,key_in_redis,unique_id,instant,module):
+
+    def getStoredCall(self, key_in_redis, instant):
         redis_data = {}
-        if self.redis_obj.exists(key_in_redis+"_tata_"+module+"_calls"):
-            redis_data = json.loads(self.redis_obj.get(key_in_redis+"_tata_"+module+"_calls"))
-        redis_data[unique_id] = instant
-        self.redis_obj.setex(key_in_redis+"_tata_"+module+"_calls", self.ttl, json.dumps(redis_data))
+        if self.redis_obj.exists(key_in_redis+self.call_link):
+            redis_data = json.loads(self.redis_obj.get(key_in_redis+self.call_link))
         return redis_data
-        
-    def main(self, gjob, gdata):
+
+    def geoSender(self,instant,redis_data,re_response_to):
         try:
-            data_dict = json.loads(gdata.data)
-            crawler_name = data_dict.get("crawler_name",'')
-            fresh_data = data_dict.get("fresh_data",{})
-            unique_id = data_dict.get("socket_id",'') + "_" + str(data_dict.get("timestamp",0))
-            module_name = data_dict.get('module_name','unknown')
-            print "received for ", crawler_name
-            
-            key_in_redis = data_dict["company_data"][0]["id"] if data_dict["company_data"] else ''
-            response_to = self.getSetCall(key_in_redis,unique_id,data_dict,module_name)
-            redis_data = self.getStoredData(key_in_redis,module_name)
-            if crawler_name != 'receiver':  
-                redis_data[module_name].update({crawler_name : data_dict.get('module_data',{})})
-                redis_data["crawler_call"].append(data_dict["crawler_name"])
-                
-            if unique_id not in redis_data["notified_to_with"]: redis_data["notified_to_with"][unique_id] = []
-            
-            rule_primary = bool(redis_data["crawler_call"])
-            rule_all = bool(len(list(set(data_dict["sources"])-set(redis_data["crawler_call"]))) == 0)    
-            rule_any = bool(set(data_dict["sources"]).intersection(set(redis_data["crawler_call"])))        
-            
-            if rule_primary:
-                crawled_all_data_flag = {}
-                endmost = False
-                for unique_id,queued_instant in response_to.items():
-                    rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"].get(unique_id,[]))))
-                    crawled_all_data_flag[str(queued_instant['socket_id'])] = deepcopy({k:v for k,v in queued_instant.items() if k not in ['redis_data','module_data','stored_data','geographic']})
-                    
-                    if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
-                    # if rule_ping and rule_all: queued_instant["endmost"] = True
-                    if rule_ping and rule_all: endmost = True
-                        # self.gm_client.submit_job("tata_geographic_sender", json.dumps(queued_instant), background= True)
-                        # print "---------------ALL----------------"
-                if endmost:
-                    queued_instant["endmost"] = True
-                    queued_instant["redis_data"] = deepcopy(queued_instant[module_name]["redis_data"])
-                    queued_instant["stored_data"] = deepcopy(queued_instant[module_name]["stored_data"])
-                    queued_instant["module_data"] = deepcopy(redis_data[module_name])
-                    queued_instant[module_name] = {}
-                    queued_instant["grouped_socket_id"] = crawled_all_data_flag
-                    self.gm_client.submit_job("tata_geographic_sender", json.dumps(queued_instant), background= True)
-                    print ":::-----CALL TO SENDER------::::"
-                   
-                if rule_all : self.redis_obj.delete(key_in_redis+"_tata_"+module_name+"_calls")
-                del data_dict
-                self.redis_obj.setex(key_in_redis+"_tata_"+module_name, self.ttl, json.dumps(redis_data))
-                print "DONE WITH JOB"
-                if queued_instant.get("endmost",False):print "---------------ALL----------------"
+            response = {}
+            response["endmost"] = True
+            response["redis_data"] = instant["redis_data"]
+            response["mongo_status"] = instant["mongo_status"]
+            response["company_id"] = instant["company_id"]
+            response["company_name"] = instant["company_name"]
+            response["timestamp"] = instant["timestamp"]
+            response["sources"] = instant["sources"]
+            response["module_data"] = redis_data["geographic"]
+            response["relevancy_checked"] = instant["relevancy_checked"]
+            response["response_to"] = list(re_response_to.values())
+            print ("------------Call to Geographic Sender------------")
+            self.gm_client.submit_job("tata_geographic_sender", json.dumps(response), background= True)
         except Exception as e:
-            print e
-        return json.dumps({})
-    
+            print (traceback.format_exc())
+
+    def main(self, gjob, gdata):
+        print "inside Accumulator"
+        instant = json.loads(gdata.data)
+        key_in_redis = str(instant["company_data"][0]["id"])
+        crawler_name = instant.get("crawler_name","receiver")
+        print "received for ", crawler_name
+        response_to = self.getStoredCall(key_in_redis,instant)
+        redis_data = self.getStoredData(key_in_redis)
+        if crawler_name in ["receiver"]:
+            instant["receiver_to_accumulator"] = True
+            response_to[instant["unique_id"]] = instant
+        if crawler_name not in ["receiver"]:
+            redis_data["geographic"].update({crawler_name : instant.get('module_data',{})})
+            redis_data["crawler_call"].append(crawler_name)
+        if crawler_name in ["receiver"] and instant["unique_id"] not in redis_data["notified_to_with"]:
+            redis_data["notified_to_with"][instant["unique_id"]] = []
+        rule_primary = bool(redis_data["crawler_call"])
+        if rule_primary:
+            re_response_to = {}
+            unique_id_send = []
+            endmost = False
+            for unique_id,queued_instant in response_to.items():
+                rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"].get(unique_id,[]))))
+                rule_all = bool(len(list(set(queued_instant["sources"])-set(redis_data["crawler_call"]))) == 0)
+                if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
+                if rule_ping and rule_all:
+                    print ("READY TO SEND ON :",unique_id)
+                    endmost = True
+                    unique_id_send.append(unique_id)
+                    re_response_to[unique_id] = queued_instant["response_to"][0]
+                elif not rule_ping and rule_all:
+                    print ("ALREADY SENT ON :",unique_id)
+                    unique_id_send.append(unique_id)
+            if endmost:
+                self.geoSender(queued_instant,redis_data,re_response_to)
+            for each in unique_id_send:
+                if each in response_to: del response_to[each]
+        if not response_to:
+            self.redis_obj.delete(key_in_redis+self.call_link)
+        else:
+            self.redis_obj.setex(key_in_redis+self.call_link, self.ttl, json.dumps(response_to))
+        self.redis_obj.setex(key_in_redis+ self.crawl_link, self.ttl, json.dumps(redis_data))
+        print ("DONE WITH JOB")
+        return ""
+
 if __name__ == '__main__':
-    print "Waiting for request..."
     GeographicAccumulator().gm_worker.work()
-    

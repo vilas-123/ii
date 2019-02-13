@@ -7,6 +7,9 @@ from common.network_IO_requests import Helper
 from pymongo import MongoClient
 from helper.cleaner import Cleaner
 from itertools import groupby
+import sys
+reload(sys)
+sys.setdefaultencoding('utf8')
 
 class SfdcCrawler(Helper):
     """docstring fo GetSFDCData."""
@@ -35,6 +38,11 @@ class SfdcCrawler(Helper):
             "company_id" : instant["company_data"][0]["id"],
             "source_link" :  ''
         })
+    
+    def getDict(self,name,quest):
+        val_list = [d for d in quest if d['SFDC Account Name'].lower()==name.lower()]
+        value = val_list[0] if val_list else {}
+        return value
 
     def mostFrequentDataInQuest(self,data,key,default_dict,temp_quest):
         var_mapping = {'RTM':'account_rtm','Tier':'tier','Industry':'industry'}
@@ -60,8 +68,8 @@ class SfdcCrawler(Helper):
         variations.append(company_name)
         variations.append(SFAccounts_Name)
 
-        stripped_company_SFA = self.clean_obj .synonymsMatch(str(SFAccounts_Name), True)
-        company_name_SFA = self.clean_obj .synonymsMatch(SFAccounts_Name)
+        stripped_company_SFA = self.clean_obj.synonymsMatch(str(SFAccounts_Name), True)
+        company_name_SFA = self.clean_obj.synonymsMatch(SFAccounts_Name)
 
         variations.append(stripped_company_SFA)
         variations.append(company_name_SFA)
@@ -74,19 +82,16 @@ class SfdcCrawler(Helper):
         variations = [x.title() for x in variations]
         variations = list(set(variations))
         quest = list( self.quest_mongo_collection.find({'SFDC Account Name':{ '$exists': True, '$in': variations},'Sheets':{'$ne': []}},{'Sheets':1,'_id':0,'SFDC Account Name':1}))
-
         if quest:
             if len(quest)==1:
                 quest = quest[0]
             else:
-                 def getDict(name,quest):
-                    value = [d for d in quest if d['SFDC Account Name'].lower()==name.lower()][0]
-                    return value
                  value = self.getDict(SFAccounts_Name,quest)
-                 if not value:self.getDict(company_name,quest)
-                 if not value:self.getDict(company_name_SFA)
-                 if not value:self.getDict(company_name_synonym,quest)
-                 if not value: self.getDict(instant["company_data"][0].get('stripped_name'),quest)
+                 if not value:value = self.getDict(company_name,quest)
+                 if not value:value = self.getDict(company_name_SFA,quest)
+                 if not value:value = self.getDict(company_name_synonym,quest)
+                 if not value:value = self.getDict(instant["company_data"][0].get('stripped_name'),quest)
+                 quest = value
         try :
             sfaccounts = self.sfaccounts_mongo_collection.find_one({'Id':SFAccounts_Id},{"Website":1,"Industry":1,"Account_RTM__c":1,"_id":0})
             if sfaccounts :
@@ -106,7 +111,7 @@ class SfdcCrawler(Helper):
                 print "after heat_map :",json.dumps(default_dict,indent=4)
 
             for k,v in temp_quest.items():
-                if not default_dict[k]:default_dict[k]= v[0]
+                if not default_dict[k]:default_dict[k]= v[0] if v else ''
             if temp_quest:print "after temp_quest",json.dumps(default_dict,indent=4)
         except Exception:
             print traceback.format_exc()
@@ -119,15 +124,18 @@ class SfdcCrawler(Helper):
         instant = json.loads(gdata.data)
         diary = {}
         self.receptionist(instant, diary)
-        if instant["module_name"]=='overview':
-            accumulator = "tata_overview_accumulator"
-            mv = {"industry":"industry_type","hq_region":"headquarter"}
-            diary["data"]["overview"] = {k if not mv.get(k,'') else mv[k] : v for k, v in  self.extractData(instant).items()}
-        if instant["module_name"]=='geography':
-            accumulator = "tata_geography_accumulator"
-            diary["data"]["geography"] = {}
-
-        if diary["data"]["overview"]: diary["data"]["source_link"] = [diary["source_link"]]
+        try:
+            if instant["module_name"]=='overview':
+                accumulator = "tata_overview_accumulator"
+                mv = {"industry":"industry_type","hq_region":"headquarter"}
+                diary["data"]["overview"] = {k if not mv.get(k,'') else mv[k] : v for k, v in  self.extractData(instant).items()}
+            if instant["module_name"]=='geography':
+                accumulator = "tata_geography_accumulator"
+                diary["data"]["geography"] = {}
+    
+            if diary["data"]["overview"]: diary["data"]["source_link"] = [diary["source_link"]]
+        except Exception:
+            print traceback.format_exc()
         instant["data"] = diary["data"]
         self.gm_client.submit_job(accumulator, json.dumps(instant), background= True)
         print "Call to Accumulator.."

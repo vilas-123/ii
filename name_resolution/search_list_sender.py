@@ -578,12 +578,13 @@ class Sender(object):
             for key,value in merged_data.items():
                 version_dict = {}
                 if not (isinstance(value,dict) or isinstance(value,list)):
-                    if stored_data[key] != value:
+                    if stored_data.get(key,None) != value:
                         version_dict["key"] = key
-                        version_dict["previous"] = stored_data[key]
+                        version_dict["previous"] = stored_data.get(key,"")
                         version_dict["updated"] = merged_data[key]
                         version_dict["timestamp"] = timestamp
                         version_dict["by"] = "ASMI"
+                        if key not in stored_data: version_dict["new_added"] = True
                         merged_data["version"].append(version_dict)
 
                 elif isinstance(value,dict):
@@ -623,6 +624,7 @@ class Sender(object):
                                 version_dict["by"] = "ASMI"
                                 merged_data["version"].append(version_dict)
         except Exception:
+            print traceback.format_exc()
             self.storeInMongo(stored_data,timestamp)
             merged_data = stored_data
         return merged_data

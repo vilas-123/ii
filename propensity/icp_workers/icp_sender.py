@@ -669,7 +669,7 @@ class ICP_DATA(object):
         try:
             if diary["icp_prediction"]["icp_data"]["account_id"]:
                 data_to_mongo = {
-                    "operation" : "storeAsmiIcpData",
+                    "operation" : "storeIcpData",
                     "collection_name" : "icp_asmi_data",
                     "sfdc_name" :  diary["sfdc_name"],
                     "sfdc_id" : diary["sfdc_id"],

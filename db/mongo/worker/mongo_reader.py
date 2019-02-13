@@ -35,11 +35,11 @@ class MongoReader(object):
           "getICPALLData": self.getICPALLData,
           "getPptFromMongo": self.getPptFromMongo,
           "getPropensityDataRequests": self.add_propensity_data_requests,
-          "getAsmiIcpData":self.getAsmiIcpData
-          # "getMappedCompanyData" : self.getMappedCompanyData
+          "getAsmiIcpData":self.getAsmiIcpData,
+          "getCrawledTimestamp" : self.getCrawledTimestamp
         }
         print ("LOADED")
-        
+
     def getAsmiIcpData(self, req_obj):
         result = {}
         account_id = req_obj["account_id"]
@@ -51,7 +51,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return result
-    
+
     def log_traceback(self,ex,ex_traceback = None):
         alert = {
             "alert": " :: MONGO READER ERROR :: ",
@@ -86,7 +86,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return result
-    
+
     # def getMappedCompanyData(self,req_obj):
     #     collection_name = req_obj["collection_name"]
     #     SFAccounts_Id = req_obj.get('SFAccounts_Id','')
@@ -100,9 +100,9 @@ class MongoReader(object):
     #     except Exception as e:
     #         self.log_traceback(e)
     #     return result
-    
-    
-    
+
+
+
 
     def getRDCrawledTimestamp(self, parameter_dict):
         record = {}
@@ -174,6 +174,31 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return record
+
+    def getCrawledTimestamp(self, parameter_dict):
+        records = []
+        try:
+            records = list(self.source_db[parameter_dict["collection_name"]].aggregate([
+                {
+                    "$match" : {
+                        '$and':[
+                            {
+                                "company_id":parameter_dict["company_id"]
+                            }
+                        ]
+                      }
+                },
+                { "$project": {
+                    "crawled_timestamp": 1,
+                    "_id":0,
+                    "source_name":1,
+                    "relevancy_checked" : 1
+                    }
+                }
+            ]))
+        except Exception as e:
+            self.log_traceback(e)
+        return records
 
     def readRecentBlacklist(self, parameter_dict):
         source_collection = self.source_db["tata_recent_development_blacklist"]

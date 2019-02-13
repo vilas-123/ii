@@ -27,7 +27,6 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     SharedModule,
     SuiModule,
     RouterModule,
-    AppRoutingModule,
     HomeModule,
     SocketIoModule.forRoot(config),
     CompanyDetailsModule,
@@ -36,7 +35,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     ScrollToModule.forRoot(),
     PropensityModule,
     TruncateModule,
-    AlexaResponseModule
+    AlexaResponseModule,
+    AppRoutingModule
   ],
   providers: [],
   bootstrap: [AppComponent]

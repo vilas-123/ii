@@ -32,7 +32,8 @@ class RedisWriter(object):
         data_to_store = {   "company_data": parameter_dict.get("company_data",{}),
                             "replica": parameter_dict.get("replica",{}),
                             "company_id" : parameter_dict["company_id"],
-                            "crawled_timestamp_dict": parameter_dict.get("crawled_timestamp_dict",{})
+                            "crawled_timestamp_dict": parameter_dict.get("crawled_timestamp_dict",{}),
+                            "geo_address_data" : parameter_dict.get("geo_address_data",{}),
                         }
         if parameter_dict["module_name"] in ["geographic"]:
             data_to_store["source_link"] = parameter_dict.get("source_link",[])

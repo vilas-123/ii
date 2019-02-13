@@ -12,7 +12,7 @@
 
 
         </div>
-        
+
         <div class="w-100 comments-padd" *ngIf="recommendationsList.length">
           <div class="ui comments hover-eff" *ngFor="let item of recommendationsList">
               <div class="comment">
@@ -58,12 +58,13 @@
 <!--add recommendations form-->
 
 <ng-template let-popup #popupTemplate>
-  <div class="content" style="width:420px !important;">
+  <!-- <div class="content" style="width:420px !important;"> -->
+  <div class="content" style="">
     <form class="ui form" [formGroup]="recommendationForm" (submit)='saveRecommendation()'>
       <h4 class="ui pink header">Add Recommendation</h4>
       <input type="hidden" formControlName="time">
       <div class="field">
-        <textarea formControlName="recommendation"></textarea>
+        <textarea formControlName="recommendation" class="recom-textarea"></textarea>
       </div>
       <div class="field">
         <div class="ui checkbox">

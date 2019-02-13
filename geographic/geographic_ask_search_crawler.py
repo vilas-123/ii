@@ -271,6 +271,7 @@ class AskReport(object):
 				
 		if temp_cities_list :
 			city_list.extend(temp_cities_list)
+		if temp_country_list:
 			country_list.extend(temp_country_list)
 			sources.append(self.source_formatter(key))											
 		return response,CountryWiseCount,country_list,city_list,sources
@@ -322,10 +323,6 @@ class AskReport(object):
 		temp_data, priority_link= {},{}
 		to_check, output = [],[]
 		check_url, stripped_check_url = "",""
-
-		unique_id = data_dic["unique_id"]
-		data_from_mongo = data_dic[unique_id].get("ask", {})
-		crawl_status = data_dic[unique_id].get("ask_crawl_status", True)
 		company_dict = data_dic["company_data"]
 		if company_dict:
 			city = company_dict[0].get('city','')
@@ -345,7 +342,6 @@ class AskReport(object):
 
 		try:
 			st = time.time()
-			data_dic["fresh_data"] = True
 			country_keywords = [ "global locations", "locations worldwide"] #all office locations,  "contact us"
 			# if check_url : print "Domain Found ::::",check_url
 			for each in country_keywords:					

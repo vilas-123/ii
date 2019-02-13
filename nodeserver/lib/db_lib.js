@@ -1454,10 +1454,13 @@ console.log(sql);
             getResult(sql, params,0, cb);
         },
         getUser : function(data, cb) {
-            var sql = 'SELECT * FROM salesforceAuth WHERE access_token = ?';
-            var params = [
-                  data.access_token,
-            ];
+            var sql = 'SELECT * FROM salesforceAuth WHERE ?? = ?';
+            if (data.access_token){
+                var params = ["access_token", data.access_token]
+            } else{
+                var params = ["email_id", data.email_id]
+            }
+
             getResult(sql, params,0, cb);
         },
     }

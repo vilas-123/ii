@@ -1392,3 +1392,17 @@ class MongoGetStore(object):
             source_collection.update({"SFAccounts_Id":sfdc_id},response_json,upsert=True)
         except:
             print "\t\t Exception in CheckSFDCDb: ",traceback.format_exc()
+
+    def removeRecord(self,request_json):
+        result = False
+        SFAccounts_Id = request_json["SFAccounts_Id"]
+        collection_name = request_json["collection_name"]
+        db_name = request_json["db_name"]
+        try:
+            source_collection = self.client[str(db_name)][str(collection_name)]
+            source_collection.remove({"SFAccounts_Id": SFAccounts_Id})
+            source_collection.find_one({"SFAccounts_Id": SFAccounts_Id},{"_id":0})
+        except:
+            print "\t\t Exception in removeRecord: ", traceback.format_exc()
+        return result
+

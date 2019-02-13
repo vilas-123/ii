@@ -180,7 +180,7 @@ class GeographicSender(object):
 
             if diary["receiver_to_sender"]:
                 diary["geo_raw"]= self.mongoToCrawlFrmt(diary["stored_data"])
-                diary["crawled_timestamp_dict"] = map(lambda d: diary["crawled_timestamp_dict"].update({d["source_name"]:d["crawled_timestamp"]}), diary["stored_data"] )
+                map(lambda d: diary["crawled_timestamp_dict"].update({d["source_name"]:d["crawled_timestamp"]}), diary["stored_data"] )
             else:
                 diary["geo_raw"] = self.crawlFrmt(instant,diary)
                 map(lambda (k,v): diary["crawled_timestamp_dict"].update({k:v.get('crawled_timestamp',diary["timestamp"])}), diary["geo_raw"].items())

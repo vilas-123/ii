@@ -45,6 +45,8 @@ class SearchListProvider(object):
                 if not search_data or json_data.get("failed_status",False): #failed_status is to send a company forcefully to nameresolution again
                     if search_data:
                         print "Exists in failed name resolution DB"
+                        json_data.update({"SFAccounts_Id": str(company_dict["SFAccounts_Id"])})
+                        self.mongo_obj.removeRecord(json_data)
                     mongo_data_found.append(False)
                     companies_to_crawl.append(company_dict)
                 elif search_data:

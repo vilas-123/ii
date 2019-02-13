@@ -14,7 +14,6 @@ class CheckFailedCompanies(object):
         self.coll = self.source_db["source_issue"]
         # self.coll = self.source_db["nameresolution_fizzle"]
         
-        
     def CrawlFailedCompanies(self):
         records =  self.coll.find({},{"_id":0})
         for companies in tqdm(records):
@@ -27,15 +26,15 @@ class CheckFailedCompanies(object):
                 "query": companies["SFAccounts_Name"],
                 "remote_ip": "default-user",
                 "timestamp": str(int(time.time())),
-                "account_id":companies["SFAccounts_Id"]
+                "account_id":companies["SFAccounts_Id"],
+                "collection_name": 'source_issue',
+                "db_name": 'name_resolution'
             }
             self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
             print "Call for Company Crawl"
-            self.coll.remove({"SFAccounts_Id":str(companies["SFAccounts_Id"])})
-            print "Removed form failed companies"
+            # self.coll.remove({"SFAccounts_Id":str(companies["SFAccounts_Id"])})
+            # print "Removed form failed companies"
             time.sleep(randint(300,500))
-            
-            
             
 if __name__ == '__main__':
     CheckFailedCompanies().CrawlFailedCompanies()

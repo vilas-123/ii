@@ -60,8 +60,6 @@ class GeographicExcelCrawler(object):
         data_dic = json.loads(gdata.data)
         data_dic.update({"module_data": { "source_link" : [], "country_list": []},"crawler_type":"geographic","crawler_name":"excel","fresh_data":True,"source_link": []})
         company_dict = data_dic["company_data"]
-        unique_id = data_dic["unique_id"]
-        crawl_status = data_dic[unique_id].get("excel_crawl_status", True)
         query = data_dic.get('query','').strip().lower()
         print company_dict[0]["company_name"]
         # if company_dict:

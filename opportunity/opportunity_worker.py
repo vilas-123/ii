@@ -523,6 +523,6 @@ class Opportunity(object):
 if __name__ == '__main__':
     obj = Opportunity()
     # data = {"account_id": "0012000000CFgarAAD", "opportunity_id": "0062000000Z4aHeAAJ","uId":"TEST", "email_id": "anuj.grover@tatacommunications.com"}
-    # data = {"account_id": "00120000013uX2zAAE", "opportunity_id": "0062000000YWBMsAAP","uId":"TEST", "email_id": "sme.sfdcteam@tatatel.co.in"}
     # obj.main(data)
     obj.gm_worker.work()
+

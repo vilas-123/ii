@@ -465,6 +465,18 @@ var AlexaResponseComponent = /** @class */ (function () {
     }
     AlexaResponseComponent.prototype.ngOnInit = function () {
         var _this = this;
+        var userData = this.common.getLocalData(0);
+        console.log("userData", userData);
+        if (!this.common.isEmpty(userData)) {
+            // console.log("in loop");
+            // this.alexaService.sendAlexaCall().subscribe(()=>{
+            //   console.log("in alexa call");
+            // });
+            this.alexaService.sendAlexaCall();
+            this.alexaService.getAlexaResponse().subscribe(function () {
+                console.log("in alexa call");
+            });
+        }
         console.dir(this.loaderTag.nativeElement.classList.remove('loading'));
         this.alexaService.getAlexaLoader().subscribe(function () {
             console.log('loader Call');
@@ -636,6 +648,18 @@ var AlexaService = /** @class */ (function () {
         return this.socket
             .fromEvent("alexa_loader")
             .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) {
+            return data;
+        }));
+    };
+    //send call
+    AlexaService.prototype.sendAlexaCall = function () {
+        this.socket.emit("alexa_otp_call", {});
+    };
+    AlexaService.prototype.getAlexaResponse = function () {
+        return this.socket
+            .fromEvent("alexa_otp_response")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) {
+            console.log("in call");
             return data;
         }));
     };

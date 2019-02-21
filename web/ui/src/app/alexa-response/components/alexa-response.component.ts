@@ -28,8 +28,21 @@ export class AlexaResponseComponent implements OnInit {
   @ViewChild('alexAloaderDiv') alexAloaderDiv: ElementRef;
 
   constructor(private common : CommonServiceService,private alexaService: AlexaService,private  router: Router) { }
- 
+
     ngOnInit() {
+        let userData: any = this.common.getLocalData(0);
+        console.log("userData", userData);
+        if(!this.common.isEmpty(userData)) {
+          // console.log("in loop");
+          // this.alexaService.sendAlexaCall().subscribe(()=>{
+          //   console.log("in alexa call");
+          // });
+          this.alexaService.sendAlexaCall();
+
+          this.alexaService.getAlexaResponse().subscribe(()=>{
+            console.log("in alexa call");
+          });
+        }
 
         console.dir(this.loaderTag.nativeElement.classList.remove('loading'))
 
@@ -60,7 +73,7 @@ export class AlexaResponseComponent implements OnInit {
             this.excel_path = ''
             this.alexa_query ="";
             this.alexa_ans = "";
-            console.log('data ',data);  
+            console.log('data ',data);
             this.alexaRes = Object.assign({},data);
             if(!this.common.isEmpty(this.alexaRes)){
                 if(!this.common.isEmpty(this.alexaRes.query)){
@@ -100,7 +113,7 @@ export class AlexaResponseComponent implements OnInit {
                     this.loaderTag.nativeElement.classList.remove('loading','danger');
                 }, 10000);
             }
-        });    
+        });
    }
 
 
@@ -119,12 +132,12 @@ export class AlexaResponseComponent implements OnInit {
             this.extractedEntitiesArr.push({key:element,Value:vall})
         }
         }
-        
+
     }
 
     createResponseTable(data){
         this.resColum = this.getColumns(data);
-        this.resRow = data;    
+        this.resRow = data;
     }
 
     getColumns(array){
@@ -142,6 +155,5 @@ export class AlexaResponseComponent implements OnInit {
         }
         return rowarr;
     }
-  
+
 }
- 

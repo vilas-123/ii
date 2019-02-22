@@ -11,7 +11,7 @@
             <span *ngIf="fistText;else secondText">
                 <!-- Ask ASMI -->
             </span>
-            <div *ngIf="alexaOtp;else secondText" class="alexa-otp">
+            <div *ngIf="alexaOtp" class="alexa-otp">
                   <span *ngFor="let item of alexaOtpArr">{{item}}</span>
             </div>
             <ng-template #secondText>

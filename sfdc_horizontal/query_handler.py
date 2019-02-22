@@ -28,16 +28,16 @@ class QueryHandler(object):
 
     def main(self, gjob, gdata):
         print "call received"
-        socketIO.emit('alexa_loader', {})
-        response_dict = {
+        data_dict = json.loads(gdata.data)        
+        socketIO.emit('alexa_loader', {"socket_id":data_dict['socket_id']})        
+        try:
+            response_dict = {
             "query": "",
             "text": "",
             "extracted_entities":{},
             "response_table": [],
             "excel_path": ""
             }
-        try:
-            data_dict = json.loads(gdata.data)
             user_query = data_dict["query"]
             response_dict["query"] = user_query
             feature_found = self.extract_names(user_query, data_dict)
@@ -47,7 +47,7 @@ class QueryHandler(object):
         except Exception as e:
             print "Error in feature_exctraction:\n", traceback.format_exc(), e
         print "call completed.."
-        socketIO.emit('alexa_results', json.dumps(response_dict))
+        socketIO.emit('alexa_results', {"socket_id":data_dict["socket_id"],"data":json.dumps(response_dict)})
         print "-------" * 15
         return json.dumps(response_dict)
 

@@ -6,3 +6,7 @@
 .ui.popup{
   max-width: 100% !important;
 }
+
+.sub.header{
+  text-transform: none !important;
+}

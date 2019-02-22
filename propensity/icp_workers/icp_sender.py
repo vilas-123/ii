@@ -389,10 +389,6 @@ class ICP_DATA(object):
                 "UCC":"UCC"
                 }
             intent_cat_order = ["Engaging", "Focusing", "Qualifying", "Researching", "Unestablished"]
-            segment = diary["icp_prediction"]["icp_data"].get("segment","").upper()
-            icp_data = diary["icp_prediction"]["icp_data"]
-            if segment in ["SERVICE PROVIDER"] and not icp_data.get("given_rule",{}) and icp_data.get("tier_sp","").upper() == "OTHERS":
-                asmi_statements.append("In case the account is not an MNO, MOVE, MMX and Mobile Core are not recommended")
             if diary.get("response",{}) and data_to_send.get("propensity_grid_matrix",{}):
                 threshold_value = str(1 if data_to_send["propensity_grid_matrix"]["y"] == 1 else 3)
                 propensity_grid_data = deepcopy(diary.get("response",{}))
@@ -608,13 +604,13 @@ class ICP_DATA(object):
             diary["icp_prediction"]["icp_data"]["hq_country"] = str(diary["icp_prediction"]["overview"]["hq_country"])
             print "UPDATED HQ COUNTRY"
         if not float(diary["icp_prediction"]["icp_data"]["no_of_countries"] or 0) and not float(diary["icp_prediction"]["icp_data"]["total_no_of_offices"] or 0):
-            self.mergeGeoData(diary)    
+            self.mergeGeoData(diary)
             print "UPDATED GEO-LOCATIONS"
         if not diary["icp_prediction"]["icp_data"]["industry"] and diary["icp_prediction"].get("overview",{}).get("industry"):
             diary["icp_prediction"]["icp_data"]["industry"] = str(diary["icp_prediction"]["overview"]["industry"])
             print "UPDATED INDUSTRY"
         if diary["icp_prediction"]["icp_data"].get("default_structure") and diary["icp_prediction"]["icp_data"]["industry"] and not self.industry_match_status(diary,{"Industry":{"condition" : ["Telecom"]}}):
-            diary["icp_prediction"]["icp_data"]["segment"] = "Enterprise"   #IF Account not in ICP Sheet and its Industry not a Telecom then apply Enterprise rule on It 
+            diary["icp_prediction"]["icp_data"]["segment"] = "Enterprise"   #IF Account not in ICP Sheet and its Industry not a Telecom then apply Enterprise rule on It
             print "LETS CONSIDER IT IS AS ENTERPRISE"
         for k,v in diary["icp_prediction"]["icp_data"].items():
             try:
@@ -682,7 +678,7 @@ class ICP_DATA(object):
                     print ("FAILED TO SAVE IN MONGO")
             else:
                 print ("ACCOUNT ID MISSING : NOT SAVED ASMI DATA IN MONGO")
-                
+
         except Exception:
             print traceback.format_exc()
 
@@ -1431,7 +1427,7 @@ class ICP_RULES(object):
         erg_product["Global footprint"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Global footprint"]["condition"])
         if self.global_footprint_match_status(diary,erg_product):
             self.update_priority_weight("Global footprint",erg_product,rulebase_score)
-   
+
     def estate_interface(self,diary,erg_product,rulebase_score):
         if self.estate_match_status(diary,erg_product):
             self.update_priority_weight("Estate",erg_product,rulebase_score)
@@ -1580,8 +1576,20 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
                 if data_to_send["propensity_grid_matrix"].get("y","") != 1:
                     data_to_send["all_product_names"] = list(set(map(lambda x:x['Product'], self.icp_consolidated)) - set(data_to_send["product_propensity_grid"].keys()))
+                data_to_send["propensity_grid_insights"] = self.add_grid_insight(diary)
         except Exception:
             print traceback.format_exc()
+
+    def add_grid_insight(self, diary):
+        grid_insight = []
+        try:
+            segment = diary["icp_prediction"]["icp_data"].get("segment","").upper()
+            icp_data = diary["icp_prediction"]["icp_data"]
+            if segment in ["SERVICE PROVIDER"] and not icp_data.get("given_rule",{}) and icp_data.get("tier_sp","").upper() == "OTHERS":
+                grid_insight.append("In case the account is not an MNO, MOVE, MMX and Mobile Core are not recommended")
+        except Exception as e:
+            print "Error in add_grid_insight:\n", traceback.format_exc(), e
+        return grid_insight
 
     def loopOnMongoIcpAccount(self):
         mongo_data = []
@@ -1645,7 +1653,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     "no_of_offices_in_rest_of_apac" : "0",
                     "apac_region_presence_no_of_offices" : "0",
                     "no_of_offices_in_south_america" : "0",
-                    "modified_log" : [ 
+                    "modified_log" : [
                         {
                             "updated" : "782",
                             "key" : "turnover_mn",

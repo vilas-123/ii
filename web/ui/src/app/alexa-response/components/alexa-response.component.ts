@@ -21,7 +21,9 @@ export class AlexaResponseComponent implements OnInit {
   alexaRes:any = {};
   fistText:boolean = true;
   resultDone:boolean = true;
-  logopath ='assets/images/Asmi-logo-alexa.png'
+  logopath ='assets/images/Asmi-logo-alexa.png';
+  alexaOtp = <any>"";
+  alexaOtpArr = <any>[];
 
   @ViewChild('laderTag') loaderTag: ElementRef;
   @ViewChild('contentDiv') contentTag: ElementRef;
@@ -39,8 +41,9 @@ export class AlexaResponseComponent implements OnInit {
           // });
           this.alexaService.sendAlexaCall();
 
-          this.alexaService.getAlexaResponse().subscribe(()=>{
-            console.log("in alexa call");
+          this.alexaService.getAlexaResponse().subscribe((data)=>{
+            this.alexaOtp = data;
+            this.alexaOtpArr = this.alexaOtp.split('');
           });
         }
 
@@ -49,6 +52,8 @@ export class AlexaResponseComponent implements OnInit {
         this.alexaService.getAlexaLoader().subscribe(()=> {
             console.log('loader Call');
             this.fistText = false;
+            this.alexaOtp = "";
+            this.alexaOtpArr = [];
             this.resultDone = true;
             setTimeout(() => {
                 this.contentTag.nativeElement.classList.remove('showcontentDiv');
@@ -80,6 +85,8 @@ export class AlexaResponseComponent implements OnInit {
                     this.alexa_query = this.alexaRes.query;
                     this.loaderTag.nativeElement.classList.add('ok');
                     this.fistText = false;
+                    this.alexaOtp = "";
+                    this.alexaOtpArr = [];
                     this.resultDone = false;
                     setTimeout(() => {
                         this.alexAloaderDiv.nativeElement.classList.add('hide-alexa-loader');

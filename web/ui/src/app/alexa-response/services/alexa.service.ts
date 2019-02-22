@@ -40,7 +40,6 @@ export class AlexaService {
       return this.socket
         .fromEvent("alexa_otp_response")
         .pipe(map( data => {
-          console.log("in call");
           return data;
         }
       ));

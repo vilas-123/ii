@@ -127,6 +127,7 @@ export class ProductPropensityGridComponent implements OnInit {
   dataReq: any;
   weeklyloader:boolean = true;
   ICTloader:boolean = true;
+  propensity_grid_insights = <any>[];
 
   constructor(
     private scrollService: ScrollToService,
@@ -404,6 +405,13 @@ export class ProductPropensityGridComponent implements OnInit {
                 } else {
                   this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': [] });
                 }
+              }
+
+              //propensity grid insights
+              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_grid_insights)) {
+                this.propensity_grid_insights = msg.propensity_grid_insights;
+              } else {
+                this.propensity_grid_insights = [];
               }
 
               if (!this.common.isEmpty(msg.propensity_grid_matrix)) {

@@ -1,0 +1,12 @@
+.propensity-grid-insights{
+  color: #fff;
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  width: 100%;
+}

@@ -14,6 +14,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from socketIO_client import SocketIO
+from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
@@ -284,6 +285,7 @@ class Helper(object):
             data_status = False
             if any(recent_development for recent_development in diary["recent_data"]) :
                 data_status = True
+            
             intent_data_graph = diary.get('intent_data',{})
             intent_data_graph = intent_data_graph.get('intent_data_graph',{})
             if not diary.get("intent_data_graph_generated",False) and consider_call:
@@ -415,6 +417,10 @@ class Helper(object):
             print "NEWSLETTER RELATED : ", traceback.format_exc()
 
     def post_office(self,diary,instant):
+        replica_json_={}
+        for k,v in diary["replica_json"].items():
+            replica_json_[k] = [{a:SourceLink(b) if a=='link' else b for a,b in ech.items()} for ech in v]
+        if replica_json_: diary["replica_json"] = replica_json_
         for each_instant in instant["response_to"]:
             print "CHANNEL :",each_instant["channel"]
             try:

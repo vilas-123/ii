@@ -65,10 +65,10 @@ export class AlexaResponseComponent implements OnInit {
                 this.resLoader = true;
                 this.showmsg = true;
                 this.loaderTag.nativeElement.classList.add('loading');
-            }, 500);
-            setTimeout(() => {
-                this.showmsg = false;
-            }, 4000);
+            }, 700);
+            // setTimeout(() => {
+            //     this.showmsg = false;
+            // }, 700);
         });
 
         this.alexaService.getAlexaRes().subscribe((data) =>{
@@ -87,7 +87,13 @@ export class AlexaResponseComponent implements OnInit {
                     this.fistText = false;
                     this.alexaOtp = "";
                     this.alexaOtpArr = [];
-                    this.resultDone = false;
+                    // this.resultDone = false;
+
+                    setTimeout(() => {
+                        this.resLoader = false;
+                        this.showmsg = false;
+                    }, 900);
+
                     setTimeout(() => {
                         this.alexAloaderDiv.nativeElement.classList.add('hide-alexa-loader');
                     }, 2000);

@@ -16,7 +16,7 @@ export class AlexaResponseComponent implements OnInit {
   extractedEntitiesArr = [];
   resColum = [];
   resRow = [];
-  resLoader:boolean = false;
+  // resLoader:boolean = false;
   showmsg:boolean = true;
   alexaRes:any = {};
   fistText:boolean = true;
@@ -57,18 +57,25 @@ export class AlexaResponseComponent implements OnInit {
             this.resultDone = true;
             setTimeout(() => {
                 this.contentTag.nativeElement.classList.remove('showcontentDiv');
+
+                setTimeout(() => {
+                    // this.resLoader = false;
+                    this.showmsg = false;
+                }, 2500);
+
             }, 1000);
             setTimeout(() => {
                 this.alexAloaderDiv.nativeElement.classList.remove('hide-alexa-loader');
             }, 2000);
             setTimeout(() => {
-                this.resLoader = true;
+                // this.resLoader = true;
                 this.showmsg = true;
                 this.loaderTag.nativeElement.classList.add('loading');
-            }, 700);
+            }, 500);
             // setTimeout(() => {
             //     this.showmsg = false;
             // }, 700);
+
         });
 
         this.alexaService.getAlexaRes().subscribe((data) =>{
@@ -84,15 +91,12 @@ export class AlexaResponseComponent implements OnInit {
                 if(!this.common.isEmpty(this.alexaRes.query)){
                     this.alexa_query = this.alexaRes.query;
                     this.loaderTag.nativeElement.classList.add('ok');
-                    this.fistText = false;
+                    this.fistText = true;
                     this.alexaOtp = "";
                     this.alexaOtpArr = [];
                     // this.resultDone = false;
 
-                    setTimeout(() => {
-                        this.resLoader = false;
-                        this.showmsg = false;
-                    }, 900);
+
 
                     setTimeout(() => {
                         this.alexAloaderDiv.nativeElement.classList.add('hide-alexa-loader');
@@ -118,7 +122,7 @@ export class AlexaResponseComponent implements OnInit {
                 if(!this.common.isEmpty(this.alexaRes.excel_path)){
                     this.excel_path = this.alexaRes.excel_path
                 }
-                this.resLoader = false;
+                // this.resLoader = false;
                 this.showmsg = true;
             }else{
                 this.loaderTag.nativeElement.classList.add('danger');

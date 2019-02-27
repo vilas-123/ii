@@ -42,7 +42,7 @@ class InitialPlatform(object):
         self.gm_worker.register_task("landing_page_data",self.get_insights)
 
     def get_insights(self, gjob, gdata):
-        print "call received"
+        print "call received", datetime.now().isoformat()
         json_data = json.loads(gdata.data)
         person_email = json_data["email_id"]
         insights_data = {}
@@ -87,13 +87,18 @@ class InitialPlatform(object):
             else:
                 mongo_doc = self.mongo_obj.get_landing_page_data(person_email, "propensity_page")
                 companies_data = mongo_doc.get("companies", [])
-                if not companies_data:
+                person_specific_accounts = filter(lambda x: "resolved_by" not in x, companies_data)
+                if not person_specific_accounts:
+                    or_conditions = [
+                        {"Account Owner: Email":{"$regex":"^" + person_email + "$", "$options":"i"}},
+                        {"Email":{"$regex":"^" + person_email + "$", "$options":"i"}}
+                        ]
+                    person_name_conditions = self.get_acc_manager_condition(json_data)
+                    if person_name_conditions: or_conditions.extend(person_name_conditions)
+
                     company_names = self.propensity_access_collection.distinct("Account Name",{
                         "Customer Type": {"$nin":["SMB","GVS"]},
-                        "$or":[
-                            {"Account Owner: Email":{"$regex":"^" + person_email + "$", "$options":"i"}},
-                            {"Email":{"$regex":"^" + person_email + "$", "$options":"i"}}
-                            ]})
+                        "$or": or_conditions})
                     valid_company_names = list(set(self.all_icp_companies) & set(company_names))
                     companies_data = list(self.sfaccounts_collection.aggregate([
                         {"$match":{"Name":{"$in":valid_company_names}}},
@@ -110,6 +115,9 @@ class InitialPlatform(object):
                     if companies_data:
                         data_to_save = {"email_id": person_email, "companies": companies_data}
                         self.mongo_obj.save_landing_page_data(data_to_save, "propensity_page")
+                        access_requests = self.mongo_obj.get_access_requests({"user_type":"normal","email_id": person_email}).get("granted", [])
+                        access_requests = map(lambda x:dict(filter(lambda y:y[0] in ["account_id","account_name", "resolved_by"], x.items())), access_requests)
+                        companies_data = access_requests + companies_data
 
                 if companies_data:
                     insights_data["count"] = len(companies_data)
@@ -127,6 +135,18 @@ class InitialPlatform(object):
         except Exception as e:
             print "Error in get_propensity_companies:\n", traceback.format_exc(), e
         return insights_data
+
+    def get_acc_manager_condition(self, json_data):
+        match_conditions = []
+        account_manager_names = self.propensity_access_collection.distinct("Account Owner: Manager: Full Name")
+        account_manager_names = map(lambda x:x.strip().lower(), filter(None, account_manager_names))
+        if json_data["username"]:
+            match_conditions.append({"Account Owner: Manager: Full Name":{"$regex":"^" + json_data["username"] + "$", "$options":"i"}})
+
+        mongo_names = self.propensity_access_collection.distinct("Account Owner: Full Name",{"Account Owner: Email":json_data["email_id"]})
+        if len(mongo_names) == 1:
+            match_conditions.append({"Account Owner: Manager: Full Name":{"$regex":"^" + mongo_names[0] + "$", "$options":"i"}})
+        return match_conditions
 
     def get_logo(self, comp_data):
         company_dict = self.mongo_obj.get_company_dict(comp_data["account_id"], comp_data["account_name"])

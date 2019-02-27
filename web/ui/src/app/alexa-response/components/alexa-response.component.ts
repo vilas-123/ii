@@ -61,7 +61,7 @@ export class AlexaResponseComponent implements OnInit {
                 setTimeout(() => {
                     // this.resLoader = false;
                     this.showmsg = false;
-                }, 2500);
+                }, 3000);
 
             }, 1000);
             setTimeout(() => {

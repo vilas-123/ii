@@ -456,7 +456,7 @@ var AlexaResponseComponent = /** @class */ (function () {
         this.extractedEntitiesArr = [];
         this.resColum = [];
         this.resRow = [];
-        this.resLoader = false;
+        // resLoader:boolean = false;
         this.showmsg = true;
         this.alexaRes = {};
         this.fistText = true;
@@ -489,15 +489,19 @@ var AlexaResponseComponent = /** @class */ (function () {
             _this.resultDone = true;
             setTimeout(function () {
                 _this.contentTag.nativeElement.classList.remove('showcontentDiv');
+                setTimeout(function () {
+                    // this.resLoader = false;
+                    _this.showmsg = false;
+                }, 3000);
             }, 1000);
             setTimeout(function () {
                 _this.alexAloaderDiv.nativeElement.classList.remove('hide-alexa-loader');
             }, 2000);
             setTimeout(function () {
-                _this.resLoader = true;
+                // this.resLoader = true;
                 _this.showmsg = true;
                 _this.loaderTag.nativeElement.classList.add('loading');
-            }, 700);
+            }, 500);
             // setTimeout(() => {
             //     this.showmsg = false;
             // }, 700);
@@ -515,14 +519,10 @@ var AlexaResponseComponent = /** @class */ (function () {
                 if (!_this.common.isEmpty(_this.alexaRes.query)) {
                     _this.alexa_query = _this.alexaRes.query;
                     _this.loaderTag.nativeElement.classList.add('ok');
-                    _this.fistText = false;
+                    _this.fistText = true;
                     _this.alexaOtp = "";
                     _this.alexaOtpArr = [];
                     // this.resultDone = false;
-                    setTimeout(function () {
-                        _this.resLoader = false;
-                        _this.showmsg = false;
-                    }, 900);
                     setTimeout(function () {
                         _this.alexAloaderDiv.nativeElement.classList.add('hide-alexa-loader');
                     }, 2000);
@@ -548,7 +548,7 @@ var AlexaResponseComponent = /** @class */ (function () {
                 if (!_this.common.isEmpty(_this.alexaRes.excel_path)) {
                     _this.excel_path = _this.alexaRes.excel_path;
                 }
-                _this.resLoader = false;
+                // this.resLoader = false;
                 _this.showmsg = true;
             }
             else {

@@ -660,9 +660,9 @@ class GeoInsights(object):
                 self.cache_obj.redis_obj.setex(account_id + "_propensity_relationship_summary", self.cache_obj.ttl, json.dumps(data_to_save))
                 print "\tpropensity data stored in redis to handle filters"
 
-                if products_data["filters"]["financial_year"]:
-                    initial_filters = {"financial_year": products_data["filters"]["financial_year"][:1]}
-                    products_data = self.get_filtered_products(account_id, initial_filters, data_to_save)
+                # if products_data["filters"]["financial_year"]:
+                #     initial_filters = {"financial_year": products_data["filters"]["financial_year"][:1]}
+                #     products_data = self.get_filtered_products(account_id, initial_filters, data_to_save)
         except Exception as e:
             print "Error in get_products_list:\n", traceback.format_exc(),e
         return products_data

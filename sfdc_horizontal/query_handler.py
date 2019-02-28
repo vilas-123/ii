@@ -28,8 +28,8 @@ class QueryHandler(object):
 
     def main(self, gjob, gdata):
         print "call received"
-        data_dict = json.loads(gdata.data)        
-        socketIO.emit('alexa_loader', {"socket_id":data_dict['socket_id']})        
+        data_dict = json.loads(gdata.data)
+        socketIO.emit('alexa_loader', {"socket_id":data_dict['socket_id']})
         try:
             response_dict = {
             "query": "",
@@ -73,7 +73,7 @@ class QueryHandler(object):
                     sfdc_names = map(lambda x: {"name": x}, all_person_names)
                     person_name = self.person_identifier.matchPersonName(sfdc_names, query_grams, cleaned_query)
 
-            found_comp_dict = {i["SFAccounts_Id"]:i["SFAccounts_Name"] for i in sum(self.comp_identifier.getCompany({"query":query}).values(),[])}
+            found_comp_dict = {i["SFAccounts_Id"]:i["SFAccounts_Name"] for i in sum(self.comp_identifier.getCompany({"query":query, "email_id":""}).values(),[])}
             for f_acc_id, f_comp_name in found_comp_dict.items():
                 if f_comp_name.strip().lower() == person_name.strip().lower():
                     del found_comp_dict[f_acc_id]

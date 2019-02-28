@@ -414,7 +414,7 @@ module.exports = ".Alexa-head{\n    margin-bottom: 6px;\n    font-size: 20px;\n 
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100 CssToHideheader h-100 alexaPageCss\">\n\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column relative\" id=\"custom-padd\">\n\n      <div #alexAloaderDiv class=\"alexa-loader\">\n        <div class=\"loader-text\" >\n            <span *ngIf=\"fistText;else secondText\">\n                <!-- Ask ASMI -->\n            </span>\n            <div *ngIf=\"alexaOtp;else secondText\" class=\"alexa-otp\">\n                  <span *ngFor=\"let item of alexaOtpArr\">{{item}}</span>\n            </div>\n            <ng-template #secondText>\n                <span *ngIf=\"showmsg;else elseMsg\">\n                  <span *ngIf=\"resultDone\">Understanding your query...</span>\n                </span>\n                <ng-template #elseMsg>\n                  Extracting results based on your query...\n                </ng-template>\n            </ng-template>\n\n        </div>\n\n        <div #laderTag class=\"loader-anim relative\" (click)=\"loading(laderTag)\">\n          <img [src]=\"logopath\" >\n        </div>\n\n      </div>\n\n      <div #contentDiv class=\"w-100 hidecontentDiv\">\n\n      <div class=\"ui segment h-100 relative white-bg in\" *ngIf=\"alexa_query !=''\">\n          <div class=\"card-header head-common-padd toanim w-100\"><span class=\"color-light-red\" style=\"font-size: 32px;\">Query : {{alexa_query}}</span></div>\n\n          <!-- <div class=\"query-section Response-padd w-100\">\n            <h2 class=\"Alexa-head\">Query</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_query}}</span>\n            </p>\n          </div> -->\n\n          <div class=\"query-section Response-padd w-100\" *ngIf=\"(extractedEntitiesArr.length == 0 && resRow.length == 0)\">\n            <h2 class=\"Alexa-head\">Response</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_ans}}</span>\n            </p>\n          </div>\n\n          <div class=\"w-100\" *ngIf=\"extractedEntitiesArr.length !== 0\">\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\">Extracted Entities</h2>\n              <table class=\"ui very basic collapsing celled table\"\n                style=\"width:100% !important;background: rgb(249, 250,\n                251);padding: 10px;border-radius: 4px;\">\n                <tbody>\n                  <tr *ngFor=\"let item of extractedEntitiesArr\">\n                    <td style=\"width:30%\">\n                      <h4 class=\"ui image header\">\n                        <div class=\"content\" style=\"font-family:\n                          medium-font;font-weight: 600;font-size: 12px;\">\n                          {{item.key}}\n                        </div>\n                      </h4>\n                    </td>\n                    <td style=\"width:70%\">\n                      {{item.Value}}\n                    </td>\n                  </tr>\n                </tbody>\n              </table>\n            </div>\n          </div>\n\n          <div class=\"w-100 relative\" *ngIf=\"resRow.length !== 0\">\n            <a *ngIf=\"excel_path !== ''\" href=\"../../{{excel_path}}\" class=\"ui primary basic button tiny\"target=\"blank\" style=\"position: absolute;right: 0;top: 0;\">Download</a>\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\" style=\"margin-bottom: 30px;\">Response Table</h2>\n              <table class=\"ui celled table\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let row of resColum\" style=\"position: sticky;top:-1px\">{{row | removeUnderscore |\n                      titlecase}}</th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let row of resRow\">\n                    <td *ngFor=\"let col of resColum\">\n                      {{row[col]}}\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n          </div>\n      </div>\n      </div>\n    </div>\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100 CssToHideheader h-100 alexaPageCss\">\n\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile\n      column relative\" id=\"custom-padd\">\n\n      <div #alexAloaderDiv class=\"alexa-loader\">\n        <div class=\"loader-text\" >\n            <span *ngIf=\"fistText;else secondText\">\n                <!-- Ask ASMI -->\n            </span>\n            <div *ngIf=\"alexaOtp\" class=\"alexa-otp\">\n                  <span *ngFor=\"let item of alexaOtpArr\">{{item}}</span>\n            </div>\n            <ng-template #secondText>\n                <span *ngIf=\"showmsg;else elseMsg\">\n                  <span *ngIf=\"resultDone\">Understanding your query...</span>\n                </span>\n                <ng-template #elseMsg>\n                  Extracting results based on your query...\n                </ng-template>\n            </ng-template>\n\n        </div>\n\n        <div #laderTag class=\"loader-anim relative\" (click)=\"loading(laderTag)\">\n          <img [src]=\"logopath\" >\n        </div>\n\n      </div>\n\n      <div #contentDiv class=\"w-100 hidecontentDiv\">\n\n      <div class=\"ui segment h-100 relative white-bg in\" *ngIf=\"alexa_query !=''\">\n          <div class=\"card-header head-common-padd toanim w-100\"><span class=\"color-light-red\" style=\"font-size: 32px;\">Query : {{alexa_query}}</span></div>\n\n          <!-- <div class=\"query-section Response-padd w-100\">\n            <h2 class=\"Alexa-head\">Query</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_query}}</span>\n            </p>\n          </div> -->\n\n          <div class=\"query-section Response-padd w-100\" *ngIf=\"(extractedEntitiesArr.length == 0 && resRow.length == 0)\">\n            <h2 class=\"Alexa-head\">Response</h2>\n            <p class=\"Alexa-dis\">\n              <span class=\"ans-icon\"><i class=\"angle double right icon\"></i></span>\n              <span class=\"ans-dis\">{{alexa_ans}}</span>\n            </p>\n          </div>\n\n          <div class=\"w-100\" *ngIf=\"extractedEntitiesArr.length !== 0\">\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\">Extracted Entities</h2>\n              <table class=\"ui very basic collapsing celled table\"\n                style=\"width:100% !important;background: rgb(249, 250,\n                251);padding: 10px;border-radius: 4px;\">\n                <tbody>\n                  <tr *ngFor=\"let item of extractedEntitiesArr\">\n                    <td style=\"width:30%\">\n                      <h4 class=\"ui image header\">\n                        <div class=\"content\" style=\"font-family:\n                          medium-font;font-weight: 600;font-size: 12px;\">\n                          {{item.key}}\n                        </div>\n                      </h4>\n                    </td>\n                    <td style=\"width:70%\">\n                      {{item.Value}}\n                    </td>\n                  </tr>\n                </tbody>\n              </table>\n            </div>\n          </div>\n\n          <div class=\"w-100 relative\" *ngIf=\"resRow.length !== 0\">\n            <a *ngIf=\"excel_path !== ''\" href=\"../../{{excel_path}}\" class=\"ui primary basic button tiny\"target=\"blank\" style=\"position: absolute;right: 0;top: 0;\">Download</a>\n            <div class=\"query-section Response-padd\">\n              <h2 class=\"Alexa-head\" style=\"margin-bottom: 30px;\">Response Table</h2>\n              <table class=\"ui celled table\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let row of resColum\" style=\"position: sticky;top:-1px\">{{row | removeUnderscore |\n                      titlecase}}</th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let row of resRow\">\n                    <td *ngFor=\"let col of resColum\">\n                      {{row[col]}}\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n          </div>\n      </div>\n      </div>\n    </div>\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -456,7 +456,7 @@ var AlexaResponseComponent = /** @class */ (function () {
         this.extractedEntitiesArr = [];
         this.resColum = [];
         this.resRow = [];
-        this.resLoader = false;
+        // resLoader:boolean = false;
         this.showmsg = true;
         this.alexaRes = {};
         this.fistText = true;
@@ -489,18 +489,22 @@ var AlexaResponseComponent = /** @class */ (function () {
             _this.resultDone = true;
             setTimeout(function () {
                 _this.contentTag.nativeElement.classList.remove('showcontentDiv');
+                setTimeout(function () {
+                    // this.resLoader = false;
+                    _this.showmsg = false;
+                }, 3000);
             }, 1000);
             setTimeout(function () {
                 _this.alexAloaderDiv.nativeElement.classList.remove('hide-alexa-loader');
             }, 2000);
             setTimeout(function () {
-                _this.resLoader = true;
+                // this.resLoader = true;
                 _this.showmsg = true;
                 _this.loaderTag.nativeElement.classList.add('loading');
             }, 500);
-            setTimeout(function () {
-                _this.showmsg = false;
-            }, 4000);
+            // setTimeout(() => {
+            //     this.showmsg = false;
+            // }, 700);
         });
         this.alexaService.getAlexaRes().subscribe(function (data) {
             _this.extractedEntitiesArr = [];
@@ -515,10 +519,10 @@ var AlexaResponseComponent = /** @class */ (function () {
                 if (!_this.common.isEmpty(_this.alexaRes.query)) {
                     _this.alexa_query = _this.alexaRes.query;
                     _this.loaderTag.nativeElement.classList.add('ok');
-                    _this.fistText = false;
+                    _this.fistText = true;
                     _this.alexaOtp = "";
                     _this.alexaOtpArr = [];
-                    _this.resultDone = false;
+                    // this.resultDone = false;
                     setTimeout(function () {
                         _this.alexAloaderDiv.nativeElement.classList.add('hide-alexa-loader');
                     }, 2000);
@@ -544,7 +548,7 @@ var AlexaResponseComponent = /** @class */ (function () {
                 if (!_this.common.isEmpty(_this.alexaRes.excel_path)) {
                     _this.excel_path = _this.alexaRes.excel_path;
                 }
-                _this.resLoader = false;
+                // this.resLoader = false;
                 _this.showmsg = true;
             }
             else {

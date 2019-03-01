@@ -417,7 +417,8 @@ class IctSender(object):
                                 "crawler_name": "ict",
                                 "company_data": json_data["company_data"],
                                 "channel" :channel,
-                                "query_details": socket_data.get("query_details",{})
+                                "query_details": socket_data.get("query_details",{}),
+                                'source_file_name': json_data.get("source_file_name","")
                                  }
                                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                                 print ":::::::::::::::::Call to Heatmap::::::::::::::::::"

@@ -4,11 +4,11 @@ import logging
 import multiprocessing
 from flask import Flask
 from gearman import GearmanClient
-from flask_ask import Ask, question,context,request,session
+from flask_ask import Ask, question,context,request,session,statement
 import random
 
 app = Flask(__name__)
-ask = Ask(app, "/")
+ask = Ask(app, "/alexa_marketing_insight")
 logging.getLogger("flask_ask").setLevel(logging.DEBUG)
 gm_client = GearmanClient(["localhost:4730"])
 prefix ="ASMI"
@@ -97,7 +97,7 @@ def connectionEstabliment(query,details):
         if len(query) == 8:response ="Please check you enterd connecting code correctly."
     return response
 
-@ask.intent("askLight",convert={'query':str})
+@ask.intent("ask",convert={'query':str})
 def share_answer(query):
     print "call received"
     details = getRequestHandler()
@@ -114,7 +114,7 @@ def share_answer(query):
             data_to_send["socket_id"] = alexa_session_data.get("asmi_socketID","")
             gm_client.submit_job("get_horizontal_results", json.dumps(data_to_send), background=True)
             response = "We are processing your query. Keep an eye on Alexa Response page for results."
-    return question(response)
+    return statement(response)
 
 def callAlice(query, return_dict):
     result = ""
@@ -147,4 +147,4 @@ def get_alice_ans(query):
     return response
 
 if __name__ == '__main__':
-    app.run(host='192.168.1.186',debug=True)
+    app.run(debug=True)

@@ -167,7 +167,8 @@ class OverviewSender(object):
                         "company_data": instant["company_data"],
                         "channel": socket_data["channel"],
                         "query_details": socket_data.get("query_details", {}),
-                        "company_coverage" : instant.get('company_coverage',False)
+                        "company_coverage" : instant.get('company_coverage',False),
+                        'source_file_name' : instant.get("source_file_name","")
                         }
                     self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
                     print 'data sent to heatmap'

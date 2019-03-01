@@ -1312,7 +1312,7 @@ class MongoGetStore(object):
         response = {}
         try:
             if event_data["operation"] in ["read"]:
-                response = self.source_db["annual_report_links"].find_one({"company_id": event_data["company_id"]})
+                response = self.source_db["annual_report_links"].find_one({"company_id": event_data["company_id"]},{"_id":0})
                 if not response: response = {}
                 if "_id" in response : del response["_id"]
 
@@ -1322,6 +1322,14 @@ class MongoGetStore(object):
 
             elif event_data["operation"] in ["delete"]:
                 self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
+            
+            elif event_data["operation"] in ["analyst_read"]:
+                response = self.source_db["analyst_annual_report_source"].find_one({"company_id": event_data["company_id"]},{"_id":0})
+                if not response: response = {}
+                if "_id" in response : del response["_id"]
+
+            elif event_data["operation"] in ["analyst_delete"]:
+                self.source_db["analyst_annual_report_source"].remove({"company_id": event_data["company_id"]})
 
         except Exception:
             print traceback.format_exc()

@@ -462,6 +462,9 @@ class ICP_DATA(object):
                 tooltip_data = map(lambda x: dict(map(lambda y:(y[0],mapping.get(y[1],y[1])),x.items())),tooltip_data)
                 tooltip_data = filter(lambda x:x.get("value",""), tooltip_data)
                 icp_fit = filter(lambda x:x['key'] == "icp_fitment", info)[0]["value"]
+                for i in tooltip_data:
+                    if i.get("key","") != "Degree of Account's focus" and i.get("value","") and (isinstance(i["value"], str) or isinstance(i["value"], unicode)):
+                        i["value"] = i["value"].title()
                 modified_data[product_name]["tooltip_data"] = tooltip_data
                 if matrix.get("y","") == 1:
                     modified_data[product_name]["icp_rating"] = "1"

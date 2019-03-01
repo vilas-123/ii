@@ -5,7 +5,6 @@ import gearman
 import re
 from common.data_analyzer import DataAnalyzer
 from common.update_sourcelink import SourceLink
-from common.mongo_get_store import MongoGetStore
 from opportunity.geography_insights import GeoInsights
 from incf.countryutils.datatypes import Country
 from socketIO_client import SocketIO
@@ -24,9 +23,6 @@ class GeographicSender(object):
             self.country_dict_mapped = json.load(js)['country_code']
         with open('./geographic/tata_region_mapping.json','r') as rg:
             self.region_mapping_dict = json.load(rg)
-
-
-        self.mongo_obj = MongoGetStore()
         self.country_city_alternative = self.getCountryCityAlternative()
 
 
@@ -232,15 +228,18 @@ class GeographicSender(object):
            result = search_city
 
        return result
-
     def getCountryCityAlternative(self):
-       try:
-           country_city_alternative ={}
-           country_city_alternative = self.mongo_obj.getCountryCityRegion('city_alternative_name',"")
-           country_city_alternative = country_city_alternative.get('city_alternative_name',{}) if country_city_alternative else {}
-       except Exception as e:
+        country_city_alternative = {}
+        try:
+            mongo_status = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "operation":"getCountryCityRegion",
+                "search_key":"city_alternative_name",
+                "country_code":""}),background = False).result)
+            if mongo_status:
+                country_city_alternative = mongo_status.get('city_alternative_name',{})
+        except Exception as e:
            print ("Error in CountryCount",traceback.format_exc(),e)
-       return country_city_alternative
+        return country_city_alternative
 
     def changeGeoData(self, geo_json, diary):
         """
@@ -455,7 +454,7 @@ class GeographicSender(object):
             if each_instant["channel"] in ["icp_prediction"]:
                 try:
                     instant_ = deepcopy(each_instant)
-                    data  = deepcopy(diary["merged_address"] if diary["merged_address"] else data_dict["geographic_address_data"])
+                    data  = deepcopy(diary["merged_address"])
                     country_dict,region_dict,total_number_of_offices,total_number_of_countries = self.countryCountExtractor(data)
                     region_country_count_dict  = {
                         "country_count_dict":country_dict,

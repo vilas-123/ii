@@ -624,7 +624,7 @@ class MongoGetStore(object):
                 data = dict(filter(lambda x:x[0] in ["companies", "user_statistics", "email_id"], mongo_doc.items()))
             if page_name == "propensity_page":
                 access_requests = self.get_access_requests({"user_type":"normal","email_id": email_id}).get("granted", [])
-                access_requests = map(lambda x:dict(filter(lambda y:y[0] in ["account_id","account_name"], x.items())), access_requests)
+                access_requests = map(lambda x:dict(filter(lambda y:y[0] in ["account_id","account_name", "resolved_by"], x.items())), access_requests)
                 valid_accounts = access_requests + data.get("companies",[])
                 if valid_accounts:
                     data["companies"] = valid_accounts
@@ -1405,4 +1405,3 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in removeRecord: ", traceback.format_exc()
         return result
-

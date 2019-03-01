@@ -1818,7 +1818,7 @@ socket.on("connected", function(data) {
       var date = new Date();
       var input_timestamp = date.getTime();
        if (socket.request.session.user_id && socket.request.session.email) {
-            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username};
+            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username.toLowerCase()};
             if (data.filters){
                 query_obj["filters"] = data["filters"]
             }
@@ -1959,6 +1959,21 @@ socket.on("connected", function(data) {
         // console.log("pppppppppp",data);
         var dataToSend = JSON.stringify(data);
         var job = gearman_client.submitJob("tata_ppt", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+
+  //alexa call to generate OTP
+  socket.on('alexa_otp_call', function(data){
+        var data = {
+          'socket_id': socket.id,
+          'userId':  socket.request.session.user_id,
+          'email': socket.request.session.email,
+          'username': socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("alexa_response_page", dataToSend, background = true);
         job.on("error", function(error){
                console.log(error.message);
             });

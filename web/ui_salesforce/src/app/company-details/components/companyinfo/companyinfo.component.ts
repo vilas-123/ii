@@ -16,7 +16,7 @@ import { ScrollToService } from 'ng2-scroll-to-el';
   selector: 'app-companyinfo',
   templateUrl: './companyinfo.component.html',
   animations: [SlideInOutAnimation]
-}) 
+})
 export class CompanyinfoComponent implements OnInit {
   accId = 0;
   animationState = 'out';
@@ -91,7 +91,7 @@ export class CompanyinfoComponent implements OnInit {
 
    ngOnDestroy(): void{
     if(this.opSubscription) {
-        this.opSubscription.unsubscribe();      
+        this.opSubscription.unsubscribe();
       }
    }
 
@@ -118,7 +118,7 @@ export class CompanyinfoComponent implements OnInit {
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
 
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
-        this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
+        this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "salesforce";
         this.emailerId = this.route.snapshot.queryParamMap.get("emailerId") ? this.route.snapshot.queryParamMap.get("emailerId") : "";
 
 
@@ -130,7 +130,7 @@ export class CompanyinfoComponent implements OnInit {
         //            //store in local storage
         //            localStorage.setItem("searchData", JSON.stringify(msg));
         //            this.router.navigate(['/']);
-        //          } 
+        //          }
         //      }
         //   );
 
@@ -143,7 +143,7 @@ export class CompanyinfoComponent implements OnInit {
 
                  if(!this.common.isEmpty(msg)) {
                   if(!this.common.isEmpty(msg.company_data) || !this.common.isEmpty(msg.company_name || !this.common.isEmpty(msg.company_name))) {
-                    
+
                     this.CompanyName = msg.company_name;
                     // console.log('CompanyName====>',this.CompanyName);
                     this.aboutCompany = msg.company_data.overview.summarized_description;
@@ -299,7 +299,7 @@ export class CompanyinfoComponent implements OnInit {
             }
           });
 
-         
+
           //get location map data
           this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
               (msg: any)  => {
@@ -403,7 +403,7 @@ export class CompanyinfoComponent implements OnInit {
 
       this.opService.saveTrcking(data)
       if(this.sourceFlag != 'web'){
-        this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
+        this.router.navigate([], { queryParams: { source: 'salesforce' }, queryParamsHandling: 'merge' });
       }
       if(!this.common.isEmpty(this.emailerId))
       {

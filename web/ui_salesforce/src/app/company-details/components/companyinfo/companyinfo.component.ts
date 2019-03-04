@@ -53,6 +53,7 @@ export class CompanyinfoComponent implements OnInit {
   ShowHeatMap:boolean = false;
   showRevenue:boolean = false;
   showICT:boolean = false;
+  showIntent:boolean = false;
   showsharePoint:boolean = false
   showNewsBlock:boolean = false;
   ShowswotData:boolean = false;
@@ -67,6 +68,7 @@ export class CompanyinfoComponent implements OnInit {
   HeatMaphasdata:boolean = false;
   Revenuehasdata:boolean = false;
   ICThasdata:boolean = false;
+  IntentHasdata:boolean = false;
   sharePointhasdata:boolean = false
   showcheckBox:any
   clickVaue:boolean = true;
@@ -84,6 +86,8 @@ export class CompanyinfoComponent implements OnInit {
   @ViewChild('Revenuetag') Revenuetag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
   currentId: string = '';
+
+  intentChart: any = {};
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
     private common : CommonServiceService, private opService: OpportunitiesService,
@@ -227,6 +231,24 @@ export class CompanyinfoComponent implements OnInit {
                 this.toRequestSentDataArrFun({name:'ICT Expense',key:'ict_data'});
               }
           });
+
+          //to get intent data
+          this.opSubscription = this.companyDetailsService.getIntentData().subscribe(
+            (msg: any)  => {
+                if(!this.common.isEmpty(msg)
+                  && !this.common.isEmpty(msg.blended_intent)
+                  && !this.common.isEmpty(msg.blended_intent.intent_data)) {
+                    this.intentChart = Object.assign({}, msg.blended_intent);
+                    this.intentChart['opportunity_id'] = this.opportunityId;
+                    this.showIntent = true;
+
+                } else {
+                  this.showIntent = true;
+                  this.IntentHasdata = true
+                  this.toRequestSentDataArrFun({name:'Blended Intent',key:'blended_intent'});
+                }
+            }
+          );
 
           //to get get RecentDevelopment Data
           this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
@@ -391,6 +413,11 @@ export class CompanyinfoComponent implements OnInit {
         break;
         case "expandtag":
           if(!this.ICThasdata) {
+              this.expandanim(this.expandtag.nativeElement, 'open', this.tabName);
+            }
+        break;
+        case "weeklyTag":
+          if(!this.IntentHasdata) {
               this.expandanim(this.expandtag.nativeElement, 'open', this.tabName);
             }
         break;

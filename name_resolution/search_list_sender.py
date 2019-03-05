@@ -401,6 +401,11 @@ class Sender(object):
                 self.gm_client.submit_job("get_blended_intent", json.dumps(data_to_send), background=True)
                 print "call to all opportunity insights workers"
 
+            if json_data.get("page", "") == "salesforce":
+                data_to_send.update({"salesforce_call": True})
+                self.gm_client.submit_job("get_blended_intent", json.dumps(data_to_send), background=True)
+                print "Received from salesforce: call to blended_intent"
+
     def call_top_companies(self, json_data, data_to_send):
         try:
             print "Geting Top 5 companies"

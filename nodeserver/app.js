@@ -1802,7 +1802,7 @@ socket.on("connected", function(data) {
           socket.request.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       }
       if (socket.request.session.user_id && socket.request.session.email) {
-            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username};
+            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username, 'page':'salesforce'};
             if (data.account_id){
                 query_obj["account_id"] = data.account_id
             }

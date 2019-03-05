@@ -263,6 +263,16 @@ io.sockets.on("connection", function(socket) {
      });
 
      /*
+     * this event added to send intent data on salesforce
+     */
+     socket.on('salesforce_intent_data', function(intent_data){
+         var socket_id = intent_data.sId
+         delete intent_data.sId
+         io_redis.to(socket_id).emit("salesforce_intent_data_to_ui", intent_data);
+     });
+
+
+     /*
      * this event added for send propensity_page_data on platform
      */
      socket.on('propensity_page_data', function(propensity_page_data){

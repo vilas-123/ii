@@ -31,15 +31,20 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   selectedTopic: any;
   menuClasses: any = {};
   topicClasses: any = {};
-  legendClasses: any = {}; 
+  legendClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
   recommendationData = {};
   selectedOption_Intent = 'All';
-
+  productListcount:number = 0;
   weekObj = <any>{};
   deleteProductObj = <any>{}; //for delete product
+  chartminht = {
+    'height': '261px'
+  }
+
+  datesArr = <any>[];
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
@@ -50,7 +55,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   ngOnChanges(changes: SimpleChanges){
     if (!this.common.isEmpty(this.chartData)) {
-     
+
       // this.createMainList(this.chartData);
       if(!this.common.isEmpty(this.chartData.intent_data)){
         this.createChartData(this.chartData.intent_data);
@@ -59,15 +64,15 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
       this.recommendationData['widget_key'] = "blended_intent";
       this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
-      
+
       if(!this.common.isEmpty(this.chartData.default_filter_value)){
         this.selectedOption_Intent = this.chartData.default_filter_value;
       }else{
         this.selectedOption_Intent = 'All';
       }
-      
+
       this.changedMainValue(this.selectedOption_Intent);
-      this.hidedata(this.legends);
+      // this.hidedata(this.legends);
     }
   }
 
@@ -118,6 +123,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     let productList = [];
     let dataset = [];
     let dummyObj = {};
+    this.datesArr = [];
     productList = Object.keys(data);
 
     let productCount = Object.keys(data).length;
@@ -136,6 +142,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       for(let key in data){
         if(!this.common.isEmpty(data[key][0])){
           let weeklyData = data[key][0].Weekly_Status;
+          if(this.datesArr){
+            this.datesArr=data[key][0].sorted_dates;
+          }
             dummyObj[key] = weeklyData;
         }
       }
@@ -166,19 +175,20 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               break;
           }
         }
- 
+
       }
     }
-
+    this.productListcount = productList.length;
+    // console.log('productList',this.productListcount);
     this.chartinIt(dataset,productList,'Relative intrest on Tata Communications website')
   }
 
   //set background color
   createBackground(key,data,weekValue){
     let dataset = data;
-    if(weekValue == ""){
+    if(weekValue == "-"){
       dataset[key]['backgroundColor'].push("#dfe0e0");
-      dataset[key]['label'].push("-");
+      dataset[key]['label'].push("Unestablished");
     } else if(weekValue == "E"){
       dataset[key]['backgroundColor'].push("#489954");
       dataset[key]['label'].push("Engaging");
@@ -188,9 +198,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     } else if(weekValue == "Q"){
       dataset[key]['backgroundColor'].push("#3b88ed");
       dataset[key]['label'].push("Qualifying");
-    } else if(weekValue == "F"){
-      dataset[key]['backgroundColor'].push("#cb2d21");
-      dataset[key]['label'].push("Focusing");
     }
     return dataset;
   }
@@ -285,11 +292,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
           } else {
             this.createProductList(this.chartData.intent_data[this.selectedOption]);
             this.createGraph(this.chartData.intent_data[this.selectedOption]);
+
+            //declare empty array of hide products of selected option
+            this.deleteProductObj[this.selectedOption] = [];
           }
-
-
-          // this.createProductList(this.chartData.intent_data[this.selectedOption]);
-          // this.createGraph(this.chartData.intent_data[this.selectedOption]);
       }
   }
 
@@ -431,7 +437,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   //show hide product on click
   legendAction(index){
-      // console.log('legends',this.legends);
+      // console.log('legends',this.legends, index);
       let chartData = <any>{};
       let deleteKey = "";
       deleteKey = this.legends[index];
@@ -560,6 +566,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 }
 
  public chartinIt (dataSet, labels, type) {
+   let newXLabels = this.datesArr;
    let barPercentage = (dataSet[0].data.length >= 3) ? 0.2 : 0.1;
    let divId = "";
    let chartObject: Chart;
@@ -600,8 +607,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
                 ticks: {
                     beginAtZero:true,
-                    fontFamily: "'Open Sans Bold', sans-serif",
+                    fontFamily: "regular-font",
                     fontSize:11,
+                    labelMaxWidth: 10,
                     callback: function (value)
                       {
                               var label = "";
@@ -609,21 +617,20 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
                               newValue = parseInt(value);
                               switch (newValue)
                               {
+                                  case 0:
+                                      label = newXLabels[0];
+                                      break;
                                   case 10:
-                                      label = "week1";
+                                      label = newXLabels[1];
                                       break;
                                   case 20:
-                                      label = "week2";
+                                      label = newXLabels[2];
                                       break;
                                   case 30:
-                                      label = "week3";
+                                      label = newXLabels[3];
                                       break;
                                   case 40:
-                                      label = "week4";
-                                      break;
-
-                                  case 50:
-                                      label = "week5";
+                                      label = (newXLabels[4]) ? newXLabels[4] : "";
                                       break;
 
                               }
@@ -660,7 +667,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         scaleFontFamily : "Quadon Extra Bold",
     };
     var ctx = el.getContext('2d');
-    chartObject = new Chart(ctx, { 
+    chartObject = new Chart(ctx, {
         type: 'horizontalBar',
         data: {
             labels: labels,

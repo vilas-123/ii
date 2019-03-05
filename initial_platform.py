@@ -24,9 +24,11 @@ class InitialPlatform(object):
         self.logo_crawler = LogoCrawler()
         self.opportunity_obj = Opportunity()
         self.sfdeals_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDeals"]
+        self.sfdc_user_roles = self.mongo_obj.client["tata_sfdc_data"]["sfdc_user_roles"]
         self.sfaccounts_collection = self.mongo_obj.client["tata_sfdc_data"]["SFAccounts"]
         self.triggers_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDCTriggerData"]
         self.propensity_access_collection = self.mongo_obj.client["tata_sfdc_data"]["propensity_access"]
+        self.sfdc_hierarchy_level_ranking = self.mongo_obj.client["tata_sfdc_data"]["sfdc_hierarchy_level_ranking"]
         self.resolution_collection = self.mongo_obj.client["tata_compname_resolution"]["tata_sfdc_companies"]
         self.all_icp_companies = self.mongo_obj.client["tata_sfdc_data"]["icp_5000_accounts"].distinct("account_name")
         self.filters_mapping = {
@@ -89,11 +91,12 @@ class InitialPlatform(object):
                 companies_data = mongo_doc.get("companies", [])
                 person_specific_accounts = filter(lambda x: "resolved_by" not in x, companies_data)
                 if not person_specific_accounts:
+                    related_email_ids = self.get_related_emails(person_email)
                     or_conditions = [
-                        {"Account Owner: Email":{"$regex":"^" + person_email + "$", "$options":"i"}},
-                        {"Email":{"$regex":"^" + person_email + "$", "$options":"i"}}
+                        {"Account Owner: Email":{"$in": related_email_ids}},
+                        {"Email":{"$in": related_email_ids}}
                         ]
-                    person_name_conditions = self.get_acc_manager_condition(json_data)
+                    person_name_conditions = self.get_acc_manager_condition(json_data, related_email_ids)
                     if person_name_conditions: or_conditions.extend(person_name_conditions)
 
                     company_names = self.propensity_access_collection.distinct("Account Name",{
@@ -136,17 +139,42 @@ class InitialPlatform(object):
             print "Error in get_propensity_companies:\n", traceback.format_exc(), e
         return insights_data
 
-    def get_acc_manager_condition(self, json_data):
+    def get_acc_manager_condition(self, json_data, related_email_ids):
         match_conditions = []
-        account_manager_names = self.propensity_access_collection.distinct("Account Owner: Manager: Full Name")
-        account_manager_names = map(lambda x:x.strip().lower(), filter(None, account_manager_names))
         if json_data["username"]:
             match_conditions.append({"Account Owner: Manager: Full Name":{"$regex":"^" + json_data["username"] + "$", "$options":"i"}})
 
-        mongo_names = self.propensity_access_collection.distinct("Account Owner: Full Name",{"Account Owner: Email":json_data["email_id"]})
-        if len(mongo_names) == 1:
-            match_conditions.append({"Account Owner: Manager: Full Name":{"$regex":"^" + mongo_names[0] + "$", "$options":"i"}})
+        mongo_names = self.propensity_access_collection.distinct("Account Owner: Full Name",{"Account Owner: Email": {"$in": related_email_ids}})
+        if mongo_names:
+            match_conditions.append({"Account Owner: Manager: Full Name":{"$in":mongo_names}})
         return match_conditions
+
+    def get_related_emails(self, person_email):
+        related_email_ids = []
+        try:
+            mongo_doc = list(self.sfdc_user_roles.aggregate([
+                {"$match":{"username": person_email}},
+                {"$lookup":{
+                    "from": "sfdc_hierarchy_level_ranking",
+                    "localField": "role",
+                    "foreignField": "role",
+                    "as": "hierarchy_doc"
+                }},
+                {"$project":{
+                    "hierarchy_doc":{"$ifNull":[{"$arrayElemAt":["$hierarchy_doc",0]},""]}
+                    }}
+                ]))
+            if mongo_doc and mongo_doc[0].get("hierarchy_doc",{}).get("childs",[]):
+                child_ids = mongo_doc[0]["hierarchy_doc"]["childs"]
+                designation_list = self.sfdc_hierarchy_level_ranking.distinct("role",{"id":{"$in":child_ids}})
+                related_email_ids = self.sfdc_user_roles.distinct("username",{"role":{"$in": designation_list}})
+                print "\tChild ids (length):", len(child_ids)
+                print "\tRelated Desg (length):", len(designation_list)
+                print "\tRelated Emails (length):", len(related_email_ids)
+        except Exception as e:
+            print "Error in get_related_emails:\n", traceback.format_exc(), e
+        related_email_ids.append(person_email)
+        return related_email_ids
 
     def get_logo(self, comp_data):
         company_dict = self.mongo_obj.get_company_dict(comp_data["account_id"], comp_data["account_name"])

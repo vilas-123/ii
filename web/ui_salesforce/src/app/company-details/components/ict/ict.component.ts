@@ -4,6 +4,7 @@ import { SimpleChanges } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { PipeTransform } from '@angular/core';
 import { Pipe } from '@angular/core';
+import 'chartjs-plugin-labels';
 
 @Component({
   selector: 'app-ict',
@@ -19,7 +20,23 @@ export class IctComponent implements OnChanges {
   functionChartData:number[] = [];
   // tslint:disable-next-line:no-inferrable-types
   doughnutChartType: string = 'doughnut';
-  doughnutChartOptions: any = { responsive: true };
+  doughnutChartOptions: any = {
+    responsive: true,
+    plugins: {
+      labels: {
+        render: function (args) {
+          // return  args.value+'%';
+          return  args.value;
+        },
+        fontSize: 8,
+        fontColor: '#333',
+        fontStyle: 'normal',
+        fontFamily: 'regular-font',
+        // arc: true,
+        showActualPercentages: true
+      }
+    }
+  };
   // tslint:disable-next-line:no-inferrable-types
   doughnutChartLegend: boolean = true;
   showByFunctionChart: boolean = false;
@@ -34,8 +51,8 @@ export class IctComponent implements OnChanges {
   segmentArr = <any>[];
   subSegmentArr = <any>[];
   recommendationData = {};
-
-
+  functionTotal: any;
+ 
   constructor(private common: CommonServiceService) {
   }
 
@@ -62,6 +79,10 @@ export class IctComponent implements OnChanges {
     if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('bySegment')){
       this.createTable(this.ictDatas.company_data.bySegment,'');
     }
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('widget_data') && this.ictDatas.widget_data.hasOwnProperty('total_ict_expenditure')){
+      this.functionTotal = this.ictDatas.widget_data.total_ict_expenditure;
+    }
+
 
   }
 
@@ -111,6 +132,8 @@ export class IctComponent implements OnChanges {
   }
 
   public channelDataInit(e) {
+    this.channelChartLabels = [];
+    this.channelChartData = [];
     for (let j = 0; j < e.length; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
@@ -127,7 +150,8 @@ export class IctComponent implements OnChanges {
   }
 
   public functionDataInit(e) {
-
+    this.functionChartLabels = [];
+    this.functionChartData = [];
     for ( let  j = 0; j < e.length ; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.functionChartLabels.push(e[j].name);

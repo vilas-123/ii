@@ -32,7 +32,7 @@ export class CommonServiceService {
 
   // changing value for search msg
   searchmsg = new BehaviorSubject(false);
-  
+
   currentmsgType = this.searchmsg.asObservable();
 
   changeMsgType(searchmsg: boolean) {
@@ -70,6 +70,15 @@ export class CommonServiceService {
   delLocalData(index){
       // true to store
       localStorage.removeItem("=="+index);
+  }
+
+  setCompanyId(data){
+    if(data){
+        data = JSON.stringify(data);
+        localStorage.setItem('company_id',data);
+        console.log('set comp id',data);
+    }
+    // this.CompanyId = data;
   }
 
   isEmpty(object) {

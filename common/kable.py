@@ -3,7 +3,10 @@ import json
 from math import ceil
 import traceback
 import re
+import time
+import urllib
 import gearman
+from tqdm import tqdm
 from pprint import pprint
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
@@ -17,17 +20,29 @@ from common.mongo_get_store import MongoGetStore
 class KableLogin(Helper):
     def __init__(self):
         super(KableLogin, self).__init__()
+        # self.data_template = {
+        #     "P_AddressLine1": "address",
+        #     "P_Url":"company_url",
+        #     "P_CompanyName": "company_name",
+        #     "P_TickerSymbol":"ticker",
+        #     "P_city":"city",
+        #     "P_country":"country",
+        #     "P_Id":"pid",
+        #     "P_Linkedin":"linkedin",
+        #     "P_Twitter":"twitter",
+        #     "P_Facebook":"facebook"
+        # }
         self.data_template = {
-            "P_AddressLine1": "address",
-            "P_Url":"company_url",
-            "P_CompanyName": "company_name",
-            "P_TickerSymbol":"ticker",
-            "P_city":"city",
-            "P_country":"country",
-            "P_Id":"pid",
-            "P_Linkedin":"linkedin",
-            "P_Twitter":"twitter",
-            "P_Facebook":"facebook"
+            "AddressLine1": "address",
+            # "P_Url":"company_url",
+            "CompanyName": "company_name",
+            # "P_TickerSymbol":"ticker",
+            "City":"city",
+            "Country":"country",
+            "CompanyId":"pid",
+            "Linkedin":"linkedin",
+            "Twitter":"twitter",
+            "Facebook":"facebook"
         }
         self.cln_obj = Cleaner()
         self.mongo_obj = MongoGetStore()
@@ -38,10 +53,23 @@ class KableLogin(Helper):
             self.worker_names = json.load(worker_names)
         with open("./common/empty_comp_dict.json") as f:
             self.empty_comp_dict = json.load(f)
+        self.kable_rawdata_collection = self.mongo_obj.crawler_raw_db["kable"]
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["kable_login"]),self.kableCall)
         self.telegram_alarm = TelegramAlarm()
+        self.check_index()
+
+    def check_index(self):
+        index_name = "kable_id_1"
+        if "kable" in self.mongo_obj.crawler_raw_db.collection_names():
+            index_info = self.kable_rawdata_collection.index_information()
+            if index_name not in index_info.keys():
+                self.kable_rawdata_collection.create_index([("kable_id", self.mongo_obj.mongo_db_ascending)], name=index_name, unique=True)
+                print "created index: ", index_name
+        else:
+            self.kable_rawdata_collection.create_index([("kable_id", self.mongo_obj.mongo_db_ascending)], name=index_name, unique=True)
+            print "created index: ", index_name
 
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["kable_login"]), "error_desc" : str(error)}
@@ -82,6 +110,29 @@ class KableLogin(Helper):
         except Exception:
             print traceback.format_exc()
 
+    def get_summary_data(self, kable_id, pid):
+        data = {}
+        try:
+            kable_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id={}".format(kable_id)
+            mongo_raw = self.kable_rawdata_collection.find_one({"kable_id":kable_id})
+            if mongo_raw and mongo_raw.get("raw_data",{}):
+                data = mongo_raw["raw_data"]
+            else:
+                _, status_code, response_json = self.requestHandler("kable",kable_link, type_json=True, session_obj_needed=True, timeout=60)
+                if status_code == 200:
+                    data = response_json
+                    document = {
+                        "pid": pid,
+                        "kable_id": kable_id,
+                        "source_link": kable_link,
+                        "raw_data": response_json,
+                        "crawled_timestamp": int(time.time())
+                        }
+                    self.kable_rawdata_collection.insert(document)
+                    # print "\t inserted..!!"
+        except Exception as e:
+            print "Error in get_summary_data:\n", traceback.format_exc(), e
+        return data
 
     def kableCall(self, job, gearman_job):
         data = json.loads(gearman_job.data)
@@ -89,14 +140,29 @@ class KableLogin(Helper):
         companies_list = data["companies_list"]
         print "\ncompany_list: ", map(lambda x:x["SFAccounts_Name"],companies_list)
         result = {}
+        fixed_kable_prefix = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?"
         try:
             for company_entity in companies_list:
                 print "\nGetting search results for: ", company_entity["SFAccounts_Name"]
                 intermediate_results = []
                 for search_name in company_entity["search_names"]:
-                    # do not modify this company_name
                     print "\tSearch term: ", search_name
-                    kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name)
+                    params = {
+                        "SearchByExactWord": False,
+                        "ReturnContracts": False,
+                        "Compare": False,
+                        "ItEventsRequired": False,
+                        "GraphList": False,
+                        "PageNumber": "1",
+                        "RecordsPerPage": "20",
+                        "SearchTerms": search_name,
+                        "SearchKeyName": "prospectors",
+                        "SortDirection": "Descending",
+                        "CustomizedColumns": ",".join(self.data_template.keys()) + "UrlNode,State,DisplayRevenue"
+                        }
+
+                    # kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name)
+                    kable_link = fixed_kable_prefix + urllib.urlencode(params)
                     _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
                     if status_code != 200:
                         print "Session Expired..", status_code
@@ -109,12 +175,13 @@ class KableLogin(Helper):
                             if i > 3:
                                 break
                             if result_json.get("ClientProspectors",{}):
-                                for company in result_json["ClientProspectors"]:
+                                for company in tqdm(result_json["ClientProspectors"], desc="\tSearch Results: ".format(i), ncols=100):
                                     filtered_result = deepcopy(self.empty_comp_dict)
-                                    if self.gramMatch(search_name, company["ClientProspectorProperties"]["P_CompanyName"]):
+                                    if self.gramMatch(search_name, company["ClientProspectorProperties"]["CompanyName"]):
+
                                         for key in self.data_template:
                                             if key in company["ClientProspectorProperties"].keys():
-                                                if key in ["P_Linkedin","P_Twitter","P_Facebook"]:
+                                                if key in ["Linkedin","Twitter","Facebook"]:
                                                     filtered_result["social_media_links"][self.data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
                                                 else:
                                                     try:
@@ -123,7 +190,7 @@ class KableLogin(Helper):
                                                         filtered_result[self.data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
 
                                         if "address" in filtered_result.keys() and filtered_result['address']:
-                                            for key in ["P_city","P_state","P_country"]:
+                                            for key in ["City","State","Country"]:
                                                 if key in company["ClientProspectorProperties"].keys():
                                                     filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
                                         filtered_result["stripped_url"] = self.transformURL(filtered_result["company_url"])
@@ -132,13 +199,19 @@ class KableLogin(Helper):
                                         #add page number
                                         filtered_result['result_page'] = result_json["PageNumber"]
                                         filtered_result['search_term'] = search_name
-                                        kable_link = str(company["ClientProspectorProperties"]["P_CompanyUrlNode"].encode("utf-8")).lower()
+                                        kable_link = str(company["ClientProspectorProperties"]["UrlNode"].encode("utf-8")).lower()
+                                        summary_data = self.get_summary_data(kable_link, company["ClientProspectorProperties"]["CompanyId"])
+                                        filtered_result["company_url"] = summary_data["CompanyWebsiteUrl"] if summary_data.get("CompanyWebsiteUrl","") else ""
+                                        filtered_result["ticker"] = summary_data["TickerSymbol"] if summary_data.get("TickerSymbol","") else ""
+
                                         if kable_link:filtered_result["site_link"]["kable"] = kable_link
-                                        filtered_result["revenue"] = float(company.get("ClientProspectorProperties",{}).get("P_RevenuUSDMillion",0))
+                                        filtered_result["revenue"] = float(company.get("ClientProspectorProperties",{}).get("DisplayRevenue",0))
                                         if filtered_result["company_url"]:
                                             intermediate_results.append(filtered_result)
 
-                            kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name,i+1)
+                            # kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name,i+1)
+                            params["PageNumber"] = str(i + 1)
+                            kable_link = fixed_kable_prefix + urllib.urlencode(params)
                             _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
                             if status_code != 200:
                                 print "Session Expired..", status_code

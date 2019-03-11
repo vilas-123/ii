@@ -4,9 +4,11 @@ import traceback
 import itertools
 from pymongo import MongoClient
 from unidecode import unidecode
+from socketIO_client import SocketIO
 from datetime import datetime, timedelta
 from gearman import GearmanClient, GearmanWorker
 from tatabot.extractor.add_new_sfdc_companies import AddResolution
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class IntentData(object):
 
@@ -128,6 +130,12 @@ class IntentData(object):
             json_data["source_name"] = "blended_intent"
             self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(json_data), background=True)
             print "Call to icp_prediction accumulator"
+        elif json_data.get("salesforce_call", False):
+            data_to_send = {
+                "sId":json_data["socket_id"],
+                "blended_intent": intent_data
+                }
+            socketIO.emit('salesforce_intent_data', data_to_send)
         else:
             data_for_opportunity = {
                 "timestamp": json_data["timestamp"],

@@ -263,6 +263,16 @@ io.sockets.on("connection", function(socket) {
      });
 
      /*
+     * this event added to send intent data on salesforce
+     */
+     socket.on('salesforce_intent_data', function(intent_data){
+         var socket_id = intent_data.sId
+         delete intent_data.sId
+         io_redis.to(socket_id).emit("salesforce_intent_data_to_ui", intent_data);
+     });
+
+
+     /*
      * this event added for send propensity_page_data on platform
      */
      socket.on('propensity_page_data', function(propensity_page_data){
@@ -292,17 +302,26 @@ io.sockets.on("connection", function(socket) {
 
 
      /*
+     * this event added for send alexa OTP on platform
+     */
+     socket.on('alexa_otp_response', function(data){
+        var socket_id = data.socket_id;
+        io_redis.to(socket_id).emit("alexa_otp_response", data.otp);
+     });
+     /*
      * this event added for send alexa loader on platform
      */
      socket.on('alexa_loader', function(data){
-         io_redis.emit("alexa_loader", data);
+         var socket_id = data.socket_id;
+         io_redis.to(socket_id).emit("alexa_loader", data);
      });
 
      /*
      * this event added for send alexa results on platform
      */
      socket.on('alexa_results', function(data){
-         io_redis.emit("alexa_results", JSON.parse(data));
+         var socket_id = data.socket_id;
+         io_redis.to(socket_id).emit("alexa_results", JSON.parse(data.data));
      });
 
      /*

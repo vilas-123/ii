@@ -56,6 +56,7 @@ export class CompanyinfoComponent implements OnInit {
   showICT:boolean = false;
   showsharePoint:boolean = false
   showNewsBlock:boolean = false;
+  showLocationData:boolean = false;
   ShowswotData:boolean = false;
   ShowStrategyData:boolean = false;
   commonLength:number = 4;
@@ -63,6 +64,7 @@ export class CompanyinfoComponent implements OnInit {
   Strategyhasdat:boolean = false;
   swothasdata:boolean = false;
   newHasData:boolean = false;
+  locationHasData:boolean = false;
   LogoAndOpphasdata:boolean = false;
   LogoAndOpphasdataOv: boolean = false;
   HeatMaphasdata:boolean = false;
@@ -88,7 +90,7 @@ export class CompanyinfoComponent implements OnInit {
   firstArrr = [];
   priviesId: string = '';
   currentId: string = '';
-  
+
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
     private common : CommonServiceService, private opService: OpportunitiesService,
@@ -135,7 +137,7 @@ export class CompanyinfoComponent implements OnInit {
 
                  if(!this.common.isEmpty(msg)) {
                   if(!this.common.isEmpty(msg.company_data) || !this.common.isEmpty(msg.company_name || !this.common.isEmpty(msg.company_name))) {
-                    
+
                     let dataId = msg.company_id;
                     if(this.currentId == dataId){
                       // console.log('dataId',dataId);
@@ -161,7 +163,7 @@ export class CompanyinfoComponent implements OnInit {
               let msg;
               msg = Object.assign({},data);
 
-              
+
               if(!this.common.isEmpty(msg)) {
                 if (!this.common.isEmpty(msg.logo_path)) {
                     this.logo = msg.logo_path;
@@ -200,7 +202,7 @@ export class CompanyinfoComponent implements OnInit {
               let msg;
 
               msg = Object.assign({},data);
-              
+
               if(!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.ict_data)
                 && !this.common.isEmpty(msg.ict_data.company_data)
@@ -217,16 +219,16 @@ export class CompanyinfoComponent implements OnInit {
                   this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                   this.showICT = true;
                   this.ICThasdata = false;
-                  this.checkPPTandREQData('ICT Expense','','if_case');  
+                  this.checkPPTandREQData('ICT Expense','','if_case');
                 }
 
               } else {
                 // console.log('call');
-                
+
                 this.showICT = true;
                 this.ICThasdata = true;
                 this.checkPPTandREQData('ICT Expense','ict_data','else_case')
-               
+
               }
           });
 
@@ -260,8 +262,8 @@ export class CompanyinfoComponent implements OnInit {
           //to get Finance data
           this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((data: any)  => {
             let msg;
-           
-            
+
+
             msg = Object.assign({},data);
 
             if(!this.common.isEmpty(msg)
@@ -277,11 +279,11 @@ export class CompanyinfoComponent implements OnInit {
                 this.showRevenue = true;
                 this.checkPPTandREQData('Total Revenue','','if_case');
               }
-              
+
             } else {
               this.showRevenue = true
               this.Revenuehasdata = true;
-              
+
               this.checkPPTandREQData('Total Revenue','total_revenue','else_case');
             }
 
@@ -301,7 +303,7 @@ export class CompanyinfoComponent implements OnInit {
               } else {
                 this.swothasdata = true;
                 this.ShowswotData = true;
-               
+
                 this.checkPPTandREQData('SWOT Analysis','swotData','else_case');
 
               }
@@ -323,9 +325,9 @@ export class CompanyinfoComponent implements OnInit {
             } else {
               this.Strategyhasdat = true;
               this.ShowStrategyData = true;
-             
+
               this.checkPPTandREQData('Strategy','StrategyData','else_case');
-              
+
             }
         });
 
@@ -342,7 +344,7 @@ export class CompanyinfoComponent implements OnInit {
                 this.showsharePoint = true;
                 this.checkPPTandREQData('Sharepoint Assets','','if_case');
               }
-              
+
             } else {
               this.showsharePoint = true;
               this.sharePointhasdata = true;
@@ -361,12 +363,12 @@ export class CompanyinfoComponent implements OnInit {
                   this.heatmapData = msg.data;
                   this.ShowHeatMap = true;
                 }
-              
+
 
             }else{
               this.ShowHeatMap = true;
               this.HeatMaphasdata = true;
-             
+
             }
           });
 
@@ -389,16 +391,21 @@ export class CompanyinfoComponent implements OnInit {
                     this.mapData = {};
                    if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.geographic_presence_data) && !this.common.isEmpty(msg.geographic_presence_data.company_data_v2)){
                     let dataId = msg.company_id;
+
                     if(this.currentId == dataId){
                       this.mapData.key = "";
                       this.mapData.data = msg.geographic_presence_data['company_data_v2'];
+                      this.showLocationData = true;
                       this.checkPPTandREQData('Geographic Presence','','if_case')
+
                     }
                    }else {
                       this.mapData.key = "";
                       this.mapData.data = [];
+                      this.showLocationData = true;
+                      this.locationHasData = true;
                       this.checkPPTandREQData('Geographic Presence','geographic_presence_data','else_case')
-                      
+
                    }
                }
             );
@@ -412,7 +419,7 @@ export class CompanyinfoComponent implements OnInit {
 
 
 
-  } 
+  }
 
 
 
@@ -438,9 +445,9 @@ export class CompanyinfoComponent implements OnInit {
         // console.log(name_vall,'else call')
     }
   }
-  
 
-  toRequestSentDataArrFun (type) {   
+
+  toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
   }
 

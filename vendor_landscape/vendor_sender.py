@@ -173,13 +173,12 @@ class OverviewSender(object):
             self.telegramAlert(e)
 
         # print json.dumps(final_data_dict)
-        source_link_list = final_data_dict.get('source_link',[])
-        if source_link_list : final_data_dict['source_link'] = [SourceLink(link) for link in source_link_list]
-        
         if not self.config["source_link"]:
             print "Removing source link"
             final_data_dict['source_link'] = []
-
+        
+        if final_data_dict.get('source_link',[]) : final_data_dict['source_link'] = [SourceLink(link) for link in final_data_dict['source_link']]
+        
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
 

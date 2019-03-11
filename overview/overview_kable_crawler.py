@@ -17,7 +17,22 @@ class OverviewKableCrawler(Helper):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_overview_kable", self.overviewKableCrawler )
+        self.country_code_name_mapped = self.countryCodeNameMapped()
 
+    def countryCodeNameMapped(self):
+        try:
+            country_code_name_mapped ={}
+            mongo_status = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "operation":"getCountryCityRegion",
+                "search_key":"country_code_name_mapped",
+                "country_code":""}),background = False).result)
+            if mongo_status:
+                country_code_name_mapped = mongo_status.get('country_code_name_mapped',{}) if mongo_status else {}
+                country_code_name_mapped = {str(name):code.split("|")[0] for code, name in country_code_name_mapped.items()}
+        except Exception as e:
+           print ("Error in CountryCount",traceback.format_exc(),e)
+        return country_code_name_mapped
+    
     def summarize(self, description):
         try:
             ratio = 0.5
@@ -60,7 +75,8 @@ class OverviewKableCrawler(Helper):
                                 "FiscalYearEnd": ["key_financials", "fiscal_year_end"],
                                 "TotalEmployees": ["overview", "employees"],
                                 "BusinessSegment": ["segments"],
-                                "Locations": ["overview", "geographic_presence"]}
+                                "Locations": ["overview", "geographic_presence"],
+                                "Subsidiaries": ["overview", "subsidiary"]}
 
             with open("./overview/overview.json", "r") as overview_file:
                     diary["data"] = json.load(overview_file)
@@ -68,7 +84,7 @@ class OverviewKableCrawler(Helper):
             for k, v in overview_mapper.items():
                 if k in response_json:
                     self.nestedSet(diary["data"], v, response_json[k])
-
+            
             address_keys = ["AddressLine1", "AddressLine2", "AddressLine3", "City", "Country", "ZipCode"]
             address_list = []
 
@@ -105,10 +121,28 @@ class OverviewKableCrawler(Helper):
             if "description" in diary["data"]["overview"] and diary["data"]["overview"]["description"]:
                 diary["data"]["overview"]["description"] = diary["data"]["overview"]["description"].replace('"', '&quot;')
                 diary["data"]["overview"]["summarized_description"] = self.summarize_obj.run(diary["data"]["overview"]["description"])
-
+                
+            if diary["data"]["overview"]['subsidiary']:
+                subsidiary = {
+                    "duns" : 0,
+                    "country" : self.country_code_name_mapped.get(response_json['Country'].lower(),"") if "Country" in response_json and response_json.get('Country','') else "",
+                    "name" : response_json['Title'] if "Title" in response_json else "",
+                    "roles" : "",
+                    "children" : [self.updateSubsidiar(each) for each in diary["data"]["overview"]['subsidiary']]
+                }
+                diary["data"]["overview"]['subsidiary'] = subsidiary
+            else : diary["data"]["overview"]['subsidiary'] = {}
         except Exception:
             print traceback.format_exc()
-
+        
+    def updateSubsidiar(self,data):
+        mapper={"Country":"CountryName","CompanyName":"name"}
+        data = {mapper.get(k,k):v for k,v in data.items()}
+        data["country"] = data["CountryCode"] if data.get("CountryCode","") else self.country_code_name_mapped.get(data["CountryName"].lower(),"")
+        data["roles"] = ""
+        data["duns"] = ""
+        return data
+        
     def overviewKableCrawler(self, gjob, gdata):
         print "call received"
         instant = json.loads(gdata.data)
@@ -116,7 +150,6 @@ class OverviewKableCrawler(Helper):
         self.receptionist(instant, diary)
         hostname, response_status, response_json = self.requestHandler("kable",diary["url"],15,{},True,True) if  diary["url"] else ("",500,{})
         self.overviewScrap(instant,diary,response_json)
-
         if diary["data"]["overview"]:
             self.dumpJson(diary, response_json)
             diary["data"]["source_link"] = [diary["source_link"]]

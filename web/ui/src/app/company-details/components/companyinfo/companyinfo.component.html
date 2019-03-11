@@ -9,7 +9,7 @@
             <img class="comanyinfo-logo absolute" [src]="logo">
         </div>
       </div>
- 
+
       <div class="nine wide computer twelve wide tablet sixteen wide mobile column" [ngClass]="{blur: LogoAndOpphasdataOv}" id="custom-padd">
         <div class="ui segment h-100 blue-bg" [ngClass]="{loading: !loadOverview}">
           <div class="content" >
@@ -28,7 +28,7 @@
                           fill: #4c4c4c;
                           fill-rule: evenodd;
                         }
-                      </style> 
+                      </style>
                     </defs>
                     <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
                   </svg>
@@ -59,7 +59,7 @@
                 </div>
               </div>
             </div>
-        </div> 
+        </div>
 
         <div class="ui segment white-bg not-found-section absolute top-right in" *ngIf="LogoAndOpphasdata">
           <div class="h-100 d-table w-100 text-center not-found-block">
@@ -263,7 +263,7 @@
         </div>
 
       </div>
- 
+
       <!-- ======================= SWAT analysi section================ -->
 
       <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{hideThis: swothasdata}">
@@ -326,13 +326,13 @@
                                 <div class="dotlist-msg color-black">
                                  {{item.Description}}
                                 </div>
-          
+
                                 <div class="dotlist-detail color-black-imp">
                                   Source: <span class="dotlisted-name">{{item.source}}</span>
                                   <span class="dotlist-date"><a [href]="item.source_link" target="_blank">Source Link</a></span>
                                 </div>
                               </div>
-                            </li> 
+                            </li>
                           </ul>
                         </div>
                   </div>
@@ -342,8 +342,8 @@
 
       </div>
 
-      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag>
-          <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !ShowStrategyData}" style="overflow:hidden">
+      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{hideThis: locationHasData}">
+          <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !showLocationData}" style="overflow:hidden">
               <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag')">
                   <div class="card-header color-fff head-common-padd">Geographical Presence</div>
                   <div class="news-list"><div class="center-statement">View company footprint across the globe.</div></div>

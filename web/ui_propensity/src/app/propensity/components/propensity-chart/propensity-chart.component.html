@@ -3,7 +3,7 @@
     [popupTemplate]="AddTemplate"
     popupTrigger="outsideClick"
     popupPlacement="bottom right">
-    <i class="plus square outline icon" suiPopup popupText='Add Product'
+    <i class="plus square outline icon" suiPopup popupText='Suggest a new product recommendation'
         popupPlacement="right"></i>
 </div>
 <ng-template let-popup #AddTemplate>
@@ -13,7 +13,7 @@
             4px;padding: 8px;" (click)="popup.close()">&times;</div>
         <form *ngIf="hideAddFrom">
             <div class="w-100">
-                <h4 style="padding-bottom: 14px;padding-top: 1px">Add Product</h4>
+                <h4 style="padding-bottom: 14px;padding-top: 1px">Product Recommendation</h4>
             </div>
             <div class="w-100 pull-left" *ngIf="productArr.length !== 0;else
                 fullinput">

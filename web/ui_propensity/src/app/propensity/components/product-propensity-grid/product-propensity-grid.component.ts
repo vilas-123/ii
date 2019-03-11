@@ -127,6 +127,7 @@ export class ProductPropensityGridComponent implements OnInit {
   dataReq: any;
   weeklyloader:boolean = true;
   ICTloader:boolean = true;
+  propensity_grid_insights = <any>[];
 
   constructor(
     private scrollService: ScrollToService,
@@ -171,7 +172,7 @@ export class ProductPropensityGridComponent implements OnInit {
         this.accId = this.accId;
       }
 
-      
+
 
     });
 
@@ -298,7 +299,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
                 } else {
                   this.AccountHasData = false;
-                  
+
                 }
               }
             }
@@ -321,7 +322,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 && (!this.common.isEmpty(msg.ict_data.company_data.byChannel)
                   || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                   || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
-                
+
                 this.ictData = Object.assign({}, msg.ict_data);
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
@@ -406,6 +407,13 @@ export class ProductPropensityGridComponent implements OnInit {
                 }
               }
 
+              //propensity grid insights
+              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_grid_insights)) {
+                this.propensity_grid_insights = msg.propensity_grid_insights;
+              } else {
+                this.propensity_grid_insights = [];
+              }
+
               if (!this.common.isEmpty(msg.propensity_grid_matrix)) {
                 this.matrixOf = msg.propensity_grid_matrix;
               }
@@ -423,7 +431,7 @@ export class ProductPropensityGridComponent implements OnInit {
             }
           });
 
-        
+
 
 
 
@@ -443,7 +451,7 @@ export class ProductPropensityGridComponent implements OnInit {
         this.feedbackPopup = true;
         this.hideFrom = false;
         this.showFromMsg = false;
-      }, 30000);
+      }, 60000);
       this.cnt++;
     }
   }

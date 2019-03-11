@@ -523,6 +523,7 @@ class PeopleSender(PeopleHelper):
             diary["people_data"] = instant["people"]["redis_data"]["company_data"]["people_data"]["company_data"]
             diary["people_replica"] = instant["people"]["redis_data"]["replica"]
             diary["source_link"] = instant["people"]["redis_data"]["company_data"]["people_data"]["source_link"]
+        if diary.get('source_link',[]) : diary['source_link'] = [SourceLink(link) for link in diary['source_link']]
         self.post_office(instant,diary)
         print "+++++++++++++++++++++++++++\nJob completed : ",instant["company_name"]
         return ""

@@ -10,7 +10,9 @@ class RedisWriter(object):
         self.ttl = 86400
         self.mapper = {
             "storeTabData":self.storeTabData,
-            "deleteTabData":self.deleteTabData
+            "deleteTabData":self.deleteTabData,
+            "storeAlexaData":self.storeAlexaData,
+            "deleteCode":self.deleteCode
         }
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("redis_writer", self.interface)
@@ -32,7 +34,8 @@ class RedisWriter(object):
         data_to_store = {   "company_data": parameter_dict.get("company_data",{}),
                             "replica": parameter_dict.get("replica",{}),
                             "company_id" : parameter_dict["company_id"],
-                            "crawled_timestamp_dict": parameter_dict.get("crawled_timestamp_dict",{})
+                            "crawled_timestamp_dict": parameter_dict.get("crawled_timestamp_dict",{}),
+                            "geo_address_data" : parameter_dict.get("geo_address_data",{}),
                         }
         if parameter_dict["module_name"] in ["geographic"]:
             data_to_store["source_link"] = parameter_dict.get("source_link",[])
@@ -67,6 +70,30 @@ class RedisWriter(object):
             self.log_traceback(e)
         print ("DONE WITH " + str(instant["operation"]) + " JOB.")
         return json.dumps(status)
-
+    
+    def storeAlexaData(self, parameter_dict):
+        print  ("\nSAVING DATA IN REDIS FOR :",parameter_dict["module_name"],"\n")
+        status = False
+        try:
+            redis_key = parameter_dict.get("key","")
+            if redis_key :
+                self.redis_obj.setex(redis_key, self.ttl, json.dumps(parameter_dict.get("data",{})))
+                status = True
+        except Exception as e:
+            status = False
+            self.log_traceback(e)
+        return status
+    
+    def deleteCode(self, parameter_dict):
+        status = False
+        try:
+            redis_key = parameter_dict.get("key","")
+            if self.redis_obj.exists(redis_key):
+                self.redis_obj.delete(redis_key)
+            status = True
+        except Exception as e:
+            status = False
+            self.log_traceback(e)
+        return status
 if __name__ == '__main__':
     RedisWriter().gm_worker.work()

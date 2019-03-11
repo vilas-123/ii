@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 # from difflib import SequenceMatcher
 from bs4 import BeautifulSoup
@@ -24,31 +23,39 @@ class AskReport(object):
 		self.proxy_dict = GetProxyClass().getProxy()
 		with open('./extract_company_name/abbrev.json', 'r') as fr: self.abbrev_data = json.load(fr)
 		with open("./web/config.json") as filename: self.config = json.load(filename)
-		self.mongo_obj = MongoGetStore()
 		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task("tata_geographic_ask", self.main)
 		self.country_syn = self.getCountrySyn()
 		self.location_synm = ["locations worldwide","contact us" , "locations", "location" ,"global offices", "contactus","contact","about","corporate offices", "about offices" ,"offices", "offices around world","global", "office locations", "work locations", "locations", "offices around the world", "global presence", "worldwide", "regions", "field locations", "career locations", "sitemap", "location careers", "careers locations","cities", "about overview", "network","field-offices"]
 		self.exclude = ['play.google.com','itunes.apple.com','www.prnewswire.com']
+	
 	def getCountrySyn(self,):
+		country_syn={}
 		try:
-			country_syn = self.mongo_obj.getCountryCityRegion('country_code_name_mapped')
-			country_syn = country_syn.get('country_code_name_mapped',{})
-			country_syn = {str(name):code for code,name in country_syn.iteritems()}
+			mongo_status = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+				"operation":"getCountryCityRegion",
+				"search_key":"country_code_name_mapped",
+				"country_code":""}),background = False).result)
+			if mongo_status:
+				country_syn = mongo_status.get('country_code_name_mapped',{})
+				country_syn = {str(name):code for code,name in country_syn.iteritems()}
 		except Exception as e:
 			print "Error: country_syn",traceback.format_exc()
-			country_syn={}
 		return country_syn
 	
 	def countryRegionCityMapping(self,code):
 		try:
-			country_city_mapped = self.mongo_obj.getCountryCityRegion('country_city_mapped',code)
-			country_city_mapped = country_city_mapped.get('country_city_mapped',{}).get(code,{})
+			mongo_status = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+				"operation":"getCountryCityRegion",
+				"search_key":"country_city_mapped",
+				"country_code":code}),background = False).result)
+			if mongo_status:
+				country_city_mapped = mongo_status.get('country_city_mapped',{}).get(code,{})
 		except Exception as e:
 			print "Error: country_syn"
 			country_city_mapped = {'cities':{},'all_cities':[]}
-		return country_city_mapped
+		return country_city_mapped	
 
 	def getData(self, company, url):
 		try:
@@ -271,6 +278,7 @@ class AskReport(object):
 				
 		if temp_cities_list :
 			city_list.extend(temp_cities_list)
+		if temp_country_list:
 			country_list.extend(temp_country_list)
 			sources.append(self.source_formatter(key))											
 		return response,CountryWiseCount,country_list,city_list,sources
@@ -322,10 +330,6 @@ class AskReport(object):
 		temp_data, priority_link= {},{}
 		to_check, output = [],[]
 		check_url, stripped_check_url = "",""
-
-		unique_id = data_dic["unique_id"]
-		data_from_mongo = data_dic[unique_id].get("ask", {})
-		crawl_status = data_dic[unique_id].get("ask_crawl_status", True)
 		company_dict = data_dic["company_data"]
 		if company_dict:
 			city = company_dict[0].get('city','')
@@ -345,7 +349,6 @@ class AskReport(object):
 
 		try:
 			st = time.time()
-			data_dic["fresh_data"] = True
 			country_keywords = [ "global locations", "locations worldwide"] #all office locations,  "contact us"
 			# if check_url : print "Domain Found ::::",check_url
 			for each in country_keywords:					

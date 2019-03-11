@@ -153,7 +153,19 @@
     margin-left: -2.5em;
     margin-top: -2.5em;
   }
-  
+
+  /* alexa otp design*/
+  .alexa-otp span{
+    margin-right: 10px;
+    border-bottom: 2px solid #fff;
+    padding-bottom: 5px;
+  }
+
+  .alexa-otp span:last-child {
+    margin-right: 0 !important;
+    padding-bottom: 5px;
+  }
+
   @keyframes rotate {
     0% {
       transform: rotate(0deg);
@@ -176,5 +188,3 @@
       box-shadow: 0 0 1px 32px #403285, 0 0 32px 25px #00d8ff, 0 0 1px 64px #403285, 0 0 60px 25px #00d8ff;
     }
   }
-
-  

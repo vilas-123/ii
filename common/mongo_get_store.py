@@ -624,7 +624,7 @@ class MongoGetStore(object):
                 data = dict(filter(lambda x:x[0] in ["companies", "user_statistics", "email_id"], mongo_doc.items()))
             if page_name == "propensity_page":
                 access_requests = self.get_access_requests({"user_type":"normal","email_id": email_id}).get("granted", [])
-                access_requests = map(lambda x:dict(filter(lambda y:y[0] in ["account_id","account_name"], x.items())), access_requests)
+                access_requests = map(lambda x:dict(filter(lambda y:y[0] in ["account_id","account_name", "resolved_by"], x.items())), access_requests)
                 valid_accounts = access_requests + data.get("companies",[])
                 if valid_accounts:
                     data["companies"] = valid_accounts
@@ -1312,7 +1312,7 @@ class MongoGetStore(object):
         response = {}
         try:
             if event_data["operation"] in ["read"]:
-                response = self.source_db["annual_report_links"].find_one({"company_id": event_data["company_id"]})
+                response = self.source_db["annual_report_links"].find_one({"company_id": event_data["company_id"]},{"_id":0})
                 if not response: response = {}
                 if "_id" in response : del response["_id"]
 
@@ -1322,6 +1322,14 @@ class MongoGetStore(object):
 
             elif event_data["operation"] in ["delete"]:
                 self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
+            
+            elif event_data["operation"] in ["analyst_read"]:
+                response = self.source_db["analyst_annual_report_source"].find_one({"company_id": event_data["company_id"]},{"_id":0})
+                if not response: response = {}
+                if "_id" in response : del response["_id"]
+
+            elif event_data["operation"] in ["analyst_delete"]:
+                self.source_db["analyst_annual_report_source"].remove({"company_id": event_data["company_id"]})
 
         except Exception:
             print traceback.format_exc()
@@ -1392,3 +1400,16 @@ class MongoGetStore(object):
             source_collection.update({"SFAccounts_Id":sfdc_id},response_json,upsert=True)
         except:
             print "\t\t Exception in CheckSFDCDb: ",traceback.format_exc()
+
+    def removeRecord(self,request_json):
+        result = False
+        SFAccounts_Id = request_json["SFAccounts_Id"]
+        collection_name = request_json["collection_name"]
+        db_name = request_json["db_name"]
+        try:
+            source_collection = self.client[str(db_name)][str(collection_name)]
+            source_collection.remove({"SFAccounts_Id": SFAccounts_Id})
+            source_collection.find_one({"SFAccounts_Id": SFAccounts_Id},{"_id":0})
+        except:
+            print "\t\t Exception in removeRecord: ", traceback.format_exc()
+        return result

@@ -586,11 +586,11 @@ class GeoInsights(object):
         locations = []
         try:
             company_id = data_dict['company_dict']["id"]
-            address_details = self.cache_obj.getTabData("geographic_address_details", company_id).get("company_data",{})
+            address_details = self.cache_obj.getTabData("geographic", company_id).get("geo_address_data",{})
             geo_presence = data_dict.get("geography_data",{})
             if "source_link" in geo_presence: del geo_presence["source_link"]
             geo_presence = sum(geo_presence.values(),[])
-            # print "Geo presence: ", geo_presence[:2]
+            print "Geo presence: ", geo_presence[:2]
             for each in tqdm(geo_presence, desc="\tcompany_locations", ncols=100):
                 if each.get("count","") and address_details.get(each["code"],{}):
                     for city_name, address_list in address_details[each["code"]].items():
@@ -660,9 +660,9 @@ class GeoInsights(object):
                 self.cache_obj.redis_obj.setex(account_id + "_propensity_relationship_summary", self.cache_obj.ttl, json.dumps(data_to_save))
                 print "\tpropensity data stored in redis to handle filters"
 
-                if products_data["filters"]["financial_year"]:
-                    initial_filters = {"financial_year": products_data["filters"]["financial_year"][:1]}
-                    products_data = self.get_filtered_products(account_id, initial_filters, data_to_save)
+                # if products_data["filters"]["financial_year"]:
+                #     initial_filters = {"financial_year": products_data["filters"]["financial_year"][:1]}
+                #     products_data = self.get_filtered_products(account_id, initial_filters, data_to_save)
         except Exception as e:
             print "Error in get_products_list:\n", traceback.format_exc(),e
         return products_data

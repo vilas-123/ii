@@ -2,3 +2,11 @@
     position: absolute;
     z-index: 999;
 }
+
+.ui.popup{
+  max-width: 100% !important;
+}
+
+.sub.header{
+  text-transform: none !important;
+}

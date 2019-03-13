@@ -78,8 +78,8 @@ class VendorInsights(object):
 
                 final_vendor_dict[key] = pre_vendor_dict
 
-            if final_vendor_dict and json_data.get('opportunity_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
-                default_lob_val = lob_mapping_dict[json_data['opportunity_page_data']['updated_lob']]
+            if final_vendor_dict and json_data.get('redirect_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
+                default_lob_val = lob_mapping_dict[json_data['redirect_page_data']['updated_lob']]
                 if default_lob_val in final_vendor_dict:
                     final_vendor_dict["default_filter_value"] = default_lob_val
         except Exception as e:

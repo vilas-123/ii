@@ -9,7 +9,7 @@
     <div class="ui doubling stackable grid container" id="container">
 
         <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" id="custom-padd">
-            <div class="ui segment h-100 relative white-bg" >
+            <div class="ui segment h-100 relative white-bg" [ngClass]="{loading: logoLoader}">
               <img class="comanyinfo-logo absolute" [src]="logo">
             </div>
         </div>
@@ -92,12 +92,13 @@
 
          <!-- ======================= propensity chart ================ -->
 
-         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden">
-            <div class="ui segment in h-100 dark-blue-bg full-bg"  style="z-index: 1;" >
+         <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
+         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" style="overflow:hidden">
+            <div class="ui segment in h-100 dark-blue-bg full-bg"  style="z-index: 1;" [ngClass]="{loading: productPropensityGridLoader}">
                 <div id="slideClick" class=" thumbnailShow h-100">
                     <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Affinity Matrix</div>
                     <div class="propensity-chart-section">
-                        <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId"></app-propensity-chart>
+                        <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId" *ngIf="!productPropensityGridLoader"></app-propensity-chart>
                     </div>
 
                     <!-- ======================= propensity grid insigts ================ -->
@@ -153,9 +154,11 @@
 
         <!-- ======================= IT Spends & Priorities of this Account ================ -->
 
-        <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
-         #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}">
-            <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden">
+        <!-- <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
+         #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}"> -->
+         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
+          #ITSpendsTag  id="custom-padd">
+            <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden" [ngClass]="{loading: ICTloader}">
                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(ITSpendsTag,'open', 'ITSpendsTag')">
                     <div class="card-header color-fff head-common-padd  toanim">
                             IT Spends & Priorities
@@ -224,9 +227,11 @@
 
         <!-- ======================= Vendor Landscape ================ -->
 
+        <!-- <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+        id="custom-padd"  #contracts_info_dataTag [ngClass]="{Hidethis: !contractsinfoHasData}"> -->
         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-        id="custom-padd"  #contracts_info_dataTag [ngClass]="{Hidethis: !contractsinfoHasData}">
-          <div class="ui in segment h-100 white-bg dark-blue-bg full-bg"  style="overflow:hidden" >
+        id="custom-padd"  #contracts_info_dataTag>
+          <div class="ui in segment h-100 white-bg dark-blue-bg full-bg"  style="overflow:hidden" [ngClass]="{loading: showVendorLandscapeLoader}">
             <div id="slideClick " class="thumbnailShow h-100">
                 <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
                     <span class=" lh-28 color-fff">Vendor Landscape</span>

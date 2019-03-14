@@ -483,7 +483,7 @@ class GeographicSender(object):
                     "channel" : each_instant["channel"],
                     "feedback_flag": False,
                     "update_flag": any(diary["data_changed"].values()),
-                    "grouped_socket_id": instant["response_to"]
+                    "grouped_socket_id":dict(map(lambda d: (d["socket_id"],d),instant["response_to"]))
                 }
                 diary["ppt_call_sent"] = True
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)

@@ -6,35 +6,35 @@ class IctDataTransformation(object):
 
     def __init__(self):
         self.ict_dict = {
-                "overview" : ["P_FITB_P", "P_EITB_P", "P_IITB_P", "P_FITB_C"],
-                "by_segment" : ["P_FITB_P", "P_EITBP_HW", "P_EITBP_SW", "P_EITBP_Srv", "P_EITBP_Con", "P_EITBP_Com", "P_EITBP_Otr", "P_EISP_ITS"],
-                "by_channel" : ["P_FITB_P", "P_EISP_TV", "P_EISP_LRTP", "P_EISP_Telco", "P_EISP_SI", "P_EISP_SO", "P_EISP_CF", "P_EISP_ITS"],
-                "by_function" : ["P_FITB_P", "P_ITBAP_DC", "P_ITBAP_SD", "P_ITBAP_EUC", "P_ITBAP_Net", "P_ITBAP_App", "P_ITBAP_Com", "P_ITBAP_Mnt"],
-                "operational_ict" : ["P_FITB_P", "P_OITBP_ENITP", "P_OITBP_RESA", "P_ITSD_Total"],
-                "hardware" : ["P_EITBP_HW", "P_FITB_P","P_HBAP_NCE", "P_HBAP_Scrt", "P_HBAP_Srvs", "P_HBAP_DLTC", "P_HBAP_MD", "P_HBAP_Prpls", "P_HBAP_Strg", "P_HBAP_IaaS"],
-                "software_segment" : ["P_EITBP_SW", "P_FITB_P", "P_SBAaTP_EA", "P_SBAaTP_IM", "P_SBAaTP_ITMS", "P_SBAaTP_Scrt", "P_SBAaTP_SWInf", "P_SBAaTP_Othr"],
-                "software_breakdown" : ["P_EITBP_SW", "P_FITB_P", "P_SBAP_SWL", "P_SBAP_SWVSC", "P_SBAP_SaaS", "P_SBAP_PaaS", "P_SBAP_Othr"],
-                "it_services" : ["P_EITBP_Srv", "P_FITB_P", "P_TPITSBP_AS", "P_TPITSBP_HDCS", "P_TPITSBP_SPS", "P_TPITSBP_DSUS", "P_TPITSBP_SS", "P_TPITSBP_SI", "P_TPITSBP_Othr"],
-                "consulting" : ["P_EITBP_Con", "P_FITB_P", "P_ITCSP_SPDC", "P_ITCSP_DRBCP", "P_ITCSP_TEOC"],
-                "communications_services" : ["P_EITBP_Com", "P_FITB_P", "P_TBP_CS", "P_TBP_NS", "P_TBP_FV", "P_TBP_BB", "P_TBP_MV", "P_TBP_MD", "P_TBP_MHIPPBX", "P_TBP_SDWAN", "P_TBP_Other"],
-                "other" : ["P_FITB_P", "P_EITBP_Otr"],
-                "internal_development_and_maintenance" : ["P_FITB_P", "P_EISP_ITS"]
+                "overview" : ["FITB_P", "EITB_P", "IITB_P", "FITB_C"],
+                "by_segment" : ["FITB_P", "EITBP_HW", "EITBP_SW", "EITBP_Srv", "EITBP_Con", "EITBP_Com", "EITBP_Otr", "EISP_ITS"],
+                "by_channel" : ["FITB_P", "EISP_TV", "EISP_LRTP", "EISP_Telco", "EISP_SI", "EISP_SO", "EISP_CF", "EISP_ITS"],
+                "by_function" : ["FITB_P", "ITBAP_DC", "ITBAP_SD", "ITBAP_EUC", "ITBAP_Net", "ITBAP_App", "ITBAP_Com", "ITBAP_Mnt"],
+                "operational_ict" : ["FITB_P", "OITBP_ENITP", "OITBP_RESA", "ITSD_Total"],
+                "hardware" : ["EITBP_HW", "FITB_P","HBAP_NCE", "HBAP_Scrt", "HBAP_Srvs", "HBAP_DLTC", "HBAP_MD", "HBAP_Prpls", "HBAP_Strg", "HBAP_IaaS"],
+                "software_segment" : ["EITBP_SW", "FITB_P", "SBAaTP_EA", "SBAaTP_IM", "SBAaTP_ITMS", "SBAaTP_Scrt", "SBAaTP_SWInf", "SBAaTP_Othr"],
+                "software_breakdown" : ["EITBP_SW", "FITB_P", "SBAP_SWL", "SBAP_SWVSC", "SBAP_SaaS", "SBAP_PaaS", "SBAP_Othr"],
+                "it_services" : ["EITBP_Srv", "FITB_P", "TPITSBP_AS", "TPITSBP_HDCS", "TPITSBP_SPS", "TPITSBP_DSUS", "TPITSBP_SS", "TPITSBP_SI", "TPITSBP_Othr"],
+                "consulting" : ["EITBP_Con", "FITB_P", "ITCSP_SPDC", "ITCSP_DRBCP", "ITCSP_TEOC"],
+                "communications_services" : ["EITBP_Com", "FITB_P", "TBP_CS", "TBP_NS", "TBP_FV", "TBP_BB", "TBP_MV", "TBP_MD", "TBP_MHIPPBX", "TBP_SDWAN", "TBP_Other"],
+                "other" : ["FITB_P", "EITBP_Otr"],
+                "internal_development_and_maintenance" : ["FITB_P", "EISP_ITS"]
                 }
 
         self.preprocess_dict = {
-                                "overview" : {"total" : "P_FITB_P" , "subsection_total" : ""},
-                                "by_segment" : {"total" : "P_FITB_P", "subsection_total" : ""},
-                                "by_channel" : {"total" : "P_FITB_P", "subsection_total" : ""},
-                                "by_function" : {"total" : "P_FITB_P" , "subsection_total" : ""},
-                                "operational_ict" : {"total" : "P_FITB_P", "subsection_total" : ""},
-                                "hardware" : {"total" : "P_EITBP_HW", "subsection_total" : "P_FITB_P"},
-                                "software_segment" : {"total" : "P_EITBP_SW", "subsection_total" : "P_FITB_P"},
-                                "software_breakdown" : {"total" : "P_EITBP_SW", "subsection_total" : "P_FITB_P"},
-                                "it_services" : {"total" : "P_EITBP_Srv", "subsection_total" : "P_FITB_P"},
-                                "consulting" : {"total" : "P_EITBP_Con", "subsection_total" : "P_FITB_P"},
-                                "communications_services" : {"total" : "P_EITBP_Com", "subsection_total" : "P_FITB_P"},
-                                "other" : {"total" : "P_FITB_P", "subsection_total" : ""},
-                                "internal_development_and_maintenance" : {"total" : "P_FITB_P", "subsection_total" : ""}
+                                "overview" : {"total" : "FITB_P" , "subsection_total" : ""},
+                                "by_segment" : {"total" : "FITB_P", "subsection_total" : ""},
+                                "by_channel" : {"total" : "FITB_P", "subsection_total" : ""},
+                                "by_function" : {"total" : "FITB_P" , "subsection_total" : ""},
+                                "operational_ict" : {"total" : "FITB_P", "subsection_total" : ""},
+                                "hardware" : {"total" : "EITBP_HW", "subsection_total" : "FITB_P"},
+                                "software_segment" : {"total" : "EITBP_SW", "subsection_total" : "FITB_P"},
+                                "software_breakdown" : {"total" : "EITBP_SW", "subsection_total" : "FITB_P"},
+                                "it_services" : {"total" : "EITBP_Srv", "subsection_total" : "FITB_P"},
+                                "consulting" : {"total" : "EITBP_Con", "subsection_total" : "FITB_P"},
+                                "communications_services" : {"total" : "EITBP_Com", "subsection_total" : "FITB_P"},
+                                "other" : {"total" : "FITB_P", "subsection_total" : ""},
+                                "internal_development_and_maintenance" : {"total" : "FITB_P", "subsection_total" : ""}
                                 }
 
     def readJson(self, filename = ""):
@@ -113,12 +113,12 @@ class IctDataTransformation(object):
                             if f1 in self.preprocess_dict and key == self.preprocess_dict[f1]["total"]:
                                  total = "0"
                                  total = dicti[key]["budget_numerical"]
-                            # if key not in ["P_FITB_C"]:
+                            # if key not in ["FITB_C"]:
                             if key == self.preprocess_dict[f1]["subsection_total"]:
                                 dicti[key]["budget_percentage"] = "100.0"
                             else:
                                 dicti[key]["budget_percentage"] = self.getPercentage(total, dicti[key]["budget_numerical"])
-                            if key in ["P_FITB_C"]:
+                            if key in ["FITB_C"]:
                                 dicti[key]["change_in_budget_numerical"] =  self.changeInBudget(dicti[key]["budget_numerical"], total)
                                 dicti[key]["change_in_budget_representation"] = self.valRepresentation(dicti[key]["change_in_budget_numerical"])
                                 dicti[key]["change_in_percentage"] = str(round(float(100.00) - float(self.getPercentage(total, dicti[key]["budget_numerical"])), 2))

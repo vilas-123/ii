@@ -32,9 +32,9 @@ class StrategySecCrawler():
             self.json_dict = json.load(pidfile)
 
     def strategySecCrawlers(self, gearman_job, gearman_data):
-        
+
         data_dict = json.loads(gearman_data.data)
-        
+        # import pdb; pdb.set_trace()
         data_dict["data"] = {}
         company_id = ""
         data_from_mongo = {}
@@ -47,18 +47,25 @@ class StrategySecCrawler():
         unique_id = data_dict["unique_id"]
         data_from_mongo = data_dict[unique_id].get("sec", {})
         crawl_status = data_dict[unique_id].get("sec_crawl_status", True)
-        
+
         try:
             company_dict = data_dict["company_data"]
-            
             if company_dict:
                 company_name = company_dict[0]["company_name"]
                 company_id = company_dict[0]["id"]
-            
+                # stripped_name = company_dict[0]["stripped_name"]
+                # search_term = data_dict.get("query")
+                # data_dict["data"] = self.scrapedgar.extract_tags(company_name,timestamp,crawler_name,stripped_name,search_term)
+
             if crawl_status:
                 print "Going to collect data..........."
+                company_dict = data_dict["company_data"]
                 data_dict["fresh_data"] = True
-                data_dict["data"] = self.scrapedgar.extract_tags(company_name,timestamp,crawler_name)
+                company_name = company_dict[0]["company_name"]
+                search_term = company_dict[0]["search_term"]
+                stripped_name = company_dict[0]["stripped_name"]
+                data_dict["data"] = self.scrapedgar.extract_tags(company_name,timestamp,crawler_name,stripped_name,search_term)
+                # print data_dict.get("data",{})
             else:
                 data_dict["data"] = data_from_mongo
 
@@ -66,7 +73,7 @@ class StrategySecCrawler():
         except Exception as e :
             print e
             self.gm_client.submit_job(str(self.worker_names["strategy_accumulator"]), json.dumps(data_dict), background = True)
-            
+
         return json.dumps({})
 
 
@@ -75,4 +82,3 @@ if __name__ == '__main__':
     print "waiting for request:\n"
 
     StrategySecCrawler().gm_worker.work()
-  

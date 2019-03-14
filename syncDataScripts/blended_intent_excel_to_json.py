@@ -96,10 +96,10 @@ class BlendedIntent(object):
 
         # *************************** UPDATE ***************************
         file_name = raw_input("Enter full file path: ")
-        start_date = datetime.strptime(raw_input("Enter start_date (01-Jan-2018) : "), "%d-%b-%Y")
-        end_date = datetime.strptime(raw_input("Enter end_date (01-Feb-2018) : "), "%d-%b-%Y")
+        start_date = datetime.strptime(raw_input("Enter start_date (01-Jan-2019) : "), "%d-%b-%Y")
+        end_date = datetime.strptime(raw_input("Enter end_date (01-Feb-2019) : "), "%d-%b-%Y")
         # weekly_field = datetime.strftime(start_date,"%d%b") + " -  " + datetime.strftime(end_date,"%d%b")
-        weekly_field = datetime.strftime(start_date,"%d %b") + " -  " + datetime.strftime(end_date,"%d %b")
+        weekly_field = datetime.strftime(start_date,"%d%b") + " to " + datetime.strftime(end_date,"%d%b")
         week_list = self.get_week_list(start_date, end_date)
         # common_key = ["Account Name", "Domain", "Tracked", "Account ID", "Account RTM", "Region Owner", "HQ Country", "HQ Region", "Project ID", "Intent Category", "Intent Topic",'Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
         common_key = ["Account Name", "Domain", "Account ID", "Account RTM", "Region Owner", "HQ Country", "HQ Region", "Project ID", "Intent Category", "Intent Topic",'Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
@@ -114,20 +114,20 @@ class BlendedIntent(object):
             df = xls_file.parse("Intent Report")
             df = df.fillna('')
             df = self.removeEmptyRowSColumns(df)
-            
+
             update_weekly_field = self.columnSelect(df,weekly_field,4)
             for i,each in enumerate(update_weekly_field): df.iloc[0, df.columns.get_loc(each)] = week_list[i]
-            
+
             # Website_field = self.columnSelect(df,'Website Intent',5)
             Website_field = self.columnSelect(df,'Website Intent',6)
             del Website_field[-2]
             df_Website = df[Website_field]
-            
+
             df_Website.is_copy = False
             # for i,each in enumerate([x for x in reversed(Website_field)][0:4]):df_Website.iloc[0, df_Website.columns.get_loc(each)] = week_list[i]
             for i,each in enumerate([x for x in Website_field][0:4]):df_Website.iloc[0, df_Website.columns.get_loc(each)] = week_list[i]
             Website = self.processDataframeToDict(df_Website)
-            
+
             # B2B_field = self.columnSelect(df,'B2B Intent',5)
             B2B_field = self.columnSelect(df,'B2B Intent',6)
             del B2B_field[-2]
@@ -136,7 +136,7 @@ class BlendedIntent(object):
             # for i,each in enumerate([x for x in reversed(B2B_field)][0:4]):df_B2B.iloc[0, df_B2B.columns.get_loc(each)] = week_list[i]
             for i,each in enumerate([x for x in B2B_field][0:4]):df_B2B.iloc[0, df_B2B.columns.get_loc(each)] = week_list[i]
             B2B = self.processDataframeToDict(df_B2B)
-            
+
             df.columns = df.iloc[[0]].values.tolist()[0]
             df_main = df[common_key+week_list]
             df_main = df_main.loc[1:, :]

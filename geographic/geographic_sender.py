@@ -516,12 +516,12 @@ class GeographicSender(object):
 
                 data_for_opp = {
                     "company_dict": each_instant["company_data"][0],
-                    "opportunity_page_data": each_instant.get("opportunity_page_data",{}),
+                    "redirect_page_data": each_instant.get("redirect_page_data",{}),
                     "geography_data": deepcopy(diary["geo_data"]),
                     "timestamp": each_instant["timestamp"],
                     "uId": each_instant["socket_id"],
                     }
-                if each_instant.get("opportunity_page_call", False):
+                if each_instant.get("redirect_page_name", "") == "opportunity_page":
                     self.gm_client.submit_job("geography_insights", json.dumps(data_for_opp), background=True)
                     print "\tCall to geography insights worker for opportunity page."
                 else:

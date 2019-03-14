@@ -122,8 +122,8 @@ class IntentData(object):
             print "Error in main:\n", traceback.format_exc(),e
 
         intent_data['intent_data'] = blended_dict
-        if blended_dict and json_data.get('opportunity_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
-            intent_data["default_filter_value"] = lob_mapping_dict[json_data['opportunity_page_data']['updated_lob']]
+        if blended_dict and lob_mapping_dict.get(json_data.get('redirect_page_data',{}).get('updated_lob',""),"") in blended_dict:
+            intent_data["default_filter_value"] = lob_mapping_dict[json_data['redirect_page_data']['updated_lob']]
 
         if "icp_prediction" in json_data and json_data["icp_prediction"]:
             json_data["source_data"] = intent_data

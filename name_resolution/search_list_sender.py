@@ -363,8 +363,8 @@ class Sender(object):
                         "ppt_found" : found_flag,
                         "feedback_flag" : json_data.get("feedback_flag", False),
                         "query" : json_data.get("query",""),
-                        "opportunity_page_data": json_data.get("opportunity_page_data",{}),
-                        "opportunity_page_call": json_data.get("opportunity_page_call", False)
+                        "redirect_page_data": json_data.get("redirect_page_data",{}),
+                        "redirect_page_name": json_data.get("redirect_page_name", "")
                         }
         if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
             data_to_send['company_coverage'] = True
@@ -396,10 +396,15 @@ class Sender(object):
                 # self.call_top_companies(json_data,data_to_send)
                 pass
 
-            if json_data.get("opportunity_page_call", False):
+            if json_data.get("redirect_page_name", "") == "opportunity_page":
                 self.gm_client.submit_job("vendor_insights", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("get_blended_intent", json.dumps(data_to_send), background=True)
                 print "call to all opportunity insights workers"
+
+            if json_data.get("redirect_page_name", "") == "propensity_page":
+                self.gm_client.submit_job("icp_prediction_receiver", json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("marketing_touch", json.dumps(data_to_send), background=True)
+                print "call to propensity workers"
 
             if json_data.get("page", "") == "salesforce":
                 data_to_send.update({"salesforce_call": True})

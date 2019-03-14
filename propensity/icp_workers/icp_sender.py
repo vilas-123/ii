@@ -417,8 +417,8 @@ class ICP_DATA(object):
                             asmi_statements.append(leads_insights)
 
                     vendor_lob = vendor_lob_mapping.get(product_lob, "")
-                    if vendor_lob and diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
-                        accounts_data = diary["icp_prediction"]["vendor_data"][vendor_lob]
+                    if vendor_lob and diary.get("icp_prediction",{}).get("vendor_data",{}).get("vendor_data",{}).get(vendor_lob,{}):
+                        accounts_data = diary["icp_prediction"]["vendor_data"]["vendor_data"][vendor_lob]
                         vendor_products = list(set(sum(map(lambda x:map(lambda y:y["product_name"], x["products_list"]), accounts_data['accounts_info']),[])))
                         vendor_insight = "{company_name} is currently using {product_names}.".format(company_name=diary["sfdc_name"], product_names=", ".join(vendor_products))
                         asmi_statements.append(vendor_insight)
@@ -1499,10 +1499,9 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             self.modify_blended_intent(diary, data_to_send)
             self.modify_icp_data(diary)
             self.icp_fitment(diary,data_to_send)
-            # data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
+            self.add_vendor_data(diary,data_to_send)
             self.storeInMongo(diary,data_to_send)
         try:
-            # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
                 data_to_send["account_id"] = instant["sfdc_id"]
                 data_to_send = self.get_data_requests(instant, data_to_send)
@@ -1520,6 +1519,9 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             print traceback.format_exc()
         print "DONE WITH THE JOB"
         return json.dumps({})
+
+    def add_vendor_data(self, diary, data_to_send):
+        data_to_send.update(diary["icp_prediction"]["vendor_data"])
 
     def icp_fitment(self,diary,data_to_send):
         data_to_send["propensity_grid_matrix"] = {}

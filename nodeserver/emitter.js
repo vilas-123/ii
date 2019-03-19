@@ -292,7 +292,7 @@ io.sockets.on("connection", function(socket) {
      });
 
      /*
-     * this event added for send propensity_grid_data on platform
+     * this event added to send propensity_grid_data on platform
      */
      socket.on('propensity_grid_data', function(propensity_grid_data){
          var socket_id = propensity_grid_data.sId
@@ -300,6 +300,15 @@ io.sockets.on("connection", function(socket) {
          io_redis.to(socket_id).emit("propensity_grid_data_to_ui", propensity_grid_data);
      });
 
+
+     /*
+     * this event added to send MarketingView data on platform
+     */
+     socket.on('marketing_view_data', function(marketing_view_data){
+         var socket_id = marketing_view_data.sId
+         delete marketing_view_data.sId
+         io_redis.to(socket_id).emit("marketing_view_data_to_ui", marketing_view_data);
+     });
 
      /*
      * this event added for send alexa OTP on platform

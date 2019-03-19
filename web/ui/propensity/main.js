@@ -5544,7 +5544,7 @@ var HomeModule = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ""
+module.exports = ".account-table{\n  /* display: block; */\n  height: 400px;\n  /* overflow: auto; */\n  overflow-y: scroll;\n}\n"
 
 /***/ }),
 
@@ -5555,7 +5555,7 @@ module.exports = ""
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" >\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-bottom: 0px !important;width: 210px\" *ngFor=\"let filters of filterList; let i = index; trackBy:trackByIndex;\">\n                <div class=\"W-100 CustomlabelField color-fff-imp\" style=\"top: -2px!important;\">{{filters | titlecase  }}</div>\n\n                <!-- <ng-select [items]=\"cities2\"\n                   bindLabel=\"name\"\n                   bindValue=\"id\"\n                   placeholder=\"Select cities\"\n                   [(ngModel)]=\"selectedCityIds\">\n                </ng-select> -->\n\n                <ng-select class=\"W-100 color-fff-imp\" [items]=\"fitersObj[filters]\"\n                  [virtualScroll]=\"true\"\n                  [(ngModel)]=\"filterValueList[i]\"\n                  [multiple]=true\n                  (change)=\"changedMainValue($event, filters)\">\n                </ng-select>\n\n              </div>\n\n        </div>\n\n      </div>\n    </div>\n\n    <!-----------------------------Div for chart--------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\" id=\"custom-padd\" style=\"overflow:hidden\">\n      <div class=\"ui segment in h-100 dark-blue-bg full-bg\" [ngClass]=\"{loading: showMarketingLoader}\" style=\"z-index: 1;\">\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n            <div class=\"card-header color-fff head-common-padd\" style=\"padding-bottom: 10px;\">Marketing Insight</div>\n            <div class=\"propensity-chart-section\">\n                <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\"></app-propensity-chart>\n            </div>\n\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" >\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-bottom: 0px !important;width: 210px\" *ngFor=\"let filters of filterList; let i = index; trackBy:trackByIndex;\">\n                <div class=\"W-100 CustomlabelField color-fff-imp\" style=\"top: -2px!important;\">{{filters | titlecase  }}</div>\n\n                <ng-select class=\"W-100 color-fff-imp\" [items]=\"fitersObj[filters]\"\n                  [virtualScroll]=\"true\"\n                  [(ngModel)]=\"filterValueList[i]\"\n                  [multiple]=true\n                  (change)=\"changedMainValue($event, filters, i)\">\n                </ng-select>\n\n              </div>\n\n        </div>\n\n      </div>\n    </div>\n\n    <!-----------------------------Div for chart--------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\" id=\"custom-padd\" style=\"overflow:hidden\" *ngIf=\"showChart\">\n      <div class=\"ui segment in h-100 dark-blue-bg full-bg\" [ngClass]=\"{loading: showMarketingLoader}\" style=\"z-index: 1;\">\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n            <div class=\"card-header color-fff head-common-padd\" style=\"padding-bottom: 10px;\">Marketing Insight</div>\n            <div class=\"propensity-chart-section\">\n                <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\"></app-propensity-chart>\n            </div>\n\n        </div>\n      </div>\n    </div>\n\n    <!--------------------------------Div for accounts-------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" *ngIf=\"showAccountsTable\" style=\"height:450px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:hidden; overflow-y: scroll;\">\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" (click)=\"showChartData($event);\">&times;</div>\n\n          <!-- <a *ngIf=\"file_link\" href=\"{{file_link}}\" class=\"ui basic button pull-right Download-file\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\">\n              <i class=\"download icon\"></i>\n          </a> -->\n\n          <div class=\"ui in one column grid\" >\n            <div class=\"card-header color-black head-common-padd\" style=\"padding-top:10px\">\n              <span>Account Preview - {{totalAccounts}}</span>\n              <a *ngIf=\"file_link\" href=\"{{file_link}}\" class=\"ui basic button pull-right Download-file\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\">\n                  <i class=\"download icon\"></i>\n              </a>\n            </div>\n\n            <div class=\"column\">\n              <table class=\"ui celled table account-table\" >\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let heading of headings\">\n                      <h5>{{heading | removeUnderscore | titlecase}}</h5>\n                    </th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                    <td *ngFor=\"let heading of headings\" >\n                      {{item1[heading]}}\n                    </td>\n                  </tr>\n                </tbody>\n              </table>\n            </div>\n\n          </div>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -5588,13 +5588,6 @@ var MarketingViewComponent = /** @class */ (function () {
     function MarketingViewComponent(marketingService, common) {
         this.marketingService = marketingService;
         this.common = common;
-        this.cities2 = [
-            { id: 1, name: 'Vilnius' },
-            { id: 2, name: 'Kaunas' },
-            { id: 3, name: 'Pavilnys', disabled: true },
-            { id: 4, name: 'Pabradė' },
-            { id: 5, name: 'Klaipėda' }
-        ];
         //show loader
         this.showMarketingLoader = true;
         this.marketingData = {};
@@ -5604,6 +5597,12 @@ var MarketingViewComponent = /** @class */ (function () {
         this.selectedFilters = {};
         this.matrixOf = { y: 3, x: 3 };
         this.all_product_names = [];
+        this.showChart = true;
+        this.showAccountsTable = false;
+        this.accountsData = [];
+        this.totalAccounts = 0;
+        this.headings = [];
+        this.file_link = "";
     }
     MarketingViewComponent.prototype.ngOnInit = function () {
         this.getMarketingData();
@@ -5652,38 +5651,57 @@ var MarketingViewComponent = /** @class */ (function () {
             }
         }
         this.filterList = Object.assign([], filters);
-        this.filterValueList = Object.assign([], filters);
+        // this.filterValueList = Object.assign([], filters);
         this.fitersObj = data;
-        if (!this.common.isEmpty(this.selectedFilters) && (this.filterList[0] in this.selectedFilters)) {
-            for (var subrow in this.selectedFilters) {
-                if (subrow != "category" && subrow != "limit" && subrow != "offset" && subrow != "sortBy") {
-                    var value = (this.selectedFilters[subrow]) ? this.selectedFilters[subrow] : "";
-                    var index = this.filterList.indexOf(subrow);
-                    if (index !== -1 && value) {
-                        this.filterValueList[index] = value;
-                    }
-                    else {
-                        if (data[this.filterList[index]]) {
-                            this.filterValueList[index] = data[this.filterList[index]][0];
-                        }
-                    }
-                }
+        console.log("hhhh");
+        if (!this.common.isEmpty(this.marketingData.marketing_view_data.selected_filters) && Object.keys(this.marketingData.marketing_view_data.selected_filters).length > 3) {
+            for (var subrow in this.marketingData.marketing_view_data.selected_filters) {
+                //
+                //     let value = (this.selectedFilters[subrow]) ? this.selectedFilters[subrow] : "";
+                //
+                //     let index = this.filterList.indexOf(subrow);
+                //     if(index !== -1 && value){
+                //       if(this.common.isEmpty(this.filterValueList[index])){
+                //         this.filterValueList[index] = [];
+                //       }
+                //       // this.filterValueList[index] = value;
+                //       this.filterValueList[index].push(value);
+                //
+                //     } else {
+                //       if(data[this.filterList[index]]) {
+                //
+                //         if(this.common.isEmpty(this.filterValueList[index])){
+                //           this.filterValueList[index] = [];
+                //         }
+                //
+                //         // this.filterValueList[index] = data[this.filterList[index]][0];
+                //         this.filterValueList[index].push(data[this.filterList[index]][0]);
+                //
+                //       }
+                //     }
             }
         }
         else {
             //set all for filters
             if (!this.common.isEmpty(data)) {
-                for (var i = 0; i < this.filterValueList.length; i++) {
-                    this.filterValueList[i] = data[this.filterList[i]][0];
+                for (var i = 0; i < this.filterList.length; i++) {
+                    if (this.common.isEmpty(this.filterValueList[i])) {
+                        this.filterValueList[i] = [];
+                    }
+                    this.filterValueList[i].push(data[this.filterList[i]][0]);
                 }
             }
         }
     };
     //when filter value changed
-    MarketingViewComponent.prototype.changedMainValue = function (value, filterValue) {
+    MarketingViewComponent.prototype.changedMainValue = function (value, filterValue, i) {
+        console.log("value", value, filterValue, i, this.selectedFilters);
+        this.filterValueList[i] = value;
         this.showMarketingLoader = true;
-        this.selectedFilters = {};
-        this.setFilterValues();
+        this.selectedFilters[filterValue] = value;
+        // this.setFilterValues();
+        this.showChart = true;
+        this.showAccountsTable = false;
         this.getMarketingData(this.selectedFilters);
     };
     MarketingViewComponent.prototype.setFilterValues = function () {
@@ -5691,24 +5709,47 @@ var MarketingViewComponent = /** @class */ (function () {
             var allFilters = this.marketingData.marketing_view_data.filters;
             var index = 0;
             for (var key in allFilters) {
-                if (this.filterValueList[index] != key && this.filterValueList[index] != 'All') {
-                    this.selectedFilters[key] = this.filterValueList[index];
-                    this.filterValueList[index] = this.filterValueList[index];
-                }
-                else {
-                    this.selectedFilters[key] = '';
-                }
-                index++;
+                // if(this.filterValueList[index] != key && this.filterValueList[index] != 'All'){
+                //   this.selectedFilters[key] = this.filterValueList[index];
+                //   this.filterValueList[index] = this.filterValueList[index];
+                // } else {
+                //   this.selectedFilters[key] = '';
+                // }
+                //
+                // index++;
+                this.selectedFilters[key] =
+                    console.log("key", key, this.filterValueList[index]);
             }
         }
         var totalFilters = this.filterValueList.length;
-        var filetrsNotSet = 0;
-        this.filterValueList.forEach(function (element) {
-            if (element === "All") {
-                filetrsNotSet++;
-            }
-        });
-        this.getMarketingData(this.selectedFilters);
+        // let filetrsNotSet = 0;
+        //
+        // this.filterValueList.forEach(element=>{
+        //   if(element === "All"){
+        //     filetrsNotSet++;
+        //   }
+        // });
+        // this.showChart = true;
+        // this.showAccountsTable = false;
+        // this.getMarketingData(this.selectedFilters);
+    };
+    //show accounts table div
+    MarketingViewComponent.prototype.displayAccountsData = function (data) {
+        console.log("dataaaaaaaaaa", data);
+        if (!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)) {
+            this.accountsData = data.marketing_view_data.accounts_view.accounts;
+            this.file_link = data.marketing_view_data.accounts_view.excel_path;
+            this.totalAccounts = this.accountsData.length;
+            this.headings = Object.keys(this.accountsData[0]);
+            this.showChart = false;
+            this.showAccountsTable = true;
+        }
+    };
+    //show chart div
+    MarketingViewComponent.prototype.showChartData = function (event) {
+        event.preventDefault();
+        this.showChart = true;
+        this.showAccountsTable = false;
     };
     MarketingViewComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
@@ -7048,6 +7089,7 @@ var PropensityChartComponent = /** @class */ (function () {
         this.route = route;
         this.opService = opService;
         this.marketingService = marketingService;
+        this.accountsData = new _angular_core__WEBPACK_IMPORTED_MODULE_0__["EventEmitter"](); //to show accounts data
         this.setChartData = {};
         this.showStatusBar = false;
         this.yAxis = [3, 2, 1];
@@ -7197,6 +7239,7 @@ var PropensityChartComponent = /** @class */ (function () {
         this.showStatusBar = true;
     };
     PropensityChartComponent.prototype.sendFilterData = function (event, icp_rating, engagement_rating) {
+        var _this = this;
         event.preventDefault();
         if (this.chartFlag == "marketing_view") {
             this.marketingService.sendInit({ "accounts_view": { "icp_rating": icp_rating, "engagment_rating": engagement_rating } });
@@ -7205,6 +7248,9 @@ var PropensityChartComponent = /** @class */ (function () {
             }
             this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
                 console.log("marketing data======>", msg);
+                if (!_this.common.isEmpty(msg)) {
+                    _this.accountsData.emit(msg);
+                }
             });
         }
     };
@@ -7224,6 +7270,10 @@ var PropensityChartComponent = /** @class */ (function () {
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"])(),
         __metadata("design:type", Object)
     ], PropensityChartComponent.prototype, "accId", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Output"])(),
+        __metadata("design:type", Object)
+    ], PropensityChartComponent.prototype, "accountsData", void 0);
     PropensityChartComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-propensity-chart',
@@ -7921,7 +7971,7 @@ var ProductPropensityGridService = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <!--<a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\">Smart Campaign View Generator</a>-->\n\n              <ng-template let-popup #popupTemplate>\n                <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n                    <div class=\"ui text loader\">Loading</div>\n                </div>\n                <button [ngClass]=\"btnClases\" (click)=\"addMailer(popup)\" style=\"margin-right: 25px !important;\">Add Mailer</button>\n\n                <div class=\"content fixht\" *ngIf=\"emailerData.length > 0\" >\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                  <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 0 !important\" >\n                    <thead>\n                      <tr>\n                        <th>Sent to</th>\n                        <th>Opportunity Name</th>\n                        <th>Account Name</th>\n                        <th>Day & Time</th>\n                        <th>Status</th>\n                        <th></th>\n                      </tr>\n                    </thead>\n                    <tbody>\n                      <tr *ngFor=\"let row of emailerData\">\n                        <td>\n                            <span suiPopup popupText=\"{{row.userName}}\" popupPlacement=\"bottom\">{{row.userName | truncate:15 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.opportunity_name}}\" popupPlacement=\"bottom\">{{row.opportunity_name | truncate:10 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:10 }}</span>\n                        </td>\n                        <td>{{row.time | date :'medium'}}</td>\n                        <td>{{row.status}}</td>\n                        <td style=\"text-align: center;\">\n                            <button class=\"ui icon button\" (click)=\"getPreview(row.mail_id, popup)\" suiPopup popupText=\"Preview\" popupPlacement=\"left\">\n                              <i class=\"eye icon\"></i>\n                            </button>\n                        </td>\n                      </tr>\n\n                    </tbody>\n                  </table>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(userType=='analyst' && this.location=='show-opportunities')\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Manage Emailers\n              </button>\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<app-mailer *ngIf=\"mailerpopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-mailer>\n"
+module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\">Smart Campaign View Generator</a>\n\n              <ng-template let-popup #popupTemplate>\n                <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n                    <div class=\"ui text loader\">Loading</div>\n                </div>\n                <button [ngClass]=\"btnClases\" (click)=\"addMailer(popup)\" style=\"margin-right: 25px !important;\">Add Mailer</button>\n\n                <div class=\"content fixht\" *ngIf=\"emailerData.length > 0\" >\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                  <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 0 !important\" >\n                    <thead>\n                      <tr>\n                        <th>Sent to</th>\n                        <th>Opportunity Name</th>\n                        <th>Account Name</th>\n                        <th>Day & Time</th>\n                        <th>Status</th>\n                        <th></th>\n                      </tr>\n                    </thead>\n                    <tbody>\n                      <tr *ngFor=\"let row of emailerData\">\n                        <td>\n                            <span suiPopup popupText=\"{{row.userName}}\" popupPlacement=\"bottom\">{{row.userName | truncate:15 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.opportunity_name}}\" popupPlacement=\"bottom\">{{row.opportunity_name | truncate:10 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:10 }}</span>\n                        </td>\n                        <td>{{row.time | date :'medium'}}</td>\n                        <td>{{row.status}}</td>\n                        <td style=\"text-align: center;\">\n                            <button class=\"ui icon button\" (click)=\"getPreview(row.mail_id, popup)\" suiPopup popupText=\"Preview\" popupPlacement=\"left\">\n                              <i class=\"eye icon\"></i>\n                            </button>\n                        </td>\n                      </tr>\n\n                    </tbody>\n                  </table>\n                </div>\n              </ng-template>\n              <button [ngClass]=\"mainBtnClases\" *ngIf=\"(userType=='analyst' && this.location=='show-opportunities')\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                Manage Emailers\n              </button>\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<app-mailer *ngIf=\"mailerpopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-mailer>\n"
 
 /***/ }),
 

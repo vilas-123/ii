@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
@@ -19,6 +19,7 @@ export class PropensityChartComponent implements OnInit {
   @Input() matrixOf;
   @Input() productArr;
   @Input() accId;
+  @Output() accountsData = new EventEmitter(); //to show accounts data
   setChartData: any = {};
   showStatusBar = false;
   yAxis = [3,2,1];
@@ -203,6 +204,9 @@ export class PropensityChartComponent implements OnInit {
       this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
           (msg: any)  => {
             console.log("marketing data======>", msg);
+            if(!this.common.isEmpty(msg)){
+              this.accountsData.emit(msg);
+            }
           });
 
     }

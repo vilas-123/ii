@@ -38,7 +38,8 @@ export class PropensityChartComponent implements OnInit {
   addnewClick = true;
   hideAddFrom = true;
   hideRemoveFrom = true;
-  hideModifyFrom = true; 
+  hideModifyFrom = true;
+  chartFlag = "";
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
@@ -50,7 +51,7 @@ export class PropensityChartComponent implements OnInit {
   ngOnInit() {
   }
 
-  sendTrackStatus(e,tag){    
+  sendTrackStatus(e,tag){
     e.stopPropagation();
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
@@ -168,11 +169,21 @@ export class PropensityChartComponent implements OnInit {
     let matData = {};
     matData = this.createMatrix(matData);
     for (const key in setChartData) {
-      if (setChartData.hasOwnProperty(key) && key != 'data_requests') {
-        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": key, "tooltip": setChartData[key].tooltip_data,'color': setChartData[key].color} );
+      if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag') {
+
+        let tooltipData = (!this.common.isEmpty(setChartData[key].tooltip_data)) ? setChartData[key].tooltip_data : [];
+        let productName = (setChartData[key].hasOwnProperty('count')) ? setChartData[key]['count'].toString() : key;
+
+        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": productName, "tooltip": tooltipData,'color': setChartData[key].color} );
         this.matrixData = matData;
       }
+
+      if(setChartData.hasOwnProperty(key) && key == 'flag'){
+        this.chartFlag = setChartData[key];
+      }
+
     }
+    console.log("matrixData", this.chartFlag);
     this.showStatusBar = true;
   }
 

@@ -14,6 +14,7 @@ import { AnalystModule } from './analyst/analyst.module';
 import { ScrollToModule } from 'ng2-scroll-to-el';
 import { PropensityModule } from './propensity/propensity.module';
 import { TruncateModule } from 'ng2-truncate';
+import { MarketingViewModule } from './marketing-view/marketing-view.module';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -34,7 +35,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     AnalystModule,
     ScrollToModule.forRoot(),
     PropensityModule,
-    TruncateModule
+    TruncateModule,
+    MarketingViewModule
   ],
   providers: [],
   bootstrap: [AppComponent]

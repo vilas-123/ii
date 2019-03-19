@@ -144,6 +144,7 @@ export class ProductPropensityGridComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+    console.log("in propensity grid");
     let localData = <any>{};
     localData = this.common.getLocalData(0);
     this.userType = localData.usertype;
@@ -404,6 +405,7 @@ export class ProductPropensityGridComponent implements OnInit {
               if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && (Object.keys(msg.product_propensity_grid).length >= 1)) {
                 this.chartHasData = true;
                 this.chartData = msg.product_propensity_grid;
+                this.chartData['flag'] = "propensity_grid";
                 this.productPropensityGridLoader = false;
               } else {
                 this.chartHasData = false;

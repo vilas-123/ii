@@ -1,4 +1,4 @@
-<div class="addProduct"
+<div class="addProduct" *ngIf='chartFlag == "propensity_grid"'
     suiPopup
     [popupTemplate]="AddTemplate"
     popupTrigger="outsideClick"
@@ -142,12 +142,12 @@
                 <div class="absolute row-num" *ngIf="showYaxisLable">{{yAxis[i]}}</div>
                 <div class="chat-td" *ngFor="let item1 of xAxis;index as j">
                     <div class="table-inner-text" id="id{{xAxis[i]}}{{3-item1}}"
-                        class="text-left">
+                        [class]="(chartFlag == 'propensity_grid') ? 'text-left' : 'count-text'" *ngIf="matrixData[yAxis[i]]">
                         <!-- {{yAxis[i]}}{{j}} -->
 
                         <span *ngFor="let row of matrixData[yAxis[i]][j]">
 
-                            <span class="ui label customdiv" suiPopup
+                            <span [class]="(chartFlag == 'propensity_grid') ? 'ui label customdiv' : ''" suiPopup
                                 [popupTemplate]="popupTemplate"
                                 popupTrigger="outsideClick"
                                 popupPlacement="bottom left" *ngIf="row.product"
@@ -421,12 +421,17 @@
             </div>
             <div class="statusBar absolute statusBar_ht">
                 <span class="low">Low</span>
-                <span class="engagment_rating">
+                <span class="engagment_rating" *ngIf='chartFlag == "propensity_grid"'>
                     <span style="font-size:12px">Engagement of Customer with
                         Tata Communications</span><br> (Based on relevant
                     qualified leads, Customer’s focus areas & Engagement with
                     Tata Communications’ Assets)
                 </span>
+
+                <span class="engagment_rating" *ngIf='chartFlag == "marketing_view"'>
+                    <span style="font-size:12px">Engagement Rating</span>
+                </span>
+
                 <span class="high">High</span>
             </div>
         </div>

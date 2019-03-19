@@ -1,0 +1,47 @@
+<div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
+  <div class="ui doubling stackable grid container"  id="container">
+
+    <!-------------------------Div for filters---------------------------------------->
+
+    <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd">
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
+
+        <div class="pull-left" >
+            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
+                <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters | titlecase  }}</div>
+
+                <!-- <ng-select [items]="cities2"
+                   bindLabel="name"
+                   bindValue="id"
+                   placeholder="Select cities"
+                   [(ngModel)]="selectedCityIds">
+                </ng-select> -->
+
+                <ng-select class="W-100 color-fff-imp" [items]="fitersObj[filters]"
+                  [virtualScroll]="true"
+                  [(ngModel)]="filterValueList[i]"
+                  [multiple]=true>
+                </ng-select>
+
+              </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-----------------------------Div for chart--------------------------------------->
+    <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" style="overflow:hidden">
+      <div class="ui segment in h-100 dark-blue-bg full-bg" [ngClass]="{loading: showMarketingLoader}" style="z-index: 1;">
+        <div id="slideClick" class=" thumbnailShow h-100">
+            <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Marketing Insight</div>
+            <div class="propensity-chart-section">
+                <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names"></app-propensity-chart>
+            </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

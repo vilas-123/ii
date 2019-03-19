@@ -51,6 +51,9 @@ export class MarketingViewComponent implements OnInit {
 
   //get marketing data
   getMarketingData(filters= <any>{}){
+
+    console.log("filters", filters);
+
     this.marketingService.sendInit({"filters": filters});
 
     if(this.getMarketingSubscription){
@@ -125,6 +128,43 @@ export class MarketingViewComponent implements OnInit {
         }
       }
     }
+
+  }
+
+  //when filter value changed
+  changedMainValue(value, filterValue) {
+    this.showMarketingLoader = true;
+    this.selectedFilters = {};
+    this.setFilterValues();
+    this.getMarketingData(this.selectedFilters);
+  }
+
+  setFilterValues(){
+    if(!this.common.isEmpty(this.marketingData.marketing_view_data.filters)) {
+      let allFilters = this.marketingData.marketing_view_data.filters;
+      let index = 0;
+      for(let key in allFilters){
+        if(this.filterValueList[index] != key && this.filterValueList[index] != 'All'){
+          this.selectedFilters[key] = this.filterValueList[index];
+          this.filterValueList[index] = this.filterValueList[index];
+        } else {
+          this.selectedFilters[key] = '';
+        }
+
+        index++;
+      }
+    }
+
+    let totalFilters = this.filterValueList.length;
+    let filetrsNotSet = 0;
+
+    this.filterValueList.forEach(element=>{
+      if(element === "All"){
+        filetrsNotSet++;
+      }
+    });
+
+    this.getMarketingData(this.selectedFilters);
 
   }
 

@@ -140,19 +140,30 @@
             <span class="icp_rating" *ngIf="showYaxisLable">ICP Fit Rating</span>
             <div class="chat-tr relative" *ngFor="let item of yAxis;index as i">
                 <div class="absolute row-num" *ngIf="showYaxisLable">{{yAxis[i]}}</div>
-                <div class="chat-td" *ngFor="let item1 of xAxis;index as j">
+                <div class="chat-td" *ngFor="let item1 of xAxis;index as j" (click)="sendFilterData($event, yAxis[i], j)">
                     <div class="table-inner-text" id="id{{xAxis[i]}}{{3-item1}}"
                         [class]="(chartFlag == 'propensity_grid') ? 'text-left' : 'count-text'" *ngIf="matrixData[yAxis[i]]">
                         <!-- {{yAxis[i]}}{{j}} -->
 
                         <span *ngFor="let row of matrixData[yAxis[i]][j]">
 
-                            <span [class]="(chartFlag == 'propensity_grid') ? 'ui label customdiv' : ''" suiPopup
+                            <span class="ui label customdiv" suiPopup
                                 [popupTemplate]="popupTemplate"
                                 popupTrigger="outsideClick"
-                                popupPlacement="bottom left" *ngIf="row.product"
+                                popupPlacement="bottom left" *ngIf="row.product && (chartFlag == 'propensity_grid')"
                                 (click)="sendTrackStatus($event,'Product Affinity Matrix')">
                                 <span suiPopup popupText="{{row.product}}"
+                                    [ngStyle]="{'background': row.color == 'red'
+                                    ? '#ffff' : (row.color == 'green' ?
+                                    '#2bea4a' : '#fff'),
+                                    'color': row.color == 'red' ? '#333' :
+                                    (row.color == 'green' ? '#333' : '#333')}">
+                                    {{ row.product | words : 2 : ' ...'}}
+                                </span>
+                            </span>
+
+                            <span *ngIf="row.product && (chartFlag == 'marketing_view')">
+                                <span
                                     [ngStyle]="{'background': row.color == 'red'
                                     ? '#ffff' : (row.color == 'green' ?
                                     '#2bea4a' : '#fff'),

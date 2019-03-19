@@ -20,7 +20,8 @@
                 <ng-select class="W-100 color-fff-imp" [items]="fitersObj[filters]"
                   [virtualScroll]="true"
                   [(ngModel)]="filterValueList[i]"
-                  [multiple]=true>
+                  [multiple]=true
+                  (change)="changedMainValue($event, filters)">
                 </ng-select>
 
               </div>

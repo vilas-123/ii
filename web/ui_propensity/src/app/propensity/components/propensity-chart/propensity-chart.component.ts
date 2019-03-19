@@ -5,6 +5,8 @@ import { ProductPropensityGridService } from '../../services/product-propensity-
 import { IPopup } from 'ng2-semantic-ui';
 import { ActivatedRoute, Params } from '@angular/router';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
+import { MarketingService } from '../../../marketing-view/services/marketingService/marketing.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-propensity-chart',
@@ -40,12 +42,14 @@ export class PropensityChartComponent implements OnInit {
   hideRemoveFrom = true;
   hideModifyFrom = true;
   chartFlag = "";
+  getMarketingSubscription: Subscription;
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
                private propensityService:ProductPropensityGridService,
                private route: ActivatedRoute,
-               private opService: OpportunitiesService) { }
+               private opService: OpportunitiesService,
+               private marketingService: MarketingService) { }
 
 
   ngOnInit() {
@@ -185,6 +189,23 @@ export class PropensityChartComponent implements OnInit {
     }
     console.log("matrixData", this.chartFlag);
     this.showStatusBar = true;
+  }
+
+  sendFilterData(event, icp_rating, engagement_rating){
+    event.preventDefault();
+    if(this.chartFlag == "marketing_view"){
+      this.marketingService.sendInit({"accounts_view": { "icp_rating":icp_rating, "engagment_rating":engagement_rating}});
+
+      if(this.getMarketingSubscription){
+        this.getMarketingSubscription.unsubscribe();
+      }
+
+      this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
+          (msg: any)  => {
+            console.log("marketing data======>", msg);
+          });
+
+    }
   }
 
 }

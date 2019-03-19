@@ -335,7 +335,7 @@ class SWOTSender(object):
                 "ppt_name" : each_instant["timestamp"],
                 "tab_label" : "swot",
                 "channel" : each_instant["channel"],
-                "grouped_socket_id" : instant["response_to"],
+                "grouped_socket_id" :dict([(x["socket_id"],x)for x in instant["response_to"]]),
                 "update_flag": diary["data_changed"]
             }
             diary["ppt_call_sent"] = True

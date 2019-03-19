@@ -401,6 +401,11 @@ class Sender(object):
                 self.gm_client.submit_job("get_blended_intent", json.dumps(data_to_send), background=True)
                 print "call to all opportunity insights workers"
 
+            if json_data.get("redirect_page_name", "") == "propensity_page":
+                self.gm_client.submit_job("icp_prediction_receiver", json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("marketing_touch", json.dumps(data_to_send), background=True)
+                print "call to propensity workers"
+
             if json_data.get("page", "") == "salesforce":
                 data_to_send.update({"salesforce_call": True})
                 self.gm_client.submit_job("get_blended_intent", json.dumps(data_to_send), background=True)

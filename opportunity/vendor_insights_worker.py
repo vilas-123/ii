@@ -159,21 +159,32 @@ class VendorInsights(object):
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
 
+        vendor_contracts_data = {
+            "vendor_data": vendor_data,
+            "contracts_info": contracts_info,
+            "logo_path": logo_path
+            }
         if "icp_prediction" in json_data and json_data["icp_prediction"]:
-            json_data["source_data"] = vendor_data
+            json_data["source_data"] = vendor_contracts_data
             json_data["source_name"] = "vendor_data"
             self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(json_data), background=True)
             print "Call to icp_prediction accumulator"
+        elif json_data.get("page","") == "propensity_page":
+            data_for_opportunity = {
+                "timestamp": json_data["timestamp"],
+                "uId":json_data['socket_id'],
+                "propensity_data":{
+                    "vendor_landscape": vendor_contracts_data
+                    }
+                }
+            self.gm_client.submit_job("propensity_page_accumulator", json.dumps(data_for_opportunity), background=True)
+            print "\tCall propensity_page_accumulator"
         else:
             data_for_opportunity = {
                 "timestamp": json_data["timestamp"],
                 "uId":json_data['socket_id'],
                 "opportunity_data":{
-                    "vendor_landscape": {
-                        "vendor_data": vendor_data,
-                        "contracts_info": contracts_info,
-                        "logo_path": logo_path
-                        }
+                    "vendor_landscape": vendor_contracts_data
                     }
                 }
             self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)

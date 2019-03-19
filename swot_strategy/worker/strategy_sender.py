@@ -322,7 +322,7 @@ class StrategySender():
                 "ppt_name" : each_instant["timestamp"],
                 "tab_label" : "strategy",
                 "channel" : each_instant["channel"],
-                "grouped_socket_id" : instant["response_to"],
+                "grouped_socket_id" : dict([(x["socket_id"],x)for x in instant["response_to"]]),
                 "update_flag": diary["data_changed"]
             }
             diary["ppt_call_sent"] = True

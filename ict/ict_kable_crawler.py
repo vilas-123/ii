@@ -253,10 +253,12 @@ class IctKableCrawler(Helper):
                     print "\nData not found in Excel DB."
                     kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
                     jsonFormat_mongo = self.mongo_obj.getKableRawData(kable_id)
+                    
                     if jsonFormat_mongo:
-                        print "Found Kable Raw Data from DB"
+                        print "Found Kable Raw Data from ICT DB"
                         jsonFormat_mongo = jsonFormat_mongo["ict_data"]
                         jsonFormat = {}
+                        jsonFormat_mongo = {key.lstrip('P_'): jsonFormat_mongo.pop(key) for key in jsonFormat_mongo.keys()}
                         for key in self.json_data:
                             if key in jsonFormat_mongo:
                                 jsonFormat.setdefault(key,self.json_data[key])['budget_numerical'] = jsonFormat_mongo[key]

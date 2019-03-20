@@ -455,7 +455,7 @@ class GeographicSender(object):
             if each_instant["channel"] in ["icp_prediction"]:
                 try:
                     instant_ = deepcopy(each_instant)
-                    data  = deepcopy(diary["merged_address"] if diary["merged_address"] else data_dict["geographic_address_data"])
+                    data  = deepcopy(diary["merged_address"])
                     country_dict,region_dict,total_number_of_offices,total_number_of_countries = self.countryCountExtractor(data)
                     region_country_count_dict  = {
                         "country_count_dict":country_dict,

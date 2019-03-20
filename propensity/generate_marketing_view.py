@@ -89,7 +89,7 @@ class MarketingWorker(object):
                     "rtm": {"$ifNull":["$account_data.Account_RTM__c",""]},
                     "icp_rating": {"$ifNull":["$marketing_view_data.v.icp_rating","0"]},
                     "engagment_rating": {"$ifNull":["$marketing_view_data.v.engagment_rating","0"]},
-                    "related_qualified_lead": {"$ifNull":["$tooltip_data.Related Qualified Lead?","No"]},
+                    "related_qualified_lead": {"$ifNull":[{"$toLower":"$tooltip_data.Related Qualified Lead?"},"no"]},
                     "intent_status": {"$arrayElemAt":[{"$split":[{"$ifNull":["$tooltip_data.Degree of Account's focus","Unestablished"]},":"]},0]}
                 }}
                 ]))
@@ -111,13 +111,13 @@ class MarketingWorker(object):
                     }
                 },
                 {"$addFields":{
-                    "past_success_list": {
+                    "past_success": {
                         "$filter": {
                             "input": "$deals",
                             "as": "deals",
                             "cond": {"$in": ["$$deals.StageName", self.stage_mapping['closed won']]}
                             }},
-                    "related_opp_in_pipeline_list": {
+                    "related_opp_in_pipeline": {
                         "$filter": {
                             "input": "$deals",
                             "as": "deals",
@@ -128,8 +128,8 @@ class MarketingWorker(object):
                     "_id":0,
                     "sfdc_id": "$_id.account_id",
                     "product_name": "$_id.product_name",
-                    "past_success":{"$cond":{'if':{"$gte": [{"$size":"$past_success_list"}, 1]}, 'then':"Yes", "else": "No"}},
-                    "related_opp_in_pipeline":{"$cond":{"if":{"$gte": [{"$size":"$related_opp_in_pipeline_list"}, 1]}, "then":"Yes", "else": "No"}},
+                    "past_success":{"$cond":{'if':{"$gte": [{"$size":"$past_success"}, 1]}, 'then':"yes", "else": "no"}},
+                    "related_opp_in_pipeline":{"$cond":{"if":{"$gte": [{"$size":"$related_opp_in_pipeline"}, 1]}, "then":"yes", "else": "no"}},
                    }}
                 ],allowDiskUse=True))
         except Exception as e:
@@ -149,8 +149,8 @@ class MarketingWorker(object):
             for x,y in itertools.groupby(sorted(sfdeals,key=lambda x: (x['sfdc_id'],x['product_name'])),lambda x: (x['sfdc_id'],x['product_name'])):
                 if x[1]:
                     grouped_list = list(y)
-                    temp = {k:"Yes" if any([True if each[k].lower() == 'yes' else False for each in grouped_list]) else "No" for k in ["past_success","related_opp_in_pipeline"]}
-                    temp["product_name"], temp["sfdc_id"], temp["sfdeals"]= x[1],x[0], grouped_list
+                    temp = {k:"yes" if any([True if each[k].lower() == 'yes' else False for each in grouped_list]) else "no" for k in ["past_success","related_opp_in_pipeline"]}
+                    temp["product_name"], temp["sfdc_id"], temp["sfdeals"] = x[1],x[0], grouped_list
                     grouped_sfdeals.append(temp)
         except Exception as e:
             print "Error in process_deals_data", traceback.format_exc(),e
@@ -172,11 +172,16 @@ class MarketingWorker(object):
                     del i["sfdeals"]
                     final_data.append(i)
                 elif set(["icp_rating"]) <= set(i.keys()):
-                    i["past_success"] = "No"
-                    i["related_opp_in_pipeline"] = "No"
+                    i["past_success"] = "no"
+                    i["related_opp_in_pipeline"] = "no"
                     final_data.append(i)
+
+            # final_data = self.add_sfdc_fields(final_data)
         except Exception as e:
             print "Error in getMongoData:\n", traceback.format_exc(),e
+        return final_data
+
+    def add_sfdc_fields(self, final_data):
         return final_data
 
     def storeData(self, data, redis_key):
@@ -232,27 +237,36 @@ class MarketingWorker(object):
             dict_product.append(dict(zip(keys, element)))
         return dict_product
 
-    def accountsView(self,redis_key,e_rating,icp_rating):
+    def accountsView(self, redis_key, rating_combinations):
+        data = []
+        excel_name = redis_key + ".xlsx"
         try:
-            excel_name = redis_key + ".xlsx"
-            data = self.getRedisData(redis_key)
-            data = [each for each in data if each['engagment_rating'] == str(e_rating) and each['icp_rating'] == str(icp_rating)]
-            data = data[0].get('accounts',[]) if data else []
+            redis_data = self.getRedisData(redis_key)
+            for r_dict in rating_combinations:
+                e_rating = r_dict.get("engagment_rating","")
+                icp_rating = r_dict.get("icp_rating","")
+                for each in redis_data:
+                    if each['engagment_rating'] == str(e_rating) and each['icp_rating'] == str(icp_rating):
+                        data.append(each)
+            data = sum(map(lambda x:x.get("accounts"), data),[])
+            data = sorted(data, key=lambda x:x.get("sfdc_name"))
             print "Accounts Count:", len(data)
+            field_name_map = {"sfdc_id": "Account ID", "sfdc_name": "Account Name", "rtm":"RTM"}
             ordered_columns = ["sfdc_id", "sfdc_name", "region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
-            data = map(lambda x:OrderedDict(map(lambda k:(k, x[k]),ordered_columns)), data)
+            data = map(lambda x:OrderedDict(map(lambda k:(field_name_map.get(k,k), x[k]),ordered_columns)), data)
             if data:
-                field_name_map = {"sfdc_id": "Account ID", "sfdc_name": "Account Name", "rtm":"RTM"}
-                # drop_columns = ["past_success","related_opp_in_pipeline","related_qualified_lead"]
                 df = pd.DataFrame(data)
-                # df = df.drop(filter(lambda x:x in df.columns, drop_columns), axis=1)
                 df = df.fillna('')
-                # ordered_columns = ordered_columns + filter(lambda x:x not in ordered_columns, df.columns.tolist())
-                # df = df[ordered_columns]
                 df = df.rename(columns={str(each):str(field_name_map.get(each,each)).replace("_"," ").title() for each in df.columns})
                 if not os.path.exists(self.directory):os.makedirs(self.directory)
-                df.to_excel(self.directory + excel_name)
+                excel_writer = pd.ExcelWriter(self.directory + excel_name, engine='xlsxwriter', )
+                df.to_excel(excel_writer, index=False)
+                worksheet = excel_writer.sheets.values()[0]
+                col_widths = [max([len(str(s)) for s in df[col].values] + [len(col)]) + 2 for col in df.columns]
+                for i, width in enumerate(col_widths):
+                    worksheet.set_column(i, i, width)
                 print "Excel File genrated Succesfully.."
+                excel_writer.save()
         except Exception as e:
             print "Error in accountsView:\n", traceback.format_exc(),e
         return {"accounts":data,"excel_path":"../../docs/marketing_view/" + excel_name if data else ""}
@@ -273,7 +287,6 @@ class MarketingWorker(object):
 
     def main(self, gjob, gdata):
     # def main(self, json_data):
-        print "----"*15
         print "Call received..!!"
         json_data = json.loads(gdata.data)
         marketing_view_data = {}
@@ -285,14 +298,14 @@ class MarketingWorker(object):
         try:
             if not json_data.get("accounts_view", {}):
                 default_yes_no_filters = {
-                    "past_success": "No",
-                    "related_qualified_lead": "No",
-                    "related_opp_in_pipeline": "No"
+                    "past_success": "no",
+                    "related_qualified_lead": "no",
+                    "related_opp_in_pipeline": "no"
                     }
-                input_filters = dict(json_data.get("filters", {}), **default_yes_no_filters)
+                input_filters = dict(default_yes_no_filters, **json_data.get("filters",{}))
                 input_filters = dict(filter(lambda x:x[1], input_filters.items()))
                 multiselect_filters = dict(filter(lambda x:x[0] not in default_yes_no_filters.keys(), input_filters.items()))
-                print "===>", multiselect_filters
+                print "Multi select: ", multiselect_filters
                 segment_wise_info = []
                 marketing_view_data = self.extract_data()
                 marketing_view_data["filters"] = self.update_filters(marketing_view_data, multiselect_filters)
@@ -300,11 +313,11 @@ class MarketingWorker(object):
                 data = self.applyFilter(marketing_view_data["accounts_list"], input_filters)
                 for x,y in itertools.groupby(sorted(data,key=lambda x: (x['icp_rating'],x['engagment_rating'])),lambda x: (x['icp_rating'],x['engagment_rating'])):
                     segment_accounts = list(y)
-                    # distinct_accounts = list(set(map(lambda x:x['sfdc_id'], segment_accounts)))
+                    distinct_accounts = list(set(map(lambda x:x['sfdc_id'], segment_accounts)))
                     segment_data = {
                         "icp_rating":x[0],
                         "engagment_rating":x[1],
-                        "count":len(segment_accounts),
+                        "count":len(distinct_accounts),
                         "accounts": segment_accounts
                         }
                     segment_wise_info.append(segment_data)
@@ -316,20 +329,20 @@ class MarketingWorker(object):
                 if "accounts_list" in marketing_view_data: del marketing_view_data["accounts_list"]
             else:
                 print "Call for Accounts View: ", json_data["accounts_view"]
-                icp_rating = json_data["accounts_view"].get('icp_rating','')
-                engagment_rating = json_data["accounts_view"].get('engagment_rating','')
-                marketing_view_data["accounts_view"] = self.accountsView(self.redis_key + "_" + socket_id, engagment_rating, icp_rating)
+                if isinstance(json_data["accounts_view"], dict): json_data["accounts_view"] = [json_data["accounts_view"]]
+                marketing_view_data["accounts_view"] = self.accountsView(self.redis_key + "_" + socket_id, json_data["accounts_view"])
         except Exception as e:
             print "Error in main\n", traceback.format_exc(),e
         data_to_send["marketing_view_data"] = marketing_view_data
         socketIO.emit("marketing_view_data", data_to_send)
         print "Data send to ui"
+        print "----"*15
         return json.dumps({})
 
 if __name__ == '__main__':
     obj = MarketingWorker()
     print "Waiting for call"
-    # json_data = {u'username': u'sanjeev', u'userId': 4, u'uId': u'_fS_KrdLqU2eFj9cAAFr', u'filters': {u'region': [u'Europe']}, u'email': u'sanjeev.nair2@tatacommunications.com'}
-    # json_data = {u'username': u'sanjeev', u'accounts_view': {u'icp_rating': 1, u'engagment_rating': 0}, u'userId': 4, u'uId': u'_fS_KrdLqU2eFj9cAAFr', u'email': u'sanjeev.nair2@tatacommunications.com'}
+    json_data = {u'username': u'sanjeev', u'userId': 4, u'uId': u'DsCqd3ARyLMp1wpWAAIs', u'filters': {u'region': [u'Europe']}, u'email': u'sanjeev.nair2@tatacommunications.com'}
+    # json_data = {u'username': u'sanjeev', u'accounts_view': [{u'icp_rating': 1, u'engagment_rating': 2}, {u'icp_rating': 1, u'engagment_rating': 3}], u'userId': 4, u'uId': u'_zAXIenUqnqsd58cAAIu', u'email': u'sanjeev.nair2@tatacommunications.com'}
     # obj.main(json_data)
     obj.gm_worker.work()

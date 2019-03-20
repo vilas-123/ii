@@ -10,3 +10,8 @@
 .sub.header{
   text-transform: none !important;
 }
+
+.ict-checkbox{
+  float: right;
+  margin-top: 4px;
+}

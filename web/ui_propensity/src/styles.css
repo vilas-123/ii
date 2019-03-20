@@ -629,6 +629,7 @@ html {
   margin-top: 25px;
   width: 164px;
   margin-left: 10px;
+  cursor: pointer;
 }
 
 .color-light-blue {

@@ -31,6 +31,10 @@ export class MarketingViewComponent implements OnInit {
   totalAccounts = 0;
   headings: any=[];
   file_link = "";
+  buttons = <any>[];
+  buttonStyleArr: any = {};
+  selectedButtons: any={};
+  disableDownload = true;
 
   constructor(private marketingService: MarketingService, private common : CommonServiceService) { }
 
@@ -49,9 +53,10 @@ export class MarketingViewComponent implements OnInit {
   //get marketing data
   getMarketingData(filters= <any>{}){
 
-    console.log("filters", filters);
-
-    this.marketingService.sendInit({"filters": filters});
+    // console.log("filters", filters, this.selectedButtons);
+    let newSelectedFilets = Object.assign(filters, this.selectedButtons);
+    console.log("filters", newSelectedFilets);
+    this.marketingService.sendInit({"filters": newSelectedFilets});
 
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();
@@ -66,6 +71,9 @@ export class MarketingViewComponent implements OnInit {
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.filters)){
               this.createFilters(this.marketingData.marketing_view_data.filters);
+
+              //create yes/no buttons
+              this.createButtons(this.marketingData.marketing_view_data.selected_filters);
             }
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.account_counts)){
@@ -76,6 +84,37 @@ export class MarketingViewComponent implements OnInit {
           }
         });
 
+  }
+
+  //create yes/no buttons
+  createButtons(data){
+    this.buttons = [];
+    this.buttonStyleArr = {};
+    this.selectedButtons = {};
+    if(!this.common.isEmpty(data)){
+      let i=0;
+      for(let key in data){
+        if(typeof data[key] == "string"){
+          this.buttons.push(key);
+          this.buttonStyleArr[i] = (data[key] = "yes") ? {'background': '#ffffff1a'} : {'background': 'transparent'};
+          this.selectedButtons[key] = data[key];
+          i++;
+        }
+      }
+    }
+  }
+
+  //button click
+  buttonAction(i){
+    let selectedButton = Object.keys(this.selectedButtons)[i];
+    if(this.buttonStyleArr[i]['background'] == '#ffffff1a'){
+      this.buttonStyleArr[i]['background'] = 'transparent';
+      this.selectedButtons[selectedButton] = "no";
+    } else {
+      this.buttonStyleArr[i]['background'] = '#ffffff1a';
+      this.selectedButtons[selectedButton] = "yes";
+    }
+    this.getMarketingData(this.selectedFilters);
   }
 
   //create filters
@@ -95,34 +134,23 @@ export class MarketingViewComponent implements OnInit {
     this.filterList = Object.assign([], filters);
     // this.filterValueList = Object.assign([], filters);
     this.fitersObj = data;
-    console.log("hhhh", );
-    if(!this.common.isEmpty(this.marketingData.marketing_view_data.selected_filters) && Object.keys(this.marketingData.marketing_view_data.selected_filters).length > 3){
-      for(let subrow in this.marketingData.marketing_view_data.selected_filters) {
-      //
-      //     let value = (this.selectedFilters[subrow]) ? this.selectedFilters[subrow] : "";
-      //
-      //     let index = this.filterList.indexOf(subrow);
-      //     if(index !== -1 && value){
-      //       if(this.common.isEmpty(this.filterValueList[index])){
-      //         this.filterValueList[index] = [];
-      //       }
-      //       // this.filterValueList[index] = value;
-      //       this.filterValueList[index].push(value);
-      //
-      //     } else {
-      //       if(data[this.filterList[index]]) {
-      //
-      //         if(this.common.isEmpty(this.filterValueList[index])){
-      //           this.filterValueList[index] = [];
-      //         }
-      //
-      //         // this.filterValueList[index] = data[this.filterList[index]][0];
-      //         this.filterValueList[index].push(data[this.filterList[index]][0]);
-      //
-      //       }
-      //     }
-      }
 
+    if(!this.common.isEmpty(this.selectedFilters)){
+      for(let subrow in this.selectedFilters) {
+          let value = this.selectedFilters[subrow];
+          let index = this.filterList.indexOf(subrow);
+          if(index !== -1 && !this.common.isEmpty(value)){
+            this.filterValueList[index] = value;
+          } else {
+            //if no one selected filter for dropdown then push by default 'all'
+            if(data[this.filterList[index]]) {
+              if(this.common.isEmpty(this.filterValueList[index])){
+                this.filterValueList[index] = [];
+              }
+              this.filterValueList[index].push(data[this.filterList[index]][0]);
+            }
+          }
+      }
     } else {
       //set all for filters
       if(!this.common.isEmpty(data)){
@@ -139,13 +167,14 @@ export class MarketingViewComponent implements OnInit {
 
   //when filter value changed
   changedMainValue(value, filterValue, i) {
-    console.log("value", value, filterValue, i, this.selectedFilters);
+    console.log("changed value", value, filterValue, i, this.filterValueList);
     this.filterValueList[i]= value;
     this.showMarketingLoader = true;
-    this.selectedFilters[filterValue] = value;
-    // this.setFilterValues();
+    this.selectedFilters = {};
+    this.setFilterValues();
     this.showChart = true;
     this.showAccountsTable = false;
+    console.log("selected filters", this.selectedFilters);
     this.getMarketingData(this.selectedFilters);
   }
 
@@ -154,44 +183,48 @@ export class MarketingViewComponent implements OnInit {
       let allFilters = this.marketingData.marketing_view_data.filters;
       let index = 0;
       for(let key in allFilters){
-        // if(this.filterValueList[index] != key && this.filterValueList[index] != 'All'){
-        //   this.selectedFilters[key] = this.filterValueList[index];
-        //   this.filterValueList[index] = this.filterValueList[index];
-        // } else {
-        //   this.selectedFilters[key] = '';
-        // }
-        //
-        // index++;
-        this.selectedFilters[key] =
-        console.log("key", key, this.filterValueList[index]);
+        if(!this.common.isEmpty(this.filterValueList[index])){
+          this.filterValueList[index].forEach(variable => {
+              if(this.common.isEmpty(this.selectedFilters[key])){
+                this.selectedFilters[key] = [];
+              }
+
+              if(variable != "All"){
+                this.selectedFilters[key].push(variable);
+              }
+          });
+        } else {
+          //pushed all by default for filter value
+          if(this.common.isEmpty(this.filterValueList[index])){
+            this.filterValueList[index] = [];
+          }
+          this.filterValueList[index].push('All');
+        }
+        index++;
       }
     }
-
-    let totalFilters = this.filterValueList.length;
-    // let filetrsNotSet = 0;
-    //
-    // this.filterValueList.forEach(element=>{
-    //   if(element === "All"){
-    //     filetrsNotSet++;
-    //   }
-    // });
-    // this.showChart = true;
-    // this.showAccountsTable = false;
-    // this.getMarketingData(this.selectedFilters);
-
   }
 
   //show accounts table div
   displayAccountsData(data){
     console.log("dataaaaaaaaaa", data);
     if(!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)){
+
       this.accountsData = data.marketing_view_data.accounts_view.accounts;
       this.file_link = data.marketing_view_data.accounts_view.excel_path;
 
       this.totalAccounts =  this.accountsData.length;
       this.headings = Object.keys(this.accountsData[0]);
-      this.showChart = false;
-      this.showAccountsTable = true;
+
+      if(data.show_accounts){
+        this.showChart = false;
+        this.showAccountsTable = true;
+      }
+
+    }
+
+    if(!this.common.isEmpty(data)){
+      this.disableDownload = (data.is_multiple) ? false : true;
     }
   }
 

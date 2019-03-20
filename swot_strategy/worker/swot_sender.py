@@ -2,6 +2,7 @@ import json
 import traceback
 from socketIO_client import SocketIO
 from gearman import GearmanClient,GearmanWorker
+from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
@@ -312,6 +313,13 @@ class SWOTSender(object):
     #         print(traceback.format_exc())
 
     def post_office(self,diary,instant):
+        swot_data_={}
+        for k,v in diary["swot_data"].items():
+            if k == 'source_link':
+                swot_data_[k] = [SourceLink(link) for link in v]
+            else:
+                swot_data_[k] = [{a:SourceLink(b) if a=='source_link' else b for a,b in ech.items()} for ech in v]
+        if swot_data_: diary["swot_data"] = swot_data_
         for each_instant in instant["response_to"]:
             print "CHANNEL : ", each_instant["channel"]
             try:
@@ -327,7 +335,7 @@ class SWOTSender(object):
                 "ppt_name" : each_instant["timestamp"],
                 "tab_label" : "swot",
                 "channel" : each_instant["channel"],
-                "grouped_socket_id" : instant["response_to"],
+                "grouped_socket_id" :dict([(x["socket_id"],x)for x in instant["response_to"]]),
                 "update_flag": diary["data_changed"]
             }
             diary["ppt_call_sent"] = True

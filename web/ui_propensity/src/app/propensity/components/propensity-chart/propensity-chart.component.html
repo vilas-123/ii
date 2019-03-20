@@ -1,9 +1,9 @@
-<div class="addProduct"
+<div class="addProduct" *ngIf='chartFlag == "propensity_grid"'
     suiPopup
     [popupTemplate]="AddTemplate"
     popupTrigger="outsideClick"
     popupPlacement="bottom right">
-    <i class="plus square outline icon" suiPopup popupText='Add Product'
+    <i class="plus square outline icon" suiPopup popupText='Suggest a new product recommendation'
         popupPlacement="right"></i>
 </div>
 <ng-template let-popup #AddTemplate>
@@ -13,7 +13,7 @@
             4px;padding: 8px;" (click)="popup.close()">&times;</div>
         <form *ngIf="hideAddFrom">
             <div class="w-100">
-                <h4 style="padding-bottom: 14px;padding-top: 1px">Add Product</h4>
+                <h4 style="padding-bottom: 14px;padding-top: 1px">Product Recommendation</h4>
             </div>
             <div class="w-100 pull-left" *ngIf="productArr.length !== 0;else
                 fullinput">
@@ -140,9 +140,9 @@
             <span class="icp_rating" *ngIf="showYaxisLable">ICP Fit Rating</span>
             <div class="chat-tr relative" *ngFor="let item of yAxis;index as i">
                 <div class="absolute row-num" *ngIf="showYaxisLable">{{yAxis[i]}}</div>
-                <div class="chat-td" *ngFor="let item1 of xAxis;index as j">
+                <div class="chat-td" *ngFor="let item1 of xAxis;index as j" (click)="sendFilterData($event, yAxis[i], j)">
                     <div class="table-inner-text" id="id{{xAxis[i]}}{{3-item1}}"
-                        class="text-left">
+                        [class]="(chartFlag == 'propensity_grid') ? 'text-left' : 'count-text'" *ngIf="matrixData[yAxis[i]]">
                         <!-- {{yAxis[i]}}{{j}} -->
 
                         <span *ngFor="let row of matrixData[yAxis[i]][j]">
@@ -150,9 +150,20 @@
                             <span class="ui label customdiv" suiPopup
                                 [popupTemplate]="popupTemplate"
                                 popupTrigger="outsideClick"
-                                popupPlacement="bottom left" *ngIf="row.product"
+                                popupPlacement="bottom left" *ngIf="row.product && (chartFlag == 'propensity_grid')"
                                 (click)="sendTrackStatus($event,'Product Affinity Matrix')">
                                 <span suiPopup popupText="{{row.product}}"
+                                    [ngStyle]="{'background': row.color == 'red'
+                                    ? '#ffff' : (row.color == 'green' ?
+                                    '#2bea4a' : '#fff'),
+                                    'color': row.color == 'red' ? '#333' :
+                                    (row.color == 'green' ? '#333' : '#333')}">
+                                    {{ row.product | words : 2 : ' ...'}}
+                                </span>
+                            </span>
+
+                            <span *ngIf="row.product && (chartFlag == 'marketing_view')">
+                                <span
                                     [ngStyle]="{'background': row.color == 'red'
                                     ? '#ffff' : (row.color == 'green' ?
                                     '#2bea4a' : '#fff'),
@@ -421,12 +432,17 @@
             </div>
             <div class="statusBar absolute statusBar_ht">
                 <span class="low">Low</span>
-                <span class="engagment_rating">
+                <span class="engagment_rating" *ngIf='chartFlag == "propensity_grid"'>
                     <span style="font-size:12px">Engagement of Customer with
                         Tata Communications</span><br> (Based on relevant
                     qualified leads, Customer’s focus areas & Engagement with
                     Tata Communications’ Assets)
                 </span>
+
+                <span class="engagment_rating" *ngIf='chartFlag == "marketing_view"'>
+                    <span style="font-size:12px">Engagement Rating</span>
+                </span>
+
                 <span class="high">High</span>
             </div>
         </div>

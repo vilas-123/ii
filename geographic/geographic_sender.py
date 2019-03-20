@@ -5,7 +5,6 @@ import gearman
 import re
 from common.data_analyzer import DataAnalyzer
 from common.update_sourcelink import SourceLink
-from common.mongo_get_store import MongoGetStore
 from opportunity.geography_insights import GeoInsights
 from incf.countryutils.datatypes import Country
 from socketIO_client import SocketIO
@@ -24,9 +23,6 @@ class GeographicSender(object):
             self.country_dict_mapped = json.load(js)['country_code']
         with open('./geographic/tata_region_mapping.json','r') as rg:
             self.region_mapping_dict = json.load(rg)
-
-
-        self.mongo_obj = MongoGetStore()
         self.country_city_alternative = self.getCountryCityAlternative()
 
 
@@ -232,15 +228,18 @@ class GeographicSender(object):
            result = search_city
 
        return result
-
     def getCountryCityAlternative(self):
-       try:
-           country_city_alternative ={}
-           country_city_alternative = self.mongo_obj.getCountryCityRegion('city_alternative_name',"")
-           country_city_alternative = country_city_alternative.get('city_alternative_name',{}) if country_city_alternative else {}
-       except Exception as e:
+        country_city_alternative = {}
+        try:
+            mongo_status = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "operation":"getCountryCityRegion",
+                "search_key":"city_alternative_name",
+                "country_code":""}),background = False).result)
+            if mongo_status:
+                country_city_alternative = mongo_status.get('city_alternative_name',{})
+        except Exception as e:
            print ("Error in CountryCount",traceback.format_exc(),e)
-       return country_city_alternative
+        return country_city_alternative
 
     def changeGeoData(self, geo_json, diary):
         """
@@ -484,7 +483,7 @@ class GeographicSender(object):
                     "channel" : each_instant["channel"],
                     "feedback_flag": False,
                     "update_flag": any(diary["data_changed"].values()),
-                    "grouped_socket_id": instant["response_to"]
+                    "grouped_socket_id":dict(map(lambda d: (d["socket_id"],d),instant["response_to"]))
                 }
                 diary["ppt_call_sent"] = True
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
@@ -517,12 +516,12 @@ class GeographicSender(object):
 
                 data_for_opp = {
                     "company_dict": each_instant["company_data"][0],
-                    "opportunity_page_data": each_instant.get("opportunity_page_data",{}),
+                    "redirect_page_data": each_instant.get("redirect_page_data",{}),
                     "geography_data": deepcopy(diary["geo_data"]),
                     "timestamp": each_instant["timestamp"],
                     "uId": each_instant["socket_id"],
                     }
-                if each_instant.get("opportunity_page_call", False):
+                if each_instant.get("redirect_page_name", "") == "opportunity_page":
                     self.gm_client.submit_job("geography_insights", json.dumps(data_for_opp), background=True)
                     print "\tCall to geography insights worker for opportunity page."
                 else:

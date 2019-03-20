@@ -36,10 +36,24 @@ class MongoReader(object):
           "getPptFromMongo": self.getPptFromMongo,
           "getPropensityDataRequests": self.add_propensity_data_requests,
           "getAsmiIcpData":self.getAsmiIcpData,
-          "getCrawledTimestamp" : self.getCrawledTimestamp
+          "getCrawledTimestamp" : self.getCrawledTimestamp,
+          "getCountryCityRegion":self.getCountryCityRegion,
         }
         print ("LOADED")
-
+        
+    def getCountryCityRegion(self,req_obj):
+          records={}
+          search_key = req_obj.get("search_key","")
+          country_code = req_obj.get("country_code","")
+          if search_key and country_code : search_key=search_key+'.'+country_code
+          if search_key:
+              try:
+                  source_collection = self.source_db["country_city_region"]
+                  records = source_collection.find_one({"id":"1"},{"_id":0,search_key:1})
+              except:
+                  self.log_traceback(e)
+          return records
+        
     def getAsmiIcpData(self, req_obj):
         result = {}
         account_id = req_obj["account_id"]

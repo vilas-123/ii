@@ -16,7 +16,7 @@ import { ScrollToService } from 'ng2-scroll-to-el';
   selector: 'app-companyinfo',
   templateUrl: './companyinfo.component.html',
   animations: [SlideInOutAnimation]
-}) 
+})
 export class CompanyinfoComponent implements OnInit {
   accId = 0;
   animationState = 'out';
@@ -53,6 +53,7 @@ export class CompanyinfoComponent implements OnInit {
   ShowHeatMap:boolean = false;
   showRevenue:boolean = false;
   showICT:boolean = false;
+  showIntent:boolean = false;
   showsharePoint:boolean = false
   showNewsBlock:boolean = false;
   ShowswotData:boolean = false;
@@ -67,6 +68,7 @@ export class CompanyinfoComponent implements OnInit {
   HeatMaphasdata:boolean = false;
   Revenuehasdata:boolean = false;
   ICThasdata:boolean = false;
+  IntentHasdata:boolean = false;
   sharePointhasdata:boolean = false
   showcheckBox:any
   clickVaue:boolean = true;
@@ -83,6 +85,9 @@ export class CompanyinfoComponent implements OnInit {
   @ViewChild('expandtag') expandtag: ElementRef;
   @ViewChild('Revenuetag') Revenuetag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
+  currentId: string = '';
+
+  intentChart: any = {};
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
     private common : CommonServiceService, private opService: OpportunitiesService,
@@ -91,7 +96,7 @@ export class CompanyinfoComponent implements OnInit {
 
    ngOnDestroy(): void{
     if(this.opSubscription) {
-        this.opSubscription.unsubscribe();      
+        this.opSubscription.unsubscribe();
       }
    }
 
@@ -118,7 +123,7 @@ export class CompanyinfoComponent implements OnInit {
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
 
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
-        this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
+        this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "salesforce";
         this.emailerId = this.route.snapshot.queryParamMap.get("emailerId") ? this.route.snapshot.queryParamMap.get("emailerId") : "";
 
 
@@ -130,7 +135,7 @@ export class CompanyinfoComponent implements OnInit {
         //            //store in local storage
         //            localStorage.setItem("searchData", JSON.stringify(msg));
         //            this.router.navigate(['/']);
-        //          } 
+        //          }
         //      }
         //   );
 
@@ -143,11 +148,15 @@ export class CompanyinfoComponent implements OnInit {
 
                  if(!this.common.isEmpty(msg)) {
                   if(!this.common.isEmpty(msg.company_data) || !this.common.isEmpty(msg.company_name || !this.common.isEmpty(msg.company_name))) {
-                    
-                    this.CompanyName = msg.company_name;
-                    // console.log('CompanyName====>',this.CompanyName);
-                    this.aboutCompany = msg.company_data.overview.summarized_description;
-                    this.loadOverview = true;
+
+                    //check company_id = dataId
+                    let dataId = msg.company_id;
+                    if(this.currentId == dataId){
+                      this.CompanyName = msg.company_name;
+                      // console.log('CompanyName====>',this.CompanyName);
+                      this.aboutCompany = msg.company_data.overview.summarized_description;
+                      this.loadOverview = true;
+                    }
 
                   }else {
                     this.loadOverview = true;
@@ -165,6 +174,11 @@ export class CompanyinfoComponent implements OnInit {
               if(!this.common.isEmpty(msg)) {
                   if (!this.common.isEmpty(msg.logo_path)) {
                         this.logo = "https://asmiuat.com/" + msg.logo_path;
+                  }
+
+                  if(!this.common.isEmpty(msg.company_id)){
+                    this.currentId = msg.company_id;
+                    this.common.setCompanyId(this.currentId);
                   }
 
                 this.currentOpp = msg.opportunities_in_pipelines;
@@ -199,20 +213,42 @@ export class CompanyinfoComponent implements OnInit {
                 || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
 
-                this.ictData = msg.ict_data;
+                let dataId = msg.ict_data.company_id;
 
-                // console.log('ictData===>',msg)
+                if(this.currentId == dataId){
+                  this.ictData = msg.ict_data;
 
-                this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+                  // console.log('ictData===>',msg)
 
-                this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
-                this.showICT = true;
+                  this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+
+                  this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
+                  this.showICT = true;
+                }
               } else {
                 this.showICT = true;
                 this.ICThasdata = true
                 this.toRequestSentDataArrFun({name:'ICT Expense',key:'ict_data'});
               }
           });
+
+          //to get intent data
+          this.opSubscription = this.companyDetailsService.getIntentData().subscribe(
+            (msg: any)  => {
+                if(!this.common.isEmpty(msg)
+                  && !this.common.isEmpty(msg.blended_intent)
+                  && !this.common.isEmpty(msg.blended_intent.intent_data)) {
+                    this.intentChart = Object.assign({}, msg.blended_intent);
+                    this.intentChart['opportunity_id'] = this.opportunityId;
+                    this.showIntent = true;
+
+                } else {
+                  this.showIntent = true;
+                  this.IntentHasdata = true
+                  this.toRequestSentDataArrFun({name:'Blended Intent',key:'blended_intent'});
+                }
+            }
+          );
 
           //to get get RecentDevelopment Data
           this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
@@ -221,9 +257,12 @@ export class CompanyinfoComponent implements OnInit {
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
-                this.allNewsData = msg.recent_development_data.company_data.data;
-                this.newslist =  msg.recent_development_data.company_data.widget_data;
-                this.showNewsBlock = true;
+                let dataId = msg.company_id;
+                if(this.currentId == dataId){
+                  this.allNewsData = msg.recent_development_data.company_data.data;
+                  this.newslist =  msg.recent_development_data.company_data.widget_data;
+                  this.showNewsBlock = true;
+                }
               } else {
                 this.newHasData = true;
                 this.showNewsBlock = true;
@@ -238,10 +277,14 @@ export class CompanyinfoComponent implements OnInit {
                 && !this.common.isEmpty(msg.company_data)
                 && (!this.common.isEmpty(msg.company_data.quarterly) ||!this.common.isEmpty(msg.company_data.yearly)|| !this.common.isEmpty(msg.company_data.country_pie_dict))
               ) {
-                this.financeData = msg;
-                this.TotalfinanceData = msg.company_data.widget_data.total_revenue;
-                this.financeDataType = msg.company_data.format;
-                this.showRevenue = true;
+                let dataId = msg.company_id;
+                if(this.currentId == dataId){
+                  this.financeData = msg;
+                  // console.log('financeData===>',msg)
+                  this.TotalfinanceData = msg.company_data.widget_data.total_revenue;
+                  this.financeDataType = msg.company_data.format;
+                  this.showRevenue = true;
+                }
               } else {
                 this.showRevenue = true
                 this.Revenuehasdata = true;
@@ -252,8 +295,11 @@ export class CompanyinfoComponent implements OnInit {
           //to get SWOT data
           this.opSubscription = this.companyDetailsService.getSwotData().subscribe((msg: any)  => {
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
-                this.swotData = msg.company_data
-                this.ShowswotData = true;
+                let dataId = msg.company_id;
+                if(this.currentId == dataId){
+                  this.swotData = msg.company_data
+                  this.ShowswotData = true;
+                }
               } else {
                 this.swothasdata = true;
                 this.ShowswotData = true;
@@ -266,8 +312,11 @@ export class CompanyinfoComponent implements OnInit {
             if(!this.common.isEmpty(msg)
                 && !this.common.isEmpty(msg.company_data)
                 && !this.common.isEmpty(msg.company_data.strategy)) {
-              this.StrategyData = msg.company_data.strategy
-              this.ShowStrategyData = true;
+              let dataId = msg.company_id;
+              if(this.currentId == dataId){
+                this.StrategyData = msg.company_data.strategy
+                this.ShowStrategyData = true;
+              }
             } else {
               this.Strategyhasdat = true;
               this.ShowStrategyData = true;
@@ -278,8 +327,11 @@ export class CompanyinfoComponent implements OnInit {
           //to get Sharepoint data
           this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((msg: any)  => {
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)) {
-              this.sharePointData = msg.data;
-              this.showsharePoint = true;
+              let dataId = msg.company_id;
+              if(this.currentId == dataId){
+                this.sharePointData = msg.data;
+                this.showsharePoint = true;
+              }
             } else {
               this.showsharePoint = true;
               this.sharePointhasdata = true;
@@ -290,8 +342,11 @@ export class CompanyinfoComponent implements OnInit {
           //to get heatmap data
           this.opSubscription = this.companyDetailsService.getHeatmapData().subscribe((msg: any)  => {
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)){
-              this.heatmapData = msg.data;
-              this.ShowHeatMap = true;
+              let dataId = msg.company_id;
+              if(this.currentId == dataId){
+                this.heatmapData = msg.data;
+                this.ShowHeatMap = true;
+              }
             }else{
               this.ShowHeatMap = true;
               this.HeatMaphasdata = true;
@@ -299,15 +354,19 @@ export class CompanyinfoComponent implements OnInit {
             }
           });
 
-         
+
           //get location map data
           this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
               (msg: any)  => {
                     this.mapData = {};
                    if(msg && msg.hasOwnProperty('geographic_presence_data') &&
                     msg.geographic_presence_data.hasOwnProperty('company_data_v2')){
-                      this.mapData.key = "";
-                      this.mapData.data = msg.geographic_presence_data['company_data_v2'];
+                      let dataId = msg.company_id;
+
+                      if(this.currentId == dataId){
+                        this.mapData.key = "";
+                        this.mapData.data = msg.geographic_presence_data['company_data_v2'];
+                      }
                    }else {
                       this.mapData.key = "";
                       this.mapData.data = [];
@@ -357,6 +416,11 @@ export class CompanyinfoComponent implements OnInit {
               this.expandanim(this.expandtag.nativeElement, 'open', this.tabName);
             }
         break;
+        case "weeklyTag":
+          if(!this.IntentHasdata) {
+              this.expandanim(this.expandtag.nativeElement, 'open', this.tabName);
+            }
+        break;
       default:
         break;
     }
@@ -403,7 +467,7 @@ export class CompanyinfoComponent implements OnInit {
 
       this.opService.saveTrcking(data)
       if(this.sourceFlag != 'web'){
-        this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
+        this.router.navigate([], { queryParams: { source: 'salesforce' }, queryParamsHandling: 'merge' });
       }
       if(!this.common.isEmpty(this.emailerId))
       {

@@ -1,0 +1,348 @@
+import os
+import json
+import redis
+import itertools
+import traceback
+import pandas as pd
+from copy import deepcopy
+from pymongo import MongoClient
+from gearman import GearmanWorker
+from collections import OrderedDict
+from socketIO_client import SocketIO
+from opportunity.opportunity_worker import Opportunity
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
+
+class MarketingWorker(object):
+    def __init__(self):
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
+        self.redis_key,self.redis_ttl = "propensity_marketing_view",86400
+        self.directory = "./web/docs/marketing_view/"
+        with open("./propensity/data/Product_Name_SFDC_mapping.json") as product_name:
+            self.product_name = json.load(product_name)
+        mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        self.icp_fitment_collection = mongo_conn["tata_sfdc_data"]['icp_fitment']
+        self.sfdeals_collection = mongo_conn["tata_sfdc_data"]['SFDeals']
+        self.stage_mapping = self.get_stage_mapping()
+        self.gm_worker = GearmanWorker(["localhost:4730"])
+        self.gm_worker.register_task("propensity_marketing_view", self.main)
+
+    def get_stage_mapping(self):
+        opp_mapping = Opportunity().stage_mapping
+        opp_stage_mapping = {}
+        for k,v in opp_mapping.items():
+            opp_stage_mapping.setdefault(v,[]).append(k)
+        sfdeals_stage_mapping = dict(map(lambda x:(x.lower().replace(u"\u2013", "-"),x), self.sfdeals_collection.distinct('StageName')))
+        final_stage_mapping = dict(map(lambda x:(x[0],map(lambda y:sfdeals_stage_mapping.get(y,y), x[1])), opp_stage_mapping.items()))
+        return final_stage_mapping
+
+    def getIcpFitment(self):
+        try:
+            fitment_data = list(self.icp_fitment_collection.aggregate([
+                {"$addFields":{
+                    "marketing_view_data": {
+                        "$objectToArray":"$response.product_propensity_grid"
+                        }
+                    }
+                },
+                {"$lookup": {
+                    "from": "SFAccounts",
+                    "localField": "sfdc_id",
+                    "foreignField": "Id",
+                    "as": "account_data"
+                    },
+                },
+                {"$unwind": {
+                    "path": "$account_data",
+                    "preserveNullAndEmptyArrays": False
+                    }
+                },
+                {"$unwind":"$marketing_view_data"},
+                {"$addFields":{
+                    "tooltip_data": {
+                        "$arrayToObject": {
+                            "$map": {
+                                "input": "$marketing_view_data.v.tooltip_data",
+                                "as": "tooltip",
+                                "in": {
+                                    "k": "$$tooltip.key",
+                                    "v": "$$tooltip.value"
+                                    }
+                                }
+                            }
+                        }}},
+                {"$project":{
+                    "_id": 0,
+                    "region":{
+                        "$switch": {
+                            "branches": [
+                                {"case":{"$eq": ["$region","americas"]},"then": "Americas"},
+                                {"case":{"$eq": ["$region","india"]},"then": "India"},
+                                {"case":{"$eq": ["$region","MECCA"]},"then": "MECAA"},
+                                {"case":{"$eq": ["$region","apac"]},"then": "APAC"}
+                                ],
+                            "default": "$region"
+                            }
+                        },
+                    "sfdc_id":1,
+                    "sfdc_name":1,
+                    "product_name":"$marketing_view_data.k",
+                    "rtm": {"$ifNull":["$account_data.Account_RTM__c",""]},
+                    "icp_rating": {"$ifNull":["$marketing_view_data.v.icp_rating","0"]},
+                    "engagment_rating": {"$ifNull":["$marketing_view_data.v.engagment_rating","0"]},
+                    "related_qualified_lead": {"$ifNull":[{"$toLower":"$tooltip_data.Related Qualified Lead?"},"no"]},
+                    "intent_status": {"$arrayElemAt":[{"$split":[{"$ifNull":["$tooltip_data.Degree of Account's focus","Unestablished"]},":"]},0]}
+                }}
+                ]))
+        except Exception as e:
+            print "Error in getIcpFitment:\n", traceback.format_exc(),e
+        return fitment_data
+
+    def getSFDeals(self, accountIds):
+        try:
+            sfdeals = list(self.sfdeals_collection.aggregate([
+                {"$match":{"AccountId":{"$in":accountIds}}},
+                {"$unwind":"$Products_Services__r.records"},
+                {"$group":{
+                    "_id":{
+                        "account_id":"$AccountId",
+                        "product_name":"$Products_Services__r.records.Product_Type__c"
+                        },
+                    "deals": {"$push":"$$ROOT"}
+                    }
+                },
+                {"$addFields":{
+                    "past_success": {
+                        "$filter": {
+                            "input": "$deals",
+                            "as": "deals",
+                            "cond": {"$in": ["$$deals.StageName", self.stage_mapping['closed won']]}
+                            }},
+                    "related_opp_in_pipeline": {
+                        "$filter": {
+                            "input": "$deals",
+                            "as": "deals",
+                            "cond": {"$in": ["$$deals.StageName", self.stage_mapping['opportunities in pipelines']]}
+                            }}}
+                },
+                {"$project":{
+                    "_id":0,
+                    "sfdc_id": "$_id.account_id",
+                    "product_name": "$_id.product_name",
+                    "past_success":{"$cond":{'if':{"$gte": [{"$size":"$past_success"}, 1]}, 'then':"yes", "else": "no"}},
+                    "related_opp_in_pipeline":{"$cond":{"if":{"$gte": [{"$size":"$related_opp_in_pipeline"}, 1]}, "then":"yes", "else": "no"}},
+                   }}
+                ],allowDiskUse=True))
+        except Exception as e:
+            print "Error in getSFDeals:\n", traceback.format_exc(),e
+        return sfdeals
+
+    def process_deals_data(self,sfdeals):
+        try:
+            grouped_sfdeals, temp = [],[]
+            for d in sfdeals:
+                if d['product_name']:
+                    if "-" in d['product_name'] and not self.product_name.get(d['product_name']): temp.append(d['product_name'])
+                    d['sfdeals_product_name'] = d['product_name']
+                    d['product_name'] = self.product_name.get(d['product_name'],'')
+            print "\t\tNo Mapping on product_name :",set(temp)
+
+            for x,y in itertools.groupby(sorted(sfdeals,key=lambda x: (x['sfdc_id'],x['product_name'])),lambda x: (x['sfdc_id'],x['product_name'])):
+                if x[1]:
+                    grouped_list = list(y)
+                    temp = {k:"yes" if any([True if each[k].lower() == 'yes' else False for each in grouped_list]) else "no" for k in ["past_success","related_opp_in_pipeline"]}
+                    temp["product_name"], temp["sfdc_id"], temp["sfdeals"] = x[1],x[0], grouped_list
+                    grouped_sfdeals.append(temp)
+        except Exception as e:
+            print "Error in process_deals_data", traceback.format_exc(),e
+        return grouped_sfdeals
+
+    def getMongoData(self):
+        final_data = []
+        try:
+            icp_fitment_data = self.getIcpFitment()
+            account_ids = list(set(map(lambda x:x["sfdc_id"], icp_fitment_data)))
+            print "\tTotal ICP accounts: ",len(account_ids)
+            sfdeals_data = self.getSFDeals(account_ids)
+            sfdeals_data = self.process_deals_data(sfdeals_data)
+            print "\tTotal Deals: ", len(sfdeals_data)
+            merged_data = icp_fitment_data + sfdeals_data
+            merged_data = [{k: v for d in list(y) for k, v in d.items()} for x,y in itertools.groupby(sorted(merged_data,key=lambda x: (x['sfdc_id'],x['product_name'])),lambda x: (x['sfdc_id'],x['product_name']))]
+            for i in merged_data:
+                if set(["sfdeals","icp_rating"]) <= set(i.keys()):
+                    del i["sfdeals"]
+                    final_data.append(i)
+                elif set(["icp_rating"]) <= set(i.keys()):
+                    i["past_success"] = "no"
+                    i["related_opp_in_pipeline"] = "no"
+                    final_data.append(i)
+
+            # final_data = self.add_sfdc_fields(final_data)
+        except Exception as e:
+            print "Error in getMongoData:\n", traceback.format_exc(),e
+        return final_data
+
+    def add_sfdc_fields(self, final_data):
+        return final_data
+
+    def storeData(self, data, redis_key):
+        try:
+            self.redis_obj.setex(redis_key, self.redis_ttl, json.dumps(data))
+        except Exception as e:
+            print "Error in storeData:\n", traceback.format_exc(), e
+        print "Saved data in redis: ", redis_key
+
+    def getRedisData(self,redis_key):
+        redis_data = []
+        try:
+            if self.redis_obj.exists(redis_key):
+                redis_data = json.loads(self.redis_obj.get(redis_key))
+        except Exception as e:
+            print "Error in getRedisData:\n", traceback.format_exc(),e
+        return redis_data
+
+    def extract_data(self):
+        accounts_list = self.getRedisData(self.redis_key)
+        if not accounts_list:
+            print "Data not exists in Redis: ", self.redis_key
+            accounts_list = self.getMongoData()
+            self.storeData(accounts_list, self.redis_key)
+        data_dict = {
+            "accounts_list": accounts_list,
+            "filters": {
+                "product_name": filter(None,list(set(map(lambda x:x["product_name"], accounts_list)))),
+                "region": filter(None,list(set(map(lambda x:x["region"], accounts_list)))),
+                "rtm": filter(None,list(set(map(lambda x:x["rtm"], accounts_list))))
+                }
+            }
+        return data_dict
+
+    def applyFilter(self, data, input_filters):
+        if data and input_filters:
+            print "Filtered By : ",json.dumps(input_filters,indent=4)
+            all_filter_combinations = self.get_dict_product(input_filters)
+            data = filter(lambda x:any(map(lambda cond: self.is_subdict(cond,x), all_filter_combinations)), data)
+        return data
+
+    def is_subdict(self, small, big):
+        return dict(big, **small) == big
+
+    def get_dict_product(self, input_filters):
+        dict_obj = deepcopy(input_filters)
+        for k, v in dict_obj.items():
+            if not isinstance(v, list):
+                dict_obj[k] = [v]
+        dict_product = []
+        keys = dict_obj.keys()
+        for element in itertools.product(*dict_obj.values()):
+            dict_product.append(dict(zip(keys, element)))
+        return dict_product
+
+    def accountsView(self, redis_key, rating_combinations):
+        data = []
+        excel_name = redis_key + ".xlsx"
+        try:
+            redis_data = self.getRedisData(redis_key)
+            for r_dict in rating_combinations:
+                e_rating = r_dict.get("engagment_rating","")
+                icp_rating = r_dict.get("icp_rating","")
+                for each in redis_data:
+                    if each['engagment_rating'] == str(e_rating) and each['icp_rating'] == str(icp_rating):
+                        data.append(each)
+            data = sum(map(lambda x:x.get("accounts"), data),[])
+            data = sorted(data, key=lambda x:x.get("sfdc_name"))
+            print "Accounts Count:", len(data)
+            field_name_map = {"sfdc_id": "Account ID", "sfdc_name": "Account Name", "rtm":"RTM"}
+            ordered_columns = ["sfdc_id", "sfdc_name", "region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
+            data = map(lambda x:OrderedDict(map(lambda k:(field_name_map.get(k,k), x[k]),ordered_columns)), data)
+            if data:
+                df = pd.DataFrame(data)
+                df = df.fillna('')
+                df = df.rename(columns={str(each):str(field_name_map.get(each,each)).replace("_"," ").title() for each in df.columns})
+                if not os.path.exists(self.directory):os.makedirs(self.directory)
+                excel_writer = pd.ExcelWriter(self.directory + excel_name, engine='xlsxwriter', )
+                df.to_excel(excel_writer, index=False)
+                worksheet = excel_writer.sheets.values()[0]
+                col_widths = [max([len(str(s)) for s in df[col].values] + [len(col)]) + 2 for col in df.columns]
+                for i, width in enumerate(col_widths):
+                    worksheet.set_column(i, i, width)
+                print "Excel File genrated Succesfully.."
+                excel_writer.save()
+        except Exception as e:
+            print "Error in accountsView:\n", traceback.format_exc(),e
+        return {"accounts":data,"excel_path":"../../docs/marketing_view/" + excel_name if data else ""}
+
+    def update_filters(self, data_dict, filters_inputs):
+        filter_dict = {}
+        for each_key in data_dict["filters"].keys():
+            filtered_items = []
+            match_condition = self.filter_keys(each_key, filters_inputs)
+            for account_info in data_dict["accounts_list"]:
+                if all([any([x in account_info.items() for x in [(cond[0],i) for i in cond[1]]]) for cond in match_condition.items()]):
+                    filtered_items.append(account_info)
+            filter_dict[each_key] = sorted(filter(None,list(set(map(lambda x:x[each_key],filtered_items)))))
+        return filter_dict
+
+    def filter_keys(self, key_name, filters_inputs):
+        return dict(filter(lambda x:x[0] != key_name, filters_inputs.items()))
+
+    def main(self, gjob, gdata):
+    # def main(self, json_data):
+        print "Call received..!!"
+        json_data = json.loads(gdata.data)
+        marketing_view_data = {}
+        socket_id = json_data["uId"]
+        data_to_send = {
+            "marketing_view_data":{},
+            "sId":socket_id
+            }
+        try:
+            if not json_data.get("accounts_view", {}):
+                default_yes_no_filters = {
+                    "past_success": "no",
+                    "related_qualified_lead": "no",
+                    "related_opp_in_pipeline": "no"
+                    }
+                input_filters = dict(default_yes_no_filters, **json_data.get("filters",{}))
+                input_filters = dict(filter(lambda x:x[1], input_filters.items()))
+                multiselect_filters = dict(filter(lambda x:x[0] not in default_yes_no_filters.keys(), input_filters.items()))
+                print "Multi select: ", multiselect_filters
+                segment_wise_info = []
+                marketing_view_data = self.extract_data()
+                marketing_view_data["filters"] = self.update_filters(marketing_view_data, multiselect_filters)
+
+                data = self.applyFilter(marketing_view_data["accounts_list"], input_filters)
+                for x,y in itertools.groupby(sorted(data,key=lambda x: (x['icp_rating'],x['engagment_rating'])),lambda x: (x['icp_rating'],x['engagment_rating'])):
+                    segment_accounts = list(y)
+                    distinct_accounts = list(set(map(lambda x:x['sfdc_id'], segment_accounts)))
+                    segment_data = {
+                        "icp_rating":x[0],
+                        "engagment_rating":x[1],
+                        "count":len(distinct_accounts),
+                        "accounts": segment_accounts
+                        }
+                    segment_wise_info.append(segment_data)
+
+                self.storeData(segment_wise_info, self.redis_key + "_" + socket_id)
+
+                marketing_view_data["account_counts"] = map(lambda segdata:dict(filter(lambda x:x[0] not in ["accounts"],segdata.items())), segment_wise_info)
+                marketing_view_data["selected_filters"] = input_filters
+                if "accounts_list" in marketing_view_data: del marketing_view_data["accounts_list"]
+            else:
+                print "Call for Accounts View: ", json_data["accounts_view"]
+                if isinstance(json_data["accounts_view"], dict): json_data["accounts_view"] = [json_data["accounts_view"]]
+                marketing_view_data["accounts_view"] = self.accountsView(self.redis_key + "_" + socket_id, json_data["accounts_view"])
+        except Exception as e:
+            print "Error in main\n", traceback.format_exc(),e
+        data_to_send["marketing_view_data"] = marketing_view_data
+        socketIO.emit("marketing_view_data", data_to_send)
+        print "Data send to ui"
+        print "----"*15
+        return json.dumps({})
+
+if __name__ == '__main__':
+    obj = MarketingWorker()
+    print "Waiting for call"
+    json_data = {u'username': u'sanjeev', u'userId': 4, u'uId': u'DsCqd3ARyLMp1wpWAAIs', u'filters': {u'region': [u'Europe']}, u'email': u'sanjeev.nair2@tatacommunications.com'}
+    # json_data = {u'username': u'sanjeev', u'accounts_view': [{u'icp_rating': 1, u'engagment_rating': 2}, {u'icp_rating': 1, u'engagment_rating': 3}], u'userId': 4, u'uId': u'_zAXIenUqnqsd58cAAIu', u'email': u'sanjeev.nair2@tatacommunications.com'}
+    # obj.main(json_data)
+    obj.gm_worker.work()

@@ -17,8 +17,15 @@ export class CompanyDetailsService {
            .pipe(map( data => { return data; } ));
    }
 
+   //get intent data
+   getIntentData(){
+     return this.socket
+         .fromEvent("salesforce_intent_data_to_ui")
+         .pipe(map( data => { return data; } ));
+   }
+
    //get company logo
-   getLogo() { 
+   getLogo() {
         return this.socket
             .fromEvent("logo_and_opp_to_ui")
             .pipe(map( data => { return data; } ));

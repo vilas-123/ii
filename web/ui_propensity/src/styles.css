@@ -622,6 +622,15 @@ html {
     text-align: left;
 }
 
+.count-text{
+  background-color: #fff;
+  border-radius: 4px;
+  font-size: 13px !important;
+  margin-top: 25px;
+  width: 164px;
+  margin-left: 10px;
+}
+
 .color-light-blue {
     color: #8caaf8;
 }

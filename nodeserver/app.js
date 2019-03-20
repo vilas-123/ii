@@ -1802,7 +1802,7 @@ socket.on("connected", function(data) {
           socket.request.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       }
       if (socket.request.session.user_id && socket.request.session.email) {
-            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username};
+            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username, 'page':'salesforce'};
             if (data.account_id){
                 query_obj["account_id"] = data.account_id
             }
@@ -1818,7 +1818,7 @@ socket.on("connected", function(data) {
       var date = new Date();
       var input_timestamp = date.getTime();
        if (socket.request.session.user_id && socket.request.session.email) {
-            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username};
+            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username.toLowerCase()};
             if (data.filters){
                 query_obj["filters"] = data["filters"]
             }
@@ -1948,6 +1948,21 @@ socket.on("connected", function(data) {
             });
     });
 
+    // event to handle filters on relationship_analysis widget at backend
+    socket.on('get_marketing_view_data', function(data){
+        if(data) {
+          data['uId'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email;
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("propensity_marketing_view", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+
     // event to handle ppt call on company page
     socket.on('generate_ppt_call', function(data){
         if(data) {
@@ -1959,6 +1974,21 @@ socket.on("connected", function(data) {
         // console.log("pppppppppp",data);
         var dataToSend = JSON.stringify(data);
         var job = gearman_client.submitJob("tata_ppt", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+
+  //alexa call to generate OTP
+  socket.on('alexa_otp_call', function(data){
+        var data = {
+          'socket_id': socket.id,
+          'userId':  socket.request.session.user_id,
+          'email': socket.request.session.email,
+          'username': socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("alexa_response_page", dataToSend, background = true);
         job.on("error", function(error){
                console.log(error.message);
             });

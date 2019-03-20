@@ -6,7 +6,7 @@ import { ProductPropensityGridComponent } from './components/product-propensity-
 import { PropensityHomeComponent } from './components/propensity-home/propensity-home.component';
 import { AuthGuardHome, AuthGuard } from '../home/auth.gaurd';
 
-//for normal 
+//for normal
 // const routes: Routes = [
 //   {path:"propensity_home", component: PropensityHomeComponent},
 //   {path:"propensity/:id", component: ProductPropensityGridComponent}
@@ -15,15 +15,15 @@ import { AuthGuardHome, AuthGuard } from '../home/auth.gaurd';
 // only for Propensity
 const routes: Routes = [
   {path:"", component: PropensityHomeComponent,canActivate: [AuthGuard]},
-  {path:":id", component: ProductPropensityGridComponent,canActivate: [AuthGuard]}
+  {path:"company-info/:id", component: ProductPropensityGridComponent,canActivate: [AuthGuard]}
 ];
-  
+
 @NgModule({
   imports: [
     CommonModule,
     RouterModule.forRoot(routes,{ useHash: true })
   ],
   exports: [ RouterModule ],
-  declarations: [] 
+  declarations: []
 })
-export class PropensityRoutingModule { } 
+export class PropensityRoutingModule { }

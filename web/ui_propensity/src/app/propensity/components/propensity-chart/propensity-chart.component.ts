@@ -1,10 +1,12 @@
-import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
 import { IPopup } from 'ng2-semantic-ui';
 import { ActivatedRoute, Params } from '@angular/router';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
+import { MarketingService } from '../../../marketing-view/services/marketingService/marketing.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-propensity-chart',
@@ -17,6 +19,7 @@ export class PropensityChartComponent implements OnInit {
   @Input() matrixOf;
   @Input() productArr;
   @Input() accId;
+  @Output() accountsData = new EventEmitter(); //to show accounts data
   setChartData: any = {};
   showStatusBar = false;
   yAxis = [3,2,1];
@@ -38,19 +41,22 @@ export class PropensityChartComponent implements OnInit {
   addnewClick = true;
   hideAddFrom = true;
   hideRemoveFrom = true;
-  hideModifyFrom = true; 
+  hideModifyFrom = true;
+  chartFlag = "";
+  getMarketingSubscription: Subscription;
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
                private propensityService:ProductPropensityGridService,
                private route: ActivatedRoute,
-               private opService: OpportunitiesService) { }
+               private opService: OpportunitiesService,
+               private marketingService: MarketingService) { }
 
 
   ngOnInit() {
   }
 
-  sendTrackStatus(e,tag){    
+  sendTrackStatus(e,tag){
     e.stopPropagation();
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
@@ -168,12 +174,42 @@ export class PropensityChartComponent implements OnInit {
     let matData = {};
     matData = this.createMatrix(matData);
     for (const key in setChartData) {
-      if (setChartData.hasOwnProperty(key) && key != 'data_requests') {
-        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": key, "tooltip": setChartData[key].tooltip_data,'color': setChartData[key].color} );
+      if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag') {
+
+        let tooltipData = (!this.common.isEmpty(setChartData[key].tooltip_data)) ? setChartData[key].tooltip_data : [];
+        let productName = (setChartData[key].hasOwnProperty('count')) ? setChartData[key]['count'].toString() : key;
+
+        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": productName, "tooltip": tooltipData,'color': setChartData[key].color} );
         this.matrixData = matData;
       }
+
+      if(setChartData.hasOwnProperty(key) && key == 'flag'){
+        this.chartFlag = setChartData[key];
+      }
+
     }
+    console.log("matrixData", this.chartFlag);
     this.showStatusBar = true;
+  }
+
+  sendFilterData(event, icp_rating, engagement_rating){
+    event.preventDefault();
+    if(this.chartFlag == "marketing_view"){
+      this.marketingService.sendInit({"accounts_view": { "icp_rating":icp_rating, "engagment_rating":engagement_rating}});
+
+      if(this.getMarketingSubscription){
+        this.getMarketingSubscription.unsubscribe();
+      }
+
+      this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
+          (msg: any)  => {
+            console.log("marketing data======>", msg);
+            if(!this.common.isEmpty(msg)){
+              this.accountsData.emit(msg);
+            }
+          });
+
+    }
   }
 
 }

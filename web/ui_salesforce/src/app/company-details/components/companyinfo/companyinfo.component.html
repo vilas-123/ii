@@ -28,7 +28,7 @@
                                       fill: #4c4c4c;
                                       fill-rule: evenodd;
                                     }
-                                  </style> 
+                                  </style>
                                 </defs>
                                 <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
                               </svg>
@@ -83,7 +83,7 @@
                 </div>
               </div>
           </div>
-  
+
           <div class="ui segment white-bg not-found-section absolute top-right in small"  *ngIf="HeatMaphasdata">
               <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Opportunities</span></div>
               <div class="h-100 d-table w-100 text-center not-found-block">
@@ -94,7 +94,7 @@
                 </div>
               </div>
             </div>
-  
+
         </div>
 
 
@@ -180,7 +180,7 @@
       </div>
 
       <!-- ======================= Sharepoint section================ -->
-<!-- 
+<!--
       <div class="eight wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" [ngClass]="{hideThis: sharePointhasdata}">
         <div class="ui segment h-100 dark-fff-bg icon-in-bg sharepoint" [ngClass]="{loading: !showsharePoint}">
           <app-sharepoint-assets [sharePointData] = "sharePointData" [showcheckBox]="showcheckBox"></app-sharepoint-assets>
@@ -218,7 +218,7 @@
         </div>
 
       </div>
- 
+
       <!-- ======================= SWAT analysi section================ -->
 
       <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{hideThis: swothasdata}">
@@ -281,13 +281,13 @@
                                 <div class="dotlist-msg color-black">
                                  {{item.Description}}
                                 </div>
-          
+
                                 <div class="dotlist-detail color-black-imp">
                                   Source: <span class="dotlisted-name">{{item.source}}</span>
                                   <span class="dotlist-date"><a [href]="item.source_link" target="_blank">Source Link</a></span>
                                 </div>
                               </div>
-                            </li> 
+                            </li>
                           </ul>
                         </div>
                   </div>
@@ -326,6 +326,36 @@
               </div>
             </div>
         </div>
+
+        <!-- ======================= start intent data section================ -->
+
+        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" #weeklyTag  id="custom-padd" [ngClass]="{hideThis: IntentHasdata}">
+            <div class="ui segment h-100 dark-fff-bg full-bg" [ngClass]="{loading: !showIntent}">
+              <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open', 'weeklyTag')">
+                <div class="card-header color-000 head-common-padd">Weekly intent chart</div>
+                <div class="news-list"><div class="center-statement"> See what client is looking for </div></div>
+                <div class="arrow bottom-left-0 absolute white">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                    <defs>
+                      <style>
+                        .cls-1 {
+                          fill: #4c4c4c;
+                          fill-rule: evenodd;
+                        }
+                      </style>
+                    </defs>
+                    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                  </svg>
+                </div>
+              </div>
+              <div id="slideSection" class="slidehide WeeklyIntentChart">
+                <div class="close pointer color-000 absolute top-right" style="top: 0;"  (click)="expandanim(weeklyTag,'close', 'weeklyTag')">&times;</div>
+                <app-weekly-chart [chartData] = "intentChart"></app-weekly-chart>
+              </div>
+            </div>
+        </div>
+
+        <!-- ======================= end intent data section================ -->
 
   </div>
 

@@ -325,6 +325,9 @@ class IctSender(object):
 
             if any(data_changed):
                 update_flag = True
+
+            if data_Visualize_dict.get('source_link',[]) : data_Visualize_dict['source_link'] = [SourceLink(link) for link in data_Visualize_dict['source_link']]
+
             if (endmost or receiver_to_sender) and not skip_receiver_to_sender:
                 if not ppt_found_flag and not "ppt_flag" in json_data:
                     data_for_ppt = {
@@ -365,10 +368,10 @@ class IctSender(object):
                                    "crawled_timestamp" : socket_data["timestamp"],
                                    "source_name" : "kable", "replica" : {"company_data" : replica_dict},
                                    "widget_data":{"total_ict_expenditure":dict_value}}
-                        if socket_data.get("opportunity_page_call", False):
+                        if socket_data.get("redirect_page_name", "") == "opportunity_page":
                             kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
                             jsonFormat = self.mongo_obj.getKableRawData(kable_id)
-                            LOB = json_data.get("opportunity_page_data",{}).get("updated_lob","")
+                            LOB = json_data.get("redirect_page_data",{}).get("updated_lob","")
                             insights_data = {}
                             if jsonFormat:
                                 jsonFormat = jsonFormat["ict_data"]
@@ -414,7 +417,8 @@ class IctSender(object):
                                 "crawler_name": "ict",
                                 "company_data": json_data["company_data"],
                                 "channel" :channel,
-                                "query_details": socket_data.get("query_details",{})
+                                "query_details": socket_data.get("query_details",{}),
+                                'source_file_name': json_data.get("source_file_name","")
                                  }
                                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                                 print ":::::::::::::::::Call to Heatmap::::::::::::::::::"

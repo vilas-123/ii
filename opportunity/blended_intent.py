@@ -4,10 +4,12 @@ import traceback
 import itertools
 from pymongo import MongoClient
 from unidecode import unidecode
+from socketIO_client import SocketIO
 from datetime import datetime, timedelta
 from gearman import GearmanClient, GearmanWorker
 from tatabot.extractor.add_new_sfdc_companies import AddResolution
 from helper.cleaner import Cleaner
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class IntentData(object):
 
@@ -131,8 +133,8 @@ class IntentData(object):
             print "Error in main:\n", traceback.format_exc(),e
 
         intent_data['intent_data'] = blended_dict
-        if blended_dict and json_data.get('opportunity_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
-            intent_data["default_filter_value"] = lob_mapping_dict[json_data['opportunity_page_data']['updated_lob']]
+        if blended_dict and lob_mapping_dict.get(json_data.get('redirect_page_data',{}).get('updated_lob',""),"") in blended_dict:
+            intent_data["default_filter_value"] = lob_mapping_dict[json_data['redirect_page_data']['updated_lob']]
 
         if "icp_prediction" in json_data and json_data["icp_prediction"]:
             json_data["source_data"] = intent_data
@@ -144,6 +146,12 @@ class IntentData(object):
             print "Data To ICP SENDER"
             return json.dumps({"blended_intent":intent_data}) if intent_data else json.dumps({"blended_intent":{"intent_data":{}}})
 
+        elif json_data.get("salesforce_call", False):
+            data_to_send = {
+                "sId":json_data["socket_id"],
+                "blended_intent": intent_data
+                }
+            socketIO.emit('salesforce_intent_data', data_to_send)
         else:
             data_for_opportunity = {
                 "timestamp": json_data["timestamp"],

@@ -14,6 +14,12 @@
                     [options]="doughnutChartOptions"
                     [legend]="doughnutChartLegend"
                     (chartClick)="chartClicked($event)"></canvas>
+                    <div style="
+                        text-align: center;
+                      font-size: 16px;
+                      padding-top: 12px;">
+                      <b>Total:</b> {{functionTotal}} <span style="font-size:10px">US$M</span>
+                    </div>
     </div>
     </div>
     <div class="column" *ngIf="showByChannelChart">
@@ -29,6 +35,12 @@
                     [options]="doughnutChartOptions"
                     [legend]="doughnutChartLegend"
                     (chartClick)="chartClicked($event)"></canvas>
+                    <div style="
+                        text-align: center;
+                      font-size: 16px;
+                      padding-top: 12px;">
+                      <b>Total:</b> {{functionTotal}} <span style="font-size:10px">US$M</span>
+                    </div>
         </div>
     </div>
 </div>

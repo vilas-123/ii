@@ -15,7 +15,7 @@ export class AlexaService {
     getAlexaRes() {
       return this.socket
         .fromEvent("alexa_results")
-        .pipe(map( data => { 
+        .pipe(map( data => {
           return data;
         }
       ));
@@ -25,11 +25,24 @@ export class AlexaService {
     getAlexaLoader() {
       return this.socket
         .fromEvent("alexa_loader")
-        .pipe(map( data => { 
+        .pipe(map( data => {
+          return data;
+        }
+      ));
+    }
+
+    //send call
+    sendAlexaCall(){
+      this.socket.emit("alexa_otp_call", {});
+    }
+
+    getAlexaResponse(){
+      return this.socket
+        .fromEvent("alexa_otp_response")
+        .pipe(map( data => {
           return data;
         }
       ));
     }
 
 }
- 

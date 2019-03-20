@@ -86,7 +86,7 @@ class Runner(object):
             search_names = []
             country_present_name = self.cleaner_obj.synonymsMatch(company_dict["company_name"], True, country_flag=False)
             search_names.append(company_dict["company_name"])
-            if company_dict.get("SFAccounts_Name","") not in search_names: search_names.append(company_dict.get("SFAccounts_Name",""))
+            if company_dict.get("SFAccounts_Name","").strip().lower() not in search_names: search_names.append(company_dict.get("SFAccounts_Name",""))
             if country_present_name not in search_names: search_names.append(country_present_name)
             if company_dict["stripped_name"] not in search_names: search_names.append(company_dict["stripped_name"])
             variations = sorted(company_dict["variations"], key=len, reverse=True)

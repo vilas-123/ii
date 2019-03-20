@@ -9,7 +9,7 @@ from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from geographic.common import getCountryDetails,pycountry,unidecode
-
+from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -105,10 +105,11 @@ class OverviewSender(object):
         except Exception as e:
             print "Exception in overview sender", e
             self.telegramAlert(e)
-
         if not self.config["source_link"]:
             print "Removing source link"
             overview_json['source_link'] = []
+        if overview_json.get('source_link',[]) : overview_json['source_link'] = [SourceLink(link) for link in overview_json['source_link']]
+        if overview_json.get('overview',{}).get('website',''):overview_json['overview']['website'] = SourceLink(overview_json['overview']['website'])
         try:
             if "overview" in overview_json and "description" in overview_json["overview"] and overview_json["overview"]["description"]:
                 tag_overview = overview_json["overview"]["description"]
@@ -166,7 +167,8 @@ class OverviewSender(object):
                         "company_data": instant["company_data"],
                         "channel": socket_data["channel"],
                         "query_details": socket_data.get("query_details", {}),
-                        "company_coverage" : instant.get('company_coverage',False)
+                        "company_coverage" : instant.get('company_coverage',False),
+                        'source_file_name' : instant.get("source_file_name","")
                         }
                     self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
                     print 'data sent to heatmap'

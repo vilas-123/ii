@@ -410,8 +410,8 @@ class ICP_DATA(object):
                             asmi_statements.append(leads_insights)
 
                     vendor_lob = vendor_lob_mapping.get(product_lob, "")
-                    if vendor_lob and diary.get("icp_prediction",{}).get("vendor_data",{}).get(vendor_lob,{}):
-                        accounts_data = diary["icp_prediction"]["vendor_data"][vendor_lob]
+                    if vendor_lob and diary.get("icp_prediction",{}).get("vendor_data",{}).get("vendor_data",{}).get(vendor_lob,{}):
+                        accounts_data = diary["icp_prediction"]["vendor_data"]["vendor_data"][vendor_lob]
                         vendor_products = list(set(sum(map(lambda x:map(lambda y:y["product_name"], x["products_list"]), accounts_data['accounts_info']),[])))
                         vendor_insight = "{company_name} is currently using {product_names}.".format(company_name=diary["sfdc_name"], product_names=", ".join(vendor_products))
                         asmi_statements.append(vendor_insight)
@@ -455,6 +455,9 @@ class ICP_DATA(object):
                 tooltip_data = map(lambda x: dict(map(lambda y:(y[0],mapping.get(y[1],y[1])),x.items())),tooltip_data)
                 tooltip_data = filter(lambda x:x.get("value",""), tooltip_data)
                 icp_fit = filter(lambda x:x['key'] == "icp_fitment", info)[0]["value"]
+                for i in tooltip_data:
+                    if i.get("key","") != "Degree of Account's focus" and i.get("value","") and (isinstance(i["value"], str) or isinstance(i["value"], unicode)):
+                        i["value"] = i["value"].title()
                 modified_data[product_name]["tooltip_data"] = tooltip_data
                 if matrix.get("y","") == 1:
                     modified_data[product_name]["icp_rating"] = "1"
@@ -576,13 +579,13 @@ class ICP_DATA(object):
             diary["icp_prediction"]["icp_data"]["hq_country"] = str(diary["icp_prediction"]["overview"]["hq_country"])
             print "UPDATED HQ COUNTRY"
         if not float(diary["icp_prediction"]["icp_data"]["no_of_countries"] or 0) and not float(diary["icp_prediction"]["icp_data"]["total_no_of_offices"] or 0):
-            self.mergeGeoData(diary)    
+            self.mergeGeoData(diary)
             print "UPDATED GEO-LOCATIONS"
         if not diary["icp_prediction"]["icp_data"]["industry"] and diary["icp_prediction"].get("overview",{}).get("industry"):
             diary["icp_prediction"]["icp_data"]["industry"] = str(diary["icp_prediction"]["overview"]["industry"])
             print "UPDATED INDUSTRY"
         if diary["icp_prediction"]["icp_data"].get("default_structure") and diary["icp_prediction"]["icp_data"]["industry"] and not self.industry_match_status(diary,{"Industry":{"condition" : ["Telecom"]}}):
-            diary["icp_prediction"]["icp_data"]["segment"] = "Enterprise"   #IF Account not in ICP Sheet and its Industry not a Telecom then apply Enterprise rule on It 
+            diary["icp_prediction"]["icp_data"]["segment"] = "Enterprise"   #IF Account not in ICP Sheet and its Industry not a Telecom then apply Enterprise rule on It
             print "LETS CONSIDER IT IS AS ENTERPRISE"
         for k,v in diary["icp_prediction"]["icp_data"].items():
             try:
@@ -654,7 +657,7 @@ class ICP_DATA(object):
                     print ("FAILED TO SAVE IN MONGO")
             else:
                 print ("ACCOUNT ID MISSING : NOT SAVED ASMI DATA IN MONGO")
-                
+
         except Exception:
             print traceback.format_exc()
 
@@ -1395,7 +1398,7 @@ class ICP_RULES(object):
         erg_product["Global footprint"]["condition"] = filter(lambda x: x not in ["","NA","N/A"], erg_product["Global footprint"]["condition"])
         if self.global_footprint_match_status(diary,erg_product):
             self.update_priority_weight("Global footprint",erg_product,rulebase_score)
-   
+
     def estate_interface(self,diary,erg_product,rulebase_score):
         if self.estate_match_status(diary,erg_product):
             self.update_priority_weight("Estate",erg_product,rulebase_score)
@@ -1429,7 +1432,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         self.gm_worker.register_task("icp_prediction_sender", self.interface)
         # self.NO_DATA_ACCOUTS = 0
         # self.NO_DATA_ACCOUTS_DETAILS = []
-        # self.INDUSTRIES = set()
         self.applicable_rules_map = {
             "HQ": self.hq_interface,
             "Industry" : self.industry_interface,
@@ -1442,6 +1444,20 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         }
         print ("LOADED ICP_SENDER")
 
+    def add_vendor_data(self, diary, data_to_send):
+        data_to_send.update(diary["icp_prediction"]["vendor_data"])
+        
+    def add_grid_insight(self, diary):
+        grid_insight = []
+        try:
+            segment = diary["icp_prediction"]["icp_data"].get("segment","").upper()
+            icp_data = diary["icp_prediction"]["icp_data"]
+            if segment in ["SERVICE PROVIDER"] and not icp_data.get("given_rule",{}) and icp_data.get("tier_sp","").upper() == "OTHERS":
+                grid_insight.append("In case the account is not an MNO, MOVE, MMX and Mobile Core are not recommended")
+        except Exception as e:
+            print "Error in add_grid_insight:\n", traceback.format_exc(), e
+        return grid_insight
+
     def icp_fitment(self,diary,data_to_send):
         data_to_send["propensity_grid_matrix"] = {}
         data_to_send["product_propensity_grid"] = {}
@@ -1449,12 +1465,10 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         segment = diary["icp_prediction"]["icp_data"].get("segment","")
         icp_data = diary["icp_prediction"]["icp_data"]
         try:
-            # print "Account_id:",diary["icp_prediction"]["icp_data"]["account_id"]
             FOUND = []
             # print "--++---"*7
             if segment in ["Enterprise","GVS","Next - Gen"] or (segment in ["Service Provider"] and not self.is_sp_teleco_account(diary)):
                 # print "RULE BASED FITMENT CALCULATION : "
-                # self.INDUSTRIES.add(diary["icp_prediction"]["icp_data"]["industry"])
                 for erg_product in list(self.icp_consolidated):
                     if self.region_match_status(diary,erg_product):
                         rulebase_score = {}
@@ -1506,6 +1520,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
                 if data_to_send["propensity_grid_matrix"].get("y","") != 1:
                     data_to_send["all_product_names"] = list(set(map(lambda x:x['Product'], self.icp_consolidated)) - set(data_to_send["product_propensity_grid"].keys()))
+                data_to_send["propensity_grid_insights"] = self.add_grid_insight(diary)
         except Exception:
             print traceback.format_exc()
 
@@ -1607,7 +1622,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                     exception_import_pdb(diary,"STATUS DUMPER")
             # print "NO_DATA_ACCOUTS : ",self.NO_DATA_ACCOUTS
             # print "NO_DATA_ACCOUTS_DETAILS : ",self.NO_DATA_ACCOUTS_DETAILS
-            # print "INDUSTRIES : ",self.INDUSTRIES
 
 if __name__ == '__main__':
     if ASMI_FLOW_CALL:

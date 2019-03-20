@@ -4,7 +4,6 @@ import json
 from common.network_IO_requests import Helper
 from geographic.common import getCountryDetails
 import traceback
-from common.mongo_get_store import MongoGetStore
 
 class GeographicKableCrawler(Helper):
     def __init__(self):
@@ -16,17 +15,20 @@ class GeographicKableCrawler(Helper):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic_kable"]), self.main )
-        self.mongo_obj = MongoGetStore()
         self.country_syn = self.getCountrySyn()
-
+     
     def getCountrySyn(self,):
+        country_syn={}
         try:
-            country_syn = self.mongo_obj.getCountryCityRegion('country_code_name_mapped')
-            country_syn = country_syn.get('country_code_name_mapped',{})
-            country_syn = {str(name):code for code,name in country_syn.iteritems()}
+            mongo_status = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "operation":"getCountryCityRegion",
+                "search_key":"country_code_name_mapped",
+                "country_code":""}),background = False).result)
+            if mongo_status:
+                country_syn = mongo_status.get('country_code_name_mapped',{})
+                country_syn = {str(name):code for code,name in country_syn.iteritems()}
         except Exception as e:
             print "Error: country_syn",traceback.format_exc()
-            country_syn={}
         return country_syn
     
     def format_data(self,data_list,countryWiseCityCount,address_details):
@@ -59,17 +61,18 @@ class GeographicKableCrawler(Helper):
         _,response_status,kable_data = self.requestHandler("kable",data_url,15,{},False,True)
         try:
             kable_data_json = json.loads(kable_data)
+            temp = [{'City':str(kable_data_json.get('City',"")),"Country":str(kable_data_json.get('Country',""))}] if kable_data_json.get('City',"") or  kable_data_json.get('Country',"") else []
             kable_data_json = [kable_data_json.get(each,[]) for each in ['Locations','Subsidiaries'] if kable_data_json.get(each,[])] 
         except ValueError:
             print "NO JSON Found"
             kable_data_json = []
-            
+            temp =[]
+        if temp : kable_data_json.append(temp)
         for data_list in kable_data_json:
             countryWiseCityCount,address_details = self.format_data(data_list,countryWiseCityCount,address_details)
 
         if countryWiseCityCount :
             source_url = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+company_name+"&n="+pid
-  
         return countryWiseCityCount,address_details,source_url
         
     def main(self, gjob,gdata):

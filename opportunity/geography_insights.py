@@ -660,9 +660,9 @@ class GeoInsights(object):
                 self.cache_obj.redis_obj.setex(account_id + "_propensity_relationship_summary", self.cache_obj.ttl, json.dumps(data_to_save))
                 print "\tpropensity data stored in redis to handle filters"
 
-                if products_data["filters"]["financial_year"]:
-                    initial_filters = {"financial_year": products_data["filters"]["financial_year"][:1]}
-                    products_data = self.get_filtered_products(account_id, initial_filters, data_to_save)
+                # if products_data["filters"]["financial_year"]:
+                #     initial_filters = {"financial_year": products_data["filters"]["financial_year"][:1]}
+                #     products_data = self.get_filtered_products(account_id, initial_filters, data_to_save)
         except Exception as e:
             print "Error in get_products_list:\n", traceback.format_exc(),e
         return products_data
@@ -768,9 +768,9 @@ class GeoInsights(object):
         json_data = json.loads(gdata.data)
         geo_insights_data = {}
         try:
-            current_lob = json_data.get('opportunity_page_data',{}).get("updated_lob","")
-            opportunity_id = json_data.get('opportunity_page_data',{}).get('opportunity_id',"")
-            account_id = json_data.get('opportunity_page_data',{}).get('account_id',"")
+            current_lob = json_data.get('redirect_page_data',{}).get("updated_lob","")
+            opportunity_id = json_data.get('redirect_page_data',{}).get('opportunity_id',"")
+            account_id = json_data.get('redirect_page_data',{}).get('account_id',"")
             redis_key = opportunity_id + "_geography_insights_" + current_lob.strip().lower()
             if redis_key in self.cache_obj.redis_obj.keys():
                 redis_data = json.loads(self.cache_obj.redis_obj.get(redis_key))
@@ -778,7 +778,7 @@ class GeoInsights(object):
                 print "\tData found in redis..!!"
             else:
                 company_dict = json_data['company_dict']
-                product_names_list = self.competitor_obj.get_current_lob_products(json_data.get('opportunity_page_data',{}))
+                product_names_list = self.competitor_obj.get_current_lob_products(json_data.get('redirect_page_data',{}))
                 geo_insights_data['company_locations'] = self.get_company_locations(json_data)
                 geo_insights_data['pop_info'] = self.get_pop_info()
                 #NOTE: Order is important

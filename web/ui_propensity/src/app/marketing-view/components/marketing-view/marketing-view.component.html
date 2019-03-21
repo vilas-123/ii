@@ -16,7 +16,7 @@
                   [multiple]=true
                   [hideSelected]=true
                   placeholder="{{filters | titlecase | removeUnderscore  }}"
-                  (change)="changedMainValue($event, filters, i)">
+                  (change)="changedMainValue($event, filters, i)" style="cursor: pointer">
                 </ng-select>
 
               </div>
@@ -31,12 +31,12 @@
     </div>
 
     <!-------------------------------------------Div for yes/no filters----------------------------------->
-    <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" *ngIf="buttons.length">
+    <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" *ngIf="buttons.length" style="z-index: 1;">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
 
         <div class="pull-left" >
 
-              <span class="w-100 filter-label">Filter:</span>
+              <span class="w-100 filter-label">Filters:</span>
               <button class="filter-buttons" *ngFor="let button of buttons; let i=index;" [ngStyle]="buttonStyleArr[i]" (click)="buttonAction(i)">
                   <span >{{button | removeUnderscore | titlecase }}</span>
               </button>
@@ -66,7 +66,7 @@
 
     <!--------------------------------Div for accounts-------------------------------------->
     <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-    id="custom-padd" *ngIf="showAccountsTable" style="height:450px;">
+    id="custom-padd" *ngIf="showAccountsTable" style="height:auto;max-height: 450px;">
       <div class="ui in segment h-100 white-bg full-bg"  style="overflow:hidden; overflow-y: scroll;">
         <div id="slideClick" class=" thumbnailShow h-100">
 

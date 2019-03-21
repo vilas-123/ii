@@ -50,3 +50,12 @@
 .disable-download{
   color: #ffffff7a;
 }
+
+a.disabled {
+   pointer-events: none;
+   cursor: default;
+}
+
+.disable-download-img{
+  opacity:0.4;
+}

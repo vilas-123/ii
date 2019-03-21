@@ -12,7 +12,7 @@ import { HeaderService } from 'src/app/shared/services/header-service/header.ser
 })
 export class PropensityHomeComponent implements OnInit {
 
-  
+
   title = 'ASMI';
   winHT:number;
   winWT:number;
@@ -21,7 +21,7 @@ export class PropensityHomeComponent implements OnInit {
   headSpace:number;
   allData:any = {"user_statistics":{}, "companies":[]}
   propensity_page: boolean = true;
-  
+
   opportunitie :any = {"opportunities_in_pipelines": {}, "total": {}};
   opSubscription : Subscription;
   collectionnum:number;
@@ -41,7 +41,8 @@ export class PropensityHomeComponent implements OnInit {
 
   }
 
-  ngOnInit() {    
+  ngOnInit() {
+    console.log("hello");   
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -50,17 +51,17 @@ export class PropensityHomeComponent implements OnInit {
       this.headSpace = this.headerHt+30;
     } else {
       this.headSpace = this.headerHt;
-    } 
+    }
 
     this.common.changeMsgType(false);
-    
+
     if(this.headerService.getSendInit() !== 'searchCall'){
       let data = {"query": "","page": 'propensity_page'};
       this.headerService.sendInit(data);
     }
-    
-    
-    
+
+
+
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
       this.allData = JSON.parse(localStorage.getItem("searchData"));
@@ -81,21 +82,21 @@ export class PropensityHomeComponent implements OnInit {
                 if(!this.common.isEmpty(msg.page) && msg.page == 'propensity_page'){
                   this.propensity_page = true;
                 }else{
-                  this.propensity_page = false; 
+                  this.propensity_page = false;
                 }
-                if(msg.hasOwnProperty('count')){ 
+                if(msg.hasOwnProperty('count')){
                   this.collectionnum = msg.count;
                 }else{
                   this.collectionnum = 0;
                 }
 
-                if(msg.hasOwnProperty('heading')){ 
+                if(msg.hasOwnProperty('heading')){
                   this.headingText = msg.heading;
                 }else{
                   this.headingText = "Your Accounts";
                 }
 
-                if(msg.hasOwnProperty('access_requests') && !this.common.isEmpty(msg.access_requests)){ 
+                if(msg.hasOwnProperty('access_requests') && !this.common.isEmpty(msg.access_requests)){
                   let AccData =[];
                   AccData = msg.access_requests;
                   this.common.setAccesReqData(AccData);
@@ -104,7 +105,7 @@ export class PropensityHomeComponent implements OnInit {
                   this.common.setAccesReqData(AccData);
                 }
 
-                  
+
               } else {
                 this.common.changeMsgType(true);
                 setTimeout(() => {
@@ -115,12 +116,12 @@ export class PropensityHomeComponent implements OnInit {
            }
         );
     }
- 
+
   }
 
   navigateToUrl(id){
     // changes the route without moving from the current view or
-    // triggering a navigation event 
+    // triggering a navigation event
     this.router.navigate([], {
      relativeTo: this.route,
      queryParams: {

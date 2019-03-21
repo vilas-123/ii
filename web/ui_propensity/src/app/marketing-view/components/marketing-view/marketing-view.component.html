@@ -8,16 +8,22 @@
 
         <div class="pull-left" >
             <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
-                <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters | titlecase  }}</div>
+                <!-- <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters | titlecase  }}</div> -->
 
-                <ng-select class="W-100 color-fff-imp" [items]="fitersObj[filters]"
+                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
                   [virtualScroll]="true"
                   [(ngModel)]="filterValueList[i]"
                   [multiple]=true
+                  [hideSelected]=true
+                  placeholder="{{filters | titlecase | removeUnderscore  }}"
                   (change)="changedMainValue($event, filters, i)">
                 </ng-select>
 
               </div>
+
+              <!-- <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+                <img class="filtericon" [src]="filtericon" alt="">
+              </button> -->
 
         </div>
 
@@ -29,17 +35,6 @@
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
 
         <div class="pull-left" >
-            <!-- <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
-                <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters | titlecase  }}</div>
-
-                <ng-select class="W-100 color-fff-imp" [items]="fitersObj[filters]"
-                  [virtualScroll]="true"
-                  [(ngModel)]="filterValueList[i]"
-                  [multiple]=true
-                  (change)="changedMainValue($event, filters, i)">
-                </ng-select>
-
-              </div> -->
 
               <span class="w-100 filter-label">Filter:</span>
               <button class="filter-buttons" *ngFor="let button of buttons; let i=index;" [ngStyle]="buttonStyleArr[i]" (click)="buttonAction(i)">
@@ -56,13 +51,13 @@
       <div class="ui segment in h-100 dark-blue-bg full-bg" [ngClass]="{loading: showMarketingLoader}" style="z-index: 1;">
         <div id="slideClick" class=" thumbnailShow h-100">
             <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">
-              <span>Marketing Insight</span>
-              <a href="{{excel_link}}" class="pull-right download-excel" id="hover-eff-id" target="_blank" [ngClass]="{'disable-download': disableDownload}">
-                <div><img src="assets/images/download.png" style="float: left;"/><span style="float: left; margin: 3px 0 0 9px;">Export Excel</span></div>
+              <span>Focus Account List</span>
+              <a href="{{file_link}}" class="pull-right download-excel" id="hover-eff-id" target="_blank" [ngClass]="{'disable-download': disableDownload}" [class.disabled]="file_link ? null : true">
+                <div><img src="assets/images/download.png" style="float: left;" [ngClass]="{'disable-download-img': disableDownload}"/><span style="float: left; margin: 3px 0 0 9px;">Export Excel</span></div>
               </a>
             </div>
             <div class="propensity-chart-section">
-                <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" (accountsData) = "displayAccountsData($event)"></app-propensity-chart>
+                <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" (accountsData) = "displayAccountsData($event)" (disableExcelDownloadLink) = "disableDownloadLink($event)"></app-propensity-chart>
             </div>
 
         </div>
@@ -82,7 +77,7 @@
             <div class="column">
 
               <div class="card-header color-black head-common-padd">
-                <span>Account Preview - {{totalAccounts}}</span>
+                <span>Account Preview</span>
                 <a *ngIf="file_link" href="{{file_link}}" class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank">
                   <i class="download icon"></i>
                 </a>

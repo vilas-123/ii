@@ -57,6 +57,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   AccessReqData:any[];
   AccessReqInterval: any;
   AccessReqDatatype:boolean = false;
+  showMarketingViewButton = true;
 
   constructor(
     private  router: Router,
@@ -177,6 +178,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.router.navigate(['/']);
             }
           ////////////////////////////////////////
+
+          //show or hide marketing view button
+          if((url.indexOf("marketing-view") !== -1)){
+            this.showMarketingViewButton = false;
+          } else {
+            this.showMarketingViewButton = true;
+          }
 
           this.goToPropensityHome = (url.indexOf("propensity") !== -1);
           if (url.indexOf("company-details") !== -1) {

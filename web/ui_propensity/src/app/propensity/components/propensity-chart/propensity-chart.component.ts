@@ -20,6 +20,7 @@ export class PropensityChartComponent implements OnInit {
   @Input() productArr;
   @Input() accId;
   @Output() accountsData = new EventEmitter(); //to show accounts data
+  @Output() disableExcelDownloadLink = new EventEmitter(); //to disable link
   setChartData: any = {};
   showStatusBar = false;
   yAxis = [3,2,1];
@@ -195,7 +196,7 @@ export class PropensityChartComponent implements OnInit {
 
   sendFilterData(event, icp_rating, engagement_rating){
     event.preventDefault();
-    if(this.chartFlag == "marketing_view" && event.target.className == "count-text"){
+    if(this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")){
       this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}]});
 
       if(this.getMarketingSubscription){
@@ -216,7 +217,7 @@ export class PropensityChartComponent implements OnInit {
 
   sendCheckedData(event, icp_rating, engagement_rating){
     event.preventDefault();
-
+    this.disableExcelDownloadLink.emit("true");
     let obj = <any>{};
     obj = { "icp_rating":icp_rating, "engagment_rating":engagement_rating};
 
@@ -240,6 +241,7 @@ export class PropensityChartComponent implements OnInit {
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
           if(!this.common.isEmpty(msg)){
+            this.disableExcelDownloadLink.emit("false");
             msg['is_multiple'] = (this.checkRatingArr.length) ? true : false;
             msg['show_accounts'] = false;
             this.accountsData.emit(msg);

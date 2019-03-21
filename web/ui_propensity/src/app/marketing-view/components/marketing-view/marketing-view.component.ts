@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { MarketingService } from '../../services/marketingService/marketing.service';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 
 @Component({
   selector: 'app-marketing-view',
@@ -35,10 +36,12 @@ export class MarketingViewComponent implements OnInit {
   buttonStyleArr: any = {};
   selectedButtons: any={};
   disableDownload = true;
+  showClearFilter = false;
 
-  constructor(private marketingService: MarketingService, private common : CommonServiceService) { }
+  constructor(private marketingService: MarketingService, private common : CommonServiceService, private opService: OpportunitiesService,) { }
 
   ngOnInit() {
+    this.sendTrackStatus();
     this.getMarketingData();
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -50,10 +53,22 @@ export class MarketingViewComponent implements OnInit {
     }
   }
 
+  //send track status
+  sendTrackStatus() {
+    let data = {};
+    data['tabname'] = 'marketing_view';
+    data['page'] = 'propensity_page';
+    data['opportunityId'] = "";
+    data['accountId'] = "";
+    data['source'] = "web";
+    data['emailerId'] = "";
+    this.opService.saveTrcking(data);
+  }
+
   //get marketing data
   getMarketingData(filters= <any>{}){
 
-    // console.log("filters", filters, this.selectedButtons);
+    console.log("filters", filters, this.selectedButtons);
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
     console.log("filters", newSelectedFilets);
     this.marketingService.sendInit({"filters": newSelectedFilets});
@@ -64,7 +79,7 @@ export class MarketingViewComponent implements OnInit {
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
-          console.log("msg====>", msg);
+          console.log("msg111====>", msg);
           this.showMarketingLoader = false;
           if(!this.common.isEmpty(msg)){
             this.marketingData = msg;//get data
@@ -96,7 +111,7 @@ export class MarketingViewComponent implements OnInit {
       for(let key in data){
         if(typeof data[key] == "string"){
           this.buttons.push(key);
-          this.buttonStyleArr[i] = (data[key] = "yes") ? {'background': '#ffffff1a'} : {'background': 'transparent'};
+          this.buttonStyleArr[i] = (data[key] == "yes") ? {'background': '#ffffff1a'} : {'background': 'transparent'};
           this.selectedButtons[key] = data[key];
           i++;
         }
@@ -106,6 +121,7 @@ export class MarketingViewComponent implements OnInit {
 
   //button click
   buttonAction(i){
+    this.showMarketingLoader = true;
     let selectedButton = Object.keys(this.selectedButtons)[i];
     if(this.buttonStyleArr[i]['background'] == '#ffffff1a'){
       this.buttonStyleArr[i]['background'] = 'transparent';
@@ -125,7 +141,7 @@ export class MarketingViewComponent implements OnInit {
     for(let subrow in data) {
       if(!this.common.isEmpty(data[subrow])) {
         filters.push(subrow);
-        data[subrow].unshift('All');
+        // data[subrow].unshift('All');
 
       }
 
@@ -147,7 +163,7 @@ export class MarketingViewComponent implements OnInit {
               if(this.common.isEmpty(this.filterValueList[index])){
                 this.filterValueList[index] = [];
               }
-              this.filterValueList[index].push(data[this.filterList[index]][0]);
+              // this.filterValueList[index].push(data[this.filterList[index]][0]);
             }
           }
       }
@@ -158,11 +174,10 @@ export class MarketingViewComponent implements OnInit {
           if(this.common.isEmpty(this.filterValueList[i])){
             this.filterValueList[i] = [];
           }
-          this.filterValueList[i].push(data[this.filterList[i]][0]);
+          // this.filterValueList[i].push(data[this.filterList[i]][0]);
         }
       }
     }
-
   }
 
   //when filter value changed
@@ -175,6 +190,7 @@ export class MarketingViewComponent implements OnInit {
     this.showChart = true;
     this.showAccountsTable = false;
     console.log("selected filters", this.selectedFilters);
+
     this.getMarketingData(this.selectedFilters);
   }
 
@@ -198,7 +214,7 @@ export class MarketingViewComponent implements OnInit {
           if(this.common.isEmpty(this.filterValueList[index])){
             this.filterValueList[index] = [];
           }
-          this.filterValueList[index].push('All');
+          // this.filterValueList[index].push('All');
         }
         index++;
       }
@@ -208,6 +224,7 @@ export class MarketingViewComponent implements OnInit {
   //show accounts table div
   displayAccountsData(data){
     console.log("dataaaaaaaaaa", data);
+    this.file_link = "";
     if(!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)){
 
       this.accountsData = data.marketing_view_data.accounts_view.accounts;
@@ -233,6 +250,38 @@ export class MarketingViewComponent implements OnInit {
     event.preventDefault();
     this.showChart = true;
     this.showAccountsTable = false;
+  }
+
+  //disable download
+  disableDownloadLink(data){
+    console.log("dddd",data);
+    this.disableDownload = (data) ? true : false;
+  }
+
+  //clear filters
+  clearFilters(){
+
+
+    //get filter keys
+    let keys = Object.keys(this.selectedFilters);
+
+    this.selectedFilters = {};
+
+    // let checkFilterPresent = false;
+    // keys.forEach(element=>{
+    //   if(element != "category" && element != "limit" && element != "offset" && element != "sortBy"){
+    //     checkFilterPresent = true;
+    //   }
+    // });
+
+    //check filters set or not then only call function
+    // if(checkFilterPresent){
+      this.showMarketingLoader = true;
+      this.getMarketingData(this.selectedFilters);
+    // }
+
+    this.showClearFilter = false;
+
   }
 
 }

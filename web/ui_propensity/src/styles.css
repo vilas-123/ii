@@ -33,6 +33,18 @@ html {
     src: url(./assets/font/NotoSans-Light.ttf);
 }
 
+.marketing-view-select .ng-placeholder{
+  color: #fff !important;
+}
+
+.gobackbtn{
+    margin-top: 38px !important;
+    background: transparent !important;
+    border: 2px solid #fff !important;
+    color: #fff !important;
+    font-size: 17px !important;
+}
+
 .b-0 {
     border: 0 !important;
 }

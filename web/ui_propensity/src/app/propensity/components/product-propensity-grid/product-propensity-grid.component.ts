@@ -24,6 +24,7 @@ export class ProductPropensityGridComponent implements OnInit {
   headSpace: number;
   accId = 0;
   opSubscription: Subscription;
+  pageNotFoundSubscription: Subscription;
 
   logo: any = '';
   account_name: any = '';
@@ -158,7 +159,7 @@ export class ProductPropensityGridComponent implements OnInit {
           data['accountId'] = params['id'];;
           data['source'] = "web";
           data['emailerId'] = "";
-          this.opService.saveTrcking(data)
+          this.opService.saveTrcking(data);
         }
 
       if (params['accId'] && params['oppId']) {
@@ -197,6 +198,12 @@ export class ProductPropensityGridComponent implements OnInit {
 
         let sendquery = { "query": "", "account_id": params['id'], 'page': 'propensity_page' };
         this.propensityService.sendInit(sendquery);
+
+        //check companty id valid or not
+        this.pageNotFoundSubscription = this.propensityService.checkPage().subscribe((data: any) => {
+            this.router.navigate(['404']);
+        });
+
         //get PropensityData
 
         this.HeadReq = this.opSubscription = this.propensityService.getPropensityData().subscribe(
@@ -420,7 +427,7 @@ export class ProductPropensityGridComponent implements OnInit {
               }
 
               // to get vendor_data data
-              if ((Object.keys(msg.vendor_data).length >= 1)) {
+              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && (Object.keys(msg.vendor_data).length >= 1)) {
                 this.vendorData = msg.vendor_data;
                 this.setVendorData(this.vendorData, false);
                 //show recommendation

@@ -27,6 +27,13 @@ export class ProductPropensityGridService {
         .pipe(map( data => { return data; } ));
   }
 
+  //check valid company id or not
+  checkPage() {
+    return this.socket
+        .fromEvent("page_not_found")
+        .pipe(map( data => { return data; } ));
+  }
+
   //get Propensity Data
   getIctData() {
     return this.socket
@@ -35,11 +42,11 @@ export class ProductPropensityGridService {
   }
 
   //get chart Data
-  getChartData() {    
+  getChartData() {
     return this.socket
         .fromEvent("propensity_grid_data_to_ui")
-        .pipe(map( data => { 
-          return data; 
+        .pipe(map( data => {
+          return data;
         } ));
   }
 
@@ -53,13 +60,12 @@ export class ProductPropensityGridService {
     return this.socket
     .fromEvent("propensity_filters_data_to_ui")
       .pipe(map( data => {
-          return data; 
+          return data;
       } ));
   }
   sentProductFeedBack(data){
     console.log("--->", data);
-    
+
     this.socket.emit("save_user_inputs", data);
   }
 }
- 

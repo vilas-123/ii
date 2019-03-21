@@ -5655,7 +5655,7 @@ var MarketingViewComponent = /** @class */ (function () {
     MarketingViewComponent.prototype.getMarketingData = function (filters) {
         var _this = this;
         if (filters === void 0) { filters = {}; }
-        console.log("filters", filters, this.selectedButtons);
+        console.log("filters", filters);
         var newSelectedFilets = Object.assign(filters, this.selectedButtons);
         console.log("filters", newSelectedFilets);
         this.marketingService.sendInit({ "filters": newSelectedFilets });
@@ -7369,7 +7369,9 @@ var PropensityChartComponent = /** @class */ (function () {
             //add elemnet in array
             this.checkRatingArr.push(obj);
         }
-        this.marketingService.sendInit({ "accounts_view": this.checkRatingArr });
+        if (this.checkRatingArr.length) {
+            this.marketingService.sendInit({ "accounts_view": this.checkRatingArr });
+        }
         if (this.getMarketingSubscription) {
             this.getMarketingSubscription.unsubscribe();
         }

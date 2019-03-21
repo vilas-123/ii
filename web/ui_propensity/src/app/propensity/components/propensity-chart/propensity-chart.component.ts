@@ -231,8 +231,10 @@ export class PropensityChartComponent implements OnInit {
       this.checkRatingArr.push(obj);
     }
 
+    if(this.checkRatingArr.length){
+      this.marketingService.sendInit({"accounts_view": this.checkRatingArr});
+    }
 
-    this.marketingService.sendInit({"accounts_view": this.checkRatingArr});
 
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();

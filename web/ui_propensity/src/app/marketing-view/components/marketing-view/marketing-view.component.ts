@@ -68,7 +68,7 @@ export class MarketingViewComponent implements OnInit {
   //get marketing data
   getMarketingData(filters= <any>{}){
 
-    console.log("filters", filters, this.selectedButtons);
+    console.log("filters", filters);
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
     console.log("filters", newSelectedFilets);
     this.marketingService.sendInit({"filters": newSelectedFilets});
@@ -243,6 +243,7 @@ export class MarketingViewComponent implements OnInit {
     if(!this.common.isEmpty(data)){
       this.disableDownload = (data.is_multiple) ? false : true;
     }
+
   }
 
   //show chart div

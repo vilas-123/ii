@@ -145,6 +145,8 @@
                         [class]="(chartFlag == 'propensity_grid') ? 'text-left' : 'count-text'" *ngIf="matrixData[yAxis[i]]">
                         <!-- {{yAxis[i]}}{{j}} -->
 
+
+
                         <span *ngFor="let row of matrixData[yAxis[i]][j]">
 
                             <span class="ui label customdiv" suiPopup
@@ -170,7 +172,11 @@
                                     'color': row.color == 'red' ? '#333' :
                                     (row.color == 'green' ? '#333' : '#333')}">
                                     {{ row.product | words : 2 : ' ...'}}
+
                                 </span>
+                                <sui-checkbox (click)="sendCheckedData($event, yAxis[i], j)" class="ict-checkbox">
+
+                                </sui-checkbox>
                             </span>
 
                             <ng-template let-popup #popupTemplate>

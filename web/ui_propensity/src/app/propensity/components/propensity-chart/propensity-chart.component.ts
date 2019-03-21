@@ -44,6 +44,7 @@ export class PropensityChartComponent implements OnInit {
   hideModifyFrom = true;
   chartFlag = "";
   getMarketingSubscription: Subscription;
+  checkRatingArr = <any>[];
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
@@ -194,8 +195,8 @@ export class PropensityChartComponent implements OnInit {
 
   sendFilterData(event, icp_rating, engagement_rating){
     event.preventDefault();
-    if(this.chartFlag == "marketing_view"){
-      this.marketingService.sendInit({"accounts_view": { "icp_rating":icp_rating, "engagment_rating":engagement_rating}});
+    if(this.chartFlag == "marketing_view" && event.target.className == "count-text"){
+      this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}]});
 
       if(this.getMarketingSubscription){
         this.getMarketingSubscription.unsubscribe();
@@ -203,13 +204,47 @@ export class PropensityChartComponent implements OnInit {
 
       this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
           (msg: any)  => {
-            console.log("marketing data======>", msg);
             if(!this.common.isEmpty(msg)){
+              msg['is_multiple'] = (this.checkRatingArr.length) ? true : false;
+              msg['show_accounts'] = true;
               this.accountsData.emit(msg);
             }
           });
 
     }
+  }
+
+  sendCheckedData(event, icp_rating, engagement_rating){
+    event.preventDefault();
+
+    let obj = <any>{};
+    obj = { "icp_rating":icp_rating, "engagment_rating":engagement_rating};
+
+    //create checked checkbox array
+    let checkedObjIndex = this.checkRatingArr.findIndex(o => (o.icp_rating == icp_rating) && (o.engagment_rating == engagement_rating)); //find index of object in checkRatingArr
+    if(checkedObjIndex != -1){
+      //if object present in array remove element from array
+      this.checkRatingArr.splice(checkedObjIndex, 1);
+    } else {
+      //add elemnet in array
+      this.checkRatingArr.push(obj);
+    }
+
+
+    this.marketingService.sendInit({"accounts_view": this.checkRatingArr});
+
+    if(this.getMarketingSubscription){
+      this.getMarketingSubscription.unsubscribe();
+    }
+
+    this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
+        (msg: any)  => {
+          if(!this.common.isEmpty(msg)){
+            msg['is_multiple'] = (this.checkRatingArr.length) ? true : false;
+            msg['show_accounts'] = false;
+            this.accountsData.emit(msg);
+          }
+        });
   }
 
 }

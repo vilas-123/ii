@@ -40,7 +40,7 @@ class GeographicReceiver():
                 if current_time-last_crawled_time < self.recrawl_threshold:
                     crawl_status = False
         except Exception as e:
-            self.log_traceback(e)
+            self.log_traceback(traceback.format_exc())
         return crawl_status
 
     def receptionist(self, instant, diary):
@@ -68,7 +68,7 @@ class GeographicReceiver():
             diary["unique_id"] = str(instant["socket_id"]) +"_"+ str(instant["timestamp"])
             print ("Request : ", diary["company_name"])
         except Exception as e:
-            self.log_traceback(e)
+            self.log_traceback(traceback.format_exc())
 
     def confirm_crawl(self,diary):
         crawl = True
@@ -82,7 +82,7 @@ class GeographicReceiver():
             }
             crawl = json.loads(self.gm_client.submit_job('redis_handler', json.dumps(diary_),background = False).result)
         except Exception as e:
-            self.log_traceback(e)
+            self.log_traceback(traceback.format_exc())
             crawl = True
         return crawl
 
@@ -97,7 +97,7 @@ class GeographicReceiver():
             }
             self.gm_client.submit_job('redis_handler', json.dumps(diary_),background = True)
         except Exception as e:
-            self.log_traceback(e)
+            self.log_traceback(traceback.format_exc())
 
     def redis_interface(self,diary):
         redis_key = diary["company_id"] + "_" + diary["module_name"]
@@ -110,7 +110,7 @@ class GeographicReceiver():
                 crawl_status_list = all(list(map(lambda v : self.retreiveCrawlStatus(v), diary["redis_data"]["crawled_timestamp_dict"].values())))
             diary["crawl_status_list"].append(crawl_status_list)
         except Exception as e:
-            self.log_traceback(e)
+            self.log_traceback(traceback.format_exc())
 
     def mongo_interface(self, diary):
         sources = []
@@ -125,7 +125,7 @@ class GeographicReceiver():
                 "company_id": diary["company_id"]}),background = False).result)
             if mongo_status:
                 map(lambda d: (sources.append(d["source_name"]),
-                               relevancy_checked.append( False if d["relevancy_checked"] == self.relevancy_checked else True),
+                               relevancy_checked.append( False if d.get("relevancy_checked",0) == self.relevancy_checked else True),
                                crawled_timestamp_dict.update({d["source_name"]:d["crawled_timestamp"]}))
                 ,mongo_status)
                 if any(relevancy_checked): #very Important dont remove
@@ -134,7 +134,7 @@ class GeographicReceiver():
                 crawl_status_list = all(list(map(lambda v : self.retreiveCrawlStatus(v), crawled_timestamp_dict.values())))
                 diary["mongo_status"] = True
         except Exception as e:
-            self.log_traceback(e)
+            self.log_traceback(traceback.format_exc())
         diary["crawl_status_list"].append(crawl_status_list)
         diary["no_record_sources"] = list(set(self.source_names).difference(set(sources)))
 

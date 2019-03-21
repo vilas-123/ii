@@ -8,6 +8,7 @@ from socketIO_client import SocketIO
 from datetime import datetime, timedelta
 from gearman import GearmanClient, GearmanWorker
 from tatabot.extractor.add_new_sfdc_companies import AddResolution
+from helper.cleaner import Cleaner
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class IntentData(object):
@@ -20,6 +21,8 @@ class IntentData(object):
         else:
             mongo_conn = MongoClient()
         self.resolution_obj = AddResolution()
+        #for getting company_stripped_name
+        self.cleaner_obj = Cleaner()
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.blended_intent_collection = mongo_conn["tata_sfdc_data"]["blended_intent"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
@@ -93,9 +96,17 @@ class IntentData(object):
         try:
             mongo_list = []
             blended_dict = {}
-            company_dict = json_data["company_data"][0]
+            if json_data.get("icp_sender_call",False):
+                company_dict = {}
+                company_dict["SFAccounts_Id"] = json_data["sfdc_id"]
+                company_dict["SFAccounts_Name"] = json_data["account_name"]
+                company_dict["company_name"] = json_data["account_name"]
+                company_dict["stripped_name"] = self.cleaner_obj.synonymsMatch(json_data["account_name"], True)
+            else:
+                company_dict = json_data["company_data"][0]
             if company_dict:
                 matched_docs = []
+                #account_id_c = instant["account_id"]
                 account_id_c = self.sfaccounts_collection.find_one({"Id": company_dict["SFAccounts_Id"]},{"Account_ID__c":1,"_id":0})["Account_ID__c"]
                 matched_docs = list(self.blended_intent_collection.find({"ID": account_id_c}))
                 if matched_docs: print "\tMatched by account_id_c"
@@ -130,6 +141,11 @@ class IntentData(object):
             json_data["source_name"] = "blended_intent"
             self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(json_data), background=True)
             print "Call to icp_prediction accumulator"
+
+        elif json_data.get("icp_sender_call",False):
+            print "Data To ICP SENDER"
+            return json.dumps({"blended_intent":intent_data}) if intent_data else json.dumps({"blended_intent":{"intent_data":{}}})
+
         elif json_data.get("salesforce_call", False):
             data_to_send = {
                 "sId":json_data["socket_id"],
@@ -142,9 +158,10 @@ class IntentData(object):
                 "uId":json_data['socket_id'],
                 "opportunity_data":{"blended_intent":intent_data}
             }
+
             self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
             print "Call to opportunity accumulator"
-        print "-----"*15
+            print "-----"*15
         return json.dumps({})
 
     def dates_to_week(self, data):

@@ -177,11 +177,12 @@ class ICP_DATA(object):
                     topic_num = "Topic3"
                     final_list,category_prior_list = self.blendedProductFilter(product_list,final_list,category,product_mapping_dict,category_prior_list,all_topic_flag,topic_num)
             elif segment.upper()=="MES":
-                category = "media"
+                category = "Media"
                 list_topic = ['broadcast','content delivery network (cdn)','high definition (hd)','live streaming',
                               'managed video delivery','quad high definition (qhd)','rich media','television','television production',
                               'ultra high definition (uhd)']
-                category_list = [d for d in product_list if str(d['intent_category']).lower()==str(category)]
+                map(lambda d: d.update({'intent_category' : d['intent_category'].title()}),product_list)
+                category_list = [d for d in product_list if str(d['intent_category'])==str(category)]
                 category_prior_list.append({category:list_topic})
                 final_list = [d for d in category_list if str(d["intent_topic"]).lower() in list_topic]
                 final_list = sorted(final_list, key=lambda k: k['intent_topic'])
@@ -485,11 +486,10 @@ class ICP_DATA(object):
                 diary["response"][erg_product["Product"]].append(
                     {"key":"Engagment_rating","value": self.engagment_rating(diary["response"][erg_product["Product"]])}
                 )
-            else:
-                category_score_priority.update({
-                    "star" : star,"total_score" : score,
-                })
-                diary["response"][erg_product["Product"]] = category_score_priority
+            category_score_priority.update({
+                "star" : star,"total_score" : score,
+            })
+            diary["score_sheet"][erg_product["Product"]] = category_score_priority
         except Exception:
             print traceback.format_exc()
 
@@ -624,10 +624,12 @@ class ICP_DATA(object):
         try:
             data_to_mongo = {
                 "operation" : "storeIcpData",
-                "collection_name" : "icp_fitment" if ASMI_FLOW_CALL else "icp_fitment_dump",
+                "collection_name" : ["icp_fitment","icp_fitment_backend"] if ASMI_FLOW_CALL else "icp_fitment_backend",
                 "sfdc_name" :  diary["sfdc_name"],
                 "sfdc_id" : diary["sfdc_id"],
                 "response" : data_to_send if ASMI_FLOW_CALL else diary["response"] ,
+                "score_sheet" : diary["score_sheet"],
+                "execution_type" : diary["execution_type"],
                 "icp_data" : diary["icp_prediction"]["icp_data"],
                 "region" : diary["icp_prediction"]["icp_data"]["hq_region"],
                 "segment" : diary["icp_prediction"]["icp_data"].get("segment",""),
@@ -661,17 +663,31 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
 
-    def getAsmiDataFromMongo(self,account_id):
-        mongo_data = {}
+    def get_Asmi_BI_SFDC_DataFromMongo(self,instant,diary):
         try:
-            mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
-                "collection_name" : "icp_asmi_data",
-                "operation":"getAsmiIcpData",
-                "account_id":account_id,
-                }),background = False).result)
+            # mongo_data_asmi = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+            #         "collection_name" : "icp_asmi_data",
+            #         "operation":"getAsmiIcpData",
+            #         "account_id":instant["account_id"],
+            #         }),background = False).result)
+            # if mongo_data_asmi and mongo_data_asmi["asmi_data"]:
+            #     diary["icp_prediction"].update(mongo_data_asmi["asmi_data"])
+            mongo_data_sfdc = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                    "operation":"getICPData",
+                    "account_name": instant["account_name"],
+                    "account_id" : instant["account_id"],
+                    "icp_sender_call": True
+                    }),background = False).result)
+            if mongo_data_sfdc: diary["icp_prediction"].update(mongo_data_sfdc)
+            mongo_data_bi = json.loads(self.gm_client.submit_job("get_blended_intent", json.dumps({
+                "sfdc_id": diary["icp_prediction"]["sfdc_id"],  #sfdc_id comes after getICPData operation
+                "account_name": instant["account_name"],
+                "icp_sender_call" : True
+            }),background=False).result)
+            if mongo_data_bi: diary["icp_prediction"].update(mongo_data_bi)
         except Exception:
-            print traceback.format_exc()
-        return mongo_data
+            exception_import_pdb(diary,"get_Asmi_BI_SFDC_DataFromMongo")
+        
 
 class ICP_RULES(object):
     def __init__(self):
@@ -1469,29 +1485,29 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             # print "--++---"*7
             if segment in ["Enterprise","GVS","Next - Gen"] or (segment in ["Service Provider"] and not self.is_sp_teleco_account(diary)):
                 # print "RULE BASED FITMENT CALCULATION : "
+                diary["execution_type"] = "RULE BASED FITMENT CALCULATION" 
                 for erg_product in list(self.icp_consolidated):
                     if self.region_match_status(diary,erg_product):
                         rulebase_score = {}
                         applicable_rules,rules_blank_cond= self.rulesExtractor(erg_product)
-                        # print "--P---",erg_product["Product"], " -->>-- ",erg_product["Region"]
-                        # print "--select--",json.dumps(applicable_rules,indent =4 )
                         for each_applicable in applicable_rules:
                             self.applicable_rules_map[each_applicable](diary,dict(erg_product),rulebase_score)
                         score,rulebase_score_ = self.return_icp_score(rulebase_score)
-                        # print "score :",score
                         star = self.return_icp_star(erg_product,score)
-                        # print "Star :",star
-                        # print json.dumps(rulebase_score, indent =2)
-                        if star != "0":
-                            self.gen_response(diary,erg_product,star, score,rulebase_score_)
-                        if float(score):FOUND.append(True)
-
+                        # print json.dumps({
+                        #     "PRODUCT--" : erg_product["Product"],"REGION--" : erg_product["Region"],
+                        #     "--SELECT--" : applicable_rules,
+                        #     "--RULEBASE_SCORE--":rulebase_score # "--SCORE--" : score ,"--STAR--" : star,
+                        # })
+                        if star != "0": self.gen_response(diary,erg_product,star, score,rulebase_score_)
+                        if float(score): FOUND.append(True)
                 data_to_send["propensity_grid_matrix"] = {
                     "x": 3,
                     "y": 3
                 }
             elif segment in ["MES","Service Provider"]:
-                print "SUGGESTED FITMENT"
+                # print "SUGGESTED FITMENT"
+                diary["execution_type"] = "SUGGESTED FITMENT" 
                 for p_name,p_bool in diary["icp_prediction"]["icp_data"].get('suggested_products',{}).items():
                     FOUND.append(True)
                     erg_product = {"Product" : p_name}
@@ -1531,7 +1547,9 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"],
             "icp_prediction" :dict(instant["icp_prediction"]),
-            "response" : {}
+            "response" : {},
+            "score_sheet" : {},
+            "execution_type" : ""
         }
         data_to_send = {}
         print json.dumps({
@@ -1547,10 +1565,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             self.modify_blended_intent(diary, data_to_send)
             self.modify_icp_data(diary)
             self.icp_fitment(diary,data_to_send)
-            # data_to_send["product_propensity_grid"] = self.modify_data(diary["response"])
             self.storeInMongo(diary,data_to_send)
         try:
-            # print "==matrix==>", json.dumps(data_to_send.get("propensity_grid_matrix",{}), indent =2)
             if "response_to" not in instant:
                 data_to_send["account_id"] = instant["sfdc_id"]
                 data_to_send = self.get_data_requests(instant, data_to_send)
@@ -1573,55 +1589,40 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
         mongo_data = []
         # account_id = 0
         if True:
-            try:
-                mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
-                    "operation":"getICPALLData",
-                    }),background = False).result)
-            except Exception:
-                print traceback.format_exc()
+            mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "operation":"getICPALLData",
+                }),background = False).result)
         if False:
             mongo_data = [{"ict_spending__mn": "1057", "no_of_offices_in_india": "92", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000BWirr", "no_of_offices_in_australia": "0", "no_of_offices_in_singapore": "0", "hq_region": "India", "no_of_offices_in_france": "0", "global_250": "No", "total_no_of_offices": "132", "no_of_offices_in_japan": "0", "europe_region_presence_no_of_offices": "0", "hq_country": "India", "no_of_countries": "46", "am_region": "India", "et500_yes_no": "Yes", "no_of_offices_in_rest_of_europe": "0", "remarks": "", "no_of_offices_in_hongkong": "0", "segment": "Enterprise", "account_name": "Tata Consultancy Services", "account_rtm": "Top X", "salesgroup": "Tata Consultancy Services Limited", "local_country": "India", "local_region": "India", "employees": "400875", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "16966", "no_of_offices_in_nordics": "0", "filename": "Global_India Research_Merged_DeliveryFile_120218", "no_of_offices_in_uk": "0", "no_of_offices_in_rest_of_apac": "0", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "0", "industry": "Information Technology", "no_of_offices_in_germany": "0"}]
-        if mongo_data:
-            for instant in tqdm(mongo_data,total=len(mongo_data)):
-                # account_id += 1
-                # instant["account_id"] = account_id
-                # instant["segment"] = "Enterprise"
-                # instant["account_rtm"] = ""
-                diary = {
-                    "icp_prediction" : {
-                        "icp_data" : instant
-                    },
-                    "response" : {},
-                    "sfdc_name" :  instant["account_name"],
-                    "sfdc_id" : instant["account_id"],
-                }
-                mongo_data_ = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
-                    "operation":"getICPData",
-                    "account_name": instant["account_name"],
-                    "account_id" : instant["account_id"],
-                    "icp_sender_call": True
-                    }),background = False).result)
-                if mongo_data_:
-                    diary["icp_prediction"].update(mongo_data_)
-                blended_intent_data = json.loads(self.gm_client.submit_job("get_blended_intent", json.dumps({
-                    "sfdc_id": diary["icp_prediction"]["sfdc_id"],  #sfdc_id comes after getICPData operation
-                    "account_name": instant["account_name"],
-                    "icp_sender_call" : True
-                }),background=False).result)
-                diary["icp_prediction"].update(blended_intent_data)
-                # icp_asmi = self.getAsmiDataFromMongo(instant["account_id"])
-                # if icp_asmi and icp_asmi["asmi_data"]:
-                #     diary["icp_prediction"].update(icp_asmi["asmi_data"])
-                try:
-                    data_to_send = {}
-                    self.modify_icp_data(diary)
-                    if MARKETING_VIEW_PAGE:self.modify_blended_intent(diary, data_to_send)
-                    self.icp_fitment(diary,data_to_send)
-                    self.storeInMongo(diary,data_to_send)
-                except Exception:
-                    exception_import_pdb(diary,"STATUS DUMPER")
-            # print "NO_DATA_ACCOUTS : ",self.NO_DATA_ACCOUTS
-            # print "NO_DATA_ACCOUTS_DETAILS : ",self.NO_DATA_ACCOUTS_DETAILS
+        for instant in tqdm(mongo_data,total=len(mongo_data)):
+            # account_id += 1
+            # instant["account_id"] = account_id
+            # instant["segment"] = "Enterprise"
+            # instant["account_rtm"] = ""
+            print json.dumps({
+                "ACCOUNT--" : instant["account_name"],
+                "ID--" : instant["account_id"]
+            })
+            diary = {
+                "icp_prediction" : {"icp_data" : instant},
+                "response" : {},
+                "score_sheet" : {},
+                "execution_type" : "",
+                "blended_intent" : {},
+                "sfdc_id" : instant["account_id"],
+                "sfdc_name" :  instant["account_name"]
+            }
+            try:
+                data_to_send = {}
+                self.get_Asmi_BI_SFDC_DataFromMongo(instant,diary)
+                self.modify_icp_data(diary)
+                if MARKETING_VIEW_PAGE:self.modify_blended_intent(diary, data_to_send)
+                self.icp_fitment(diary,data_to_send)
+                self.storeInMongo(diary,data_to_send)
+            except Exception:
+                exception_import_pdb(diary,"STATUS DUMPER")
+        # print "NO_DATA_ACCOUTS : ",self.NO_DATA_ACCOUTS
+        # print "NO_DATA_ACCOUTS_DETAILS : ",self.NO_DATA_ACCOUTS_DETAILS
 
 if __name__ == '__main__':
     if ASMI_FLOW_CALL:

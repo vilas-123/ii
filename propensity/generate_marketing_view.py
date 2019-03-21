@@ -176,12 +176,42 @@ class MarketingWorker(object):
                     i["related_opp_in_pipeline"] = "no"
                     final_data.append(i)
 
-            # final_data = self.add_sfdc_fields(final_data)
+            final_data = self.add_sfdc_fields(final_data)
         except Exception as e:
             print "Error in getMongoData:\n", traceback.format_exc(),e
         return final_data
 
     def add_sfdc_fields(self, final_data):
+        print "Adding Account owner names..."
+        try:
+            account_ids = list(set(map(lambda x:x["sfdc_id"],final_data)))
+            mongo_doc = list(self.sfdeals_collection.aggregate([
+                {"$match":{"AccountId":{"$in":account_ids}}},
+                {"$group":{
+                    "_id":"$AccountId",
+                    "account_owners":{"$push":{"name":"$Account_Owner__c","last_modified_date":"$LastModifiedDate"}}
+                    }},
+                {"$unwind":"$account_owners"},
+                {"$sort":{"account_owners.last_modified_date":-1}},
+                {"$group": {
+                    "_id": "$_id",
+                    "account_owners":{"$push":"$account_owners"}
+                }},
+                {"$addFields":{
+                    "recent_owner":{"$arrayElemAt":["$account_owners",0]}
+                    }
+                },
+                {"$project":{
+                    "_id":0,
+                    "account_id":"$_id",
+                    "recent_owner":{"$ifNull":["$recent_owner.name",""]}
+                    }}
+                ]))
+            account_owners_mapping = dict(map(lambda x:(x['account_id'],x["recent_owner"]),mongo_doc))
+            for each in final_data:
+                each["account_owner"] = account_owners_mapping.get(each.get("sfdc_id",""),"")
+        except Exception as e:
+            print "Error in add_sfdc_fields:\n", traceback.format_exc(), e
         return final_data
 
     def storeData(self, data, redis_key):
@@ -252,7 +282,7 @@ class MarketingWorker(object):
             data = sorted(data, key=lambda x:x.get("sfdc_name"))
             print "Accounts Count:", len(data)
             field_name_map = {"sfdc_id": "Account ID", "sfdc_name": "Account Name", "rtm":"RTM"}
-            ordered_columns = ["sfdc_id", "sfdc_name", "region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
+            ordered_columns = ["sfdc_id", "sfdc_name", "account_owner", "region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
             data = map(lambda x:OrderedDict(map(lambda k:(field_name_map.get(k,k), x[k]),ordered_columns)), data)
             if data:
                 df = pd.DataFrame(data)

@@ -630,7 +630,7 @@ class ICP_DATA(object):
                 "collection_name" : ["icp_fitment","icp_fitment_backend"] if ASMI_FLOW_CALL else "icp_fitment_backend",
                 "sfdc_name" :  diary["sfdc_name"],
                 "sfdc_id" : diary["sfdc_id"],
-                "response" : data_to_send if ASMI_FLOW_CALL else diary["response"] ,
+                "response" : data_to_send,
                 "score_sheet" : diary["score_sheet"],
                 "execution_type" : diary["execution_type"],
                 "icp_data" : diary["icp_prediction"]["icp_data"],

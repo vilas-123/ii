@@ -77,7 +77,7 @@ export class MarketingViewComponent implements OnInit {
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
-          // console.log("msg111====>", msg);
+          console.log("msg111====>", msg);
           this.showMarketingLoader = false;
           if(!this.common.isEmpty(msg)){
             this.marketingData = msg;//get data
@@ -89,13 +89,8 @@ export class MarketingViewComponent implements OnInit {
               this.createButtons(this.marketingData.marketing_view_data.selected_filters);
             }
 
-            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.account_counts) && this.marketingData.marketing_view_data.account_counts.length){
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('account_counts')){
               this.chartData = this.marketingData.marketing_view_data.account_counts;
-              this.chartData['flag'] = 'marketing_view';
-              this.chartData['checkRatingArr'] = <any>[];
-            } else {
-              // console.log("chart data", this.chartData);
-              this.chartData = {};
               this.chartData['flag'] = 'marketing_view';
               this.chartData['checkRatingArr'] = <any>[];
             }

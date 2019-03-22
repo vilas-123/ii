@@ -152,9 +152,9 @@ export class PropensityChartComponent implements OnInit {
       this.checkRatingArr = this.chartData['checkRatingArr'];
     }
 
-    if (!this.common.isEmpty(this.setChartData)) {
+    // if (!this.common.isEmpty(this.setChartData)) {
       this.chartinIt(this.setChartData);
-    }
+    // }
 
   }
 

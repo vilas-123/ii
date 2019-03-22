@@ -50,10 +50,11 @@ class Propensity(object):
             json_data["propensity_data"]["sfdc_widgets"] = propensity_data
             self.gm_client.submit_job("propensity_page_accumulator", json.dumps(json_data), background=True)
             print "Call to propensity_accumulator"
-            print "------"*15
         else:
-            # need to add socket emit call to render 404 HTML
-            print "Account ID does not exists"
+            # socket emit call to render 404 HTML
+            print "Account ID does not exists: ", json_data.get("account_id","")
+            socketIO.emit("page_not_found",{"sId":json_data["uId"]})
+        print "------"*15
         return json.dumps({})
 
     def get_products_lob(self, account_id):

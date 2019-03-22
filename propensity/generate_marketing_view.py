@@ -89,7 +89,7 @@ class MarketingWorker(object):
                     "rtm": {"$ifNull":["$account_data.Account_RTM__c",""]},
                     "icp_rating": {"$ifNull":["$marketing_view_data.v.icp_rating","0"]},
                     "engagment_rating": {"$ifNull":["$marketing_view_data.v.engagment_rating","0"]},
-                    "related_qualified_lead": {"$ifNull":[{"$toLower":"$tooltip_data.Related Qualified Lead?"},"no"]},
+                    "related_qualified_lead_from_marketing?": {"$ifNull":[{"$toLower":"$tooltip_data.Related Qualified Lead?"},"no"]},
                     "intent_status": {"$arrayElemAt":[{"$split":[{"$ifNull":["$tooltip_data.Degree of Account's focus","Unestablished"]},":"]},0]}
                 }}
                 ]))
@@ -111,13 +111,13 @@ class MarketingWorker(object):
                     }
                 },
                 {"$addFields":{
-                    "past_success": {
+                    "past_success_in_the_product?": {
                         "$filter": {
                             "input": "$deals",
                             "as": "deals",
                             "cond": {"$in": ["$$deals.StageName", self.stage_mapping['closed won']]}
                             }},
-                    "related_opp_in_pipeline": {
+                    "related_opportunity_in_the_pipeline?": {
                         "$filter": {
                             "input": "$deals",
                             "as": "deals",
@@ -128,8 +128,8 @@ class MarketingWorker(object):
                     "_id":0,
                     "sfdc_id": "$_id.account_id",
                     "product_name": "$_id.product_name",
-                    "past_success":{"$cond":{'if':{"$gte": [{"$size":"$past_success"}, 1]}, 'then':"yes", "else": "no"}},
-                    "related_opp_in_pipeline":{"$cond":{"if":{"$gte": [{"$size":"$related_opp_in_pipeline"}, 1]}, "then":"yes", "else": "no"}},
+                    "past_success_in_the_product?":{"$cond":{'if':{"$gte": [{"$size":"$past_success_in_the_product?"}, 1]}, 'then':"yes", "else": "no"}},
+                    "related_opportunity_in_the_pipeline?":{"$cond":{"if":{"$gte": [{"$size":"$related_opportunity_in_the_pipeline?"}, 1]}, "then":"yes", "else": "no"}},
                    }}
                 ],allowDiskUse=True))
         except Exception as e:
@@ -149,7 +149,7 @@ class MarketingWorker(object):
             for x,y in itertools.groupby(sorted(sfdeals,key=lambda x: (x['sfdc_id'],x['product_name'])),lambda x: (x['sfdc_id'],x['product_name'])):
                 if x[1]:
                     grouped_list = list(y)
-                    temp = {k:"yes" if any([True if each[k].lower() == 'yes' else False for each in grouped_list]) else "no" for k in ["past_success","related_opp_in_pipeline"]}
+                    temp = {k:"yes" if any([True if each[k].lower() == 'yes' else False for each in grouped_list]) else "no" for k in ["past_success_in_the_product?","related_opportunity_in_the_pipeline?"]}
                     temp["product_name"], temp["sfdc_id"], temp["sfdeals"] = x[1],x[0], grouped_list
                     grouped_sfdeals.append(temp)
         except Exception as e:
@@ -172,8 +172,8 @@ class MarketingWorker(object):
                     del i["sfdeals"]
                     final_data.append(i)
                 elif set(["icp_rating"]) <= set(i.keys()):
-                    i["past_success"] = "no"
-                    i["related_opp_in_pipeline"] = "no"
+                    i["past_success_in_the_product?"] = "no"
+                    i["related_opportunity_in_the_pipeline?"] = "no"
                     final_data.append(i)
 
             final_data = self.add_sfdc_fields(final_data)
@@ -328,9 +328,9 @@ class MarketingWorker(object):
         try:
             if not json_data.get("accounts_view", {}):
                 default_yes_no_filters = {
-                    "past_success": "no",
-                    "related_qualified_lead": "no",
-                    "related_opp_in_pipeline": "no"
+                    "past_success_in_the_product?": "no",
+                    "related_qualified_lead_from_marketing?": "no",
+                    "related_opportunity_in_the_pipeline?": "no"
                     }
                 input_filters = dict(default_yes_no_filters, **json_data.get("filters",{}))
                 input_filters = dict(filter(lambda x:x[1], input_filters.items()))

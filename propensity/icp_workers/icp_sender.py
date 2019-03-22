@@ -489,6 +489,9 @@ class ICP_DATA(object):
             category_score_priority.update({
                 "star" : star,"total_score" : score,
             })
+            if "No. Of users" in category_score_priority:
+                category_score_priority["Employees"] = category_score_priority["No. Of users"]
+                del category_score_priority["No. Of users"]
             diary["score_sheet"][erg_product["Product"]] = category_score_priority
         except Exception:
             print traceback.format_exc()

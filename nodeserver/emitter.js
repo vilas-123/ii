@@ -334,6 +334,16 @@ io.sockets.on("connection", function(socket) {
      });
 
      /*
+     * this event added to render 404 not found HTML page when company_id / opportunity_id is incorrect
+     */
+     socket.on('page_not_found', function(data){
+         var socket_id = data.sId;
+         delete data.sId
+         console.log("404 ERROR: ", socket_id, data);
+         io_redis.to(socket_id).emit("page_not_found", data);
+     });
+
+     /*
      * this event added for send data overveiw tab on platform
      */
      socket.on('tata_overview', function(overview_data){

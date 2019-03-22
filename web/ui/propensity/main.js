@@ -5629,7 +5629,7 @@ var MarketingViewComponent = /** @class */ (function () {
     }
     MarketingViewComponent.prototype.ngOnInit = function () {
         this.sendTrackStatus();
-        this.getMarketingData();
+        this.getMarketingData(this.selectedFilters);
         this.winHT = window.innerHeight;
         this.winWT = window.innerWidth;
         this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -5655,9 +5655,8 @@ var MarketingViewComponent = /** @class */ (function () {
     MarketingViewComponent.prototype.getMarketingData = function (filters) {
         var _this = this;
         if (filters === void 0) { filters = {}; }
-        console.log("filters", filters);
+        this.setSelectedFilters();
         var newSelectedFilets = Object.assign(filters, this.selectedButtons);
-        console.log("filters", newSelectedFilets);
         this.marketingService.sendInit({ "filters": newSelectedFilets });
         if (this.getMarketingSubscription) {
             this.getMarketingSubscription.unsubscribe();
@@ -5672,9 +5671,10 @@ var MarketingViewComponent = /** @class */ (function () {
                     //create yes/no buttons
                     _this.createButtons(_this.marketingData.marketing_view_data.selected_filters);
                 }
-                if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.account_counts)) {
+                if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && _this.marketingData.marketing_view_data.hasOwnProperty('account_counts')) {
                     _this.chartData = _this.marketingData.marketing_view_data.account_counts;
                     _this.chartData['flag'] = 'marketing_view';
+                    _this.chartData['checkRatingArr'] = [];
                 }
             }
         });
@@ -5724,6 +5724,7 @@ var MarketingViewComponent = /** @class */ (function () {
         // this.filterValueList = Object.assign([], filters);
         this.fitersObj = data;
         if (!this.common.isEmpty(this.selectedFilters)) {
+            // console.log("not empty filters", this.selectedFilters);
             for (var subrow in this.selectedFilters) {
                 var value = this.selectedFilters[subrow];
                 var index = this.filterList.indexOf(subrow);
@@ -5753,20 +5754,31 @@ var MarketingViewComponent = /** @class */ (function () {
             }
         }
     };
+    MarketingViewComponent.prototype.setSelectedFilters = function () {
+        var _this = this;
+        var index = 0;
+        this.filterList.forEach(function (element) {
+            if (_this.common.isEmpty(_this.selectedFilters[element])) {
+                _this.selectedFilters[element] = [];
+            }
+            _this.selectedFilters[element] = _this.filterValueList[index];
+            index++;
+        });
+    };
     //when filter value changed
     MarketingViewComponent.prototype.changedMainValue = function (value, filterValue, i) {
-        console.log("changed value", value, filterValue, i, this.filterValueList);
+        // console.log("changed value", value, filterValue, i, this.filterValueList);
         this.filterValueList[i] = value;
         this.showMarketingLoader = true;
-        this.selectedFilters = {};
         this.setFilterValues();
         this.showChart = true;
         this.showAccountsTable = false;
-        console.log("selected filters", this.selectedFilters);
+        // console.log("selected filters", this.selectedFilters);
         this.getMarketingData(this.selectedFilters);
     };
     MarketingViewComponent.prototype.setFilterValues = function () {
         var _this = this;
+        this.selectedFilters = {};
         if (!this.common.isEmpty(this.marketingData.marketing_view_data.filters)) {
             var allFilters = this.marketingData.marketing_view_data.filters;
             var index = 0;
@@ -5776,9 +5788,7 @@ var MarketingViewComponent = /** @class */ (function () {
                         if (_this.common.isEmpty(_this.selectedFilters[key])) {
                             _this.selectedFilters[key] = [];
                         }
-                        if (variable != "All") {
-                            _this.selectedFilters[key].push(variable);
-                        }
+                        _this.selectedFilters[key].push(variable);
                     });
                 }
                 else {
@@ -5798,7 +5808,7 @@ var MarketingViewComponent = /** @class */ (function () {
     };
     //show accounts table div
     MarketingViewComponent.prototype.displayAccountsData = function (data) {
-        console.log("dataaaaaaaaaa", data);
+        // console.log("dataaaaaaaaaa", data);
         this.file_link = "";
         if (!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)) {
             this.accountsData = data.marketing_view_data.accounts_view.accounts;
@@ -5811,8 +5821,9 @@ var MarketingViewComponent = /** @class */ (function () {
             }
         }
         if (!this.common.isEmpty(data)) {
-            this.disableDownload = (data.is_multiple) ? false : true;
+            this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
         }
+        // console.log("ggggg", this.disableDownload, data.is_multiple);
     };
     //show chart div
     MarketingViewComponent.prototype.showChartData = function (event) {
@@ -5822,7 +5833,7 @@ var MarketingViewComponent = /** @class */ (function () {
     };
     //disable download
     MarketingViewComponent.prototype.disableDownloadLink = function (data) {
-        console.log("dddd", data);
+        // console.log("dddd",data);
         this.disableDownload = (data) ? true : false;
     };
     //clear filters
@@ -5871,7 +5882,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
 /* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
-/* harmony import */ var _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/marketing-view/marketing-view.component */ "./src/app/marketing-view/components/marketing-view/marketing-view.component.ts");
+/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
+/* harmony import */ var _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/marketing-view/marketing-view.component */ "./src/app/marketing-view/components/marketing-view/marketing-view.component.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -5882,8 +5894,9 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 
+
 var routes = [
-    { path: "marketing-view", component: _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_3__["MarketingViewComponent"] }
+    { path: "marketing-view", component: _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_4__["MarketingViewComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
 ];
 var MarketingViewRoutingModule = /** @class */ (function () {
     function MarketingViewRoutingModule() {
@@ -7297,9 +7310,12 @@ var PropensityChartComponent = /** @class */ (function () {
         }
         this.setChartData = {};
         this.setChartData = this.chartData;
-        if (!this.common.isEmpty(this.setChartData)) {
-            this.chartinIt(this.setChartData);
+        if (!this.common.isEmpty(this.chartData)) {
+            this.checkRatingArr = this.chartData['checkRatingArr'];
         }
+        // if (!this.common.isEmpty(this.setChartData)) {
+        this.chartinIt(this.setChartData);
+        // }
     };
     PropensityChartComponent.prototype.createMatrix = function (matData) {
         if (this.yAxislenght != 1) {
@@ -7319,11 +7335,12 @@ var PropensityChartComponent = /** @class */ (function () {
         return matData;
     };
     PropensityChartComponent.prototype.chartinIt = function (setChartData) {
+        this.matrixData = {};
         this.showStatusBar = false;
         var matData = {};
         matData = this.createMatrix(matData);
         for (var key in setChartData) {
-            if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag') {
+            if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag' && key != 'checkRatingArr') {
                 var tooltipData = (!this.common.isEmpty(setChartData[key].tooltip_data)) ? setChartData[key].tooltip_data : [];
                 var productName = (setChartData[key].hasOwnProperty('count')) ? setChartData[key]['count'].toString() : key;
                 matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({ "product": productName, "tooltip": tooltipData, 'color': setChartData[key].color });
@@ -7333,7 +7350,7 @@ var PropensityChartComponent = /** @class */ (function () {
                 this.chartFlag = setChartData[key];
             }
         }
-        console.log("matrixData", this.chartFlag);
+        // console.log("matrixData11", this.matrixData);
         this.showStatusBar = true;
     };
     PropensityChartComponent.prototype.sendFilterData = function (event, icp_rating, engagement_rating) {
@@ -7344,9 +7361,10 @@ var PropensityChartComponent = /** @class */ (function () {
             if (this.getMarketingSubscription) {
                 this.getMarketingSubscription.unsubscribe();
             }
+            // console.log("in filter");
             this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
                 if (!_this.common.isEmpty(msg)) {
-                    msg['is_multiple'] = (_this.checkRatingArr.length) ? true : false;
+                    msg['is_multiple'] = false;
                     msg['show_accounts'] = true;
                     _this.accountsData.emit(msg);
                 }
@@ -7356,33 +7374,36 @@ var PropensityChartComponent = /** @class */ (function () {
     PropensityChartComponent.prototype.sendCheckedData = function (event, icp_rating, engagement_rating) {
         var _this = this;
         event.preventDefault();
-        this.disableExcelDownloadLink.emit("true");
-        var obj = {};
-        obj = { "icp_rating": icp_rating, "engagment_rating": engagement_rating };
-        //create checked checkbox array
-        var checkedObjIndex = this.checkRatingArr.findIndex(function (o) { return (o.icp_rating == icp_rating) && (o.engagment_rating == engagement_rating); }); //find index of object in checkRatingArr
-        if (checkedObjIndex != -1) {
-            //if object present in array remove element from array
-            this.checkRatingArr.splice(checkedObjIndex, 1);
-        }
-        else {
-            //add elemnet in array
-            this.checkRatingArr.push(obj);
-        }
-        if (this.checkRatingArr.length) {
-            this.marketingService.sendInit({ "accounts_view": this.checkRatingArr });
-        }
-        if (this.getMarketingSubscription) {
-            this.getMarketingSubscription.unsubscribe();
-        }
-        this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
-            if (!_this.common.isEmpty(msg)) {
-                _this.disableExcelDownloadLink.emit("false");
-                msg['is_multiple'] = (_this.checkRatingArr.length) ? true : false;
-                msg['show_accounts'] = false;
-                _this.accountsData.emit(msg);
+        if ((event.target.className != "count-text" && event.target.className != "count-number")) {
+            this.disableExcelDownloadLink.emit("true");
+            var obj = {};
+            obj = { "icp_rating": icp_rating, "engagment_rating": engagement_rating };
+            //create checked checkbox array
+            var checkedObjIndex = this.checkRatingArr.findIndex(function (o) { return (o.icp_rating == icp_rating) && (o.engagment_rating == engagement_rating); }); //find index of object in checkRatingArr
+            if (checkedObjIndex != -1) {
+                //if object present in array remove element from array
+                this.checkRatingArr.splice(checkedObjIndex, 1);
             }
-        });
+            else {
+                //add elemnet in array
+                this.checkRatingArr.push(obj);
+            }
+            // console.log("in check data", this.checkRatingArr);
+            if (this.checkRatingArr.length) {
+                this.marketingService.sendInit({ "accounts_view": this.checkRatingArr });
+            }
+            if (this.getMarketingSubscription) {
+                this.getMarketingSubscription.unsubscribe();
+            }
+            this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
+                if (!_this.common.isEmpty(msg)) {
+                    _this.disableExcelDownloadLink.emit("false");
+                    msg['is_multiple'] = (_this.checkRatingArr.length) ? true : false;
+                    msg['show_accounts'] = false;
+                    _this.accountsData.emit(msg);
+                }
+            });
+        }
     };
     __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"])(),

@@ -147,6 +147,11 @@ export class PropensityChartComponent implements OnInit {
 
     this.setChartData = {};
     this.setChartData = this.chartData;
+
+    if(!this.common.isEmpty(this.chartData)){
+      this.checkRatingArr = this.chartData['checkRatingArr'];
+    }
+
     if (!this.common.isEmpty(this.setChartData)) {
       this.chartinIt(this.setChartData);
     }
@@ -172,11 +177,12 @@ export class PropensityChartComponent implements OnInit {
   }
 
   chartinIt(setChartData) {
+    this.matrixData = {};
     this.showStatusBar = false;
     let matData = {};
     matData = this.createMatrix(matData);
     for (const key in setChartData) {
-      if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag') {
+      if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag' && key != 'checkRatingArr') {
 
         let tooltipData = (!this.common.isEmpty(setChartData[key].tooltip_data)) ? setChartData[key].tooltip_data : [];
         let productName = (setChartData[key].hasOwnProperty('count')) ? setChartData[key]['count'].toString() : key;
@@ -190,11 +196,14 @@ export class PropensityChartComponent implements OnInit {
       }
 
     }
-    console.log("matrixData", this.chartFlag);
+
+    // console.log("matrixData11", this.matrixData);
+
     this.showStatusBar = true;
   }
 
   sendFilterData(event, icp_rating, engagement_rating){
+
     event.preventDefault();
     if(this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")){
       this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}]});
@@ -202,11 +211,11 @@ export class PropensityChartComponent implements OnInit {
       if(this.getMarketingSubscription){
         this.getMarketingSubscription.unsubscribe();
       }
-
+      // console.log("in filter");
       this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
           (msg: any)  => {
             if(!this.common.isEmpty(msg)){
-              msg['is_multiple'] = (this.checkRatingArr.length) ? true : false;
+              msg['is_multiple'] = false;
               msg['show_accounts'] = true;
               this.accountsData.emit(msg);
             }
@@ -216,39 +225,46 @@ export class PropensityChartComponent implements OnInit {
   }
 
   sendCheckedData(event, icp_rating, engagement_rating){
+
+
     event.preventDefault();
-    this.disableExcelDownloadLink.emit("true");
-    let obj = <any>{};
-    obj = { "icp_rating":icp_rating, "engagment_rating":engagement_rating};
+    if((event.target.className != "count-text" && event.target.className != "count-number")){
 
-    //create checked checkbox array
-    let checkedObjIndex = this.checkRatingArr.findIndex(o => (o.icp_rating == icp_rating) && (o.engagment_rating == engagement_rating)); //find index of object in checkRatingArr
-    if(checkedObjIndex != -1){
-      //if object present in array remove element from array
-      this.checkRatingArr.splice(checkedObjIndex, 1);
-    } else {
-      //add elemnet in array
-      this.checkRatingArr.push(obj);
-    }
+      this.disableExcelDownloadLink.emit("true");
+      let obj = <any>{};
+      obj = { "icp_rating":icp_rating, "engagment_rating":engagement_rating};
 
-    if(this.checkRatingArr.length){
-      this.marketingService.sendInit({"accounts_view": this.checkRatingArr});
-    }
+      //create checked checkbox array
+      let checkedObjIndex = this.checkRatingArr.findIndex(o => (o.icp_rating == icp_rating) && (o.engagment_rating == engagement_rating)); //find index of object in checkRatingArr
+      if(checkedObjIndex != -1){
+        //if object present in array remove element from array
+        this.checkRatingArr.splice(checkedObjIndex, 1);
+      } else {
+        //add elemnet in array
+        this.checkRatingArr.push(obj);
+      }
+
+      // console.log("in check data", this.checkRatingArr);
+
+      if(this.checkRatingArr.length){
+        this.marketingService.sendInit({"accounts_view": this.checkRatingArr});
+      }
 
 
-    if(this.getMarketingSubscription){
-      this.getMarketingSubscription.unsubscribe();
-    }
+      if(this.getMarketingSubscription){
+        this.getMarketingSubscription.unsubscribe();
+      }
 
-    this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
-        (msg: any)  => {
-          if(!this.common.isEmpty(msg)){
-            this.disableExcelDownloadLink.emit("false");
-            msg['is_multiple'] = (this.checkRatingArr.length) ? true : false;
-            msg['show_accounts'] = false;
-            this.accountsData.emit(msg);
-          }
-        });
+      this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
+          (msg: any)  => {
+            if(!this.common.isEmpty(msg)){
+              this.disableExcelDownloadLink.emit("false");
+              msg['is_multiple'] = (this.checkRatingArr.length) ? true : false;
+              msg['show_accounts'] = false;
+              this.accountsData.emit(msg);
+            }
+          });
+      }
   }
 
 }

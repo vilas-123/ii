@@ -42,7 +42,7 @@ export class MarketingViewComponent implements OnInit {
 
   ngOnInit() {
     this.sendTrackStatus();
-    this.getMarketingData();
+    this.getMarketingData(this.selectedFilters);
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -67,10 +67,8 @@ export class MarketingViewComponent implements OnInit {
 
   //get marketing data
   getMarketingData(filters= <any>{}){
-
-    console.log("filters", filters);
+    this.setSelectedFilters();
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
-    console.log("filters", newSelectedFilets);
     this.marketingService.sendInit({"filters": newSelectedFilets});
 
     if(this.getMarketingSubscription){
@@ -79,7 +77,7 @@ export class MarketingViewComponent implements OnInit {
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
-          console.log("msg111====>", msg);
+          // console.log("msg111====>", msg);
           this.showMarketingLoader = false;
           if(!this.common.isEmpty(msg)){
             this.marketingData = msg;//get data
@@ -91,9 +89,15 @@ export class MarketingViewComponent implements OnInit {
               this.createButtons(this.marketingData.marketing_view_data.selected_filters);
             }
 
-            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.account_counts)){
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.account_counts) && this.marketingData.marketing_view_data.account_counts.length){
               this.chartData = this.marketingData.marketing_view_data.account_counts;
               this.chartData['flag'] = 'marketing_view';
+              this.chartData['checkRatingArr'] = <any>[];
+            } else {
+              // console.log("chart data", this.chartData);
+              this.chartData = {};
+              this.chartData['flag'] = 'marketing_view';
+              this.chartData['checkRatingArr'] = <any>[];
             }
 
           }
@@ -147,11 +151,14 @@ export class MarketingViewComponent implements OnInit {
 
     }
 
+
+
     this.filterList = Object.assign([], filters);
     // this.filterValueList = Object.assign([], filters);
     this.fitersObj = data;
 
     if(!this.common.isEmpty(this.selectedFilters)){
+      // console.log("not empty filters", this.selectedFilters);
       for(let subrow in this.selectedFilters) {
           let value = this.selectedFilters[subrow];
           let index = this.filterList.indexOf(subrow);
@@ -168,6 +175,7 @@ export class MarketingViewComponent implements OnInit {
           }
       }
     } else {
+
       //set all for filters
       if(!this.common.isEmpty(data)){
         for(let i=0; i< this.filterList.length; i++){
@@ -178,23 +186,35 @@ export class MarketingViewComponent implements OnInit {
         }
       }
     }
+
+  }
+
+  setSelectedFilters(){
+    let index = 0;
+    this.filterList.forEach(element =>{
+      if(this.common.isEmpty(this.selectedFilters[element])){
+        this.selectedFilters[element] = [];
+      }
+      this.selectedFilters[element] = this.filterValueList[index];
+      index++;
+    });
   }
 
   //when filter value changed
   changedMainValue(value, filterValue, i) {
-    console.log("changed value", value, filterValue, i, this.filterValueList);
+    // console.log("changed value", value, filterValue, i, this.filterValueList);
     this.filterValueList[i]= value;
     this.showMarketingLoader = true;
-    this.selectedFilters = {};
     this.setFilterValues();
     this.showChart = true;
     this.showAccountsTable = false;
-    console.log("selected filters", this.selectedFilters);
+    // console.log("selected filters", this.selectedFilters);
 
     this.getMarketingData(this.selectedFilters);
   }
 
   setFilterValues(){
+    this.selectedFilters = {};
     if(!this.common.isEmpty(this.marketingData.marketing_view_data.filters)) {
       let allFilters = this.marketingData.marketing_view_data.filters;
       let index = 0;
@@ -205,9 +225,9 @@ export class MarketingViewComponent implements OnInit {
                 this.selectedFilters[key] = [];
               }
 
-              if(variable != "All"){
-                this.selectedFilters[key].push(variable);
-              }
+
+              this.selectedFilters[key].push(variable);
+
           });
         } else {
           //pushed all by default for filter value
@@ -223,7 +243,7 @@ export class MarketingViewComponent implements OnInit {
 
   //show accounts table div
   displayAccountsData(data){
-    console.log("dataaaaaaaaaa", data);
+    // console.log("dataaaaaaaaaa", data);
     this.file_link = "";
     if(!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)){
 
@@ -241,9 +261,9 @@ export class MarketingViewComponent implements OnInit {
     }
 
     if(!this.common.isEmpty(data)){
-      this.disableDownload = (data.is_multiple) ? false : true;
+      this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
     }
-
+    // console.log("ggggg", this.disableDownload, data.is_multiple);
   }
 
   //show chart div
@@ -255,7 +275,7 @@ export class MarketingViewComponent implements OnInit {
 
   //disable download
   disableDownloadLink(data){
-    console.log("dddd",data);
+    // console.log("dddd",data);
     this.disableDownload = (data) ? true : false;
   }
 

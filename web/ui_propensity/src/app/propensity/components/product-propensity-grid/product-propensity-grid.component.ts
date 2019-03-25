@@ -57,6 +57,7 @@ export class ProductPropensityGridComponent implements OnInit {
   accountsInfoArr: any = [];
   mainAccountsInfoArr: any = [];
   weeklyHasData: boolean = false;
+  vendorHasData: boolean = false;
   marketingHasData: boolean = false;
   marketingData: any = {};
   companiesArr: any = [{ "name": "Legend1", "class": this.activeProductCategory }, { "name": "Legend2", "class": this.activeProductCategory }];
@@ -388,7 +389,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
               }
 
-              if (!this.common.isEmpty(msg.mql_data) && (Object.keys(msg.mql_data).length >= 1)) {
+              if (!this.common.isEmpty(msg.mql_data) && ((Object.keys(msg.mql_data).length == 1) && Object.keys(msg.mql_data)[0] != 'data_requests')) {
                 this.mqlData = Object.assign({}, msg.mql_data);
                 this.setMQLData(this.mqlData);
                 this.mqlloader = false;
@@ -427,15 +428,17 @@ export class ProductPropensityGridComponent implements OnInit {
               }
 
               // to get vendor_data data
-              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && (Object.keys(msg.vendor_data).length >= 1)) {
+              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && ((Object.keys(msg.vendor_data).length == 1)) && Object.keys(msg.vendor_data)[0] != 'data_requests') {
                 this.vendorData = msg.vendor_data;
                 this.setVendorData(this.vendorData, false);
                 //show recommendation
                 this.hidevender = false;
                 this.showVendorLandscapeLoader = false;
+                this.vendorHasData = false;
                 this.checkReqData('Vendor Landscape');
               } else {
                 this.hidevender = true;
+                this.vendorHasData = true;
                 // this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data'});
                 if (!this.common.isEmpty(msg.vendor_data)
                   && !this.common.isEmpty(msg.vendor_data.data_requests)) {
@@ -452,9 +455,11 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.createContractTable(this.contracts_info_data);
                 this.hidecontractict = false;
                 this.showVendorLandscapeLoader = false;
+                this.vendorHasData = false;
                 this.checkReqData('Contracts Info');
               } else {
                 this.hidecontractict = true;
+                this.vendorHasData = true;
                 // this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
                 if (!this.common.isEmpty(msg.contracts_info)
                   && !this.common.isEmpty(msg.contracts_info.data_requests)) {

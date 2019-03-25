@@ -54,7 +54,6 @@ export class PropensityChartComponent implements OnInit {
                private opService: OpportunitiesService,
                private marketingService: MarketingService) { }
 
-
   ngOnInit() {
   }
 
@@ -207,7 +206,7 @@ export class PropensityChartComponent implements OnInit {
     event.preventDefault();
     if(this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")){
       this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}]});
-
+      this.common.accountsTableLoader = true;
       if(this.getMarketingSubscription){
         this.getMarketingSubscription.unsubscribe();
       }
@@ -217,6 +216,7 @@ export class PropensityChartComponent implements OnInit {
             if(!this.common.isEmpty(msg)){
               msg['is_multiple'] = false;
               msg['show_accounts'] = true;
+              this.common.accountsTableLoader = false;
               this.accountsData.emit(msg);
             }
           });

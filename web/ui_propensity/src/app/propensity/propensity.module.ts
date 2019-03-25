@@ -5,7 +5,7 @@ import { ProductPropensityGridComponent } from './components/product-propensity-
 import { RelationshipComponent } from './components/relationship/relationship.component';
 import { VendorLandscapeComponent } from './components/vendor-landscape/vendor-landscape.component';
 import { MarketingCampaignComponent } from './components/marketing-campaign/marketing-campaign.component';
-import { PropensityChartComponent } from './components/propensity-chart/propensity-chart.component';
+
 import { SharedModule } from '../shared/shared.module';
 import {SuiModule} from 'ng2-semantic-ui';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -34,7 +34,6 @@ import { TruncateModule } from 'ng2-truncate';
     RelationshipComponent,
     VendorLandscapeComponent,
     MarketingCampaignComponent,
-    PropensityChartComponent,
     PropensityHomeComponent
   ]
 })

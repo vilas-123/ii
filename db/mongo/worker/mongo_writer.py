@@ -152,17 +152,18 @@ class MongoWriter(object):
         return dump_status
 
     def storeIcpData(self, resp_obj):
-        company_id = resp_obj["sfdc_id"]
+        sfdc_id = resp_obj["sfdc_id"]
         collection_name = resp_obj["collection_name"]
-        source_collection = self.sfdc_db[str(collection_name)]
         dump_status = False
         try:
-            if "operation" in resp_obj:
-                del resp_obj["operation"]
-            if "collection_name" in resp_obj:
-                del resp_obj["collection_name"]
-            source_collection.update({"sfdc_id": company_id}, resp_obj, upsert = True)
-            print (resp_obj["sfdc_id"], ":==>> data inserted in mongo!")
+            if "operation" in resp_obj:del resp_obj["operation"]
+            if "collection_name" in resp_obj:del resp_obj["collection_name"]
+            if not isinstance(collection_name,list):
+                collection_name = [collection_name]
+            for each in collection_name:
+                source_collection = self.sfdc_db[str(each)]
+                source_collection.update({"sfdc_id": sfdc_id}, resp_obj, upsert = True)
+                print (resp_obj["sfdc_id"], ":==>> data inserted in mongo!")
             dump_status = True
         except Exception as e:
             self.log_traceback(e)

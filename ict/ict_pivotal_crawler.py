@@ -304,14 +304,15 @@ class IctPivotalCrawler(object):
             bySegement_data_found_status,byFunction_data_found_status = False,False
             if SFAccounts_Name:
                 spend_data = self.mongo_obj.getSpendViewDocument(SFAccounts_Name)
-                processICT_data = {k.lstrip('it_budget').rstrip('total').rstrip('_').replace('_','-'):v for k,v in spend_data.items() if k.startswith('it_budget_') and k.lstrip('it_budget').rstrip('total')}
-                processICT_data["it-budget"] = spend_data.get("it_budget_total","")
-                SpendView_bySegement, SpendView_byFunction = self.processICT(processICT_data)
-                bySegement_data_found_status,byFunction_data_found_status = False,False
-                if not self.dataCheckStatus(SpendView_bySegement): SpendView_bySegement = {}
-                else : bySegement_data_found_status = True
-                if not self.dataCheckStatus(SpendView_byFunction): SpendView_byFunction = []
-                else : byFunction_data_found_status = True
+                if spend_data:
+                    processICT_data = {k.lstrip('it_budget').rstrip('total').rstrip('_').replace('_','-'):v for k,v in spend_data.items() if k.startswith('it_budget_') and k.lstrip('it_budget').rstrip('total')}
+                    processICT_data["it-budget"] = spend_data.get("it_budget_total","")
+                    SpendView_bySegement, SpendView_byFunction = self.processICT(processICT_data)
+                    bySegement_data_found_status,byFunction_data_found_status = False,False
+                    if not self.dataCheckStatus(SpendView_bySegement): SpendView_bySegement = {}
+                    else : bySegement_data_found_status = True
+                    if not self.dataCheckStatus(SpendView_byFunction): SpendView_byFunction = []
+                    else : byFunction_data_found_status = True
             if "company_data" in json_data and json_data["company_data"] and "duns" in json_data["company_data"][0] and (not bySegement_data_found_status or not byFunction_data_found_status):
                 duns_id = json_data["company_data"][0]["duns"]
                 spend_data_,spend_country_data = self.arbiter(duns_id,recrawler_status)

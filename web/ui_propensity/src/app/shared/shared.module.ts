@@ -23,6 +23,8 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
 import { IctComponent } from '../company-details/components/ict/ict.component';
 import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
 import { AccountNameComponent } from '../home/components/account-name/account-name.component';
+import { PropensityChartComponent } from '../propensity/components/propensity-chart/propensity-chart.component';
+import { NotfoundComponent } from './components/notfound/notfound.component';
 
 
 @NgModule({
@@ -41,8 +43,8 @@ import { AccountNameComponent } from '../home/components/account-name/account-na
     PdfViewerModule,
     ChartsModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent],
   entryComponents: [ModalPopupComponent]
 })
 export class SharedModule {

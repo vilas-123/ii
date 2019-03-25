@@ -40,7 +40,10 @@ class PptSender(object):
                 result['data_changed'] = data_changed
                 if timestamp and ppt_path:
                     date_str = datetime.strftime(datetime.fromtimestamp(int(socket_data.get("timestamp"))),"%d %b, %Y at %I:%M %p")
-                    result['response'] = "A previous report was generated on " + date_str +". What would you like to do?"
+                    if result['data_changed']: 
+                        result['response'] = "A previous report was generated on " + date_str +". What would you like to do?"
+                    else: 
+                        result['response'] = "Click the button below to download the file."
                 else:
                     result['response'] = "No Generated Reports Found. Would you like to generate a report?"
 

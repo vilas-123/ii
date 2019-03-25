@@ -292,7 +292,7 @@ io.sockets.on("connection", function(socket) {
      });
 
      /*
-     * this event added for send propensity_grid_data on platform
+     * this event added to send propensity_grid_data on platform
      */
      socket.on('propensity_grid_data', function(propensity_grid_data){
          var socket_id = propensity_grid_data.sId
@@ -300,6 +300,15 @@ io.sockets.on("connection", function(socket) {
          io_redis.to(socket_id).emit("propensity_grid_data_to_ui", propensity_grid_data);
      });
 
+
+     /*
+     * this event added to send MarketingView data on platform
+     */
+     socket.on('marketing_view_data', function(marketing_view_data){
+         var socket_id = marketing_view_data.sId
+         delete marketing_view_data.sId
+         io_redis.to(socket_id).emit("marketing_view_data_to_ui", marketing_view_data);
+     });
 
      /*
      * this event added for send alexa OTP on platform
@@ -322,6 +331,16 @@ io.sockets.on("connection", function(socket) {
      socket.on('alexa_results', function(data){
          var socket_id = data.socket_id;
          io_redis.to(socket_id).emit("alexa_results", JSON.parse(data.data));
+     });
+
+     /*
+     * this event added to render 404 not found HTML page when company_id / opportunity_id is incorrect
+     */
+     socket.on('page_not_found', function(data){
+         var socket_id = data.sId;
+         delete data.sId
+         console.log("404 ERROR: ", socket_id, data);
+         io_redis.to(socket_id).emit("page_not_found", data);
      });
 
      /*

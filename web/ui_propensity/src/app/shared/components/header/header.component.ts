@@ -16,12 +16,12 @@ import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
 import { RecommendationService } from '../../services/recommendation/recommendation.service';
-declare function require(path: string); 
+declare function require(path: string);
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
 })
-export class HeaderComponent implements OnInit, OnDestroy{ 
+export class HeaderComponent implements OnInit, OnDestroy{
 
   @ViewChild(MailerComponent)
   private mailComp : MailerComponent;
@@ -32,7 +32,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showmsg:any = false;
   showcheckbox = false;
   opSubscription : Subscription;
-  opListSubscription : Subscription; 
+  opListSubscription : Subscription;
   opPrSubscription : Subscription;
   Subscription : Subscription;
   mailerpopup:boolean = false;
@@ -50,13 +50,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
   requestedCount = 0;
   // public url = 'http://35.230.19.148:7054/autocomplete';
   // public url = 'http://192.168.1.186:7054/autocomplete';
-  public url = 'https://asmiuat.com/autocomplete'; 
-  // public url = 'http://115.110.89.110:7054/autocomplete'; 
+  public url = 'https://asmiuat.com/autocomplete';
+  // public url = 'http://115.110.89.110:7054/autocomplete';
   public search = '';
   public size:ModalSize = ModalSize.Normal;
   AccessReqData:any[];
   AccessReqInterval: any;
   AccessReqDatatype:boolean = false;
+  showMarketingViewButton = true;
 
   constructor(
     private  router: Router,
@@ -88,7 +89,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
 
-  
+
 
   ngOnInit() {
     this.AccessReqData = [];
@@ -100,12 +101,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
         this.setReqCount(this.AccessReqData);
         if(this.AccessReqData.length > 0){
           this.AccessReqDatatype = true;
-        }     
+        }
       };
     }, 500);
 
     // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
-    
+
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
@@ -115,7 +116,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
          ).subscribe((event) => {
           //  console.log("events", event);
         let userData: any = this.common.getLocalData(0);
-        console.log("events",userData);
+        console.log("events11",userData);
         if(!this.common.isEmpty(userData)) {
             if(userData.usertype){
               this.userType = userData.usertype;
@@ -124,7 +125,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.emailerData = [];
               if (this.userType == "analyst") {
                   this.showSearchBar = true;
-                  
+
                   this.opListSubscription = this.opService.getEmailerList().subscribe((msg: any)  => {
                         this.mainLoader = false;
 
@@ -136,7 +137,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
                     this.opPrSubscription.unsubscribe();
                   }
                   this.opPrSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
-
                       this.mainLoader = false;
                       if(this.mailComp) {
                         this.mailComp.mainLoader = false;
@@ -162,38 +162,44 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     });
 
-
     this.emailerData = [];
-
-
-
 
     this.logo_path = require('../../../../assets/images/asmi-logo.png');
     this.userName = "A";
     this.router.events.subscribe(events => {
       if (events instanceof NavigationEnd) {
+
           let url = events.url;
           // this.location like : ('/team;id=33')
           this.isPropensityUrl =  (url.indexOf("propensity_home") !== -1);
-          
+
           ///// only for Propensity////////////////
             if((url.indexOf("home") !== -1)){
               this.router.navigate(['/']);
             }
           ////////////////////////////////////////
 
-          this.goToPropensityHome = (url.indexOf("propensity") !== -1);          
+          //show or hide marketing view button
+          if((url.indexOf("marketing-view") !== -1)){
+            this.showMarketingViewButton = false;
+          } else {
+            this.showMarketingViewButton = true;
+          }
+
+          this.goToPropensityHome = (url.indexOf("propensity") !== -1);
           if (url.indexOf("company-details") !== -1) {
               this.location = "company-details";
           }
           else if (url.indexOf("show-opportunities") !== -1) {
             this.location = "show-opportunities";
+          } else if (url.indexOf("marketing-view") !== -1) {
+            this.location = "marketing-view";
           } else {
               this.location = "";
           }
         }
       });
-  
+
   }
 
   setReqCount(arr){
@@ -277,7 +283,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // normal
 
   // sendQuery(query){
-    
+
   //   if(query) {
   //     this.search = query;
   //     this.common.changeMsgType(false)
@@ -292,14 +298,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
   //       this.headerService.sendQuery(data);
   //       this.router.navigate(['/home']);
   //     }
- 
+
   //   }
   // }
- 
+
 
   // only for Propensity
   sendQuery(query){
-    
+
     if(query) {
       console.log('send_query===>');
       this.headerService.setSendInit('searchCall');
@@ -310,9 +316,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
       let data = {"query": query,"page": 'propensity_page'};
       this.headerService.sendQuery(data);
       this.router.navigate(['/']);
- 
+
     }
-  } 
+  }
 
   //normal go to home
   // goToHome(){
@@ -324,7 +330,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   //     this.router.navigate(['/home']);
   //   }
   // }
- 
+
 
   // only for Propensity
   goToHome(){
@@ -365,6 +371,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
         .onDeny(result => console.log("---------deny", result));
     }
 
-
+    //redirect to marketing page
+    showMarketingData(){
+      this.router.navigate(['/marketing-view']);
+    }
 
 }

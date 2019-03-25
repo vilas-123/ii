@@ -483,7 +483,7 @@ class GeographicSender(object):
                     "channel" : each_instant["channel"],
                     "feedback_flag": False,
                     "update_flag": any(diary["data_changed"].values()),
-                    "grouped_socket_id": instant["response_to"]
+                    "grouped_socket_id":dict(map(lambda d: (d["socket_id"],d),instant["response_to"]))
                 }
                 diary["ppt_call_sent"] = True
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
@@ -516,12 +516,12 @@ class GeographicSender(object):
 
                 data_for_opp = {
                     "company_dict": each_instant["company_data"][0],
-                    "opportunity_page_data": each_instant.get("opportunity_page_data",{}),
+                    "redirect_page_data": each_instant.get("redirect_page_data",{}),
                     "geography_data": deepcopy(diary["geo_data"]),
                     "timestamp": each_instant["timestamp"],
                     "uId": each_instant["socket_id"],
                     }
-                if each_instant.get("opportunity_page_call", False):
+                if each_instant.get("redirect_page_name", "") == "opportunity_page":
                     self.gm_client.submit_job("geography_insights", json.dumps(data_for_opp), background=True)
                     print "\tCall to geography insights worker for opportunity page."
                 else:

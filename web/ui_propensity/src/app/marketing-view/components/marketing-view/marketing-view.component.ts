@@ -1,0 +1,303 @@
+import { Component, OnInit } from '@angular/core';
+import { MarketingService } from '../../services/marketingService/marketing.service';
+import { Subscription } from 'rxjs';
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
+
+@Component({
+  selector: 'app-marketing-view',
+  templateUrl: './marketing-view.component.html',
+  styleUrls: ['./marketing-view.component.css']
+})
+export class MarketingViewComponent implements OnInit {
+  selectedCityIds: string[];
+  getMarketingSubscription : Subscription;
+  headSpace: number;
+  headerHt: number;
+  winHT: number;
+  winWT: number;
+  //show loader
+  showMarketingLoader = true;
+  marketingData = <any>{};
+  filterList: any = [];
+  filterValueList: any = [];
+  fitersObj: any = {};
+  selectedFilters = {};
+  matrixOf: any = { y: 3, x: 3 };
+  chartData: any;
+  all_product_names = [];
+  showChart = true;
+  showAccountsTable = false;
+  accountsData: any = [];
+  totalAccounts = 0;
+  headings: any=[];
+  file_link = "";
+  buttons = <any>[];
+  buttonStyleArr: any = {};
+  selectedButtons: any={};
+  disableDownload = true;
+  showClearFilter = false;
+
+  constructor(private marketingService: MarketingService, private common : CommonServiceService, private opService: OpportunitiesService,) { }
+
+  ngOnInit() {
+    this.sendTrackStatus();
+    this.getMarketingData(this.selectedFilters);
+    this.winHT = window.innerHeight;
+    this.winWT = window.innerWidth;
+    this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
+    if ( this.winWT <= 768 ) {
+      this.headSpace = this.headerHt + 30;
+    } else {
+      this.headSpace = this.headerHt;
+    }
+  }
+
+  //send track status
+  sendTrackStatus() {
+    let data = {};
+    data['tabname'] = 'marketing_view';
+    data['page'] = 'propensity_page';
+    data['opportunityId'] = "";
+    data['accountId'] = "";
+    data['source'] = "web";
+    data['emailerId'] = "";
+    this.opService.saveTrcking(data);
+  }
+
+  //get marketing data
+  getMarketingData(filters= <any>{}){
+    this.setSelectedFilters();
+    let newSelectedFilets = Object.assign(filters, this.selectedButtons);
+    this.marketingService.sendInit({"filters": newSelectedFilets});
+
+    if(this.getMarketingSubscription){
+      this.getMarketingSubscription.unsubscribe();
+    }
+
+    this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
+        (msg: any)  => {
+          console.log("msg111====>", msg);
+          this.showMarketingLoader = false;
+          if(!this.common.isEmpty(msg)){
+            this.marketingData = msg;//get data
+
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.filters)){
+              this.createFilters(this.marketingData.marketing_view_data.filters);
+
+              //create yes/no buttons
+              this.createButtons(this.marketingData.marketing_view_data.selected_filters);
+            }
+
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('account_counts')){
+              this.chartData = this.marketingData.marketing_view_data.account_counts;
+              this.chartData['flag'] = 'marketing_view';
+              this.chartData['checkRatingArr'] = <any>[];
+            }
+
+          }
+        });
+
+  }
+
+  //create yes/no buttons
+  createButtons(data){
+    this.buttons = [];
+    this.buttonStyleArr = {};
+    this.selectedButtons = {};
+    if(!this.common.isEmpty(data)){
+      let i=0;
+      for(let key in data){
+        if(typeof data[key] == "string"){
+          this.buttons.push(key);
+          this.buttonStyleArr[i] = (data[key] == "yes") ? {'background': '#ffffff1a'} : {'background': 'transparent'};
+          this.selectedButtons[key] = data[key];
+          i++;
+        }
+      }
+    }
+  }
+
+  //button click
+  buttonAction(i){
+    this.showMarketingLoader = true;
+    let selectedButton = Object.keys(this.selectedButtons)[i];
+    if(this.buttonStyleArr[i]['background'] == '#ffffff1a'){
+      this.buttonStyleArr[i]['background'] = 'transparent';
+      this.selectedButtons[selectedButton] = "no";
+    } else {
+      this.buttonStyleArr[i]['background'] = '#ffffff1a';
+      this.selectedButtons[selectedButton] = "yes";
+    }
+    this.getMarketingData(this.selectedFilters);
+  }
+
+  //create filters
+  createFilters(data){
+    let filters = [];
+    let cnt = 0;
+
+    for(let subrow in data) {
+      if(!this.common.isEmpty(data[subrow])) {
+        filters.push(subrow);
+        // data[subrow].unshift('All');
+
+      }
+
+    }
+
+
+
+    this.filterList = Object.assign([], filters);
+    // this.filterValueList = Object.assign([], filters);
+    this.fitersObj = data;
+
+    if(!this.common.isEmpty(this.selectedFilters)){
+      // console.log("not empty filters", this.selectedFilters);
+      for(let subrow in this.selectedFilters) {
+          let value = this.selectedFilters[subrow];
+          let index = this.filterList.indexOf(subrow);
+          if(index !== -1 && !this.common.isEmpty(value)){
+            this.filterValueList[index] = value;
+          } else {
+            //if no one selected filter for dropdown then push by default 'all'
+            if(data[this.filterList[index]]) {
+              if(this.common.isEmpty(this.filterValueList[index])){
+                this.filterValueList[index] = [];
+              }
+              // this.filterValueList[index].push(data[this.filterList[index]][0]);
+            }
+          }
+      }
+    } else {
+
+      //set all for filters
+      if(!this.common.isEmpty(data)){
+        for(let i=0; i< this.filterList.length; i++){
+          if(this.common.isEmpty(this.filterValueList[i])){
+            this.filterValueList[i] = [];
+          }
+          // this.filterValueList[i].push(data[this.filterList[i]][0]);
+        }
+      }
+    }
+
+  }
+
+  setSelectedFilters(){
+    let index = 0;
+    this.filterList.forEach(element =>{
+      if(this.common.isEmpty(this.selectedFilters[element])){
+        this.selectedFilters[element] = [];
+      }
+      this.selectedFilters[element] = this.filterValueList[index];
+      index++;
+    });
+  }
+
+  //when filter value changed
+  changedMainValue(value, filterValue, i) {
+    // console.log("changed value", value, filterValue, i, this.filterValueList);
+    this.filterValueList[i]= value;
+    this.showMarketingLoader = true;
+    this.setFilterValues();
+    this.showChart = true;
+    this.showAccountsTable = false;
+    // console.log("selected filters", this.selectedFilters);
+
+    this.getMarketingData(this.selectedFilters);
+  }
+
+  setFilterValues(){
+    this.selectedFilters = {};
+    if(!this.common.isEmpty(this.marketingData.marketing_view_data.filters)) {
+      let allFilters = this.marketingData.marketing_view_data.filters;
+      let index = 0;
+      for(let key in allFilters){
+        if(!this.common.isEmpty(this.filterValueList[index])){
+          this.filterValueList[index].forEach(variable => {
+              if(this.common.isEmpty(this.selectedFilters[key])){
+                this.selectedFilters[key] = [];
+              }
+
+
+              this.selectedFilters[key].push(variable);
+
+          });
+        } else {
+          //pushed all by default for filter value
+          if(this.common.isEmpty(this.filterValueList[index])){
+            this.filterValueList[index] = [];
+          }
+          // this.filterValueList[index].push('All');
+        }
+        index++;
+      }
+    }
+  }
+
+  //show accounts table div
+  displayAccountsData(data){
+    // console.log("dataaaaaaaaaa", data);
+    this.file_link = "";
+    if(!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)){
+
+      this.accountsData = data.marketing_view_data.accounts_view.accounts;
+      this.file_link = data.marketing_view_data.accounts_view.excel_path;
+
+      this.totalAccounts =  this.accountsData.length;
+      this.headings = Object.keys(this.accountsData[0]);
+
+      if(data.show_accounts){
+        this.showChart = false;
+        this.showAccountsTable = true;
+      }
+
+    }
+
+    if(!this.common.isEmpty(data)){
+      this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
+    }
+    // console.log("ggggg", this.disableDownload, data.is_multiple);
+  }
+
+  //show chart div
+  showChartData(event){
+    event.preventDefault();
+    this.showChart = true;
+    this.showAccountsTable = false;
+  }
+
+  //disable download
+  disableDownloadLink(data){
+    // console.log("dddd",data);
+    this.disableDownload = (data) ? true : false;
+  }
+
+  //clear filters
+  clearFilters(){
+
+
+    //get filter keys
+    let keys = Object.keys(this.selectedFilters);
+
+    this.selectedFilters = {};
+
+    // let checkFilterPresent = false;
+    // keys.forEach(element=>{
+    //   if(element != "category" && element != "limit" && element != "offset" && element != "sortBy"){
+    //     checkFilterPresent = true;
+    //   }
+    // });
+
+    //check filters set or not then only call function
+    // if(checkFilterPresent){
+      this.showMarketingLoader = true;
+      this.getMarketingData(this.selectedFilters);
+    // }
+
+    this.showClearFilter = false;
+
+  }
+
+}

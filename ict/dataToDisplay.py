@@ -72,7 +72,7 @@ class DisplayData(object):
             readFile = self.readJson( processed_dict , byFunction)
             for key in readFile:
                 dicti = { "name" : "" , "y" : "","value":""}
-                if key == 'P_FITB_P':
+                if key == 'FITB_P':
                     dicti["name"] = readFile[key]["key_representation"]
                     dicti["y"] = readFile[key]["budget_representation"]
                     functionData.append(dicti)

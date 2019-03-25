@@ -506,6 +506,7 @@ class LsiWmd(Helper, Model):
                         "req_obj_iv" : data.get("req_obj_iv", ''),
                         "req_obj_discover" : data.get("req_obj_discover", ''),
                         "feedback_flag" :  data.get("feedback_flag", False),
+                        "grouped_socket_id":{data.get("socket_id", ''):data},
                         "update_flag": update_flag,
                         "query_details": data.get("query_details",{})
             }

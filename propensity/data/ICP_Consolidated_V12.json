@@ -267,7 +267,7 @@
             "weight": 20, 
             "applicable": false
         }, 
-        "Right_To_Play": "Yes - started to see small traction on IZO WAN ", 
+        "Right_To_Play": "Yes - started to see small traction on IZO WAN", 
         "HQ": {
             "priority": 1, 
             "condition": [], 
@@ -421,7 +421,7 @@
             "condition": [
                 "Telecom", 
                 "Financial", 
-                " Information Technology", 
+                "Information Technology", 
                 "IT Enabled Services (ITES)", 
                 "Professional", 
                 "Manufacturing", 
@@ -1834,7 +1834,7 @@
             "condition": [
                 "Financial", 
                 "Manufacturing", 
-                " Information Technology", 
+                "Information Technology", 
                 "IT Enabled Services (ITES)"
             ], 
             "weight": 20, 
@@ -2171,7 +2171,7 @@
             "condition": [
                 "Financial", 
                 "Manufacturing", 
-                " Information Technology", 
+                "Information Technology", 
                 "IT Enabled Services (ITES)"
             ], 
             "weight": 20, 
@@ -2709,7 +2709,7 @@
                 "Transport", 
                 "Asset Tracking (Tier 2/3)", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 30, 
@@ -2783,7 +2783,7 @@
                 "Automotive", 
                 "Asset Tracking (Tier 2/3)", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 30, 
@@ -2857,7 +2857,7 @@
                 "Asset Tracking", 
                 "Automotive (Tier 2/3)", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 30, 
@@ -2930,7 +2930,7 @@
                 "Transport", 
                 "Asset Tracking and Aviation (Tier 2/3)", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 30, 
@@ -3002,7 +3002,7 @@
                 "Start with companies in Fleet Management", 
                 "Asset Tracking and Transportation", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 30, 
@@ -3069,7 +3069,7 @@
             "priority": 2, 
             "condition": [
                 "Target MNCs with a roaming workforce and who purchase separate roaming solutions", 
-                "  1-MNCs in sectors above"
+                "1-MNCs in sectors above"
             ], 
             "weight": 30, 
             "applicable": false
@@ -3138,7 +3138,7 @@
             "priority": 2, 
             "condition": [
                 "Target MNCs with a roaming workforce and who purchase separate roaming solutions", 
-                "  1-MNCs in sectors above"
+                "1-MNCs in sectors above"
             ], 
             "weight": 30, 
             "applicable": false
@@ -3207,7 +3207,7 @@
             "priority": 2, 
             "condition": [
                 "Target MNCs with a roaming workforce and who purchase separate roaming solutions", 
-                "  1-MNCs in sectors above"
+                "1-MNCs in sectors above"
             ], 
             "weight": 30, 
             "applicable": false
@@ -3277,7 +3277,7 @@
             "priority": 2, 
             "condition": [
                 "Target MNCs with a roaming workforce and who purchase separate roaming solutions", 
-                "  1-MNCs in sectors above"
+                "1-MNCs in sectors above"
             ], 
             "weight": 30, 
             "applicable": false
@@ -3344,7 +3344,7 @@
             "priority": 2, 
             "condition": [
                 "Target MNCs with a roaming workforce and who purchase separate roaming solutions", 
-                "  1-MNCs in sectors above"
+                "1-MNCs in sectors above"
             ], 
             "weight": 30, 
             "applicable": false
@@ -3412,7 +3412,7 @@
             "condition": [
                 "MVNE proposition can be for MNC or enterprise IoT services", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 0, 
@@ -3488,7 +3488,7 @@
             "condition": [
                 "MVNE proposition can be for MNC or enterprise IoT services", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 0, 
@@ -3564,7 +3564,7 @@
             "condition": [
                 "MVNE proposition can be for MNC or enterprise IoT services", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 0, 
@@ -3640,7 +3640,7 @@
             "condition": [
                 "MVNE proposition can be for MNC or enterprise IoT services", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 0, 
@@ -3716,7 +3716,7 @@
             "condition": [
                 "MVNE proposition can be for MNC or enterprise IoT services", 
                 "1-MNCs in sectors above", 
-                "2-IOT Sol\u2019n Providers targeting the above sector", 
+                "2-IOT Sol's Providers targeting the above sector", 
                 "3-SI targeting IOT solutions in above sectors"
             ], 
             "weight": 0, 
@@ -5008,7 +5008,7 @@
             "condition": [
                 "Financial", 
                 "IT Enabled Services (ITES)", 
-                "Hospitality ", 
+                "Hospitality", 
                 "Travel", 
                 "Manufacturing", 
                 "Healthcare"
@@ -5091,7 +5091,7 @@
             "condition": [
                 "Financial", 
                 "IT Enabled Services (ITES)", 
-                "Hospitality ", 
+                "Hospitality", 
                 "Travel", 
                 "Manufacturing", 
                 "Healthcare"
@@ -5119,7 +5119,7 @@
         "Enterprise Type": {
             "priority": 3, 
             "condition": [
-                "Tier 1 and Tier 2 for rest"
+                "Tier 1 and Tier 2/3"
             ], 
             "weight": 20, 
             "applicable": true
@@ -5167,7 +5167,7 @@
             "condition": [
                 "Financial", 
                 "IT Enabled Services (ITES)", 
-                "Hospitality ", 
+                "Hospitality", 
                 "Travel", 
                 "Manufacturing", 
                 "Healthcare", 
@@ -5196,7 +5196,7 @@
         "Enterprise Type": {
             "priority": 3, 
             "condition": [
-                "Tier 1 and Tier 2 for rest"
+                "Tier 1 and Tier 2/3"
             ], 
             "weight": 20, 
             "applicable": true
@@ -5341,7 +5341,7 @@
                 "Information Technology", 
                 "Manufacturing", 
                 "Services", 
-                " Professional"
+                "Professional"
             ], 
             "weight": 40, 
             "applicable": true
@@ -5969,7 +5969,7 @@
         "Enterprise Type": {
             "priority": 3, 
             "condition": [
-                "Both Tier 1 and Tier 2 enterprises"
+                "Both Tier 1 and Tier 2/3"
             ], 
             "weight": 20, 
             "applicable": true

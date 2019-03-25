@@ -33,6 +33,18 @@ html {
     src: url(./assets/font/NotoSans-Light.ttf);
 }
 
+.marketing-view-select .ng-placeholder{
+  color: #fff !important;
+}
+
+.gobackbtn{
+    margin-top: 38px !important;
+    background: transparent !important;
+    border: 2px solid #fff !important;
+    color: #fff !important;
+    font-size: 17px !important;
+}
+
 .b-0 {
     border: 0 !important;
 }
@@ -621,6 +633,26 @@ html {
 .text-left {
     text-align: left;
 }
+
+.count-text {
+    background-color: #fff;
+    border-radius: 4px;
+    font-size: 13px !important;
+    width: 164px;
+    cursor: pointer;
+    display: inline-block;
+    margin: 22px;
+}
+
+/* .count-text{
+  background-color: #fff;
+  border-radius: 4px;
+  font-size: 13px !important;
+  margin-top: 25px;
+  width: 164px;
+  margin-left: 10px;
+  cursor: pointer;
+} */
 
 .color-light-blue {
     color: #8caaf8;
@@ -3323,6 +3355,7 @@ i.icon {
 
 .select-box-section .ng-select .ng-select-container .ng-value-container .ng-input>input {
     color: #c0c8dc !important;
+    cursor: pointer;
 }
 
 .ManageCompetitors {

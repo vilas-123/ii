@@ -1,0 +1,63 @@
+.account-file-download{
+  margin-right: 40px !important;
+  margin-top: -4px !important;
+}
+
+.filter-label{
+  color: #fff;
+  margin-right: 10px;
+}
+
+.filter-buttons{
+  border: 1px solid #c0c8dc !important;
+  color: #c0c8dc !important;
+  margin-bottom: 6px;
+  cursor: pointer;
+  display: inline-block !important;
+  min-height: 1em;
+  outline: 0;
+  text-transform: none;
+  text-shadow: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  will-change: '';
+  -webkit-tap-highlight-color: transparent;
+  transition: all .3s ease-in-out;
+  padding: 8px 20px !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  border-radius: 4px !important;
+  width: auto;
+  margin-right: 10px;
+}
+
+.download-excel{
+  border: none !important;
+  background-color: transparent !important;
+  margin-right: 8px !important;
+  font-weight: 400;
+  cursor: pointer;
+  font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;
+  line-height: 1em;
+  font-size: 1rem !important;
+  margin-top: -6px;
+  padding: 10px 7px;
+  color: #fff;
+}
+
+.disable-download{
+  color: #ffffff7a;
+  cursor: auto;
+  pointer-events: none;
+}
+
+a.disabled {
+   pointer-events: none;
+   cursor: default;
+}
+
+.disable-download-img{
+  opacity:0.4;
+}

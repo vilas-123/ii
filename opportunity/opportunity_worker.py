@@ -128,8 +128,8 @@ class Opportunity(object):
                     "ppt_found": False,
                     "feedback_flag": data_dict.get("feedback_flag", False),
                     "query": data_dict.get("query",""),
-                    "opportunity_page_data": opp_data,
-                    "opportunity_page_call": True
+                    "redirect_page_data": opp_data,
+                    "redirect_page_name": "opportunity_page"
                     }
                 self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background=True)
@@ -140,8 +140,8 @@ class Opportunity(object):
                 print "\t Warning: company_dict not present, redirecting through company name identification."
                 if "opportunity_flag" in data_dict: del data_dict["opportunity_flag"]
                 if "opportunity_data" in data_dict: del data_dict["opportunity_data"]
-                data_dict["opportunity_page_call"] = True
-                data_dict["opportunity_page_data"] = opp_data
+                data_dict["redirect_page_name"] = "opportunity_page"
+                data_dict["redirect_page_data"] = opp_data
                 self.gm_client.submit_job(str(self.config["chat_worker"]), json.dumps(data_dict), background=True)
         except Exception as e:
             print "Error in call_workers:\n", traceback.format_exc(),e
@@ -525,4 +525,3 @@ if __name__ == '__main__':
     # data = {"account_id": "0012000000CFgarAAD", "opportunity_id": "0062000000Z4aHeAAJ","uId":"TEST", "email_id": "anuj.grover@tatacommunications.com"}
     # obj.main(data)
     obj.gm_worker.work()
-

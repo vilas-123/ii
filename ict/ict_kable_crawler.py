@@ -99,13 +99,16 @@ class IctKableCrawler(Helper):
         self.display_data = DisplayData()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open('./ict/ict_flat.json','r') as json_d:
+        with open('./ict/ict_flat_new.json','r') as json_d:
             self.json_data = json.load(json_d)
 
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("ict_kable", self.ictKableCrawler)
         self.coll_name="kable_ict_data"
+        self.customised_cols = "TPMblP_MSec,EITBP_SW,TPENP_SNMP,TPGITP_StoV,TotalEmployees,RevenuUSDMillion,TPCCP_Cbuc,TBP_SDWAN,TPSSP_MA,SBAaTP_Othr,TBP_FV,EISP_SI,TPMblP_MTEM,Linkedin,WOSignin,TPIOTP_A,TPEAP_VS,TPITSBP,TPIoTP_PCel,TPGITP_SerV,TPITSBP_SI,TPSSP_ITSM,TPCldP_Paas,TPIoTP_NS,TPBIP_Smc,DisplayRevenue,CompanyPublishDate,TBP_NS,TPCCP_Fibbr,SBAaTP_IM,TPPROP_GR,TPDCV_P,SectorId,TPENP_PEPL,Subsidary,TPIoTP_EIPlt,TPSSP_VF,TPENP_WOA,TPADMP_DevM,EITBP_Com,SampleID,TPIoTP_Prwir,YahooFinance,TPADMP_Bpm,ITCSP_SC,TPADM_C,LOBFP_PPO,ITCSP_TEOC,TPITSBP_HDCS,PrimaryIndustrySectorId,OITFP_App,LinkedInITContacts,TPSrtyP_FPTS,TPNTW_P,TPBIP_DW,Twitter,TPBIP_ArtIP,TPEA_P,TPMblP_MDM,Website,TPSOP_Srv,TPSSP_WSec,EITBP_Srv,TPEA_C,ICTSpendId,TPNTW_C,TPBIP_Bdp,TPENP_DES,TPENP_PMNS,TPNSP_WANAO,TPENP_ADC,ITSD_Total,TPPROP_SD,ITBAP_EUC,TPCldP_Clm,TPGITP_Coloc,TPENP_CDN,HBAP_DLTC,TPCld_P,city,TPSrty_C,TPNSP_MPLS,TPCLCM_C,TPADMP_Ism,TPDAN_P,TPCldP_HC,OITFP_SSHD,TPSrtyP_ETDR,RevenueYear,SBAaTP_ITMS,TIBSP_Dpt,TPGITP_Mss,SBAP_SWVSC,ITBAP_Mnt,TPSOP_OE,TBP_MC,CompanyClassification,TPSOP_ICS,TPEAP_SCM,TPENP_AES,TPGITP_Sds,TPSrtyP_ApSec,TPGITP_Shos,TPITSBP_Othr,TPSSP_SMSec,TPSSP_Sec,Facebook,TPGITP_webhs,TPGITP_Dedhst,EISP_SO,TPMblP_MTM,TPSOP_ISI,OS_App,TPENP_Dcs,TPGITP_Aphst,TPITSBP_SS,TPSOP_EDM,TPIoTP_NFC,SBAP_SaaS,Strategy,EITBP_Con,HBAP_Srvs,TPIoTP_CAP,TickerSymbol,TPENP_ELAN,TBP_MHIPPBX,TPMblP_MAPM,TPSrty_P,HBAP_Othr,TPCcmP_Tcd,HBAP_NCE,HBAP_Scrt,SBAaTP_Scrt,TPBIP_BI,TPSSP_Bus,TPSSP_MSec,TPENP_WavS,TPDAN_C,TPSrtyP_NASec,ITCSP_DRBCP,TPPROP_LET,LOBFP_HRL,TIBS_LOB,ICTUsers,TPCCP_Voip,TPIoTP_RTLT,CompanyUrlNode,TPIOT_C,TPIoTP_IMSec,TPGITP_Flhyb,SBAP_SWL,TPSrtyP_DSec,GoogleFinance,TPENP_CES,OS_Inf,ITBAP_Net,EISP_Telco,OITFP_Inf,SBAaTP_EA,OS_SSHD,TPCLCM_P,TPIoTP_AIDMT,SBaTP_CS,TPSOP_CA,SBAP_Othr,IITB_P,TPSSP_DDOS,SBAP_SDNSDWAN,TPEAP_HRM,TPCcmP_Mds,SBAaTP_SWInf,TPMblP_MMob,OS_OLH,TPSrtyP_EPS,TPSSP_MDR,OITFP_Mnt,FITB_P,FITB_C,CompanyName,TPDCV_C,TPADMP_PM,TPIoTP_TRFID,TPMbl_P,LOBFP_SMCR,TPENP_SDWAN,TPPROP_EII,ITCSP_Othr,TPCCP_Tmc,TPEAP_Fin,EndDate,TPGITP_Conhc,zip,EmployeesId,ITBAP_Com,TPCld_C,TPBIP_Cmld,TPCldP_Iaas,TPIoTP_GS,TPCCP_Uni,TPGITP_desV,TPEAP_CM,TPCCP_DInll,TPCC_P,HBAP_MD,TBP_Other,TPITSBP_AS,TPSSP_CS,TPSrtyP_UTMP,TPENP_BS,ITBAP_DC,Url,TPADM_P,ITSD_Inf,OS_Mnt,AddressLine1,EITBP_Otr,TPPROP_CFFO,TPENP_SDSWan,EventType,TPCcmP_Hpc,TBP_CS,TPADMP_CntIn,TPSrtyP_Con,TPEAP_ERP,TPCldP_Saas,TPIoTP_LPW,TPCldP_PC,EmployeesPage,EITBP_HW,LOBFP_RD,TPGITP_Dcs,TPIoTP_SHR,TPEAP_CRM,TPEAP_OP,TPCldP_Ml,TPITSBP_DSUS,TPSSP_MnSc,TPEAP_PLM,EISP_ITS,state,TBP_BB,ITCSP_SPDC,EISP_CF,Id,TPMbl_C,TPADMP_Lfcyc,TPCcmP_Mps,TPENP_CNHW,TPCldP_Cmp,ITSD_SSHD,OITBP_RESA,GeographicCoverage,RevenueId,LOBFP_FA,TPPROP_BOF,OITBP_ENITP,TPIoTP_PrSat,TPCC_C,ITBAP_SD,TPENP_WBS,TPPROP_Price,EISP_LRTP,EITB_P,TPITSBP_SPS,country,TPPROP_CSSQ,HBAP_Strg,TPIoTP_SCADA,TPIoTP_SS,Sector,GeographyId,ITSD_App,EISP_TV,ITBAP_App,TPGITP_NetV,TPCCP_IPCon,ITSD_ITMnt,TPMblP_MCM,TPSSP_IM"
+        
+        
 
     def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = "", comp_id = ""):
         try:
@@ -115,7 +118,7 @@ class IctKableCrawler(Helper):
                 companyList = intermediate_res['ClientProspectors']
                 companyData = {}
                 for company in companyList:
-                    if company['ClientProspectorProperties']["P_Id"] == str(company_id) :
+                    if company['ClientProspectorProperties']["CompanyId"] == str(company_id) :
                         companyData = company['ClientProspectorProperties']
                         if companyData: break
                 if not companyData:
@@ -149,7 +152,11 @@ class IctKableCrawler(Helper):
                                         "EqlExpression": "",
                                         "ItEventsRequired" : False,
                                         "MyprospectorId" : "",
-                                        "GraphList" : False
+                                        "GraphList" : False,
+                                        "SortDirection":"Descending",
+                                        "SortKeyName": "fITB_P",
+                                        "CompanyIds":company_id,
+                                        "CustomizedColumns": self.customised_cols 
                                     }
             intermediate_res = {}
             companyName = companyName.lower()
@@ -211,7 +218,7 @@ class IctKableCrawler(Helper):
                     else:
                         source = "Kable"
                 print "company name :",query_name
-
+                
                 data_from_mongo = self.mongo_obj.getKableExcelData(SFAccountName)
                 if data_from_mongo:
                     total_value = data_from_mongo['ICT budget 2018 (US$m)'] if data_from_mongo['ICT budget 2018 (US$m)'] else ''
@@ -246,15 +253,17 @@ class IctKableCrawler(Helper):
                     print "\nData not found in Excel DB."
                     kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
                     jsonFormat_mongo = self.mongo_obj.getKableRawData(kable_id)
+                    
                     if jsonFormat_mongo:
-                        print "Found Kable Raw Data from DB"
+                        print "Found Kable Raw Data from ICT DB"
                         jsonFormat_mongo = jsonFormat_mongo["ict_data"]
                         jsonFormat = {}
+                        jsonFormat_mongo = {key.lstrip('P_'): jsonFormat_mongo.pop(key) for key in jsonFormat_mongo.keys()}
                         for key in self.json_data:
                             if key in jsonFormat_mongo:
                                 jsonFormat.setdefault(key,self.json_data[key])['budget_numerical'] = jsonFormat_mongo[key]
                     else:
-                        "Crawling"
+                        print "Crawling--->"
                         jsonFormat,jsonFormat_raw = self.scrap(page_number,company_name,company_id,comp_id)
                     if jsonFormat:
                         data_to_dump={"crawled_timestamp": timestamp,"collection_name":self.coll_name,"company_id":comp_id,"company_name":original_company_name,"company_data":jsonFormat,"source_name":"kable"}

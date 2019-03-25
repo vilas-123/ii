@@ -2,8 +2,7 @@ import redis
 import json
 import traceback
 import urllib
-from gearman import GearmanClient , GearmanWorker
-
+from gearman import GearmanClient, GearmanWorker
 
 class PPtAccumulator(object):
     def __init__(self):
@@ -20,7 +19,7 @@ class PPtAccumulator(object):
         self.call_link = "_ppt_calls"
         self.ttl = 86400
         print "ready to receive..."
-        # self.tab_names = ['overview','finance','swot','strategy','ict',"recent_development"]
+        # self.tab_names = ['overview','finance','swot','strategy','ict']
     
     def getStoredData(self, key_in_redis):
         if self.redis_obj.exists(key_in_redis+ self.crawl_link):
@@ -29,7 +28,8 @@ class PPtAccumulator(object):
             redis_data = {
             "ppt": {},
             "crawler_call" : [],
-            "notified_to_with" : {}
+            "notified_to_with" : {},
+            "track_completeness" : {}
         }
         return redis_data
     
@@ -37,13 +37,14 @@ class PPtAccumulator(object):
         redis_data = {}
         if self.redis_obj.exists(key_in_redis+self.call_link):
             redis_data = json.loads(self.redis_obj.get(key_in_redis+self.call_link))
-        if instant['tab_label'] == "finalizer" :
-            unique_id = str(instant["socket_id"]) +"_"+ str(instant["timestamp"])
-            redis_data[unique_id] = instant
+        # if instant['tab_label'] == "finalizer" :
+        #     print('timestamp: ', instant["timestamp"])
+        #     unique_id = str(instant["socket_id"]) +"_"+ str(instant["timestamp"])
+        #     redis_data[unique_id] = instant
         return redis_data
     
     def getParameters(self,company_dict):
-        company_id,company_name,modified_company_id,data_link= '','','',''
+        company_id,company_name,modified_company_id,data_link = '','','',''
         try:
             if company_dict:
                 company_id = company_dict.get("id",'')
@@ -69,63 +70,121 @@ class PPtAccumulator(object):
         # queued_instant['tabs_present_in_ppt'] = tabs_present_in_ppt
 
     def main(self,_,gd):
-        instant = json.loads(gd.data)
-        source_name = instant["tab_label"]
-        company_id,company_name,modified_company_id,data_link = self.getParameters(instant['company_data'][0])
-        redis_data = self.getStoredData(company_id)
-        print company_name,"received from :", source_name
-        if source_name in self.tab_names:
-            data = {
-                "company_name":company_name,
-                "data" :  instant.get("data",{}),
-                "data_link" : data_link,
-                "feedback_flag" : instant.get("feedback_flag", False),   #why ?
-                "update_flag" : instant.get("update_flag", False)  #why ?
-            }
-            redis_data["ppt"].update({source_name : data})
-            redis_data["crawler_call"].append(source_name)
+        try:
+            instant = json.loads(gd.data)
+            source_name = instant["tab_label"]
+            company_id,company_name,modified_company_id,data_link = self.getParameters(instant['company_data'][0])
+            redis_data = self.getStoredData(company_id)
+            print company_name, company_id, " received from :", source_name
+            dataChangedFlag = False
+            # HANDLING DATA CHANGES 
+            if instant.get('feedback_flag',False) or instant.get('update_flag',False): 
+                dataChangedFlag = True
+            # CLONING DATA AND SETTING UP DEFAULT TRACKING DICT 
+            track_completed_data = redis_data.copy()
+            response_to = {}
+            if source_name in ["UI"]:
+                instant['ppt_data'] = redis_data["ppt"]
+                instant['company_id'] = company_id
+                instant['company_name'] = company_name
+                instant['modified_company_id'] = instant['company_data'][0]['mod_company_id']
+                self.gm_client.submit_job("tata_ppt_full_generator",json.dumps(instant),background = True)
+                print( ":::-----CALL SENT TO GENRATE PPT FOR ------::::",company_id,company_name)
             
-        if source_name in ["UI"]:
-            instant['ppt_data'] = redis_data["ppt"]
-            instant['company_id'] = company_id
-            instant['company_name'] = company_name
-            instant['modified_company_id'] = instant['company_data'][0]['mod_company_id']
-            self.gm_client.submit_job("tata_ppt_full_generator",json.dumps(instant),background = True)
-            print( ":::-----CALL SENT TO GENRATE PPT FOR ------::::",company_id,company_name)
-        
-        else:
-            response_to = self.getStoredCall(company_id, instant)
-            rule_primary = bool(redis_data["crawler_call"])
-            if rule_primary:
-                re_response_to = {}
-                unique_id_send = []
-                endmost = False
-                for unique_id,queued_instant in response_to.items():
-                    if unique_id not in redis_data["notified_to_with"]: redis_data["notified_to_with"][unique_id] = []
-                    rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"].get(unique_id,[]))))
-                    rule_all = bool(len(list(set(self.tab_names)-set(redis_data['crawler_call']))) == 0)
-                    if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
-                    if rule_ping and rule_all:
-                        print "READY TO SEND ON :",unique_id
-                        unique_id_send.append(unique_id)
-                        self.update_queued_instant(queued_instant)
-                        self.gm_client.submit_job("tata_ppt_sender", json.dumps(queued_instant), background = True)
-                        print "------------Call to Sender------------"
-                    elif not rule_ping and rule_all:
-                        print "ALREADY SENT ON :",unique_id
-                        unique_id_send.append(unique_id)
-                if re_response_to:
-                    self.pptSender(re_response_to)
-                for each in unique_id_send:
-                    if each in response_to: del response_to[each]
-            if not response_to:
-                self.redis_obj.delete(company_id+self.call_link)
             else:
-                self.redis_obj.setex(company_id+self.call_link, self.ttl, json.dumps(response_to))
-        self.redis_obj.setex(company_id+ self.crawl_link, self.ttl, json.dumps(redis_data))
-        print "DONE WITH JOB"
-        return ""
-
+                if source_name=='finalizer' and 'socket_id' in instant:
+                    socket_id_ = instant["socket_id"]
+                    if 'track_completeness' not in track_completed_data: 
+                        track_completed_data.update({'track_completeness': {socket_id_: {'module': {}, 'data_changed': False}}})
+                    elif not bool(track_completed_data['track_completeness']): 
+                        track_completed_data['track_completeness'].update({socket_id_: {'module': {}, 'data_changed': False}})
+            
+                elif instant.get('grouped_socket_id',{}):
+                    for socket_ids,dicts in instant['grouped_socket_id'].items():
+                        socket_id_ = socket_ids
+                        if 'track_completeness' not in track_completed_data:    
+                            track_completed_data.update({'track_completeness': {socket_id_: {'module': {}, 'data_changed': False}}})
+                        elif not bool(track_completed_data['track_completeness']): 
+                            track_completed_data['track_completeness'].update({socket_id_: {'module': {}, 'data_changed': False}})
+                        if source_name in self.tab_names:
+                            data = {
+                                "company_name":company_name,
+                                "data" :  instant.get("data",{}),
+                                "data_link" : data_link,
+                                "feedback_flag" : instant.get("feedback_flag", False),
+                                "update_flag" : instant.get("update_flag", False) 
+                            }
+                            track_completed_data["ppt"].update({source_name : data})
+                            if source_name not in track_completed_data["crawler_call"]: track_completed_data["crawler_call"].append(source_name)
+            
+                            # UPDATING REDIS DATA BASED ON RETRIEVED TAB
+                            for _id, _info in redis_data.items():
+                                if _id == 'track_completeness': 
+                                    if socket_id_ in _info:
+                                        if 'module' in _info[socket_id_]:
+                                            if source_name not in track_completed_data['track_completeness'][socket_id_]['module']: 
+                                                track_completed_data['track_completeness'][socket_id_]['module'].update({source_name: dataChangedFlag})
+                                        else: track_completed_data['track_completeness'][socket_id_].update({'module': {source_name: dataChangedFlag}})
+                                        if 'data_changed' not in track_completed_data['track_completeness'][socket_id_]:
+                                            track_completed_data['track_completeness'][socket_id_].update({'data_changed': dataChangedFlag})
+                                        elif dataChangedFlag and not track_completed_data['track_completeness'][socket_id_].get('data_changed', False):
+                                            track_completed_data['track_completeness'][socket_id_].update({'data_changed': dataChangedFlag})
+                                    else: track_completed_data['track_completeness'].update({socket_id_: {'module': {source_name: dataChangedFlag}, 'data_changed': dataChangedFlag}})
+                
+                        redis_data = track_completed_data.copy()
+                        # IF ALL MODULES CALL HAVE BEEN RECEIVED THEN ONLY PROCEED TO SENDER 
+                        if bool(redis_data['track_completeness'][socket_id_].get('finalizer_call', False)) and bool(redis_data['track_completeness'][socket_id_]['module']) and not bool(set(redis_data['crawler_call']).difference(redis_data['track_completeness'][socket_id_]['module'].keys())):
+                            data_changed_dict = []
+                            for key, value in redis_data['track_completeness'][socket_id_]['module'].items():
+                                data_changed_dict.append(value)
+                            redis_data['track_completeness'][socket_id_]['data_changed'] = any(data_changed_dict)
+                            response_to[redis_data['track_completeness'][socket_id_]['finalizer_call'].keys()[0]] = redis_data['track_completeness'][socket_id_]['finalizer_call'].values()[0]
+                            # response_to = redis_data['track_completeness'][socket_id_]['finalizer_call']
+                        else: response_to = self.getStoredCall(company_id, dicts)
+                
+                
+                if source_name == 'finalizer': 
+                    unique_id = str(socket_id_) +"_"+ str(instant["timestamp"])
+                    if socket_id_ in track_completed_data['track_completeness']:
+                        track_completed_data['track_completeness'][socket_id_].update({'finalizer_call': {unique_id: instant}})
+                    else: 
+                        track_completed_data['track_completeness'].update({socket_id_: {'module': {}, 'data_changed': dataChangedFlag, 'finalizer_call': {unique_id: instant}}})
     
+                redis_data = track_completed_data.copy()
+                rule_primary = bool(redis_data["crawler_call"])
+                if rule_primary:
+                    re_response_to = {}
+                    unique_id_send = []
+                    endmost = False
+                    for unique_id,queued_instant in response_to.items():
+                        if unique_id not in redis_data["notified_to_with"]: redis_data["notified_to_with"][unique_id] = []
+                        rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"].get(unique_id,[]))))
+                        rule_all = bool(len(list(set(self.tab_names)-set(redis_data['crawler_call']))) == 0)
+                        if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
+                        if rule_ping and rule_all:
+                            print "READY TO SEND ON :",unique_id
+                            if unique_id not in unique_id_send: unique_id_send.append(unique_id)
+                            self.update_queued_instant(queued_instant)
+                            queued_instant["data_changed"] = redis_data['track_completeness'][queued_instant['socket_id']].get('data_changed', False)
+                            self.gm_client.submit_job("tata_ppt_sender", json.dumps(queued_instant), background = True)
+                            del redis_data['track_completeness'][queued_instant['socket_id']]
+                            print "------------Call to Sender------------"
+                        elif not rule_ping and rule_all:
+                            print "ALREADY SENT ON :",unique_id
+                            if unique_id not in unique_id_send: unique_id_send.append(unique_id)
+                    if re_response_to:
+                        self.pptSender(re_response_to)
+                    for each in unique_id_send:
+                        if each in response_to: del response_to[each]
+                if not response_to:
+                    self.redis_obj.delete(company_id+self.call_link)
+                else:
+                    self.redis_obj.setex(company_id+self.call_link, self.ttl, json.dumps(response_to))
+                self.redis_obj.setex(company_id+ self.crawl_link, self.ttl, json.dumps(redis_data))
+                print "DONE WITH JOB"
+            return ""
+        except Exception as e:
+            print(traceback.format_exc())
+
 if __name__ == '__main__':
     PPtAccumulator().gm_worker.work()

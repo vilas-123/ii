@@ -15,7 +15,7 @@ export class AccountNameComponent implements OnInit {
   @Input() propensity_page:boolean;
   @Input() collectionnum:any;
   @Input() headingText:any;
-  title:string; 
+  title:string;
 
   pageIsOpen = false;
   windowWidth;
@@ -24,8 +24,8 @@ export class AccountNameComponent implements OnInit {
   nCards;
   cards;
   cover:any;
-  companyIcon:string; 
-  
+  companyIcon:string;
+
   maxpage:number = 4;
   selectedPage:any;
   currentPage:any = 1;
@@ -50,13 +50,13 @@ export class AccountNameComponent implements OnInit {
     if(this.companies.length !== 0 ){
       this.companieDataLoading = false;
     }
-    if(!this.common.isEmpty(this.companies)){ 
+    if(!this.common.isEmpty(this.companies)){
       this.newCompaniersData = [];
       this.companies.forEach(obj => {
         let account_access = true;
         let request_sent = false;
         let request_denied = false;
-        let clickable = true; 
+        let clickable = true;
         if(obj.hasOwnProperty('account_access')){
           account_access =  obj.account_access;
           clickable = false;
@@ -76,7 +76,7 @@ export class AccountNameComponent implements OnInit {
           logo_path: obj.logo_path,
           request_sent,
           request_denied,
-          clickable 
+          clickable
         }
         this.newCompaniersData.push(newObjectData);
         // console.log('newCompaniersData',this.newCompaniersData);
@@ -91,9 +91,9 @@ export class AccountNameComponent implements OnInit {
       this.pageUpdate(pagenum);
       this.currentPage = this.selectedPage;
     }
-    
+
   }
-  
+
   pageUpdate(pagenum){
    let query = {
       filters:{
@@ -106,11 +106,11 @@ export class AccountNameComponent implements OnInit {
    this.companieDataLoading = true;
    this.oppservice.sendInit(query);
   }
-  
-  noAccessClick(tag){  
+
+  noAccessClick(tag){
     tag.classList.add('ShowPopUP');
     // console.dir(tag.classList);
-  } 
+  }
 
   sendReq(e,data,i){
     e.stopPropagation();
@@ -136,7 +136,7 @@ export class AccountNameComponent implements OnInit {
     }, 200)
 
     setTimeout (() => {
-        this.router.navigate(['/'+accountData.account_id]);
+        this.router.navigate(['/company-info/'+accountData.account_id]);
         this.common.setAccountId(accountData.account_id);
     }, 500);
   }

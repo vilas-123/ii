@@ -245,7 +245,6 @@ class MongoReader(object):
                     response["calculated_icp"] = calculated_icp
             else:
                 response = {
-                    "icp_data" : {},
                     "sfdeals_data" : [],
                     "account_id" : "",
                     "maroon_data": {},
@@ -254,24 +253,42 @@ class MongoReader(object):
                 source_collection = self.sfdc_db["icp_5000_accounts"]
                 SFAccounts_collection = self.sfdc_db["SFAccounts"]
                 SFDeals_collection = self.sfdc_db["SFDeals"]
-
-                resp_SFAccounts = SFAccounts_collection.find_one(
-                    {"Id":parameter_dict["sfdc_id"]},
-                    {"Account_ID__c":1,"_id":0}
-                )
-
-                if resp_SFAccounts and resp_SFAccounts["Account_ID__c"]:
-                    response["account_id"] = resp_SFAccounts["Account_ID__c"]
-                    #"---------------icp_data & sfdeals_products"
-                    response["icp_data"] = source_collection.find_one({
-                        "account_id" : resp_SFAccounts["Account_ID__c"]
-                    })
-                    response["sfdeals_data"] = list(SFDeals_collection.distinct(
-                        "Products_Services__r.records.Product_Type__c",
-                        {"AccountId" : parameter_dict["sfdc_id"]}
-                    ))
-                    if response["icp_data"] and "_id" in response["icp_data"]:
-                        del response["icp_data"]["_id"]
+                
+                if parameter_dict.get("icp_sender_call",False):
+                    #...................icp sender call
+                    resp_SFAccounts = SFAccounts_collection.find_one(
+                    {"Account_ID__c":parameter_dict["account_id"]},
+                    {"Id":1,"_id":0,"Name":1}
+                    )
+                    if resp_SFAccounts and resp_SFAccounts["Id"]:
+                        response["account_id"] = parameter_dict["account_id"]
+                        parameter_dict["sfdc_id"] = resp_SFAccounts["Id"]
+                        response["sfdc_id"] = resp_SFAccounts["Id"]
+                        parameter_dict["sfdc_name"] = resp_SFAccounts["Name"]
+                        response["sfdeals_data"] = list(SFDeals_collection.distinct(
+                            "Products_Services__r.records.Product_Type__c",
+                            {"AccountId" : resp_SFAccounts["Id"]}
+                        ))
+                else:
+                    #...................receiver call
+                    response["icp_data"] =  {}             #--------VERY IMPORTANT 
+                    resp_SFAccounts = SFAccounts_collection.find_one(
+                        {"Id":parameter_dict["sfdc_id"]},
+                        {"Account_ID__c":1,"_id":0}
+                    )
+    
+                    if resp_SFAccounts and resp_SFAccounts["Account_ID__c"]:
+                        response["account_id"] = resp_SFAccounts["Account_ID__c"]
+                        #"---------------icp_data & sfdeals_products"
+                        response["icp_data"] = source_collection.find_one({
+                            "account_id" : resp_SFAccounts["Account_ID__c"]
+                        })
+                        response["sfdeals_data"] = list(SFDeals_collection.distinct(
+                            "Products_Services__r.records.Product_Type__c",
+                            {"AccountId" : parameter_dict["sfdc_id"]}
+                        ))
+                        if response["icp_data"] and "_id" in response["icp_data"]:
+                            del response["icp_data"]["_id"]
 
                 maroon_data = list(self.maroonScore_collection.aggregate([
                     {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
@@ -305,12 +322,15 @@ class MongoReader(object):
     def getICPALLData(self,parameter_dict):
         response = []
         try:
-            source_collection = self.sfdc_db["icp_5000_accounts"]
-            # response = list(source_collection.find({"segment":"Service Provider","given_rule" : {"$exists":False,"$eq": None}},{"_id":0}))
+            source_collection = self.sfdc_db["icp_5000_accounts"]   #Actual
+            # source_collection = self.sfdc_db["243_Nikkei_Accounts_ICP_Parameters_06032019"]
+            response = list(source_collection.find({},{"_id":0}))
+            # response = list(source_collection.find({"segment":"Service Provider","suggested_products":{"$exists":True}},{"_id":0}))
+            # response = list(source_collection.find({"segment":"Service Provider","suggested_products":{"$exists":False}},{"_id":0}))
             # response = list(source_collection.find({"segment":"MES"},{"_id":0}))
+            # response = list(source_collection.find({"segment":"GVS"},{"_id":0}))
+            # response = list(source_collection.find({"segment":"Next - Gen"},{"_id":0}))
             # response = list(source_collection.find({"segment":"Enterprise"},{"_id":0}))
-            response = list(source_collection.find({"segment":"Next - Gen"},{"_id":0}))
-            # response = list(source_collection.find({},{"_id":0}))
         except Exception as e:
             self.log_traceback(e)
         return response

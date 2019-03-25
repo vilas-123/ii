@@ -1,10 +1,12 @@
-import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
 import { IPopup } from 'ng2-semantic-ui';
 import { ActivatedRoute, Params } from '@angular/router';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
+import { MarketingService } from '../../../marketing-view/services/marketingService/marketing.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-propensity-chart',
@@ -17,6 +19,8 @@ export class PropensityChartComponent implements OnInit {
   @Input() matrixOf;
   @Input() productArr;
   @Input() accId;
+  @Output() accountsData = new EventEmitter(); //to show accounts data
+  @Output() disableExcelDownloadLink = new EventEmitter(); //to disable link
   setChartData: any = {};
   showStatusBar = false;
   yAxis = [3,2,1];
@@ -38,19 +42,22 @@ export class PropensityChartComponent implements OnInit {
   addnewClick = true;
   hideAddFrom = true;
   hideRemoveFrom = true;
-  hideModifyFrom = true; 
+  hideModifyFrom = true;
+  chartFlag = "";
+  getMarketingSubscription: Subscription;
+  checkRatingArr = <any>[];
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
                private propensityService:ProductPropensityGridService,
                private route: ActivatedRoute,
-               private opService: OpportunitiesService) { }
-
+               private opService: OpportunitiesService,
+               private marketingService: MarketingService) { }
 
   ngOnInit() {
   }
 
-  sendTrackStatus(e,tag){    
+  sendTrackStatus(e,tag){
     e.stopPropagation();
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
@@ -139,9 +146,14 @@ export class PropensityChartComponent implements OnInit {
 
     this.setChartData = {};
     this.setChartData = this.chartData;
-    if (!this.common.isEmpty(this.setChartData)) {
-      this.chartinIt(this.setChartData);
+
+    if(!this.common.isEmpty(this.chartData)){
+      this.checkRatingArr = this.chartData['checkRatingArr'];
     }
+
+    // if (!this.common.isEmpty(this.setChartData)) {
+      this.chartinIt(this.setChartData);
+    // }
 
   }
 
@@ -164,16 +176,95 @@ export class PropensityChartComponent implements OnInit {
   }
 
   chartinIt(setChartData) {
+    this.matrixData = {};
     this.showStatusBar = false;
     let matData = {};
     matData = this.createMatrix(matData);
     for (const key in setChartData) {
-      if (setChartData.hasOwnProperty(key) && key != 'data_requests') {
-        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": key, "tooltip": setChartData[key].tooltip_data,'color': setChartData[key].color} );
+      if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag' && key != 'checkRatingArr') {
+
+        let tooltipData = (!this.common.isEmpty(setChartData[key].tooltip_data)) ? setChartData[key].tooltip_data : [];
+        let productName = (setChartData[key].hasOwnProperty('count')) ? setChartData[key]['count'].toString() : key;
+
+        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": productName, "tooltip": tooltipData,'color': setChartData[key].color} );
         this.matrixData = matData;
       }
+
+      if(setChartData.hasOwnProperty(key) && key == 'flag'){
+        this.chartFlag = setChartData[key];
+      }
+
     }
+
+    // console.log("matrixData11", this.matrixData);
+
     this.showStatusBar = true;
+  }
+
+  sendFilterData(event, icp_rating, engagement_rating){
+
+    event.preventDefault();
+    if(this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")){
+      this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}]});
+      this.common.accountsTableLoader = true;
+      if(this.getMarketingSubscription){
+        this.getMarketingSubscription.unsubscribe();
+      }
+      // console.log("in filter");
+      this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
+          (msg: any)  => {
+            if(!this.common.isEmpty(msg)){
+              msg['is_multiple'] = false;
+              msg['show_accounts'] = true;
+              this.common.accountsTableLoader = false;
+              this.accountsData.emit(msg);
+            }
+          });
+
+    }
+  }
+
+  sendCheckedData(event, icp_rating, engagement_rating){
+
+
+    event.preventDefault();
+    if((event.target.className != "count-text" && event.target.className != "count-number")){
+
+      this.disableExcelDownloadLink.emit("true");
+      let obj = <any>{};
+      obj = { "icp_rating":icp_rating, "engagment_rating":engagement_rating};
+
+      //create checked checkbox array
+      let checkedObjIndex = this.checkRatingArr.findIndex(o => (o.icp_rating == icp_rating) && (o.engagment_rating == engagement_rating)); //find index of object in checkRatingArr
+      if(checkedObjIndex != -1){
+        //if object present in array remove element from array
+        this.checkRatingArr.splice(checkedObjIndex, 1);
+      } else {
+        //add elemnet in array
+        this.checkRatingArr.push(obj);
+      }
+
+      // console.log("in check data", this.checkRatingArr);
+
+      if(this.checkRatingArr.length){
+        this.marketingService.sendInit({"accounts_view": this.checkRatingArr});
+      }
+
+
+      if(this.getMarketingSubscription){
+        this.getMarketingSubscription.unsubscribe();
+      }
+
+      this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
+          (msg: any)  => {
+            if(!this.common.isEmpty(msg)){
+              this.disableExcelDownloadLink.emit("false");
+              msg['is_multiple'] = (this.checkRatingArr.length) ? true : false;
+              msg['show_accounts'] = false;
+              this.accountsData.emit(msg);
+            }
+          });
+      }
   }
 
 }

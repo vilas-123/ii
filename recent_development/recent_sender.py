@@ -285,7 +285,7 @@ class Helper(object):
             data_status = False
             if any(recent_development for recent_development in diary["recent_data"]) :
                 data_status = True
-            
+
             intent_data_graph = diary.get('intent_data',{})
             intent_data_graph = intent_data_graph.get('intent_data_graph',{})
             if not diary.get("intent_data_graph_generated",False) and consider_call:
@@ -338,7 +338,7 @@ class Helper(object):
                     "sId" : each_instant["socket_id"],
                     "company_id": diary["company_id"]
                 }
-                if each_instant.get("opportunity_page_call", False):
+                if each_instant.get("redirect_page_name", "") == "opportunity_page":
                     data_for_opportunity = {
                         "timestamp":each_instant["timestamp"],
                         "uId":each_instant["socket_id"],

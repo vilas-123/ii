@@ -292,7 +292,7 @@ export class ProductPropensityGridComponent implements OnInit {
                   // }
 
                   // to get products_sold_data
-                  if (!this.common.isEmpty(msg.propensity_data.products_sold_data) && Object.keys(msg.propensity_data.products_sold_data).length >= 1) {
+                  if (!this.common.isEmpty(msg.propensity_data.products_sold_data) && this.common.checkOnlyContainsRequest(msg.propensity_data.products_sold_data)) {
                     this.RelationshipHasdata = true;
                     // debugger;
                     this.relationshipDataTable = msg.propensity_data.products_sold_data;
@@ -371,7 +371,7 @@ export class ProductPropensityGridComponent implements OnInit {
               }
 
               if (!this.common.isEmpty(msg.blended_intent)
-                && !this.common.isEmpty(msg.blended_intent.intent_data)) {
+                && !this.common.isEmpty(msg.blended_intent.intent_data) && this.common.checkOnlyContainsRequest(msg.blended_intent)) {
 
                 this.intentChart = msg.blended_intent;
                 this.weeklyHasData = false;
@@ -389,7 +389,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
               }
 
-              if (!this.common.isEmpty(msg.mql_data) && ((Object.keys(msg.mql_data).length == 1) && Object.keys(msg.mql_data)[0] != 'data_requests')) {
+              if (!this.common.isEmpty(msg.mql_data) && this.common.checkOnlyContainsRequest(msg.mql_data)) {
                 this.mqlData = Object.assign({}, msg.mql_data);
                 this.setMQLData(this.mqlData);
                 this.mqlloader = false;
@@ -410,7 +410,7 @@ export class ProductPropensityGridComponent implements OnInit {
               }
 
 
-              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && (Object.keys(msg.product_propensity_grid).length >= 1)) {
+              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
                 this.chartHasData = true;
                 this.chartData = msg.product_propensity_grid;
                 this.chartData['flag'] = "propensity_grid";
@@ -428,7 +428,7 @@ export class ProductPropensityGridComponent implements OnInit {
               }
 
               // to get vendor_data data
-              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && ((Object.keys(msg.vendor_data).length == 1)) && Object.keys(msg.vendor_data)[0] != 'data_requests') {
+              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && this.common.checkOnlyContainsRequest(msg.vendor_data)) {
                 this.vendorData = msg.vendor_data;
                 this.setVendorData(this.vendorData, false);
                 //show recommendation
@@ -450,7 +450,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
               // to get contracts data
               if (!this.common.isEmpty(msg.contracts_info)
-                && (!this.common.isEmpty(msg.contracts_info.iot_deployment) || !this.common.isEmpty(msg.contracts_info.contracts)) && Object.keys(msg.contracts_info).length >= 1) {
+                && (!this.common.isEmpty(msg.contracts_info.iot_deployment) || !this.common.isEmpty(msg.contracts_info.contracts)) && this.common.checkOnlyContainsRequest(msg.contracts_info)) {
                 this.contracts_info_data = msg.contracts_info;
                 this.createContractTable(this.contracts_info_data);
                 this.hidecontractict = false;

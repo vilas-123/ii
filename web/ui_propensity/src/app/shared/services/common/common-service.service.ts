@@ -78,6 +78,17 @@ export class CommonServiceService {
     // this.CompanyId = data;
   }
 
+  //check other data present with or without data request or not
+  checkOnlyContainsRequest(object){
+    if((Object.keys(object).length == 1) && Object.keys(object)[0] == 'data_requests'){
+      return false;
+    } else if(Object.keys(object).length > 1){
+      return true;
+    } else {
+      return true;
+    }
+  }
+
   isEmpty(object) {
     // check empty variable
     if(!object)

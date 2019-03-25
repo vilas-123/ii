@@ -5662,7 +5662,7 @@ var MarketingViewComponent = /** @class */ (function () {
             this.getMarketingSubscription.unsubscribe();
         }
         this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
-            // console.log("msg111====>", msg);
+            console.log("msg111====>", msg);
             _this.showMarketingLoader = false;
             if (!_this.common.isEmpty(msg)) {
                 _this.marketingData = msg; //get data
@@ -5671,14 +5671,8 @@ var MarketingViewComponent = /** @class */ (function () {
                     //create yes/no buttons
                     _this.createButtons(_this.marketingData.marketing_view_data.selected_filters);
                 }
-                if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.account_counts) && _this.marketingData.marketing_view_data.account_counts.length) {
+                if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && _this.marketingData.marketing_view_data.hasOwnProperty('account_counts')) {
                     _this.chartData = _this.marketingData.marketing_view_data.account_counts;
-                    _this.chartData['flag'] = 'marketing_view';
-                    _this.chartData['checkRatingArr'] = [];
-                }
-                else {
-                    // console.log("chart data", this.chartData);
-                    _this.chartData = {};
                     _this.chartData['flag'] = 'marketing_view';
                     _this.chartData['checkRatingArr'] = [];
                 }
@@ -5888,7 +5882,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
 /* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
-/* harmony import */ var _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/marketing-view/marketing-view.component */ "./src/app/marketing-view/components/marketing-view/marketing-view.component.ts");
+/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
+/* harmony import */ var _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/marketing-view/marketing-view.component */ "./src/app/marketing-view/components/marketing-view/marketing-view.component.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -5899,8 +5894,9 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 
+
 var routes = [
-    { path: "marketing-view", component: _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_3__["MarketingViewComponent"] }
+    { path: "marketing-view", component: _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_4__["MarketingViewComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
 ];
 var MarketingViewRoutingModule = /** @class */ (function () {
     function MarketingViewRoutingModule() {
@@ -7317,9 +7313,9 @@ var PropensityChartComponent = /** @class */ (function () {
         if (!this.common.isEmpty(this.chartData)) {
             this.checkRatingArr = this.chartData['checkRatingArr'];
         }
-        if (!this.common.isEmpty(this.setChartData)) {
-            this.chartinIt(this.setChartData);
-        }
+        // if (!this.common.isEmpty(this.setChartData)) {
+        this.chartinIt(this.setChartData);
+        // }
     };
     PropensityChartComponent.prototype.createMatrix = function (matData) {
         if (this.yAxislenght != 1) {

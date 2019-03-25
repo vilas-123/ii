@@ -7,8 +7,8 @@ import pandas as pd
 from copy import deepcopy
 from pymongo import MongoClient
 from gearman import GearmanWorker
-from collections import OrderedDict
 from socketIO_client import SocketIO
+from collections import OrderedDict, defaultdict
 from opportunity.opportunity_worker import Opportunity
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -20,11 +20,13 @@ class MarketingWorker(object):
         with open("./propensity/data/Product_Name_SFDC_mapping.json") as product_name:
             self.product_name = json.load(product_name)
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        self.icp_fitment_collection = mongo_conn["tata_sfdc_data"]['icp_fitment']
+        self.icp_fitment_collection = mongo_conn["tata_sfdc_data"]['icp_fitment_backend']
+        self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]['SFAccounts']
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]['SFDeals']
         self.stage_mapping = self.get_stage_mapping()
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("propensity_marketing_view", self.main)
+        self.extract_data(True)
 
     def get_stage_mapping(self):
         opp_mapping = Opportunity().stage_mapping
@@ -44,18 +46,18 @@ class MarketingWorker(object):
                         }
                     }
                 },
-                {"$lookup": {
-                    "from": "SFAccounts",
-                    "localField": "sfdc_id",
-                    "foreignField": "Id",
-                    "as": "account_data"
-                    },
-                },
-                {"$unwind": {
-                    "path": "$account_data",
-                    "preserveNullAndEmptyArrays": False
-                    }
-                },
+                # {"$lookup": {
+                #     "from": "SFAccounts",
+                #     "localField": "sfdc_id",
+                #     "foreignField": "Id",
+                #     "as": "account_data"
+                #     },
+                # },
+                # {"$unwind": {
+                #     "path": "$account_data",
+                #     "preserveNullAndEmptyArrays": False
+                #     }
+                # },
                 {"$unwind":"$marketing_view_data"},
                 {"$addFields":{
                     "tooltip_data": {
@@ -86,7 +88,7 @@ class MarketingWorker(object):
                     "sfdc_id":1,
                     "sfdc_name":1,
                     "product_name":"$marketing_view_data.k",
-                    "rtm": {"$ifNull":["$account_data.Account_RTM__c",""]},
+                    # "rtm": {"$ifNull":["$account_data.Account_RTM__c",""]},
                     "icp_rating": {"$ifNull":["$marketing_view_data.v.icp_rating","0"]},
                     "engagment_rating": {"$ifNull":["$marketing_view_data.v.engagment_rating","0"]},
                     "related_qualified_lead_from_marketing?": {"$ifNull":[{"$toLower":"$tooltip_data.Related Qualified Lead?"},"no"]},
@@ -182,10 +184,14 @@ class MarketingWorker(object):
         return final_data
 
     def add_sfdc_fields(self, final_data):
-        print "Adding Account owner names..."
+        print "Adding Account owner names and RTM..."
         try:
             account_ids = list(set(map(lambda x:x["sfdc_id"],final_data)))
-            mongo_doc = list(self.sfdeals_collection.aggregate([
+            sfaccounts_doc = list(self.sfaccounts_collection.aggregate([
+                {"$match":{"Id":{"$in":account_ids}}},
+                {"$project":{"account_id":"$Id","rtm":"$Account_RTM__c","_id":0}}
+                ]))
+            sfdeals_doc = list(self.sfdeals_collection.aggregate([
                 {"$match":{"AccountId":{"$in":account_ids}}},
                 {"$group":{
                     "_id":"$AccountId",
@@ -206,13 +212,21 @@ class MarketingWorker(object):
                     "account_id":"$_id",
                     "recent_owner":{"$ifNull":["$recent_owner.name",""]}
                     }}
-                ]))
-            account_owners_mapping = dict(map(lambda x:(x['account_id'],x["recent_owner"]),mongo_doc))
+                ], allowDiskUse=True))
+            merged_dict = self.merge_dict_lists(sfaccounts_doc, sfdeals_doc)
             for each in final_data:
-                each["account_owner"] = account_owners_mapping.get(each.get("sfdc_id",""),"")
+                each["rtm"] = merged_dict.get(each.get("sfdc_id",""),{}).get("rtm","")
+                each["account_owner"] = merged_dict.get(each.get("sfdc_id",""),{}).get("recent_owner","")
         except Exception as e:
             print "Error in add_sfdc_fields:\n", traceback.format_exc(), e
         return final_data
+
+    def merge_dict_lists(self,l1, l2):
+        merged_dict = defaultdict(dict)
+        for l in (l1, l2):
+            for elem in l:
+                merged_dict[elem['account_id']].update(elem)
+        return merged_dict
 
     def storeData(self, data, redis_key):
         try:
@@ -230,20 +244,25 @@ class MarketingWorker(object):
             print "Error in getRedisData:\n", traceback.format_exc(),e
         return redis_data
 
-    def extract_data(self):
+    def extract_data(self, init_call=False):
+        data_dict = {}
         accounts_list = self.getRedisData(self.redis_key)
         if not accounts_list:
             print "Data not exists in Redis: ", self.redis_key
             accounts_list = self.getMongoData()
             self.storeData(accounts_list, self.redis_key)
-        data_dict = {
-            "accounts_list": accounts_list,
-            "filters": {
-                "product_name": filter(None,list(set(map(lambda x:x["product_name"], accounts_list)))),
-                "region": filter(None,list(set(map(lambda x:x["region"], accounts_list)))),
-                "rtm": filter(None,list(set(map(lambda x:x["rtm"], accounts_list))))
+        if not init_call:
+            data_dict = {
+                "accounts_list": accounts_list,
+                "filters": {
+                    "product_name": filter(None,list(set(map(lambda x:x["product_name"], accounts_list)))),
+                    "region": filter(None,list(set(map(lambda x:x["region"], accounts_list)))),
+                    "rtm": filter(None,list(set(map(lambda x:x["rtm"], accounts_list))))
+                    }
                 }
-            }
+        else:
+            print "Data Succesfully saved in redis on INIT call..!!"
+            print "****"*20
         return data_dict
 
     def applyFilter(self, data, input_filters):
@@ -287,9 +306,10 @@ class MarketingWorker(object):
             if data:
                 df = pd.DataFrame(data)
                 df = df.fillna('')
+                df = df.applymap(lambda x:x.encode('ascii', 'replace'))
                 df = df.rename(columns={str(each):str(field_name_map.get(each,each)).replace("_"," ").title() for each in df.columns})
                 if not os.path.exists(self.directory):os.makedirs(self.directory)
-                excel_writer = pd.ExcelWriter(self.directory + excel_name, engine='xlsxwriter', )
+                excel_writer = pd.ExcelWriter(self.directory + excel_name, engine='xlsxwriter')
                 df.to_excel(excel_writer, index=False)
                 worksheet = excel_writer.sheets.values()[0]
                 col_widths = [max([len(str(s)) for s in df[col].values] + [len(col)]) + 2 for col in df.columns]
@@ -299,7 +319,7 @@ class MarketingWorker(object):
                 excel_writer.save()
         except Exception as e:
             print "Error in accountsView:\n", traceback.format_exc(),e
-        return {"accounts":data,"excel_path":"../../docs/marketing_view/" + excel_name if data else ""}
+        return {"accounts":data[:100],"excel_path":"../../docs/marketing_view/" + excel_name if data else ""}
 
     def update_filters(self, data_dict, filters_inputs):
         filter_dict = {}
@@ -316,7 +336,6 @@ class MarketingWorker(object):
         return dict(filter(lambda x:x[0] != key_name, filters_inputs.items()))
 
     def main(self, gjob, gdata):
-    # def main(self, json_data):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
         marketing_view_data = {}
@@ -371,8 +390,5 @@ class MarketingWorker(object):
 
 if __name__ == '__main__':
     obj = MarketingWorker()
-    print "Waiting for call"
-    json_data = {u'username': u'sanjeev', u'userId': 4, u'uId': u'DsCqd3ARyLMp1wpWAAIs', u'filters': {u'region': [u'Europe']}, u'email': u'sanjeev.nair2@tatacommunications.com'}
-    # json_data = {u'username': u'sanjeev', u'accounts_view': [{u'icp_rating': 1, u'engagment_rating': 2}, {u'icp_rating': 1, u'engagment_rating': 3}], u'userId': 4, u'uId': u'_zAXIenUqnqsd58cAAIu', u'email': u'sanjeev.nair2@tatacommunications.com'}
-    # obj.main(json_data)
+    print "Waiting for call..."
     obj.gm_worker.work()

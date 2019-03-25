@@ -250,7 +250,7 @@ class MongoReader(object):
                     "maroon_data": {},
                     "leads":[]
                 }
-                source_collection = self.sfdc_db["icp_9000_accounts"]
+                source_collection = self.sfdc_db["icp_5000_accounts"]
                 SFAccounts_collection = self.sfdc_db["SFAccounts"]
                 SFDeals_collection = self.sfdc_db["SFDeals"]
                 
@@ -322,7 +322,7 @@ class MongoReader(object):
     def getICPALLData(self,parameter_dict):
         response = []
         try:
-            source_collection = self.sfdc_db["icp_9000_accounts"]   #Actual
+            source_collection = self.sfdc_db["icp_5000_accounts"]   #Actual
             # source_collection = self.sfdc_db["243_Nikkei_Accounts_ICP_Parameters_06032019"]
             response = list(source_collection.find({},{"_id":0}))
             # response = list(source_collection.find({"segment":"Service Provider","suggested_products":{"$exists":True}},{"_id":0}))

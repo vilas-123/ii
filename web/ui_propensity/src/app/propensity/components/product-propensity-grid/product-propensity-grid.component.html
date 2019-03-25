@@ -93,7 +93,7 @@
          <!-- ======================= propensity chart ================ -->
 
          <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
-         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" style="overflow:hidden">
+         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" style="overflow:hidden" *ngIf="chartHasData">
             <div class="ui segment in h-100 dark-blue-bg full-bg"  style="z-index: 1;" [ngClass]="{loading: productPropensityGridLoader}">
                 <div id="slideClick" class=" thumbnailShow h-100">
                     <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Affinity Matrix</div>
@@ -157,7 +157,7 @@
         <!-- <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
          #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}"> -->
          <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
-          #ITSpendsTag  id="custom-padd">
+          #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}">
             <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden" [ngClass]="{loading: ICTloader}">
                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(ITSpendsTag,'open', 'ITSpendsTag')">
                     <div class="card-header color-fff head-common-padd  toanim">

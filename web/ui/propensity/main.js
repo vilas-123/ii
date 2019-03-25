@@ -6499,7 +6499,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 //   this.contractsinfoHasData = false;
                                 // }
                                 // to get products_sold_data
-                                if (!_this.common.isEmpty(msg.propensity_data.products_sold_data) && Object.keys(msg.propensity_data.products_sold_data).length >= 1) {
+                                if (!_this.common.isEmpty(msg.propensity_data.products_sold_data) && _this.common.checkOnlyContainsRequest(msg.propensity_data.products_sold_data)) {
                                     _this.RelationshipHasdata = true;
                                     // debugger;
                                     _this.relationshipDataTable = msg.propensity_data.products_sold_data;
@@ -6572,7 +6572,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.logoLoader = false;
                         }
                         if (!_this.common.isEmpty(msg.blended_intent)
-                            && !_this.common.isEmpty(msg.blended_intent.intent_data)) {
+                            && !_this.common.isEmpty(msg.blended_intent.intent_data) && _this.common.checkOnlyContainsRequest(msg.blended_intent)) {
                             _this.intentChart = msg.blended_intent;
                             _this.weeklyHasData = false;
                             _this.checkReqData('Weekly Intent Chart');
@@ -6589,7 +6589,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.toRequestSentDataArrFun({ name: 'Weekly Intent Chart', key: 'blended_intent', 'newArray': [] });
                             }
                         }
-                        if (!_this.common.isEmpty(msg.mql_data) && ((Object.keys(msg.mql_data).length == 1) && Object.keys(msg.mql_data)[0] != 'data_requests')) {
+                        if (!_this.common.isEmpty(msg.mql_data) && _this.common.checkOnlyContainsRequest(msg.mql_data)) {
                             _this.mqlData = Object.assign({}, msg.mql_data);
                             _this.setMQLData(_this.mqlData);
                             _this.mqlloader = false;
@@ -6608,7 +6608,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.toRequestSentDataArrFun({ name: 'Qualified Leads By Marketing', key: 'mql_data', 'newArray': [] });
                             }
                         }
-                        if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.product_propensity_grid) && (Object.keys(msg.product_propensity_grid).length >= 1)) {
+                        if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.product_propensity_grid) && _this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
                             _this.chartHasData = true;
                             _this.chartData = msg.product_propensity_grid;
                             _this.chartData['flag'] = "propensity_grid";
@@ -6627,7 +6627,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             }
                         }
                         // to get vendor_data data
-                        if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.vendor_data) && ((Object.keys(msg.vendor_data).length == 1)) && Object.keys(msg.vendor_data)[0] != 'data_requests') {
+                        if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.vendor_data) && _this.common.checkOnlyContainsRequest(msg.vendor_data)) {
                             _this.vendorData = msg.vendor_data;
                             _this.setVendorData(_this.vendorData, false);
                             //show recommendation
@@ -6650,7 +6650,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         }
                         // to get contracts data
                         if (!_this.common.isEmpty(msg.contracts_info)
-                            && (!_this.common.isEmpty(msg.contracts_info.iot_deployment) || !_this.common.isEmpty(msg.contracts_info.contracts)) && Object.keys(msg.contracts_info).length >= 1) {
+                            && (!_this.common.isEmpty(msg.contracts_info.iot_deployment) || !_this.common.isEmpty(msg.contracts_info.contracts)) && _this.common.checkOnlyContainsRequest(msg.contracts_info)) {
                             _this.contracts_info_data = msg.contracts_info;
                             _this.createContractTable(_this.contracts_info_data);
                             _this.hidecontractict = false;
@@ -10136,6 +10136,18 @@ var CommonServiceService = /** @class */ (function () {
             localStorage.setItem('account_id', data);
         }
         // this.CompanyId = data;
+    };
+    //check other data present with or without data request or not
+    CommonServiceService.prototype.checkOnlyContainsRequest = function (object) {
+        if ((Object.keys(object).length == 1) && Object.keys(object)[0] == 'data_requests') {
+            return false;
+        }
+        else if (Object.keys(object).length > 1) {
+            return true;
+        }
+        else {
+            return true;
+        }
     };
     CommonServiceService.prototype.isEmpty = function (object) {
         // check empty variable

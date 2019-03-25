@@ -58,6 +58,7 @@ export class ProductPropensityGridComponent implements OnInit {
   mainAccountsInfoArr: any = [];
   weeklyHasData: boolean = false;
   vendorHasData: boolean = false;
+  contractHasData: boolean = false;
   marketingHasData: boolean = false;
   marketingData: any = {};
   companiesArr: any = [{ "name": "Legend1", "class": this.activeProductCategory }, { "name": "Legend2", "class": this.activeProductCategory }];
@@ -455,11 +456,11 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.createContractTable(this.contracts_info_data);
                 this.hidecontractict = false;
                 this.showVendorLandscapeLoader = false;
-                this.vendorHasData = false;
+                this.contractHasData = false;
                 this.checkReqData('Contracts Info');
               } else {
                 this.hidecontractict = true;
-                this.vendorHasData = true;
+                this.contractHasData = true;
                 // this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
                 if (!this.common.isEmpty(msg.contracts_info)
                   && !this.common.isEmpty(msg.contracts_info.data_requests)) {

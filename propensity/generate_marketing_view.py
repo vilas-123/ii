@@ -71,23 +71,22 @@ class MarketingWorker(object):
                                     }
                                 }
                             }
-                        }}},
-                {"$project":{
-                    "_id": 0,
+                        },
                     "region":{
                         "$switch": {
                             "branches": [
-                                {"case":{"$eq": ["$region","americas"]},"then": "Americas"},
-                                {"case":{"$eq": ["$region","india"]},"then": "India"},
                                 {"case":{"$eq": ["$region","MECCA"]},"then": "MECAA"},
-                                {"case":{"$eq": ["$region","apac"]},"then": "APAC"}
+                                {"case":{"$eq": ["$region","Spain"]},"then": "Europe"}
                                 ],
                             "default": "$region"
                             }
-                        },
+                        }}},
+                {"$project":{
+                    "_id": 0,
                     "sfdc_id":1,
                     "sfdc_name":1,
                     "product_name":"$marketing_view_data.k",
+                    "region":{"$ifNull":[{"$toUpper":"$region"},""]},
                     # "rtm": {"$ifNull":["$account_data.Account_RTM__c",""]},
                     "icp_rating": {"$ifNull":["$marketing_view_data.v.icp_rating","0"]},
                     "engagment_rating": {"$ifNull":["$marketing_view_data.v.engagment_rating","0"]},

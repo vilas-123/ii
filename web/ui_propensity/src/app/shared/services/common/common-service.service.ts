@@ -8,11 +8,12 @@ export class CommonServiceService {
 
   opportunityPageDataStatus : any = []; // added for get data status for emailer
   opportunityId : string = "";
-  showloader:boolean = false; 
-  vendorRecommendations = <any>[]; 
+  showloader:boolean = false;
+  vendorRecommendations = <any>[];
   contractsInfoRecommendations = <any>[];
   relationshipRecommendations = <any>[];
   AccReqData: any[];
+  accountsTableLoader = false;
 
   constructor() {
     this.opportunityPageDataStatus = [];
@@ -75,6 +76,17 @@ export class CommonServiceService {
         localStorage.setItem('account_id',data);
     }
     // this.CompanyId = data;
+  }
+
+  //check other data present with or without data request or not
+  checkOnlyContainsRequest(object){
+    if((Object.keys(object).length == 1) && Object.keys(object)[0] == 'data_requests'){
+      return false;
+    } else if(Object.keys(object).length > 1){
+      return true;
+    } else {
+      return true;
+    }
   }
 
   isEmpty(object) {

@@ -49,6 +49,8 @@
 
 .disable-download{
   color: #ffffff7a;
+  cursor: auto;
+  pointer-events: none;
 }
 
 a.disabled {

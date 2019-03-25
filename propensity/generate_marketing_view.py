@@ -20,7 +20,7 @@ class MarketingWorker(object):
         with open("./propensity/data/Product_Name_SFDC_mapping.json") as product_name:
             self.product_name = json.load(product_name)
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        self.icp_fitment_collection = mongo_conn["tata_sfdc_data"]['icp_fitment']
+        self.icp_fitment_collection = mongo_conn["tata_sfdc_data"]['icp_fitment_backend']
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]['SFAccounts']
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]['SFDeals']
         self.stage_mapping = self.get_stage_mapping()
@@ -212,7 +212,7 @@ class MarketingWorker(object):
                     "account_id":"$_id",
                     "recent_owner":{"$ifNull":["$recent_owner.name",""]}
                     }}
-                ]))
+                ], allowDiskUse=True))
             merged_dict = self.merge_dict_lists(sfaccounts_doc, sfdeals_doc)
             for each in final_data:
                 each["rtm"] = merged_dict.get(each.get("sfdc_id",""),{}).get("rtm","")
@@ -306,9 +306,10 @@ class MarketingWorker(object):
             if data:
                 df = pd.DataFrame(data)
                 df = df.fillna('')
+                df = df.applymap(lambda x:x.encode('ascii', 'replace'))
                 df = df.rename(columns={str(each):str(field_name_map.get(each,each)).replace("_"," ").title() for each in df.columns})
                 if not os.path.exists(self.directory):os.makedirs(self.directory)
-                excel_writer = pd.ExcelWriter(self.directory + excel_name, engine='xlsxwriter', )
+                excel_writer = pd.ExcelWriter(self.directory + excel_name, engine='xlsxwriter')
                 df.to_excel(excel_writer, index=False)
                 worksheet = excel_writer.sheets.values()[0]
                 col_widths = [max([len(str(s)) for s in df[col].values] + [len(col)]) + 2 for col in df.columns]
@@ -318,7 +319,7 @@ class MarketingWorker(object):
                 excel_writer.save()
         except Exception as e:
             print "Error in accountsView:\n", traceback.format_exc(),e
-        return {"accounts":data,"excel_path":"../../docs/marketing_view/" + excel_name if data else ""}
+        return {"accounts":data[:100],"excel_path":"../../docs/marketing_view/" + excel_name if data else ""}
 
     def update_filters(self, data_dict, filters_inputs):
         filter_dict = {}

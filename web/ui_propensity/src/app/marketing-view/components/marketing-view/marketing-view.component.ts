@@ -38,7 +38,7 @@ export class MarketingViewComponent implements OnInit {
   disableDownload = true;
   showClearFilter = false;
 
-  constructor(private marketingService: MarketingService, private common : CommonServiceService, private opService: OpportunitiesService,) { }
+  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService,) { }
 
   ngOnInit() {
     this.sendTrackStatus();

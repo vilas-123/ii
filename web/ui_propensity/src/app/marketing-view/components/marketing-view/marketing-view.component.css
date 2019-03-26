@@ -61,3 +61,10 @@ a.disabled {
 .disable-download-img{
   opacity:0.4;
 }
+
+.disable-filters{
+  pointer-events: none;
+
+  /* for "disabled" effect */
+  opacity: 0.5;
+}

@@ -9,7 +9,7 @@
         <div class="pull-left" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}">
             <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
                 <!-- <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters | titlecase  }}</div> -->
- 
+
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
                   [virtualScroll]="true"
                   [(ngModel)]="filterValueList[i]"
@@ -21,9 +21,9 @@
 
               </div>
 
-              <!-- <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+              <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
                 <img class="filtericon" [src]="filtericon" alt="">
-              </button> -->
+              </button>
 
         </div>
 

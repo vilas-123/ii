@@ -499,7 +499,6 @@ class ICP_DATA(object):
     def mergeGeoData(self, diary):
         try:
             if diary["icp_prediction"].get("geography"):
-                # print ">>>>>>",json.dumps(comp_dict)
                 data = diary["icp_prediction"]["geography"]
                 comp_dict = deepcopy(diary["icp_prediction"]["icp_data"])
 
@@ -539,7 +538,6 @@ class ICP_DATA(object):
                 if rest_of_apac > 0: comp_dict['no_of_offices_in_rest_of_apac'] = rest_of_apac
 
                 diary["icp_prediction"]["icp_data"] = comp_dict
-                # print "<<<<<<",json.dumps(comp_dict)
         except Exception:
             print "MISSED TO MERGE GEO DATA"
             print traceback.format_exc()
@@ -624,10 +622,14 @@ class ICP_DATA(object):
         return data_to_send
 
     def storeInMongo(self,diary,data_to_send):
+        if ASMI_FLOW_CALL and not diary["icp_prediction"].get("icp_data",{}).get("default_structure",False):
+            collection_name =  ["icp_fitment","icp_fitment_backend"]
+        elif ASMI_FLOW_CALL: collection_name = ["icp_fitment"]
+        else: collection_name = ["icp_fitment_backend"]
         try:
             data_to_mongo = {
                 "operation" : "storeIcpData",
-                "collection_name" : ["icp_fitment","icp_fitment_backend"] if ASMI_FLOW_CALL else "icp_fitment_backend",
+                "collection_name" : collection_name,
                 "sfdc_name" :  diary["sfdc_name"],
                 "sfdc_id" : diary["sfdc_id"] if ASMI_FLOW_CALL else diary["icp_prediction"]["sfdc_id"],
                 "response" : data_to_send,
@@ -641,6 +643,8 @@ class ICP_DATA(object):
             stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
             if not stored_data:
                 print ("FAILED TO SAVE IN MONGO")
+            # else:
+            #     print ("SAVED IN :",collection_name)
         except Exception:
             print traceback.format_exc()
 

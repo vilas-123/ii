@@ -37,10 +37,12 @@ export class MarketingViewComponent implements OnInit {
   selectedButtons: any={};
   disableDownload = true;
   showClearFilter = false;
+  filtericon:string;
 
-  constructor(private marketingService: MarketingService, private common : CommonServiceService, private opService: OpportunitiesService,) { }
+  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService,) { }
 
   ngOnInit() {
+    this.filtericon = 'assets/images/filter-icon.svg';
     this.sendTrackStatus();
     this.getMarketingData(this.selectedFilters);
     this.winHT = window.innerHeight;
@@ -197,6 +199,7 @@ export class MarketingViewComponent implements OnInit {
 
   //when filter value changed
   changedMainValue(value, filterValue, i) {
+
     // console.log("changed value", value, filterValue, i, this.filterValueList);
     this.filterValueList[i]= value;
     this.showMarketingLoader = true;
@@ -204,6 +207,15 @@ export class MarketingViewComponent implements OnInit {
     this.showChart = true;
     this.showAccountsTable = false;
     // console.log("selected filters", this.selectedFilters);
+    let filetrsNotSet = 0;
+
+    this.filterValueList.forEach(element=>{
+        if(!this.common.isEmpty(element) && element.length){
+          filetrsNotSet++;
+        }
+    });
+
+    this.showClearFilter = (filetrsNotSet) ? true : false;
 
     this.getMarketingData(this.selectedFilters);
   }
@@ -282,19 +294,10 @@ export class MarketingViewComponent implements OnInit {
     let keys = Object.keys(this.selectedFilters);
 
     this.selectedFilters = {};
+    this.filterValueList = [];
 
-    // let checkFilterPresent = false;
-    // keys.forEach(element=>{
-    //   if(element != "category" && element != "limit" && element != "offset" && element != "sortBy"){
-    //     checkFilterPresent = true;
-    //   }
-    // });
-
-    //check filters set or not then only call function
-    // if(checkFilterPresent){
-      this.showMarketingLoader = true;
-      this.getMarketingData(this.selectedFilters);
-    // }
+    this.showMarketingLoader = true;
+    this.getMarketingData(this.selectedFilters);
 
     this.showClearFilter = false;
 

@@ -10,7 +10,7 @@ from socketIO_client import SocketIO
 from opportunity.opportunity_worker import Opportunity
 
 ASMI_FLOW_CALL = True
-MARKETING_VIEW_PAGE = False       #Keep True only when u r generating backend data for marketing view page 
+MARKETING_VIEW_PAGE = False       #Keep True only when u r generating backend data for marketing view page
 if ASMI_FLOW_CALL:
     socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -542,7 +542,7 @@ class ICP_DATA(object):
                 # print "<<<<<<",json.dumps(comp_dict)
         except Exception:
             print "MISSED TO MERGE GEO DATA"
-            print traceback.format_exc() 
+            print traceback.format_exc()
 
     def missing_values(self,diary):
         if not diary["icp_prediction"]["icp_data"].get("turnover_mn"):
@@ -690,7 +690,7 @@ class ICP_DATA(object):
             if mongo_data_bi: diary["icp_prediction"].update(mongo_data_bi)
         except Exception:
             exception_import_pdb(diary,"get_Asmi_BI_SFDC_DataFromMongo")
-        
+
 
 class ICP_RULES(object):
     def __init__(self):
@@ -1504,7 +1504,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
 
     def add_vendor_data(self, diary, data_to_send):
         data_to_send.update(diary["icp_prediction"]["vendor_data"])
-        
+
     def add_grid_insight(self, diary):
         grid_insight = []
         try:
@@ -1527,7 +1527,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             # print "--++---"*7
             if segment in ["Enterprise","GVS","Next - Gen"] or (segment in ["Service Provider"] and not self.is_sp_teleco_account(diary)):
                 # print "RULE BASED FITMENT CALCULATION : "
-                diary["execution_type"] = "RULE BASED FITMENT CALCULATION" 
+                diary["execution_type"] = "RULE BASED FITMENT CALCULATION"
                 for erg_product in list(self.icp_consolidated):
                     if self.region_match_status(diary,erg_product):
                         rulebase_score = {}
@@ -1549,7 +1549,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 }
             elif segment in ["MES","Service Provider"]:
                 # print "SUGGESTED FITMENT"
-                diary["execution_type"] = "SUGGESTED FITMENT" 
+                diary["execution_type"] = "SUGGESTED FITMENT"
                 for p_name,p_bool in diary["icp_prediction"]["icp_data"].get('suggested_products',{}).items():
                     FOUND.append(True)
                     erg_product = {"Product" : p_name}
@@ -1607,6 +1607,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             self.modify_blended_intent(diary, data_to_send)
             self.modify_icp_data(diary)
             self.icp_fitment(diary,data_to_send)
+            self.add_vendor_data(diary,data_to_send)
             self.storeInMongo(diary,data_to_send)
         try:
             if "response_to" not in instant:

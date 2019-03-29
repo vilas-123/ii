@@ -148,7 +148,7 @@ export class PropensityChartComponent implements OnInit {
     this.setChartData = this.chartData;
 
     if(!this.common.isEmpty(this.chartData)){
-      this.checkRatingArr = this.chartData['checkRatingArr'];
+      // this.checkRatingArr = this.chartData['checkRatingArr'];
     }
 
     // if (!this.common.isEmpty(this.setChartData)) {
@@ -205,6 +205,7 @@ export class PropensityChartComponent implements OnInit {
 
     event.preventDefault();
     if(this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")){
+      this.checkRatingArr = [];
       this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}], "offset": 0});
       this.common.accountsTableLoader = true;
       if(this.getMarketingSubscription){
@@ -226,11 +227,8 @@ export class PropensityChartComponent implements OnInit {
   }
 
   sendCheckedData(event, icp_rating, engagement_rating){
-
-
     event.preventDefault();
     if((event.target.className != "count-text" && event.target.className != "count-number")){
-
         // this.disableExcelDownloadLink.emit("true");
         let obj = <any>{};
         obj = { "icp_rating":icp_rating, "engagment_rating":engagement_rating};

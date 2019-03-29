@@ -338,6 +338,7 @@ export class MarketingViewComponent implements OnInit {
 
   //download excel
   downloadExcel(e){
+    console.log("rating arr1", this.ratingArr);
     this.showMarketingLoader = true;
     this.exportLoaderText = "Generating Excel.....";
     if(!this.common.isEmpty(this.ratingArr)){
@@ -372,6 +373,8 @@ export class MarketingViewComponent implements OnInit {
     //for disable exxport excel link
     this.ratingArr = [];
     this.disableDownload = true;
+
+    console.log("rating arr", this.ratingArr);
   }
 
   //disable download
@@ -386,6 +389,9 @@ export class MarketingViewComponent implements OnInit {
     //for disable exxport excel link
     this.ratingArr = [];
     this.disableDownload = true;
+
+    this.showChart = true;
+    this.showAccountsTable = false;
 
     for(let key in this.selectedButtons){
       this.selectedButtons[key] = "no";

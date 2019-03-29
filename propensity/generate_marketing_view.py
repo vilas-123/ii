@@ -329,7 +329,7 @@ class MarketingWorker(object):
                     worksheet.set_column(i, i, width)
                 print "Excel File genrated Succesfully.."
                 excel_writer.save()
-                excel_name = directory_path + excel_name
+                excel_name = "../../" + directory_path.lstrip("./web/") + excel_name
         except Exception as e:
             print "Error in export_excel:\n", traceback.format_exc(),e
         return excel_name
@@ -394,7 +394,7 @@ class MarketingWorker(object):
                 print "Call for Accounts View: ", json_data
                 accounts_data = self.accountsView(key_to_save, json_data["accounts_view"])
                 if json_data.get("export", False):
-                    marketing_view_data["excel_path"] = self.export_excel(key_to_save, accounts_data)
+                    marketing_view_data["excel_path"] = self.export_excel(socket_id, accounts_data)
                 else:
                     view_limit = 10
                     offset = json_data.get("offset",0)

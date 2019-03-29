@@ -123,6 +123,7 @@ export class PropensityChartComponent implements OnInit {
     console.dir(e);
   }
   ngOnChanges(changes: SimpleChanges) {
+    this.checkRatingArr = [];
     if (!this.common.isEmpty(this.matrixOf)) {
       for (const key in this.matrixOf) {
         if (this.matrixOf.hasOwnProperty(key)) {
@@ -146,10 +147,6 @@ export class PropensityChartComponent implements OnInit {
 
     this.setChartData = {};
     this.setChartData = this.chartData;
-
-    if(!this.common.isEmpty(this.chartData)){
-      // this.checkRatingArr = this.chartData['checkRatingArr'];
-    }
 
     // if (!this.common.isEmpty(this.setChartData)) {
       this.chartinIt(this.setChartData);
@@ -211,7 +208,7 @@ export class PropensityChartComponent implements OnInit {
       if(this.getMarketingSubscription){
         this.getMarketingSubscription.unsubscribe();
       }
-      // console.log("in filter");
+      // console.log("rrrrr1", this.checkRatingArr);
       this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
           (msg: any)  => {
             if(!this.common.isEmpty(msg)){
@@ -242,6 +239,8 @@ export class PropensityChartComponent implements OnInit {
           //add elemnet in array
           this.checkRatingArr.push(obj);
         }
+
+        // console.log("rrrrr2", this.checkRatingArr);
 
         let msg = {};
         msg['checkRatingArr'] = this.checkRatingArr;

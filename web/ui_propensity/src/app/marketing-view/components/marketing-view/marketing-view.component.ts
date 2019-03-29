@@ -101,7 +101,6 @@ export class MarketingViewComponent implements OnInit {
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('account_counts')){
               this.chartData = this.marketingData.marketing_view_data.account_counts;
               this.chartData['flag'] = 'marketing_view';
-              this.chartData['checkRatingArr'] = <any>[];
             }
 
           }

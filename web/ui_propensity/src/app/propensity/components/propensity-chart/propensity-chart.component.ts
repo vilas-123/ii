@@ -20,7 +20,7 @@ export class PropensityChartComponent implements OnInit {
   @Input() productArr;
   @Input() accId;
   @Output() accountsData = new EventEmitter(); //to show accounts data
-  @Output() disableExcelDownloadLink = new EventEmitter(); //to disable link
+  // @Output() disableExcelDownloadLink = new EventEmitter(); //to disable link
   setChartData: any = {};
   showStatusBar = false;
   yAxis = [3,2,1];
@@ -205,7 +205,7 @@ export class PropensityChartComponent implements OnInit {
 
     event.preventDefault();
     if(this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")){
-      this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}]});
+      this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}], "offset": 0});
       this.common.accountsTableLoader = true;
       if(this.getMarketingSubscription){
         this.getMarketingSubscription.unsubscribe();
@@ -216,6 +216,7 @@ export class PropensityChartComponent implements OnInit {
             if(!this.common.isEmpty(msg)){
               msg['is_multiple'] = false;
               msg['show_accounts'] = true;
+              msg['checkRatingArr'] = [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}];
               this.common.accountsTableLoader = false;
               this.accountsData.emit(msg);
             }
@@ -230,40 +231,24 @@ export class PropensityChartComponent implements OnInit {
     event.preventDefault();
     if((event.target.className != "count-text" && event.target.className != "count-number")){
 
-      this.disableExcelDownloadLink.emit("true");
-      let obj = <any>{};
-      obj = { "icp_rating":icp_rating, "engagment_rating":engagement_rating};
+        // this.disableExcelDownloadLink.emit("true");
+        let obj = <any>{};
+        obj = { "icp_rating":icp_rating, "engagment_rating":engagement_rating};
 
-      //create checked checkbox array
-      let checkedObjIndex = this.checkRatingArr.findIndex(o => (o.icp_rating == icp_rating) && (o.engagment_rating == engagement_rating)); //find index of object in checkRatingArr
-      if(checkedObjIndex != -1){
-        //if object present in array remove element from array
-        this.checkRatingArr.splice(checkedObjIndex, 1);
-      } else {
-        //add elemnet in array
-        this.checkRatingArr.push(obj);
-      }
+        //create checked checkbox array
+        let checkedObjIndex = this.checkRatingArr.findIndex(o => (o.icp_rating == icp_rating) && (o.engagment_rating == engagement_rating)); //find index of object in checkRatingArr
+        if(checkedObjIndex != -1){
+          //if object present in array remove element from array
+          this.checkRatingArr.splice(checkedObjIndex, 1);
+        } else {
+          //add elemnet in array
+          this.checkRatingArr.push(obj);
+        }
 
-      // console.log("in check data", this.checkRatingArr);
+        let msg = {};
+        msg['checkRatingArr'] = this.checkRatingArr;
+        this.accountsData.emit(msg);
 
-      if(this.checkRatingArr.length){
-        this.marketingService.sendInit({"accounts_view": this.checkRatingArr});
-      }
-
-
-      if(this.getMarketingSubscription){
-        this.getMarketingSubscription.unsubscribe();
-      }
-
-      this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
-          (msg: any)  => {
-            if(!this.common.isEmpty(msg)){
-              this.disableExcelDownloadLink.emit("false");
-              msg['is_multiple'] = (this.checkRatingArr.length) ? true : false;
-              msg['show_accounts'] = false;
-              this.accountsData.emit(msg);
-            }
-          });
       }
   }
 

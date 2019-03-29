@@ -49,15 +49,20 @@
     <!-----------------------------Div for chart--------------------------------------->
     <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" style="overflow:hidden" *ngIf="showChart">
       <div class="ui segment in h-100 dark-blue-bg full-bg" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" style="z-index: 1;">
+
+        <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="showMarketingLoader && exportLoaderText">{{exportLoaderText}}</div>
+
         <div id="slideClick" class=" thumbnailShow h-100">
             <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">
               <span>Focus Account List</span>
-              <a href="{{file_link}}" class="pull-right download-excel" id="hover-eff-id" target="_blank" [ngClass]="{'disable-download': disableDownload}" [class.disabled]="file_link ? null : true">
+              <a class="pull-right download-excel" id="hover-eff-id" target="_blank" [ngClass]="{'disable-download': disableDownload}" (click) = "downloadExcel($event)">
                 <div><img src="assets/images/download.png" style="float: left;" [ngClass]="{'disable-download-img': disableDownload}"/><span style="float: left; margin: 3px 0 0 9px;">Export Excel</span></div>
               </a>
             </div>
             <div class="propensity-chart-section">
-                <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" (accountsData) = "displayAccountsData($event)" (disableExcelDownloadLink) = "disableDownloadLink($event)"></app-propensity-chart>
+                <!-- <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" (accountsData) = "displayAccountsData($event)" (disableExcelDownloadLink) = "disableDownloadLink($event)"></app-propensity-chart> -->
+
+                <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" (accountsData) = "displayAccountsData($event)"></app-propensity-chart>
             </div>
 
         </div>
@@ -67,7 +72,10 @@
     <!--------------------------------Div for accounts-------------------------------------->
     <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
     id="custom-padd" *ngIf="showAccountsTable" style="height:auto;max-height: 450px;">
-      <div class="ui in segment h-100 white-bg full-bg"  style="overflow:hidden; overflow-y: scroll;">
+      <div class="ui in segment h-100 white-bg full-bg"  style="overflow:hidden; overflow-y: scroll;" (scroll)="(!showTableLoader) ? onScroll($event) : ''" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}">
+
+        <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="showMarketingLoader && exportLoaderText">{{exportLoaderText}}</div>
+
         <div id="slideClick" class=" thumbnailShow h-100">
 
           <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="showChartData($event);">&times;</div>
@@ -78,7 +86,11 @@
 
               <div class="card-header color-black head-common-padd">
                 <span>Account Preview</span>
-                <a *ngIf="file_link" href="{{file_link}}" class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank">
+                <!-- <a *ngIf="file_link" href="{{file_link}}" class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank">
+                  <i class="download icon"></i>
+                </a> -->
+
+                <a class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank" (click)="downloadExcel($event)">
                   <i class="download icon"></i>
                 </a>
               </div>
@@ -97,6 +109,13 @@
                       {{item1[heading]}}
                     </td>
                   </tr>
+
+                  <tr *ngIf="showTableLoader">
+                    <td rowspan="5" [attr.colspan]="headings.length" style="text-align:center;" *ngIf="showTableLoader">
+                      <img src="assets/images/Spinner-1s-200px.gif" width="60px" *ngIf="showTableLoader">
+                    </td>
+                  </tr>
+
                 </tbody>
               </table>
             </div>

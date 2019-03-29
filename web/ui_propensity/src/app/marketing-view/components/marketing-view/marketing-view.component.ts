@@ -12,6 +12,7 @@ import { OpportunitiesService } from '../../../shared/services/opportunities-ser
 export class MarketingViewComponent implements OnInit {
   selectedCityIds: string[];
   getMarketingSubscription : Subscription;
+  getExcelSubscription : Subscription;
   headSpace: number;
   headerHt: number;
   winHT: number;
@@ -38,8 +39,14 @@ export class MarketingViewComponent implements OnInit {
   disableDownload = true;
   showClearFilter = false;
   filtericon:string;
+  ratingArr = []; //for export excel
+  offset = 1;
+  showTableLoader = false;
+  totalCount = 0;
+  recordLimit = 10;
+  exportLoaderText = "";
 
-  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService,) { }
+  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService) { }
 
   ngOnInit() {
     this.filtericon = 'assets/images/filter-icon.svg';
@@ -123,6 +130,13 @@ export class MarketingViewComponent implements OnInit {
   //button click
   buttonAction(i){
     this.showMarketingLoader = true;
+    this.showChart = true;
+    this.showAccountsTable = false;
+
+    //for disable exxport excel link
+    this.ratingArr = [];
+    this.disableDownload = true;
+
     let selectedButton = Object.keys(this.selectedButtons)[i];
     if(this.buttonStyleArr[i]['background'] == '#ffffff1a'){
       this.buttonStyleArr[i]['background'] = 'transparent';
@@ -131,7 +145,28 @@ export class MarketingViewComponent implements OnInit {
       this.buttonStyleArr[i]['background'] = '#ffffff1a';
       this.selectedButtons[selectedButton] = "yes";
     }
+
+    this.showHideClearFilters();
+
     this.getMarketingData(this.selectedFilters);
+  }
+
+  //show or hide clear filters button
+  showHideClearFilters(){
+      let totalFilters = 0;
+      for(let key in this.selectedButtons){
+        if(this.selectedButtons[key] == "yes"){
+          totalFilters++;
+        }
+      }
+
+      this.filterValueList.forEach(element=>{
+          if(!this.common.isEmpty(element) && element.length){
+            totalFilters++;
+          }
+      });
+
+      this.showClearFilter = (totalFilters) ? true : false;
   }
 
   //create filters
@@ -200,22 +235,21 @@ export class MarketingViewComponent implements OnInit {
   //when filter value changed
   changedMainValue(value, filterValue, i) {
 
+    //for disable exxport excel link
+    this.ratingArr = [];
+    this.disableDownload = true;
+
     // console.log("changed value", value, filterValue, i, this.filterValueList);
     this.filterValueList[i]= value;
     this.showMarketingLoader = true;
     this.setFilterValues();
     this.showChart = true;
     this.showAccountsTable = false;
+
+
     // console.log("selected filters", this.selectedFilters);
-    let filetrsNotSet = 0;
 
-    this.filterValueList.forEach(element=>{
-        if(!this.common.isEmpty(element) && element.length){
-          filetrsNotSet++;
-        }
-    });
-
-    this.showClearFilter = (filetrsNotSet) ? true : false;
+    this.showHideClearFilters();
 
     this.getMarketingData(this.selectedFilters);
   }
@@ -249,12 +283,27 @@ export class MarketingViewComponent implements OnInit {
   }
 
   //show accounts table div
-  displayAccountsData(data){
+  displayAccountsData(data, flag=true){
     // console.log("dataaaaaaaaaa", data);
     this.file_link = "";
     if(!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)){
 
-      this.accountsData = data.marketing_view_data.accounts_view.accounts;
+      if(flag){
+        this.showTableLoader = false;
+        this.offset = 1;
+        this.accountsData = [];
+        this.accountsData = data.marketing_view_data.accounts_view.accounts;
+      } else {
+
+        let accounts = data.marketing_view_data.accounts_view.accounts
+        if(!this.common.isEmpty(accounts)){
+          accounts.forEach(element => {
+            this.accountsData.push(element);
+          })
+        }
+
+      }
+      console.log("accountsData", this.accountsData);
       this.file_link = data.marketing_view_data.accounts_view.excel_path;
 
       this.totalAccounts =  this.accountsData.length;
@@ -267,10 +316,51 @@ export class MarketingViewComponent implements OnInit {
 
     }
 
-    if(!this.common.isEmpty(data)){
-      this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
+    //set limit & total records
+    if(!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view)){
+      this.totalCount = data.marketing_view_data.accounts_view.total_count;
+      this.recordLimit = data.marketing_view_data.accounts_view.limit;
     }
+
+    if(!this.common.isEmpty(data) && !this.common.isEmpty(data.checkRatingArr)){
+      this.disableDownload = false;
+      this.ratingArr = data.checkRatingArr;
+    } else {
+      this.disableDownload = true;
+      this.ratingArr = [];
+    }
+
+    // if(!this.common.isEmpty(data)){
+    //   this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
+    // }
     // console.log("ggggg", this.disableDownload, data.is_multiple);
+  }
+
+  //download excel
+  downloadExcel(e){
+    this.showMarketingLoader = true;
+    this.exportLoaderText = "Generating Excel.....";
+    if(!this.common.isEmpty(this.ratingArr)){
+      this.marketingService.sendInit({"accounts_view": this.ratingArr, "export": true});
+    }
+
+    if(this.getExcelSubscription){
+      this.getExcelSubscription.unsubscribe();
+    }
+
+    this.getExcelSubscription = this.marketingService.getMarketingViewData().subscribe(
+        (msg: any)  => {
+          if(!this.common.isEmpty(msg)){
+            this.showMarketingLoader = false;
+            this.exportLoaderText = "";
+            if(msg && msg.marketing_view_data && msg.marketing_view_data.excel_path){
+              this.file_link = msg.marketing_view_data.excel_path;
+
+              window.open(this.file_link, '_blank');
+            }
+
+          }
+        });
   }
 
   //show chart div
@@ -278,17 +368,28 @@ export class MarketingViewComponent implements OnInit {
     event.preventDefault();
     this.showChart = true;
     this.showAccountsTable = false;
+
+    //for disable exxport excel link
+    this.ratingArr = [];
+    this.disableDownload = true;
   }
 
   //disable download
-  disableDownloadLink(data){
-    // console.log("dddd",data);
-    this.disableDownload = (data) ? true : false;
-  }
+  // disableDownloadLink(data){
+  //   // console.log("dddd",data);
+  //   this.disableDownload = (data) ? true : false;
+  // }
 
   //clear filters
   clearFilters(){
 
+    //for disable exxport excel link
+    this.ratingArr = [];
+    this.disableDownload = true;
+
+    for(let key in this.selectedButtons){
+      this.selectedButtons[key] = "no";
+    }
 
     //get filter keys
     let keys = Object.keys(this.selectedFilters);
@@ -301,6 +402,37 @@ export class MarketingViewComponent implements OnInit {
 
     this.showClearFilter = false;
 
+  }
+
+  //on scroll
+  onScroll(event){
+    event.preventDefault();
+    if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
+      if((this.totalCount - (this.offset * this.recordLimit) > 0) && this.accountsData.length < this.totalCount && !this.showTableLoader){
+        this.showTableLoader = true;
+        console.log("hhhhhh", this.accountsData.length);
+        this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset});
+        this.offset++;
+
+      } else {
+        this.showTableLoader = false;
+      }
+
+      if(this.getMarketingSubscription){
+        this.getMarketingSubscription.unsubscribe();
+      }
+
+      this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe((msg: any)  => {
+
+        if(!this.common.isEmpty(msg)){
+          this.displayAccountsData(msg, false)
+          this.showTableLoader = false;
+        }
+      });
+
+    } else {
+      // console.log("not end");
+    }
   }
 
 }

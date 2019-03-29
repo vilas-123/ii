@@ -5890,6 +5890,7 @@ var MarketingViewComponent = /** @class */ (function () {
     //download excel
     MarketingViewComponent.prototype.downloadExcel = function (e) {
         var _this = this;
+        console.log("rating arr1", this.ratingArr);
         this.showMarketingLoader = true;
         this.exportLoaderText = "Generating Excel.....";
         if (!this.common.isEmpty(this.ratingArr)) {
@@ -5917,6 +5918,7 @@ var MarketingViewComponent = /** @class */ (function () {
         //for disable exxport excel link
         this.ratingArr = [];
         this.disableDownload = true;
+        console.log("rating arr", this.ratingArr);
     };
     //disable download
     // disableDownloadLink(data){
@@ -5928,6 +5930,8 @@ var MarketingViewComponent = /** @class */ (function () {
         //for disable exxport excel link
         this.ratingArr = [];
         this.disableDownload = true;
+        this.showChart = true;
+        this.showAccountsTable = false;
         for (var key in this.selectedButtons) {
             this.selectedButtons[key] = "no";
         }
@@ -7430,7 +7434,7 @@ var PropensityChartComponent = /** @class */ (function () {
         this.setChartData = {};
         this.setChartData = this.chartData;
         if (!this.common.isEmpty(this.chartData)) {
-            this.checkRatingArr = this.chartData['checkRatingArr'];
+            // this.checkRatingArr = this.chartData['checkRatingArr'];
         }
         // if (!this.common.isEmpty(this.setChartData)) {
         this.chartinIt(this.setChartData);
@@ -7476,6 +7480,7 @@ var PropensityChartComponent = /** @class */ (function () {
         var _this = this;
         event.preventDefault();
         if (this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")) {
+            this.checkRatingArr = [];
             this.marketingService.sendInit({ "accounts_view": [{ "icp_rating": icp_rating, "engagment_rating": engagement_rating }], "offset": 0 });
             this.common.accountsTableLoader = true;
             if (this.getMarketingSubscription) {

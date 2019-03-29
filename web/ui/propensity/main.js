@@ -5570,7 +5570,7 @@ module.exports = ".account-file-download{\n  margin-right: 40px !important;\n  m
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-bottom: 0px !important;width: 210px\" *ngFor=\"let filters of filterList; let i = index;\">\n                <!-- <div class=\"W-100 CustomlabelField color-fff-imp\" style=\"top: -2px!important;\">{{filters | titlecase  }}</div> -->\n \n                <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                  [virtualScroll]=\"true\"\n                  [(ngModel)]=\"filterValueList[i]\"\n                  [multiple]=true\n                  [hideSelected]=true\n                  placeholder=\"{{filters | titlecase | removeUnderscore  }}\"\n                  (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                </ng-select>\n\n              </div>\n\n              <!-- <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n                <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n              </button> -->\n\n        </div>\n\n      </div>\n    </div>\n\n    <!-------------------------------------------Div for yes/no filters----------------------------------->\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\" *ngIf=\"buttons.length\" style=\"z-index: 1;\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n\n              <span class=\"w-100 filter-label\">Filters:</span>\n              <button class=\"filter-buttons\" *ngFor=\"let button of buttons; let i=index;\" [ngStyle]=\"buttonStyleArr[i]\" (click)=\"buttonAction(i)\">\n                  <span >{{button | removeUnderscore | titlecase }}</span>\n              </button>\n\n        </div>\n\n      </div>\n    </div>\n\n    <!-----------------------------Div for chart--------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\" id=\"custom-padd\" style=\"overflow:hidden\" *ngIf=\"showChart\">\n      <div class=\"ui segment in h-100 dark-blue-bg full-bg\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\" style=\"z-index: 1;\">\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n            <div class=\"card-header color-fff head-common-padd\" style=\"padding-bottom: 10px;\">\n              <span>Focus Account List</span>\n              <a href=\"{{file_link}}\" class=\"pull-right download-excel\" id=\"hover-eff-id\" target=\"_blank\" [ngClass]=\"{'disable-download': disableDownload}\" [class.disabled]=\"file_link ? null : true\">\n                <div><img src=\"assets/images/download.png\" style=\"float: left;\" [ngClass]=\"{'disable-download-img': disableDownload}\"/><span style=\"float: left; margin: 3px 0 0 9px;\">Export Excel</span></div>\n              </a>\n            </div>\n            <div class=\"propensity-chart-section\">\n                <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\" (disableExcelDownloadLink) = \"disableDownloadLink($event)\"></app-propensity-chart>\n            </div>\n\n        </div>\n      </div>\n    </div>\n\n    <!--------------------------------Div for accounts-------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" *ngIf=\"showAccountsTable\" style=\"height:auto;max-height: 450px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:hidden; overflow-y: scroll;\">\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" (click)=\"showChartData($event);\">&times;</div>\n\n          <div class=\"ui one column grid\" >\n\n            <div class=\"column\">\n\n              <div class=\"card-header color-black head-common-padd\">\n                <span>Account Preview</span>\n                <a *ngIf=\"file_link\" href=\"{{file_link}}\" class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\">\n                  <i class=\"download icon\"></i>\n                </a>\n              </div>\n\n              <table class=\"ui celled table\" style=\"margin-top: 0 !important;\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let heading of headings\">\n                      <h5>{{heading | removeUnderscore | titlecase}}</h5>\n                    </th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                    <td *ngFor=\"let heading of headings\" >\n                      {{item1[heading]}}\n                    </td>\n                  </tr>\n                </tbody>\n              </table>\n            </div>\n\n          </div>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-bottom: 0px !important;width: 210px\" *ngFor=\"let filters of filterList; let i = index;\">\n                <!-- <div class=\"W-100 CustomlabelField color-fff-imp\" style=\"top: -2px!important;\">{{filters | titlecase  }}</div> -->\n\n                <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                  [virtualScroll]=\"true\"\n                  [(ngModel)]=\"filterValueList[i]\"\n                  [multiple]=true\n                  [hideSelected]=true\n                  placeholder=\"{{filters | titlecase | removeUnderscore  }}\"\n                  (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                </ng-select>\n\n              </div>\n\n              <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n                <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n              </button>\n\n        </div>\n\n      </div>\n    </div>\n\n    <!-------------------------------------------Div for yes/no filters----------------------------------->\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\" *ngIf=\"buttons.length\" style=\"z-index: 1;\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n\n              <span class=\"w-100 filter-label\">Filters:</span>\n              <button class=\"filter-buttons\" *ngFor=\"let button of buttons; let i=index;\" [ngStyle]=\"buttonStyleArr[i]\" (click)=\"buttonAction(i)\">\n                  <span >{{button | removeUnderscore | titlecase }}</span>\n              </button>\n\n        </div>\n\n      </div>\n    </div>\n\n    <!-----------------------------Div for chart--------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\" id=\"custom-padd\" style=\"overflow:hidden\" *ngIf=\"showChart\">\n      <div class=\"ui segment in h-100 dark-blue-bg full-bg\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\" style=\"z-index: 1;\">\n\n        <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showMarketingLoader && exportLoaderText\">{{exportLoaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n            <div class=\"card-header color-fff head-common-padd\" style=\"padding-bottom: 10px;\">\n              <span>Focus Account List</span>\n              <a class=\"pull-right download-excel\" id=\"hover-eff-id\" target=\"_blank\" [ngClass]=\"{'disable-download': disableDownload}\" (click) = \"downloadExcel($event)\">\n                <div><img src=\"assets/images/download.png\" style=\"float: left;\" [ngClass]=\"{'disable-download-img': disableDownload}\"/><span style=\"float: left; margin: 3px 0 0 9px;\">Export Excel</span></div>\n              </a>\n            </div>\n            <div class=\"propensity-chart-section\">\n                <!-- <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\" (disableExcelDownloadLink) = \"disableDownloadLink($event)\"></app-propensity-chart> -->\n\n                <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\"></app-propensity-chart>\n            </div>\n\n        </div>\n      </div>\n    </div>\n\n    <!--------------------------------Div for accounts-------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" *ngIf=\"showAccountsTable\" style=\"height:auto;max-height: 450px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:hidden; overflow-y: scroll;\" (scroll)=\"(!showTableLoader) ? onScroll($event) : ''\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\">\n\n        <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showMarketingLoader && exportLoaderText\">{{exportLoaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" (click)=\"showChartData($event);\">&times;</div>\n\n          <div class=\"ui one column grid\" >\n\n            <div class=\"column\">\n\n              <div class=\"card-header color-black head-common-padd\">\n                <span>Account Preview</span>\n                <!-- <a *ngIf=\"file_link\" href=\"{{file_link}}\" class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\">\n                  <i class=\"download icon\"></i>\n                </a> -->\n\n                <a class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\" (click)=\"downloadExcel($event)\">\n                  <i class=\"download icon\"></i>\n                </a>\n              </div>\n\n              <table class=\"ui celled table\" style=\"margin-top: 0 !important;\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let heading of headings\">\n                      <h5>{{heading | removeUnderscore | titlecase}}</h5>\n                    </th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                    <td *ngFor=\"let heading of headings\" >\n                      {{item1[heading]}}\n                    </td>\n                  </tr>\n\n                  <tr *ngIf=\"showTableLoader\">\n                    <td rowspan=\"5\" [attr.colspan]=\"headings.length\" style=\"text-align:center;\" *ngIf=\"showTableLoader\">\n                      <img src=\"assets/images/Spinner-1s-200px.gif\" width=\"60px\" *ngIf=\"showTableLoader\">\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n\n          </div>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -5626,8 +5626,15 @@ var MarketingViewComponent = /** @class */ (function () {
         this.selectedButtons = {};
         this.disableDownload = true;
         this.showClearFilter = false;
+        this.ratingArr = []; //for export excel
+        this.offset = 1;
+        this.showTableLoader = false;
+        this.totalCount = 0;
+        this.recordLimit = 10;
+        this.exportLoaderText = "";
     }
     MarketingViewComponent.prototype.ngOnInit = function () {
+        this.filtericon = 'assets/images/filter-icon.svg';
         this.sendTrackStatus();
         this.getMarketingData(this.selectedFilters);
         this.winHT = window.innerHeight;
@@ -5699,6 +5706,11 @@ var MarketingViewComponent = /** @class */ (function () {
     //button click
     MarketingViewComponent.prototype.buttonAction = function (i) {
         this.showMarketingLoader = true;
+        this.showChart = true;
+        this.showAccountsTable = false;
+        //for disable exxport excel link
+        this.ratingArr = [];
+        this.disableDownload = true;
         var selectedButton = Object.keys(this.selectedButtons)[i];
         if (this.buttonStyleArr[i]['background'] == '#ffffff1a') {
             this.buttonStyleArr[i]['background'] = 'transparent';
@@ -5708,7 +5720,24 @@ var MarketingViewComponent = /** @class */ (function () {
             this.buttonStyleArr[i]['background'] = '#ffffff1a';
             this.selectedButtons[selectedButton] = "yes";
         }
+        this.showHideClearFilters();
         this.getMarketingData(this.selectedFilters);
+    };
+    //show or hide clear filters button
+    MarketingViewComponent.prototype.showHideClearFilters = function () {
+        var _this = this;
+        var totalFilters = 0;
+        for (var key in this.selectedButtons) {
+            if (this.selectedButtons[key] == "yes") {
+                totalFilters++;
+            }
+        }
+        this.filterValueList.forEach(function (element) {
+            if (!_this.common.isEmpty(element) && element.length) {
+                totalFilters++;
+            }
+        });
+        this.showClearFilter = (totalFilters) ? true : false;
     };
     //create filters
     MarketingViewComponent.prototype.createFilters = function (data) {
@@ -5767,6 +5796,9 @@ var MarketingViewComponent = /** @class */ (function () {
     };
     //when filter value changed
     MarketingViewComponent.prototype.changedMainValue = function (value, filterValue, i) {
+        //for disable exxport excel link
+        this.ratingArr = [];
+        this.disableDownload = true;
         // console.log("changed value", value, filterValue, i, this.filterValueList);
         this.filterValueList[i] = value;
         this.showMarketingLoader = true;
@@ -5774,6 +5806,7 @@ var MarketingViewComponent = /** @class */ (function () {
         this.showChart = true;
         this.showAccountsTable = false;
         // console.log("selected filters", this.selectedFilters);
+        this.showHideClearFilters();
         this.getMarketingData(this.selectedFilters);
     };
     MarketingViewComponent.prototype.setFilterValues = function () {
@@ -5807,11 +5840,27 @@ var MarketingViewComponent = /** @class */ (function () {
         }
     };
     //show accounts table div
-    MarketingViewComponent.prototype.displayAccountsData = function (data) {
+    MarketingViewComponent.prototype.displayAccountsData = function (data, flag) {
+        var _this = this;
+        if (flag === void 0) { flag = true; }
         // console.log("dataaaaaaaaaa", data);
         this.file_link = "";
         if (!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)) {
-            this.accountsData = data.marketing_view_data.accounts_view.accounts;
+            if (flag) {
+                this.showTableLoader = false;
+                this.offset = 1;
+                this.accountsData = [];
+                this.accountsData = data.marketing_view_data.accounts_view.accounts;
+            }
+            else {
+                var accounts = data.marketing_view_data.accounts_view.accounts;
+                if (!this.common.isEmpty(accounts)) {
+                    accounts.forEach(function (element) {
+                        _this.accountsData.push(element);
+                    });
+                }
+            }
+            console.log("accountsData", this.accountsData);
             this.file_link = data.marketing_view_data.accounts_view.excel_path;
             this.totalAccounts = this.accountsData.length;
             this.headings = Object.keys(this.accountsData[0]);
@@ -5820,39 +5869,103 @@ var MarketingViewComponent = /** @class */ (function () {
                 this.showAccountsTable = true;
             }
         }
-        if (!this.common.isEmpty(data)) {
-            this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
+        //set limit & total records
+        if (!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view)) {
+            this.totalCount = data.marketing_view_data.accounts_view.total_count;
+            this.recordLimit = data.marketing_view_data.accounts_view.limit;
         }
+        if (!this.common.isEmpty(data) && !this.common.isEmpty(data.checkRatingArr)) {
+            this.disableDownload = false;
+            this.ratingArr = data.checkRatingArr;
+        }
+        else {
+            this.disableDownload = true;
+            this.ratingArr = [];
+        }
+        // if(!this.common.isEmpty(data)){
+        //   this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
+        // }
         // console.log("ggggg", this.disableDownload, data.is_multiple);
+    };
+    //download excel
+    MarketingViewComponent.prototype.downloadExcel = function (e) {
+        var _this = this;
+        this.showMarketingLoader = true;
+        this.exportLoaderText = "Generating Excel.....";
+        if (!this.common.isEmpty(this.ratingArr)) {
+            this.marketingService.sendInit({ "accounts_view": this.ratingArr, "export": true });
+        }
+        if (this.getExcelSubscription) {
+            this.getExcelSubscription.unsubscribe();
+        }
+        this.getExcelSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
+            if (!_this.common.isEmpty(msg)) {
+                _this.showMarketingLoader = false;
+                _this.exportLoaderText = "";
+                if (msg && msg.marketing_view_data && msg.marketing_view_data.excel_path) {
+                    _this.file_link = msg.marketing_view_data.excel_path;
+                    window.open(_this.file_link, '_blank');
+                }
+            }
+        });
     };
     //show chart div
     MarketingViewComponent.prototype.showChartData = function (event) {
         event.preventDefault();
         this.showChart = true;
         this.showAccountsTable = false;
+        //for disable exxport excel link
+        this.ratingArr = [];
+        this.disableDownload = true;
     };
     //disable download
-    MarketingViewComponent.prototype.disableDownloadLink = function (data) {
-        // console.log("dddd",data);
-        this.disableDownload = (data) ? true : false;
-    };
+    // disableDownloadLink(data){
+    //   // console.log("dddd",data);
+    //   this.disableDownload = (data) ? true : false;
+    // }
     //clear filters
     MarketingViewComponent.prototype.clearFilters = function () {
+        //for disable exxport excel link
+        this.ratingArr = [];
+        this.disableDownload = true;
+        for (var key in this.selectedButtons) {
+            this.selectedButtons[key] = "no";
+        }
         //get filter keys
         var keys = Object.keys(this.selectedFilters);
         this.selectedFilters = {};
-        // let checkFilterPresent = false;
-        // keys.forEach(element=>{
-        //   if(element != "category" && element != "limit" && element != "offset" && element != "sortBy"){
-        //     checkFilterPresent = true;
-        //   }
-        // });
-        //check filters set or not then only call function
-        // if(checkFilterPresent){
+        this.filterValueList = [];
         this.showMarketingLoader = true;
         this.getMarketingData(this.selectedFilters);
-        // }
         this.showClearFilter = false;
+    };
+    //on scroll
+    MarketingViewComponent.prototype.onScroll = function (event) {
+        var _this = this;
+        event.preventDefault();
+        if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
+            if ((this.totalCount - (this.offset * this.recordLimit) > 0) && this.accountsData.length < this.totalCount && !this.showTableLoader) {
+                this.showTableLoader = true;
+                console.log("hhhhhh", this.accountsData.length);
+                this.marketingService.sendInit({ "accounts_view": this.ratingArr, "offset": this.offset });
+                this.offset++;
+            }
+            else {
+                this.showTableLoader = false;
+            }
+            if (this.getMarketingSubscription) {
+                this.getMarketingSubscription.unsubscribe();
+            }
+            this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
+                if (!_this.common.isEmpty(msg)) {
+                    _this.displayAccountsData(msg, false);
+                    _this.showTableLoader = false;
+                }
+            });
+        }
+        else {
+            // console.log("not end");
+        }
     };
     MarketingViewComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
@@ -7205,7 +7318,7 @@ var PropensityChartComponent = /** @class */ (function () {
         this.opService = opService;
         this.marketingService = marketingService;
         this.accountsData = new _angular_core__WEBPACK_IMPORTED_MODULE_0__["EventEmitter"](); //to show accounts data
-        this.disableExcelDownloadLink = new _angular_core__WEBPACK_IMPORTED_MODULE_0__["EventEmitter"](); //to disable link
+        // @Output() disableExcelDownloadLink = new EventEmitter(); //to disable link
         this.setChartData = {};
         this.showStatusBar = false;
         this.yAxis = [3, 2, 1];
@@ -7363,7 +7476,7 @@ var PropensityChartComponent = /** @class */ (function () {
         var _this = this;
         event.preventDefault();
         if (this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")) {
-            this.marketingService.sendInit({ "accounts_view": [{ "icp_rating": icp_rating, "engagment_rating": engagement_rating }] });
+            this.marketingService.sendInit({ "accounts_view": [{ "icp_rating": icp_rating, "engagment_rating": engagement_rating }], "offset": 0 });
             this.common.accountsTableLoader = true;
             if (this.getMarketingSubscription) {
                 this.getMarketingSubscription.unsubscribe();
@@ -7373,6 +7486,7 @@ var PropensityChartComponent = /** @class */ (function () {
                 if (!_this.common.isEmpty(msg)) {
                     msg['is_multiple'] = false;
                     msg['show_accounts'] = true;
+                    msg['checkRatingArr'] = [{ "icp_rating": icp_rating, "engagment_rating": engagement_rating }];
                     _this.common.accountsTableLoader = false;
                     _this.accountsData.emit(msg);
                 }
@@ -7380,10 +7494,9 @@ var PropensityChartComponent = /** @class */ (function () {
         }
     };
     PropensityChartComponent.prototype.sendCheckedData = function (event, icp_rating, engagement_rating) {
-        var _this = this;
         event.preventDefault();
         if ((event.target.className != "count-text" && event.target.className != "count-number")) {
-            this.disableExcelDownloadLink.emit("true");
+            // this.disableExcelDownloadLink.emit("true");
             var obj = {};
             obj = { "icp_rating": icp_rating, "engagment_rating": engagement_rating };
             //create checked checkbox array
@@ -7396,21 +7509,9 @@ var PropensityChartComponent = /** @class */ (function () {
                 //add elemnet in array
                 this.checkRatingArr.push(obj);
             }
-            // console.log("in check data", this.checkRatingArr);
-            if (this.checkRatingArr.length) {
-                this.marketingService.sendInit({ "accounts_view": this.checkRatingArr });
-            }
-            if (this.getMarketingSubscription) {
-                this.getMarketingSubscription.unsubscribe();
-            }
-            this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
-                if (!_this.common.isEmpty(msg)) {
-                    _this.disableExcelDownloadLink.emit("false");
-                    msg['is_multiple'] = (_this.checkRatingArr.length) ? true : false;
-                    msg['show_accounts'] = false;
-                    _this.accountsData.emit(msg);
-                }
-            });
+            var msg = {};
+            msg['checkRatingArr'] = this.checkRatingArr;
+            this.accountsData.emit(msg);
         }
     };
     __decorate([
@@ -7433,10 +7534,6 @@ var PropensityChartComponent = /** @class */ (function () {
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Output"])(),
         __metadata("design:type", Object)
     ], PropensityChartComponent.prototype, "accountsData", void 0);
-    __decorate([
-        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Output"])(),
-        __metadata("design:type", Object)
-    ], PropensityChartComponent.prototype, "disableExcelDownloadLink", void 0);
     PropensityChartComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-propensity-chart',

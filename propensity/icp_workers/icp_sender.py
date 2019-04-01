@@ -631,7 +631,7 @@ class ICP_DATA(object):
                 "operation" : "storeIcpData",
                 "collection_name" : collection_name,
                 "sfdc_name" :  diary["sfdc_name"],
-                "sfdc_id" : diary["sfdc_id"] if ASMI_FLOW_CALL else diary["icp_prediction"]["sfdc_id"],
+                "sfdc_id" : diary["sfdc_id"] if ASMI_FLOW_CALL else diary["icp_prediction"]["sfdc_id"] if MARKETING_VIEW_PAGE else diary["icp_prediction"]["icp_data"]["account_id"],
                 "response" : data_to_send,
                 "score_sheet" : diary["score_sheet"],
                 "execution_type" : diary["execution_type"],
@@ -727,7 +727,7 @@ class ICP_RULES(object):
             "Design at Offshore locations": ["Design", "Design at Offshore locations"],
             "Construction, Infrastructure & Real Sites": ["Construction", "Construction Infrastructure & Real Sites", "Infrastructure", "Real Sites",
                                                                                                         "Infrastructure & Real Sites", "Infrastructure and Real Sites", "Infrastructure", "Real Sites", "construction / engineering"],
-            "Service": ["Services"],
+            "Service": ["Services","si"],
             "Transportation & Logistics": ["transportation and logistics", "logistics / transportation", "Logistics", "Transportation", "transport and logistics"]
         }
         self.segment_map_dict = {
@@ -1643,7 +1643,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
             mongo_data = [{"ict_spending__mn": "1057", "no_of_offices_in_india": "92", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000BWirr", "no_of_offices_in_australia": "0", "no_of_offices_in_singapore": "0", "hq_region": "India", "no_of_offices_in_france": "0", "global_250": "No", "total_no_of_offices": "132", "no_of_offices_in_japan": "0", "europe_region_presence_no_of_offices": "0", "hq_country": "India", "no_of_countries": "46", "am_region": "India", "et500_yes_no": "Yes", "no_of_offices_in_rest_of_europe": "0", "remarks": "", "no_of_offices_in_hongkong": "0", "segment": "Enterprise", "account_name": "Tata Consultancy Services", "account_rtm": "Top X", "salesgroup": "Tata Consultancy Services Limited", "local_country": "India", "local_region": "India", "employees": "400875", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "16966", "no_of_offices_in_nordics": "0", "filename": "Global_India Research_Merged_DeliveryFile_120218", "no_of_offices_in_uk": "0", "no_of_offices_in_rest_of_apac": "0", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "0", "industry": "Information Technology", "no_of_offices_in_germany": "0"}]
         for instant in tqdm(mongo_data,total=len(mongo_data)):
             # account_id += 1
-            # instant["account_id"] = account_id
+            # instant["account_id"] = "asmi_"+str(account_id)
             # instant["segment"] = "Enterprise"
             # instant["account_rtm"] = ""
             print json.dumps({
@@ -1656,12 +1656,11 @@ class ICP_Predict(ICP_RULES,ICP_DATA):
                 "score_sheet" : {},
                 "execution_type" : "",
                 "blended_intent" : {},
-                "sfdc_id" : instant["account_id"],
                 "sfdc_name" :  instant["account_name"]
             }
             try:
                 data_to_send = {}
-                self.get_Asmi_BI_SFDC_DataFromMongo(instant,diary)
+                if MARKETING_VIEW_PAGE:self.get_Asmi_BI_SFDC_DataFromMongo(instant,diary)
                 self.modify_icp_data(diary)
                 if MARKETING_VIEW_PAGE:self.modify_blended_intent(diary, data_to_send)
                 self.icp_fitment(diary,data_to_send)

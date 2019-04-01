@@ -5681,7 +5681,6 @@ var MarketingViewComponent = /** @class */ (function () {
                 if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && _this.marketingData.marketing_view_data.hasOwnProperty('account_counts')) {
                     _this.chartData = _this.marketingData.marketing_view_data.account_counts;
                     _this.chartData['flag'] = 'marketing_view';
-                    _this.chartData['checkRatingArr'] = [];
                 }
             }
         });
@@ -7410,6 +7409,7 @@ var PropensityChartComponent = /** @class */ (function () {
         console.dir(e);
     };
     PropensityChartComponent.prototype.ngOnChanges = function (changes) {
+        this.checkRatingArr = [];
         if (!this.common.isEmpty(this.matrixOf)) {
             for (var key in this.matrixOf) {
                 if (this.matrixOf.hasOwnProperty(key)) {
@@ -7433,9 +7433,6 @@ var PropensityChartComponent = /** @class */ (function () {
         }
         this.setChartData = {};
         this.setChartData = this.chartData;
-        if (!this.common.isEmpty(this.chartData)) {
-            // this.checkRatingArr = this.chartData['checkRatingArr'];
-        }
         // if (!this.common.isEmpty(this.setChartData)) {
         this.chartinIt(this.setChartData);
         // }
@@ -7486,7 +7483,7 @@ var PropensityChartComponent = /** @class */ (function () {
             if (this.getMarketingSubscription) {
                 this.getMarketingSubscription.unsubscribe();
             }
-            // console.log("in filter");
+            // console.log("rrrrr1", this.checkRatingArr);
             this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
                 if (!_this.common.isEmpty(msg)) {
                     msg['is_multiple'] = false;
@@ -7514,6 +7511,7 @@ var PropensityChartComponent = /** @class */ (function () {
                 //add elemnet in array
                 this.checkRatingArr.push(obj);
             }
+            // console.log("rrrrr2", this.checkRatingArr);
             var msg = {};
             msg['checkRatingArr'] = this.checkRatingArr;
             this.accountsData.emit(msg);

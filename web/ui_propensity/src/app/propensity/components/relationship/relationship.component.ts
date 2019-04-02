@@ -6,7 +6,8 @@ import { debug } from 'util';
 
 @Component({
   selector: 'app-relationship',
-  templateUrl: './relationship.component.html'
+  templateUrl: './relationship.component.html',
+  styleUrls: ['./relationship.component.css']
 })
 export class RelationshipComponent implements OnInit {
 
@@ -105,6 +106,7 @@ export class RelationshipComponent implements OnInit {
   }
 
   createTable() {
+    // console.log("stage", this.stageSelected);
     this.tableLoader = true;
     this.checkFilterIcon();
     let accountData = this.propservice.getAccountData();

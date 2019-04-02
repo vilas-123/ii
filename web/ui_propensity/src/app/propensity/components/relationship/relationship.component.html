@@ -30,7 +30,7 @@
     <div class="chart-select relative pull-left relative" style="min-width:
       14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
       *ngIf="stageArr.length">
-      <ng-select class="W-100"
+      <ng-select class="W-100 opportunity_stage"
         [virtualScroll]="true"
         [items]="stageArr"
         multiple="true"
@@ -39,7 +39,7 @@
         [closeOnSelect]="true"
         [(ngModel)]="stageSelected"
         (change)="createTable()"
-        placeholder="Stage Name"
+        placeholder="Opportunity Stage"
         [hideSelected]="true">
       </ng-select>
     </div>

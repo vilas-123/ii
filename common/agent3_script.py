@@ -1,51 +1,40 @@
-import random, os
-import json, re, pymongo
-import requests,traceback
-from bs4 import BeautifulSoup
-from common.get_proxy import GetProxyClass
-from common.mongo_get_store import MongoGetStore
-import time,datetime
-from dateutil import relativedelta
-import pickle
+import os
+import re
+import json
+import time
+import random
+import datetime
+import traceback
 from copy import deepcopy
 from fuzzywuzzy import fuzz
+from dateutil import relativedelta
 from collections import OrderedDict
 from helper.cleaner import Cleaner
+from common.get_proxy import GetProxyClass
 from common.network_IO_requests import Helper
+from common.mongo_get_store import MongoGetStore
 
 class Agent3Functions(Helper):
     def __init__(self):
         super(Agent3Functions, self).__init__()
-        self.username = "tanvi.anand@tatacommunications.com"
-        self.passwd = "Coldplay2017"
         self.proxy_dict = GetProxyClass().getProxy()
-        # self.received_session = requests.Session()
-        with open("./web/config.json") as filename:
-            self.config = json.load(filename)
-        if self.config["mongo_security_flag"]:
-            mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        else:
-            mongo_client = pymongo.MongoClient()
-        # mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        MONGO_DB = "tata_company_data"
-        self.mongo_db = mongo_client[MONGO_DB]
         self.mongo_obj = MongoGetStore()
+        self.mongo_db = self.mongo_obj.source_db
         self.cleaner_obj = Cleaner()
-        # self.fetchData()
-        # self.readData()
         user_agents_list = [
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
-
-                ]
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
+            ]
         self.user_agent = random.choice(user_agents_list)
         self.headers = {
-                'Connection':'close',
-                "User-Agent": self.user_agent
-                }
-        # self.agent3Login()
-        # self.getSession()
-        with open('recent_development/agent3topic_of_interest.json') as f:
+            'Connection':'close',
+            "User-Agent": self.user_agent
+            }
+        with open("recent_development/agent3_intent_mapping.json") as f:
+            self.intent_mapping = json.load(f)
+        # with open('recent_development/agent3topic_of_interest.json') as f:
+        #     self.interest_topics = json.load(f)
+        with open('recent_development/agent3_intent_topics.json') as f:
             self.interest_topics = json.load(f)
         self.interest_ids = [i["id"] for i in self.interest_topics]
         # self.topics_map = self.updateTopicsMapp()
@@ -53,119 +42,6 @@ class Agent3Functions(Helper):
         self.sample_mongo_person = self.mongo_db["agent3employees"].find_one()
         if self.sample_mongo_person and "_id" in self.sample_mongo_person:
             del self.sample_mongo_person["_id"]
-
-    def getSession(self):
-        session_alive = False
-        session = ""
-        try:
-            if os.path.exists('common/session_files/agent3session'):
-                with open('common/session_files/agent3session') as f:
-                    session = pickle.load(f)
-                    print "agent 3 session found and loaded"
-                session_alive = self.loginTester(session)
-            if not session_alive:
-                print "session is expired !!!, getting new session"
-                session = self.agent3Login()
-        except Exception:
-            print "ERROR in getSession : ",traceback.format_exc()
-        return session
-
-    def loginTester(self, session):
-        print "in agent 3 loginTester"
-        session_alive = False
-        try:
-            url = "https://tata.agent3.net/api/keywords"
-            res = session.get(url, headers=self.headers, proxies = self.proxy_dict)
-            if res.status_code == 200:
-                session_alive = True
-                print "loaded session is alive"
-        except Exception:
-            print "\nError in loginTester : \n",traceback.format_exc()
-        return session_alive
-
-    def agent3Login(self):
-        session = requests.Session()
-        try:
-            self.profile_counter = 0
-            self.csrf_token = ""
-            print "in login>>>"
-            url_1 = "https://tata.agent3.net/"
-
-            #--------- getting tokens 1 start --------------
-            print "hitting First URL, getting tokens"
-            res = session.get(url_1, headers=self.headers, proxies = self.proxy_dict)
-            html = res.content
-            soup = BeautifulSoup(html,'lxml')
-            raw_data = soup.find(id="modelJson").text
-            data = json.loads(raw_data.strip().replace("&quot;",'"'))
-            xsrf = data["antiForgery"]["value"]
-            requestid = data["requestId"]
-            signin_token = data["custom"]["signin"]
-            #--------- getting tokens 1 end --------------
-
-            # print json.dumps(data, indent = 4)
-            #
-            payload = {
-                "idsrv.xsrf" : xsrf,
-                "username" : self.username,
-                "password" : self.passwd
-            }
-
-            #--------- getting tokens 2 start --------------
-            print "hitting 2nd URL, getting tokens"
-            url_2 = "https://tata.login.agent3.net/ids/login?signin=" + signin_token
-            res = session.post(url_2, headers=self.headers, data = payload, proxies = self.proxy_dict)
-            html = res.content
-            soup = BeautifulSoup(html,'lxml')
-            nonce_token = re.search(r"nonce=(\d+)", res.url)
-            nonce_token = nonce_token.group(1)
-            id_token = soup.find("input",{"name":"id_token"}).attrs["value"]
-            access_token = soup.find("input",{"name":"access_token"}).attrs["value"]
-            token_type = soup.find("input",{"name":"token_type"}).attrs["value"]
-            expires_in = soup.find("input",{"name":"expires_in"}).attrs["value"]
-            scope = soup.find("input",{"name":"scope"}).attrs["value"]
-            state = soup.find("input",{"name":"state"}).attrs["value"]
-            session_state = soup.find("input",{"name":"session_state"}).attrs["value"]
-            #--------- getting tokens 2 end --------------
-
-            print "hitting 3rd URL"
-            url_3 = "https://tata.login.agent3.net/ids/connect/authorize?state=" + state + "&nonce=" + nonce_token + "&client_id=agent3-webapp&redirect_uri=https%3A%2F%2Ftata.agent3.net%2Fauth%2Fcallback&response_type=id_token%20token&scope=openid%20openid%20profile%20email%20agent3&response_mode=form_post"
-            res = session.get(url_3, headers=self.headers, proxies = self.proxy_dict)
-
-            print "hitting 4th URL"
-            url_4 = "https://tata.login.agent3.net/ids/assets/app.FormPostResponse.js"
-            res = session.get(url_4, headers=self.headers, proxies = self.proxy_dict)
-
-            print "hitting 5th URL"
-            url_5 = "https://tata.agent3.net/auth/callback"
-
-            payload = {
-                "id_token" : id_token,
-                "access_token" : access_token,
-                "token_type" : token_type,
-                "expires_in" : expires_in,
-                "scope" : scope,
-                "state" : state,
-                "session_state" : session_state
-            }
-            res = session.post(url_5, headers=self.headers, data = payload, proxies = self.proxy_dict)
-
-
-            # test_url = "https://tata.agent3.net/api/accounts/all"
-            # res = session.get(test_url, headers=self.headers, proxies = self.proxy_dict)
-            # data = res.json()
-
-            if res.status_code == 200:
-                print "\nLogin successful ...!!!\n", "api access code : ", res.status_code
-            else:
-                print "\nLogin NOT successful ...!!!\n", "api access code : ", res.status_code
-            # with open("recent_development/agent3session", "w") as f:
-            #     pickle.dump(session, f)
-
-        except Exception:
-            print "ERROR in Agent 3 Login : ", traceback.format_exc()
-        return session
-
 
     def saveJson(self, file_name, data):
         folder = "./recent_development/agent3data/"
@@ -176,7 +52,6 @@ class Agent3Functions(Helper):
             json.dump(data, f, indent = 4)
 
     def getDateList(self):
-
         date_list = []
         try:
             url = "https://tata.agent3.net/api/intent/weeks?limit=1000"
@@ -433,17 +308,30 @@ class Agent3Functions(Helper):
                         doc = self.hitTopicsMappingApi(session)
                         if "data" in doc and doc["data"]:
                             self.saveJson("topics_map", doc)
+                        self.save_intent_topic_ids(doc)
                         print "Crawled new topics map and saved in json ..."
             else:
                 doc = self.hitTopicsMappingApi(session)
                 if "data" in doc and doc["data"]:
                     self.saveJson("topics_map", doc)
+                self.save_intent_topic_ids(doc)
                 print "Crawled topics map for first time"
             doc = doc["data"]
         except Exception:
             doc = []
             print "ERROR in updateTopicsMapp ", traceback.format_exc()
         return doc
+
+    def save_intent_topic_ids(self, all_ids_data):
+        topic_ids = []
+        try:
+            intent_topics = sum(self.intent_mapping.values(),[])
+            for i in intent_topics:
+                topic_ids.extend(filter(lambda x:x['name'] == i, all_ids_data['data']))
+            with open("recent_development/agent3_intent_topics.json","w") as f:
+                json.dump(topic_ids, f, indent=4)
+        except Exception as e:
+            print "Error in save_intent_topic_ids:\n", traceback.format_exc(), e
 
     def addTopicNames(self, data_list):
         output = deepcopy(data_list)
@@ -742,12 +630,12 @@ class Agent3Functions(Helper):
         return top_scorer
 
     def cleanString(self, comp_name):
-       comp_name = comp_name.lower().strip()
-       comp_name = re.sub(r"&", "and", comp_name)
-       comp_name = re.sub(r"[^a-z\d]", " ", comp_name)
-       comp_name = re.sub(r"\s+", " ", comp_name)
-       comp_name = comp_name.strip()
-       return comp_name
+        comp_name = comp_name.lower().strip()
+        comp_name = re.sub(r"&", "and", comp_name)
+        comp_name = re.sub(r"[^a-z\d]", " ", comp_name)
+        comp_name = re.sub(r"\s+", " ", comp_name)
+        comp_name = comp_name.strip()
+        return comp_name
 
     def getMatchedId(self, stripped_comp_name, search_term, session):
         print "###################",stripped_comp_name
@@ -757,7 +645,6 @@ class Agent3Functions(Helper):
                   }
         try:
             self.updateCompanyMapp(session)
-            matched_id = ""
             comp_id_list = []
             first_name = stripped_comp_name.strip().split()
             if first_name:
@@ -783,35 +670,5 @@ class Agent3Functions(Helper):
             print "ERROR in getMatchedId", traceback.format_exc()
         return output
 
-    def start(self):
-        try:
-            #managed_hosting = cPCCHw2xz0ioeHZ1xRZ-wg
-            # mapped_topics = next((i["keywords"] for i in self.intent_group if i["id"] == "cPCCHw2xz0ioeHZ1xRZ-wg"), [])
-            mapped_topics = ["rEYB88XzM0mEluLnbxn5Tg"]
-            # intent_snapshot = self.intentSnapshotnAllTopics("Buexlr8vpEWbNnjFosVHdQ", mapped_topics)
-            time.sleep(2)
-            # all_topics = self.getAllTopicsData("Buexlr8vpEWbNnjFosVHdQ")
-            # top_topics_list = self.getTopTopics(all_topics)
-            # company_id = "Buexlr8vpEWbNnjFosVHdQ" # ali baba's id
-            # company_id = "LzIjDVbj80OQfrU0-INhGw" # Amazon's id
-            # comp_name = "Amazon"
-            company_id = "e4mIZha9L0Wl3iPL260mZg" #oracle's id
-            comp_name = "oracle"
-
-            trending_data = self.getTrending(company_id, comp_name, self.interest_ids)
-            trending_data = trending_data.get("topic_data",{})
-            trending_data = self.selectNotificationData(trending_data)
-            trending_data = self.frameSentencesForTrending(trending_data)
-            # self.received_session.close()
-            print json.dumps(trending_data, indent = 4)
-        except Exception:
-            # self.received_session.close()
-            print "Error in start()\n",traceback.format_exc()
-
-
-
 if __name__ == '__main__':
     obj = Agent3Functions()
-    obj.start()
-
-#testing

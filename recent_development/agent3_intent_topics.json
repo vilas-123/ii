@@ -1,0 +1,534 @@
+[
+    {
+        "id": "gAGlK5VZYEG_9KqHBh1c5Q", 
+        "name": "Content Delivery Network (CDN)"
+    }, 
+    {
+        "id": "Oxs_PjjA302axqaeWYg-dw", 
+        "name": "Data Networks"
+    }, 
+    {
+        "id": "eAiBm6dINUGM_cIBHP2O6g", 
+        "name": "Edge Computing"
+    }, 
+    {
+        "id": "EifLo29-Qk_TMYqd-ytvbA", 
+        "name": "Ethernet Network Services"
+    }, 
+    {
+        "id": "QKmAl8eiLkKfhOMqqSllWg", 
+        "name": "Managed Service Providers (MSP)"
+    }, 
+    {
+        "id": "Oxs_PjjA302axqaeWYg-dw", 
+        "name": "Data Networks"
+    }, 
+    {
+        "id": "PSGEBqHnzOnuVMKnczOKjCBdaT", 
+        "name": "Ethernet"
+    }, 
+    {
+        "id": "uGrDdCcXFavKvHBAeHvkzvJhAc", 
+        "name": "Gigabit Networking"
+    }, 
+    {
+        "id": "xyYSWpHvmeCuxfyqTBPUWhyCBO", 
+        "name": "IP Networks"
+    }, 
+    {
+        "id": "jEooVw8kSUCkeVgekD9bkQ", 
+        "name": "Managed Services"
+    }, 
+    {
+        "id": "dflbZTicBEGQLMei2QJiWQ", 
+        "name": "Managed Video Delivery"
+    }, 
+    {
+        "id": "WFfJg4EgYkKgMENZDCEgQg", 
+        "name": "Mergers & Acquisitions (M&A)"
+    }, 
+    {
+        "id": "OoNyQtGdkkijU5Yp6Xy--w", 
+        "name": "Network Function Virtualization (NFV)"
+    }, 
+    {
+        "id": "xgyP_6TcjECcPZUAaNocZg", 
+        "name": "Network Infrastructure"
+    }, 
+    {
+        "id": "4nsXm6uwKkaKfDj8cdorpw", 
+        "name": "Network Latency"
+    }, 
+    {
+        "id": "RhSAcef6dE6Ym02Tfw6nFg", 
+        "name": "Network Management"
+    }, 
+    {
+        "id": "SbaeAYvYv0mRz6m-NKGAsA", 
+        "name": "Network Performance"
+    }, 
+    {
+        "id": "Xipk4gfyPU6swj9XuPZRGA", 
+        "name": "Networking Solutions"
+    }, 
+    {
+        "id": "8CPrfTp_e0C2-gkBbtqwyg", 
+        "name": "Software-Defined Networking (SDN)"
+    }, 
+    {
+        "id": "cJJGDZR6EkOBFDgvGPzXew", 
+        "name": "Software-Defined WAN Solutions"
+    }, 
+    {
+        "id": "iZvoFhyPzkZKbiciRStZDkyaBQ", 
+        "name": "Wide Area Networking (WAN)"
+    }, 
+    {
+        "id": "3qoHabWnnEix8m0_WbL1NA", 
+        "name": "Bring Your Own Device (BYOD)"
+    }, 
+    {
+        "id": "jLfnaRvNEEykLV6wKGxg1Q", 
+        "name": "Connected Cars"
+    }, 
+    {
+        "id": "rEYB88XzM0mEluLnbxn5Tg", 
+        "name": "Enterprise Mobility"
+    }, 
+    {
+        "id": "rRlnZcoMK0G9fMvtkgGaIg", 
+        "name": "IoT"
+    }, 
+    {
+        "id": "Pad-vrae_0KxkvYiIs16ZA", 
+        "name": "Mobile Application Management"
+    }, 
+    {
+        "id": "tjdss0aArUWpQdCJkDV7xw", 
+        "name": "Omnichannel"
+    }, 
+    {
+        "id": "nYrQSETu_UmaaXNbxSWa7g", 
+        "name": "Smart Cities"
+    }, 
+    {
+        "id": "BcaAXNZbM0iukVk9cRvi_Q", 
+        "name": "Smart Devices"
+    }, 
+    {
+        "id": "zi42NZzIEEe5drKTCprEhQ", 
+        "name": "Smart Home"
+    }, 
+    {
+        "id": "NEatWOaX8kKc6tggsKrkWw", 
+        "name": "Smart Manufacturing"
+    }, 
+    {
+        "id": "gAGlK5VZYEG_9KqHBh1c5Q", 
+        "name": "Content Delivery Network (CDN)"
+    }, 
+    {
+        "id": "WIQEApALOlouxMAfmwxAFTtAAi", 
+        "name": "High Definition (HD)"
+    }, 
+    {
+        "id": "DQjgoBWhaaRubTSjwLhuzFceCT", 
+        "name": "Live Streaming"
+    }, 
+    {
+        "id": "dflbZTicBEGQLMei2QJiWQ", 
+        "name": "Managed Video Delivery"
+    }, 
+    {
+        "id": "KunCczKyAQUuliJhwDStxdiqXj", 
+        "name": "Quad High Definition (QHD)"
+    }, 
+    {
+        "id": "ZBeNOlkuzhNuvTEvPvEzzJYBCe", 
+        "name": "Rich Media"
+    }, 
+    {
+        "id": "mPpJhCAqPMjeTjVOOQKQEfvCBH", 
+        "name": "Television"
+    }, 
+    {
+        "id": "naTWMIWuvyZudHzZxizzTQSzxI", 
+        "name": "Television Production"
+    }, 
+    {
+        "id": "XEYOEDxyOdXufNFNhkiyHOxwAk", 
+        "name": "Ultra High Definition (UHD)"
+    }, 
+    {
+        "id": "oIIu-WleZ0ClMotvtmvwAA", 
+        "name": "BT Global Services"
+    }, 
+    {
+        "id": "6N6WJbzH8EGhyGhiWVRoQw", 
+        "name": "Level 3 Communications"
+    }, 
+    {
+        "id": "3MxWdrXNjkeawngrt6WDaA", 
+        "name": "Microsoft Azure"
+    }, 
+    {
+        "id": "2YjFWE0pGUWuWp4leRBvhA", 
+        "name": "Business Continuity"
+    }, 
+    {
+        "id": "bqJ9p2TGRUiBWcR21wB-gg", 
+        "name": "Cloud Backup"
+    }, 
+    {
+        "id": "UvzG8zKHfkS61T6M-mAVEg", 
+        "name": "Cloud Computing"
+    }, 
+    {
+        "id": "HEVbLDbvuk229LPMNO01kg", 
+        "name": "Cloud Infrastructure"
+    }, 
+    {
+        "id": "ibFszGO2WkORuUUOQNwj2A", 
+        "name": "Cloud Integration"
+    }, 
+    {
+        "id": "9uMHX77ilUuhh3-4sUgvfg", 
+        "name": "Cloud Management"
+    }, 
+    {
+        "id": "Lnm_vEFT2kyV9Mw6X5hqnA", 
+        "name": "Cloud Migration Services"
+    }, 
+    {
+        "id": "ymXHBoy9DUGtC34peQLhZg", 
+        "name": "Cloud Providers"
+    }, 
+    {
+        "id": "53gfNYnlR0WuO1bsPC0NMQ", 
+        "name": "Cloud Services"
+    }, 
+    {
+        "id": "NcKxm9ZsMUWTwzv7AazVOQ", 
+        "name": "Cloud Storage"
+    }, 
+    {
+        "id": "vHfyjramj0_esCz1-WCHwg", 
+        "name": "Cloud Strategy"
+    }, 
+    {
+        "id": "FKi45tPmUEWmVdsinFPBvQ", 
+        "name": "Colocation"
+    }, 
+    {
+        "id": "VQujsciAC0mGG8uvRL4crQ", 
+        "name": "Data Center"
+    }, 
+    {
+        "id": "c7g2OOuqUEaHmKzQ_Y1NrQ", 
+        "name": "Data Center Consolidation"
+    }, 
+    {
+        "id": "RxQAI7Qwc0yzYJVCqpSiUg", 
+        "name": "Data Center Management"
+    }, 
+    {
+        "id": "i3HX-F27hU_oukdUqk3nqQ", 
+        "name": "Data Storage"
+    }, 
+    {
+        "id": "U0fAupUH-0qsLu4-0b4gtw", 
+        "name": "Disaster Recovery"
+    }, 
+    {
+        "id": "mBioksC4nE272NkDL0gPbQ", 
+        "name": "Disaster Recovery as a Service (DRaaS)"
+    }, 
+    {
+        "id": "svIkpy3Zx0i8rYixkPeytg", 
+        "name": "Google Cloud"
+    }, 
+    {
+        "id": "f33ZWnXHPEmPnU0oFjOYUg", 
+        "name": "Hosted Contact Center"
+    }, 
+    {
+        "id": "UBT-AS-qKkSuqawZ-3vv9w", 
+        "name": "Hosting Services"
+    }, 
+    {
+        "id": "tEsOntgctU_8VtKkOjo2_g", 
+        "name": "Hybrid Cloud"
+    }, 
+    {
+        "id": "D6hFJpY240Ov3OomqURcPw", 
+        "name": "Infrastructure as a Service (IaaS)"
+    }, 
+    {
+        "id": "BhIBs76GqEOAQga-9UOj4w", 
+        "name": "Managed Database"
+    }, 
+    {
+        "id": "kKZiMbi5uku3o3GHq0ycFQ", 
+        "name": "Managed Hosting"
+    }, 
+    {
+        "id": "3MxWdrXNjkeawngrt6WDaA", 
+        "name": "Microsoft Azure"
+    }, 
+    {
+        "id": "R0y9lokOq0S2wg6nzwIcJQ", 
+        "name": "Private Cloud"
+    }, 
+    {
+        "id": "3cCDy6PXlUW91BBFwsaLlw", 
+        "name": "Public Cloud"
+    }, 
+    {
+        "id": "wGfgC8l0_Ea1k3FMz6I0HQ", 
+        "name": "Software-Defined Data Center"
+    }, 
+    {
+        "id": "QYaigGb8J0uI-08uSy6_wg", 
+        "name": "Software-Defined Infrastructure"
+    }, 
+    {
+        "id": "QXionEFnQEq6l_M2UJG1YA", 
+        "name": "Virtual Data Center"
+    }, 
+    {
+        "id": "tD3H0lfjk0GZN8eZ-u-x1w", 
+        "name": "Artificial Intelligence"
+    }, 
+    {
+        "id": "ZTATw0Yl_UKWjvSBzfZVog", 
+        "name": "Asset Tracking"
+    }, 
+    {
+        "id": "TblWftwEjEaAUYw3AEMciA", 
+        "name": "Automation & Robotics"
+    }, 
+    {
+        "id": "DFj7qbQ6hEeUZTDU7ze6JQ", 
+        "name": "Big Data"
+    }, 
+    {
+        "id": "C6wscqcmXEyc14N4qAMfJA", 
+        "name": "Big Data Analytics"
+    }, 
+    {
+        "id": "xl1Wzwha9EWfyZVbtJve2w", 
+        "name": "Big Data as a Service (BDaaS)"
+    }, 
+    {
+        "id": "JykhFVuJpUuuzwK4gtBd6Q", 
+        "name": "Business Transformation"
+    }, 
+    {
+        "id": "QkMsddOWGEmVBOHcJrLKgw", 
+        "name": "Customer Behavior"
+    }, 
+    {
+        "id": "ObSQkopBWke_0pEui1E6AA", 
+        "name": "Customer Experience"
+    }, 
+    {
+        "id": "K5wxoUxmBUawnZdOTxxaww", 
+        "name": "Digital Analytics"
+    }, 
+    {
+        "id": "c_W5nlnGPkutsRmoqCUcmQ", 
+        "name": "Digital Transformation"
+    }, 
+    {
+        "id": "HyJjcGzFr0GakTkOHtlygA", 
+        "name": "Hyperconnectivity"
+    }, 
+    {
+        "id": "Rv9x4Zv7vEWakzZ4cwlolg", 
+        "name": "Hyper-Converged Infrastructure Systems"
+    }, 
+    {
+        "id": "_u5jWfPJUUyOLjWcWhFnhQ", 
+        "name": "Machine-to-Machine (M2M)"
+    }, 
+    {
+        "id": "hwSfyBSNkEuMbk4qgWLA8Q", 
+        "name": "Predictive Analytics"
+    }, 
+    {
+        "id": "nX54_Fn-PEGBIaNAtWlRGg", 
+        "name": "Vehicle Tracking"
+    }, 
+    {
+        "id": "oNBbWif_2EmkdFAKIIN-fQ", 
+        "name": "Business Collaboration"
+    }, 
+    {
+        "id": "5UoTqOlkSUakZ8sNOz0elQ", 
+        "name": "Business Communications"
+    }, 
+    {
+        "id": "1Msv0SVDl0mMHtEIHpSkwQ", 
+        "name": "Contact Center"
+    }, 
+    {
+        "id": "BgqjrGMrdEOKM21SGklAdQ", 
+        "name": "Contact Center Outsourcing"
+    }, 
+    {
+        "id": "SFkPzhacXUmNwTn0eFK7hg", 
+        "name": "Microsoft Lync"
+    }, 
+    {
+        "id": "MSflSrW1SE6vOP8BldOd-Q", 
+        "name": "Project Collaboration"
+    }, 
+    {
+        "id": "xsVquar0ekuKr1hpiJ1psg", 
+        "name": "Real-Time Collaboration"
+    }, 
+    {
+        "id": "KByeysJxwTDeNjeqBjRSwMQAOO", 
+        "name": "Skype for Business"
+    }, 
+    {
+        "id": "EAJJN6DqSUSbiEO16Hvlew", 
+        "name": "Team Collaboration"
+    }, 
+    {
+        "id": "_TZSfvUjRUi2LJCPQ-v1WQ", 
+        "name": "Unified Communications"
+    }, 
+    {
+        "id": "YpqvWYEYCbwuHdvtwAmmoyyqVS", 
+        "name": "Unified Communications as a Service (UCaaS)"
+    }, 
+    {
+        "id": "UosfNwM5G0aTHAKitmu1jg", 
+        "name": "VoIP"
+    }, 
+    {
+        "id": "p8i9glQceUSAO2Wt2IXN5g", 
+        "name": "Web Collaboration"
+    }, 
+    {
+        "id": "DW-POWzVDU2CvTaNPuzjHA", 
+        "name": "Web Conferencing"
+    }, 
+    {
+        "id": "4NrJrDI5wEOufK6_Ym9ruQ", 
+        "name": "Application Security"
+    }, 
+    {
+        "id": "9NYKqbBuEkyUQjxskfkpEA", 
+        "name": "Application Security Platforms"
+    }, 
+    {
+        "id": "FWOoddaVK0a0HRCzxBCK6A", 
+        "name": "Cloud Security"
+    }, 
+    {
+        "id": "o45gGkSXrkCeONLkqiaTbw", 
+        "name": "Cyber Security"
+    }, 
+    {
+        "id": "zjuNaEvJZUKnkOcNjMoPJQ", 
+        "name": "Cyber Threats"
+    }, 
+    {
+        "id": "cA9ivAulGEyRcUdp3avrpQ", 
+        "name": "Data Security"
+    }, 
+    {
+        "id": "IroaK4gc10WizomzTagE5g", 
+        "name": "Database Security"
+    }, 
+    {
+        "id": "_IvbbRokBEKI_9YaAESzlA", 
+        "name": "Device Security"
+    }, 
+    {
+        "id": "0Gs8UsE9hkywoZuySESpAg", 
+        "name": "Distributed Denial-of-Service (DDoS)"
+    }, 
+    {
+        "id": "PjVUlHGBsiXKpcmiqVdExGtiVd", 
+        "name": "Endpoint Security"
+    }, 
+    {
+        "id": "cL0Anky67026OIcpgIVm3Q", 
+        "name": "Firewall"
+    }, 
+    {
+        "id": "XLu9hTneukO9kPwxP5f7Xw", 
+        "name": "Fraud Detection and Prevention"
+    }, 
+    {
+        "id": "P5B9V93CrUWeG5F-y-WtPA", 
+        "name": "Fraud Protection"
+    }, 
+    {
+        "id": "vxuT8QaHNUSfDgaWzbVV9g", 
+        "name": "Identity Access Management"
+    }, 
+    {
+        "id": "OFWSv-_V9EKmU98kz6wlSQ", 
+        "name": "Identity as a Service (IDaaS)"
+    }, 
+    {
+        "id": "fUQSd3wKKUOJG8qY9gB3XA", 
+        "name": "Internet Security"
+    }, 
+    {
+        "id": "X85pZQVUNEmp0KCSxKNJHA", 
+        "name": "Intrusion Detection"
+    }, 
+    {
+        "id": "0dUTCJhjUkWgJinaXdVl0w", 
+        "name": "Intrusion Prevention"
+    }, 
+    {
+        "id": "ab6TEYvNUkW5ubDZ5p4uSw", 
+        "name": "Managed Security Services"
+    }, 
+    {
+        "id": "o9mkOmmxm06UEp4VI3ntCA", 
+        "name": "Network Security"
+    }, 
+    {
+        "id": "HdauzoBa6kiFEVYpaQctFg", 
+        "name": "Network Security Software"
+    }, 
+    {
+        "id": "l4gTUnnAtE6OCBAoQajFSQ", 
+        "name": "Security as a Service (SECaaS)"
+    }, 
+    {
+        "id": "bnC1MQ9BuEK2ARToTh6GFA", 
+        "name": "Security Breaches"
+    }, 
+    {
+        "id": "f9fEtwaEpE_08hnu4Rtomg", 
+        "name": "Security Compliance"
+    }, 
+    {
+        "id": "D-qzUW_OuESkElpQAY0MZw", 
+        "name": "Security Intelligence"
+    }, 
+    {
+        "id": "ACigDEpEeLIKvTrCcEwsHdFOMQ", 
+        "name": "Security Monitoring"
+    }, 
+    {
+        "id": "yvM_6jT3qEq4MKC8lGfiMw", 
+        "name": "Security Threats"
+    }, 
+    {
+        "id": "PU9otLhiHEmjigA25cFZTA", 
+        "name": "Threat Prevention"
+    }, 
+    {
+        "id": "w5BBe16icU6Ku_7qiTV36Q", 
+        "name": "Virtual Firewall"
+    }
+]

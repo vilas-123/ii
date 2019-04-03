@@ -33,15 +33,16 @@ class Agent3Intent():
                 sorted_dates = map(lambda x: datetime.strftime(x, "%d-%b-%y"), sorted_dates)
                 week_list = map(lambda x: " to ".join(map(lambda date: datetime.strftime(date, "%d-%b-%Y"), x)), week_list)
                 weekly_status = dict(map(lambda x: (x, self.calculate_engagement(x, weekly_intent)), week_list))
-                topic_data = {
-                    "Intent_Topic": topic_name,
-                    "Weekly_Status": weekly_status,
-                    "sorted_dates": sorted_dates,
-                    "Response": self.add_response_block(weekly_intent)
-                    }
-                topic_data = self.dates_to_week(topic_data)
-                intent_category = self.intent_category_mapping[topic_name]
-                agent3_intent.setdefault(intent_category,{}).setdefault(topic_name,[]).append(topic_data)
+                if len(set(weekly_status.values())) > 1:  # condition to filter out Unestablished intent topics
+                    topic_data = {
+                        "Intent_Topic": topic_name,
+                        "Weekly_Status": weekly_status,
+                        "sorted_dates": sorted_dates,
+                        "Response": self.add_response_block(weekly_intent)
+                        }
+                    topic_data = self.dates_to_week(topic_data)
+                    intent_category = self.intent_category_mapping[topic_name]
+                    agent3_intent.setdefault(intent_category,{}).setdefault(topic_name,[]).append(topic_data)
         return agent3_intent
 
     def calculate_engagement(self, str_date, weekly_intent):

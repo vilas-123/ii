@@ -32,12 +32,13 @@ class Agent3Functions(Helper):
             }
         with open("recent_development/agent3_intent_mapping.json") as f:
             self.intent_mapping = json.load(f)
+        self.topics_map = self.updateTopicsMapp(self.sourceSessionObject("agent3")) # do not change order
         # with open('recent_development/agent3topic_of_interest.json') as f:
         #     self.interest_topics = json.load(f)
-        with open('recent_development/agent3_intent_topics.json') as f:
+        with open('recent_development/agent3data/agent3_intent_topic_ids.json') as f:
             self.interest_topics = json.load(f)
         self.interest_ids = [i["id"] for i in self.interest_topics]
-        # self.topics_map = self.updateTopicsMapp()
+
         self.comp_id_list = list(self.mongo_db["agent3CompaniesMap"].find())
         self.sample_mongo_person = self.mongo_db["agent3employees"].find_one()
         if self.sample_mongo_person and "_id" in self.sample_mongo_person:
@@ -328,7 +329,7 @@ class Agent3Functions(Helper):
             intent_topics = sum(self.intent_mapping.values(),[])
             for i in intent_topics:
                 topic_ids.extend(filter(lambda x:x['name'] == i, all_ids_data['data']))
-            with open("recent_development/agent3_intent_topics.json","w") as f:
+            with open("recent_development/agent3data/agent3_intent_topic_ids.json","w") as f:
                 json.dump(topic_ids, f, indent=4)
         except Exception as e:
             print "Error in save_intent_topic_ids:\n", traceback.format_exc(), e

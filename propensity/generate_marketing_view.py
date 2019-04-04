@@ -5,6 +5,7 @@ import itertools
 import traceback
 import pandas as pd
 from copy import deepcopy
+from itertools import islice
 from pymongo import MongoClient
 from gearman import GearmanWorker
 from socketIO_client import SocketIO
@@ -26,6 +27,7 @@ class MarketingWorker(object):
         self.stage_mapping = self.get_stage_mapping()
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("propensity_marketing_view", self.main)
+        self.excel_field_name_map = {"sfdc_id": "Account ID", "sfdc_name": "Account Name", "rtm":"RTM"}
         self.extract_data(True)
 
     def get_stage_mapping(self):
@@ -287,7 +289,6 @@ class MarketingWorker(object):
 
     def accountsView(self, redis_key, rating_combinations):
         data = []
-        excel_name = redis_key + ".xlsx"
         try:
             redis_data = self.getRedisData(redis_key)
             for r_dict in rating_combinations:
@@ -298,17 +299,29 @@ class MarketingWorker(object):
                         data.append(each)
             data = sum(map(lambda x:x.get("accounts"), data),[])
             data = sorted(data, key=lambda x:x.get("sfdc_name"))
-            print "Accounts Count:", len(data)
-            field_name_map = {"sfdc_id": "Account ID", "sfdc_name": "Account Name", "rtm":"RTM"}
+            print "Total Count:", len(data)
             ordered_columns = ["sfdc_id", "sfdc_name", "account_owner", "region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
-            data = map(lambda x:OrderedDict(map(lambda k:(field_name_map.get(k,k), x[k]),ordered_columns)), data)
+            data = map(lambda x:OrderedDict(map(lambda k:(self.excel_field_name_map.get(k,k), x[k]),ordered_columns)), data)
+        except Exception as e:
+            print "Error in accountsView:\n", traceback.format_exc(),e
+        return data
+
+    def sampling(self, data_list, limit, offset):
+        offset = offset * limit
+        return list(islice(islice(data_list, offset, None), limit))
+
+    def export_excel(self, socket_id, data):
+        excel_name = ""
+        try:
+            directory_path = self.directory + socket_id + "/"
             if data:
+                excel_name = self.redis_key + ".xlsx"
                 df = pd.DataFrame(data)
                 df = df.fillna('')
                 df = df.applymap(lambda x:x.encode('ascii', 'replace'))
-                df = df.rename(columns={str(each):str(field_name_map.get(each,each)).replace("_"," ").title() for each in df.columns})
-                if not os.path.exists(self.directory):os.makedirs(self.directory)
-                excel_writer = pd.ExcelWriter(self.directory + excel_name, engine='xlsxwriter')
+                df = df.rename(columns={str(each):str(self.excel_field_name_map.get(each,each)).replace("_"," ").title() for each in df.columns})
+                if not os.path.exists(directory_path):os.makedirs(directory_path)
+                excel_writer = pd.ExcelWriter(directory_path + excel_name, engine='xlsxwriter')
                 df.to_excel(excel_writer, index=False)
                 worksheet = excel_writer.sheets.values()[0]
                 col_widths = [max([len(str(s)) for s in df[col].values] + [len(col)]) + 2 for col in df.columns]
@@ -316,9 +329,10 @@ class MarketingWorker(object):
                     worksheet.set_column(i, i, width)
                 print "Excel File genrated Succesfully.."
                 excel_writer.save()
+                excel_name = "../../" + directory_path.lstrip("./web/") + excel_name
         except Exception as e:
-            print "Error in accountsView:\n", traceback.format_exc(),e
-        return {"accounts":data[:100],"excel_path":"../../docs/marketing_view/" + excel_name if data else ""}
+            print "Error in export_excel:\n", traceback.format_exc(),e
+        return excel_name
 
     def update_filters(self, data_dict, filters_inputs):
         filter_dict = {}
@@ -344,6 +358,7 @@ class MarketingWorker(object):
             "sId":socket_id
             }
         try:
+            key_to_save = self.redis_key + "_" + socket_id
             if not json_data.get("accounts_view", {}):
                 default_yes_no_filters = {
                     "past_success_in_the_product?": "no",
@@ -370,15 +385,24 @@ class MarketingWorker(object):
                         }
                     segment_wise_info.append(segment_data)
 
-                self.storeData(segment_wise_info, self.redis_key + "_" + socket_id)
+                self.storeData(segment_wise_info, key_to_save)
 
                 marketing_view_data["account_counts"] = map(lambda segdata:dict(filter(lambda x:x[0] not in ["accounts"],segdata.items())), segment_wise_info)
                 marketing_view_data["selected_filters"] = input_filters
                 if "accounts_list" in marketing_view_data: del marketing_view_data["accounts_list"]
             else:
-                print "Call for Accounts View: ", json_data["accounts_view"]
-                if isinstance(json_data["accounts_view"], dict): json_data["accounts_view"] = [json_data["accounts_view"]]
-                marketing_view_data["accounts_view"] = self.accountsView(self.redis_key + "_" + socket_id, json_data["accounts_view"])
+                print "Call for Accounts View: ", json_data
+                accounts_data = self.accountsView(key_to_save, json_data["accounts_view"])
+                if json_data.get("export", False):
+                    marketing_view_data["excel_path"] = self.export_excel(socket_id, accounts_data)
+                else:
+                    view_limit = 10
+                    offset = json_data.get("offset",0)
+                    marketing_view_data["accounts_view"] = {
+                        "accounts": self.sampling(accounts_data, view_limit, offset),
+                        "total_count": len(accounts_data),
+                        "limit": view_limit
+                        }
         except Exception as e:
             print "Error in main\n", traceback.format_exc(),e
         data_to_send["marketing_view_data"] = marketing_view_data

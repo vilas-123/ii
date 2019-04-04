@@ -4,11 +4,12 @@ import traceback
 import itertools
 from pymongo import MongoClient
 from unidecode import unidecode
+from helper.cleaner import Cleaner
 from socketIO_client import SocketIO
 from datetime import datetime, timedelta
 from gearman import GearmanClient, GearmanWorker
+from opportunity.agent3_intent import Agent3Intent
 from tatabot.extractor.add_new_sfdc_companies import AddResolution
-from helper.cleaner import Cleaner
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class IntentData(object):
@@ -21,6 +22,7 @@ class IntentData(object):
         else:
             mongo_conn = MongoClient()
         self.resolution_obj = AddResolution()
+        self.agent3_intent_obj = Agent3Intent()
         #for getting company_stripped_name
         self.cleaner_obj = Cleaner()
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
@@ -125,9 +127,13 @@ class IntentData(object):
                     sorted_dates = map(lambda x: datetime.strftime(datetime.strptime(x,"%d-%b-%Y"),"%d-%b-%y"), sorted_dates)
                     result = [a[0] for a in itertools.groupby(mongo_list)]
                     for d in result:
-                        d = self.dates_to_week(d)
+                        d = self.agent3_intent_obj.dates_to_week(d)
                         d["sorted_dates"] = sorted_dates
                         blended_dict.setdefault(d['Intent_Category'].strip(),{}).setdefault(d['Intent_Topic'],[]).append(d)
+
+                if not blended_dict:
+                    print "#"*10,"Getting intent data from Agent3","#"*10
+                    blended_dict = self.agent3_intent_obj.add_agent3_intent(company_dict)
             if "TCS Europe" in blended_dict: del blended_dict["TCS Europe"]
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
@@ -163,25 +169,6 @@ class IntentData(object):
             print "Call to opportunity accumulator"
             print "-----"*15
         return json.dumps({})
-
-    def dates_to_week(self, data):
-        try:
-            dates = sum(map(lambda x:x.split(' to '),data["Weekly_Status"].keys()),[])
-            min_date = min(map(lambda x:datetime.strptime(x,"%d-%b-%Y"),dates))
-            mapping_dict = {}
-            initial_date = min_date
-            for i in range(1,5):
-                end_date = initial_date + timedelta(days=6)
-                mapping_dict[datetime.strftime(initial_date,"%d-%b-%Y") + " to " + datetime.strftime(end_date,"%d-%b-%Y")] = "week"+str(i)
-                initial_date += timedelta(days=7)
-            new_weekly_status = {}
-            for date, value in data["Weekly_Status"].items():
-                key = mapping_dict[date] if mapping_dict.get(date) else date
-                new_weekly_status[key] = value
-            data["Weekly_Status"] = new_weekly_status
-        except Exception as e:
-            print "Error in dates_to_week:\n", traceback.format_exc(), e
-        return data
 
 if __name__ == '__main__':
     obj = IntentData()

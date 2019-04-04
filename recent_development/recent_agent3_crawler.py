@@ -1,44 +1,32 @@
 import json
 import time
 import random
+import gearman
 import datetime
 import traceback
-
-import gearman
-from dateutil import relativedelta
 from dateutil.parser import parse
-from pymongo import MongoClient
-
+from dateutil import relativedelta
+from common.network_IO_requests import Helper
 from common.agent3_script import Agent3Functions
-from common.get_proxy import GetProxyClass
 from common.mongo_get_store import MongoGetStore
 from recent_development.keymodification import KeyModification
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
-from common.network_IO_requests import Helper
-
 
 class Agent3Crawler(Helper):
     def __init__(self):
         super(Agent3Crawler, self).__init__()
-        with open("./web/config.json") as filename:
-            self.config = json.load(filename)
         self.mongo_obj = MongoGetStore()
         self.agent3_obj = Agent3Functions()
         self.keymodification = KeyModification()
-        self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
+        self.gm_client = gearman.GearmanClient(["localhost:4730"])
+        self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("tata_recent_development_agent3", self.extractAgent3)
-        if self.config["mongo_security_flag"]:
-            mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        else:
-            mongo_client = MongoClient()
-        self.mongo_db = mongo_client["tata_company_data"]
+        self.mongo_db = self.mongo_obj.source_db
         user_agents_list = [
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
-                # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
-                # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
-
-                ]
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+            # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+            # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
+            ]
         self.user_agent = random.choice(user_agents_list)
         self.headers = {
             'Connection': 'close',
@@ -55,7 +43,7 @@ class Agent3Crawler(Helper):
         try:
             url = "https://tata.agent3.net/api/accounts/" + company_id + "/articles?limit=200&orderDirection=Descending&dateFrom=" + from_date + "&dateTo=" + to_date
             # res = self.session.get(url, headers=self.headers, proxies=self.proxy_dict, timeout=20)
-            
+
             hostname, request_status, res = self.requestHandler("agent3", url, timeout=20, headers=self.headers, type_json=True, session_obj_needed=True)
             # res = res.json()
             res = res.get("articles", [])

@@ -15,6 +15,7 @@ socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class MarketingWorker(object):
     def __init__(self):
+        self.opportunity_obj = Opportunity()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         self.redis_key,self.redis_ttl = "propensity_marketing_view",86400
         self.directory = "./web/docs/marketing_view/"
@@ -25,13 +26,14 @@ class MarketingWorker(object):
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]['SFAccounts']
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]['SFDeals']
         self.stage_mapping = self.get_stage_mapping()
+        self.am_region_mapping = {k.strip().lower(): v for k,v in self.opportunity_obj.region_mapping.items()}
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("propensity_marketing_view", self.main)
-        self.excel_field_name_map = {"sfdc_id": "Account ID", "sfdc_name": "Account Name", "rtm":"RTM"}
+        self.excel_field_name_map = {"sfdc_id": "Account ID", "sfdc_name": "Account Name", "rtm":"RTM", "hq_country": "HQ Country"}
         self.extract_data(True)
 
     def get_stage_mapping(self):
-        opp_mapping = Opportunity().stage_mapping
+        opp_mapping = self.opportunity_obj.stage_mapping
         opp_stage_mapping = {}
         for k,v in opp_mapping.items():
             opp_stage_mapping.setdefault(v,[]).append(k)
@@ -46,20 +48,7 @@ class MarketingWorker(object):
                     "marketing_view_data": {
                         "$objectToArray":"$response.product_propensity_grid"
                         }
-                    }
-                },
-                # {"$lookup": {
-                #     "from": "SFAccounts",
-                #     "localField": "sfdc_id",
-                #     "foreignField": "Id",
-                #     "as": "account_data"
-                #     },
-                # },
-                # {"$unwind": {
-                #     "path": "$account_data",
-                #     "preserveNullAndEmptyArrays": False
-                #     }
-                # },
+                    }},
                 {"$unwind":"$marketing_view_data"},
                 {"$addFields":{
                     "tooltip_data": {
@@ -74,7 +63,7 @@ class MarketingWorker(object):
                                 }
                             }
                         },
-                    "region":{
+                    "hq_region":{
                         "$switch": {
                             "branches": [
                                 {"case":{"$eq": ["$region","MECCA"]},"then": "MECAA"},
@@ -82,20 +71,27 @@ class MarketingWorker(object):
                                 ],
                             "default": "$region"
                             }
-                        }}},
+                        },
+                    "hq_country": "$icp_data.hq_country",
+                    "industry": "$icp_data.industry"
+                    }},
                 {"$project":{
                     "_id": 0,
                     "sfdc_id":1,
                     "sfdc_name":1,
                     "product_name":"$marketing_view_data.k",
-                    "region":{"$ifNull":[{"$toUpper":"$region"},""]},
-                    # "rtm": {"$ifNull":["$account_data.Account_RTM__c",""]},
+                    "industry":{"$ifNull":["$industry",""]},
+                    "hq_region":{"$ifNull":["$hq_region",""]},
+                    "hq_country": {"$ifNull":["$hq_country",""]},
                     "icp_rating": {"$ifNull":["$marketing_view_data.v.icp_rating","0"]},
                     "engagment_rating": {"$ifNull":["$marketing_view_data.v.engagment_rating","0"]},
                     "related_qualified_lead_from_marketing?": {"$ifNull":[{"$toLower":"$tooltip_data.Related Qualified Lead?"},"no"]},
                     "intent_status": {"$arrayElemAt":[{"$split":[{"$ifNull":["$tooltip_data.Degree of Account's focus","Unestablished"]},":"]},0]}
-                }}
-                ]))
+                    }}]))
+            for each in fitment_data:
+                each["industry"] = each["industry"].strip().title()
+                each["hq_country"] = each["hq_country"].strip().title()
+                each["hq_region"] = each["hq_region"].strip().title() if each["hq_region"].strip().lower() not in ["apac","mecaa"] else each["hq_region"].strip().upper()
         except Exception as e:
             print "Error in getIcpFitment:\n", traceback.format_exc(),e
         return fitment_data
@@ -190,7 +186,11 @@ class MarketingWorker(object):
             account_ids = list(set(map(lambda x:x["sfdc_id"],final_data)))
             sfaccounts_doc = list(self.sfaccounts_collection.aggregate([
                 {"$match":{"Id":{"$in":account_ids}}},
-                {"$project":{"account_id":"$Id","rtm":"$Account_RTM__c","_id":0}}
+                {"$project":{
+                    "account_id":"$Id",
+                    "rtm":"$Account_RTM__c",
+                    "am_region": "$Account_Manager_Region__c",
+                    "_id":0}}
                 ]))
             sfdeals_doc = list(self.sfdeals_collection.aggregate([
                 {"$match":{"AccountId":{"$in":account_ids}}},
@@ -218,6 +218,7 @@ class MarketingWorker(object):
             for each in final_data:
                 each["rtm"] = merged_dict.get(each.get("sfdc_id",""),{}).get("rtm","")
                 each["account_owner"] = merged_dict.get(each.get("sfdc_id",""),{}).get("recent_owner","")
+                each["am_region"] = self.am_region_mapping[merged_dict.get(each.get("sfdc_id",""),{}).get("am_region","").strip().lower()]
         except Exception as e:
             print "Error in add_sfdc_fields:\n", traceback.format_exc(), e
         return final_data
@@ -257,7 +258,10 @@ class MarketingWorker(object):
                 "accounts_list": accounts_list,
                 "filters": {
                     "product_name": filter(None,list(set(map(lambda x:x["product_name"], accounts_list)))),
-                    "region": filter(None,list(set(map(lambda x:x["region"], accounts_list)))),
+                    "hq_region": filter(None,list(set(map(lambda x:x["hq_region"], accounts_list)))),
+                    "am_region": filter(None,list(set(map(lambda x:x["am_region"], accounts_list)))),
+                    "hq_country": filter(None,list(set(map(lambda x:x["hq_country"], accounts_list)))),
+                    "industry": filter(None,list(set(map(lambda x:x["industry"], accounts_list)))),
                     "rtm": filter(None,list(set(map(lambda x:x["rtm"], accounts_list))))
                     }
                 }
@@ -300,7 +304,7 @@ class MarketingWorker(object):
             data = sum(map(lambda x:x.get("accounts"), data),[])
             data = sorted(data, key=lambda x:x.get("sfdc_name"))
             print "Total Count:", len(data)
-            ordered_columns = ["sfdc_id", "sfdc_name", "account_owner", "region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
+            ordered_columns = ["sfdc_id", "sfdc_name", "industry", "hq_country", "hq_region", "account_owner", "am_region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
             data = map(lambda x:OrderedDict(map(lambda k:(self.excel_field_name_map.get(k,k), x[k]),ordered_columns)), data)
         except Exception as e:
             print "Error in accountsView:\n", traceback.format_exc(),e
@@ -358,6 +362,7 @@ class MarketingWorker(object):
             "sId":socket_id
             }
         try:
+            json_data = self.change_filter_keynames(json_data, True)
             key_to_save = self.redis_key + "_" + socket_id
             if not json_data.get("accounts_view", {}):
                 default_yes_no_filters = {
@@ -405,11 +410,28 @@ class MarketingWorker(object):
                         }
         except Exception as e:
             print "Error in main\n", traceback.format_exc(),e
-        data_to_send["marketing_view_data"] = marketing_view_data
+        data_to_send["marketing_view_data"] = self.change_filter_keynames(marketing_view_data)
         socketIO.emit("marketing_view_data", data_to_send)
         print "Data send to ui"
         print "----"*15
         return json.dumps({})
+
+    def change_filter_keynames(self, data_dict, map_reverse=False):
+        keyname_mapping = {
+            "rtm": "RTM",
+            "hq_region": "HQ Region",
+            "industry": "Industry",
+            "hq_country": "HQ Country",
+            "am_region": "AM Region",
+            "product_name": "Product Name"
+            }
+        if data_dict.get("filters",{}):
+            if map_reverse:
+                reverse_keyname_mapping = {v:k for k,v in keyname_mapping.items()}
+                data_dict["filters"] = {reverse_keyname_mapping.get(k,k):v for k,v in data_dict["filters"].items()}
+            else:
+                data_dict["filters"] = {keyname_mapping.get(k,k):v for k,v in data_dict["filters"].items()}
+        return data_dict
 
 if __name__ == '__main__':
     obj = MarketingWorker()

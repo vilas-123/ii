@@ -138,7 +138,7 @@ class DiscoverSourceLogin(object):
             }
         auth = {
             "username":"neeraj.jain@tatacommunications.com",
-            "password":"Intent@2018",
+            "password":"Password@123",
             "_spring_security_remember_me":False,
             "submit":"Login"
             }

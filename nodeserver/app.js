@@ -73,6 +73,7 @@ else{
 
 
 var secret  = "tata";
+var default_redirection_path = "/ui/propensity"
 
 /** render html with error msg**/
 app.engine('html', require('ejs').renderFile);
@@ -265,7 +266,7 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
-    if (req.path.indexOf('/bot') !== -1 || req.path.indexOf('/platform') !== -1  || req.path.indexOf('/ui/v2') !== -1){
+    if (req.path.indexOf('/bot') !== -1 || req.path.indexOf('/platform') !== -1  || req.path.indexOf('/ui/v2') !== -1 || req.path.indexOf('/ui/propensity') !== -1){
       req.session.prev_path = req.originalUrl;
       if(req.query.tUrl) {
         req.session.prev_path = req.query.tUrl.replace('%23', '#');
@@ -484,7 +485,7 @@ app.get('/', function(req, res){
      passport.authenticate('azure_ad_oauth2',{
      })(req,res);
    }else {
-    res.redirect("/ui/v2");
+    res.redirect(default_redirection_path);
    }
 });
 
@@ -652,7 +653,7 @@ app.post('/auth/openid/return',
                                 }
                                 else {
                                     // res.redirect(tata_bot_url + "/bot" + urlParms);
-                                    res.redirect(tata_bot_url + "/ui/v2" + urlParms);
+                                    res.redirect(tata_bot_url + default_redirection_path + urlParms);
                                 }
                             }
 
@@ -662,7 +663,7 @@ app.post('/auth/openid/return',
                                 res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                             }
                             else {
-                                res.redirect(tata_bot_url + "/ui/v2");
+                                res.redirect(tata_bot_url + default_redirection_path);
                             }
                         }
                     }
@@ -693,7 +694,7 @@ app.post('/auth/openid/return',
                         res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                     }
                     else {
-                        res.redirect(tata_bot_url + "/ui/v2");
+                        res.redirect(tata_bot_url + default_redirection_path);
                     }
                 } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
                     //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
@@ -787,7 +788,7 @@ app.post('/auth/openid/return',
                                 }
                                 else {
                                     // res.redirect(tata_bot_url + "/bot" + urlParms);
-                                    res.redirect(tata_bot_url + "/ui/v2" + urlParms);
+                                    res.redirect(tata_bot_url + default_redirection_path + urlParms);
                                 }
                             }
 
@@ -796,7 +797,7 @@ app.post('/auth/openid/return',
                                 res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                             }
                             else {
-                                res.redirect(tata_bot_url + "/ui/v2");
+                                res.redirect(tata_bot_url + default_redirection_path);
                             }
                         }
                     }
@@ -812,6 +813,7 @@ app.post('/auth/openid/return',
                             res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                         }
                         else {
+
                             res.redirect(tata_bot_url + "/bot" + urlParms);
                         }
                     }
@@ -821,7 +823,7 @@ app.post('/auth/openid/return',
                         res.redirect(tata_bot_url + req.session.prev_path + urlParms);
                     }
                     else {
-                        res.redirect(tata_bot_url + "/ui/v2");
+                        res.redirect(tata_bot_url + default_redirection_path);
                     }
                 }
 

@@ -6,6 +6,7 @@ import traceback
 import pandas as pd
 from copy import deepcopy
 from itertools import islice
+from datetime import datetime
 from pymongo import MongoClient
 from gearman import GearmanWorker
 from socketIO_client import SocketIO
@@ -17,20 +18,32 @@ class MarketingWorker(object):
     def __init__(self):
         self.opportunity_obj = Opportunity()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
-        self.redis_key,self.redis_ttl = "propensity_marketing_view",86400
+        self.prefix_name, self.redis_ttl = "propensity_marketing_view", 86400
         self.directory = "./web/docs/marketing_view/"
         with open("./propensity/data/Product_Name_SFDC_mapping.json") as product_name:
             self.product_name = json.load(product_name)
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        self.icp_fitment_collection = mongo_conn["tata_sfdc_data"]['icp_fitment_backend']
-        self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]['SFAccounts']
-        self.sfdeals_collection = mongo_conn["tata_sfdc_data"]['SFDeals']
+        self.sfdc_db = mongo_conn["tata_sfdc_data"]
+        self.marketing_view_collection = self.sfdc_db[self.prefix_name]
+        self.icp_fitment_collection = self.sfdc_db['icp_fitment_backend']
+        self.sfaccounts_collection = self.sfdc_db['SFAccounts']
+        self.sfdeals_collection = self.sfdc_db['SFDeals']
         self.stage_mapping = self.get_stage_mapping()
         self.am_region_mapping = {k.strip().lower(): v for k,v in self.opportunity_obj.region_mapping.items()}
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("propensity_marketing_view", self.main)
-        self.excel_field_name_map = {"sfdc_id": "Account ID", "sfdc_name": "Account Name", "rtm":"RTM", "hq_country": "HQ Country"}
-        self.extract_data(True)
+        self.excel_field_name_map = {
+            "sfdc_id": "Account ID",
+            "sfdc_name": "Account Name",
+            "icp_rating": "ICP Rating",
+            "rtm": "RTM",
+            "hq_region": "HQ Region",
+            "industry": "Industry",
+            "hq_country": "HQ Country",
+            "am_region": "AM Region",
+            "product_name": "Product Name"
+            }
+        self.check_data(True)
 
     def get_stage_mapping(self):
         opp_mapping = self.opportunity_obj.stage_mapping
@@ -246,50 +259,22 @@ class MarketingWorker(object):
             print "Error in getRedisData:\n", traceback.format_exc(),e
         return redis_data
 
-    def extract_data(self, init_call=False):
-        data_dict = {}
-        accounts_list = self.getRedisData(self.redis_key)
+    def check_data(self, init_call=False):
+        accounts_list = list(self.marketing_view_collection.find({},{"_id":0}))
+        recent_saved_date = self.marketing_view_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if accounts_list else ""
         if not accounts_list:
-            print "Data not exists in Redis: ", self.redis_key
+            print "---"*25, "\n\tData not exists in collection: ", self.prefix_name
             accounts_list = self.getMongoData()
-            self.storeData(accounts_list, self.redis_key)
-        if not init_call:
-            data_dict = {
-                "accounts_list": accounts_list,
-                "filters": {
-                    "product_name": filter(None,list(set(map(lambda x:x["product_name"], accounts_list)))),
-                    "hq_region": filter(None,list(set(map(lambda x:x["hq_region"], accounts_list)))),
-                    "am_region": filter(None,list(set(map(lambda x:x["am_region"], accounts_list)))),
-                    "hq_country": filter(None,list(set(map(lambda x:x["hq_country"], accounts_list)))),
-                    "industry": filter(None,list(set(map(lambda x:x["industry"], accounts_list)))),
-                    "rtm": filter(None,list(set(map(lambda x:x["rtm"], accounts_list))))
-                    }
-                }
-        else:
-            print "Data Succesfully saved in redis on INIT call..!!"
-            print "****"*20
-        return data_dict
-
-    def applyFilter(self, data, input_filters):
-        if data and input_filters:
-            print "Filtered By : ",json.dumps(input_filters,indent=4)
-            all_filter_combinations = self.get_dict_product(input_filters)
-            data = filter(lambda x:any(map(lambda cond: self.is_subdict(cond,x), all_filter_combinations)), data)
-        return data
-
-    def is_subdict(self, small, big):
-        return dict(big, **small) == big
-
-    def get_dict_product(self, input_filters):
-        dict_obj = deepcopy(input_filters)
-        for k, v in dict_obj.items():
-            if not isinstance(v, list):
-                dict_obj[k] = [v]
-        dict_product = []
-        keys = dict_obj.keys()
-        for element in itertools.product(*dict_obj.values()):
-            dict_product.append(dict(zip(keys, element)))
-        return dict_product
+            self.marketing_view_collection.insert_many(accounts_list)
+            print "\n", "---"*25
+        elif recent_saved_date and (datetime.now() - recent_saved_date).days >=1:
+            print "---"*25, "\n\tOld data found in collection: ", self.prefix_name, " | ",recent_saved_date
+            self.marketing_view_collection.drop()
+            accounts_list = self.getMongoData()
+            self.marketing_view_collection.insert_many(accounts_list)
+            print "\tData saved in", self.prefix_name, "collection", "\n", "---"*25
+        elif init_call:
+            print "---"*25, "\n\tData already exists in", self.prefix_name, "collection", " | ", recent_saved_date, "\n", "---"*25
 
     def accountsView(self, redis_key, rating_combinations):
         data = []
@@ -318,12 +303,13 @@ class MarketingWorker(object):
         excel_name = ""
         try:
             directory_path = self.directory + socket_id + "/"
+            valid_column_names = self.excel_field_name_map.values()
             if data:
-                excel_name = self.redis_key + ".xlsx"
+                excel_name = self.prefix_name + ".xlsx"
                 df = pd.DataFrame(data)
                 df = df.fillna('')
                 df = df.applymap(lambda x:x.encode('ascii', 'replace'))
-                df = df.rename(columns={str(each):str(self.excel_field_name_map.get(each,each)).replace("_"," ").title() for each in df.columns})
+                df = df.rename(columns={str(each):str(each if each in valid_column_names else each.replace("_"," ").title()) for each in df.columns})
                 if not os.path.exists(directory_path):os.makedirs(directory_path)
                 excel_writer = pd.ExcelWriter(directory_path + excel_name, engine='xlsxwriter')
                 df.to_excel(excel_writer, index=False)
@@ -338,19 +324,21 @@ class MarketingWorker(object):
             print "Error in export_excel:\n", traceback.format_exc(),e
         return excel_name
 
-    def update_filters(self, data_dict, filters_inputs):
-        filter_dict = {}
-        for each_key in data_dict["filters"].keys():
-            filtered_items = []
-            match_condition = self.filter_keys(each_key, filters_inputs)
-            for account_info in data_dict["accounts_list"]:
-                if all([any([x in account_info.items() for x in [(cond[0],i) for i in cond[1]]]) for cond in match_condition.items()]):
-                    filtered_items.append(account_info)
-            filter_dict[each_key] = sorted(filter(None,list(set(map(lambda x:x[each_key],filtered_items)))))
-        return filter_dict
+    def update_filters(self, match_condition):
+        filters_dict = {}
+        filter_keys = ["product_name","hq_region","am_region","hq_country","industry","rtm"]
+        for each_key in filter_keys:
+            filters_dict[each_key] = sorted(filter(None,self.marketing_view_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
+        return filters_dict
 
     def filter_keys(self, key_name, filters_inputs):
         return dict(filter(lambda x:x[0] != key_name, filters_inputs.items()))
+
+    def get_match_query(self, input_filters, multiselect_filters):
+        multiselect_query = {k:{"$in":v} for k,v in multiselect_filters.items()}
+        match_condition = deepcopy(input_filters)
+        match_condition.update(multiselect_query)
+        return match_condition
 
     def main(self, gjob, gdata):
         print "Call received..!!"
@@ -362,8 +350,9 @@ class MarketingWorker(object):
             "sId":socket_id
             }
         try:
+            self.check_data()
             json_data = self.change_filter_keynames(json_data, True)
-            key_to_save = self.redis_key + "_" + socket_id
+            key_to_save = self.prefix_name + "_" + socket_id
             if not json_data.get("accounts_view", {}):
                 default_yes_no_filters = {
                     "past_success_in_the_product?": "no",
@@ -374,12 +363,11 @@ class MarketingWorker(object):
                 input_filters = dict(filter(lambda x:x[1], input_filters.items()))
                 multiselect_filters = dict(filter(lambda x:x[0] not in default_yes_no_filters.keys(), input_filters.items()))
                 print "Multi select: ", multiselect_filters
+                match_condition = self.get_match_query(input_filters, multiselect_filters)
+                filtered_results = self.marketing_view_collection.find(match_condition,{"_id":0})
+                marketing_view_data["filters"] = self.update_filters(match_condition)
                 segment_wise_info = []
-                marketing_view_data = self.extract_data()
-                marketing_view_data["filters"] = self.update_filters(marketing_view_data, multiselect_filters)
-
-                data = self.applyFilter(marketing_view_data["accounts_list"], input_filters)
-                for x,y in itertools.groupby(sorted(data,key=lambda x: (x['icp_rating'],x['engagment_rating'])),lambda x: (x['icp_rating'],x['engagment_rating'])):
+                for x,y in itertools.groupby(sorted(filtered_results,key=lambda x: (x['icp_rating'],x['engagment_rating'])),lambda x: (x['icp_rating'],x['engagment_rating'])):
                     segment_accounts = list(y)
                     distinct_accounts = list(set(map(lambda x:x['sfdc_id'], segment_accounts)))
                     segment_data = {
@@ -391,10 +379,8 @@ class MarketingWorker(object):
                     segment_wise_info.append(segment_data)
 
                 self.storeData(segment_wise_info, key_to_save)
-
                 marketing_view_data["account_counts"] = map(lambda segdata:dict(filter(lambda x:x[0] not in ["accounts"],segdata.items())), segment_wise_info)
                 marketing_view_data["selected_filters"] = input_filters
-                if "accounts_list" in marketing_view_data: del marketing_view_data["accounts_list"]
             else:
                 print "Call for Accounts View: ", json_data
                 accounts_data = self.accountsView(key_to_save, json_data["accounts_view"])
@@ -417,20 +403,12 @@ class MarketingWorker(object):
         return json.dumps({})
 
     def change_filter_keynames(self, data_dict, map_reverse=False):
-        keyname_mapping = {
-            "rtm": "RTM",
-            "hq_region": "HQ Region",
-            "industry": "Industry",
-            "hq_country": "HQ Country",
-            "am_region": "AM Region",
-            "product_name": "Product Name"
-            }
         if data_dict.get("filters",{}):
             if map_reverse:
-                reverse_keyname_mapping = {v:k for k,v in keyname_mapping.items()}
+                reverse_keyname_mapping = {v:k for k,v in self.excel_field_name_map.items()}
                 data_dict["filters"] = {reverse_keyname_mapping.get(k,k):v for k,v in data_dict["filters"].items()}
             else:
-                data_dict["filters"] = {keyname_mapping.get(k,k):v for k,v in data_dict["filters"].items()}
+                data_dict["filters"] = {self.excel_field_name_map.get(k,k):v for k,v in data_dict["filters"].items()}
         return data_dict
 
 if __name__ == '__main__':

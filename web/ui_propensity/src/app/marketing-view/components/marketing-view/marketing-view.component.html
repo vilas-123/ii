@@ -15,7 +15,7 @@
                   [(ngModel)]="filterValueList[i]"
                   [multiple]=true
                   [hideSelected]=true
-                  placeholder="{{filters | titlecase | removeUnderscore  }}"
+                  placeholder="{{filters | removeUnderscore  }}"
                   (change)="changedMainValue($event, filters, i)" style="cursor: pointer">
                 </ng-select>
 
@@ -35,11 +35,14 @@
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
 
         <div class="pull-left" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}">
-
-              <span class="w-100 filter-label">Filters:</span>
-              <button class="filter-buttons" *ngFor="let button of buttons; let i=index;" [ngStyle]="buttonStyleArr[i]" (click)="buttonAction(i)">
+              <!-- <span class="w-100 filter-label">Filters:</span> -->
+              <!-- <button class="filter-buttons" *ngFor="let button of buttons; let i=index;" [ngStyle]="buttonStyleArr[i]" (click)="buttonAction(i)">
                   <span >{{button | removeUnderscore | titlecase }}</span>
-              </button>
+              </button> -->
+              <label class="filter-label" *ngFor="let button of buttons; let i=index;">{{button | removeUnderscore | titlecase }}
+                <input type="checkbox" [checked]='(selectedButtons.button == "yes") ? "checked" : ""' (click)="buttonAction(i)">
+                <span class="checkmark" [ngStyle]="buttonStyleArr[i]"></span>
+              </label>
 
         </div>
 
@@ -99,7 +102,7 @@
                 <thead>
                   <tr>
                     <th *ngFor="let heading of headings">
-                      <h5>{{heading | removeUnderscore | titlecase}}</h5>
+                      <h5>{{heading | removeUnderscore}}</h5>
                     </th>
                   </tr>
                 </thead>

@@ -46,6 +46,7 @@ export class PropensityChartComponent implements OnInit {
   chartFlag = "";
   getMarketingSubscription: Subscription;
   checkRatingArr = <any>[];
+  checkedBoxArr = <any>[];
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
@@ -185,6 +186,11 @@ export class PropensityChartComponent implements OnInit {
 
         matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": productName, "tooltip": tooltipData,'color': setChartData[key].color} );
         this.matrixData = matData;
+
+        if(this.checkedBoxArr.indexOf(parseInt(setChartData[key].icp_rating)) == -1){
+          this.checkedBoxArr[parseInt(setChartData[key].icp_rating)] = [];
+        }
+        this.checkedBoxArr[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)] = false;
       }
 
       if(setChartData.hasOwnProperty(key) && key == 'flag'){
@@ -224,6 +230,8 @@ export class PropensityChartComponent implements OnInit {
   }
 
   sendCheckedData(event, icp_rating, engagement_rating){
+    console.log("iii", icp_rating, engagement_rating);
+    // this.checkedBoxArr.push(icp_rating, engagement_rating);
     event.preventDefault();
     if((event.target.className != "count-text" && event.target.className != "count-number")){
         // this.disableExcelDownloadLink.emit("true");
@@ -235,9 +243,11 @@ export class PropensityChartComponent implements OnInit {
         if(checkedObjIndex != -1){
           //if object present in array remove element from array
           this.checkRatingArr.splice(checkedObjIndex, 1);
+          this.checkedBoxArr[icp_rating][engagement_rating] = false;
         } else {
           //add elemnet in array
           this.checkRatingArr.push(obj);
+          this.checkedBoxArr[icp_rating][engagement_rating] = true;
         }
 
         // console.log("rrrrr2", this.checkRatingArr);

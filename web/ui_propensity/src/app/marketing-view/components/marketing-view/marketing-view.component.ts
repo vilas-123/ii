@@ -118,7 +118,7 @@ export class MarketingViewComponent implements OnInit {
       for(let key in data){
         if(typeof data[key] == "string"){
           this.buttons.push(key);
-          this.buttonStyleArr[i] = (data[key] == "yes") ? {'background': '#ffffff1a'} : {'background': 'transparent'};
+          this.buttonStyleArr[i] = (data[key] == "yes") ? {'background-image': ''} : {'background-image': 'url(assets/images/de-select.png)', 'background-position': '-1px -19px'};
           this.selectedButtons[key] = data[key];
           i++;
         }
@@ -137,11 +137,12 @@ export class MarketingViewComponent implements OnInit {
     this.disableDownload = true;
 
     let selectedButton = Object.keys(this.selectedButtons)[i];
-    if(this.buttonStyleArr[i]['background'] == '#ffffff1a'){
-      this.buttonStyleArr[i]['background'] = 'transparent';
+    if(this.buttonStyleArr[i]['background-image'] == ''){
+      this.buttonStyleArr[i]['background-image'] = 'url(assets/images/de-select.png)';
+      this.buttonStyleArr[i]['background-position'] = '-1px -19px';
       this.selectedButtons[selectedButton] = "no";
     } else {
-      this.buttonStyleArr[i]['background'] = '#ffffff1a';
+      this.buttonStyleArr[i]['background-image'] = '';
       this.selectedButtons[selectedButton] = "yes";
     }
 

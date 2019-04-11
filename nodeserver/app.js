@@ -1429,6 +1429,46 @@ app.get('/api/get_user', function (req, res) {
     }
 })
 
+app.get('/api/get_company_id', function (req, res) {
+    var company_id = "NOT FOUND";
+    try {
+        payload = req.query
+        var date = new Date();
+        var input_timestamp = date.getTime();
+        if (!common.isEmpty(payload) && payload.query){
+            var query_obj = {
+                'query':payload.query,
+                "uId": "salesforce_call",
+                "channel": "ui",
+                'user_id': 1,
+                'email_id': "",
+                'timestamp':input_timestamp,
+                'user_type': "analyst",
+                'username': "demouser"
+            };
+            var job = gearman_client.submitJob(chat_worker, JSON.stringify(query_obj));
+            job.on("data", function(data){
+                job.on("end", function(){
+                    data = JSON.parse(data);
+                    if (!common.isEmpty(data) && data[0] && data[0].hasOwnProperty('SFAccounts_Id')){
+                        company_id = data[0]['SFAccounts_Id'];
+                    }
+                    res.status(200).send(JSON.stringify({"company_id":company_id}));
+               });
+            });
+            job.on("error", function(error){
+                console.log("Error in /api/get_company_id", error.message);
+                res.status(500).send()
+            })
+        } else {
+            res.status(400).send();
+        }
+    } catch(error) {
+        console.log("Error in /api/get_company_id", error);
+        res.status(500).send()
+    }
+})
+
 /*
 * End Fucntionality for routing ------------------------------------------------------------
 *

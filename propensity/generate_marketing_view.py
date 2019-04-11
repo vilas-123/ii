@@ -290,7 +290,7 @@ class MarketingWorker(object):
             data = sorted(data, key=lambda x:x.get("sfdc_name"))
             print "Total Count:", len(data)
             ordered_columns = ["sfdc_id", "sfdc_name", "industry", "hq_country", "hq_region", "account_owner", "am_region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
-            data = map(lambda x:OrderedDict(map(lambda k:(self.excel_field_name_map.get(k,k), x[k]),ordered_columns)), data)
+            data = map(lambda x:OrderedDict(map(lambda k:(self.excel_field_name_map.get(k,k.title()), x[k]),ordered_columns)), data)
         except Exception as e:
             print "Error in accountsView:\n", traceback.format_exc(),e
         return data
@@ -325,8 +325,8 @@ class MarketingWorker(object):
         return excel_name
 
     def update_filters(self, match_condition):
-        filters_dict = {}
-        filter_keys = ["product_name","hq_region","am_region","hq_country","industry","rtm"]
+        filters_dict = OrderedDict({})
+        filter_keys = ["product_name", "rtm", "industry", "hq_country", "hq_region","am_region"]
         for each_key in filter_keys:
             filters_dict[each_key] = sorted(filter(None,self.marketing_view_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
         return filters_dict
@@ -406,9 +406,9 @@ class MarketingWorker(object):
         if data_dict.get("filters",{}):
             if map_reverse:
                 reverse_keyname_mapping = {v:k for k,v in self.excel_field_name_map.items()}
-                data_dict["filters"] = {reverse_keyname_mapping.get(k,k):v for k,v in data_dict["filters"].items()}
+                data_dict["filters"] = OrderedDict(map(lambda x:(reverse_keyname_mapping.get(x[0],x[0]),x[1]), data_dict["filters"].items()))
             else:
-                data_dict["filters"] = {self.excel_field_name_map.get(k,k):v for k,v in data_dict["filters"].items()}
+                data_dict["filters"] = OrderedDict(map(lambda x:(self.excel_field_name_map.get(x[0],x[0]),x[1]), data_dict["filters"].items()))
         return data_dict
 
 if __name__ == '__main__':

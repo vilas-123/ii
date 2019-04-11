@@ -392,9 +392,14 @@ export class MarketingViewComponent implements OnInit {
     this.showChart = true;
     this.showAccountsTable = false;
 
+    let i = 0;
     for(let key in this.selectedButtons){
       this.selectedButtons[key] = "no";
+      let ele = document.getElementById("filter_button_"+i) as HTMLInputElement;
+      ele.checked = false;
+      i++;
     }
+
 
     //get filter keys
     let keys = Object.keys(this.selectedFilters);

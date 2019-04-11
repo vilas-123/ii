@@ -40,7 +40,7 @@
                   <span >{{button | removeUnderscore | titlecase }}</span>
               </button> -->
               <label class="filter-label" *ngFor="let button of buttons; let i=index;">{{button | removeUnderscore | titlecase }}
-                <input type="checkbox" [checked]='(selectedButtons.button == "yes") ? "checked" : ""' (click)="buttonAction(i)">
+                <input type="checkbox" [checked]='(selectedButtons.button == "yes") ? "checked" : null' (click)="buttonAction(i)" id="filter_button_{{i}}">
                 <span class="checkmark" [ngStyle]="buttonStyleArr[i]"></span>
               </label>
 

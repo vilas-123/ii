@@ -41,7 +41,7 @@ class MongoReader(object):
           "getICPALLDataCount" : self.getICPALLDataCount
         }
         print ("LOADED")
-        
+
     def getCountryCityRegion(self,req_obj):
           records={}
           search_key = req_obj.get("search_key","")
@@ -54,7 +54,7 @@ class MongoReader(object):
               except:
                   self.log_traceback(e)
           return records
-        
+
     def getAsmiIcpData(self, req_obj):
         result = {}
         account_id = req_obj["account_id"]
@@ -251,10 +251,10 @@ class MongoReader(object):
                     "maroon_data": {},
                     "leads":[]
                 }
-                source_collection = self.sfdc_db["icp_9000_accounts"]
+                source_collection = self.sfdc_db["icp_5000_accounts"]
                 SFAccounts_collection = self.sfdc_db["SFAccounts"]
                 SFDeals_collection = self.sfdc_db["SFDeals"]
-                
+
                 if parameter_dict.get("icp_sender_call",False):
                     #...................icp sender call
                     resp_SFAccounts = SFAccounts_collection.find_one(
@@ -272,12 +272,12 @@ class MongoReader(object):
                         ))
                 else:
                     #...................receiver call
-                    response["icp_data"] =  {}             #--------VERY IMPORTANT 
+                    response["icp_data"] =  {}             #--------VERY IMPORTANT
                     resp_SFAccounts = SFAccounts_collection.find_one(
                         {"Id":parameter_dict["sfdc_id"]},
                         {"Account_ID__c":1,"_id":0}
                     )
-    
+
                     if resp_SFAccounts and resp_SFAccounts["Account_ID__c"]:
                         response["account_id"] = resp_SFAccounts["Account_ID__c"]
                         #"---------------icp_data & sfdeals_products"
@@ -323,7 +323,7 @@ class MongoReader(object):
     def getICPALLData(self,parameter_dict):
         response = []
         try:
-            source_collection = self.sfdc_db["icp_9000_accounts"]   #Actual
+            source_collection = self.sfdc_db["icp_5000_accounts"]   #Actual
             # source_collection = self.sfdc_db["243_Nikkei_Accounts_ICP_Parameters_06032019"]
             response = list(source_collection.find({},{"_id":0}))
             # response = list(source_collection.find({"segment":"Service Provider","suggested_products":{"$exists":True}},{"_id":0}))
@@ -335,11 +335,11 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return response
-    
+
     def getICPALLDataCount(self,parameter_dict):
         response = 0
         try:
-            source_collection = self.sfdc_db["icp_9000_accounts"]   #Actual
+            source_collection = self.sfdc_db["icp_5000_accounts"]   #Actual
             # source_collection = self.sfdc_db["243_Nikkei_Accounts_ICP_Parameters_06032019"]
             response = source_collection.count()
         except Exception as e:

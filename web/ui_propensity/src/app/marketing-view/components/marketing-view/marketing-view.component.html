@@ -7,16 +7,20 @@
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
 
         <div class="pull-left" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}">
-            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
-                <!-- <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters | titlecase  }}</div> -->
+            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 188px" *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}">
+
 
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
                   [virtualScroll]="true"
                   [(ngModel)]="filterValueList[i]"
                   [multiple]=true
                   [hideSelected]=true
-                  placeholder="{{filters | titlecase | removeUnderscore  }}"
+                  placeholder="{{filters | removeUnderscore  }}"
                   (change)="changedMainValue($event, filters, i)" style="cursor: pointer">
+                  <!---tooltip------->
+                  <ng-template ng-option-tmp let-item="item">
+                    <div title="{{item}}">{{item}}</div>
+                  </ng-template>
                 </ng-select>
 
               </div>
@@ -35,11 +39,14 @@
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
 
         <div class="pull-left" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}">
-
-              <span class="w-100 filter-label">Filters:</span>
-              <button class="filter-buttons" *ngFor="let button of buttons; let i=index;" [ngStyle]="buttonStyleArr[i]" (click)="buttonAction(i)">
+              <!-- <span class="w-100 filter-label">Filters:</span> -->
+              <!-- <button class="filter-buttons" *ngFor="let button of buttons; let i=index;" [ngStyle]="buttonStyleArr[i]" (click)="buttonAction(i)">
                   <span >{{button | removeUnderscore | titlecase }}</span>
-              </button>
+              </button> -->
+              <label class="filter-label" *ngFor="let button of buttons; let i=index;">{{button | removeUnderscore | titlecase }}
+                <input type="checkbox" [checked]='(selectedButtons.button == "yes") ? "checked" : null' (click)="buttonAction(i)" id="filter_button_{{i}}">
+                <span class="checkmark" [ngStyle]="buttonStyleArr[i]"></span>
+              </label>
 
         </div>
 
@@ -99,7 +106,7 @@
                 <thead>
                   <tr>
                     <th *ngFor="let heading of headings">
-                      <h5>{{heading | removeUnderscore | titlecase}}</h5>
+                      <h5>{{heading | removeUnderscore}}</h5>
                     </th>
                   </tr>
                 </thead>

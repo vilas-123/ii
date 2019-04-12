@@ -99,7 +99,7 @@ class BlendedIntent(object):
         start_date = datetime.strptime(raw_input("Enter start_date (01-Jan-2019) : "), "%d-%b-%Y")
         end_date = datetime.strptime(raw_input("Enter end_date (01-Feb-2019) : "), "%d-%b-%Y")
         # weekly_field = datetime.strftime(start_date,"%d%b") + " -  " + datetime.strftime(end_date,"%d%b")
-        weekly_field = datetime.strftime(start_date,"%d%b") + " to " + datetime.strftime(end_date,"%d%b")
+        weekly_field = datetime.strftime(start_date,"%d %b") + " - " + datetime.strftime(end_date,"%d %b")
         week_list = self.get_week_list(start_date, end_date)
         # common_key = ["Account Name", "Domain", "Tracked", "Account ID", "Account RTM", "Region Owner", "HQ Country", "HQ Region", "Project ID", "Intent Category", "Intent Topic",'Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
         common_key = ["Account Name", "Domain", "Account ID", "Account RTM", "Region Owner", "HQ Country", "HQ Region", "Project ID", "Intent Category", "Intent Topic",'Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']

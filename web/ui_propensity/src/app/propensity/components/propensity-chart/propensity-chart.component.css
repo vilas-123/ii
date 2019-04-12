@@ -15,3 +15,76 @@
   float: right;
   margin-top: 4px;
 }
+
+/**css for custom checkbox for marketing**/
+
+/* The filter-label */
+.filter-label {
+  /* position: relative; */
+  /* padding-left: 27px;
+  padding-right: 20px; */
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  color: #fff;
+}
+
+/* Hide the browser's default checkbox */
+.filter-label input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Create a custom checkbox */
+.checkmark {
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  height: 17px;
+  width: 17px;
+  background-color: #eee;
+  border: 1px solid #d4d4d5;
+  border-radius: .21428571rem;
+}
+
+/* On mouse-over, add a grey background color */
+.filter-label:hover input ~ .checkmark {
+  background-color: #ccc;
+}
+
+/* When the checkbox is checked, add a blue background */
+.filter-label input:checked ~ .checkmark {
+  background-color: #3955ae;
+}
+
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+/* Show the checkmark when checked */
+.filter-label input:checked ~ .checkmark:after {
+  display: block;
+}
+
+/* Style the checkmark/indicator */
+.filter-label .checkmark:after {
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  -webkit-transform: rotate(45deg);
+  -ms-transform: rotate(45deg);
+  transform: rotate(45deg);
+}
+
+.filter-buttons{
+  margin-right: 10px;
+}

@@ -79,7 +79,7 @@ export class MarketingViewComponent implements OnInit {
     this.setSelectedFilters();
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
     this.marketingService.sendInit({"filters": newSelectedFilets});
-
+    console.log("selected filters", newSelectedFilets);
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();
     }
@@ -118,7 +118,7 @@ export class MarketingViewComponent implements OnInit {
       for(let key in data){
         if(typeof data[key] == "string"){
           this.buttons.push(key);
-          this.buttonStyleArr[i] = (data[key] == "yes") ? {'background': '#ffffff1a'} : {'background': 'transparent'};
+          this.buttonStyleArr[i] = (data[key] == "yes") ? {'background-color': ''} : {'background-color': 'transparent'};
           this.selectedButtons[key] = data[key];
           i++;
         }
@@ -137,11 +137,11 @@ export class MarketingViewComponent implements OnInit {
     this.disableDownload = true;
 
     let selectedButton = Object.keys(this.selectedButtons)[i];
-    if(this.buttonStyleArr[i]['background'] == '#ffffff1a'){
-      this.buttonStyleArr[i]['background'] = 'transparent';
+    if(this.buttonStyleArr[i]['background-color'] != 'transparent'){
+      this.buttonStyleArr[i]['background-color'] = 'transparent';
       this.selectedButtons[selectedButton] = "no";
     } else {
-      this.buttonStyleArr[i]['background'] = '#ffffff1a';
+      this.buttonStyleArr[i]['background-color'] = '';
       this.selectedButtons[selectedButton] = "yes";
     }
 
@@ -174,17 +174,17 @@ export class MarketingViewComponent implements OnInit {
     let cnt = 0;
 
     for(let subrow in data) {
-      if(!this.common.isEmpty(data[subrow])) {
+      // if(!this.common.isEmpty(data[subrow])) {
         filters.push(subrow);
-        // data[subrow].unshift('All');
 
-      }
+      // }
 
     }
 
 
 
     this.filterList = Object.assign([], filters);
+
     // this.filterValueList = Object.assign([], filters);
     this.fitersObj = data;
 
@@ -392,9 +392,14 @@ export class MarketingViewComponent implements OnInit {
     this.showChart = true;
     this.showAccountsTable = false;
 
+    let i = 0;
     for(let key in this.selectedButtons){
       this.selectedButtons[key] = "no";
+      let ele = document.getElementById("filter_button_"+i) as HTMLInputElement;
+      ele.checked = false;
+      i++;
     }
+
 
     //get filter keys
     let keys = Object.keys(this.selectedFilters);

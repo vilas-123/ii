@@ -104,6 +104,7 @@ class IntentData(object):
                 company_dict["SFAccounts_Name"] = json_data["account_name"]
                 company_dict["company_name"] = json_data["account_name"]
                 company_dict["stripped_name"] = self.cleaner_obj.synonymsMatch(json_data["account_name"], True)
+                company_dict["search_term"] = company_dict["stripped_name"]
             else:
                 company_dict = json_data["company_data"][0]
             if company_dict:

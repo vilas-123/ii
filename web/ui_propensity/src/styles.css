@@ -635,6 +635,7 @@ html {
 }
 
 .count-text {
+    position: relative;
     background-color: #fff;
     border-radius: 4px;
     font-size: 13px !important;

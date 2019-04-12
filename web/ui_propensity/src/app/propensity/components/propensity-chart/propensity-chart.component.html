@@ -174,9 +174,12 @@
                                     {{ row.product | words : 2 : ' ...'}}
 
                                 </span>
-                                <sui-checkbox (click)="sendCheckedData($event, yAxis[i], j)" class="ict-checkbox">
 
-                                </sui-checkbox>
+                                <label class="filter-label" (click)="sendCheckedData($event, yAxis[i], j)">
+                                  <input type="checkbox" [checked]="(this.checkedBoxArr[yAxis[i]][j]) ? 'checked' : ''">
+                                  <span class="checkmark"></span>
+                                </label>
+
                             </span>
 
                             <ng-template let-popup #popupTemplate>

@@ -79,7 +79,7 @@ class Runner(object):
                 print "------"*15
         except Exception as e:
             print "Error in run:\n", traceback.format_exc(), e
-        return json.dumps({})
+        return json.dumps(companies_list)
 
     def add_ordered_search_names(self, companies_list):
         for company_dict in companies_list:

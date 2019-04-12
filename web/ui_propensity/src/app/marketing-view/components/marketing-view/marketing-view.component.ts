@@ -79,7 +79,7 @@ export class MarketingViewComponent implements OnInit {
     this.setSelectedFilters();
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
     this.marketingService.sendInit({"filters": newSelectedFilets});
-
+    console.log("selected filters", newSelectedFilets);
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();
     }
@@ -174,17 +174,17 @@ export class MarketingViewComponent implements OnInit {
     let cnt = 0;
 
     for(let subrow in data) {
-      if(!this.common.isEmpty(data[subrow])) {
+      // if(!this.common.isEmpty(data[subrow])) {
         filters.push(subrow);
-        // data[subrow].unshift('All');
 
-      }
+      // }
 
     }
 
 
 
     this.filterList = Object.assign([], filters);
+
     // this.filterValueList = Object.assign([], filters);
     this.fitersObj = data;
 

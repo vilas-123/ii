@@ -7,8 +7,8 @@
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
 
         <div class="pull-left" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}">
-            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
-                <!-- <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters | titlecase  }}</div> -->
+            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 188px" *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}">
+
 
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
                   [virtualScroll]="true"
@@ -17,6 +17,10 @@
                   [hideSelected]=true
                   placeholder="{{filters | removeUnderscore  }}"
                   (change)="changedMainValue($event, filters, i)" style="cursor: pointer">
+                  <!---tooltip------->
+                  <ng-template ng-option-tmp let-item="item">
+                    <div title="{{item}}">{{item}}</div>
+                  </ng-template>
                 </ng-select>
 
               </div>

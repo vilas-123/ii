@@ -90,7 +90,7 @@ export class CompanyinfoComponent implements OnInit {
 
   intentChart: any = {};
   priorityArr = ["ict", "intent", "finance", "news", "geo", "overview", "swot", "strategy"];
-  numberOfPriorityWidgets = 3;
+  numberOfPriorityWidgets = 2;
   widgetDisplayed = [];
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
@@ -124,7 +124,7 @@ export class CompanyinfoComponent implements OnInit {
     this.companySub = this.route.params.subscribe((params: Params) => {
 
       //check limited flag present in url or not
-      if(this.route.snapshot.queryParamMap.get("limited_flag")){
+      if(this.route.snapshot.queryParamMap.get("limited_view")){
         this.common.showHeader = false;
       }
 
@@ -421,14 +421,27 @@ export class CompanyinfoComponent implements OnInit {
   createWidgetArr(key, flag){
     let index = this.priorityArr.indexOf(key);
 
-    if(index == 0 && this.widgetDisplayed.indexOf(key) == -1 && this.widgetDisplayed.length < 3){
+    if(index == 0 && this.widgetDisplayed.indexOf(key) == -1 && this.widgetDisplayed.length < this.numberOfPriorityWidgets){
       this.widgetDisplayed.push(key);
     } else if(index > 0){
       if(this.widgetDisplayed.length == 0){
         this.widgetDisplayed.push(key);
-      } else if(this.widgetDisplayed.length < 3 && this.widgetDisplayed.indexOf(key) == -1){
-        this.widgetDisplayed.push(key);
-      } else if(this.widgetDisplayed.length == 3){
+      } else if(this.widgetDisplayed.length < this.numberOfPriorityWidgets && this.widgetDisplayed.indexOf(key) == -1){
+        // this.widgetDisplayed.push(key);
+        let i=0;
+        let tempIndex = index;
+        this.widgetDisplayed.forEach(element => {
+          let currentIndex = this.priorityArr.indexOf(element);
+          if(tempIndex < currentIndex && this.widgetDisplayed.indexOf(this.priorityArr[tempIndex]) == -1){
+            this.widgetDisplayed[i] = this.priorityArr[tempIndex];
+            tempIndex = currentIndex;
+          }
+          i++;
+        });
+
+        this.widgetDisplayed.push(this.priorityArr[tempIndex]);
+
+      } else if(this.widgetDisplayed.length == this.numberOfPriorityWidgets){
         let i=0;
         let tempIndex = index;
         this.widgetDisplayed.forEach(element => {

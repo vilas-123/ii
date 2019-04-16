@@ -90,7 +90,7 @@ export class CompanyinfoComponent implements OnInit {
 
   intentChart: any = {};
   priorityArr = ["ict", "intent", "finance", "news", "geo", "overview", "swot", "strategy"];
-  numberOfPriorityWidgets = 2;
+  numberOfPriorityWidgets = 3;
   widgetDisplayed = [];
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,

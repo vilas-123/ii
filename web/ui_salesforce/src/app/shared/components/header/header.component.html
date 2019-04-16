@@ -1,4 +1,4 @@
-<div class="header-section">
+<div class="header-section" *ngIf="common.showHeader">
     <div class="ui container" id="container">
       <div id="custom-padd">
           <div class="custom-menu-style w-100 text-center">
@@ -7,7 +7,7 @@
             </div>
 
             <div class="custom-search-box d-inline-block">
-        
+
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}">
                 <input type="text" id="search-box" #query placeholder="Search by company"
                 [value]="search"
@@ -17,11 +17,11 @@
                 [taQueryParam] ="'query'"
                 [taApi]="'http'"
                 [taDebounce]="'20'"
-                (taSelected)="sendQuery($event)"> 
+                (taSelected)="sendQuery($event)">
                 <i class="search icon menu-search-icon"></i>
                 <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
               </div>
-            </div> 
+            </div>
 
           </div>
       </div>

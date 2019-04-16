@@ -13,6 +13,7 @@ export class CommonServiceService {
   contractsInfoRecommendations = <any>[];
   relationshipRecommendations = <any>[];
   competitorsRecommendations = <any>[];
+  showHeader:boolean = true;
 
   constructor() {
     this.opportunityPageDataStatus = [];

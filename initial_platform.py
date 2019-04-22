@@ -85,6 +85,7 @@ class InitialPlatform(object):
             if json_data["user_type"] == "analyst":
                 companies_data, heading = self.get_trending_companies(json_data)
                 access_requests = self.mongo_obj.get_access_requests(json_data)
+                access_requests = self.filter_access_requests(access_requests)
                 insights_data["access_requests"] = sorted(sum(access_requests.values(),[]), key=lambda x:x.get("time",0), reverse=True)
             else:
                 mongo_doc = self.mongo_obj.get_landing_page_data(person_email, "propensity_page")
@@ -187,13 +188,13 @@ class InitialPlatform(object):
         heading = "Trending Accounts"
         try:
             if json_data["user_type"] == "analyst":
-                sql_query = "SELECT accountId, COUNT(*) AS search_count FROM trackv2_logs JOIN userDb ON trackv2_logs.user_id = userDb.id WHERE trackv2_logs.page = 'propensity_page' AND userDb.id = {user_id} GROUP BY trackv2_logs.accountId ORDER BY search_count DESC".format(user_id=json_data["user_id"])
+                sql_query = "SELECT accountId, COUNT(*) AS search_count FROM trackv2_logs JOIN userDb ON trackv2_logs.user_id = userDb.id WHERE trackv2_logs.page = 'propensity_page' AND accountId != ''  AND userDb.id = {user_id} GROUP BY trackv2_logs.accountId ORDER BY search_count DESC LIMIT 4".format(user_id=json_data["user_id"])
                 account_ids = self.get_sql_results(sql_query)
 
             if account_ids:
                 heading = "Your Most Searched Accounts"
             else:
-                sql_query = "SELECT accountId, COUNT(*) AS search_count FROM trackv2_logs WHERE page = 'propensity_page' GROUP BY accountId ORDER BY search_count DESC"
+                sql_query = "SELECT accountId, COUNT(*) AS search_count FROM trackv2_logs WHERE page = 'propensity_page' AND accountId != '' GROUP BY accountId ORDER BY search_count DESC LIMIT 4"
                 account_ids = self.get_sql_results(sql_query)
 
             trending_companies = list(self.sfaccounts_collection.aggregate([
@@ -210,9 +211,23 @@ class InitialPlatform(object):
             print "Error in get_most_search_companies:\n", traceback.format_exc(), e
         return trending_companies, heading
 
+    def filter_access_requests(self, access_requests):
+        try:
+            requester_emails = list(set(map(lambda x:x['email_id'], sum(access_requests.values(),[]))))
+            sql_query = """SELECT DISTINCT(emailId) FROM `userDb` WHERE emailId in ('{requester_emails}') AND type != 'analyst'""".format(requester_emails="', '".join(requester_emails))
+            valid_requesters = map(lambda x:x.strip().lower(), self.get_sql_results(sql_query))
+            filtered_requests = {}
+            for acc_type, acc_reqs in access_requests.items():
+                filtered_requests[acc_type] = filter(lambda x:x["email_id"] in valid_requesters, acc_reqs)
+            if filtered_requests:
+                access_requests = deepcopy(filtered_requests)
+        except Exception as e:
+            print "Error in filter_access_requests:\n", traceback.format_exc(), e
+        return access_requests
+
     def get_sql_results(self, sql_query):
         self.cursor.execute(sql_query)
-        sql_results = self.cursor.fetchall()[:4]
+        sql_results = self.cursor.fetchall()
         self.db.commit()
         sql_results = map(lambda x:x[0], sql_results)
         return sql_results

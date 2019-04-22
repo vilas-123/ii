@@ -20,8 +20,8 @@ class MarketingWorker(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         self.prefix_name, self.redis_ttl = "propensity_marketing_view", 86400
         self.directory = "./web/docs/marketing_view/"
-        with open("./propensity/data/Product_Name_SFDC_mapping.json") as product_name:
-            self.product_name = json.load(product_name)
+        with open("./propensity/data/sfdc_icp_aop_product_name_mapping.json") as product_name:
+            self.product_name = dict(map(lambda x:(x["sfdc_product_name"], x["icp_product_name"]),json.load(product_name)))
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = mongo_conn["tata_sfdc_data"]
         self.marketing_view_collection = self.sfdc_db[self.prefix_name]

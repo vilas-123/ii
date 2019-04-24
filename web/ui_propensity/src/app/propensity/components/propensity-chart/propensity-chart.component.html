@@ -134,7 +134,7 @@
 </div>
 <div class="h-100 w-100 relative">
 
-    <div class="chat-block">
+    <div class="chat-block" [ngStyle] = "(chartFlag != 'marketing_view') ? {'padding-top': '20px'} : {}">
 
         <div class="chat-table">
             <span class="icp_rating" *ngIf="showYaxisLable">ICP Fit Rating</span>
@@ -154,15 +154,23 @@
                                 popupTrigger="outsideClick"
                                 popupPlacement="bottom left" *ngIf="row.product && (chartFlag == 'propensity_grid')"
                                 (click)="sendTrackStatus($event,'Product Affinity Matrix')">
-                                <span suiPopup popupText="{{row.product}}"
+                                <span suiPopup [popupTemplate]="productNamePopupTemplate"
                                     [ngStyle]="{'background': row.color == 'red'
                                     ? '#ffff' : (row.color == 'green' ?
-                                    '#2bea4a' : '#fff'),
-                                    'color': row.color == 'red' ? '#333' :
+                                    '#2bea4a' : row.color), 'color': row.color == 'red' ? '#333' :
                                     (row.color == 'green' ? '#333' : '#333')}">
                                     {{ row.product | words : 2 : ' ...'}}
                                 </span>
                             </span>
+
+                            <ng-template let-popup #productNamePopupTemplate>
+                              <div class="content" *ngIf="(['GSIP', 'GHCC'].indexOf(row.product) != -1)">
+                                   {{row.product}}<span style="margin-left: 15px;">*subject to availability of OSP license</span>
+                              </div>
+                              <div class="content" *ngIf="(['GSIP', 'GHCC'].indexOf(row.product) == -1)">
+                                   {{row.product}}
+                              </div>
+                          </ng-template>
 
                             <span *ngIf="row.product && (chartFlag == 'marketing_view')">
                                 <span class="count-number"

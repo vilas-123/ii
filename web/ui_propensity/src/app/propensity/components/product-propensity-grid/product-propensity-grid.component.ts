@@ -135,6 +135,10 @@ export class ProductPropensityGridComponent implements OnInit {
   logoLoader:boolean = true;
   propensity_grid_insights = <any>[];
 
+  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'}];
+
+  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present'];
+
   constructor(
     private scrollService: ScrollToService,
     private propensityService: ProductPropensityGridService,

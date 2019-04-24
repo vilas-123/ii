@@ -100,7 +100,7 @@
                     <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Affinity Matrix<span style="text-transform: none;font-size: 12px;padding-left: 20px;color: #7b70b4;">*Click on a product to see relevant actions to take</span></div>
 
                     <div class="ui secondary pointing  pull-left pointing-cutom-css
-                      relative" style="margin-top: 0px !important;margin-left: 4% !important;width: 77% !important;">
+                      relative" style="margin-top: 0px !important;margin-left: 4% !important;width: 77% !important;" *ngIf="showAffinityLegends">
                       <ul class="m-0 p-0 legend-list" *ngFor="let item of productGridCategories;let pointIndex=index">
                         <!-- <li class="Focusing"><span class="legend-bg"></span>Focusing</li> -->
                         <li [ngClass]="item.class" style="color: #fff;padding: 0 18px !important;font-size: 12px;"><span class="legend-bg" style="height:12px; width: 12px;top:7px !important;"></span><span>{{item.cat}}</span><i class="exclamation circle icon pointer" style=" padding-left: 5px;color: #a8a7aa;" suiPopup [popupText]="catPopup[pointIndex]"></i></li>

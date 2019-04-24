@@ -6,6 +6,8 @@ import traceback
 import time
 from math import floor
 from copy import deepcopy
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
 from gearman import GearmanClient,GearmanWorker
 from tqdm import tqdm
 from socketIO_client import SocketIO
@@ -28,14 +30,18 @@ class ICP_DATA(object):
     def __init__(self):
         super(ICP_DATA, self).__init__()
         self.opportunity_obj = Opportunity()
-        with open('propensity/data/Product_Name_SFDC_mapping.json') as p:
-            self.product_name_map = json.load(p)
         with open('propensity/data/intent_mapping.json') as mapp:
             self.blended_category_map = json.load(mapp)
         with open('propensity/data/blended_product_mapping.json') as c:
             self.blended_intent_map = json.load(c)
         with open('propensity/data/leads_lob_mapping.json') as f:
             self.leads_lob_mapping = json.load(f)
+        with open("propensity/data/sfdc_icp_aop_product_name_mapping.json") as f:
+            product_name_map_data = json.load(f)
+            product_name_map = {}
+            for each in product_name_map_data:
+                product_name_map.setdefault(each["icp_product_name"],[]).append(each["sfdc_product_name"])
+            self.product_name_map = product_name_map
         print ("LOADED ICP_DATA_FUNCT")
 
     def blended_category_operation(self,blended_intent_data):
@@ -86,6 +92,46 @@ class ICP_DATA(object):
         except Exception as e:
             print "Error in related_qualified_opportunity_lead:\n", traceback.format_exc(), e
         return qualified_lead
+
+    def get_box_type_value(self, diary, erg_product, category_score_priority):
+        box_val = 0
+        try:
+            current_date = datetime.today()
+            sfdc_product_names = self.product_name_map.get(erg_product['Product'])
+            response_dict = {i["key"]:i["value"] for i in diary["response"].values()[0]}
+            first_intent = True if response_dict["engagment_on_tcl_website"] == "yes" else False
+            third_intent = True if response_dict["engagment_on_other websites/journals/review portals"] == "yes" else False
+            if sfdc_product_names and category_score_priority:
+                deals_insights_dict = {}
+                deals_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                    "operation":"getSFDealsProductsData",
+                    "sfdc_product_names": sfdc_product_names,
+                    "sfdc_id": diary["sfdc_id"],
+                    }),background=False).result)
+                for each in deals_data:
+                    each["last_modified_date"] = datetime.strptime(each["last_modified_date"].split("T")[0], "%Y-%m-%d")
+                    updated_stage_name = self.opportunity_obj.get_updated_stage(each["stage_name"]) if each["stage_name"] != "Closed Lost" else "closed_lost"
+                    deals_insights_dict.setdefault(updated_stage_name, []).append(each)
+                deals_insights_dict = dict(filter(lambda x:x[1],deals_insights_dict.items()))
+
+                if not set(["closed_won","opportunities_in_pipelines", "closed_lost"]).intersection(set(deals_insights_dict.keys())) and (first_intent or third_intent):
+                    box_val = 1
+
+                if not box_val and set(["closed_lost", "closed_dropped"]).intersection(set(deals_insights_dict.keys())) and (first_intent or third_intent):
+                    filtered_deals = sorted(sum([v for k,v in deals_insights_dict.items() if k in ["closed_lost", "closed_dropped"]],[]), key=lambda x:x["last_modified_date"], reverse=True)
+                    last_failed_date = filtered_deals[0]["last_modified_date"]
+                    if ((current_date - relativedelta(months=12)) >= last_failed_date):
+                        box_val = 2
+
+                if not box_val and set(["closed_won"]).intersection(set(deals_insights_dict.keys())) and (first_intent or third_intent):
+                    filtered_deals = deals_insights_dict["closed_won"]
+                    termination_deals = list(filter(lambda x:x["opportunity_type"] == "Termination" and ((current_date - relativedelta(months=18)) <= x["last_modified_date"]), filtered_deals))
+                    if not termination_deals:
+                        box_val = 3
+                print "\t",erg_product["Product"], box_val
+        except Exception as e:
+            print("Error in get_box_type_value:\n", traceback.format_exc(),e)
+        return box_val
 
     def blended_intent_operation(self,diary,erg_product):
         bi = {}
@@ -190,15 +236,6 @@ class ICP_DATA(object):
         except Exception:
             print traceback.format_exc()
         return final_list,category_prior_list
-
-    def get_quest_product(self, sfdc_product_name):
-        quest_name = ""
-        if sfdc_product_name:
-            quest_name = self.product_name_map.get(sfdc_product_name,"")
-            if quest_name.lower() == 'internet':
-                quest_name = "internet services"
-        quest_name = quest_name.strip().lower()
-        return quest_name
 
     def engagment_on_tcl_website(self,diary,blended_intent_data,status):
         engagment = "no"
@@ -430,7 +467,9 @@ class ICP_DATA(object):
                 tooltip_data = filter(lambda x:x['key'] not in ["icp_fitment","Engagment_rating"], info)
                 tooltip_data = map(lambda x: dict(map(lambda y:(y[0],mapping.get(y[1],y[1])),x.items())),tooltip_data)
                 tooltip_data = filter(lambda x:x.get("value",""), tooltip_data)
-                icp_fit = filter(lambda x:x['key'] == "icp_fitment", info)[0]["value"]
+                icp_product_dict = {i["key"]:i["value"] for i in info}
+                # icp_fit = filter(lambda x:x['key'] == "icp_fitment", info)[0]["value"]
+                icp_fit = icp_product_dict["icp_fitment"]
                 for i in tooltip_data:
                     if i.get("key","") != "Degree of Account's focus" and i.get("value","") and (isinstance(i["value"], str) or isinstance(i["value"], unicode)):
                         i["value"] = i["value"].title()
@@ -440,7 +479,10 @@ class ICP_DATA(object):
                     modified_data[product_name]["color"] = "green" if icp_fit == "1" else "red"
                 else:
                     modified_data[product_name]["icp_rating"] = icp_fit
-                modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
+                    modified_data[product_name]["box_type"] = icp_product_dict.get("box_type",0)
+
+                # modified_data[product_name]["engagment_rating"] = filter(lambda x:x['key'] == "Engagment_rating", info)[0]["value"]
+                modified_data[product_name]["engagment_rating"] = icp_product_dict["Engagment_rating"]
         except Exception as e:
             print "Error in modify_data:\n", traceback.format_exc(), e
         return modified_data
@@ -456,11 +498,13 @@ class ICP_DATA(object):
                     { "key":"engagment_on_other websites/journals/review portals","value" : blended_category["engagment_on_other websites/journals/review portals"]},
                     { "key":"degree_of_account's_focus", "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + (": " + blended_category["description"] if blended_category["description"] else "")},
                     { "key":"account_engaging_above_threshold", "value": self.get_relative_threshold(diary, erg_product)},
-                    { "key":"related_qualified_lead?", "value": self.related_qualified_opportunity_lead(diary, erg_product)}
+                    { "key":"related_qualified_lead?", "value": self.related_qualified_opportunity_lead(diary, erg_product)},
+
                 ]
-                diary["response"][erg_product["Product"]].append(
+                diary["response"][erg_product["Product"]].extend([
+                    {"key": "box_type", "value": self.get_box_type_value(diary, erg_product, category_score_priority)},
                     {"key":"Engagment_rating","value": self.engagment_rating(diary["response"][erg_product["Product"]])}
-                )
+                ])
             category_score_priority.update({
                 "star" : star,"total_score" : score,
             })
@@ -604,7 +648,7 @@ class ICP_RULES_HELPER(object):
                 for keys, value in diary["icp_prediction"]["geography"].get('country_count_dict',{}).items():
                     keys = str(keys).lower()
                     if(keys == 'australia' or keys == 'france' or keys == 'germany' or keys == 'hong kong' or keys == 'japan' or keys == 'singapore'):
-                        if keys == 'hong kong' : keys = "hongkong" ##IMPORTANT 
+                        if keys == 'hong kong' : keys = "hongkong" ##IMPORTANT
                         comp_dict['no_of_offices_in_'+keys.replace(' ', '')] = str(value)
                     if keys == "united kingdom":
                         comp_dict['no_of_offices_in_uk'] = str(value)
@@ -705,7 +749,7 @@ class ICP_RULES_HELPER(object):
         except Exception as e:
             print traceback.format_exc(),e
         return rules_to_check,blank_conditions
-    
+
     def get_columns_values(self,diary,columns,parent_key):
         '''parent_key may be
         icp_data,region_wise_count,
@@ -740,12 +784,12 @@ class ICP_RULES_HELPER(object):
             if total_off_num<off_sum_num and total_off_plus:
                 print ("SHEET ERROR BUT HANDLING BY INCREASING TOTAL NUMBER OF OFFICES EXPLICITY BEACAUSE TOTAL NUMBER OF OFFICES CONTAIN +")
                 response = str(off_sum_num)
-            elif total_off_num<off_sum_num and not total_off_plus: 
+            elif total_off_num<off_sum_num and not total_off_plus:
                 print ("SHEET ERROR BUT HANDLING BY INCREASING TOTAL NUMBER OF OFFICES EXPLICITY BEACAUSE TOTAL NUMBER OF OFFICES SHOULD BE GREATER THAN SUM OF ALL OFFICES")
                 response = str(off_sum_num)
             else:
                 response = str(total_off_num)
-            if total_off_plus and response != "0":  
+            if total_off_plus and response != "0":
                 response += "+"
         else:
             response = False
@@ -789,7 +833,7 @@ class ICP_RULES_HELPER(object):
             "north america": self.addition_on_location(diary,['no_of_offices_in_north_america'],"icp_data"),
             # "us"           : addition_on_location(diary,['no_of_offices_in_north_america'],"icp_data"),
             # "hongkong"     : addition_on_location(diary,['no_of_offices_in_hongkong'],"icp_data") ,
-            "south america": self.addition_on_location(diary,['no_of_offices_in_south_america'],"icp_data"),        
+            "south america": self.addition_on_location(diary,['no_of_offices_in_south_america'],"icp_data"),
         }
         diary["icp_prediction"]["region_wise_count"] = {
             "apac"    : self.addition_on_location(diary,['no_of_offices_in_singapore','no_of_offices_in_hongkong',
@@ -809,7 +853,7 @@ class ICP_RULES_HELPER(object):
         total_offices  = self.compare_or_increase_total_no_off(off_sum,total_offices_,True,"")
         diary["icp_prediction"]["updated_total_offices"] = total_offices
         diary["icp_prediction"]["region_wise_offices_sum"] = off_sum
-    
+
         diary["icp_prediction"]["region_wise_percentage"] = {
             "apac"    :  self.percentage_calculation(diary["icp_prediction"]["region_wise_count"]["apac"],total_offices),
             "europe"  :  self.percentage_calculation(diary["icp_prediction"]["region_wise_count"]["europe"],total_offices),
@@ -1729,7 +1773,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 if r_range > self.ICP_DATA_LIMIT:
                     r_range = self.ICP_DATA_LIMIT + 1
                 if l_range > 0:
-                    l_range +=1 
+                    l_range +=1
                 os.system("nohup python -u -m propensity/icp_workers/icp_sender "+ str(l_range) + " " + str(r_range +1) +"&") #JOB RUNNER
                 print "JOB RUNNING FOR {0} ---- {1}".format(l_range,r_range)
                 time.sleep(3)

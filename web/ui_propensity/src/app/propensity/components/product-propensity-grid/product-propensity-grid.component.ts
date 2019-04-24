@@ -134,6 +134,11 @@ export class ProductPropensityGridComponent implements OnInit {
   ICTloader:boolean = true;
   logoLoader:boolean = true;
   propensity_grid_insights = <any>[];
+  showAffinityLegends = true;
+
+  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'}];
+
+  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present'];
 
   constructor(
     private scrollService: ScrollToService,
@@ -427,6 +432,10 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': [] });
                 }
               }
+
+                if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_grid_matrix)) {
+                  this.showAffinityLegends = (msg.propensity_grid_matrix.y == 1) ? false : true;
+                }
 
               // to get vendor_data data
               if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && this.common.checkOnlyContainsRequest(msg.vendor_data)) {

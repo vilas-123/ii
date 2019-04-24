@@ -38,7 +38,8 @@ class MongoReader(object):
           "getAsmiIcpData":self.getAsmiIcpData,
           "getCrawledTimestamp" : self.getCrawledTimestamp,
           "getCountryCityRegion":self.getCountryCityRegion,
-          "getICPALLDataCount" : self.getICPALLDataCount
+          "getICPALLDataCount" : self.getICPALLDataCount,
+          "getSFDealsProductsData": self.getSFDealsProductsData
         }
         print ("LOADED")
 
@@ -345,6 +346,30 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return response
+
+    def getSFDealsProductsData(self, parameter_dict):
+        deals_data = []
+        try:
+            sfdc_id = parameter_dict["sfdc_id"]
+            product_names = parameter_dict["sfdc_product_names"]
+            if product_names:
+                sfdeals_collection = self.sfdc_db["SFDeals"]
+                deals_data = list(sfdeals_collection.aggregate([
+                    {"$match":{
+                        "AccountId": sfdc_id,
+                        "Products_Services__r.records.Product_Type__c":{"$in":product_names}}},
+                    {"$unwind":"$Products_Services__r.records"},
+                    {"$project":{
+                        "_id":0,
+                        "product_name":"$Products_Services__r.records.Product_Type__c",
+                        "opportunity_type":"$Opportunity_Type_Category__c",
+                        "stage_name":"$StageName",
+                        "last_modified_date": "$LastModifiedDate"
+                        }}
+                    ]))
+        except Exception as e:
+            print("Error in getSFDealsProductsData:\n", traceback.format_exc(), e)
+        return deals_data
 
     def getPptFromMongo(self,parameter_dict):
         response= {}

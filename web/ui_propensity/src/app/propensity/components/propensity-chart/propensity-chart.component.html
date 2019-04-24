@@ -134,7 +134,7 @@
 </div>
 <div class="h-100 w-100 relative">
 
-    <div class="chat-block" [ngStyle] = "(chartFlag != 'marketing_view') ? {'padding-top': '20px'} : {}">
+    <div class="chat-block" [ngStyle] = "(chartFlag != 'marketing_view' || chatBlockStyle != '{}') ? chatBlockStyle : {}">
 
         <div class="chat-table">
             <span class="icp_rating" *ngIf="showYaxisLable">ICP Fit Rating</span>

@@ -48,6 +48,7 @@ export class PropensityChartComponent implements OnInit {
   getMarketingSubscription: Subscription;
   checkRatingArr = <any>[];
   checkedBoxArr = <any>[];
+  chatBlockStyle = {};
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
@@ -176,7 +177,7 @@ export class PropensityChartComponent implements OnInit {
 
   chartinIt(setChartData) {
 
-    console.log("ssss", setChartData)
+    // console.log("ssss", setChartData)
 
     this.matrixData = {};
     this.showStatusBar = false;
@@ -191,6 +192,7 @@ export class PropensityChartComponent implements OnInit {
         let color = setChartData[key].color;
         if(setChartData[key].hasOwnProperty('box_type') && setChartData[key].hasOwnProperty('box_type')){
           color = this.colorObj[setChartData[key]['box_type']];
+          this.chatBlockStyle['padding-top'] = '20px';
         }
 
         matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": productName, "tooltip": tooltipData,'color': color} );

@@ -13,8 +13,8 @@ from tqdm import tqdm
 from socketIO_client import SocketIO
 from opportunity.opportunity_worker import Opportunity
 
-ASMI_FLOW_CALL = False
-MARKETING_VIEW_PAGE = True       #Keep True only when u r generating backend data for marketing view page
+ASMI_FLOW_CALL = True
+MARKETING_VIEW_PAGE = False       #Keep True only when u r generating backend data for marketing view page
 MARKETING_VIEW_PAGE_COLLECTION = "marketing_view_page"
 if ASMI_FLOW_CALL:
     socketIO = SocketIO('localhost', 9054, transports=['websocket'])

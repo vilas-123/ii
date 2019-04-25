@@ -61,6 +61,7 @@ export class CompanyinfoComponent implements OnInit {
   commonLength:number = 4;
 
   Strategyhasdat:boolean = false;
+  geoData:boolean = false;
   swothasdata:boolean = false;
   newHasData:boolean = false;
   LogoAndOpphasdata:boolean = false;
@@ -88,9 +89,12 @@ export class CompanyinfoComponent implements OnInit {
   currentId: string = '';
 
   intentChart: any = {};
+  priorityArr = ["ict", "intent", "finance", "news", "geo", "overview", "swot", "strategy"];
+  numberOfPriorityWidgets = 3;
+  widgetDisplayed = [];
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router,
-    private common : CommonServiceService, private opService: OpportunitiesService,
+    public common : CommonServiceService, private opService: OpportunitiesService,
     private recommendationService: RecommendationService, private scrollService: ScrollToService,   private location: Location) {
    }
 
@@ -118,6 +122,12 @@ export class CompanyinfoComponent implements OnInit {
     this.notfoundimg = 'assets/images/not-found.png';
     //get routing parameters
     this.companySub = this.route.params.subscribe((params: Params) => {
+
+      //check limited flag present in url or not
+      if(this.route.snapshot.queryParamMap.get("limited_view")){
+        this.common.showHeader = false;
+      }
+
       if(params['id']){
         this.accId = params['id'];
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
@@ -224,6 +234,9 @@ export class CompanyinfoComponent implements OnInit {
 
                   this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                   this.showICT = true;
+                  if(!this.common.showHeader){
+                    this.createWidgetArr('ict',this.showICT);
+                  }
                 }
               } else {
                 this.showICT = true;
@@ -241,6 +254,10 @@ export class CompanyinfoComponent implements OnInit {
                     this.intentChart = Object.assign({}, msg.blended_intent);
                     this.intentChart['opportunity_id'] = this.opportunityId;
                     this.showIntent = true;
+
+                    if(!this.common.showHeader){
+                      this.createWidgetArr('intent',this.showICT);
+                    }
 
                 } else {
                   this.showIntent = true;
@@ -262,6 +279,9 @@ export class CompanyinfoComponent implements OnInit {
                   this.allNewsData = msg.recent_development_data.company_data.data;
                   this.newslist =  msg.recent_development_data.company_data.widget_data;
                   this.showNewsBlock = true;
+                  if(!this.common.showHeader){
+                    this.createWidgetArr('news',this.showICT);
+                  }
                 }
               } else {
                 this.newHasData = true;
@@ -284,6 +304,9 @@ export class CompanyinfoComponent implements OnInit {
                   this.TotalfinanceData = msg.company_data.widget_data.total_revenue;
                   this.financeDataType = msg.company_data.format;
                   this.showRevenue = true;
+                  if(!this.common.showHeader){
+                    this.createWidgetArr('finance',this.showICT);
+                  }
                 }
               } else {
                 this.showRevenue = true
@@ -299,6 +322,9 @@ export class CompanyinfoComponent implements OnInit {
                 if(this.currentId == dataId){
                   this.swotData = msg.company_data
                   this.ShowswotData = true;
+                  if(!this.common.showHeader){
+                    this.createWidgetArr('swot',this.showICT);
+                  }
                 }
               } else {
                 this.swothasdata = true;
@@ -316,6 +342,10 @@ export class CompanyinfoComponent implements OnInit {
               if(this.currentId == dataId){
                 this.StrategyData = msg.company_data.strategy
                 this.ShowStrategyData = true;
+
+                if(!this.common.showHeader){
+                  this.createWidgetArr('strategy',this.showICT);
+                }
               }
             } else {
               this.Strategyhasdat = true;
@@ -366,6 +396,9 @@ export class CompanyinfoComponent implements OnInit {
                       if(this.currentId == dataId){
                         this.mapData.key = "";
                         this.mapData.data = msg.geographic_presence_data['company_data_v2'];
+                        if(!this.common.showHeader){
+                          this.createWidgetArr('geo',this.showICT);
+                        }
                       }
                    }else {
                       this.mapData.key = "";
@@ -384,6 +417,47 @@ export class CompanyinfoComponent implements OnInit {
   }
 
   toRequestSentDataArr = [];
+
+  createWidgetArr(key, flag){
+    let index = this.priorityArr.indexOf(key);
+
+    if(index == 0 && this.widgetDisplayed.indexOf(key) == -1 && this.widgetDisplayed.length < this.numberOfPriorityWidgets){
+      this.widgetDisplayed.push(key);
+    } else if(index > 0){
+      if(this.widgetDisplayed.length == 0){
+        this.widgetDisplayed.push(key);
+      } else if(this.widgetDisplayed.length < this.numberOfPriorityWidgets && this.widgetDisplayed.indexOf(key) == -1){
+        // this.widgetDisplayed.push(key);
+        let i=0;
+        let tempIndex = index;
+        this.widgetDisplayed.forEach(element => {
+          let currentIndex = this.priorityArr.indexOf(element);
+          if(tempIndex < currentIndex && this.widgetDisplayed.indexOf(this.priorityArr[tempIndex]) == -1){
+            this.widgetDisplayed[i] = this.priorityArr[tempIndex];
+            tempIndex = currentIndex;
+          }
+          i++;
+        });
+
+        this.widgetDisplayed.push(this.priorityArr[tempIndex]);
+
+      } else if(this.widgetDisplayed.length == this.numberOfPriorityWidgets){
+        let i=0;
+        let tempIndex = index;
+        this.widgetDisplayed.forEach(element => {
+          let currentIndex = this.priorityArr.indexOf(element);
+          if(tempIndex < currentIndex && this.widgetDisplayed.indexOf(this.priorityArr[tempIndex]) == -1){
+            this.widgetDisplayed[i] = this.priorityArr[tempIndex];
+            tempIndex = currentIndex;
+          }
+          i++;
+        });
+      }
+    }
+
+    // console.log("widgetArr", this.widgetDisplayed);
+
+  }
 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);

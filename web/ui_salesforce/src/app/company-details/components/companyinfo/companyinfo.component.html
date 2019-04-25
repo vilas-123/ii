@@ -1,10 +1,10 @@
       <!-- ======================= overview section================ -->
 
-<div class="comanyinfo-section w-100" [style.padding-top.px]="headSpace" >
+<div class="comanyinfo-section w-100" [style.padding-top.px]="headSpace" [ngClass]="{'hide-header': !common.showHeader}">
 
   <div class="ui doubling stackable grid container" id="container">
 
-      <div class="eleven wide computer four wide tablet sixteen wide mobile column info-segment-ht"  id="custom-padd">
+      <div class="eleven wide computer four wide tablet sixteen wide mobile column info-segment-ht"  id="custom-padd" [ngClass]="{'hideThis': !common.showHeader}">
         <div class="ui segment h-100 relative white-bg" [ngClass]="{loading: !loadOverview}">
             <div class="column h-100">
                 <div class="ui grid h-100" style="min-height: 160px;">
@@ -46,7 +46,7 @@
 
       <!-- ======================= Heatmap section================ -->
 
-      <div class="five wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" >
+      <div class="five wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'hideThis': !common.showHeader}">
           <div class="ui segment h-100 dark-fff-bg heatmapmin-ht" [ngClass]="{loading: !ShowHeatMap}">
               <div class="ui two column grid m-0 p-0" style="height: 50%;border-bottom: 1px solid #e5e5e5;">
                 <div class="column p-0 h-100 ">
@@ -110,9 +110,8 @@
 
 
       <!-- ======================= ICT section================ -->
-
       <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-          data-title="ICT Expense Data Not Found" #expandtag  id="custom-padd" [ngClass]="{hideThis: ICThasdata}">
+          data-title="ICT Expense Data Not Found" #expandtag  id="custom-padd" [ngClass]="{'hideThis': ((common.showHeader && ICThasdata) || (!common.showHeader && widgetDisplayed.indexOf('ict') == -1))}">
         <div class="ui segment h-100 w-100 dark-fff-bg icon-in-bg expense full-bg" [ngClass]="{loading: !showICT}">
             <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(expandtag,'open', 'expandtag')">
               <div class="card-header color-000 head-common-padd  toanim">ICT Expense
@@ -145,7 +144,7 @@
       <!-- ======================= Total Revenue section================ -->
 
       <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-          #Revenuetag  id="custom-padd" [ngClass]="{hideThis: Revenuehasdata}">
+          #Revenuetag  id="custom-padd" [ngClass]="{'hideThis': ((common.showHeader && Revenuehasdata) || (!common.showHeader && widgetDisplayed.indexOf('finance') == -1))}">
         <div class="ui segment h-100 w-100 dark-fff-bg icon-in-bg million arrow-space full-bg" [ngClass]="{loading: !showRevenue}">
 
           <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(Revenuetag,'open', 'Revenuetag')">
@@ -191,7 +190,7 @@
 
       <!-- ======================= News section================ -->
 
-      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{hideThis: newHasData}">
+      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{'hideThis': ((common.showHeader && newHasData) || (!common.showHeader && widgetDisplayed.indexOf('news') == -1))}">
         <div class="ui segment h-100 dark-fff-bg full-bg" [ngClass]="{loading: !showNewsBlock}" style="overflow:hidden">
           <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open', 'newstag')">
               <div class="card-header color-000 head-common-padd">News</div>
@@ -221,7 +220,7 @@
 
       <!-- ======================= SWAT analysi section================ -->
 
-      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{hideThis: swothasdata}">
+      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{'hideThis': ((common.showHeader && swothasdata) || (!common.showHeader && widgetDisplayed.indexOf('swot') == -1))}">
         <div class="ui segment h-100 dark-fff-bg full-bg" [ngClass]="{loading: !ShowswotData}">
             <div id="slideClick" class=" thumbnailShow h-100 pointer " (click)="expandanim(swottag,'open', 'swottag')">
                 <div class="card-header color-000 head-common-padd">SWOT Analysis</div>
@@ -248,7 +247,7 @@
 
       </div>
 
-      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Strategytag [ngClass]="{hideThis: Strategyhasdat}">
+      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Strategytag [ngClass]="{'hideThis': ((common.showHeader && Strategyhasdat) || (!common.showHeader && widgetDisplayed.indexOf('strategy') == -1))}">
         <div class="ui segment h-100 dark-fff-bg full-bg" [ngClass]="{loading: !ShowStrategyData}" style="overflow:hidden">
             <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Strategytag,'open', 'Strategytag')">
                 <div class="card-header color-000 head-common-padd">Strategy
@@ -297,7 +296,7 @@
 
       </div>
 
-      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag>
+      <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{'hideThis': ((common.showHeader && geoData) || (!common.showHeader && widgetDisplayed.indexOf('geo') == -1))}">
           <div class="ui segment h-100 dark-fff-bg full-bg" [ngClass]="{loading: !ShowStrategyData}" style="overflow:hidden">
               <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag')">
                   <div class="card-header color-000 head-common-padd">Geographical Presence</div>
@@ -329,7 +328,7 @@
 
         <!-- ======================= start intent data section================ -->
 
-        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" #weeklyTag  id="custom-padd" [ngClass]="{hideThis: IntentHasdata}">
+        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" #weeklyTag  id="custom-padd" [ngClass]="{'hideThis': ((common.showHeader && IntentHasdata) || (!common.showHeader && widgetDisplayed.indexOf('intent') == -1))}">
             <div class="ui segment h-100 dark-fff-bg full-bg" [ngClass]="{loading: !showIntent}">
               <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open', 'weeklyTag')">
                 <div class="card-header color-000 head-common-padd">Weekly intent chart</div>
@@ -374,7 +373,7 @@
 </div>
 
 
-<div class="comanyinfo-section w-100" style="padding-bottom:80px">
+<div class="comanyinfo-section w-100" style="padding-bottom:80px" [ngClass]="{'hideThis': !common.showHeader}">
   <div class="ui doubling stackable grid container" id="container" *ngIf="toRequestSentDataArr.length">
     <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of toRequestSentDataArr" >
         <div class="ui segment dark-fff-bg in small text-center " id="not-found-section">

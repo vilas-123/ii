@@ -11,7 +11,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 export class AccountNameComponent implements OnInit {
   @Input() companies:any;
   @Input() propensity_page:boolean;
-  title = "Your Account";
+  title = "Search Results";
 
   pageIsOpen = false;
   windowWidth;
@@ -20,7 +20,7 @@ export class AccountNameComponent implements OnInit {
   nCards;
   cards;
   cover:any;
-  companyIcon:string; 
+  companyIcon:string;
 
 
   constructor(private router: Router,private common : CommonServiceService) { }
@@ -34,7 +34,7 @@ export class AccountNameComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) {
     // console.log('propensity_page===>',this.propensity_page)
   }
-  
+
 
 
   /* When a card is clicked */

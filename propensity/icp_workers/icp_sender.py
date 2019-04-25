@@ -11,8 +11,9 @@ from tqdm import tqdm
 from socketIO_client import SocketIO
 from opportunity.opportunity_worker import Opportunity
 
-ASMI_FLOW_CALL = True
-MARKETING_VIEW_PAGE = False       #Keep True only when u r generating backend data for marketing view page
+ASMI_FLOW_CALL = False
+MARKETING_VIEW_PAGE = True       #Keep True only when u r generating backend data for marketing view page
+MARKETING_VIEW_PAGE_COLLECTION = "marketing_view_page"
 if ASMI_FLOW_CALL:
     socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -499,8 +500,10 @@ class ICP_DATA(object):
     def storeInMongo(self,diary,data_to_send):
         if ASMI_FLOW_CALL and not diary["icp_prediction"].get("icp_data",{}).get("default_structure",False):
             collection_name =  ["icp_fitment","icp_fitment_backend"]
-        elif ASMI_FLOW_CALL: collection_name = ["icp_fitment"]
-        else: collection_name = ["icp_fitment_backend"]
+        elif ASMI_FLOW_CALL:
+            collection_name = ["icp_fitment"]
+        else:
+            collection_name = [MARKETING_VIEW_PAGE_COLLECTION]
         try:
             data_to_mongo = {
                 "operation" : "storeIcpData",
@@ -518,10 +521,29 @@ class ICP_DATA(object):
             stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
             if not stored_data:
                 print ("FAILED TO SAVE IN MONGO")
-            # else:
-            #     print ("SAVED IN :",collection_name)
         except Exception:
             print traceback.format_exc()
+
+    def save_no_data_account(self,diary):
+        try:
+            collection_name = [MARKETING_VIEW_PAGE_COLLECTION + str("_missed_accounts")]
+            data_to_mongo = {
+                "operation" : "storeIcpData",
+                "collection_name" : collection_name,
+                "sfdc_id" : diary["icp_prediction"]["icp_data"]["account_id"],
+                "account_name": diary["icp_prediction"]["icp_data"]["account_name"],
+                "industry": diary["icp_prediction"]["icp_data"]["industry"],
+                "execution_type" : diary["execution_type"],
+                "region" : diary["icp_prediction"]["icp_data"]["hq_region"],
+                "segment" : diary["icp_prediction"]["icp_data"].get("segment",""),
+                "icp_data" : diary["icp_prediction"]["icp_data"],
+                "crawl_timestamp" : int(time.time()*1000)
+            }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            exception_import_pdb(diary,"save_no_data_account")
 
     def storeAsmiDataInMongo(self,diary,sources):
         exclude=["blended_intent","vendor_data"]
@@ -1530,8 +1552,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("icp_prediction_sender", self.interface)
-        # self.NO_DATA_ACCOUTS = 0
-        # self.NO_DATA_ACCOUTS_DETAILS = []
         self.applicable_rules_map = {
             "HQ": self.hq_interface,
             "Industry" : self.industry_interface,
@@ -1570,7 +1590,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             FOUND = []
             # print "--++---"*7
             if segment in ["Enterprise","GVS","Next - Gen"] or (segment in ["Service Provider"] and not self.is_sp_teleco_account(diary)):
-                # print "RULE BASED FITMENT CALCULATION : "
                 diary["execution_type"] = "RULE BASED FITMENT CALCULATION"
                 for erg_product in list(self.icp_consolidated):
                     if self.region_match_status(diary,erg_product):
@@ -1592,7 +1611,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                     "y": 3
                 }
             elif segment in ["MES","Service Provider"]:
-                # print "SUGGESTED FITMENT"
                 diary["execution_type"] = "SUGGESTED FITMENT"
                 for p_name,p_bool in diary["icp_prediction"]["icp_data"].get('suggested_products',{}).items():
                     FOUND.append(True)
@@ -1604,16 +1622,11 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                     "y": 1
                 }
             # print "--**---"*7
-            if not FOUND:
+            if not FOUND and ASMI_FLOW_CALL:
                 print "NO DATA ACCOUNT ID : ",diary["icp_prediction"]["icp_data"]["account_id"]
                 print "NO DATA SEGMENT : ",segment
-                # self.NO_DATA_ACCOUTS += 1
-                # self.NO_DATA_ACCOUTS_DETAILS.append({
-                #     "Account Id": diary["icp_prediction"]["icp_data"]["account_id"],
-                #     "Account Name": diary["icp_prediction"]["icp_data"]["account_name"],
-                #     "Industry": diary["icp_prediction"]["icp_data"]["industry"],
-                #     "Segment" : segment
-                # })
+            elif not FOUND and not ASMI_FLOW_CALL:
+                self.save_no_data_account(diary)
         except Exception:
             print traceback.format_exc()
         try:
@@ -1692,11 +1705,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             # instant["account_id"] = "asmi_"+str(account_id)
             # instant["segment"] = "Enterprise"
             # instant["account_rtm"] = ""
-            # print json.dumps({
-            #     "ACCOUNT--" : instant["account_name"],
-            #     "ID--" : instant["account_id"],
-            #     "SEGMENT--" : instant["segment"]
-            # })
             diary = {
                 "icp_prediction" : {"icp_data" : instant},
                 "response" : {},
@@ -1715,8 +1723,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             except Exception:
                 exception_import_pdb(diary,"STATUS DUMPER")
         print "DONE WITH THE JOB"
-        # print "NO_DATA_ACCOUTS : ",self.NO_DATA_ACCOUTS
-        # print "NO_DATA_ACCOUTS_DETAILS : ", json.dumps(self.NO_DATA_ACCOUTS_DETAILS)
 
     def scriptRunnerDecider(self):
         if len(sys.argv) > 1 and sys.argv[1] == "GENERATOR":
@@ -1724,19 +1730,18 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             l_range_f = lambda i :(i * self.ICP_DATA_JUMP)
             r_range_f = lambda i :((i+1) * self.ICP_DATA_JUMP )
             ranges_list = []
-            while True:
+            while_continue = True
+            while while_continue:
                 l_range,r_range = l_range_f(i),r_range_f(i)
                 if r_range > self.ICP_DATA_LIMIT:
-                    r_range = self.ICP_DATA_LIMIT + 1
-                if l_range > 0:
-                    l_range +=1 
+                    r_range = self.ICP_DATA_LIMIT
+                    while_continue = False
+                if l_range > 0: l_range +=1 
                 os.system("nohup python -u -m propensity/icp_workers/icp_sender "+ str(l_range) + " " + str(r_range +1) +"&") #JOB RUNNER
-                print "JOB RUNNING FOR {0} ---- {1}".format(l_range,r_range)
-                time.sleep(3)
                 worker +=1
                 i +=1
-                if r_range == self.ICP_DATA_LIMIT:
-                    break
+                print "RUNNING JOB FOR {0} ---- {1}".format(l_range,r_range)
+                time.sleep(2)
             print "TOTAL WORKERS COUNT : ",worker
         elif len(sys.argv) > 1:
             l_range = int(sys.argv[1])

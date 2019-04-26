@@ -2154,6 +2154,10 @@ ul.m-0.p-0.legend-list li.Engaging .legend-bg {
     background: #47995a;
 }
 
+ul.m-0.p-0.legend-list li.mask-mrc-bg .legend-bg {
+    background: #9d9797;
+}
+
 ul.m-0.p-0.legend-list li.Qualifying .legend-bg {
     background: #3f86ed;
 }
@@ -4587,3 +4591,12 @@ body {
 }
 
 /* body { margin: 0; font-family: 'Roboto', sans-serif; } */
+.masked-mrc-data{
+  background-color: #9d9797;
+  height: 20px;
+}
+
+.mrc-mask-cutom-css{
+  position: relative;
+  width: 17%;
+}

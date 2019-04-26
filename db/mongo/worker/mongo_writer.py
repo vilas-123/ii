@@ -24,7 +24,8 @@ class MongoWriter(object):
         "storeSSData" : self.storeSSData,
         "storeIcpData" : self.storeIcpData,
         "storeNameResolution" : self.storeNameResolution,
-        "storeCompanyData":self.storeCompanyData
+        "storeCompanyData":self.storeCompanyData,
+        "setAnnualReport" : self.setAnnualReport
         }
         print ("LOADED")
 
@@ -195,6 +196,22 @@ class MongoWriter(object):
         except Exception as e:
             self.log_traceback(e)
         return dump_status
+
+    def setAnnualReport(self,event_data):
+        response = {}
+        try:
+            if event_data["task"] in ["write"]:
+                self.source_db["annual_report_links"].update({"company_id": event_data["company_id"]}, event_data, upsert = True)
+
+            elif event_data["task"] in ["delete"]:
+                self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
+            
+            elif event_data["operation"] in ["analyst_delete"]:
+                self.source_db["analyst_annual_report_source"].remove({"company_id": event_data["company_id"]})
+
+        except Exception as e:
+            self.log_traceback(e)
+        return response
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

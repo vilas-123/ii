@@ -84,9 +84,10 @@ class InitialPlatform(object):
         try:
             if json_data["user_type"] == "analyst":
                 companies_data, heading = self.get_trending_companies(json_data)
-                access_requests = self.mongo_obj.get_access_requests(json_data)
-                access_requests = self.filter_access_requests(access_requests)
-                insights_data["access_requests"] = sorted(sum(access_requests.values(),[]), key=lambda x:x.get("time",0), reverse=True)
+                # Commented this section to grant access to all users (removed access_requests flow and masked MRC entries from relationship_analysis on propensity_page)
+                # access_requests = self.mongo_obj.get_access_requests(json_data)
+                # access_requests = self.filter_access_requests(access_requests)
+                # insights_data["access_requests"] = sorted(sum(access_requests.values(),[]), key=lambda x:x.get("time",0), reverse=True)
             else:
                 mongo_doc = self.mongo_obj.get_landing_page_data(person_email, "propensity_page")
                 companies_data = mongo_doc.get("companies", [])

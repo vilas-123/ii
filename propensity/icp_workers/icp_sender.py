@@ -15,6 +15,7 @@ from opportunity.opportunity_worker import Opportunity
 
 ASMI_FLOW_CALL = True
 MARKETING_VIEW_PAGE = False       #Keep True only when u r generating backend data for marketing view page
+MARKETING_VIEW_PAGE_COLLECTION = "marketing_view_page"
 if ASMI_FLOW_CALL:
     socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -22,7 +23,7 @@ def exception_import_pdb(diary,operation):
     try:
         print traceback.format_exc()
         if not ASMI_FLOW_CALL:
-            import pdb; pdb.set_trace()
+            print json.dumps(diary,indent =4)
     except Exception:
         print traceback.format_exc()
 
@@ -464,7 +465,7 @@ class ICP_DATA(object):
                 }
             for product_name, info in data.items():
                 modified_data[product_name] = {}
-                tooltip_data = filter(lambda x:x['key'] not in ["icp_fitment","Engagment_rating"], info)
+                tooltip_data = filter(lambda x:x['key'] not in ["icp_fitment","Engagment_rating","box_type"], info)
                 tooltip_data = map(lambda x: dict(map(lambda y:(y[0],mapping.get(y[1],y[1])),x.items())),tooltip_data)
                 tooltip_data = filter(lambda x:x.get("value",""), tooltip_data)
                 icp_product_dict = {i["key"]:i["value"] for i in info}
@@ -543,8 +544,11 @@ class ICP_DATA(object):
     def storeInMongo(self,diary,data_to_send):
         if ASMI_FLOW_CALL and not diary["icp_prediction"].get("icp_data",{}).get("default_structure",False):
             collection_name =  ["icp_fitment","icp_fitment_backend"]
-        elif ASMI_FLOW_CALL: collection_name = ["icp_fitment"]
-        else: collection_name = ["icp_fitment_backend"]
+        elif ASMI_FLOW_CALL:
+            collection_name = ["icp_fitment"]
+        else:
+            # collection_name = [MARKETING_VIEW_PAGE_COLLECTION + "_"+ diary["icp_prediction"]["icp_data"].get("sheet_name","")]
+            collection_name = [MARKETING_VIEW_PAGE_COLLECTION]
         try:
             data_to_mongo = {
                 "operation" : "storeIcpData",
@@ -562,10 +566,29 @@ class ICP_DATA(object):
             stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
             if not stored_data:
                 print ("FAILED TO SAVE IN MONGO")
-            # else:
-            #     print ("SAVED IN :",collection_name)
         except Exception:
             print traceback.format_exc()
+
+    def save_no_data_account(self,diary):
+        try:
+            collection_name = [MARKETING_VIEW_PAGE_COLLECTION + str("_missed_accounts")]
+            data_to_mongo = {
+                "operation" : "storeIcpData",
+                "collection_name" : collection_name,
+                "sfdc_id" : diary["icp_prediction"]["icp_data"]["account_id"],
+                "account_name": diary["icp_prediction"]["icp_data"]["account_name"],
+                "industry": diary["icp_prediction"]["icp_data"]["industry"],
+                "execution_type" : diary["execution_type"],
+                "region" : diary["icp_prediction"]["icp_data"]["hq_region"],
+                "segment" : diary["icp_prediction"]["icp_data"].get("segment",""),
+                "icp_data" : diary["icp_prediction"]["icp_data"],
+                "crawl_timestamp" : int(time.time()*1000)
+            }
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if not stored_data:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            exception_import_pdb(diary,"save_no_data_account")
 
     def storeAsmiDataInMongo(self,diary,sources):
         exclude=["blended_intent","vendor_data"]
@@ -1574,8 +1597,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("icp_prediction_sender", self.interface)
-        # self.NO_DATA_ACCOUTS = 0
-        # self.NO_DATA_ACCOUTS_DETAILS = []
         self.applicable_rules_map = {
             "HQ": self.hq_interface,
             "Industry" : self.industry_interface,
@@ -1586,8 +1607,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             "Revenue" : self.revenue_interface,
             "Enterprise_type" : self.et_interface
         }
-        self.ICP_DATA_LIMIT = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({"operation":"getICPALLDataCount"}),background = False).result) if not ASMI_FLOW_CALL else 1
-        self.ICP_DATA_JUMP = 1000
         print ("LOADED ICP_SENDER")
 
     def add_vendor_data(self, diary, data_to_send):
@@ -1609,12 +1628,12 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
         data_to_send["product_propensity_grid"] = {}
         data_to_send["all_product_names"] = []
         segment = diary["icp_prediction"]["icp_data"].get("segment","")
+        sheet_name = diary["icp_prediction"]["icp_data"].get("sheet_name","")
         icp_data = diary["icp_prediction"]["icp_data"]
         try:
             FOUND = []
             # print "--++---"*7
-            if segment in ["Enterprise","GVS","Next - Gen"] or (segment in ["Service Provider"] and not self.is_sp_teleco_account(diary)):
-                # print "RULE BASED FITMENT CALCULATION : "
+            if segment in ["Enterprise","GVS","Next - Gen"] or (segment in ["Service Provider"] and ((sheet_name and sheet_name in ["SP-Non Telco"]) or (not sheet_name and not self.is_sp_teleco_account(diary)))):
                 diary["execution_type"] = "RULE BASED FITMENT CALCULATION"
                 for erg_product in list(self.icp_consolidated):
                     if self.region_match_status(diary,erg_product):
@@ -1636,7 +1655,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                     "y": 3
                 }
             elif segment in ["MES","Service Provider"]:
-                # print "SUGGESTED FITMENT"
                 diary["execution_type"] = "SUGGESTED FITMENT"
                 for p_name,p_bool in diary["icp_prediction"]["icp_data"].get('suggested_products',{}).items():
                     FOUND.append(True)
@@ -1648,16 +1666,11 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                     "y": 1
                 }
             # print "--**---"*7
-            if not FOUND:
+            if not FOUND and ASMI_FLOW_CALL:
                 print "NO DATA ACCOUNT ID : ",diary["icp_prediction"]["icp_data"]["account_id"]
                 print "NO DATA SEGMENT : ",segment
-                # self.NO_DATA_ACCOUTS += 1
-                # self.NO_DATA_ACCOUTS_DETAILS.append({
-                #     "Account Id": diary["icp_prediction"]["icp_data"]["account_id"],
-                #     "Account Name": diary["icp_prediction"]["icp_data"]["account_name"],
-                #     "Industry": diary["icp_prediction"]["icp_data"]["industry"],
-                #     "Segment" : segment
-                # })
+            elif not FOUND and not ASMI_FLOW_CALL:
+                self.save_no_data_account(diary)
         except Exception:
             print traceback.format_exc()
         try:
@@ -1717,30 +1730,51 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
         print "DONE WITH THE JOB"
         return json.dumps({})
 
-    def loopOnMongoIcpAccount(self,l_range,r_range):
-        mongo_data = []
-        # account_id = 0
+    def getMongoIcpAccount(self):
+        '''
+        Collections :
+            1. icp_5000_accounts
+            2. icp_accounts_enterprise
+            3. icp_accounts_mes
+            4. icp_accounts_sp_non_telco
+            5. icp_accounts_sp_telco
+            6. 243_Nikkei_Accounts_ICP_Parameters_06032019
+        Sheet_name :
+            1. SP-Telco,
+            2. MES,
+            3. SP-Non Telco,
+            4. Enterprise
+        '''
+        collection_name = "icp_5000_accounts"
+        sheet_name = ""
         if True:
-            print json.dumps({
-                "l_range--" : l_range,
-                "r_range--" : r_range
-            })
-            mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
-                "operation":"getICPALLData"
-                }),background = False).result)
-            mongo_data = mongo_data[l_range:r_range]
-        if False:
-            mongo_data = [{"hq_region": "mecca","ict_spending__mn": "", "no_of_countries": "12", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000OqQ6g", "no_of_offices_in_australia": "1", "global_250": "No", "no_of_offices_in_france": "1", "no_of_offices_in_india": "1", "total_no_of_offices": "13", "no_of_offices_in_japan": "1", "europe_region_presence_no_of_offices": "0", "hq_country": "China", "no_of_offices_in_rest_of_apac": "4", "am_region": "APAC", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "1", "remarks": "", "no_of_offices_in_hongkong": "1", "local_region": "APAC", "account_name": "Alibaba Group Services Limited", "account_rtm": "Top X", "salesgroup": "Alibaba Group", "local_country": "China", "segment": "Next - Gen", "employees": "36446", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "16267", "et500_yes_no": "No", "filename": "977_International_Research_041018", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "1", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "1", "industry": "Conglomerate", "no_of_offices_in_germany": "1"}]
+            self.mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+            "operation":"getICPALLData",
+            "collection_name" : collection_name,
+            "sheet_name" : sheet_name
+            }),background = False).result)
+        else:
+            self.mongo_data = [{"hq_region": "mecca","ict_spending__mn": "", "no_of_countries": "12", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000OqQ6g", "no_of_offices_in_australia": "1", "global_250": "No", "no_of_offices_in_france": "1", "no_of_offices_in_india": "1", "total_no_of_offices": "13", "no_of_offices_in_japan": "1", "europe_region_presence_no_of_offices": "0", "hq_country": "China", "no_of_offices_in_rest_of_apac": "4", "am_region": "APAC", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "1", "remarks": "", "no_of_offices_in_hongkong": "1", "local_region": "APAC", "account_name": "Alibaba Group Services Limited", "account_rtm": "Top X", "salesgroup": "Alibaba Group", "local_country": "China", "segment": "Next - Gen", "employees": "36446", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "16267", "et500_yes_no": "No", "filename": "977_International_Research_041018", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "1", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "1", "industry": "Conglomerate", "no_of_offices_in_germany": "1"}]
+        self.ICP_DATA_LIMIT = len(self.mongo_data)
+        self.ICP_DATA_JUMP = 1000
+
+    def loopOnMongoIcpAccount(self,l_range,r_range):
+        # print json.dumps({
+        #     "l_range" : l_range,
+        #     "r_range" : r_range
+        # })
+        mongo_data = self.mongo_data[l_range:r_range]
+        # print  json.dumps({
+        #     "LENGHT" :self.ICP_DATA_LIMIT,
+        #     "BATCH" :self.ICP_DATA_JUMP,
+        #     "C COUNT" : len(mongo_data)
+        # })
+        # account_id = 0
         for instant in tqdm(mongo_data,total=len(mongo_data)):
             # account_id += 1
             # instant["account_id"] = "asmi_"+str(account_id)
             # instant["segment"] = "Enterprise"
             # instant["account_rtm"] = ""
-            # print json.dumps({
-            #     "ACCOUNT--" : instant["account_name"],
-            #     "ID--" : instant["account_id"],
-            #     "SEGMENT--" : instant["segment"]
-            # })
             diary = {
                 "icp_prediction" : {"icp_data" : instant},
                 "response" : {},
@@ -1759,28 +1793,26 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             except Exception:
                 exception_import_pdb(diary,"STATUS DUMPER")
         print "DONE WITH THE JOB"
-        # print "NO_DATA_ACCOUTS : ",self.NO_DATA_ACCOUTS
-        # print "NO_DATA_ACCOUTS_DETAILS : ", json.dumps(self.NO_DATA_ACCOUTS_DETAILS)
 
     def scriptRunnerDecider(self):
+        self.getMongoIcpAccount()
         if len(sys.argv) > 1 and sys.argv[1] == "GENERATOR":
             worker = i = r_range = 0
             l_range_f = lambda i :(i * self.ICP_DATA_JUMP)
             r_range_f = lambda i :((i+1) * self.ICP_DATA_JUMP )
             ranges_list = []
-            while True:
+            while_continue = True
+            while while_continue:
                 l_range,r_range = l_range_f(i),r_range_f(i)
                 if r_range > self.ICP_DATA_LIMIT:
-                    r_range = self.ICP_DATA_LIMIT + 1
-                if l_range > 0:
-                    l_range +=1
+                    r_range = self.ICP_DATA_LIMIT
+                    while_continue = False
+                if l_range > 0: l_range +=1
                 os.system("nohup python -u -m propensity/icp_workers/icp_sender "+ str(l_range) + " " + str(r_range +1) +"&") #JOB RUNNER
-                print "JOB RUNNING FOR {0} ---- {1}".format(l_range,r_range)
-                time.sleep(3)
                 worker +=1
                 i +=1
-                if r_range == self.ICP_DATA_LIMIT:
-                    break
+                print "RUNNING JOB FOR {0} ---- {1}".format(l_range,r_range)
+                time.sleep(2)
             print "TOTAL WORKERS COUNT : ",worker
         elif len(sys.argv) > 1:
             l_range = int(sys.argv[1])

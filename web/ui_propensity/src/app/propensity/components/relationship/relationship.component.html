@@ -87,6 +87,12 @@
       popupPlacement="right"><img src="../../../../assets/images/filter.svg"
         alt=""></div>
 
+        <div class="ui secondary pointing pull-right mrc-mask-cutom-css relative" *ngIf="!showMrcColumn">
+          <ul class="m-0 p-0 legend-list">
+            <li class="mask-mrc-bg"><span class="legend-bg"></span>You are not authorized to access this data</li>
+          </ul>
+        </div>
+
   </div>
 
   <div class="w-100 pull-left" id="custom-padd">
@@ -133,7 +139,8 @@
                     {{item.opportunity_type }}
                   </td>
                   <td>
-                    {{item.mrc}}
+                    <span *ngIf="showMrcColumn">{{item.mrc}}</span>
+                    <div *ngIf="!showMrcColumn" class="masked-mrc-data"></div>
                   </td>
                 </tr>
                 <tr *ngIf="tableData.length == 0">

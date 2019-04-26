@@ -18,43 +18,72 @@ class MongoReader(object):
             self.client = MongoClient()
         self.source_db = self.client["tata_company_data"]
         self.sfdc_db = self.client["tata_sfdc_data"]
-
         # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
         # production_client = MongoClient(uri)
         # production_sfdc_database = production_client.predictive
         # self.maroonScore_collection = production_sfdc_database["maroonScore"]
         self.maroonScore_collection = self.sfdc_db["maroonScore"]
         self.sfleads_collection = self.sfdc_db["SFLeads"]
-
         self.operation_function_mapper = {
-          "getCompanyData":self.getCompanyData,
-          "readRecentBlacklist":self.readRecentBlacklist,
-          "getRDCrawledTimestamp":self.getRDCrawledTimestamp,
-          "getSSCrawledTimestamp": self.getSSCrawledTimestamp,
-          "getICPData": self.getICPData,
-          "getICPALLData": self.getICPALLData,
-          "getPptFromMongo": self.getPptFromMongo,
-          "getPropensityDataRequests": self.add_propensity_data_requests,
-          "getAsmiIcpData":self.getAsmiIcpData,
-          "getCrawledTimestamp" : self.getCrawledTimestamp,
-          "getCountryCityRegion":self.getCountryCityRegion,
-          "getICPALLDataCount" : self.getICPALLDataCount,
-          "getSFDealsProductsData": self.getSFDealsProductsData
+          "getCompanyData"              :   self.getCompanyData,
+          "readRecentBlacklist"         :   self.readRecentBlacklist,
+          "getRDCrawledTimestamp"       :   self.getRDCrawledTimestamp,
+          "getSSCrawledTimestamp"       :   self.getSSCrawledTimestamp,
+          "getICPData"                  :   self.getICPData,
+          "getICPALLData"               :   self.getICPALLData,
+          "getPptFromMongo"             :   self.getPptFromMongo,
+          "getPropensityDataRequests"   :   self.add_propensity_data_requests,
+          "getAsmiIcpData"              :   self.getAsmiIcpData,
+          "getCrawledTimestamp"         :   self.getCrawledTimestamp,
+          "getCountryCityRegion"        :   self.getCountryCityRegion,
+          "getICPALLDataCount"          :   self.getICPALLDataCount,
+          "getSecPdfLink"               :   self.getSecPdfLink,
+          "getAnnualReport"             :   self.getAnnualReport,
         }
         print ("LOADED")
 
+    def getSecPdfLink(self,event_data):
+        cursor = []
+        try:
+            del event_data["operation"]
+            cursor = list(self.source_db["sec_data"].find(event_data,{"_id":0}).sort(
+                    [
+                        ("year", DESCENDING),
+                        ("quarter", DESCENDING)
+                    ]
+                ))
+        except Exception as e:
+            self.log_traceback(e)
+        return cursor
+    
+    def getAnnualReport(self,event_data):
+        response = {}
+        try:
+            if event_data["task"] in ["read"]:
+                response = self.source_db["annual_report_links"].find_one({"company_id": event_data["company_id"]},{"_id":0})
+                if not response: response = {}
+
+            elif event_data["task"] in ["analyst_read"]:
+                response = self.source_db["analyst_annual_report_source"].find_one({"company_id": event_data["company_id"]},{"_id":0})
+                if not response: response = {}
+
+        except Exception as e:
+            self.log_traceback(e)
+        return response
+    
+
     def getCountryCityRegion(self,req_obj):
-          records={}
-          search_key = req_obj.get("search_key","")
-          country_code = req_obj.get("country_code","")
-          if search_key and country_code : search_key=search_key+'.'+country_code
-          if search_key:
-              try:
-                  source_collection = self.source_db["country_city_region"]
-                  records = source_collection.find_one({"id":"1"},{"_id":0,search_key:1})
-              except:
-                  self.log_traceback(e)
-          return records
+        records={}
+        search_key = req_obj.get("search_key","")
+        country_code = req_obj.get("country_code","")
+        if search_key and country_code : search_key=search_key+'.'+country_code
+        try:
+            if search_key:
+                source_collection = self.source_db["country_city_region"]
+                records = source_collection.find_one({"id":"1"},{"_id":0,search_key:1})
+        except Exception as e:
+            self.log_traceback(e)
+        return records
 
     def getAsmiIcpData(self, req_obj):
         result = {}
@@ -76,6 +105,7 @@ class MongoReader(object):
         if ex_traceback is None:
             ex_traceback = ex.__traceback__
         alert["alert"] = alert["alert"] + "".join(traceback.format_exception(ex.__class__, ex, ex_traceback))
+        print (alert["alert"])
         self.gm_client.submit_job("alert_about_issues", json.dumps(alert), background= True)
 
     def read_config(self):
@@ -103,23 +133,6 @@ class MongoReader(object):
             self.log_traceback(e)
         return result
 
-    # def getMappedCompanyData(self,req_obj):
-    #     collection_name = req_obj["collection_name"]
-    #     SFAccounts_Id = req_obj.get('SFAccounts_Id','')
-    #     company_id = req_obj.get("company_id",'')
-    #     try:
-    #         source_collection = self.source_db[str(collection_name)]
-    #         if company_id:
-    #             result = list(source_collection.find({"company_id": company_id},{"_id":0}))
-    #         elif SFAccounts_Id:
-    #             result = list(source_collection.find({"SFAccounts_Id": SFAccounts_Id},{"_id":0}))
-    #     except Exception as e:
-    #         self.log_traceback(e)
-    #     return result
-
-
-
-
     def getRDCrawledTimestamp(self, parameter_dict):
         record = {}
         try:
@@ -129,17 +142,7 @@ class MongoReader(object):
                         '$and':[
                             {
                                 "company_id":parameter_dict["company_id"]
-                            },
-                            # {
-                            #     "company_data":{"$exists":True,"$ne":{}}
-                            # },
-                            # {
-                            #     '$or' : [
-                            #         {"company_data.intent_data.intent_data_graph":{"$exists":True,"$ne":{}}},
-                            #         {"company_data.intent_data.intent_data":{"$exists":True,"$ne":[]}},
-                            #         {"company_data.data":{"$exists":True,"$ne":[]}}
-                            #     ]
-                            # },
+                            }
                         ]
                       }
                 },
@@ -165,16 +168,7 @@ class MongoReader(object):
                         '$and':[
                             {
                                 "company_id":parameter_dict["company_id"]
-                            },
-                            # {
-                            #     "company_data":{"$exists":True,"$ne":{}}
-                            # },
-                            # {
-                            #     '$or' : [
-                            #         {"company_data.strategy":{"$exists":True,"$ne":[]}},
-                            #         {"company_data.swot":{"$exists":True,"$ne":[]}},
-                            #     ]
-                            # },
+                            }
                         ]
                       }
                 },

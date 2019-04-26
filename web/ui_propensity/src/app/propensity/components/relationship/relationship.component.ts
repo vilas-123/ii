@@ -29,6 +29,7 @@ export class RelationshipComponent implements OnInit {
   filterSub: Subscription;
   selectedfinancial: any = [];
   tableLoader: boolean = true;
+  showMrcColumn = false;
 
   constructor(private common: CommonServiceService, private propservice: ProductPropensityGridService) { }
 
@@ -40,6 +41,10 @@ export class RelationshipComponent implements OnInit {
     this.relationshipData = this.relationshipDataTable
     if (!this.common.isEmpty(this.relationshipData)) {
       // console.log('mane-data==>',this.relationshipData);
+
+      //show hide mrc column
+      this.showMrcColumn = (this.relationshipData.hasOwnProperty('access')) ? this.relationshipData.access : false;
+
       this.createfilters(this.relationshipData.filters);
       if (!this.common.isEmpty(this.relationshipData.product_list)) {
         this.tableData = this.relationshipData.product_list;
@@ -64,7 +69,7 @@ export class RelationshipComponent implements OnInit {
   }
 
   checkFilterIcon() {
-    if ((this.stageSelected.length > 0) || (this.regionSelected.length > 0) || (this.financiaSelected.length > 1) || this.opptypeSelected.length > 0) {
+    if ((this.stageSelected.length > 0) || (this.regionSelected.length > 0) || (this.financiaSelected.length > 0) || this.opptypeSelected.length > 0) {
       this.filterIcon = true;
     } else {
       this.filterIcon = false;

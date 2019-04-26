@@ -118,14 +118,14 @@ class Sender(object):
                     priority_dict["country_present_stripped"].append(search_dict)
                 if search_dict["site_link"].get("kable",""):
                     mongo_data = kable_ict_all.find_one({"kable_id":search_dict["site_link"]["kable"]})
-                    if mongo_data and mongo_data.get("ict_data",{}) and ("P_Subsidary" in mongo_data["ict_data"].keys() or "P_ParentCompany" not in mongo_data["ict_data"].keys()):
+                    if (stripped_name == search_dict["stripped_name"].strip().lower() if stripped_name else False) and mongo_data and mongo_data.get("ict_data",{}) and ("P_Subsidary" in mongo_data["ict_data"].keys() or "P_ParentCompany" not in mongo_data["ict_data"].keys()):
                         priority_dict["headquarter"].append(search_dict)
                 if searched_comp_city and self.wikipedia_obj.get_match_status(searched_comp_city,search_dict):
                     priority_dict["wiki_headquarter"].append(search_dict)
                 if (stripped_name == search_dict["stripped_name"].strip().lower() if stripped_name else ""):
                     priority_dict["stripped_name"].append(search_dict)
 
-            if country_present_name == stripped_name: priority_order.remove("country_present_stripped")
+            if country_present_name == stripped_name and country_present_name != company_name: priority_order.remove("country_present_stripped")
             if company_name == stripped_name: priority_order.remove("company_name")
             if SFAccounts_Name.strip().lower() == stripped_name: priority_order.remove("SFAccounts_Name")
             for key in priority_order:
@@ -377,7 +377,10 @@ class Sender(object):
         #     db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
         # mongo_obj.close()
         channel = json_data.get("channel","")
-        if channel not in ["SFB","sfb_online"]:#channel != "SFB" :
+        if json_data.get('uId',"") == 'TESTING_COMP_SEARCH_FLOW':
+            self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
+            print "<<====== ONLY TO ICT : COVERAGE CALL ======>>"
+        elif channel not in ["SFB","sfb_online"]:#channel != "SFB" :
             self.emit_company_data(comp_data[0], json_data)
             self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
@@ -752,6 +755,7 @@ class Sender(object):
                     self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
         except Exception:
             print "Error in main",traceback.format_exc()
+        print "DONE WITH THE JOB"
         return json.dumps({})
 
 if __name__ == "__main__":

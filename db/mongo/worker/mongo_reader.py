@@ -36,7 +36,6 @@ class MongoReader(object):
           "getAsmiIcpData"              :   self.getAsmiIcpData,
           "getCrawledTimestamp"         :   self.getCrawledTimestamp,
           "getCountryCityRegion"        :   self.getCountryCityRegion,
-          "getICPALLDataCount"          :   self.getICPALLDataCount,
           "getSecPdfLink"               :   self.getSecPdfLink,
           "getAnnualReport"             :   self.getAnnualReport,
         }
@@ -318,25 +317,11 @@ class MongoReader(object):
     def getICPALLData(self,parameter_dict):
         response = []
         try:
-            source_collection = self.sfdc_db["icp_5000_accounts"]   #Actual
-            # source_collection = self.sfdc_db["243_Nikkei_Accounts_ICP_Parameters_06032019"]
-            response = list(source_collection.find({},{"_id":0}))
-            # response = list(source_collection.find({"segment":"Service Provider","suggested_products":{"$exists":True}},{"_id":0}))
-            # response = list(source_collection.find({"segment":"Service Provider","suggested_products":{"$exists":False}},{"_id":0}))
-            # response = list(source_collection.find({"segment":"MES"},{"_id":0}))
-            # response = list(source_collection.find({"segment":"GVS"},{"_id":0}))
-            # response = list(source_collection.find({"segment":"Next - Gen"},{"_id":0}))
-            # response = list(source_collection.find({"segment":"Enterprise"},{"_id":0}))
-        except Exception as e:
-            self.log_traceback(e)
-        return response
-
-    def getICPALLDataCount(self,parameter_dict):
-        response = 0
-        try:
-            source_collection = self.sfdc_db["icp_5000_accounts"]   #Actual
-            # source_collection = self.sfdc_db["243_Nikkei_Accounts_ICP_Parameters_06032019"]
-            response = source_collection.count()
+            source_collection = self.sfdc_db[parameter_dict["collection_name"]]
+            if parameter_dict["sheet_name"]:
+                response = list(source_collection.find({"sheet_name":parameter_dict["sheet_name"]},{"_id":0}))
+            else:
+                response = list(source_collection.find({},{"_id":0}))
         except Exception as e:
             self.log_traceback(e)
         return response

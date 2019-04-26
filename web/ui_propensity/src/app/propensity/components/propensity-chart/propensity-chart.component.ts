@@ -210,7 +210,7 @@ export class PropensityChartComponent implements OnInit {
 
     }
 
-    console.log("matrixData11", this.matrixData);
+    // console.log("matrixData11", this.matrixData);
 
     this.showStatusBar = true;
   }

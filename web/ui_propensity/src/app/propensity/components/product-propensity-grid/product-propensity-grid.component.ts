@@ -219,7 +219,7 @@ export class ProductPropensityGridComponent implements OnInit {
             msg = Object.assign({}, data);
 
             this.commonLoader = false;
-            console.log('getPropensityData==>',msg);
+            // console.log('getPropensityData==>',msg);
             this.headerDataLoaded = true;
 
             if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
@@ -368,7 +368,7 @@ export class ProductPropensityGridComponent implements OnInit {
             msg = Object.assign({}, data);
             this.commonLoader = false;
             this.chartDataLoaded = true;
-            console.log('blended_intent=======>',msg);
+            // console.log('blended_intent=======>',msg);
             let dataId = msg.account_id;
             if (this.currentId == dataId) {
               if (!this.common.isEmpty(msg.logo_path)) {

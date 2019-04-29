@@ -129,7 +129,9 @@ class InitialPlatform(object):
                     companies_data = self.sampling(companies_data, json_data.get("filters",{}), "propensity")
                 else:
                     companies_data, heading = self.get_trending_companies(json_data)
-                    companies_data = self.mongo_obj.handle_account_access(json_data, companies_data)
+                    # Commented this section to grant access to all users (removed access_requests flow and masked MRC entries from relationship_analysis on propensity_page)
+                    # companies_data = self.mongo_obj.handle_account_access(json_data, companies_data)
+                    #####################################################################################
 
             print "Time 1: ", time.time()-a, len(companies_data)
             p = pool.ThreadPool(4)

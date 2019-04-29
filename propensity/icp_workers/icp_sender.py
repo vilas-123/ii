@@ -465,7 +465,7 @@ class ICP_DATA(object):
                 }
             for product_name, info in data.items():
                 modified_data[product_name] = {}
-                tooltip_data = filter(lambda x:x['key'] not in ["icp_fitment","Engagment_rating"], info)
+                tooltip_data = filter(lambda x:x['key'] not in ["icp_fitment","Engagment_rating","box_type"], info)
                 tooltip_data = map(lambda x: dict(map(lambda y:(y[0],mapping.get(y[1],y[1])),x.items())),tooltip_data)
                 tooltip_data = filter(lambda x:x.get("value",""), tooltip_data)
                 icp_product_dict = {i["key"]:i["value"] for i in info}
@@ -1729,7 +1729,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             print traceback.format_exc()
         print "DONE WITH THE JOB"
         return json.dumps({})
-    
+
     def getMongoIcpAccount(self):
         '''
         Collections :
@@ -1807,7 +1807,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 if r_range > self.ICP_DATA_LIMIT:
                     r_range = self.ICP_DATA_LIMIT
                     while_continue = False
-                if l_range > 0: l_range +=1 
+                if l_range > 0: l_range +=1
                 os.system("nohup python -u -m propensity/icp_workers/icp_sender "+ str(l_range) + " " + str(r_range +1) +"&") #JOB RUNNER
                 worker +=1
                 i +=1
@@ -1829,4 +1829,3 @@ if __name__ == '__main__':
         ICP_Predict().gm_worker.work()
     else:
         ICP_Predict().scriptRunnerDecider()
-

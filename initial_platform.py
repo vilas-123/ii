@@ -84,9 +84,10 @@ class InitialPlatform(object):
         try:
             if json_data["user_type"] == "analyst":
                 companies_data, heading = self.get_trending_companies(json_data)
-                access_requests = self.mongo_obj.get_access_requests(json_data)
-                access_requests = self.filter_access_requests(access_requests)
-                insights_data["access_requests"] = sorted(sum(access_requests.values(),[]), key=lambda x:x.get("time",0), reverse=True)
+                # Commented this section to grant access to all users (removed access_requests flow and masked MRC entries from relationship_analysis on propensity_page)
+                # access_requests = self.mongo_obj.get_access_requests(json_data)
+                # access_requests = self.filter_access_requests(access_requests)
+                # insights_data["access_requests"] = sorted(sum(access_requests.values(),[]), key=lambda x:x.get("time",0), reverse=True)
             else:
                 mongo_doc = self.mongo_obj.get_landing_page_data(person_email, "propensity_page")
                 companies_data = mongo_doc.get("companies", [])
@@ -128,7 +129,9 @@ class InitialPlatform(object):
                     companies_data = self.sampling(companies_data, json_data.get("filters",{}), "propensity")
                 else:
                     companies_data, heading = self.get_trending_companies(json_data)
-                    companies_data = self.mongo_obj.handle_account_access(json_data, companies_data)
+                    # Commented this section to grant access to all users (removed access_requests flow and masked MRC entries from relationship_analysis on propensity_page)
+                    # companies_data = self.mongo_obj.handle_account_access(json_data, companies_data)
+                    #####################################################################################
 
             print "Time 1: ", time.time()-a, len(companies_data)
             p = pool.ThreadPool(4)

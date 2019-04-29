@@ -6551,7 +6551,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                     var msg;
                     msg = Object.assign({}, data);
                     _this.commonLoader = false;
-                    console.log('getPropensityData==>', msg);
+                    // console.log('getPropensityData==>',msg);
                     _this.headerDataLoaded = true;
                     if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.propensity_data)) {
                         var dataId = msg.propensity_data.account_id;
@@ -6688,7 +6688,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                     msg = Object.assign({}, data);
                     _this.commonLoader = false;
                     _this.chartDataLoaded = true;
-                    console.log('blended_intent=======>', msg);
+                    // console.log('blended_intent=======>',msg);
                     var dataId = msg.account_id;
                     if (_this.currentId == dataId) {
                         if (!_this.common.isEmpty(msg.logo_path)) {
@@ -7493,7 +7493,7 @@ var PropensityChartComponent = /** @class */ (function () {
                 this.chartFlag = setChartData[key];
             }
         }
-        console.log("matrixData11", this.matrixData);
+        // console.log("matrixData11", this.matrixData);
         this.showStatusBar = true;
     };
     PropensityChartComponent.prototype.sendFilterData = function (event, icp_rating, engagement_rating) {

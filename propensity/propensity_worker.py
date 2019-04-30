@@ -36,6 +36,13 @@ class Propensity(object):
             try:
                 propensity_data["account_id"] = account_id
                 propensity_data["products_sold_data"] = self.geo_insights_obj.get_products_data(account_id, propensity_page=True)
+
+                # added this section to mask MRC entries from relationship_analysis widget
+                if propensity_data["products_sold_data"]:
+                    access_info = self.mongo_obj.handle_account_access(json_data, [{"account_id": account_id}])
+                    propensity_data["products_sold_data"]["access"] = access_info[0].get("account_access", True) if access_info else False
+                ##########################################################################
+
                 propensity_data["header_data"] = {
                     "account_name": self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1,"_id":0})["Name"],
                     "lob_names": self.get_products_lob(account_id),

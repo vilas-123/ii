@@ -31,6 +31,7 @@ export class PropensityChartComponent implements OnInit {
   showYaxisLable: boolean = true;
   showLagend: boolean = false;
   color = ['rgb(225, 252, 231)','rgb(168, 247, 185)','rgb(106, 240, 134)','rgb(48, 234, 80)']
+  colorObj = {'1':'#dcde1e','2':'#32c96d','3':'#3f86ed'};
 
   Level = 'low';
   MLevel = 'low';
@@ -47,6 +48,7 @@ export class PropensityChartComponent implements OnInit {
   getMarketingSubscription: Subscription;
   checkRatingArr = <any>[];
   checkedBoxArr = <any>[];
+  chatBlockStyle = {};
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
@@ -174,6 +176,9 @@ export class PropensityChartComponent implements OnInit {
   }
 
   chartinIt(setChartData) {
+
+    // console.log("ssss", setChartData)
+
     this.matrixData = {};
     this.showStatusBar = false;
     let matData = {};
@@ -184,7 +189,13 @@ export class PropensityChartComponent implements OnInit {
         let tooltipData = (!this.common.isEmpty(setChartData[key].tooltip_data)) ? setChartData[key].tooltip_data : [];
         let productName = (setChartData[key].hasOwnProperty('count')) ? setChartData[key]['count'].toString() : key;
 
-        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": productName, "tooltip": tooltipData,'color': setChartData[key].color} );
+        let color = setChartData[key].color;
+        if(setChartData[key].hasOwnProperty('box_type') && setChartData[key].hasOwnProperty('box_type')){
+          color = this.colorObj[setChartData[key]['box_type']];
+          this.chatBlockStyle['padding-top'] = '20px';
+        }
+
+        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": productName, "tooltip": tooltipData,'color': color} );
         this.matrixData = matData;
 
         if(this.checkedBoxArr.indexOf(parseInt(setChartData[key].icp_rating)) == -1){

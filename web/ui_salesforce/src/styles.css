@@ -4,12 +4,12 @@
 body,
 html {
     color: #333;
-    line-height: 24px;
+    /* line-height: 24px; */
     font-size: 14px;
     font-weight: normal;
     font-family: regular-font !important;
     background: #e3e7f0;
-} 
+}
 
 @font-face {
     font-family: semibold-font;
@@ -554,7 +554,7 @@ html {
 }
 
 .home-padd {
-    padding-top: 10%;
+    padding-top: 8%;
 }
 
 .head-sub-text {
@@ -871,10 +871,10 @@ ul.ui.list li:before {
     font-weight: 400;
     padding-bottom: 4px;
     font-family: regular-font !important;
-    
+
 }
 .news-list li{
-    padding-top: 0 !important; 
+    padding-top: 0 !important;
 }
 
 .dotlist {
@@ -2046,7 +2046,7 @@ ul.ui.list li:last-child {
     color: #1c3f9a !important;
 }
 .Downloadfilenormalus{
-    margin-right: 10px !important; 
+    margin-right: 10px !important;
 }
 
 .Download-file i {
@@ -2147,6 +2147,10 @@ ul.m-0.p-0.legend-list li.Qualifying .legend-bg{
 ul.m-0.p-0.legend-list li.Researching .legend-bg{
     background: #de8246;
 }
+ul.m-0.p-0.legend-list li.Unestablished .legend-bg {
+    background: #dfe0e0;
+}
+
 
 .legend-bg {
     display: inline-block;
@@ -3291,7 +3295,7 @@ i.icon {
     padding-right: 14px;
 }
 
-/* 
+/*
   .cc-section .mat-chip-list-wrapper{
     min-height: 40px !important;
   }
@@ -3476,7 +3480,7 @@ button {
     color: #212121 !important;
 }
 .moreThenOneLOB-block .ui.selection.dropdown{
-    min-width: auto !important; 
+    min-width: auto !important;
 }
 .lob-icon{
     display: inline-block;
@@ -3539,7 +3543,7 @@ button {
     letter-spacing: 1px;
     color: #e8e7eb;
     padding-right: 10px;
-}    
+}
 
 
 .arrow-up::before {
@@ -3606,11 +3610,11 @@ button {
 .ui.popup.transition.visible.right ol{
     margin-top: 6px !important;
     margin-bottom: 6px !important;
-}  
+}
 .CaseStudies-btn{
     padding: 8px 10px !important;
     font-size: 12px !important;
-} 
+}
 .companyinfo-news .AddRecommendation{
     top: 0px;
     right: 41px;
@@ -3687,7 +3691,7 @@ button {
 }
 .PPR-value{
     color: #fff;
-    font-size: 20px; 
+    font-size: 20px;
 }
 .ppr-data{
     padding-top: 16px !important;
@@ -3802,7 +3806,7 @@ button {
     vertical-align: top !important;
     color: #333 !important;
     text-align: right !important;
-}  
+}
 #chart-status{
     margin-right: 6px;
     margin-left: 12px;
@@ -3891,7 +3895,7 @@ button {
     top: 15px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 12px; 
+    font-size: 12px;
 }
 .high{
     color: #fff;
@@ -4014,6 +4018,11 @@ div.afterthedeadline-button{
     text-align: center;
     font-size: 40px;
 }
+
+.hide-header{
+  padding-top: 0px !important;
+}
+
 @-webkit-keyframes bounce {
     from,
     20%,
@@ -4025,7 +4034,7 @@ div.afterthedeadline-button{
       -webkit-transform: translate3d(0, 0, 0);
       transform: translate3d(0, 0, 0);
     }
-  
+
     40%,
     43% {
       -webkit-animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
@@ -4033,20 +4042,20 @@ div.afterthedeadline-button{
       -webkit-transform: translate3d(0, -30px, 0);
       transform: translate3d(0, -30px, 0);
     }
-  
+
     70% {
       -webkit-animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
       animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
       -webkit-transform: translate3d(0, -15px, 0);
       transform: translate3d(0, -15px, 0);
     }
-  
+
     90% {
       -webkit-transform: translate3d(0, -4px, 0);
       transform: translate3d(0, -4px, 0);
     }
   }
-  
+
   @keyframes bounce {
     from,
     20%,
@@ -4058,7 +4067,7 @@ div.afterthedeadline-button{
       -webkit-transform: translate3d(0, 0, 0);
       transform: translate3d(0, 0, 0);
     }
-  
+
     40%,
     43% {
       -webkit-animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
@@ -4066,20 +4075,20 @@ div.afterthedeadline-button{
       -webkit-transform: translate3d(0, -30px, 0);
       transform: translate3d(0, -30px, 0);
     }
-  
+
     70% {
       -webkit-animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
       animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
       -webkit-transform: translate3d(0, -15px, 0);
       transform: translate3d(0, -15px, 0);
     }
-  
+
     90% {
       -webkit-transform: translate3d(0, -4px, 0);
       transform: translate3d(0, -4px, 0);
     }
   }
-  
+
   .bounce {
     -webkit-transform-origin: center bottom;
     transform-origin: center bottom;
@@ -4106,7 +4115,9 @@ div.afterthedeadline-button{
     padding-right: 15px !important;
     margin-left: 0 !important;
 }
-
+div#custom-padd.fullwt{
+    width: 100% !important;
+}
 #tableCustonStyle{
 
 }
@@ -4214,7 +4225,8 @@ div.afterthedeadline-button{
 
 html,
 body {
-    height: 100%;
+    /* height: 100%; */
+    height: auto !important;
 }
 
 /* body { margin: 0; font-family: 'Roboto', sans-serif; } */

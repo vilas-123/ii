@@ -1429,37 +1429,69 @@ app.get('/api/get_user', function (req, res) {
     }
 })
 
+app.get('/api/get_access_token', function (req, res) {
+    try {
+
+        var date = new Date();
+        var input_timestamp = date.getTime();
+        var random_str = [...Array(10)].map(i=>(~~(Math.random()*36)).toString(36)).join('')
+        var buff = Buffer.from(random_str + "_" + input_timestamp.toString());
+        var access_token = buff.toString('base64')
+        var salesforce_redis = redis.createClient({db:"3"});
+        salesforce_redis.set(access_token, 'salesforce_access_token_to_retrive_company_id', 'EX', 60*5)
+        salesforce_redis.quit()
+        res.status(200).send(JSON.stringify({"access_token":access_token}));
+    } catch(error) {
+        console.log("Error in /api/get_access_token", error);
+        res.status(500).send()
+    }
+})
+
 app.get('/api/get_company_id', function (req, res) {
     var company_id = "NOT FOUND";
     try {
         payload = req.query
         var date = new Date();
         var input_timestamp = date.getTime();
+
+
         if (!common.isEmpty(payload) && payload.query){
-            var query_obj = {
-                'query':payload.query,
-                "uId": "salesforce_call",
-                "channel": "ui",
-                'user_id': 1,
-                'email_id': "",
-                'timestamp':input_timestamp,
-                'user_type': "analyst",
-                'username': "demouser"
-            };
-            var job = gearman_client.submitJob(chat_worker, JSON.stringify(query_obj));
-            job.on("data", function(data){
-                job.on("end", function(){
-                    data = JSON.parse(data);
-                    if (!common.isEmpty(data) && data[0] && data[0].hasOwnProperty('SFAccounts_Id')){
-                        company_id = data[0]['SFAccounts_Id'];
+            if (payload.access_token){
+                var salesforce_redis = redis.createClient({db:"3"});
+                salesforce_redis.exists(payload.access_token, function(err, reply) {
+                    if (reply === 1) {
+                        var query_obj = {
+                            'query':payload.query,
+                            "uId": "salesforce_call",
+                            "channel": "ui",
+                            'user_id': 1,
+                            'email_id': "",
+                            'timestamp':input_timestamp,
+                            'user_type': "analyst",
+                            'username': "demouser"
+                        };
+                        var job = gearman_client.submitJob(chat_worker, JSON.stringify(query_obj));
+                        job.on("data", function(data){
+                            job.on("end", function(){
+                                data = JSON.parse(data);
+                                if (!common.isEmpty(data) && data[0] && data[0].hasOwnProperty('SFAccounts_Id')){
+                                    company_id = data[0]['SFAccounts_Id'];
+                                }
+                                res.status(200).send(JSON.stringify({"company_id":company_id}));
+                           });
+                        });
+                        job.on("error", function(error){
+                            console.log("Error in /api/get_company_id", error.message);
+                            res.status(500).send()
+                        })
+                    } else {
+                        res.status(403).send();
                     }
-                    res.status(200).send(JSON.stringify({"company_id":company_id}));
-               });
-            });
-            job.on("error", function(error){
-                console.log("Error in /api/get_company_id", error.message);
-                res.status(500).send()
-            })
+                });
+                salesforce_redis.quit()
+            } else {
+                res.status(401).send();
+            }
         } else {
             res.status(400).send();
         }

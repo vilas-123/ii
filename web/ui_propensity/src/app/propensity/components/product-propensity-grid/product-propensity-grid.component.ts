@@ -134,6 +134,11 @@ export class ProductPropensityGridComponent implements OnInit {
   ICTloader:boolean = true;
   logoLoader:boolean = true;
   propensity_grid_insights = <any>[];
+  showAffinityLegends = true;
+
+  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'}];
+
+  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present'];
 
   constructor(
     private scrollService: ScrollToService,
@@ -214,7 +219,7 @@ export class ProductPropensityGridComponent implements OnInit {
             msg = Object.assign({}, data);
 
             this.commonLoader = false;
-            console.log('getPropensityData==>',msg);
+            // console.log('getPropensityData==>',msg);
             this.headerDataLoaded = true;
 
             if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
@@ -363,7 +368,7 @@ export class ProductPropensityGridComponent implements OnInit {
             msg = Object.assign({}, data);
             this.commonLoader = false;
             this.chartDataLoaded = true;
-            console.log('blended_intent=======>',msg);
+            // console.log('blended_intent=======>',msg);
             let dataId = msg.account_id;
             if (this.currentId == dataId) {
               if (!this.common.isEmpty(msg.logo_path)) {
@@ -427,6 +432,10 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': [] });
                 }
               }
+
+                if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_grid_matrix)) {
+                  this.showAffinityLegends = (msg.propensity_grid_matrix.y == 1) ? false : true;
+                }
 
               // to get vendor_data data
               if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && this.common.checkOnlyContainsRequest(msg.vendor_data)) {

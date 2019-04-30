@@ -4,7 +4,6 @@ import sys
 import pprint
 import gearman
 import traceback
-from ict.ict_data_transformation import IctDataTransformation
 from common.mongo_get_store import MongoGetStore
 import os
 import pickle
@@ -18,8 +17,6 @@ class IctPivotalCrawler(object):
     def __init__(self):
         print "\nInside ICT Pivotal Crawler....."
         self.mongo_obj = MongoGetStore()
-        self.ict_data_transformation = IctDataTransformation()
-        self.display_data = DisplayData()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -325,8 +322,8 @@ class IctPivotalCrawler(object):
             if any([by_function, bySegement, dump_mongo_list,SpendView_bySegement,SpendView_byFunction]):
                 print "SpendView_byFunction" if SpendView_byFunction else "by_function"
                 print "SpendView_bySegement" if SpendView_bySegement else "bySegement"
-                if SpendView_byFunction:
-                    SpendView_byFunction = self.Calculatevalue(SpendView_byFunction)
+                if by_function:by_function = self.Calculatevalue(by_function)
+                elif SpendView_byFunction:SpendView_byFunction = self.Calculatevalue(SpendView_byFunction)
                 company_data = {
                     "ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_pivotal" : {
                         "byFunction": SpendView_byFunction if SpendView_byFunction else by_function,

@@ -1,7 +1,7 @@
 from pymongo import MongoClient,DESCENDING
 import traceback
 import json
-import urllib
+import urllib.parse
 from datetime import datetime
 from python3_gearman import GearmanClient,GearmanWorker
 
@@ -18,12 +18,14 @@ class MongoReader(object):
             self.client = MongoClient()
         self.source_db = self.client["tata_company_data"]
         self.sfdc_db = self.client["tata_sfdc_data"]
-        # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
-        # production_client = MongoClient(uri)
-        # production_sfdc_database = production_client.predictive
-        # self.maroonScore_collection = production_sfdc_database["maroonScore"]
-        self.maroonScore_collection = self.sfdc_db["maroonScore"]
-        self.sfleads_collection = self.sfdc_db["SFLeads"]
+
+        uri = "mongodb://ASMI:" + urllib.parse.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
+        production_client = MongoClient(uri)
+        production_sfdc_database = production_client.ASMI
+        if production_sfdc_database.collection_names(): print("\tConnected to Production Server MongoDB")
+        self.maroonScore_collection = production_sfdc_database["predictive"]
+        self.sfleads_collection = production_sfdc_database["SFLeads"]
+
         self.operation_function_mapper = {
           "getCompanyData"              :   self.getCompanyData,
           "readRecentBlacklist"         :   self.readRecentBlacklist,
@@ -54,7 +56,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return cursor
-    
+
     def getAnnualReport(self,event_data):
         response = {}
         try:
@@ -69,7 +71,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return response
-    
+
 
     def getCountryCityRegion(self,req_obj):
         records={}
@@ -366,10 +368,14 @@ class MongoReader(object):
         data_dict = parameter_dict.get("data_dict",{})
         data_requests = {}
         try:
-            work_dict = data_dict["widget_data"] if data_dict.get("widget_data","") else data_dict
+            widget_keys = []
+            if parameter_dict.get("widget_key",""):
+                widget_keys.append(parameter_dict["widget_key"])
+            else:
+                widget_keys.extend(data_dict.keys())
             user_inputs_propensity = self.sfdc_db["propensity_user_inputs"]
             account_id = parameter_dict["account_id"]
-            filter_conditions = [{"$in": ["$$items.widget_key",list(work_dict.keys())]}]
+            filter_conditions = [{"$in": ["$$items.widget_key",list(widget_keys)]}]
             if parameter_dict["user_type"] != "analyst":
                 filter_conditions.append({"$eq": ["$$items.email", parameter_dict["email_id"]]})
             mongo_pipe = [

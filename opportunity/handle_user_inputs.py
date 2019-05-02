@@ -409,6 +409,7 @@ class UserInputs(object):
     def handle_propensity_account_requests(self, json_data):
         print "Propensity Account Access Request"
         try:
+
             user_details = {
                 "email_id": json_data["email"].strip().lower(),
                 "username": json_data["username"],
@@ -438,8 +439,24 @@ class UserInputs(object):
                         }
                     })
             else:
-                data_to_save = {"account_id": json_data["account_id"], "access": "requested"}
+                account_id = json_data["account_id"]
+                data_to_save = {"account_id": account_id, "access": "requested"}
                 data_to_save.update(user_details)
+
+                ######### MAILER PART ###############
+                # company_dict = self.mongo_obj.get_company_dict(account_id)
+                # company_logo = self.logo_crawler.get_image_link(company_dict) if company_dict else ""
+                # json_data["logo_path"] = company_logo if company_logo else "logo_images/company.jpg"
+                # json_data["account_name"] = self.mongo_obj.sfdc_db["SFAccounts"].find_one({"Id": account_id})["Name"]
+                # toaddrs_dict = {"to":["shashank@lightinfosys.com"], "cc":["sanjeev.nair2@contractor.tatacommunications.com"]}
+                # # toaddrs_dict = {"to":["Raunaq.Bathija@tatacommunications.com"], "cc":["shashank@lightinfosys.com"]}
+                # json_data.update({
+                #     "server_path": self.server_path,
+                #     "toaddrs_dict": toaddrs_dict
+                #     })
+                # self.mail_obj.send_access_requests_mail(json_data)
+                ######### MAILER PART ENDS ###############
+
                 collection.insert(data_to_save)
         except Exception as e:
             print "Error in in save_propensity_account_requests:\n", traceback.format_exc(), e

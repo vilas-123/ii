@@ -68,4 +68,11 @@ export class ProductPropensityGridService {
 
     this.socket.emit("save_user_inputs", data);
   }
+
+  //get company recent development data
+  getRecentDevelopmentData(){
+   return this.socket
+       .fromEvent("tata_recent_development_data_to_ui")
+       .pipe(map( data => { return data; } ));
+ }
 }

@@ -30,8 +30,6 @@ class FeatureExtractor(object):
         'more','after', 'than', 'who', 'what', 'this', 'above', 'since',
         'between', "it", "not", "no"]))
 
-        # if self.config["mongo_security_flag"] :
-            # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
         uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data
@@ -1330,7 +1328,7 @@ class FeatureExtractor(object):
                     elif "Product" in parameters_pass.get("query_entities",{}):
                         column_name['_id'] = 'Product_Type'
                     parameters_pass["result"] = self.change_column_names(parameters_pass.get("result",{}), column_name)
-                    
+
             print "query_entities: ", json.dumps(parameters_pass.get("query_entities",{}), indent=4), len(parameters_pass.get("result",{}))
             print "result: ", json.dumps(parameters_pass.get("result",{})[:1], indent=4)
             print "Text: ", resp_text

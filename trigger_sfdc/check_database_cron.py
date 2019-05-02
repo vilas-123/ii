@@ -10,13 +10,9 @@ from datetime import date, timedelta
 class SFDCMongo(object):
 
     def __init__(self):
-        # with open("./web/config.json") as filename :
-            # self.config = json.load(filename)
-        # if self.config["mongo_security_flag"] :
-        uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
-        # uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
+        uri = "mongodb://ASMI:" + urllib.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
         self.client = MongoClient(uri)
-        self.sfdc_database = self.client.predictive
+        self.sfdc_database = self.client.ASMI
         self.proxies = {
             "http":"",
             "https":""
@@ -25,7 +21,7 @@ class SFDCMongo(object):
         self.headers = {
             'content-type': "application/json"
             }
-        self.collections = ["SFAccounts", "SFLeads", "SFDeals"]
+        self.collections = ["SFAccounts", "SFDeals"]
 
 
     def getQuery(self, collection_name):
@@ -141,4 +137,3 @@ if __name__ == '__main__':
     obj = SFDCMongo()
     obj.main()
     # obj.pushApi()
-

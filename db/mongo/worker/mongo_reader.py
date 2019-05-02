@@ -37,6 +37,7 @@ class MongoReader(object):
           "getPropensityDataRequests"   :   self.add_propensity_data_requests,
           "getAsmiIcpData"              :   self.getAsmiIcpData,
           "getCrawledTimestamp"         :   self.getCrawledTimestamp,
+          "getSFDealsProductsData"      :   self.getSFDealsProductsData,
           "getCountryCityRegion"        :   self.getCountryCityRegion,
           "getSecPdfLink"               :   self.getSecPdfLink,
           "getAnnualReport"             :   self.getAnnualReport,

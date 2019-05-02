@@ -33,11 +33,11 @@ class Opportunity(object):
         self.mongo_obj = MongoGetStore()
         self.competitor_obj = Competitor()
 
-        # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
-        # production_client = MongoClient(uri)
-        # production_sfdc_database = production_client.predictive
-        # self.maroon_scores_collections = production_sfdc_database["maroonScore"]
-        self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
+        uri = "mongodb://ASMI:" + urllib.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
+        production_client = MongoClient(uri)
+        production_sfdc_database = production_client.ASMI
+        if production_sfdc_database.collection_names(): print("\t##### Connected to Production Server MongoDB #####")
+        self.maroon_scores_collections = production_sfdc_database["predictive"]
 
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]

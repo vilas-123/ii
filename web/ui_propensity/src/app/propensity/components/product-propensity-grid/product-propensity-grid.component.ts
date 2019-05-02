@@ -454,12 +454,12 @@ export class ProductPropensityGridComponent implements OnInit {
 
 
               if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
-                this.chartHasData = true;
+                this.chartHasData = false;
                 this.chartData = msg.product_propensity_grid;
                 this.chartData['flag'] = "propensity_grid";
                 this.productPropensityGridLoader = false;
               } else {
-                this.chartHasData = false;
+                this.chartHasData = true;
                 this.checkReqData('Product Propensity Grid');
                 // this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid'});
                 if (!this.common.isEmpty(msg.product_propensity_grid)

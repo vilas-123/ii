@@ -28,12 +28,24 @@ class KableSourceLogin(object):
         self.proxy_dict = GetProxyClass().getProxy()
         self.current_milli_time = lambda: int(round(time.time() * 1000))
         self.threshold = 3
-        self.params = {
-            'uid': 'sanjeev.nair2@tatacommunications.com',
-            'pwd': 'LightKable@123',
-            'rme': False
+        self.headers = {
+            "Connection": "keep-alive",
+            "Upgrade-Insecure-Requests": "1",
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.103 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
+            "Accept-Encoding": "gzip, deflate, br",
+            "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8"
         }
-        # self.base_url = "https://technology.globaldata.com/Account/GetBillingWithLogin/"
+        self.form_data = {
+            "Email": "sanjeev.nair2@tatacommunications.com",
+            "Password": "LightKable@123",
+            "RememberMe": "false"
+        }
+        self.params = {
+            "ReturnUrl": "https://technology.globaldata.com/"
+        }
+        self.base = "https://login.globaldata.com/Login/Index/technology?ReturnUrl=https%3A%2F%2Ftechnology.globaldata.com%2F"
+        self.home = "https://technology.globaldata.com/HomePage/Home"
         self.sleep_base = 1
         print "ACTIVE"
     
@@ -147,14 +159,12 @@ class KableSourceLogin(object):
                 status_valid = False
                 diary["timeout"] = diary["login_status"]["attempts"] * 30 + 60
                 try:
-                    # session.post(self.base_url, params = self.params, proxies = self.proxy_dict,timeout=diary["timeout"])
                     session = requests.Session()
-                    session.headers["User-Agent"] = "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:63.0) Gecko/20100101 Firefox/63.0"
-                    resp = session.get("https://technology.globaldata.com/",proxies = self.proxy_dict,timeout=diary["timeout"])
+                    session.headers = dict(self.headers)
+                    response = session.post(self.base,params = self.params,data = self.form_data,proxies = self.proxy_dict,timeout = diary["timeout"])
                     time.sleep(3)
-                    resp = session.post("https://technology.globaldata.com/Account/GetBillingWithLogin",params = self.params,proxies = self.proxy_dict,timeout=diary["timeout"])
+                    response = session.get(self.home,proxies = self.proxy_dict,timeout = diary["timeout"])
                     time.sleep(3)
-                    session.headers['Referer'] = 'https://technology.globaldata.com/HomePage/Index?ReturnUrl=/ict-client-prospector/Summary'
                 except Exception:
                     print traceback.format_exc()
                 status_valid = self.session_verifier(session,diary)
@@ -184,4 +194,3 @@ class KableSourceLogin(object):
 if __name__ == '__main__':
     # KableSourceLogin().login_interface()
     KableSourceLogin().gm_worker.work()
-    

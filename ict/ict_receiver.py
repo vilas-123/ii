@@ -149,7 +149,7 @@ class ICTReceiver():
             diary["crawl_status_list"] = []
             self.mongo_interface(instant, diary, module)
             
-        if (instant[module]["redis_data"] or instant["data_from_mongo"]):
+        if (instant[module]["redis_data"] or instant["data_from_mongo"]) and not (any(diary["crawl_status_list"]) or diary["crawl_sources"]) and not instant.get("feedback_flag", False):
             diary["receiver_to_sender_source"].append(module)
         else:
             diary["receiver_to_sender_source"] = []

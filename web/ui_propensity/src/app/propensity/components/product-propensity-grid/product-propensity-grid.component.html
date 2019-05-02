@@ -94,8 +94,8 @@
          <!-- ======================= propensity chart ================ -->
 
          <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
-         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" style="overflow:hidden" *ngIf="chartHasData">
-            <div class="ui segment in h-100 dark-blue-bg full-bg"  style="z-index: 1;" [ngClass]="{loading: productPropensityGridLoader}">
+         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="!chartHasData">
+            <div class="ui segment in h-100 dark-blue-bg full-bg"  style="overflow:hidden;" [ngClass]="{loading: productPropensityGridLoader}">
                 <div id="slideClick" class=" thumbnailShow h-100">
                     <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Affinity Matrix<span style="text-transform: none;font-size: 12px;padding-left: 20px;color: #7b70b4;">*Click on a product to see relevant actions to take</span></div>
 
@@ -237,6 +237,37 @@
             </div>
           </div>
         </div>
+
+        <!-- ======================= News section================ -->
+
+        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{hideThis: newHasData}">
+          <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" [ngClass]="{loading: newsLoader}" style="overflow:hidden">
+            <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open', 'newstag')">
+                <div class="card-header color-fff head-common-padd">News</div>
+                <div class="news-list"><div class="center-statement"> Checkout the latest buzz on this account </div></div>
+                <!-- <div class="menu-icon absolute forexpamd-top-right white"><i></i></div> -->
+                <div class="arrow bottom-left-0 absolute white " >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                    <defs>
+                      <style>
+                        .cls-1 {
+                          fill: #4c4c4c;
+                          fill-rule: evenodd;
+                        }
+                      </style>
+                    </defs>
+                    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                  </svg>
+                </div>
+            </div>
+            <div id="slideSection" class="slidehide">
+              <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(newstag,'close', 'newstag')">&times;</div>
+              <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
+            </div>
+          </div>
+
+        </div>
+
 
         <!-- ======================= Vendor Landscape ================ -->
 
@@ -459,8 +490,8 @@
     </div>
 
 </div>
-
-<div class="comanyinfo-section w-100" style="padding-bottom:80px">
+<!-----bottom request section currently hide----->
+<div class="comanyinfo-section w-100" style="padding-bottom:80px;display:none;">
     <div class="ui doubling stackable grid container" id="container" *ngIf="newDataReqArr">
       <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of newDataReqArr" >
           <div class="ui segment dark-blue-bg in small text-center " id="not-found-section">

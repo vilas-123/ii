@@ -27,6 +27,7 @@ class IntentData(object):
         self.cleaner_obj = Cleaner()
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.blended_intent_collection = mongo_conn["tata_sfdc_data"]["blended_intent"]
+        self.tata_company_search_sfdc = mongo_conn["tata_company_data"]["tata_company_search_sfdc"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("get_blended_intent",self.main)
@@ -99,12 +100,15 @@ class IntentData(object):
             mongo_list = []
             blended_dict = {}
             if json_data.get("icp_sender_call",False):
-                company_dict = {}
-                company_dict["SFAccounts_Id"] = json_data["sfdc_id"]
-                company_dict["SFAccounts_Name"] = json_data["account_name"]
-                company_dict["company_name"] = json_data["account_name"]
-                company_dict["stripped_name"] = self.cleaner_obj.synonymsMatch(json_data["account_name"], True)
-                company_dict["search_term"] = company_dict["stripped_name"]
+                company_dict = self.tata_company_search_sfdc.find_one({"SFAccounts_Id": json_data["sfdc_id"]}, {"_id":0})
+                if not company_dict:
+                    company_dict = {
+                        "SFAccounts_Id": json_data["sfdc_id"],
+                        "SFAccounts_Name": json_data["account_name"],
+                        "company_name": json_data["account_name"],
+                        "stripped_name": self.cleaner_obj.synonymsMatch(json_data["account_name"], True),
+                        "search_term": company_dict["stripped_name"]
+                        }
             else:
                 company_dict = json_data["company_data"][0]
             if company_dict:

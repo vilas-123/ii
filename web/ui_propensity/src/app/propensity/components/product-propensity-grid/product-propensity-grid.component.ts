@@ -85,6 +85,7 @@ export class ProductPropensityGridComponent implements OnInit {
   propensityinsights: any = [];
   HeadReq: Subscription;
   ictReq: Subscription;
+  newsReq: Subscription;
   charReq: Subscription;
   mqlData: any = {};
   mqlArr: any[];
@@ -112,6 +113,7 @@ export class ProductPropensityGridComponent implements OnInit {
     { name: 'Weekly Intent Chart', key: 'blended_intent', rating: '', comment: '' },
     { name: 'Marketing Campaigns', key: 'case_studies', rating: '', comment: '' },
     { name: 'Vendor Landscape', key: 'vendor_data', rating: '', comment: '' },
+    { name: 'News', key: 'recent_news', rating: '', comment: '' },
   ]
   SaveType: boolean = true;
   sendFeedBackArr = [];
@@ -125,6 +127,7 @@ export class ProductPropensityGridComponent implements OnInit {
   @ViewChild('weeklyTag') weeklyTag: ElementRef;
   @ViewChild('contracts_info_dataTag') contracts_info_dataTag: ElementRef;
   @ViewChild('marketingyTag') marketingyTag: ElementRef;
+  @ViewChild('newstag') newstag: ElementRef;
 
   currentId: string = '';
 
@@ -132,9 +135,12 @@ export class ProductPropensityGridComponent implements OnInit {
   dataReq: any;
   weeklyloader:boolean = true;
   ICTloader:boolean = true;
+  newsLoader:boolean = true;
   logoLoader:boolean = true;
   propensity_grid_insights = <any>[];
   showAffinityLegends = true;
+  allNewsData = <any>{};
+  newslist: any = [];
 
   productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'}];
 
@@ -154,6 +160,7 @@ export class ProductPropensityGridComponent implements OnInit {
   ngOnInit() {
     console.log("in propensity grid");
     let localData = <any>{};
+    this.allNewsData = {};
     localData = this.common.getLocalData(0);
     this.userType = localData.usertype;
 
@@ -324,6 +331,36 @@ export class ProductPropensityGridComponent implements OnInit {
             }
           });
 
+        //get newsData
+        this.newsReq = this.opSubscription = this.propensityService.getRecentDevelopmentData().subscribe(
+          (data: any) => {
+            let msg;
+              msg = Object.assign({},data);
+
+            if(!this.common.isEmpty(msg)
+              && !this.common.isEmpty(msg.recent_development_data)
+              && !this.common.isEmpty(msg.recent_development_data.company_data)
+              && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
+                let dataId = msg.account_id;
+                if(this.currentId == dataId){
+                  this.newsLoader = false;
+                  this.allNewsData = msg.recent_development_data.company_data.data;
+                  this.allNewsData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+                  this.newslist =  msg.recent_development_data.company_data.widget_data;
+                  this.checkReqData('News');
+                  this.newHasData = false;
+                }
+              } else {
+                this.newHasData = true;
+
+                //incomplete
+                this.toRequestSentDataArrFun({ name: 'News', key: 'recent_development_data', 'newArray': [] });
+
+                // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
+
+              }
+          }
+        );
 
         //get IctData data
         this.ictReq = this.opSubscription = this.propensityService.getIctData().subscribe(
@@ -417,12 +454,12 @@ export class ProductPropensityGridComponent implements OnInit {
 
 
               if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
-                this.chartHasData = true;
+                this.chartHasData = false;
                 this.chartData = msg.product_propensity_grid;
                 this.chartData['flag'] = "propensity_grid";
                 this.productPropensityGridLoader = false;
               } else {
-                this.chartHasData = false;
+                this.chartHasData = true;
                 this.checkReqData('Product Propensity Grid');
                 // this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid'});
                 if (!this.common.isEmpty(msg.product_propensity_grid)
@@ -627,10 +664,11 @@ export class ProductPropensityGridComponent implements OnInit {
 
   ngOnDestroy() {
 
-    if (this.HeadReq && this.ictReq && this.charReq) {
+    if (this.HeadReq && this.ictReq && this.charReq && this.newsReq) {
       this.HeadReq.unsubscribe();
       this.ictReq.unsubscribe();
       this.charReq.unsubscribe();
+      this.newsReq.unsubscribe();
     }
 
   }

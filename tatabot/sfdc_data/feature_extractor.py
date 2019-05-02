@@ -29,8 +29,6 @@ class FeatureExtractor(object):
         'more','after', 'than', 'who', 'what', 'this', 'above', 'since',
         'between', "it", "not", "no"]))
 
-        # if self.config["mongo_security_flag"] :
-            # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
         uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data

@@ -1,7 +1,7 @@
 from pymongo import MongoClient,DESCENDING
 import traceback
 import json
-import urllib
+import urllib.parse
 from datetime import datetime
 from python3_gearman import GearmanClient,GearmanWorker
 
@@ -18,12 +18,14 @@ class MongoReader(object):
             self.client = MongoClient()
         self.source_db = self.client["tata_company_data"]
         self.sfdc_db = self.client["tata_sfdc_data"]
-        # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
-        # production_client = MongoClient(uri)
-        # production_sfdc_database = production_client.predictive
-        # self.maroonScore_collection = production_sfdc_database["maroonScore"]
-        self.maroonScore_collection = self.sfdc_db["maroonScore"]
-        self.sfleads_collection = self.sfdc_db["SFLeads"]
+
+        uri = "mongodb://ASMI:" + urllib.parse.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
+        production_client = MongoClient(uri)
+        production_sfdc_database = production_client.ASMI
+        if production_sfdc_database.collection_names(): print("\tConnected to Production Server MongoDB")
+        self.maroonScore_collection = production_sfdc_database["predictive"]
+        self.sfleads_collection = production_sfdc_database["SFLeads"]
+
         self.operation_function_mapper = {
           "getCompanyData"              :   self.getCompanyData,
           "readRecentBlacklist"         :   self.readRecentBlacklist,
@@ -35,8 +37,8 @@ class MongoReader(object):
           "getPropensityDataRequests"   :   self.add_propensity_data_requests,
           "getAsmiIcpData"              :   self.getAsmiIcpData,
           "getCrawledTimestamp"         :   self.getCrawledTimestamp,
+          "getSFDealsProductsData"      :   self.getSFDealsProductsData,
           "getCountryCityRegion"        :   self.getCountryCityRegion,
-          "getICPALLDataCount"          :   self.getICPALLDataCount,
           "getSecPdfLink"               :   self.getSecPdfLink,
           "getAnnualReport"             :   self.getAnnualReport,
         }
@@ -55,7 +57,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return cursor
-    
+
     def getAnnualReport(self,event_data):
         response = {}
         try:
@@ -70,7 +72,7 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return response
-    
+
 
     def getCountryCityRegion(self,req_obj):
         records={}
@@ -318,25 +320,11 @@ class MongoReader(object):
     def getICPALLData(self,parameter_dict):
         response = []
         try:
-            source_collection = self.sfdc_db["icp_5000_accounts"]   #Actual
-            # source_collection = self.sfdc_db["243_Nikkei_Accounts_ICP_Parameters_06032019"]
-            response = list(source_collection.find({},{"_id":0}))
-            # response = list(source_collection.find({"segment":"Service Provider","suggested_products":{"$exists":True}},{"_id":0}))
-            # response = list(source_collection.find({"segment":"Service Provider","suggested_products":{"$exists":False}},{"_id":0}))
-            # response = list(source_collection.find({"segment":"MES"},{"_id":0}))
-            # response = list(source_collection.find({"segment":"GVS"},{"_id":0}))
-            # response = list(source_collection.find({"segment":"Next - Gen"},{"_id":0}))
-            # response = list(source_collection.find({"segment":"Enterprise"},{"_id":0}))
-        except Exception as e:
-            self.log_traceback(e)
-        return response
-
-    def getICPALLDataCount(self,parameter_dict):
-        response = 0
-        try:
-            source_collection = self.sfdc_db["icp_5000_accounts"]   #Actual
-            # source_collection = self.sfdc_db["243_Nikkei_Accounts_ICP_Parameters_06032019"]
-            response = source_collection.count()
+            source_collection = self.sfdc_db[parameter_dict["collection_name"]]
+            if parameter_dict["sheet_name"]:
+                response = list(source_collection.find({"sheet_name":parameter_dict["sheet_name"]},{"_id":0}))
+            else:
+                response = list(source_collection.find({},{"_id":0}))
         except Exception as e:
             self.log_traceback(e)
         return response
@@ -381,10 +369,14 @@ class MongoReader(object):
         data_dict = parameter_dict.get("data_dict",{})
         data_requests = {}
         try:
-            work_dict = data_dict["widget_data"] if data_dict.get("widget_data","") else data_dict
+            widget_keys = []
+            if parameter_dict.get("widget_key",""):
+                widget_keys.append(parameter_dict["widget_key"])
+            else:
+                widget_keys.extend(data_dict.keys())
             user_inputs_propensity = self.sfdc_db["propensity_user_inputs"]
             account_id = parameter_dict["account_id"]
-            filter_conditions = [{"$in": ["$$items.widget_key",list(work_dict.keys())]}]
+            filter_conditions = [{"$in": ["$$items.widget_key",list(widget_keys)]}]
             if parameter_dict["user_type"] != "analyst":
                 filter_conditions.append({"$eq": ["$$items.email", parameter_dict["email_id"]]})
             mongo_pipe = [

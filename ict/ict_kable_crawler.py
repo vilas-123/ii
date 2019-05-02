@@ -136,34 +136,43 @@ class IctKableCrawler(Helper):
         try:
             jsonFormat = {}
             jsonFormat_raw = {}
-            company_search_param = {
-                                        "DimensionIdNumber" : "",
-                                        "AppliedDimensions" : "",
-                                        "SearchTerms" : "",
-                                        "SearchByExactWord ": False,
-                                        "ExpandMore" : "",
-                                        "ReturnContracts" : False,
-                                        "PageNumber" : "",
-                                        "RecordsPerPage": "",
-                                        "SortKeyName": "",
-                                        "SortDirection": "",
-                                        "Filters ": "",
-                                        "CompareFilters ": "",
-                                        "EqlExpression": "",
-                                        "ItEventsRequired" : False,
-                                        "MyprospectorId" : "",
-                                        "GraphList" : False,
-                                        "SortDirection":"Descending",
-                                        "SortKeyName": "fITB_P",
-                                        "CompanyIds":company_id,
-                                        "CustomizedColumns": self.customised_cols 
-                                    }
-            intermediate_res = {}
-            companyName = companyName.lower()
-            company_search_param["SearchTerms"] = companyName
-            company_search_param["PageNumber"] = pageNo
-            _,status_code,intermediate_res = self.requestHandler("kable",self.company_search_link,30,{},company_search_param,True,True)
-            jsonFormat ,jsonFormat_raw= self.searchCompanyData(intermediate_res, companyName ,company_id, comp_id)
+            url = "https://technology.globaldata.com/ict-client-prospector/ProspectorDetails?Id=" + company_id
+            kable_req_obj = self.sourceSessionObject("kable")
+            response = kable_req_obj.post(url)
+            if response.status_code == 200:
+                jsonFormat_raw = response.json().get('Prospector',{})
+                for key in self.json_data:
+                    if key in jsonFormat_raw:
+                        jsonFormat.setdefault(key,self.json_data[key])['budget_numerical'] = jsonFormat_raw[key]
+
+            # company_search_param = {
+            #                             "DimensionIdNumber" : "",
+            #                             "AppliedDimensions" : "",
+            #                             "SearchTerms" : "",
+            #                             "SearchByExactWord ": False,
+            #                             "ExpandMore" : "",
+            #                             "ReturnContracts" : False,
+            #                             "PageNumber" : "",
+            #                             "RecordsPerPage": "",
+            #                             "SortKeyName": "",
+            #                             "SortDirection": "",
+            #                             "Filters ": "",
+            #                             "CompareFilters ": "",
+            #                             "EqlExpression": "",
+            #                             "ItEventsRequired" : False,
+            #                             "MyprospectorId" : "",
+            #                             "GraphList" : False,
+            #                             "SortDirection":"Descending",
+            #                             "SortKeyName": "fITB_P",
+            #                             "CompanyIds":company_id,
+            #                             "CustomizedColumns": self.customised_cols 
+            #                         }
+            # intermediate_res = {}
+            # companyName = companyName.lower()
+            # company_search_param["SearchTerms"] = companyName
+            # company_search_param["PageNumber"] = pageNo
+            # _,status_code,intermediate_res = self.requestHandler("kable",self.company_search_link,30,{},company_search_param,True,True)
+            # jsonFormat ,jsonFormat_raw= self.searchCompanyData(intermediate_res, companyName ,company_id, comp_id)
         except Exception as e:
             print "\n Error in ICT scrap : ", traceback.format_exc()
         return jsonFormat,jsonFormat_raw
@@ -214,7 +223,8 @@ class IctKableCrawler(Helper):
                     SFAccountName = str(company_dict[0].get('SFAccounts_Name',''))
                     if "company_name" in company_dict[0] and company_dict[0]['company_name']:
                         query_name = str(company_dict[0]['company_name']).lower().strip()
-                        source = "http://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
+                        # source = "http://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
+                        source = "https://technology.globaldata.com/prospector/details?id={}&p=1&r=20&key=fITB_P&order=Descending".format(company_id)
                     else:
                         source = "Kable"
                 print "company name :",query_name

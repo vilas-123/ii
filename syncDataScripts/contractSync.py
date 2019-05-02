@@ -5,34 +5,30 @@ import pdb
 from pymongo import MongoClient
 
 class ContractSync(object):
-    
+
     def __init__(self):
-        # with open("./web/config.json") as filename :
-            # self.config = json.load(filename)
-        # if self.config["mongo_security_flag"] :
-            # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
         uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
         self.client = MongoClient(uri)
 
         self.sfdc_database = self.client.tata_sfdc_data
-        
+
         #Temp collections
         self.temp_telecom_contracts = self.sfdc_database['temp_telecom_contracts']
         self.temp_it_contracts = self.sfdc_database['temp_it_contracts']
         self.temp_iot_development_companies = self.sfdc_database['temp_iot_development_companies']
-        
-        
+
+
         self.sfdc_database_weekly = self.client.tata_sfdc_data_weekly
         # self.gm_worker = gearman.GearmanWorker(['localhost:4730'])
         # self.gm_worker.register_task("syncDbCollections",self.run)
-    
+
     def fetchAllAccounts(self):
         accounts = []
         accounts += self.temp_iot_development_companies.distinct("Deploying Organisation")
         accounts += self.temp_it_contracts.distinct("Client name")
         accounts += self.temp_telecom_contracts.distinct("Client Name")
         return list(set(accounts))
-    
+
     def getRecords(self, collection, search_key,account_name):
         temp = []
         records = self.sfdc_database[collection].find({search_key: account_name})
@@ -40,7 +36,7 @@ class ContractSync(object):
             del record["_id"]
             temp.append(record)
         return temp
-        
+
     def getAllContracts(self, account_name):
         temp_dict = { "account_name" : account_name, "iot_deployment": [],
                 "it_contracts": [], "telecom_contracts": []}
@@ -48,10 +44,10 @@ class ContractSync(object):
         temp_dict["it_contracts"] =  self.getRecords("temp_it_contracts", "Client name", account_name)
         temp_dict["telecom_contracts"] =  self.getRecords("temp_telecom_contracts", "Client Name", account_name)
         return temp_dict
-        
+
     def insertContractRecord(self, record):
         result = self.sfdc_database["ContractsData"].insert(record)
-    
+
     def convertTelecomContracts(self):
         file_path = './ASMI_Internal/Contracts_IOT_Globaldata/Telecom_contract.xlsx'
         book = xlrd.open_workbook(file_path)
@@ -71,7 +67,7 @@ class ContractSync(object):
                 else:
                     data_dict[key.strip()] = value if value else None
             self.temp_telecom_contracts.insert_one(data_dict)
-    
+
     def convertITContracts(self):
         file_path = './ASMI_Internal/Contracts_IOT_Globaldata/ITContracts_sample.xls'
         book = xlrd.open_workbook(file_path)
@@ -106,12 +102,12 @@ class ContractSync(object):
             for key in key_list:
                 d[key.replace(":", "")] = df.iloc[i][key]
             self.temp_iot_development_companies.insert_one(d)
-    
+
     def convertExcelToTempCollections(self):
         self.convertITContracts()
         self.convertTelecomContracts()
         self.convertIOTDeploymentCompanies()
-        
+
     def deleteTempCollections(self):
         self.temp_telecom_contracts.drop()
         self.temp_it_contracts.drop()
@@ -127,7 +123,7 @@ class ContractSync(object):
         print ("done")
         print (len(account_list))
         self.deleteTempCollections()
-        
+
 if __name__ == '__main__':
     obj = ContractSync()
     obj.main()

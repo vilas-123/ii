@@ -36,6 +36,13 @@ class Propensity(object):
             try:
                 propensity_data["account_id"] = account_id
                 propensity_data["products_sold_data"] = self.geo_insights_obj.get_products_data(account_id, propensity_page=True)
+
+                # added this section to mask MRC entries from relationship_analysis widget
+                if propensity_data["products_sold_data"]:
+                    access_info = self.mongo_obj.handle_account_access(json_data, [{"account_id": account_id}])
+                    propensity_data["products_sold_data"]["access"] = access_info[0].get("account_access", True) if access_info else False
+                ##########################################################################
+
                 propensity_data["header_data"] = {
                     "account_name": self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1,"_id":0})["Name"],
                     "lob_names": self.get_products_lob(account_id),
@@ -129,13 +136,14 @@ class Propensity(object):
                     "ppt_found": False,
                     "feedback_flag": data_dict.get("feedback_flag", False),
                     "query": data_dict.get("query",""),
-                    "page": "propensity_page",
+                    # "page": "propensity_page",
                     "email_id": json_data["email_id"],
                     "user_type": json_data["user_type"],
                     "redirect_page_data": propensity_data,
                     "redirect_page_name": "propensity_page"
                     }
                 self.gm_client.submit_job("tata_ict", json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("tata_recent_development", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("icp_prediction_receiver", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("marketing_touch", json.dumps(data_to_send), background=True)
                 print "Call to ict and marketing_touch worker | ICP worker"

@@ -6,26 +6,22 @@ import six
 from pymongo import MongoClient
 
 class PopSync(object):
-    
+
     def __init__(self):
-        # with open("./web/config.json") as filename :
-            # self.config = json.load(filename)
-        # if self.config["mongo_security_flag"] :
-            # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
         uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data
-        
+
         #temp collections
         self.temp_izo_pop = self.sfdc_database['temp_IZO_PoP_collection']
         self.temp_gvpn_pop = self.sfdc_database['temp_GVPN_PoP_collection']
         # self.temp_gvpn_nni = self.sfdc_database['temp_GVPN_NNI_collection']
         # self.temp_airport_nodes = self.sfdc_database['temp_airport_nodes_collection']
         self.temp_collections = ["temp_IZO_PoP_collection", "temp_GVPN_PoP_collection"]
-        
+
         self.temp_pop_info = self.sfdc_database['temp_PoPInfo']
         self.pop_info = self.sfdc_database['PoPInfo']
-        
+
     def convertAirportNodes(self, worksheet):
         key_list = [key.value for key in worksheet.row(7) if key.value != '']
         record_list = [[cell.value for cell in worksheet.row(j)] for j in range(8, worksheet.nrows)]
@@ -36,7 +32,7 @@ class PopSync(object):
                 d[key.strip()] = value if value else None
             self.temp_airport_nodes.insert_one(d)
 
-        
+
     def convertGVPNNNI(self, worksheet):
         key_list = [key.value for key in worksheet.row(4) if key.value != '']
         record_list = [[cell.value for cell in worksheet.row(j)] for j in range(5, 23)]
@@ -51,7 +47,7 @@ class PopSync(object):
                 else:
                     d[key.strip()] = value if value else None
             self.temp_gvpn_nni.insert_one(d)
-        
+
     def convertIZOPoP(self, worksheet):
         key_list = [key.value for key in worksheet.row(0) ]
         key_list[1] = 'Data Center'
@@ -71,7 +67,7 @@ class PopSync(object):
                 d['Service Provider'].append('Equinix Cloud Exchange')
             self.temp_izo_pop.insert_one(d)
 
-    
+
     def convertGVPNPoP(self, worksheet):
         key_list = [key.value for key in worksheet.row(0) if key.value != '']
         record_list = [[cell.value for cell in worksheet.row(j)] for j in range(1, worksheet.nrows)]
@@ -80,16 +76,16 @@ class PopSync(object):
             for key, value in zip(key_list, each):
                 d[key.strip()] = value if value else None
             self.temp_gvpn_pop.insert_one(d)
-    
+
     def convertMain(self):
         file_path = './ASMI_Internal/POP Information/Copy of TCL MPLS POP List v 7.6 - Mar\'16.xlsx'
         book = xlrd.open_workbook(file_path)
-        
+
         worksheet1 = book.sheet_by_name('GVPN PoP List')
         worksheet2 = book.sheet_by_name('GVPN NNI List')
         worksheet3 = book.sheet_by_name('IZO PoP list')
         worksheet4 = book.sheet_by_name('Airport Connect Nodes List')
-        
+
         return worksheet1, worksheet2, worksheet3, worksheet4
 
     def convertExcelToTempCollections(self):
@@ -98,7 +94,7 @@ class PopSync(object):
         self.convertGVPNPoP(worksheet_gvpn_pop)
         # self.convertGVPNNNI(worksheet_gvpn_nni)
         # self.convertAirportNodes(worksheet_airport)
-    
+
     def countryCode(self,country = ''):
         code = ''
         country = country.strip().title().replace("*","")
@@ -131,9 +127,9 @@ class PopSync(object):
             except:
                 code = pycountry.countries.get(common_name=country).alpha_2
         return code
-    
-    
-    
+
+
+
     def processTeamCollections(self):
         records = self.temp_gvpn_pop.find()
         for record in records:
@@ -143,7 +139,7 @@ class PopSync(object):
                 for k,v in six.iteritems(record):
                     if k in ["GVPN", "Priority Ethernet", "EAS Service Gateways", "TP Ready", "VPLS"] and v in ["YES", "YES, special price!!!","Limited"]:
                         temp_data["services"].append(k)
-                    
+
                 self.temp_pop_info.insert_one(temp_data)
             else:
                 print (record)
@@ -153,21 +149,21 @@ class PopSync(object):
             temp_data = { "type": "IZO_PoP",  "services": record["Service Provider"] , "country_code": ""}
             temp_data["country_code"] = self.countryCode(record["IZO Private Sites"])
             self.temp_pop_info.insert_one(temp_data)
-    
+
     def deleteTempCollections(self):
         self.temp_izo_pop.drop()
         self.temp_gvpn_pop.drop()
         # self.temp_gvpn_nni.drop()
         # self.temp_airport_nodes.drop()
         self.temp_pop_info.drop()
-    
+
     def groupCountries(self):
         data = list(self.temp_pop_info.find())
         countries,products = [],[]
         for each in data:
             countries.append(each["country_code"])
             products.append(each["type"])
-        
+
         for p in set(products):
             for c in set(countries):
                 temp_data = {}
@@ -182,7 +178,7 @@ class PopSync(object):
                     self.pop_info.insert_one(temp_data)
         # self.pop_info.aggregate([
         #     {"$group":
-        #         {"_id" : {"country_code" : "$country_code","type" : "$type"},"services": { "$push": "$services" },"country_code" : {"$first":"$country_code"},"type" : {"$first":"$type"}}         
+        #         {"_id" : {"country_code" : "$country_code","type" : "$type"},"services": { "$push": "$services" },"country_code" : {"$first":"$country_code"},"type" : {"$first":"$type"}}
         #     },
         #     {"$addFields":
         #         {"services":{ "$reduce":{ "input":"$services","initialValue":[],"in":{"$setUnion":["$$value","$$this"]}}}}
@@ -191,10 +187,10 @@ class PopSync(object):
         #         {"_id" : 0 ,"country_code" : 1,"type" : 1,"services" : 1}},
         #     { "$out" : "PoPInfo_v2"}
         # ])
-                        
-            
-        
-        
+
+
+
+
     def main(self):
         self.convertExcelToTempCollections()
         self.processTeamCollections()

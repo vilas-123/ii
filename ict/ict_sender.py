@@ -393,17 +393,18 @@ class IctSender(object):
                             self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
                             print "\tCall to opportunity_page_accumulator"
                         else:
-                            if json_data.get("page","") == "propensity_page":
-                                print "\tCall sent to get data requests"
+                            if json_data.get("redirect_page_name","") == "propensity_page":
+                                print "\tCall sent to get data requests | Propensity Page"
                                 ui_data["account_id"] = socket_data["company_data"][0].get("SFAccounts_Id","") if socket_data.get("company_data",[]) else ""
                                 ui_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                                     "operation":"getPropensityDataRequests",
                                     "account_id": json_data["company_data"][0]["SFAccounts_Id"],
                                     "email_id": json_data["email_id"],
                                     "user_type": json_data["user_type"],
+                                    "widget_key": "total_ict_expenditure",
                                     "data_dict": ui_data,
                                     }),background=False).result)
-                            socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
+                            socketIO.emit('tata_ict', {'ict_data': ui_data, "sId": each_socket_id})
                             print "::::::::::::::Response to Platform:::::::::::::::"
                             if (endmost or receiver_to_sender) and not skip_receiver_to_sender:
                                 heatmap_dict = {

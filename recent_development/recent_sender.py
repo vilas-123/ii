@@ -346,6 +346,17 @@ class Helper(object):
                     }
                     self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
                     print "\tCall to opportunity_page_accumulator"
+                elif each_instant.get("redirect_page_name", "") == "propensity_page":
+                    data_to_ui["account_id"] = each_instant["company_data"][0].get("SFAccounts_Id","") if each_instant.get("company_data",[]) else ""
+                    data_to_ui = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                        "operation":"getPropensityDataRequests",
+                        "account_id": each_instant["company_data"][0].get("SFAccounts_Id",""),
+                        "email_id": each_instant["email_id"],
+                        "user_type": each_instant["user_type"],
+                        "widget_key": "recent_development",
+                        "data_dict": data_to_ui,
+                        }),background=False).result)
+                    socketIO.emit("tata_recent_development", data_to_ui)
                 else:
                     socketIO.emit("tata_recent_development", data_to_ui)
                     print "---------PLATFORM CALL----------"

@@ -136,13 +136,14 @@ class Propensity(object):
                     "ppt_found": False,
                     "feedback_flag": data_dict.get("feedback_flag", False),
                     "query": data_dict.get("query",""),
-                    "page": "propensity_page",
+                    # "page": "propensity_page",
                     "email_id": json_data["email_id"],
                     "user_type": json_data["user_type"],
                     "redirect_page_data": propensity_data,
                     "redirect_page_name": "propensity_page"
                     }
                 self.gm_client.submit_job("tata_ict", json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("tata_recent_development", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("icp_prediction_receiver", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("marketing_touch", json.dumps(data_to_send), background=True)
                 print "Call to ict and marketing_touch worker | ICP worker"

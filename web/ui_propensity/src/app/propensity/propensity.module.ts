@@ -37,4 +37,4 @@ import { TruncateModule } from 'ng2-truncate';
     PropensityHomeComponent
   ]
 })
-export class PropensityModule { } 
+export class PropensityModule { }

@@ -34,7 +34,7 @@
 
         <ng-select class="W-100" [items]="fitersObj[filters]"
           [virtualScroll]="true"
-          [(ngModel)]="fitersObj[i]"
+          [(ngModel)]="filterValueList[i]"
           (change)="changedMainValue('second call', filters)">
         </ng-select>
     </div>

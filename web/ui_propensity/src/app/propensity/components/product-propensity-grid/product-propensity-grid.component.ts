@@ -146,6 +146,14 @@ export class ProductPropensityGridComponent implements OnInit {
 
   catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present'];
 
+  swotData:any;
+  ShowswotData:boolean = false;
+  swothasdata:boolean = false;
+
+  locationHasData:boolean = false;
+  mapData : any = {};//to show map
+  showLocationData:boolean = false;
+
   constructor(
     private scrollService: ScrollToService,
     private propensityService: ProductPropensityGridService,
@@ -361,6 +369,54 @@ export class ProductPropensityGridComponent implements OnInit {
               }
           }
         );
+
+        //get location map data
+        this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
+            (data: any)  => {
+              let msg;
+            msg = Object.assign({},data);
+                  this.mapData = {};
+                 if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.geographic_presence_data) && !this.common.isEmpty(msg.geographic_presence_data.company_data_v2)){
+                  let dataId = msg.account_id;
+                  if(this.currentId == dataId){
+                    this.mapData.key = "";
+                    this.mapData.data = msg.geographic_presence_data['company_data_v2'];
+                    this.showLocationData = true;
+                    this.checkReqData('Geographic Presence');
+                  }
+                 }else {
+                    this.mapData.key = "";
+                    this.mapData.data = [];
+                    this.showLocationData = true;
+                    this.locationHasData = true;
+                    this.toRequestSentDataArrFun({ name: 'Geographic Presence', key: 'geographic_presence_data', 'newArray': [] });
+
+                 }
+             }
+          );
+
+        //to get SWOT data
+        this.opSubscription = this.companyDetailsService.getSwotData().subscribe((data: any)  => {
+          console.log("swotdata=========",data);
+          let msg;
+          msg = Object.assign({},data);
+            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
+              let dataId = msg.account_id;
+              if(this.currentId == dataId){
+                this.swotData = msg.company_data;
+                this.ShowswotData = true;
+                this.swothasdata = false;
+                this.checkReqData('SWOT Analysis');
+              }
+            } else {
+              this.swothasdata = true;
+              this.ShowswotData = true;
+
+              //incomplete
+              this.toRequestSentDataArrFun({ name: 'SWOT Analysis', key: 'swotData', 'newArray': [] });
+
+            }
+        });
 
         //get IctData data
         this.ictReq = this.opSubscription = this.propensityService.getIctData().subscribe(

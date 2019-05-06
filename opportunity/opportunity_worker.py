@@ -447,7 +447,7 @@ class Opportunity(object):
                         }
                     }
                 }
-                ]))
+                ],allowDiskUse=True))
             if mongo_doc:
                 predictions = mongo_doc[0]["product_list"]
                 for each in predictions:

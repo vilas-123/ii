@@ -97,8 +97,8 @@ class IntentData(object):
             "Voice": "Media"
         }
         try:
-            mongo_list = []
             blended_dict = {}
+            recent_end_dates = sorted(self.blended_intent_collection.distinct("end_date"), key=lambda x:datetime.strptime(x,"%d-%b-%Y"), reverse=True)
             if json_data.get("icp_sender_call",False):
                 company_dict = self.tata_company_search_sfdc.find_one({"SFAccounts_Id": json_data["sfdc_id"]}, {"_id":0})
                 if not company_dict:
@@ -112,29 +112,38 @@ class IntentData(object):
             else:
                 company_dict = json_data["company_data"][0]
             if company_dict:
-                matched_docs = []
-                #account_id_c = instant["account_id"]
-                account_id_c = self.sfaccounts_collection.find_one({"Id": company_dict["SFAccounts_Id"]},{"Account_ID__c":1,"_id":0})["Account_ID__c"]
-                matched_docs = list(self.blended_intent_collection.find({"ID": account_id_c}))
-                if matched_docs: print "\tMatched by account_id_c"
-                if not matched_docs:
-                    matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(company_dict['SFAccounts_Name']) + r"$", "$options":"i"}}))
-                if not matched_docs:
-                    comp_name = self.get_matched_company_name(company_dict)
-                    if comp_name:
-                        print "\tMatched Name: ", comp_name
-                        matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}}))
-                if matched_docs:
-                    map(lambda d: self.delId(d,mongo_list),matched_docs)
-                    sorted_dates = sorted(map(lambda x:x.split(" to ")[1], matched_docs[0]['Weekly_Status'].keys()), key=lambda x:datetime.strptime(x,"%d-%b-%Y"))
-                    first_date = datetime.strftime(datetime.strptime(sorted_dates[0],"%d-%b-%Y")-timedelta(days=7),"%d-%b-%Y")
-                    sorted_dates.insert(0,first_date)
-                    sorted_dates = map(lambda x: datetime.strftime(datetime.strptime(x,"%d-%b-%Y"),"%d-%b-%y"), sorted_dates)
-                    result = [a[0] for a in itertools.groupby(mongo_list)]
-                    for d in result:
-                        d = self.agent3_intent_obj.dates_to_week(d)
-                        d["sorted_dates"] = sorted_dates
-                        blended_dict.setdefault(d['Intent_Category'].strip(),{}).setdefault(d['Intent_Topic'],[]).append(d)
+                for end_date in recent_end_dates:
+                    matched_docs = []
+                    mongo_list = []
+                    #account_id_c = instant["account_id"]
+                    account_id_c = self.sfaccounts_collection.find_one({"Id": company_dict["SFAccounts_Id"]},{"Account_ID__c":1,"_id":0})["Account_ID__c"]
+                    matched_docs = list(self.blended_intent_collection.find({"end_date":end_date, "ID": account_id_c}))
+                    if matched_docs: print "\tMatched by account_id_c"
+                    if not matched_docs:
+                        matched_docs = list(self.blended_intent_collection.find({"end_date":end_date, "Account_Name": {"$regex": r"^" + re.escape(company_dict['SFAccounts_Name']) + r"$", "$options":"i"}}))
+                    if not matched_docs:
+                        comp_name = self.get_matched_company_name(company_dict)
+                        if comp_name:
+                            print "\tMatched Name: ", comp_name
+                            matched_docs = list(self.blended_intent_collection.find({"end_date":end_date, "Account_Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}}))
+
+                    if matched_docs:
+                        map(lambda d: self.delId(d,mongo_list),matched_docs)
+                        sorted_dates = sorted(map(lambda x:x.split(" to ")[1], matched_docs[0]['Weekly_Status'].keys()), key=lambda x:datetime.strptime(x,"%d-%b-%Y"))
+                        first_date = datetime.strftime(datetime.strptime(sorted_dates[0],"%d-%b-%Y")-timedelta(days=7),"%d-%b-%Y")
+                        sorted_dates.insert(0,first_date)
+                        sorted_dates = map(lambda x: datetime.strftime(datetime.strptime(x,"%d-%b-%Y"),"%d-%b-%y"), sorted_dates)
+                        result = [a[0] for a in itertools.groupby(mongo_list)]
+                        for d in result:
+                            d = self.agent3_intent_obj.dates_to_week(d)
+                            d["sorted_dates"] = sorted_dates
+                            blended_dict.setdefault(d['Intent_Category'].strip(),{}).setdefault(d['Intent_Topic'],[]).append(d)
+
+                    if blended_dict:
+                        print "\tFound data for ", end_date
+                        break
+                    else:
+                        print "\tIntent data not found: ", end_date
 
                 if not blended_dict:
                     print "#"*10,"Getting intent data from Agent3","#"*10

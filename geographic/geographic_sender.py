@@ -524,6 +524,19 @@ class GeographicSender(object):
                 if each_instant.get("redirect_page_name", "") == "opportunity_page":
                     self.gm_client.submit_job("geography_insights", json.dumps(data_for_opp), background=True)
                     print "\tCall to geography insights worker for opportunity page."
+                elif each_instant.get("redirect_page_name", "") == "propensity_page":
+                    platform_data["geographic_presence_data"]["company_data_v2"] = self.geo_insights_obj.get_company_locations(data_for_opp)
+                    platform_data["account_id"] = each_instant["company_data"][0].get("SFAccounts_Id","") if each_instant.get("company_data",[]) else ""
+                    platform_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                        "operation":"getPropensityDataRequests",
+                        "account_id": each_instant["company_data"][0].get("SFAccounts_Id",""),
+                        "email_id": each_instant["email_id"],
+                        "user_type": each_instant["user_type"],
+                        "widget_key": "geographic_presence",
+                        "data_dict": platform_data,
+                        }),background=False).result)
+                    socketIO.emit('tata_geographic_presence', platform_data)
+                    print "######## Data emitted to propensity page #########"
                 else:
                     platform_data["geographic_presence_data"]["company_data_v2"] = self.geo_insights_obj.get_company_locations(data_for_opp)
                     socketIO.emit('tata_geographic_presence', platform_data)

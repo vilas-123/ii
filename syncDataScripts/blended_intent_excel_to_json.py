@@ -15,6 +15,8 @@ class BlendedIntent(object):
     def __init__(self):
         self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.collection = self.client["tata_sfdc_data"]['blended_intent']
+        self.re_pattern = '((\d{1,2})\s?\s?(Jan(:?uary)?|Feb(:?ruary)?|Mar(:?ch)?|Apr(:?il)?|May|Jun(:?e)?|Jul(:?y)?|Aug(:?ust)?|Sep(:?tember)?|Oct(:?ober)?|Nov(:?ember)?|Dec(:?ember)?))(\s?(to|-)\s?)((\d{1,2})\s?\s?(Jan(:?uary)?|Feb(:?ruary)?|Mar(:?ch)?|Apr(:?il)?|May|Jun(:?e)?|Jul(:?y)?|Aug(:?ust)?|Sep(:?tember)?|Oct(:?ober)?|Nov(:?ember)?|Dec(:?ember))?)'
+
 
     def getIntentMappingDict(self,file_name):
         workbook = xlrd.open_workbook(file_name)
@@ -92,26 +94,33 @@ class BlendedIntent(object):
             print "Error in get_week_list:\n", traceback.format_exc(),e
         return week_list
 
-    def main(self,):
-
-        # *************************** UPDATE ***************************
-        file_name = raw_input("Enter full file path: ")
-        start_date = datetime.strptime(raw_input("Enter start_date (01-Jan-2019) : "), "%d-%b-%Y")
-        end_date = datetime.strptime(raw_input("Enter end_date (01-Feb-2019) : "), "%d-%b-%Y")
-        # weekly_field = datetime.strftime(start_date,"%d%b") + " -  " + datetime.strftime(end_date,"%d%b")
-        weekly_field = datetime.strftime(start_date,"%d %b") + " - " + datetime.strftime(end_date,"%d %b")
-        week_list = self.get_week_list(start_date, end_date)
-        # common_key = ["Account Name", "Domain", "Tracked", "Account ID", "Account RTM", "Region Owner", "HQ Country", "HQ Region", "Project ID", "Intent Category", "Intent Topic",'Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
+    def main(self,file_name):
+        xls_file = pd.ExcelFile(file_name)
+        df = xls_file.parse("Intent Report")
+        column_name_list = list(df.columns)
+        for col in column_name_list:
+           date_str = re.search(self.re_pattern,str(col).strip())
+           if date_str:
+            weekly_field = str(col).strip()
+            break
+        if date_str:
+            delimiter = date_str.group(15)
+            start_day = str(date_str.group(2))
+            start_month = str(date_str.group(3))
+            end_day = str((date_str.group(18)))
+            end_month = str((date_str.group(19)))
+            current_year  = datetime.today().year
+            start_date = datetime.strptime(start_day+"-"+start_month+"-"+str(current_year), "%d-%b-%Y")
+            end_date = datetime.strptime(end_day+"-"+end_month+"-"+str(current_year), "%d-%b-%Y")
+        week_list = self.get_week_list(start_date,end_date)
         common_key = ["Account Name", "Domain", "Account ID", "Account RTM", "Region Owner", "HQ Country", "HQ Region", "Project ID", "Intent Category", "Intent Topic",'Category', u'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
         # ***************************        ***************************
         try:
             if week_list:
-                start_date = week_list[0].split('to')[0]
-                end_date = week_list[-1].split('to')[-1]
+                start_date = week_list[0].split('to')[0].strip()
+                end_date = week_list[-1].split('to')[-1].strip()
             else: start_date,end_date="",""
 
-            xls_file = pd.ExcelFile(file_name)
-            df = xls_file.parse("Intent Report")
             df = df.fillna('')
             df = self.removeEmptyRowSColumns(df)
 
@@ -158,7 +167,6 @@ class BlendedIntent(object):
 
             df_Main = df_main[[update_key.get(each,each) for each in common_key]]
             Main = df_Main.to_dict('index')
-
             intent_dict = self.getIntentMappingDict(file_name)
             # All_Accounts = self.getAllAccounts(xls_file)
             for key,values in Main.items():
@@ -175,6 +183,7 @@ class BlendedIntent(object):
                 temp['Response'] = intent_dict.get(values['Final_Category'].strip(),{})
                 temp['start_date'] = start_date
                 temp['end_date'] = end_date
+                temp['file_name'] = file_name
                 for each_category in values.get('Intent_Category','').split(','):
                     temp['Intent_Category'] = each_category
                     if '_id' in temp: del temp['_id']
@@ -183,6 +192,7 @@ class BlendedIntent(object):
         except Exception as e:
             print  "Error", traceback.format_exc(),e
         print "Done"
+        return ""
 
 
 if __name__ == '__main__':

@@ -46,12 +46,19 @@ class MarketingWorker(object):
         self.check_data(True)
 
     def get_stage_mapping(self):
-        opp_mapping = self.opportunity_obj.stage_mapping
-        opp_stage_mapping = {}
-        for k,v in opp_mapping.items():
-            opp_stage_mapping.setdefault(v,[]).append(k)
-        sfdeals_stage_mapping = dict(map(lambda x:(x.lower().replace(u"\u2013", "-"),x), self.sfdeals_collection.distinct('StageName')))
-        final_stage_mapping = dict(map(lambda x:(x[0],map(lambda y:sfdeals_stage_mapping.get(y,y), x[1])), opp_stage_mapping.items()))
+        final_stage_mapping = {}
+        distinct_stagenames = self.sfdeals_collection.distinct('StageName')
+        for each in distinct_stagenames:
+            updated_stage = self.opportunity_obj.get_updated_stage(each)
+            if updated_stage:
+                final_stage_mapping.setdefault(updated_stage.replace("_", " "),[]).append(each)
+            else:
+                print "Stage Not Mapped ===>", each
+        # opp_stage_mapping = {}
+        # for k,v in opp_mapping.items():
+        #     opp_stage_mapping.setdefault(v,[]).append(k)
+        # sfdeals_stage_mapping = dict(map(lambda x:(x.lower().replace(u"\u2013", "-"),x), self.sfdeals_collection.distinct('StageName')))
+        # final_stage_mapping = dict(map(lambda x:(x[0],map(lambda y:sfdeals_stage_mapping.get(y,y), x[1])), opp_stage_mapping.items()))
         return final_stage_mapping
 
     def getIcpFitment(self):

@@ -405,6 +405,8 @@ class IctSender(object):
                                     "data_dict": ui_data,
                                     }),background=False).result)
                             socketIO.emit('tata_ict', {'ict_data': ui_data, "sId": each_socket_id})
+                            if json_data["company_data"][0].get("SFAccounts_Id",""):
+                                self.mongo_obj.source_db["account_enrichment"].update_many({"SFAccounts_Id":json_data["company_data"][0]["SFAccounts_Id"]},{"$set":{"ict_data":ui_data["company_data"]}})
                             print "::::::::::::::Response to Platform:::::::::::::::"
                             if (endmost or receiver_to_sender) and not skip_receiver_to_sender:
                                 heatmap_dict = {
@@ -425,7 +427,7 @@ class IctSender(object):
                                 print ":::::::::::::::::Call to Heatmap::::::::::::::::::"
 
                 if (endmost or receiver_to_sender) and not skip_receiver_to_sender and comp_id and json_data["channel"] == 'ui':
-                    data_status = True if data_Visualize_dict else False
+                    data_status = True if filter(None,(data_Visualize_dict.values())) else False
                     coverage_data= {'query':json_data.get('query',''),'company_id': comp_id,"company_name" : original_company_name,'tab':'ict','data_status': data_status,'channel' : 'ui'}
                     if json_data.get('company_coverage',False) :
                         coverage_data['channel'] ='coverage'

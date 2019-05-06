@@ -7,7 +7,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SharepointAssetsComponent } from './components/sharepoint-assets/sharepoint-assets.component';
 import { RecommendationsComponent } from './components/recommendations/recommendations.component';
-import { SWOTAnalysiComponent } from './components/swotanalysi/swotanalysi.component';
+// import { SWOTAnalysiComponent } from './components/swotanalysi/swotanalysi.component';
 import { SharedModule } from '../shared/shared.module';
 import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
 import { TotalRevenueComponent } from './components/total-revenue/total-revenue.component';
@@ -16,7 +16,7 @@ import {SuiModule} from 'ng2-semantic-ui';
 import { FormsModule } from '@angular/forms'
 
 @NgModule({
-  imports: [ 
+  imports: [
     CommonModule,
     CompanyDetailsRoutingModule,
     BrowserModule,
@@ -33,7 +33,7 @@ import { FormsModule } from '@angular/forms'
     TotalRevenueComponent,
     SharepointAssetsComponent,
     RecommendationsComponent,
-    SWOTAnalysiComponent,
+    // SWOTAnalysiComponent,
   ]
 })
 export class CompanyDetailsModule { }

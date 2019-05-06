@@ -238,96 +238,6 @@
           </div>
         </div>
 
-        <!-- ======================= News section================ -->
-
-        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{hideThis: newHasData}">
-          <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" [ngClass]="{loading: newsLoader}" style="overflow:hidden">
-            <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open', 'newstag')">
-                <div class="card-header color-fff head-common-padd">News</div>
-                <div class="news-list"><div class="center-statement"> Checkout the latest buzz on this account </div></div>
-                <!-- <div class="menu-icon absolute forexpamd-top-right white"><i></i></div> -->
-                <div class="arrow bottom-left-0 absolute white " >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
-                    <defs>
-                      <style>
-                        .cls-1 {
-                          fill: #4c4c4c;
-                          fill-rule: evenodd;
-                        }
-                      </style>
-                    </defs>
-                    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
-                  </svg>
-                </div>
-            </div>
-            <div id="slideSection" class="slidehide">
-              <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(newstag,'close', 'newstag')">&times;</div>
-              <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- ======================= SWAT analysi section================ -->
-
-        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{hideThis: swothasdata}">
-          <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !ShowswotData}">
-              <div id="slideClick" class=" thumbnailShow h-100 pointer " (click)="expandanim(swottag,'open', 'swottag')">
-                  <div class="card-header color-fff head-common-padd">SWOT Analysis</div>
-                  <div class="news-list"><div class="center-statement">View insights on key company attributes</div></div>
-                  <div class="arrow bottom-left-0 absolute white " >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
-                      <defs>
-                        <style>
-                          .cls-1 {
-                            fill: #4c4c4c;
-                            fill-rule: evenodd;
-                          }
-                        </style>
-                      </defs>
-                      <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
-                    </svg>
-                  </div>
-              </div>
-              <div id="slideSection" class="slidehide companyinfo-news">
-                <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(swottag,'close', 'swottag')">&times;</div>
-                <app-swotanalysi [swotData]="swotData"></app-swotanalysi>
-              </div>
-          </div>
-
-        </div>
-
-        <!-- ======================= Geo section================ -->
-        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{hideThis: locationHasData}">
-            <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !showLocationData}" style="overflow:hidden">
-                <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag')">
-                    <div class="card-header color-fff head-common-padd">Geographical Presence</div>
-                    <div class="news-list"><div class="center-statement">View company footprint across the globe.</div></div>
-                    <!-- <div class="menu-icon absolute forexpamd-top-right white"><i></i></div> -->
-                    <div class="arrow bottom-left-0 absolute white " >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
-                        <defs>
-                          <style>
-                            .cls-1 {
-                              fill: #4c4c4c;
-                              fill-rule: evenodd;
-                            }
-                          </style>
-                        </defs>
-                        <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
-                      </svg>
-                    </div>
-                </div>
-                <div id="slideSection" class="slidehide companyinfo-news">
-                  <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(Geographicaltag,'close', 'Geographicaltag')">&times;</div>
-                  <div class="card-header color-black head-common-padd"><span class="color-light-red">Geographical Presence</span></div>
-                  <div class="w-100 text-center" style="border: 1px solid #eff0f5;    background: #eff0f5 !important; border-radius: 4px;">
-                    <app-map class="h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
-                  </div>
-                </div>
-              </div>
-          </div>
-
 
         <!-- ======================= Vendor Landscape ================ -->
 
@@ -545,7 +455,95 @@
           </div>
         </div>
 
+        <!-- ======================= News section================ -->
 
+        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{hideThis: newHasData}">
+          <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" [ngClass]="{loading: newsLoader}" style="overflow:hidden">
+            <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open', 'newstag')">
+                <div class="card-header color-fff head-common-padd">News</div>
+                <div class="news-list"><div class="center-statement"> Checkout the latest buzz on this account </div></div>
+                <!-- <div class="menu-icon absolute forexpamd-top-right white"><i></i></div> -->
+                <div class="arrow bottom-left-0 absolute white " >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                    <defs>
+                      <style>
+                        .cls-1 {
+                          fill: #4c4c4c;
+                          fill-rule: evenodd;
+                        }
+                      </style>
+                    </defs>
+                    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                  </svg>
+                </div>
+            </div>
+            <div id="slideSection" class="slidehide">
+              <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(newstag,'close', 'newstag')">&times;</div>
+              <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ======================= SWAT analysi section================ -->
+
+        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{hideThis: swothasdata}">
+          <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !ShowswotData}">
+              <div id="slideClick" class=" thumbnailShow h-100 pointer " (click)="expandanim(swottag,'open', 'swottag')">
+                  <div class="card-header color-fff head-common-padd">SWOT Analysis</div>
+                  <div class="news-list"><div class="center-statement">View insights on key company attributes</div></div>
+                  <div class="arrow bottom-left-0 absolute white " >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                      <defs>
+                        <style>
+                          .cls-1 {
+                            fill: #4c4c4c;
+                            fill-rule: evenodd;
+                          }
+                        </style>
+                      </defs>
+                      <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                    </svg>
+                  </div>
+              </div>
+              <div id="slideSection" class="slidehide companyinfo-news">
+                <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(swottag,'close', 'swottag')">&times;</div>
+                <app-swotanalysi [swotData]="swotData"></app-swotanalysi>
+              </div>
+          </div>
+
+        </div>
+
+        <!-- ======================= Geo section================ -->
+        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{hideThis: locationHasData}">
+            <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !showLocationData}" style="overflow:hidden">
+                <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag')">
+                    <div class="card-header color-fff head-common-padd">Geographical Presence</div>
+                    <div class="news-list"><div class="center-statement">View company footprint across the globe.</div></div>
+                    <!-- <div class="menu-icon absolute forexpamd-top-right white"><i></i></div> -->
+                    <div class="arrow bottom-left-0 absolute white " >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                        <defs>
+                          <style>
+                            .cls-1 {
+                              fill: #4c4c4c;
+                              fill-rule: evenodd;
+                            }
+                          </style>
+                        </defs>
+                        <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                      </svg>
+                    </div>
+                </div>
+                <div id="slideSection" class="slidehide companyinfo-news">
+                  <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(Geographicaltag,'close', 'Geographicaltag')">&times;</div>
+                  <div class="card-header color-black head-common-padd"><span class="color-light-red">Geographical Presence</span></div>
+                  <div class="w-100 text-center" style="border: 1px solid #eff0f5;    background: #eff0f5 !important; border-radius: 4px;">
+                    <app-map class="h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
+                  </div>
+                </div>
+              </div>
+          </div>
 
     </div>
 

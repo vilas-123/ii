@@ -183,9 +183,9 @@
 
                                 </span>
 
-                                <label class="filter-label" (click)="sendCheckedData($event, yAxis[i], j)">
-                                  <input type="checkbox" [checked]="(this.checkedBoxArr[yAxis[i]][j]) ? 'checked' : ''">
-                                  <span class="checkmark"></span>
+                                <label class="filter-label">
+                                  <input type="checkbox" [checked]="(this.checkedBoxArr[yAxis[i]][j]) ? 'checked' : ''" style="top: 4px;right: 7px;height: 17px; width: 17px;">
+                                  <span class="checkmark" (click)="sendCheckedData($event, yAxis[i], j)"></span>
                                 </label>
 
                             </span>

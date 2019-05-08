@@ -88,11 +88,15 @@ export class ProductPropensityGridComponent implements OnInit {
   newsReq: Subscription;
   charReq: Subscription;
   mqlData: any = {};
+  overviewData: any = {};
+  overviewDataLength: any;
   mqlArr: any[];
   mqlloader: boolean = true;
+  overviewloader: boolean = true;
   productPropensityGridLoader: boolean =true;
   showVendorLandscapeLoader: boolean = true;
   mqlhasdata: boolean = false;
+  overviewhasdata: boolean = false;
   feedbackPopup = false
   clearTime: any;
   hideFrom = false;
@@ -238,7 +242,7 @@ export class ProductPropensityGridComponent implements OnInit {
             msg = Object.assign({}, data);
 
             this.commonLoader = false;
-            // console.log('getPropensityData==>',msg);
+            console.log('getPropensityData==>',msg);
             this.headerDataLoaded = true;
 
             if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_data)) {
@@ -466,7 +470,7 @@ export class ProductPropensityGridComponent implements OnInit {
             msg = Object.assign({}, data);
             this.commonLoader = false;
             this.chartDataLoaded = true;
-            // console.log('blended_intent=======>',msg);
+            console.log('blended_intent=======>',msg);
             let dataId = msg.account_id;
             if (this.currentId == dataId) {
               if (!this.common.isEmpty(msg.logo_path)) {
@@ -474,60 +478,78 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.logoLoader = false;
               }
 
-              if (!this.common.isEmpty(msg.blended_intent)
-                && !this.common.isEmpty(msg.blended_intent.intent_data) && this.common.checkOnlyContainsRequest(msg.blended_intent)) {
-
-                this.intentChart = msg.blended_intent;
-                this.weeklyHasData = false;
-                this.checkReqData('Weekly Intent Chart');
-                this.weeklyloader = false
-              } else {
-                this.weeklyHasData = true;
-                // this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
+              if(msg.hasOwnProperty('blended_intent') && msg.blended_intent.hasOwnProperty('intent_data')){
                 if (!this.common.isEmpty(msg.blended_intent)
-                  && !this.common.isEmpty(msg.blended_intent.data_requests)) {
-                  this.toRequestSentDataArrFun({ name: 'Weekly Intent Chart', key: 'blended_intent', 'newArray': msg.blended_intent.data_requests });
-                } else {
-                  this.toRequestSentDataArrFun({ name: 'Weekly Intent Chart', key: 'blended_intent', 'newArray': [] });
-                }
+                  && !this.common.isEmpty(msg.blended_intent.intent_data) && this.common.checkOnlyContainsRequest(msg.blended_intent)) {
 
+                  this.intentChart = msg.blended_intent;
+                  this.weeklyHasData = false;
+                  this.checkReqData('Weekly Intent Chart');
+                  this.weeklyloader = false
+                } else {
+                  this.weeklyHasData = true;
+                  // this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
+                  if (!this.common.isEmpty(msg.blended_intent)
+                    && !this.common.isEmpty(msg.blended_intent.data_requests)) {
+                    this.toRequestSentDataArrFun({ name: 'Weekly Intent Chart', key: 'blended_intent', 'newArray': msg.blended_intent.data_requests });
+                  } else {
+                    this.toRequestSentDataArrFun({ name: 'Weekly Intent Chart', key: 'blended_intent', 'newArray': [] });
+                  }
+
+                }
               }
 
-              if (!this.common.isEmpty(msg.mql_data) && this.common.checkOnlyContainsRequest(msg.mql_data)) {
-                this.mqlData = Object.assign({}, msg.mql_data);
-                this.setMQLData(this.mqlData);
-                this.mqlloader = false;
-                this.mqlhasdata = false;
-                this.checkReqData('Qualified Leads By Marketing');
-              } else {
-                this.mqlhasdata = true;
-                this.mqlloader = false;
-                // this.toRequestSentDataArrFun({name:'Qualified Leads By Marketing',key:'mql_data'});
-
-                if (!this.common.isEmpty(msg.mql_data)
-                  && !this.common.isEmpty(msg.mql_data.data_requests)) {
-                  this.toRequestSentDataArrFun({ name: 'Qualified Leads By Marketing', key: 'mql_data', 'newArray': msg.mql_data.data_requests });
+              //get overview data
+              if(msg.hasOwnProperty('overview_header')){
+                if (!this.common.isEmpty(msg.overview_header)) {
+                  this.overviewDataLength = (100 / Object.keys(msg.overview_header).length) + "%";
+                  this.overviewData = Object.assign({}, msg.overview_header);
+                  this.overviewloader = false;
+                  this.overviewhasdata = false;
                 } else {
-                  this.toRequestSentDataArrFun({ name: 'Qualified Leads By Marketing', key: 'mql_data', 'newArray': [] });
+                  this.overviewhasdata = true;
+                  this.overviewloader = false;
                 }
-
               }
 
-
-              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
-                this.chartHasData = false;
-                this.chartData = msg.product_propensity_grid;
-                this.chartData['flag'] = "propensity_grid";
-                this.productPropensityGridLoader = false;
-              } else {
-                this.chartHasData = true;
-                this.checkReqData('Product Propensity Grid');
-                // this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid'});
-                if (!this.common.isEmpty(msg.product_propensity_grid)
-                  && !this.common.isEmpty(msg.product_propensity_grid.data_requests)) {
-                  this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': msg.product_propensity_grid.data_requests });
+              if(msg.hasOwnProperty('mql_data')){
+                if (!this.common.isEmpty(msg.mql_data) && this.common.checkOnlyContainsRequest(msg.mql_data)) {
+                  this.mqlData = Object.assign({}, msg.mql_data);
+                  this.setMQLData(this.mqlData);
+                  this.mqlloader = false;
+                  this.mqlhasdata = false;
+                  this.checkReqData('Qualified Leads By Marketing');
                 } else {
-                  this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': [] });
+                  this.mqlhasdata = true;
+                  this.mqlloader = false;
+                  // this.toRequestSentDataArrFun({name:'Qualified Leads By Marketing',key:'mql_data'});
+
+                  if (!this.common.isEmpty(msg.mql_data)
+                    && !this.common.isEmpty(msg.mql_data.data_requests)) {
+                    this.toRequestSentDataArrFun({ name: 'Qualified Leads By Marketing', key: 'mql_data', 'newArray': msg.mql_data.data_requests });
+                  } else {
+                    this.toRequestSentDataArrFun({ name: 'Qualified Leads By Marketing', key: 'mql_data', 'newArray': [] });
+                  }
+
+                }
+              }
+
+              if(msg.hasOwnProperty('product_propensity_grid')){
+                if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
+                  this.chartHasData = false;
+                  this.chartData = msg.product_propensity_grid;
+                  this.chartData['flag'] = "propensity_grid";
+                  this.productPropensityGridLoader = false;
+                } else {
+                  this.chartHasData = true;
+                  this.checkReqData('Product Propensity Grid');
+                  // this.toRequestSentDataArrFun({name:'Product Propensity Grid',key:'product_propensity_grid'});
+                  if (!this.common.isEmpty(msg.product_propensity_grid)
+                    && !this.common.isEmpty(msg.product_propensity_grid.data_requests)) {
+                    this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': msg.product_propensity_grid.data_requests });
+                  } else {
+                    this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': [] });
+                  }
                 }
               }
 
@@ -536,44 +558,48 @@ export class ProductPropensityGridComponent implements OnInit {
                 }
 
               // to get vendor_data data
-              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && this.common.checkOnlyContainsRequest(msg.vendor_data)) {
-                this.vendorData = msg.vendor_data;
-                this.setVendorData(this.vendorData, false);
-                //show recommendation
-                this.hidevender = false;
-                this.showVendorLandscapeLoader = false;
-                this.vendorHasData = false;
-                this.checkReqData('Vendor Landscape');
-              } else {
-                this.hidevender = true;
-                this.vendorHasData = true;
-                // this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data'});
-                if (!this.common.isEmpty(msg.vendor_data)
-                  && !this.common.isEmpty(msg.vendor_data.data_requests)) {
-                  this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': msg.vendor_data.data_requests });
+              if(msg.hasOwnProperty('vendor_data')){
+                if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && this.common.checkOnlyContainsRequest(msg.vendor_data)) {
+                  this.vendorData = msg.vendor_data;
+                  this.setVendorData(this.vendorData, false);
+                  //show recommendation
+                  this.hidevender = false;
+                  this.showVendorLandscapeLoader = false;
+                  this.vendorHasData = false;
+                  this.checkReqData('Vendor Landscape');
                 } else {
-                  this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': [] });
+                  this.hidevender = true;
+                  this.vendorHasData = true;
+                  // this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data'});
+                  if (!this.common.isEmpty(msg.vendor_data)
+                    && !this.common.isEmpty(msg.vendor_data.data_requests)) {
+                    this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': msg.vendor_data.data_requests });
+                  } else {
+                    this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': [] });
+                  }
                 }
               }
 
               // to get contracts data
-              if (!this.common.isEmpty(msg.contracts_info)
-                && (!this.common.isEmpty(msg.contracts_info.iot_deployment) || !this.common.isEmpty(msg.contracts_info.contracts)) && this.common.checkOnlyContainsRequest(msg.contracts_info)) {
-                this.contracts_info_data = msg.contracts_info;
-                this.createContractTable(this.contracts_info_data);
-                this.hidecontractict = false;
-                this.showVendorLandscapeLoader = false;
-                this.contractHasData = false;
-                this.checkReqData('Contracts Info');
-              } else {
-                this.hidecontractict = true;
-                this.contractHasData = true;
-                // this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
+              if(msg.hasOwnProperty('contracts_info')){
                 if (!this.common.isEmpty(msg.contracts_info)
-                  && !this.common.isEmpty(msg.contracts_info.data_requests)) {
-                  this.toRequestSentDataArrFun({ name: 'Contracts Info', key: 'contracts_info', 'newArray': msg.contracts_info.data_requests });
+                  && (!this.common.isEmpty(msg.contracts_info.iot_deployment) || !this.common.isEmpty(msg.contracts_info.contracts)) && this.common.checkOnlyContainsRequest(msg.contracts_info)) {
+                  this.contracts_info_data = msg.contracts_info;
+                  this.createContractTable(this.contracts_info_data);
+                  this.hidecontractict = false;
+                  this.showVendorLandscapeLoader = false;
+                  this.contractHasData = false;
+                  this.checkReqData('Contracts Info');
                 } else {
-                  this.toRequestSentDataArrFun({ name: 'Contracts Info', key: 'contracts_info', 'newArray': [] });
+                  this.hidecontractict = true;
+                  this.contractHasData = true;
+                  // this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
+                  if (!this.common.isEmpty(msg.contracts_info)
+                    && !this.common.isEmpty(msg.contracts_info.data_requests)) {
+                    this.toRequestSentDataArrFun({ name: 'Contracts Info', key: 'contracts_info', 'newArray': msg.contracts_info.data_requests });
+                  } else {
+                    this.toRequestSentDataArrFun({ name: 'Contracts Info', key: 'contracts_info', 'newArray': [] });
+                  }
                 }
               }
 

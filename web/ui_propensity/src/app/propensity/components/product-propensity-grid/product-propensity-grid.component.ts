@@ -37,7 +37,7 @@ export class ProductPropensityGridComponent implements OnInit {
   opportunityId: any;
   total_ict_expenditure: any;
   showICT: boolean;
-  ICThasdata: boolean = true;
+  ICThasdata: boolean = false;
   vendorData: any;
   contractsinfoHasData: boolean = false;
   filter: any = 'assets/images/filter.svg';
@@ -108,12 +108,16 @@ export class ProductPropensityGridComponent implements OnInit {
 
   feedbackData: any = [
     { name: 'Product Propensity Grid', key: 'recent_news', rating: '', comment: '' },
-    // {name:'Relationship Summary',key:'chase_content',rating: '',comment:''},
-    { name: 'IT Spends & Priorities', key: 'contacts', rating: '', comment: '' },
+    {name:'Relationship Summary',key:'products_sold_data',rating: '',comment:''},
+    { name: 'IT Spends & Priorities', key: 'ict_data', rating: '', comment: '' },
     { name: 'Weekly Intent Chart', key: 'blended_intent', rating: '', comment: '' },
     { name: 'Marketing Campaigns', key: 'case_studies', rating: '', comment: '' },
     { name: 'Vendor Landscape', key: 'vendor_data', rating: '', comment: '' },
     { name: 'News', key: 'recent_news', rating: '', comment: '' },
+    { name: 'SWOT Analysis', key: 'swotData', rating: '', comment: '' },
+    { name: 'Geographic Presence', key: 'geographic_presence_data', rating: '', comment: '' },
+    { name: 'Contacts', key: 'contacts', rating: '', comment: '' },
+    { name: 'Qualified Leads By Marketing', key: 'mql_data', rating: '', comment: '' }
   ]
   SaveType: boolean = true;
   sendFeedBackArr = [];
@@ -145,6 +149,14 @@ export class ProductPropensityGridComponent implements OnInit {
   productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'}];
 
   catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present'];
+
+  swotData:any;
+  ShowswotData:boolean = false;
+  swothasdata:boolean = false;
+
+  locationHasData:boolean = false;
+  mapData : any = {};//to show map
+  showLocationData:boolean = false;
 
   constructor(
     private scrollService: ScrollToService,
@@ -362,6 +374,55 @@ export class ProductPropensityGridComponent implements OnInit {
           }
         );
 
+        //get location map data
+        this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
+            (data: any)  => {
+              let msg;
+            msg = Object.assign({},data);
+                  this.mapData = {};
+                 if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.geographic_presence_data) && !this.common.isEmpty(msg.geographic_presence_data.company_data_v2)){
+                  let dataId = msg.account_id;
+                  if(this.currentId == dataId){
+                    this.mapData.key = "";
+                    this.mapData.data = msg.geographic_presence_data['company_data_v2'];
+                    this.showLocationData = true;
+                    this.locationHasData = false;
+                    this.checkReqData('Geographic Presence');
+                  }
+                 }else {
+                    this.mapData.key = "";
+                    this.mapData.data = [];
+                    this.showLocationData = true;
+                    this.locationHasData = true;
+                    this.toRequestSentDataArrFun({ name: 'Geographic Presence', key: 'geographic_presence_data', 'newArray': [] });
+
+                 }
+             }
+          );
+
+        //to get SWOT data
+        this.opSubscription = this.companyDetailsService.getSwotData().subscribe((data: any)  => {
+          console.log("swotdata=========",data);
+          let msg;
+          msg = Object.assign({},data);
+            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
+              let dataId = msg.account_id;
+              if(this.currentId == dataId){
+                this.swotData = msg.company_data;
+                this.ShowswotData = true;
+                this.swothasdata = false;
+                this.checkReqData('SWOT Analysis');
+              }
+            } else {
+              this.swothasdata = true;
+              this.ShowswotData = true;
+
+              //incomplete
+              this.toRequestSentDataArrFun({ name: 'SWOT Analysis', key: 'swotData', 'newArray': [] });
+
+            }
+        });
+
         //get IctData data
         this.ictReq = this.opSubscription = this.propensityService.getIctData().subscribe(
           (data: any) => {
@@ -567,7 +628,7 @@ export class ProductPropensityGridComponent implements OnInit {
         this.feedbackPopup = true;
         this.hideFrom = false;
         this.showFromMsg = false;
-      }, 60000);
+      }, 120000);
       this.cnt++;
     }
   }

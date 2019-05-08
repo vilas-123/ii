@@ -1966,7 +1966,7 @@ ul.ui.list li:before {
 .Strategy-list .ui.bulleted.list .list>.item:before,
 .Strategy-list .ui.bulleted.list>.item:before,
 .Strategy-list ul.ui.list li:before {
-    background-color: #ffffff !important;
+    background-color: #4f4c5a69 !important;
 }
 
 .report-checkBox {
@@ -4326,6 +4326,22 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     margin-right: 0.4375em !important
 }
 /*----------------------propensity page end  css ------------------*/
+.Strategy-list .black-dots li:before{
+    background-color: #212121 !important;
+}
+.swotdata-section{
+    margin-bottom: 2rem !important;
+    width: 100% !important;
+    height: calc(100% - 2rem );
+}
+.swotdata-section ul{
+    height: 337px !important;
+    overflow-y: auto;
+    padding-left: 1.25rem !important;
+    padding-right: 15px !important;
+    margin-left: 0 !important;
+}
+
 #tableCustonStyle{
 
 }

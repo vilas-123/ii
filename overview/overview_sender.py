@@ -121,6 +121,7 @@ class OverviewSender(object):
 
         except Exception as e:
             print "Exception in overview_tag", e
+        
         if (acmlr_endmost_call or bypass_crawler) and not skip_receiver_to_sender:
             if not ppt_found_flag and not "ppt_flag" in instant:
                 overview_to_ppt = deepcopy(overview_json)
@@ -184,6 +185,9 @@ class OverviewSender(object):
                             "employees": overview_json.get("overview",{}).get("employees",""),
                             "hq_region" : region_name,
                             "hq_country" : headquarters,
+                            "status" :overview_json.get("overview",{}).get("tier",""),
+                            "global_footprint" :overview_json.get("overview",{}).get("global_footprint",""),
+                            "client_sites": overview_json.get("overview",{}).get("client_sites","")
                         }
                         instant_["source_data"] = overview_dict
                         instant_["source_name"] = "overview"

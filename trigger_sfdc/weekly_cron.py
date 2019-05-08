@@ -7,6 +7,7 @@ from trigger_sfdc.check_database_cron import SFDCMongo
 from trigger_sfdc.trigger_mailers import MailerTrigger
 from trigger_sfdc.track_sfdc_fields import FieldTracker
 from tatabot.extractor.add_new_sfdc_companies import AddResolution
+from syncDataScripts.gdrive_intent_sync import GoogleDriveIntent
 
 class WeeklyCron(object):
 
@@ -16,6 +17,7 @@ class WeeklyCron(object):
         self.fields_tracker_obj = FieldTracker()
         self.trigger_mailer_obj = MailerTrigger()
         self.resolution_obj = AddResolution()
+        self.gdrive_intent_obj = GoogleDriveIntent()
 
     def check_updates(self):
         self.db_cron_obj.main()
@@ -30,6 +32,9 @@ class WeeklyCron(object):
         print "------"*10
         new_accounts = []
         try:
+            print "Updating Blended Intent data | Google Drive"
+            self.gdrive_intent_obj.main()
+
             print "Deleting landing_page_data..."
             landing_page_collection = self.resolution_obj.mongo_db["tata_company_data"]["landing_page_data"]
             landing_page_collection.drop()
@@ -66,5 +71,5 @@ class WeeklyCron(object):
 
 if __name__ == '__main__':
     obj = WeeklyCron()
-    obj.check_updates()
-    # obj.update_databases()
+    # obj.check_updates()
+    obj.update_databases()

@@ -21,7 +21,7 @@ export class MapComponent implements OnInit , OnChanges{
     filterList: any = [];
     filterValueList: any = [];
     fitersObj: any = {};
-    checkBoxList: any = []; 
+    checkBoxList: any = [];
     checkBoxListValue: any = [];
     lastData: any = [];
     fffff;
@@ -32,7 +32,7 @@ export class MapComponent implements OnInit , OnChanges{
     constructor(
       private common : CommonServiceService,
       private opService : OpportunitiesService
-    ) { } 
+    ) { }
 
     ngOnInit() {
         // console.log("in mappp", this.locationData);
@@ -319,7 +319,7 @@ export class MapComponent implements OnInit , OnChanges{
             .style("box-shadow", "0px 0px 2px 0px #a6a6a6")
             .style("position", "absolute")
             .style("opacity", 0)
-            .style('z-index','99999');
+            .style('z-index','9999');
 
     function getTooltipHtml(data,city_country_name){
         let htmlContent ="";
@@ -382,12 +382,34 @@ export class MapComponent implements OnInit , OnChanges{
 
         return htmlContent;
  }
+
+
+ var focusedElement;
+//  d3.selectAll('.circle').on('click', function() {
+//    alert('click');
+//    focusedElement = d3.event.target;
+//    window.addEventListener('click', setWindowClickListener);
+//  });
+
+ var setWindowClickListener = function(e) {
+   if (e.target !== focusedElement) {
+     focusedElement = null;
+     window.removeEventListener('click', setWindowClickListener);
+    //  alert('blur');
+     div.transition()
+              .duration(500)
+              .style("opacity", 0);
+          div.html("");
+   }
+ };
+
     function drawMap(data) {
       g.selectAll("circle")
          .data(data)
 
          .enter()
          .append("circle")
+         .attr('class', 'circle')
          .attr("cx", function(d:any) {
                  return projection([d.longitude, d.latitude])[0];
          })
@@ -395,7 +417,10 @@ export class MapComponent implements OnInit , OnChanges{
                  return projection([d.longitude, d.latitude])[1];
          })
          .on("click", function(d:any) {
-                 d3.selectAll('body').style('overflow','hidden')
+
+                focusedElement = d3.event.target;
+                window.addEventListener('click', setWindowClickListener);
+
                 let closeicon = "<span id='close-tooltip' class='close pointer color-fff absolute top-right-0'>&times;</span>"
                 let htmlContent = '';
                 let city_country_name = '';
@@ -456,7 +481,7 @@ export class MapComponent implements OnInit , OnChanges{
             return d.additional_flag ? "#fff" : "#fff";
          })
          .style('z-index',function(d:any){
-           let val = "999999";
+           let val = "999";
            if(d.additional_flag) {
                val =  "6666";
            } else if(d.additional_flag_pop) {
@@ -473,46 +498,9 @@ export class MapComponent implements OnInit , OnChanges{
               .duration(500)
               .style("opacity", 0);
           div.html("");
-          d3.selectAll('body').style('overflow','inherit')
-
       }
     })
 
-  // var tooltip = d3.select("#tooltip2");
-  // var tooltipWithContent = d3.selectAll("#tooltip2, #tooltip2 *");
-
-  // function equalToEventTarget() {
-  //     return this == d3.event.target;
-  // }
-
-  // d3.select("body").on("click",function(){
-  //     console.log('blurblurblurblurblurblurblurblurblurblurblurblurblur',d3.event.target);
-
-  //     var outside = tooltipWithContent.filter(equalToEventTarget).empty();
-  //     if (outside) {
-  //         tooltip.classed("hidden", true);
-  //         console.log('blurbl55555555555555555');
-  //         // div.transition()
-  //         //     .duration(500)
-  //         //     .style("opacity", 0);
-  //         // div.html("");
-  //         // d3.selectAll('body').style('overflow','inherit')
-  //     }
-  // });
-
-    // div.on('blur',function(){
-    //   console.log('blurblurblurblurblurblurblurblurblurblurblurblurblur');
-    // })
-
-    // d3.selectAll('.close-tooltip')
-    // .on("click",function(){
-    //   console.log('ssssssss call');
-    //       // div.transition()
-    //       //     .duration(500)
-    //       //     .style("opacity", 0);
-    //       // div.html("");
-    //       //     // .html("");
-    //   });
 
     d3.json("/assets/js/world-110m2.json").then(function(us:any){
       g.selectAll("path")

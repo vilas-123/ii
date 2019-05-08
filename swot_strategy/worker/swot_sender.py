@@ -351,6 +351,18 @@ class SWOTSender(object):
                 "group_socket_id" : instant["response_to"]
             }
             # self.fileDump(dataToSend,diary["company_name"],"swot")
+
+            if each_instant.get("redirect_page_name", "") == "propensity_page":
+                print "\tCall from Propensity Page | getting previous data requests on widget"
+                dataToSend["account_id"] = each_instant["company_data"][0].get("SFAccounts_Id","") if each_instant.get("company_data",[]) else ""
+                dataToSend = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                    "operation":"getPropensityDataRequests",
+                    "account_id": each_instant["company_data"][0].get("SFAccounts_Id",""),
+                    "email_id": each_instant["email_id"],
+                    "user_type": each_instant["user_type"],
+                    "widget_key": "swot",
+                    "data_dict": dataToSend,
+                    }),background=False).result)
             socketIO.emit('tata_swot', dataToSend)
             print "Socket Emitted On Platfrom ..."
 

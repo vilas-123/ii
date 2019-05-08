@@ -37,7 +37,7 @@ export class ProductPropensityGridComponent implements OnInit {
   opportunityId: any;
   total_ict_expenditure: any;
   showICT: boolean;
-  ICThasdata: boolean = true;
+  ICThasdata: boolean = false;
   vendorData: any;
   contractsinfoHasData: boolean = false;
   filter: any = 'assets/images/filter.svg';
@@ -108,12 +108,16 @@ export class ProductPropensityGridComponent implements OnInit {
 
   feedbackData: any = [
     { name: 'Product Propensity Grid', key: 'recent_news', rating: '', comment: '' },
-    // {name:'Relationship Summary',key:'chase_content',rating: '',comment:''},
-    { name: 'IT Spends & Priorities', key: 'contacts', rating: '', comment: '' },
+    {name:'Relationship Summary',key:'products_sold_data',rating: '',comment:''},
+    { name: 'IT Spends & Priorities', key: 'ict_data', rating: '', comment: '' },
     { name: 'Weekly Intent Chart', key: 'blended_intent', rating: '', comment: '' },
     { name: 'Marketing Campaigns', key: 'case_studies', rating: '', comment: '' },
     { name: 'Vendor Landscape', key: 'vendor_data', rating: '', comment: '' },
     { name: 'News', key: 'recent_news', rating: '', comment: '' },
+    { name: 'SWOT Analysis', key: 'swotData', rating: '', comment: '' },
+    { name: 'Geographic Presence', key: 'geographic_presence_data', rating: '', comment: '' },
+    { name: 'Contacts', key: 'contacts', rating: '', comment: '' },
+    { name: 'Qualified Leads By Marketing', key: 'mql_data', rating: '', comment: '' }
   ]
   SaveType: boolean = true;
   sendFeedBackArr = [];
@@ -382,6 +386,7 @@ export class ProductPropensityGridComponent implements OnInit {
                     this.mapData.key = "";
                     this.mapData.data = msg.geographic_presence_data['company_data_v2'];
                     this.showLocationData = true;
+                    this.locationHasData = false;
                     this.checkReqData('Geographic Presence');
                   }
                  }else {
@@ -623,7 +628,7 @@ export class ProductPropensityGridComponent implements OnInit {
         this.feedbackPopup = true;
         this.hideFrom = false;
         this.showFromMsg = false;
-      }, 60000);
+      }, 120000);
       this.cnt++;
     }
   }

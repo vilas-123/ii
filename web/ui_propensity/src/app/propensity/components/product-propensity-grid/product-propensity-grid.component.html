@@ -91,6 +91,18 @@
 
         </div>
 
+        <!-- ======================= overview section================ -->
+        <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{Hidethis: overviewhasdata}">
+          <div class="ui segment h-100 dark-blue-bg heatmapmin-ht" [ngClass]="{loading: overviewloader}">
+            <div class="ui five column grid h-100 m-0 p-0">
+              <div class="column p-0 h-100" *ngFor="let item of overviewData | keyvalue" [ngStyle]="{'width': overviewDataLength, 'text-align': 'center'}">
+                <div class="grading-list-head color-fff">{{item.value}}</div>
+                <div class="grading-list-subhead color-light-blue">{{item.key| removeUnderscore | titlecase}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
          <!-- ======================= propensity chart ================ -->
 
          <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
@@ -457,7 +469,7 @@
 
         <!-- ======================= News section================ -->
 
-        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{hideThis: newHasData}">
+        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{Hidethis: newHasData}">
           <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" [ngClass]="{loading: newsLoader}" style="overflow:hidden">
             <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open', 'newstag')">
                 <div class="card-header color-fff head-common-padd">News</div>
@@ -487,7 +499,7 @@
 
         <!-- ======================= SWAT analysi section================ -->
 
-        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{hideThis: swothasdata}">
+        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{Hidethis: swothasdata}">
           <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !ShowswotData}">
               <div id="slideClick" class=" thumbnailShow h-100 pointer " (click)="expandanim(swottag,'open', 'swottag')">
                   <div class="card-header color-fff head-common-padd">SWOT Analysis</div>
@@ -515,7 +527,7 @@
         </div>
 
         <!-- ======================= Geo section================ -->
-        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{hideThis: locationHasData}">
+        <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{Hidethis: locationHasData}">
             <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !showLocationData}" style="overflow:hidden">
                 <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag')">
                     <div class="card-header color-fff head-common-padd">Geographical Presence</div>

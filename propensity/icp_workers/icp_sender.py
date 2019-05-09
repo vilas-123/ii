@@ -99,7 +99,7 @@ class ICP_DATA(object):
         try:
             current_date = datetime.today()
             sfdc_product_names = self.product_name_map.get(erg_product['Product'])
-            response_dict = {i["key"]:i["value"] for i in diary["response"].values()[0]}
+            response_dict = {i["key"]:i["value"] for i in diary["response"][erg_product['Product']]}
             first_intent = True if response_dict["engagment_on_tcl_website"] == "yes" else False
             third_intent = True if response_dict["engagment_on_other websites/journals/review portals"] == "yes" else False
             if sfdc_product_names and category_score_priority:
@@ -129,7 +129,6 @@ class ICP_DATA(object):
                     termination_deals = list(filter(lambda x:x["opportunity_type"] == "Termination" and ((current_date - relativedelta(months=18)) <= x["last_modified_date"]), filtered_deals))
                     if not termination_deals:
                         box_val = 3
-                print "\t",erg_product["Product"], box_val
         except Exception as e:
             print("Error in get_box_type_value:\n", traceback.format_exc(),e)
         return box_val
@@ -452,6 +451,23 @@ class ICP_DATA(object):
             print "Error in get_mql_data:\n", traceback.format_exc(), e
         return mql_data
 
+    def add_overview_header(self, diary, data_to_send):
+        overview_header = {}
+        try:
+            if diary['icp_prediction'].get('overview',{}):
+                overview_header = dict(filter(lambda x:x[0] not in ["class","global_footprint", "client_sites"], diary['icp_prediction']['overview'].items()))
+                if overview_header.get("hq_country", "") and "hq_region" in overview_header:
+                    del overview_header["hq_region"]
+                if diary.get("icp_prediction", {}).get("icp_data",{}).get("turnover_mn",""):
+                    overview_header["turnover_(mn)"] = diary["icp_prediction"]["icp_data"]["turnover_mn"]
+                if not overview_header.get("employees","") and diary.get("icp_prediction", {}).get("icp_data",{}).get("employees",""):
+                    overview_header["employees"] = diary["icp_prediction"]["icp_data"]["employees"]
+
+            overview_header = dict(filter(lambda x:x[1], overview_header.items()))
+        except Exception as e:
+            print "Error in add_overview_header:\n", traceback.format_exc(),e
+        return overview_header
+
     def modify_data(self, data, matrix):
         modified_data = {}
         try:
@@ -500,7 +516,6 @@ class ICP_DATA(object):
                     { "key":"degree_of_account's_focus", "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + (": " + blended_category["description"] if blended_category["description"] else "")},
                     { "key":"account_engaging_above_threshold", "value": self.get_relative_threshold(diary, erg_product)},
                     { "key":"related_qualified_lead?", "value": self.related_qualified_opportunity_lead(diary, erg_product)},
-
                 ]
                 diary["response"][erg_product["Product"]].extend([
                     {"key": "box_type", "value": self.get_box_type_value(diary, erg_product, category_score_priority)},
@@ -636,6 +651,45 @@ class ICP_DATA(object):
             if mongo_data_bi: diary["icp_prediction"].update(mongo_data_bi)
         except Exception:
             exception_import_pdb(diary,"get_Asmi_BI_SFDC_DataFromMongo")
+
+    def add_grid_insight(self, diary):
+        grid_insight = []
+        try:
+            segment = diary["icp_prediction"]["icp_data"].get("segment","").upper()
+            icp_data = diary["icp_prediction"]["icp_data"]
+            if segment in ["SERVICE PROVIDER"] and not icp_data.get("given_rule",{}) and icp_data.get("tier_sp","").upper() == "OTHERS":
+                grid_insight.append("In case the account is not an MNO, MOVE, MMX and Mobile Core are not recommended")
+        except Exception as e:
+            print "Error in add_grid_insight:\n", traceback.format_exc(), e
+        return grid_insight
+
+    def getMongoIcpAccount(self):
+        '''
+        Collections :
+            1. icp_5000_accounts
+            2. icp_accounts_enterprise
+            3. icp_accounts_mes
+            4. icp_accounts_sp_non_telco
+            5. icp_accounts_sp_telco
+            6. 243_Nikkei_Accounts_ICP_Parameters_06032019
+        Sheet_name :
+            1. SP-Telco,
+            2. MES,
+            3. SP-Non Telco,
+            4. Enterprise
+        '''
+        collection_name = "icp_5000_accounts"
+        sheet_name = ""
+        if True:
+            self.mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+            "operation":"getICPALLData",
+            "collection_name" : collection_name,
+            "sheet_name" : sheet_name
+            }),background = False).result)
+        else:
+            self.mongo_data = [{"hq_region": "mecca","ict_spending__mn": "", "no_of_countries": "12", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000OqQ6g", "no_of_offices_in_australia": "1", "global_250": "No", "no_of_offices_in_france": "1", "no_of_offices_in_india": "1", "total_no_of_offices": "13", "no_of_offices_in_japan": "1", "europe_region_presence_no_of_offices": "0", "hq_country": "China", "no_of_offices_in_rest_of_apac": "4", "am_region": "APAC", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "1", "remarks": "", "no_of_offices_in_hongkong": "1", "local_region": "APAC", "account_name": "Alibaba Group Services Limited", "account_rtm": "Top X", "salesgroup": "Alibaba Group", "local_country": "China", "segment": "Next - Gen", "employees": "36446", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "16267", "et500_yes_no": "No", "filename": "977_International_Research_041018", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "1", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "1", "industry": "Conglomerate", "no_of_offices_in_germany": "1"}]
+        self.ICP_DATA_LIMIT = len(self.mongo_data)
+        self.ICP_DATA_JUMP = 1000
 
 class ICP_RULES_HELPER(object):
     def __init__(self):
@@ -1379,8 +1433,8 @@ class ICP_RULES(object):
                             status = not self.is_location_blank(diary["icp_prediction"]["country_wise_count"][e_loc])
                         elif e_loc in diary["icp_prediction"]["region_wise_count"]:
                             status = not self.is_location_blank(diary["icp_prediction"]["region_wise_count"][e_loc])
-                        else:
-                            print "LOOKED ON THIS : LOCATION IS MISSING : ",e_loc
+                        # else:
+                        #     print "LOOKED ON THIS : LOCATION IS MISSING : ",e_loc
                         if status: break
                 elif parameters:
                     if len(parameters) ==1 :
@@ -1609,30 +1663,12 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
         }
         print ("LOADED ICP_SENDER")
 
-    def add_vendor_data(self, diary, data_to_send):
-        data_to_send.update(diary["icp_prediction"]["vendor_data"])
-
-    def add_grid_insight(self, diary):
-        grid_insight = []
-        try:
-            segment = diary["icp_prediction"]["icp_data"].get("segment","").upper()
-            icp_data = diary["icp_prediction"]["icp_data"]
-            if segment in ["SERVICE PROVIDER"] and not icp_data.get("given_rule",{}) and icp_data.get("tier_sp","").upper() == "OTHERS":
-                grid_insight.append("In case the account is not an MNO, MOVE, MMX and Mobile Core are not recommended")
-        except Exception as e:
-            print "Error in add_grid_insight:\n", traceback.format_exc(), e
-        return grid_insight
-
     def icp_fitment(self,diary,data_to_send):
-        data_to_send["propensity_grid_matrix"] = {}
-        data_to_send["product_propensity_grid"] = {}
-        data_to_send["all_product_names"] = []
         segment = diary["icp_prediction"]["icp_data"].get("segment","")
         sheet_name = diary["icp_prediction"]["icp_data"].get("sheet_name","")
         icp_data = diary["icp_prediction"]["icp_data"]
         try:
             FOUND = []
-            # print "--++---"*7
             if segment in ["Enterprise","GVS","Next - Gen"] or (segment in ["Service Provider"] and ((sheet_name and sheet_name in ["SP-Non Telco"]) or (not sheet_name and not self.is_sp_teleco_account(diary)))):
                 diary["execution_type"] = "RULE BASED FITMENT CALCULATION"
                 for erg_product in list(self.icp_consolidated):
@@ -1643,17 +1679,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                             self.applicable_rules_map[each_applicable](diary,dict(erg_product),rulebase_score)
                         score,rulebase_score_ = self.return_icp_score(rulebase_score)
                         star = self.return_icp_star(erg_product,score)
-                        # print json.dumps({
-                        #     "PRODUCT--" : erg_product["Product"],"REGION--" : erg_product["Region"],
-                        #     "--SELECT--" : applicable_rules,
-                        #     "--RULEBASE_SCORE--":rulebase_score # "--SCORE--" : score ,"--STAR--" : star,
-                        # })
                         if star != "0": self.gen_response(diary,erg_product,star, score,rulebase_score_)
                         if float(score): FOUND.append(True)
-                data_to_send["propensity_grid_matrix"] = {
-                    "x": 3,
-                    "y": 3
-                }
             elif segment in ["MES","Service Provider"]:
                 diary["execution_type"] = "SUGGESTED FITMENT"
                 for p_name,p_bool in diary["icp_prediction"]["icp_data"].get('suggested_products',{}).items():
@@ -1661,11 +1688,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                     erg_product = {"Product" : p_name}
                     star = "1" if p_bool else "0"
                     self.gen_response(diary,erg_product,star, 0,{})
-                data_to_send["propensity_grid_matrix"] = {
-                    "x": 3,
-                    "y": 1
-                }
-            # print "--**---"*7
             if not FOUND and ASMI_FLOW_CALL:
                 print "NO DATA ACCOUNT ID : ",diary["icp_prediction"]["icp_data"]["account_id"]
                 print "NO DATA SEGMENT : ",segment
@@ -1673,14 +1695,29 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 self.save_no_data_account(diary)
         except Exception:
             print traceback.format_exc()
+
+    def clerk(self,diary,data_to_send):
         try:
+            if diary["execution_type"] == "RULE BASED FITMENT CALCULATION":
+                data_to_send["propensity_grid_matrix"] = {
+                    "x": 3,
+                    "y": 3
+                }
+            elif diary["execution_type"] == "SUGGESTED FITMENT":
+                data_to_send["propensity_grid_matrix"] = {
+                    "x": 3,
+                    "y": 1
+                }
             if ASMI_FLOW_CALL or MARKETING_VIEW_PAGE:
-                data_to_send["insights"] = self.generate_insights(diary, data_to_send)
+                if diary["endmost"]:
+                    data_to_send["insights"] = self.generate_insights(diary, data_to_send)
+                    data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
+                    if data_to_send["propensity_grid_matrix"].get("y","") != 1:
+                        data_to_send["all_product_names"] = list(set(map(lambda x:x['Product'], self.icp_consolidated)) - set(data_to_send["product_propensity_grid"].keys()))
+                    data_to_send["propensity_grid_insights"] = self.add_grid_insight(diary)
                 data_to_send["mql_data"] = self.get_mql_data(diary, data_to_send)
-                data_to_send["product_propensity_grid"] = self.modify_data(diary["response"], data_to_send["propensity_grid_matrix"])
-                if data_to_send["propensity_grid_matrix"].get("y","") != 1:
-                    data_to_send["all_product_names"] = list(set(map(lambda x:x['Product'], self.icp_consolidated)) - set(data_to_send["product_propensity_grid"].keys()))
-                data_to_send["propensity_grid_insights"] = self.add_grid_insight(diary)
+                data_to_send["overview_header"] = self.add_overview_header(diary, data_to_send)
+                data_to_send.update(diary["icp_prediction"]["vendor_data"])
         except Exception:
             print traceback.format_exc()
 
@@ -1693,70 +1730,61 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             "icp_prediction" :dict(instant["icp_prediction"]),
             "response" : {},
             "score_sheet" : {},
-            "execution_type" : ""
+            "execution_type" : "",
+            "endmost": instant.get("accumulator_endmost",False),
+            "widget" : instant.get("widget",["product_propensity_grid","overview_header","mql_data","contracts_info","blended_intent", "vendor_data", "logo_path"])
         }
-        data_to_send = {}
+        data_to_send = {
+            'product_propensity_grid': {},
+            'mql_data': {},
+            'blended_intent': {"intent_data" : {}},
+            'all_product_names': [],
+            'propensity_grid_insights': [],
+            'propensity_grid_matrix' : {},
+            'insights' : [],
+            'overview_header': {}
+        }
         print json.dumps({
             "info" : "FROM MONGO" if diary["icp_prediction"].get("calculated_icp") else "NO ICP ACCOUNT" if diary["icp_prediction"].get("icp_data",{}).get("default_structure",False) else "ICP ACCOUNT",
             "sfdc_name" :  instant["sfdc_name"],
-            "sfdc_id" : instant["sfdc_id"]
+            "sfdc_id" : instant["sfdc_id"],
+            "widget" : diary["widget"]
         },indent=4)
-
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
-        else:
+        elif diary["endmost"]:
             self.storeAsmiDataInMongo(diary,instant.get('sources',[]))
             self.modify_blended_intent(diary, data_to_send)
             self.modify_icp_data(diary)
             self.icp_fitment(diary,data_to_send)
-            self.add_vendor_data(diary,data_to_send)
+            self.clerk(diary,data_to_send)
             self.storeInMongo(diary,data_to_send)
+        else:
+            self.modify_blended_intent(diary, data_to_send)
+            self.clerk(diary,data_to_send)
         try:
-            if "response_to" not in instant:
-                data_to_send["account_id"] = instant["sfdc_id"]
-                data_to_send = self.get_data_requests(instant, data_to_send)
-                data_to_send["sId"] = instant["socket_id"]
+            if "product_propensity_grid" in diary["widget"]:
+                diary["widget"].extend([
+                    "all_product_names",
+                    "propensity_grid_insights",
+                    "insights",
+                    "propensity_grid_matrix"
+                ])
+            for key in list(data_to_send.keys()):
+                if key not in diary["widget"]:
+                    del data_to_send[key]
+                    print "REMOVED :",key
+            for user_data in [instant] if "response_to" not in instant else instant["response_to"]:
+                data_to_send["account_id"] = user_data["sfdc_id"]
+                # data_to_send['overview_header'] = {}
+                data_to_send = self.get_data_requests(user_data, data_to_send)
+                data_to_send["sId"] = user_data["socket_id"]
                 socketIO.emit('propensity_grid_data', data_to_send)
-                print "Emitted to UI..!!", instant["socket_id"]
-            else:
-                for user_data in instant["response_to"]:
-                    data_to_send["account_id"] = user_data["sfdc_id"]
-                    data_to_send = self.get_data_requests(user_data, data_to_send)
-                    data_to_send["sId"] = user_data["socket_id"]
-                    socketIO.emit('propensity_grid_data', data_to_send)
-                    print "Emitted to UI..!!", user_data["socket_id"]
+                print "Emitted to UI..!!", user_data["socket_id"]
         except Exception:
             print traceback.format_exc()
         print "DONE WITH THE JOB"
         return json.dumps({})
-
-    def getMongoIcpAccount(self):
-        '''
-        Collections :
-            1. icp_5000_accounts
-            2. icp_accounts_enterprise
-            3. icp_accounts_mes
-            4. icp_accounts_sp_non_telco
-            5. icp_accounts_sp_telco
-            6. 243_Nikkei_Accounts_ICP_Parameters_06032019
-        Sheet_name :
-            1. SP-Telco,
-            2. MES,
-            3. SP-Non Telco,
-            4. Enterprise
-        '''
-        collection_name = "icp_5000_accounts"
-        sheet_name = ""
-        if True:
-            self.mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
-            "operation":"getICPALLData",
-            "collection_name" : collection_name,
-            "sheet_name" : sheet_name
-            }),background = False).result)
-        else:
-            self.mongo_data = [{"hq_region": "mecca","ict_spending__mn": "", "no_of_countries": "12", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000OqQ6g", "no_of_offices_in_australia": "1", "global_250": "No", "no_of_offices_in_france": "1", "no_of_offices_in_india": "1", "total_no_of_offices": "13", "no_of_offices_in_japan": "1", "europe_region_presence_no_of_offices": "0", "hq_country": "China", "no_of_offices_in_rest_of_apac": "4", "am_region": "APAC", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "1", "remarks": "", "no_of_offices_in_hongkong": "1", "local_region": "APAC", "account_name": "Alibaba Group Services Limited", "account_rtm": "Top X", "salesgroup": "Alibaba Group", "local_country": "China", "segment": "Next - Gen", "employees": "36446", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "16267", "et500_yes_no": "No", "filename": "977_International_Research_041018", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "1", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "1", "industry": "Conglomerate", "no_of_offices_in_germany": "1"}]
-        self.ICP_DATA_LIMIT = len(self.mongo_data)
-        self.ICP_DATA_JUMP = 1000
 
     def loopOnMongoIcpAccount(self,l_range,r_range):
         # print json.dumps({
@@ -1781,7 +1809,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 "score_sheet" : {},
                 "execution_type" : "",
                 "blended_intent" : {},
-                "sfdc_name" :  instant["account_name"]
+                "sfdc_name" :  instant["account_name"],
+                "endmost" : True
             }
             try:
                 data_to_send = {}

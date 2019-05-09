@@ -9,14 +9,12 @@ class Summarize(object):
     def summary(self, text, ratio_val):
         try:
             summary_list = summarize(text, split=True, ratio= ratio_val)
-        except Exception as e:
-            # print "Exception in Summarize: ", e.message
+        except Exception:
+            # ValueError: input must have more than one sentence
             summary_list = []
-            
         return summary_list
     
     def run(self, paragraph, ratio = 0.5):
-        
         paragraph = paragraph.replace("\n", " ")
         summary_points = self.summary(paragraph, ratio)
         if not summary_points:

@@ -206,8 +206,7 @@ class KableLogin(Helper):
 
                                         if kable_link:filtered_result["site_link"]["kable"] = kable_link
                                         filtered_result["revenue"] = float(company.get("ClientProspectorProperties",{}).get("DisplayRevenue",0))
-                                        if filtered_result["company_url"]:
-                                            intermediate_results.append(filtered_result)
+                                        intermediate_results.append(filtered_result)
 
                             # kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name,i+1)
                             params["PageNumber"] = str(i + 1)

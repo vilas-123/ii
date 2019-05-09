@@ -450,12 +450,20 @@ class ICP_DATA(object):
         except Exception as e:
             print "Error in get_mql_data:\n", traceback.format_exc(), e
         return mql_data
-    
+
     def add_overview_header(self, diary, data_to_send):
         overview_header = {}
         try:
             if diary['icp_prediction'].get('overview',{}):
-                overview_header = diary['icp_prediction']['overview']
+                overview_header = dict(filter(lambda x:x[0] not in ["class","global_footprint", "client_sites"], diary['icp_prediction']['overview'].items()))
+                if overview_header.get("hq_country", "") and "hq_region" in overview_header:
+                    del overview_header["hq_region"]
+                if diary.get("icp_prediction", {}).get("icp_data",{}).get("turnover_mn",""):
+                    overview_header["turnover_(mn)"] = diary["icp_prediction"]["icp_data"]["turnover_mn"]
+                if not overview_header.get("employees","") and diary.get("icp_prediction", {}).get("icp_data",{}).get("employees",""):
+                    overview_header["employees"] = diary["icp_prediction"]["icp_data"]["employees"]
+
+            overview_header = dict(filter(lambda x:x[1], overview_header.items()))
         except Exception as e:
             print "Error in add_overview_header:\n", traceback.format_exc(),e
         return overview_header

@@ -19,12 +19,15 @@ class MongoReader(object):
         self.source_db = self.client["tata_company_data"]
         self.sfdc_db = self.client["tata_sfdc_data"]
 
-        uri = "mongodb://ASMI:" + urllib.parse.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
-        production_client = MongoClient(uri)
-        production_sfdc_database = production_client.ASMI
-        if production_sfdc_database.collection_names(): print("\tConnected to Production Server MongoDB")
-        self.maroonScore_collection = production_sfdc_database["predictive"]
-        self.sfleads_collection = production_sfdc_database["SFLeads"]
+        # uri = "mongodb://ASMI:" + urllib.parse.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
+        # production_client = MongoClient(uri)
+        # production_sfdc_database = production_client.ASMI
+        # if production_sfdc_database.collection_names(): print("\tConnected to Production Server MongoDB")
+        # self.maroonScore_collection = production_sfdc_database["predictive"]
+        # self.sfleads_collection = production_sfdc_database["SFLeads"]
+        self.maroonScore_collection = self.sfdc_db["maroonScore"]
+        self.sfleads_collection = self.sfdc_db["SFLeads"]
+
 
         self.operation_function_mapper = {
           "getCompanyData"              :   self.getCompanyData,

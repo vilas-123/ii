@@ -663,7 +663,30 @@ class ICP_DATA(object):
             print "Error in add_grid_insight:\n", traceback.format_exc(), e
         return grid_insight
 
-    def getMongoIcpAccount(self):
+    def loopOnMongoIcpAccount(self,l_range,r_range):
+        mongo_data = self.mongo_data[l_range:r_range]
+        for instant in tqdm(mongo_data,total=len(mongo_data)):
+            diary = {
+                "icp_prediction" : {"icp_data" : instant},
+                "response" : {},
+                "score_sheet" : {},
+                "execution_type" : "",
+                "blended_intent" : {},
+                "sfdc_name" :  instant["account_name"],
+                "endmost" : True
+            }
+            try:
+                data_to_send = {}
+                if MARKETING_VIEW_PAGE:self.get_Asmi_BI_SFDC_DataFromMongo(instant,diary)
+                self.modify_icp_data(diary)
+                if MARKETING_VIEW_PAGE:self.modify_blended_intent(diary, data_to_send)
+                self.icp_fitment(diary,data_to_send)
+                self.storeInMongo(diary,data_to_send)
+            except Exception:
+                exception_import_pdb(diary,"STATUS DUMPER")
+        print "DONE WITH THE JOB"
+
+    def scriptRunnerDecider(self):
         '''
         Collections :
             1. icp_5000_accounts
@@ -690,6 +713,34 @@ class ICP_DATA(object):
             self.mongo_data = [{"hq_region": "mecca","ict_spending__mn": "", "no_of_countries": "12", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000OqQ6g", "no_of_offices_in_australia": "1", "global_250": "No", "no_of_offices_in_france": "1", "no_of_offices_in_india": "1", "total_no_of_offices": "13", "no_of_offices_in_japan": "1", "europe_region_presence_no_of_offices": "0", "hq_country": "China", "no_of_offices_in_rest_of_apac": "4", "am_region": "APAC", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "1", "remarks": "", "no_of_offices_in_hongkong": "1", "local_region": "APAC", "account_name": "Alibaba Group Services Limited", "account_rtm": "Top X", "salesgroup": "Alibaba Group", "local_country": "China", "segment": "Next - Gen", "employees": "36446", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "16267", "et500_yes_no": "No", "filename": "977_International_Research_041018", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "1", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "1", "industry": "Conglomerate", "no_of_offices_in_germany": "1"}]
         self.ICP_DATA_LIMIT = len(self.mongo_data)
         self.ICP_DATA_JUMP = 1000
+        
+        if len(sys.argv) > 1 and sys.argv[1] == "GENERATOR":
+            worker = i = r_range = 0
+            l_range_f = lambda i :(i * self.ICP_DATA_JUMP)
+            r_range_f = lambda i :((i+1) * self.ICP_DATA_JUMP )
+            ranges_list = []
+            while_continue = True
+            while while_continue:
+                l_range,r_range = l_range_f(i),r_range_f(i)
+                if r_range > self.ICP_DATA_LIMIT:
+                    r_range = self.ICP_DATA_LIMIT
+                    while_continue = False
+                if l_range > 0: l_range +=1
+                os.system("nohup python -u -m propensity/icp_workers/icp_sender "+ str(l_range) + " " + str(r_range +1) +"&") #JOB RUNNER
+                worker +=1
+                i +=1
+                print "RUNNING JOB FOR {0} ---- {1}".format(l_range,r_range)
+                time.sleep(2)
+            print "TOTAL WORKERS COUNT : ",worker
+        elif len(sys.argv) > 1:
+            l_range = int(sys.argv[1])
+            r_range = int(sys.argv[2])
+            time.sleep(5)
+            self.loopOnMongoIcpAccount(l_range,r_range)    #executer
+        else:
+            l_range = 0
+            r_range = self.ICP_DATA_LIMIT
+            self.loopOnMongoIcpAccount(l_range,r_range)  #executer
 
 class ICP_RULES_HELPER(object):
     def __init__(self):
@@ -1732,6 +1783,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             "score_sheet" : {},
             "execution_type" : "",
             "endmost": instant.get("accumulator_endmost",False),
+            "skip_emit" : instant.get("skip_emit",False),
             "widget" : instant.get("widget",["product_propensity_grid","overview_header","mql_data","contracts_info","blended_intent", "vendor_data", "logo_path"])
         }
         data_to_send = {
@@ -1746,9 +1798,10 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
         }
         print json.dumps({
             "info" : "FROM MONGO" if diary["icp_prediction"].get("calculated_icp") else "NO ICP ACCOUNT" if diary["icp_prediction"].get("icp_data",{}).get("default_structure",False) else "ICP ACCOUNT",
+            "skip_emit" : diary["skip_emit"],
             "sfdc_name" :  instant["sfdc_name"],
             "sfdc_id" : instant["sfdc_id"],
-            "widget" : diary["widget"]
+            # "widget" : diary["widget"]
         },indent=4)
         if diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
@@ -1763,95 +1816,21 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             self.modify_blended_intent(diary, data_to_send)
             self.clerk(diary,data_to_send)
         try:
-            if "product_propensity_grid" in diary["widget"]:
-                diary["widget"].extend([
-                    "all_product_names",
-                    "propensity_grid_insights",
-                    "insights",
-                    "propensity_grid_matrix"
-                ])
-            for key in list(data_to_send.keys()):
-                if key not in diary["widget"]:
-                    del data_to_send[key]
-                    print "REMOVED :",key
-            for user_data in [instant] if "response_to" not in instant else instant["response_to"]:
-                data_to_send["account_id"] = user_data["sfdc_id"]
-                # data_to_send['overview_header'] = {}
-                data_to_send = self.get_data_requests(user_data, data_to_send)
-                data_to_send["sId"] = user_data["socket_id"]
-                socketIO.emit('propensity_grid_data', data_to_send)
-                print "Emitted to UI..!!", user_data["socket_id"]
+            if not diary["skip_emit"]:
+                if "product_propensity_grid" in diary["widget"]:
+                    diary["widget"].extend(["all_product_names","propensity_grid_insights","insights","propensity_grid_matrix"])
+                for key in list(data_to_send.keys()):
+                    if key not in diary["widget"]: del data_to_send[key]
+                for user_data in [instant] if "response_to" not in instant else instant["response_to"]:
+                    data_to_send["account_id"] = user_data["sfdc_id"]
+                    data_to_send = self.get_data_requests(user_data, data_to_send)
+                    data_to_send["sId"] = user_data["socket_id"]
+                    socketIO.emit('propensity_grid_data', data_to_send)
+                    print "Emitted to UI..!!", user_data["socket_id"]
         except Exception:
             print traceback.format_exc()
         print "DONE WITH THE JOB"
         return json.dumps({})
-
-    def loopOnMongoIcpAccount(self,l_range,r_range):
-        # print json.dumps({
-        #     "l_range" : l_range,
-        #     "r_range" : r_range
-        # })
-        mongo_data = self.mongo_data[l_range:r_range]
-        # print  json.dumps({
-        #     "LENGHT" :self.ICP_DATA_LIMIT,
-        #     "BATCH" :self.ICP_DATA_JUMP,
-        #     "C COUNT" : len(mongo_data)
-        # })
-        # account_id = 0
-        for instant in tqdm(mongo_data,total=len(mongo_data)):
-            # account_id += 1
-            # instant["account_id"] = "asmi_"+str(account_id)
-            # instant["segment"] = "Enterprise"
-            # instant["account_rtm"] = ""
-            diary = {
-                "icp_prediction" : {"icp_data" : instant},
-                "response" : {},
-                "score_sheet" : {},
-                "execution_type" : "",
-                "blended_intent" : {},
-                "sfdc_name" :  instant["account_name"],
-                "endmost" : True
-            }
-            try:
-                data_to_send = {}
-                if MARKETING_VIEW_PAGE:self.get_Asmi_BI_SFDC_DataFromMongo(instant,diary)
-                self.modify_icp_data(diary)
-                if MARKETING_VIEW_PAGE:self.modify_blended_intent(diary, data_to_send)
-                self.icp_fitment(diary,data_to_send)
-                self.storeInMongo(diary,data_to_send)
-            except Exception:
-                exception_import_pdb(diary,"STATUS DUMPER")
-        print "DONE WITH THE JOB"
-
-    def scriptRunnerDecider(self):
-        self.getMongoIcpAccount()
-        if len(sys.argv) > 1 and sys.argv[1] == "GENERATOR":
-            worker = i = r_range = 0
-            l_range_f = lambda i :(i * self.ICP_DATA_JUMP)
-            r_range_f = lambda i :((i+1) * self.ICP_DATA_JUMP )
-            ranges_list = []
-            while_continue = True
-            while while_continue:
-                l_range,r_range = l_range_f(i),r_range_f(i)
-                if r_range > self.ICP_DATA_LIMIT:
-                    r_range = self.ICP_DATA_LIMIT
-                    while_continue = False
-                if l_range > 0: l_range +=1
-                os.system("nohup python -u -m propensity/icp_workers/icp_sender "+ str(l_range) + " " + str(r_range +1) +"&") #JOB RUNNER
-                worker +=1
-                i +=1
-                print "RUNNING JOB FOR {0} ---- {1}".format(l_range,r_range)
-                time.sleep(2)
-            print "TOTAL WORKERS COUNT : ",worker
-        elif len(sys.argv) > 1:
-            l_range = int(sys.argv[1])
-            r_range = int(sys.argv[2])
-            time.sleep(5)
-            self.loopOnMongoIcpAccount(l_range,r_range)    #executer
-        else:
-            l_range = 0
-            r_range = self.ICP_DATA_LIMIT
-            self.loopOnMongoIcpAccount(l_range,r_range)  #executer
 
 if __name__ == '__main__':
     if ASMI_FLOW_CALL:

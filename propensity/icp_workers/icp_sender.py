@@ -759,7 +759,7 @@ class ICP_RULES_HELPER(object):
             print traceback.format_exc()
 
     def modify_icp_data(self,diary):
-        if not diary["icp_prediction"]["icp_data"].get("turnover_mn") and diary["icp_prediction"].get("finance",{}).get("value"):
+        if not diary["icp_prediction"]["icp_data"]["turnover_mn"] and diary["icp_prediction"].get("finance",{}).get("value"):
             diary["icp_prediction"]["icp_data"]["turnover_mn"] = diary["icp_prediction"]["finance"]["value"]
             print "UPDATED REVENUE"
         if not diary["icp_prediction"]["icp_data"]["employees"] and diary["icp_prediction"].get("overview",{}).get("employees"):
@@ -775,13 +775,13 @@ class ICP_RULES_HELPER(object):
                 print traceback.format_exc()
             diary["icp_prediction"]["icp_data"]["employees"] = employees
             print "UPDATED EMPLOYEES"
-        if not diary["icp_prediction"]["icp_data"].get("hq_region") and diary["icp_prediction"].get("overview",{}).get("hq_region"):
+        if not diary["icp_prediction"]["icp_data"]["hq_region"] and diary["icp_prediction"].get("overview",{}).get("hq_region"):
             diary["icp_prediction"]["icp_data"]["hq_region"] = str(diary["icp_prediction"]["overview"]["hq_region"])
             print "UPDATED HQ REGION"
-        if not diary["icp_prediction"]["icp_data"].get("hq_country") and diary["icp_prediction"].get("overview",{}).get("hq_country"):
+        if not diary["icp_prediction"]["icp_data"]["hq_country"] and diary["icp_prediction"].get("overview",{}).get("hq_country"):
             diary["icp_prediction"]["icp_data"]["hq_country"] = str(diary["icp_prediction"]["overview"]["hq_country"])
             print "UPDATED HQ COUNTRY"
-        if self.is_location_blank(diary["icp_prediction"]["icp_data"]["no_of_countries"]) and self.is_location_blank(diary["icp_prediction"]["icp_data"]["no_of_countries"]):
+        if self.is_location_blank(diary["icp_prediction"]["icp_data"]["total_no_of_offices"]) and self.is_location_blank(diary["icp_prediction"]["icp_data"]["no_of_countries"]):
             self.mergeGeoData(diary)
             print "UPDATED GEO-LOCATIONS"
         if not diary["icp_prediction"]["icp_data"]["industry"] and diary["icp_prediction"].get("overview",{}).get("industry"):

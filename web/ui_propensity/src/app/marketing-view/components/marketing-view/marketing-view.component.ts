@@ -156,7 +156,7 @@ export class MarketingViewComponent implements OnInit {
     //   this.selectedButtons[selectedButton] = "yes";
     // }
 
-    if(value){
+    if(value && value != 'all'){
       this.selectedButtons[selectedButton] = value;
     } else {
       this.selectedButtons[selectedButton] = "";
@@ -255,7 +255,7 @@ export class MarketingViewComponent implements OnInit {
     this.buttonsObj = Object.assign({},data);
 
     for(let subrow in data) {
-      this.buttonsObj[subrow] = ['yes','no'];
+      this.buttonsObj[subrow] = ['all','yes','no'];
     }
 
     if(!this.common.isEmpty(this.selectedButtons)){
@@ -278,7 +278,7 @@ export class MarketingViewComponent implements OnInit {
       //set all for filters
       if(!this.common.isEmpty(data)){
         for(let i=0; i< this.buttonList.length; i++){
-          this.buttonValueList[i] = [];
+          this.buttonValueList[i] = 'all';
           // this.filterValueList[i].push(data[this.filterList[i]][0]);
         }
       }
@@ -471,7 +471,14 @@ export class MarketingViewComponent implements OnInit {
 
     this.selectedFilters = {};
     this.filterValueList = [];
-    this.buttonValueList = [];
+    // this.buttonValueList = [];
+    //set all for filters
+    if(!this.common.isEmpty(this.buttonList)){
+      for(let i=0; i< this.buttonList.length; i++){
+        this.buttonValueList[i] = 'all';
+        // this.filterValueList[i].push(data[this.filterList[i]][0]);
+      }
+    }
 
     this.showMarketingLoader = true;
     this.getMarketingData(this.selectedFilters);

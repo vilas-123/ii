@@ -5699,7 +5699,7 @@ var MarketingViewComponent = /** @class */ (function () {
         //   this.buttonStyleArr[i]['background-color'] = '';
         //   this.selectedButtons[selectedButton] = "yes";
         // }
-        if (value) {
+        if (value && value != 'all') {
             this.selectedButtons[selectedButton] = value;
         }
         else {
@@ -5779,7 +5779,7 @@ var MarketingViewComponent = /** @class */ (function () {
         this.buttonList = Object.assign([], filters);
         this.buttonsObj = Object.assign({}, data);
         for (var subrow in data) {
-            this.buttonsObj[subrow] = ['yes', 'no'];
+            this.buttonsObj[subrow] = ['all', 'yes', 'no'];
         }
         if (!this.common.isEmpty(this.selectedButtons)) {
             for (var subrow in this.selectedButtons) {
@@ -5803,7 +5803,7 @@ var MarketingViewComponent = /** @class */ (function () {
             //set all for filters
             if (!this.common.isEmpty(data)) {
                 for (var i = 0; i < this.buttonList.length; i++) {
-                    this.buttonValueList[i] = [];
+                    this.buttonValueList[i] = 'all';
                     // this.filterValueList[i].push(data[this.filterList[i]][0]);
                 }
             }
@@ -5967,7 +5967,14 @@ var MarketingViewComponent = /** @class */ (function () {
         var keys = Object.keys(this.selectedFilters);
         this.selectedFilters = {};
         this.filterValueList = [];
-        this.buttonValueList = [];
+        // this.buttonValueList = [];
+        //set all for filters
+        if (!this.common.isEmpty(this.buttonList)) {
+            for (var i_1 = 0; i_1 < this.buttonList.length; i_1++) {
+                this.buttonValueList[i_1] = 'all';
+                // this.filterValueList[i].push(data[this.filterList[i]][0]);
+            }
+        }
         this.showMarketingLoader = true;
         this.getMarketingData(this.selectedFilters);
         this.showClearFilter = false;

@@ -356,6 +356,19 @@ class Helper(object):
                         "widget_key": "recent_development",
                         "data_dict": data_to_ui,
                         }),background=False).result)
+                    
+                    temp_data = data_to_ui.get('recent_development_data',{}).get('company_data',{}).get('data',{})
+                    if temp_data:
+                        today = datetime.datetime.strptime(str(datetime.datetime.now()), "%Y-%m-%d %H:%M:%S.%f")
+                        filtered_data_to_ui ={}
+                        for k,item_list in temp_data.items():
+                            temp_list = []
+                            for each in item_list:
+                                if len(str(each['date']).split('/'))==3:
+                                    news_date  = datetime.datetime.strptime(str(each['date']), "%d/%m/%Y")
+                                    if (today-news_date).days<60 :temp_list.append(each)
+                            if temp_list:filtered_data_to_ui[k] = temp_list
+                        data_to_ui['recent_development_data']['company_data']['data']= filtered_data_to_ui   
                     socketIO.emit("tata_recent_development", data_to_ui)
                 else:
                     socketIO.emit("tata_recent_development", data_to_ui)

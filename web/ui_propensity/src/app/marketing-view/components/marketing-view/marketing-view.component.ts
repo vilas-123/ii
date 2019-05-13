@@ -21,8 +21,11 @@ export class MarketingViewComponent implements OnInit {
   showMarketingLoader = true;
   marketingData = <any>{};
   filterList: any = [];
+  buttonList = <any>[];
+  buttonValueList: any = [];
   filterValueList: any = [];
   fitersObj: any = {};
+  buttonsObj: any = {};
   selectedFilters = {};
   matrixOf: any = { y: 3, x: 3 };
   chartData: any;
@@ -93,6 +96,7 @@ export class MarketingViewComponent implements OnInit {
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.filters)){
               this.createFilters(this.marketingData.marketing_view_data.filters);
+              this.createButtonList(this.marketingData.marketing_view_data.selected_filters);
 
               //create yes/no buttons
               this.createButtons(this.marketingData.marketing_view_data.selected_filters);
@@ -126,8 +130,15 @@ export class MarketingViewComponent implements OnInit {
     }
   }
 
+  //change main value of filters
+  changedButtonValue(value, filterValue, i) {
+    this.buttonValueList[i]= value;
+
+    this.buttonAction(i, value);
+  }
+
   //button click
-  buttonAction(i){
+  buttonAction(i, value){
     this.showMarketingLoader = true;
     this.showChart = true;
     this.showAccountsTable = false;
@@ -137,12 +148,18 @@ export class MarketingViewComponent implements OnInit {
     this.disableDownload = true;
 
     let selectedButton = Object.keys(this.selectedButtons)[i];
-    if(this.buttonStyleArr[i]['background-color'] != 'transparent'){
-      this.buttonStyleArr[i]['background-color'] = 'transparent';
-      this.selectedButtons[selectedButton] = "no";
+    // if(this.buttonStyleArr[i]['background-color'] != 'transparent'){
+    //   this.buttonStyleArr[i]['background-color'] = 'transparent';
+    //   this.selectedButtons[selectedButton] = "no";
+    // } else {
+    //   this.buttonStyleArr[i]['background-color'] = '';
+    //   this.selectedButtons[selectedButton] = "yes";
+    // }
+
+    if(value){
+      this.selectedButtons[selectedButton] = value;
     } else {
-      this.buttonStyleArr[i]['background-color'] = '';
-      this.selectedButtons[selectedButton] = "yes";
+      this.selectedButtons[selectedButton] = "";
     }
 
     this.showHideClearFilters();
@@ -154,7 +171,7 @@ export class MarketingViewComponent implements OnInit {
   showHideClearFilters(){
       let totalFilters = 0;
       for(let key in this.selectedButtons){
-        if(this.selectedButtons[key] == "yes"){
+        if(this.selectedButtons[key] != ""){
           totalFilters++;
         }
       }
@@ -219,6 +236,56 @@ export class MarketingViewComponent implements OnInit {
     }
 
   }
+
+  //create filters
+  createButtonList(data){
+    let filters = [];
+    let cnt = 0;
+
+    for(let subrow in data) {
+      if(typeof data[subrow] == "string"){
+        filters.push(subrow);
+      }
+
+    }
+
+
+
+    this.buttonList = Object.assign([], filters);
+    this.buttonsObj = Object.assign({},data);
+
+    for(let subrow in data) {
+      this.buttonsObj[subrow] = ['yes','no'];
+    }
+
+    if(!this.common.isEmpty(this.selectedButtons)){
+      for(let subrow in this.selectedButtons) {
+          let value = this.selectedButtons[subrow];
+          let index = this.buttonList.indexOf(subrow);
+          if(index !== -1 && !this.common.isEmpty(value)){
+            this.buttonValueList[index] = value;
+          } else {
+            //if no one selected filter for dropdown then push by default 'all'
+            if(data[this.buttonList[index]]) {
+              if(this.common.isEmpty(this.buttonValueList[index])){
+                this.buttonValueList[index] = [];
+              }
+              // this.filterValueList[index].push(data[this.filterList[index]][0]);
+            }
+          }
+      }
+    } else {
+      //set all for filters
+      if(!this.common.isEmpty(data)){
+        for(let i=0; i< this.buttonList.length; i++){
+          this.buttonValueList[i] = [];
+          // this.filterValueList[i].push(data[this.filterList[i]][0]);
+        }
+      }
+    }
+  }
+
+
 
   setSelectedFilters(){
     let index = 0;
@@ -394,9 +461,7 @@ export class MarketingViewComponent implements OnInit {
 
     let i = 0;
     for(let key in this.selectedButtons){
-      this.selectedButtons[key] = "no";
-      let ele = document.getElementById("filter_button_"+i) as HTMLInputElement;
-      ele.checked = false;
+      this.selectedButtons[key] = "";
       i++;
     }
 
@@ -406,6 +471,7 @@ export class MarketingViewComponent implements OnInit {
 
     this.selectedFilters = {};
     this.filterValueList = [];
+    this.buttonValueList = [];
 
     this.showMarketingLoader = true;
     this.getMarketingData(this.selectedFilters);

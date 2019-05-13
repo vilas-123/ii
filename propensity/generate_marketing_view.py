@@ -362,9 +362,9 @@ class MarketingWorker(object):
             key_to_save = self.prefix_name + "_" + socket_id
             if not json_data.get("accounts_view", {}):
                 default_yes_no_filters = {
-                    "past_success_in_the_product?": "no",
-                    "related_qualified_lead_from_marketing?": "no",
-                    "related_opportunity_in_the_pipeline?": "no"
+                    "past_success_in_the_product?": "",
+                    "related_qualified_lead_from_marketing?": "",
+                    "related_opportunity_in_the_pipeline?": ""
                     }
                 input_filters = dict(default_yes_no_filters, **json_data.get("filters",{}))
                 input_filters = dict(filter(lambda x:x[1], input_filters.items()))
@@ -387,7 +387,7 @@ class MarketingWorker(object):
 
                 self.storeData(segment_wise_info, key_to_save)
                 marketing_view_data["account_counts"] = map(lambda segdata:dict(filter(lambda x:x[0] not in ["accounts"],segdata.items())), segment_wise_info)
-                marketing_view_data["selected_filters"] = input_filters
+                marketing_view_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
             else:
                 print "Call for Accounts View: ", json_data
                 accounts_data = self.accountsView(key_to_save, json_data["accounts_view"])

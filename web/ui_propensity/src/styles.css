@@ -4543,6 +4543,10 @@ input[type=radio]:checked.rarioInput + label {
   padding-bottom: 13px;
 }
 
+.chart-select.button-select .ng-select .ng-select-container{
+  padding-bottom: 0px;
+}
+
 @media only screen and (max-width: 700px) {
     .search-result-section .d-table>.d-table-cell {
         height: auto !important;

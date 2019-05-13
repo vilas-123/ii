@@ -12,13 +12,6 @@ class ICPAccumulator(object):
         print ("ready to receive ...")
         self.crawl_link = "_icp_prediction"
         self.call_link = "_icp_prediction_calls"
-        self.source_names = [
-            "blended_intent",
-            "finance",
-            "overview",
-            "vendor_data",
-            "geography"
-        ]
         self.permit = [
             "blended_intent",
             "vendor_data"
@@ -28,7 +21,8 @@ class ICPAccumulator(object):
         redis_data = {
             "icp_prediction": {},
             "crawler_call" : [],
-            "notified_to_with" : {}
+            "notified_to_with" : {},
+            "notified_endmost":{}
         }
         if self.redis_obj.exists(key_in_redis+ self.crawl_link):
             redis_data = json.loads(self.redis_obj.get(key_in_redis+self.crawl_link))
@@ -40,9 +34,10 @@ class ICPAccumulator(object):
             redis_data = json.loads(self.redis_obj.get(key_in_redis+self.call_link))
         return redis_data
 
-    def icpSender(self,instant,redis_data,re_response_to,endmost):
+    def icpSender(self,instant,redis_data,re_response_to,endmost,skip_emit):
         response = {}
         response["accumulator_endmost"] = endmost
+        response["skip_emit"] = skip_emit
         response["company_id"] = instant["company_id"]
         response["company_name"] = instant["company_name"]
         response["sfdc_id"] = instant["sfdc_id"]
@@ -58,7 +53,6 @@ class ICPAccumulator(object):
     def icpAccumulator(self, gjob, gdata):
         print "inside icpAccumulator"
         instant = json.loads(gdata.data)
-        instant["sources"] = self.source_names  #important
         key_in_redis = str(instant["company_data"][0]["id"]) + "__" + str(instant["company_data"][0]["SFAccounts_Id"])
         crawler_name = instant.get("source_name","receiver")
         print "received for ", crawler_name
@@ -66,7 +60,7 @@ class ICPAccumulator(object):
         response_to = self.getStoredCall(key_in_redis,instant)
         redis_data = self.getStoredData(key_in_redis)
         if crawler_name in ["receiver"]:
-            instant["receiver_to_accumulator"] = True
+            # if instant["inessential"]: instant["sources"] = list(set(instant["sources"])-set(instant["inessential"]))
             response_to[instant["unique_id"]] = instant
         if crawler_name not in ["receiver"]:
             redis_data["icp_prediction"].update({crawler_name : instant["source_data"]})
@@ -78,25 +72,35 @@ class ICPAccumulator(object):
             re_response_to = {}
             unique_id_send = []
             endmost = False
-            vip_permit = False
+            intermediate_permit = False
+            skip_emit = False
             for unique_id,queued_instant in response_to.items():
                 rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"].get(unique_id,[]))))
-                rule_all = bool(len(list(set(queued_instant["sources"])-set(redis_data['crawler_call']))) == 0)
-                vip_permit = bool(len(list(set(self.permit)-set(redis_data['crawler_call']))) == 0 and len(list(set(self.permit)-set(redis_data["notified_to_with"][unique_id]))) != 0)
+                rule_permit = [
+                    bool(len(list(set(queued_instant["sources"]) - set(redis_data['crawler_call']))) == 0),
+                    bool(len(list(set(queued_instant["sources"]) - set(queued_instant["inessential"]).union(set(redis_data['crawler_call'])))) == 0)
+                ]
+                intermediate_permit = bool(len(list(set(self.permit)-set(redis_data['crawler_call']))) == 0 and len(list(set(self.permit)-set(redis_data["notified_to_with"][unique_id]))) != 0)
                 if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
-                if rule_ping and rule_all:
+                if rule_ping and all(rule_permit):
+                    print "(FINAL)READY SEND ON :",unique_id
+                    endmost = True
+                    re_response_to[unique_id] = dict(queued_instant)
+                    unique_id_send.append(unique_id)
+                    if redis_data["notified_endmost"].get(unique_id):skip_emit = True
+                elif rule_ping and any(rule_permit):
                     print "READY TO SEND ON :",unique_id
                     endmost = True
-                    unique_id_send.append(unique_id)
-                    re_response_to[unique_id] = dict({k:v for k,v in queued_instant.items() if k not in ['source_data','source_name']})
-                elif not rule_ping and rule_all:
+                    re_response_to[unique_id] = dict(queued_instant)
+                    redis_data["notified_endmost"][unique_id] = True
+                elif rule_ping and intermediate_permit:
+                    print "INTERMEDIATE PERMIT :",unique_id
+                    re_response_to[unique_id] = dict(queued_instant)
+                elif not rule_ping and rule_permit:
                     print "ALREADY SENT ON :",unique_id
                     unique_id_send.append(unique_id)
-                elif rule_ping and vip_permit:
-                    print "GOT PERMIT :",unique_id
-                    re_response_to[unique_id] = dict({k:v for k,v in queued_instant.items() if k not in ['source_data','source_name']})
-            if endmost or vip_permit:
-                self.icpSender(instant,redis_data,re_response_to,endmost)
+            if endmost or intermediate_permit:
+                self.icpSender(instant,redis_data,re_response_to,endmost,skip_emit)
             for each in unique_id_send:
                 if each in response_to: del response_to[each]
         if not response_to:

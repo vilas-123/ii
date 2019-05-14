@@ -136,6 +136,7 @@ export class ProductPropensityGridComponent implements OnInit {
   @ViewChild('contracts_info_dataTag') contracts_info_dataTag: ElementRef;
   @ViewChild('marketingyTag') marketingyTag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
+  @ViewChild('overViewTag') overViewTag: ElementRef;
 
   currentId: string = '';
 
@@ -1033,6 +1034,13 @@ export class ProductPropensityGridComponent implements OnInit {
           this.VendorType(this.contracts_info_dataTag.nativeElement, 'Software Install');
         }
         break;
+
+        case "overViewTag":
+          if (!this.overViewTag) {
+            this.expandanim(this.overViewTag.nativeElement, 'open', this.tabName);
+          }
+          break;
+
       default:
         break;
     }

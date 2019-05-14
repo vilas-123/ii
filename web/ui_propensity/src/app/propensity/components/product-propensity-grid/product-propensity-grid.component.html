@@ -557,6 +557,38 @@
               </div>
           </div>
 
+          <!-- ======================= Firmographics section================ -->
+          <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
+           #overViewTag  id="custom-padd" [ngClass]="{Hidethis: overviewhasdata}">
+             <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden" [ngClass]="{loading: overviewloader}">
+                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(overViewTag,'open', 'overViewTag')">
+                     <div class="card-header color-fff head-common-padd  toanim">
+                             Firmographics
+                     </div>
+                     <div class="news-list"><div class="center-statement">View Account Firmographics</div></div>
+                     <div class="arrow bottom-left-0 absolute  hover-blue">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                         <defs>
+                         <style>
+                             .cls-1 {
+                             fill: #4c4c4c;
+                             fill-rule: evenodd;
+                             }
+                         </style>
+                         </defs>
+                         <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                     </svg>
+                     </div>
+                 </div>
+                 <div id="slideSection" class="slidehide">
+                     <div class="close pointer color-fff absolute top-right" (click)="expandanim(overViewTag,'close', 'overViewTag')" style="top: 0px;">&times;</div>
+                     <!-- <app-ict [ictDatas] = "ictData"></app-ict> -->
+                     <app-overview [overviewData] = "overviewData"></app-overview>
+                 </div>
+             </div>
+
+         </div>
+
     </div>
 
 </div>

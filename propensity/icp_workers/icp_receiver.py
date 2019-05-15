@@ -67,7 +67,7 @@ class icpReceiver():
             instant["sfdc_name"] = instant["company_data"][0]["SFAccounts_Name"]
             instant["sfdc_id"] = instant["company_data"][0]["SFAccounts_Id"]
             instant["sources"] = self.sources
-            instant["inessential"] = [],
+            instant["inessential"] = []
             instant["timestamp"] = int(time.time()*1000)
             print ("Request : ", instant["company_data"][0]["SFAccounts_Name"])
         except Exception:
@@ -179,7 +179,7 @@ class icpReceiver():
         #     "hq_country" : instant["icp_prediction"]["icp_data"].get("hq_country"),
         #     "industry" : instant["icp_prediction"]["icp_data"]["industry"],
         #     "revenue" : instant["icp_prediction"]["icp_data"]["turnover_mn"]
-        # },indent = 4)) 
+        # },indent = 4))
 
     def accumulator_interface(self,instant):
         self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(instant), background= True)

@@ -7,6 +7,7 @@ import time
 from math import floor
 from copy import deepcopy
 from datetime import datetime
+from collections import OrderedDict
 from dateutil.relativedelta import relativedelta
 from gearman import GearmanClient,GearmanWorker
 from tqdm import tqdm
@@ -451,16 +452,19 @@ class ICP_DATA(object):
     def add_overview_header(self, diary, data_to_send):
         overview_header = {}
         try:
+            ordered_keys = ["description","website","industry","tier","employees","hq_country","hq_region","client_sites","global_footprint","geographic_presence","turnover_(mn)"]
+            ignore_keys = ["class", "industry_type", "account_rtm", "summarized_description", "geographic_presence", "subsidiary", "duns", "cuid", "headquarter", "address"]
+            icp_backend_keys = ["hq_region", "employees", "hq_country"]
             if diary['icp_prediction'].get('overview',{}):
-                overview_header = dict(filter(lambda x:x[0] not in ["class","global_footprint", "client_sites"], diary['icp_prediction']['overview'].items()))
-                if overview_header.get("hq_country", "") and "hq_region" in overview_header:
-                    del overview_header["hq_region"]
-                if diary.get("icp_prediction", {}).get("icp_data",{}).get("turnover_mn",""):
-                    overview_header["turnover_(mn)"] = diary["icp_prediction"]["icp_data"]["turnover_mn"]
-                if not overview_header.get("employees","") and diary.get("icp_prediction", {}).get("icp_data",{}).get("employees",""):
-                    overview_header["employees"] = diary["icp_prediction"]["icp_data"]["employees"]
+                ordered_keys.extend([i for i in diary['icp_prediction']['overview'].keys() if i not in ordered_keys])
+                overview_header = dict(filter(lambda x:x[0] not in ignore_keys, diary['icp_prediction']['overview'].items()))
+                overview_header["turnover_(mn)"] = diary.get("icp_prediction", {}).get("icp_data",{}).get("turnover_mn","")
+                for icp_key in icp_backend_keys:
+                    if diary.get("icp_prediction", {}).get("icp_data",{}).get(icp_key,""):
+                        overview_header[icp_key] = diary["icp_prediction"]["icp_data"][icp_key]
 
-            overview_header = dict(filter(lambda x:x[1], overview_header.items()))
+            overview_header = OrderedDict((k, overview_header.get(k)) for k in ordered_keys)
+            overview_header = OrderedDict(filter(lambda x:x[1], overview_header.items()))
         except Exception as e:
             print "Error in add_overview_header:\n", traceback.format_exc(),e
         return overview_header
@@ -550,7 +554,7 @@ class ICP_DATA(object):
             "email_id": instant["email_id"],
             "user_type": instant["user_type"],
             "data_dict": data_to_send,
-            }),background=False).result)
+            }),background=False).result, object_pairs_hook=OrderedDict)
         return data_to_send
 
     def storeInMongo(self,diary,data_to_send):
@@ -710,7 +714,7 @@ class ICP_DATA(object):
             self.mongo_data = [{"hq_region": "mecca","ict_spending__mn": "", "no_of_countries": "12", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000OqQ6g", "no_of_offices_in_australia": "1", "global_250": "No", "no_of_offices_in_france": "1", "no_of_offices_in_india": "1", "total_no_of_offices": "13", "no_of_offices_in_japan": "1", "europe_region_presence_no_of_offices": "0", "hq_country": "China", "no_of_offices_in_rest_of_apac": "4", "am_region": "APAC", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "1", "remarks": "", "no_of_offices_in_hongkong": "1", "local_region": "APAC", "account_name": "Alibaba Group Services Limited", "account_rtm": "Top X", "salesgroup": "Alibaba Group", "local_country": "China", "segment": "Next - Gen", "employees": "36446", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "16267", "et500_yes_no": "No", "filename": "977_International_Research_041018", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "1", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "1", "industry": "Conglomerate", "no_of_offices_in_germany": "1"}]
         self.ICP_DATA_LIMIT = len(self.mongo_data)
         self.ICP_DATA_JUMP = 1000
-        
+
         if len(sys.argv) > 1 and sys.argv[1] == "GENERATOR":
             worker = i = r_range = 0
             l_range_f = lambda i :(i * self.ICP_DATA_JUMP)

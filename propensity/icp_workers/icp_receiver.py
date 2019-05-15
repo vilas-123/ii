@@ -67,7 +67,8 @@ class icpReceiver():
             instant["sfdc_name"] = instant["company_data"][0]["SFAccounts_Name"]
             instant["sfdc_id"] = instant["company_data"][0]["SFAccounts_Id"]
             instant["sources"] = self.sources
-            instant["inessential"] = []
+            instant["inessential"] = [],
+            instant["timestamp"] = int(time.time()*1000)
             print ("Request : ", instant["company_data"][0]["SFAccounts_Name"])
         except Exception:
             print (traceback.format_exc())
@@ -165,20 +166,20 @@ class icpReceiver():
         present_revenue = bool(instant["icp_prediction"]["icp_data"]["turnover_mn"])
         if present_no_of_countries and present_no_of_countries:
             instant["inessential"].append("geography")
-        # if present_employees and present_hq_region and present_hq_country and present_industry:
-        #     instant["inessential"].append("overview")
         if present_revenue:
             instant["inessential"].append("finance")
+        # if present_employees and present_hq_region and present_hq_country and present_industry:
+        #     instant["inessential"].append("overview")
         print ("INESSENTIALS :",instant["inessential"])
-        print ("VERIFY : ",json.dumps({
-            "no_of_officess" : instant["icp_prediction"]["icp_data"]["total_no_of_offices"],
-            "no_of_countries" : instant["icp_prediction"]["icp_data"]["no_of_countries"],
-            "employees" : instant["icp_prediction"]["icp_data"]["employees"],
-            "hq_region" : instant["icp_prediction"]["icp_data"].get("hq_region"),
-            "hq_country" : instant["icp_prediction"]["icp_data"].get("hq_country"),
-            "industry" : instant["icp_prediction"]["icp_data"]["industry"],
-            "revenue" : instant["icp_prediction"]["icp_data"]["turnover_mn"]
-        },indent = 4)) 
+        # print ("VERIFY : ",json.dumps({
+        #     "no_of_officess" : instant["icp_prediction"]["icp_data"]["total_no_of_offices"],
+        #     "no_of_countries" : instant["icp_prediction"]["icp_data"]["no_of_countries"],
+        #     "employees" : instant["icp_prediction"]["icp_data"]["employees"],
+        #     "hq_region" : instant["icp_prediction"]["icp_data"].get("hq_region"),
+        #     "hq_country" : instant["icp_prediction"]["icp_data"].get("hq_country"),
+        #     "industry" : instant["icp_prediction"]["icp_data"]["industry"],
+        #     "revenue" : instant["icp_prediction"]["icp_data"]["turnover_mn"]
+        # },indent = 4)) 
 
     def accumulator_interface(self,instant):
         self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(instant), background= True)

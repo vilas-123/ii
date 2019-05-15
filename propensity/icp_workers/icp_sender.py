@@ -107,7 +107,7 @@ class ICP_DATA(object):
                 deals_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                     "operation":"getSFDealsProductsData",
                     "sfdc_product_names": sfdc_product_names,
-                    "sfdc_id": diary["sfdc_id"],
+                    "sfdc_id": diary["sfdc_id"] if ASMI_FLOW_CALL else diary["icp_prediction"]["sfdc_id"] if MARKETING_VIEW_PAGE else diary["icp_prediction"]["icp_data"]["account_id"],
                     }),background=False).result)
                 for each in deals_data:
                     each["last_modified_date"] = datetime.strptime(each["last_modified_date"].split("T")[0], "%Y-%m-%d")
@@ -359,15 +359,12 @@ class ICP_DATA(object):
         try:
             intent_data = deepcopy(diary['icp_prediction']['blended_intent'])
             flat_intent_list = sum(sum([i.values() for i in intent_data["intent_data"].values()], []),[])
-            # ['Project_ID', 'end_date', 'Website_Intent_Locations', 'Intent_Topic', 'Response', 'B2B_Intent_Locations', 'B2B Intent', 'Account_Name', 'Website Intent', 'Weekly_Status', 'Intent_Category', 'start_date', 'Final_Category']
             for d in flat_intent_list:
                 try:
-                    if set(['Intent_Topic', 'B2B Intent', 'Account_Name', 'Website Intent', 'Intent_Category', 'Final_Category']).issubset(set(d.keys())):
+                    if set(['Intent_Topic', 'Account_Name',  'Intent_Category', 'Final_Category']).issubset(set(d.keys())):
                         blended_intent.append({
                             'intent_topic': d["Intent_Topic"],
-                            'b2b_intent_count': d["B2B Intent"].get('Month',0),
                             'account_name': d["Account_Name"],
-                            'website_intent_count': d["Website Intent"].get('Month',0),
                             'intent_category': d["Intent_Category"],
                             'final_category': d["Final_Category"],
                             })

@@ -667,7 +667,7 @@ class MongoGetStore(object):
                 {"$group":{"_id":"$access","accounts":{"$push":"$$ROOT"}}}]
             if json_data["user_type"] != "analyst":
                 mongo_pipeline.insert(0,{"$match":{"email_id": json_data["email_id"]}})
-            mongo_docs = list(self.sfdc_db["account_access"].aggregate(mongo_pipeline))
+            mongo_docs = list(self.sfdc_db["account_access"].aggregate(mongo_pipeline, allowDiskUse=True))
             requests_data = {i["_id"]:i["accounts"] for i in mongo_docs}
         except Exception as e:
             print "Error in get_access_requests:\n", traceback.format_exc(),e
@@ -1322,7 +1322,7 @@ class MongoGetStore(object):
 
             elif event_data["operation"] in ["delete"]:
                 self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
-            
+
             elif event_data["operation"] in ["analyst_read"]:
                 response = self.source_db["analyst_annual_report_source"].find_one({"company_id": event_data["company_id"]},{"_id":0})
                 if not response: response = {}

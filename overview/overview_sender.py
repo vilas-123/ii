@@ -1,15 +1,16 @@
 import json
 import re
 import gearman
-from copy import deepcopy
-from common.mongo_get_store import MongoGetStore
+import regex
 import traceback
+from copy import deepcopy
+from unidecode import unidecode
 from socketIO_client import SocketIO
 from common.data_analyzer import DataAnalyzer
+from common.update_sourcelink import SourceLink
+from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-from geographic.common import getCountryDetails,pycountry,unidecode
-from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -365,7 +366,7 @@ class OverviewSender(object):
             region_name = ""
             headquarters_=""
             if headquarters:
-                 for country in list(set(re.findall(r'\b('+'|'.join(self.country_syn.keys())+r')\b', headquarters, re.IGNORECASE))):
+                 for country in list(set(regex.findall(r'\b('+'|'.join(self.country_syn.keys())+r')\b', headquarters, re.IGNORECASE))):
                      if isinstance(country, list) or isinstance(country, tuple) :
                          country = [x for x in country if x]
                          if country:country = country[0].lower()
@@ -376,13 +377,13 @@ class OverviewSender(object):
 
                  if not headquarters_:
                      for country, all_cities in self.city_syn.items():
-                         matched_city = list(set(re.findall(r'\b('+'|'.join(all_cities)+r')\b', headquarters)))
+                         matched_city = list(set(regex.findall(r'\b('+'|'.join(all_cities)+r')\b', headquarters, re.IGNORECASE)))
                          if matched_city:matched_city = list(matched_city[0])
                          matched_city = filter(None, matched_city)
                          matched_city = matched_city[0] if matched_city else ""
                          if matched_city:
                              for country_name,country_code in self.country_syn.items():
-                                 matched_country = list(set(re.findall(r'\b('+country_code+r')\b', country)))
+                                 matched_country = list(set(regex.findall(r'\b('+country_code+r')\b', country, re.IGNORECASE)))
                                  if matched_country:
                                      headquarters_ = country_name
                                      break
@@ -393,12 +394,12 @@ class OverviewSender(object):
                           if headquarters_.lower() in each_list:
                              region_name = region_key_list[region_value_list.index(each_list)].lower()
                              break
-
             headquarters = headquarters_
+            headquarters = str(unidecode(headquarters))
+            region_name = str(unidecode(region_name))
         except Exception:
             print "Error in getHeadquarterByCountryAndCity",traceback.format_exc()
-
-        return str(headquarters),str(region_name)
+        return headquarters, region_name
 
     def getCountrySyn(self,):
         try:

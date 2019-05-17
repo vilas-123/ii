@@ -356,7 +356,7 @@ class Helper(object):
                         "widget_key": "recent_development",
                         "data_dict": data_to_ui,
                         }),background=False).result)
-                    
+
                     temp_data = data_to_ui.get('recent_development_data',{}).get('company_data',{}).get('data',{})
                     if temp_data:
                         today = datetime.datetime.strptime(str(datetime.datetime.now()), "%Y-%m-%d %H:%M:%S.%f")
@@ -368,7 +368,9 @@ class Helper(object):
                                     news_date  = datetime.datetime.strptime(str(each['date']), "%d/%m/%Y")
                                     if (today-news_date).days<60 :temp_list.append(each)
                             if temp_list:filtered_data_to_ui[k] = temp_list
-                        data_to_ui['recent_development_data']['company_data']['data']= filtered_data_to_ui   
+                        data_to_ui['recent_development_data']['company_data']['data']= filtered_data_to_ui
+                        if not filtered_data_to_ui:
+                            data_to_ui['recent_development_data']['company_data']['widget_data'] = []
                     socketIO.emit("tata_recent_development", data_to_ui)
                 else:
                     socketIO.emit("tata_recent_development", data_to_ui)

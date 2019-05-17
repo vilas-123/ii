@@ -96,7 +96,7 @@ class ICPAccumulator(object):
                 elif rule_ping and intermediate_permit:
                     print "INTERMEDIATE PERMIT :",unique_id
                     re_response_to[unique_id] = dict(queued_instant)
-                elif not rule_ping and rule_permit:
+                elif not rule_ping and all(rule_permit):
                     print "ALREADY SENT ON :",unique_id
                     unique_id_send.append(unique_id)
             if endmost or intermediate_permit:

@@ -148,7 +148,7 @@ class KableLogin(Helper):
                 for search_name in company_entity["search_names"]:
                     print "\tSearch term: ", search_name
                     params = {
-                        "SearchByExactWord": False,
+                        "SearchByExactWord": True,
                         "ReturnContracts": False,
                         "Compare": False,
                         "ItEventsRequired": False,
@@ -193,7 +193,6 @@ class KableLogin(Helper):
                                             for key in ["City","State","Country"]:
                                                 if key in company["ClientProspectorProperties"].keys():
                                                     filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
-                                        filtered_result["stripped_url"] = self.transformURL(filtered_result["company_url"])
                                         filtered_result["stripped_name"] = self.cln_obj.synonymsMatch(str(filtered_result["company_name"]), True)
                                         filtered_result["stripped_country"] = nameChanger(filtered_result["country"])
                                         #add page number
@@ -202,6 +201,7 @@ class KableLogin(Helper):
                                         kable_link = str(company["ClientProspectorProperties"]["UrlNode"].encode("utf-8")).lower()
                                         summary_data = self.get_summary_data(kable_link, company["ClientProspectorProperties"]["CompanyId"])
                                         filtered_result["company_url"] = summary_data["CompanyWebsiteUrl"] if summary_data.get("CompanyWebsiteUrl","") else ""
+                                        filtered_result["stripped_url"] = self.transformURL(filtered_result["company_url"])
                                         filtered_result["ticker"] = summary_data["TickerSymbol"] if summary_data.get("TickerSymbol","") else ""
 
                                         if kable_link:filtered_result["site_link"]["kable"] = kable_link

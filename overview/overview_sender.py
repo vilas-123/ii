@@ -1,15 +1,16 @@
 import json
 import re
 import gearman
-from copy import deepcopy
-from common.mongo_get_store import MongoGetStore
+import regex
 import traceback
+from copy import deepcopy
+from unidecode import unidecode
 from socketIO_client import SocketIO
 from common.data_analyzer import DataAnalyzer
+from common.update_sourcelink import SourceLink
+from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-from geographic.common import getCountryDetails,pycountry,unidecode
-from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -121,7 +122,7 @@ class OverviewSender(object):
 
         except Exception as e:
             print "Exception in overview_tag", e
-        
+
         if (acmlr_endmost_call or bypass_crawler) and not skip_receiver_to_sender:
             if not ppt_found_flag and not "ppt_flag" in instant:
                 overview_to_ppt = deepcopy(overview_json)
@@ -155,7 +156,7 @@ class OverviewSender(object):
                         }
                     print "call sent on platform ........"
                     socketIO.emit('tata_overview', new_instant)
-                    
+
                     heatmap_dict = {
                         "timestamp": instant["timestamp"],
                         "socket_id": each_socket_id,
@@ -173,7 +174,7 @@ class OverviewSender(object):
                         }
                     self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
                     print 'data sent to heatmap'
-                
+
                 if instant["channel"] in ["icp_prediction"]:
                     instant_ = dict(instant)
                     try:
@@ -184,18 +185,17 @@ class OverviewSender(object):
                             "account_rtm": overview_json.get("overview",{}).get("account_rtm",""),
                             "employees": overview_json.get("overview",{}).get("employees",""),
                             "hq_region" : region_name,
-                            "hq_country" : headquarters,
-                            "status" :overview_json.get("overview",{}).get("tier",""),
-                            "global_footprint" :overview_json.get("overview",{}).get("global_footprint",""),
-                            "client_sites": overview_json.get("overview",{}).get("client_sites","")
-                        }
+                            "hq_country" : headquarters
+                            }
+                        additional_args = dict(filter(lambda x:x[0] not in overview_dict.keys() and x[1], overview_json.get("overview",{}).items()))
+                        if additional_args: overview_dict.update(additional_args)
                         instant_["source_data"] = overview_dict
                         instant_["source_name"] = "overview"
                         self.gm_client.submit_job("icp_prediction_accumulator",json.dumps(instant_),background = True)
                         print 'icp_prediction_accumulator'
                     except Exception:
                         print traceback.format_exc()
-                
+
             if instant["channel"] in ["ui"]:
                 if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):
                     data_status = True
@@ -205,7 +205,7 @@ class OverviewSender(object):
                     coverage_data['source_file_name'] = instant.get("source_file_name", "")
                 self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
 
-           
+
             if source_crawled_status and not instant.get("receiver_to_accumulator",False) : self.storeBlankInMongo(instant, source_crawled_status)
 
         return json.dumps({})
@@ -226,7 +226,7 @@ class OverviewSender(object):
         try:
             if "." in str(timestamp) :
                 timestamp = "_".join(str(timestamp).split("."))
-            
+
             i = 0
             for data_key, old_data in total_data.items():
                 if old_data and isinstance(old_data, dict):
@@ -359,14 +359,14 @@ class OverviewSender(object):
                 "source_name": source_name,
                 "crawled_timestamp": str(instant["timestamp"])},
                 "tata_crawler_failed_status")
-            
+
     def getHeadquarterByCountryAndCity(self,overview_json):
         try:
             headquarters = overview_json.get("overview",{}).get("headquarter","")
             region_name = ""
             headquarters_=""
             if headquarters:
-                 for country in list(set(re.findall(r'\b('+'|'.join(self.country_syn.keys())+r')\b', headquarters, re.IGNORECASE))):
+                 for country in list(set(regex.findall(r'\b('+'|'.join(self.country_syn.keys())+r')\b', headquarters, re.IGNORECASE))):
                      if isinstance(country, list) or isinstance(country, tuple) :
                          country = [x for x in country if x]
                          if country:country = country[0].lower()
@@ -374,16 +374,16 @@ class OverviewSender(object):
                      country_key  = self.country_syn.get(country.lower()).split('|')[0]
                      if country_key and country is not None: headquarters_ = country
                      if headquarters_: break
-                 
+
                  if not headquarters_:
                      for country, all_cities in self.city_syn.items():
-                         matched_city = list(set(re.findall(r'\b('+'|'.join(all_cities)+r')\b', headquarters)))
+                         matched_city = list(set(regex.findall(r'\b('+'|'.join(all_cities)+r')\b', headquarters, re.IGNORECASE)))
                          if matched_city:matched_city = list(matched_city[0])
                          matched_city = filter(None, matched_city)
                          matched_city = matched_city[0] if matched_city else ""
                          if matched_city:
                              for country_name,country_code in self.country_syn.items():
-                                 matched_country = list(set(re.findall(r'\b('+country_code+r')\b', country)))
+                                 matched_country = list(set(regex.findall(r'\b('+country_code+r')\b', country, re.IGNORECASE)))
                                  if matched_country:
                                      headquarters_ = country_name
                                      break
@@ -394,13 +394,13 @@ class OverviewSender(object):
                           if headquarters_.lower() in each_list:
                              region_name = region_key_list[region_value_list.index(each_list)].lower()
                              break
-                         
             headquarters = headquarters_
+            headquarters = str(unidecode(headquarters))
+            region_name = str(unidecode(region_name))
         except Exception:
             print "Error in getHeadquarterByCountryAndCity",traceback.format_exc()
-    
-        return str(headquarters),str(region_name)
-    
+        return headquarters, region_name
+
     def getCountrySyn(self,):
         try:
             country_syn = self.mongo_obj.getCountryCityRegion('country_code_name_mapped')
@@ -410,7 +410,7 @@ class OverviewSender(object):
             print "Error: country_syn",traceback.format_exc()
             country_syn={}
         return country_syn
-    
+
     def getCitySyn(self,):
         try:
             city_syn = self.mongo_obj.getCountryCityRegion('country_city_mapped')

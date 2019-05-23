@@ -104,7 +104,19 @@ class SfdcCrawler(Helper):
                     self.mostFrequentDataInQuest(quest['Sheets'],each,default_dict,temp_quest)
                 print "after quest :",json.dumps(default_dict,indent=4)
 
-            heat_map = self.heat_mongo_collection.find_one({'sfdc_name':SFAccounts_Name},{'global_footprint':1,'industry':1,'account_rtm':1,'tier':1,'hq_region':1,'client_sites':1,"_id":0})
+            # heat_map = self.heat_mongo_collection.find_one({'sfdc_name':SFAccounts_Name},{'global_footprint':1,'industry':1,'account_rtm':1,'tier':1,'hq_region':1,'client_sites':1,"_id":0})
+            
+            heat_map = list(self.heat_mongo_collection.find({'quest_sfdc_names':SFAccounts_Name},{'global_footprint':1,'industry':1,'account_rtm':1,'tier':1,'hq_region':1,'client_sites':1,"_id":0,'customer_names':1}))
+            if len(heat_map)>1 and variations:
+                heat_map = [each for each in heat_map if each.get('customer_names','').lower() in [e.lower() for e in variations]]
+            
+            if len(heat_map)!= 1 and variations:                
+                heat_map = list(self.heat_mongo_collection.find({'customer_names':{ '$exists': True, '$in': variations}},{'global_footprint':1,'industry':1,'account_rtm':1,'tier':1,'hq_region':1,'client_sites':1,"_id":0}))
+                if len(heat_map)>1 and default_dict['industry']:
+                    heat_map = [each for each in heat_map if each.get('industry','').lower() == default_dict['industry'].lower()]
+            heat_map = heat_map[0] if len(heat_map)==1 else {}
+            if heat_map and 'customer_names' in heat_map : del heat_map['customer_names']
+            
             if [k for k, v in default_dict.items() if not v] and heat_map:
                 heat_map_dict = {k:v for k,v in heat_map.items() if not default_dict[k]}
                 if heat_map_dict: default_dict.update(heat_map_dict)

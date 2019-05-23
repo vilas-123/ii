@@ -34,14 +34,18 @@ class Agent3Intent():
                 week_list = map(lambda x: " to ".join(map(lambda date: datetime.strftime(date, "%d-%b-%Y"), x)), week_list)
                 weekly_status = dict(map(lambda x: (x, self.calculate_engagement(x, weekly_intent)), week_list))
                 if len(set(weekly_status.values())) > 1:  # condition to filter out Unestablished intent topics
+                    category_short_mapping = {"R": "Researching (High)", "E":"Engaging (High)", "Q":"Qualifying (High)", "-": "Unestablished"}
+                    intent_category = self.intent_category_mapping[topic_name]
                     topic_data = {
                         "Intent_Topic": topic_name,
                         "Weekly_Status": weekly_status,
                         "sorted_dates": sorted_dates,
-                        "Response": self.add_response_block(weekly_intent)
+                        "Response": self.add_response_block(weekly_intent),
+                        "Intent_Category": intent_category,
+                        "Account_Name": company_dict["SFAccounts_Name"] if company_dict.get("SFAccounts_Name","") else company_dict["company_name"]
                         }
                     topic_data = self.dates_to_week(topic_data)
-                    intent_category = self.intent_category_mapping[topic_name]
+                    topic_data["Final_Category"] = category_short_mapping.get(topic_data["Weekly_Status"].get("week4","-"),"Unestablished")
                     agent3_intent.setdefault(intent_category,{}).setdefault(topic_name,[]).append(topic_data)
         return agent3_intent
 

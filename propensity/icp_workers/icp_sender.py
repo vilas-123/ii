@@ -160,6 +160,7 @@ class ICP_DATA(object):
                 if x.keys() and x.keys()[0] not in re_priority_category:
                     re_priority_category.append(x.keys()[0])
             re_priority_category.reverse()
+            selected_bi = sorted(selected_bi,key=lambda x: x["Weekly_Category"],reverse =True)
             priorities_bi = sorted(selected_bi,key=lambda x: (re_priority_intent.index(x["final_category"]), re_priority_category.index(x["intent_category"])), reverse=True)
             if priorities_bi:
                 bi = priorities_bi[0]
@@ -368,7 +369,9 @@ class ICP_DATA(object):
                             'account_name': d["Account_Name"],
                             'intent_category': d["Intent_Category"],
                             'final_category': d["Final_Category"],
-                            })
+                            'Weekly_Status' : d.get('Weekly_Status',{}),
+                            'Weekly_Category' : int(bool(set(map(lambda s : s.strip().upper(), d.get('Weekly_Status',{}).values())).intersection(set(["Q","E"]))))
+                        })
                 except Exception as e:
                     print traceback.format_exc(), e
 
@@ -522,6 +525,13 @@ class ICP_DATA(object):
                     {"key": "box_type", "value": self.get_box_type_value(diary, erg_product, category_score_priority)},
                     {"key":"Engagment_rating","value": self.engagment_rating(diary["response"][erg_product["Product"]])}
                 ])
+                if blended_intent_data and blended_intent_data.get('Weekly_Status') and blended_category["engagment_on_tcl_website"].lower() != "yes":
+                    week_status = map(lambda s : s.strip().upper(), blended_intent_data['Weekly_Status'].values())
+                    diary["response"][erg_product["Product"]] = map(lambda d :
+                        { "key": d["key"], "value" : "yes"}
+                        if d["key"] == 'engagment_on_tcl_website' and bool("Q" in week_status or "E" in week_status)
+                        else d,
+                    diary["response"][erg_product["Product"]])
             category_score_priority.update({
                 "star" : star,"total_score" : score,
             })
@@ -548,13 +558,17 @@ class ICP_DATA(object):
 
     def get_data_requests(self, instant, data_to_send):
         print "\tCall sent to get data requests"
-        data_to_send = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
-            "operation":"getPropensityDataRequests",
-            "account_id": instant["sfdc_id"],
-            "email_id": instant["email_id"],
-            "user_type": instant["user_type"],
-            "data_dict": data_to_send,
-            }),background=False).result, object_pairs_hook=OrderedDict)
+        try:
+            data_to_send_ = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "operation":"getPropensityDataRequests",
+                "account_id": instant["sfdc_id"],
+                "email_id": instant["email_id"],
+                "user_type": instant["user_type"],
+                "data_dict": data_to_send,
+                }),background=False).result, object_pairs_hook=OrderedDict)
+            if data_to_send_: data_to_send = data_to_send_
+        except Exception:
+            print traceback.format_exc()
         return data_to_send
 
     def storeInMongo(self,diary,data_to_send):
@@ -677,11 +691,21 @@ class ICP_DATA(object):
                 "endmost" : True
             }
             try:
-                data_to_send = {}
+                data_to_send = {
+                    'product_propensity_grid': {},
+                    'mql_data': {},
+                    'blended_intent': {"intent_data" : {}},
+                    'all_product_names': [],
+                    'propensity_grid_insights': [],
+                    'propensity_grid_matrix' : {},
+                    'insights' : [],
+                    'overview_header': {}
+                }
                 if MARKETING_VIEW_PAGE:self.get_Asmi_BI_SFDC_DataFromMongo(instant,diary)
-                self.modify_icp_data(diary)
                 if MARKETING_VIEW_PAGE:self.modify_blended_intent(diary, data_to_send)
+                self.modify_icp_data(diary)
                 self.icp_fitment(diary,data_to_send)
+                self.clerk(diary,data_to_send)
                 self.storeInMongo(diary,data_to_send)
             except Exception:
                 exception_import_pdb(diary,"STATUS DUMPER")
@@ -704,14 +728,14 @@ class ICP_DATA(object):
         '''
         collection_name = "icp_5000_accounts"
         sheet_name = ""
-        if True:
+        if False:
             self.mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
             "operation":"getICPALLData",
             "collection_name" : collection_name,
             "sheet_name" : sheet_name
             }),background = False).result)
         else:
-            self.mongo_data = [{"hq_region": "mecca","ict_spending__mn": "", "no_of_countries": "12", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000OqQ6g", "no_of_offices_in_australia": "1", "global_250": "No", "no_of_offices_in_france": "1", "no_of_offices_in_india": "1", "total_no_of_offices": "13", "no_of_offices_in_japan": "1", "europe_region_presence_no_of_offices": "0", "hq_country": "China", "no_of_offices_in_rest_of_apac": "4", "am_region": "APAC", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "1", "remarks": "", "no_of_offices_in_hongkong": "1", "local_region": "APAC", "account_name": "Alibaba Group Services Limited", "account_rtm": "Top X", "salesgroup": "Alibaba Group", "local_country": "China", "segment": "Next - Gen", "employees": "36446", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "16267", "et500_yes_no": "No", "filename": "977_International_Research_041018", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "1", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "1", "industry": "Conglomerate", "no_of_offices_in_germany": "1"}]
+            self.mongo_data = [{"ict_spending__mn": "", "no_of_countries": "154", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000GqmKq", "no_of_offices_in_australia": "0", "global_250": "No", "hq_region": "Americas", "no_of_offices_in_france": "0", "no_of_offices_in_india": "8", "total_no_of_offices": "674", "no_of_offices_in_japan": "0", "sheet_name": "Enterprise", "hq_country": "USA", "no_of_offices_in_rest_of_apac": "0", "am_region": "Americas", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "0", "remarks": "34 Cases due to Delivery done in Global_India Research have told us to capture India Locations only", "no_of_offices_in_hongkong": "0", "local_region": "Americas", "account_name": "Deloitte", "account_rtm": "Direct", "salesgroup": "Deloitte LLP", "local_country": "USA", "segment": "Enterprise", "employees": "244400", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "36800", "et500_yes_no": "No", "filename": "Global_India Research_Merged_DeliveryFile_120218", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "0", "europe_region_presence_no_of_offices": "0", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "0", "industry": "Financial", "no_of_offices_in_germany": "0"}]
         self.ICP_DATA_LIMIT = len(self.mongo_data)
         self.ICP_DATA_JUMP = 1000
 
@@ -1769,7 +1793,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                     data_to_send["propensity_grid_insights"] = self.add_grid_insight(diary)
                 data_to_send["mql_data"] = self.get_mql_data(diary, data_to_send)
                 data_to_send["overview_header"] = self.add_overview_header(diary, data_to_send)
-                data_to_send.update(diary["icp_prediction"]["vendor_data"])
+                if diary["icp_prediction"].get("vendor_data"):
+                    data_to_send.update(diary["icp_prediction"]["vendor_data"])
         except Exception:
             print traceback.format_exc()
 

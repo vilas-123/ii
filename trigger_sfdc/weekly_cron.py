@@ -3,6 +3,7 @@ import json
 import requests
 import traceback
 import subprocess
+from export_v2_logs import V2Logs
 from trigger_sfdc.check_database_cron import SFDCMongo
 from trigger_sfdc.trigger_mailers import MailerTrigger
 from trigger_sfdc.track_sfdc_fields import FieldTracker
@@ -13,6 +14,7 @@ class WeeklyCron(object):
 
     def __init__(self):
         print "loading.."
+        self.v2_logs_obj = V2Logs()
         self.db_cron_obj = SFDCMongo()
         self.fields_tracker_obj = FieldTracker()
         self.trigger_mailer_obj = MailerTrigger()
@@ -64,6 +66,9 @@ class WeeklyCron(object):
                 response = subprocess.check_output(solr_path + "/post -c asmi_v2 autocomplete_data.json -H 'Content-type:application/json'", shell=True)
                 print response
                 if os.path.exists(autocomplete_file): os.remove(autocomplete_file)
+
+            print "Generating Usage Report based on V2 logs | Will send mail to Client if any activity exists"
+            self.v2_logs_obj.main(send_mail=True)
         except Exception as e:
             print "Error in update_databases:\n", traceback.format_exc(), e
         print "------"*10

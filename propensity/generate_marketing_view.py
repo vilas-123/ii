@@ -40,6 +40,7 @@ class MarketingWorker(object):
             "hq_region": "HQ Region",
             "industry": "Industry",
             "hq_country": "HQ Country",
+            "segment": "Segment",
             "am_region": "AM Region",
             "product_name": "Product Name"
             }
@@ -103,7 +104,9 @@ class MarketingWorker(object):
                     "industry":{"$ifNull":["$industry",""]},
                     "hq_region":{"$ifNull":["$hq_region",""]},
                     "hq_country": {"$ifNull":["$hq_country",""]},
+                    "segment": {"$ifNull":["$segment","No Segment"]},
                     "icp_rating": {"$ifNull":["$marketing_view_data.v.icp_rating","0"]},
+                    "propensity_grid_matrix": {"$ifNull": ["$response.propensity_grid_matrix",{}]},
                     "engagment_rating": {"$ifNull":["$marketing_view_data.v.engagment_rating","0"]},
                     "related_qualified_lead_from_marketing?": {"$ifNull":[{"$toLower":"$tooltip_data.Related Qualified Lead?"},"no"]},
                     "intent_status": {"$arrayElemAt":[{"$split":[{"$ifNull":["$tooltip_data.Degree of Account's focus","Unestablished"]},":"]},0]}
@@ -296,7 +299,7 @@ class MarketingWorker(object):
             data = sum(map(lambda x:x.get("accounts"), data),[])
             data = sorted(data, key=lambda x:x.get("sfdc_name"))
             print "Total Count:", len(data)
-            ordered_columns = ["sfdc_id", "sfdc_name", "industry", "hq_country", "hq_region", "account_owner", "am_region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
+            ordered_columns = ["sfdc_id", "sfdc_name", "segment", "industry", "hq_country", "hq_region", "account_owner", "am_region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status"]
             data = map(lambda x:OrderedDict(map(lambda k:(self.excel_field_name_map.get(k,k.title()), x[k]),ordered_columns)), data)
         except Exception as e:
             print "Error in accountsView:\n", traceback.format_exc(),e
@@ -333,7 +336,7 @@ class MarketingWorker(object):
 
     def update_filters(self, match_condition):
         filters_dict = OrderedDict({})
-        filter_keys = ["product_name", "rtm", "industry", "hq_country", "hq_region","am_region"]
+        filter_keys = ["product_name", "rtm", "segment", "industry", "hq_country", "hq_region", "am_region"]
         for each_key in filter_keys:
             filters_dict[each_key] = sorted(filter(None,self.marketing_view_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
         return filters_dict
@@ -373,21 +376,22 @@ class MarketingWorker(object):
                 match_condition = self.get_match_query(input_filters, multiselect_filters)
                 filtered_results = self.marketing_view_collection.find(match_condition,{"_id":0})
                 marketing_view_data["filters"] = self.update_filters(match_condition)
-                segment_wise_info = []
+                section_wise_info = []
                 for x,y in itertools.groupby(sorted(filtered_results,key=lambda x: (x['icp_rating'],x['engagment_rating'])),lambda x: (x['icp_rating'],x['engagment_rating'])):
-                    segment_accounts = list(y)
-                    distinct_accounts = list(set(map(lambda x:x['sfdc_id'], segment_accounts)))
-                    segment_data = {
+                    section_accounts = list(y)
+                    distinct_accounts = list(set(map(lambda x:x['sfdc_id'], section_accounts)))
+                    section_data = {
                         "icp_rating":x[0],
                         "engagment_rating":x[1],
                         "count":len(distinct_accounts),
-                        "accounts": segment_accounts
+                        "accounts": section_accounts
                         }
-                    segment_wise_info.append(segment_data)
+                    section_wise_info.append(section_data)
 
-                self.storeData(segment_wise_info, key_to_save)
-                marketing_view_data["account_counts"] = map(lambda segdata:dict(filter(lambda x:x[0] not in ["accounts"],segdata.items())), segment_wise_info)
+                self.storeData(section_wise_info, key_to_save)
+                marketing_view_data["account_counts"] = map(lambda secdata:dict(filter(lambda x:x[0] not in ["accounts"],secdata.items())), section_wise_info)
                 marketing_view_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
+                marketing_view_data["propensity_grid_matrix"] = self.get_matrix_dim(section_wise_info)
             else:
                 print "Call for Accounts View: ", json_data
                 accounts_data = self.accountsView(key_to_save, json_data["accounts_view"])
@@ -408,6 +412,16 @@ class MarketingWorker(object):
         print "Data send to ui"
         print "----"*15
         return json.dumps({})
+
+    def get_matrix_dim(self, data):
+        matrix_dim = {"y": 3, "x": 3}
+        try:
+            all_dims = filter(None,sum(map(lambda secdata:map(lambda x: x["propensity_grid_matrix"], secdata["accounts"]), data),[]))
+            all_dims = {i['y']:i for i in all_dims}
+            matrix_dim = all_dims[max(all_dims)]
+        except Exception as e:
+            print "Error in get_matrix_dim:\n", traceback.format_exc(),e
+        return matrix_dim
 
     def change_filter_keynames(self, data_dict, map_reverse=False):
         if data_dict.get("filters",{}):

@@ -131,7 +131,10 @@ class IntentData(object):
                 match_cond_dict["Account_ID__c"] = {"ID": account_id_c}
                 match_cond_dict["SFAccounts_Name"] = {"Account_Name": {"$regex": r"^" + re.escape(company_dict['SFAccounts_Name']) + r"$", "$options":"i"}}
                 comp_name = self.get_matched_company_name(company_dict)
-                if comp_name: match_cond_dict["company_name"] = {"Account_Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}}
+                if comp_name:
+                    match_cond_dict["company_name"] = {"Account_Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}}
+                if company_dict["stripped_url"]:
+                    match_cond_dict["stripped_url"] = {"Domain": {"$regex": r"^" + re.escape(company_dict["stripped_url"]) + r"$", "$options":"i"}}
 
                 result_dict = {}
                 for match_type, match_cond in match_cond_dict.items():

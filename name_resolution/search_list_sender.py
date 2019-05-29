@@ -179,9 +179,9 @@ class Sender(object):
     def add_company_domain(self, company_dict,collection_change = False):
         url = ""
         try:
-            url = self.mongo_obj.client["tata_sfdc_data"]["maroonScore"].find_one({'SFDC Id':company_dict['SFAccounts_Id']},{"_id":0,"website":1})
+            url = self.mongo_obj.client["tata_sfdc_data"]["maroonScore"].find_one({'SFDC Id':company_dict['SFAccounts_Id'], "website":{"$type":"string"}},{"_id":0,"website":1})
             url = url.get("website","") if url else ""
-            if not url :
+            if not url:
                 if collection_change:
                     domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top300_domains_collection"]
                 else:

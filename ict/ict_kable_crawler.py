@@ -194,6 +194,7 @@ class IctKableCrawler(Helper):
         timestamp = json_data["timestamp"]
         company_dict = json_data["company_data"]
         company_name , company_id = "" , ""
+        kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
         crawler_data = {"crawled_timestamp": timestamp, "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}
         json_data["data"] = {}
         original_company_name = ""
@@ -248,7 +249,7 @@ class IctKableCrawler(Helper):
                         temp[keys_to_pick.get(key,'')] = value
                         subSegment_key = keys_mapping.get(key,'') if key in keys_mapping else key
                         temp[keys_to_pick.get(key,'')]["subSegment"] = [{'name': k.replace('(US$m)','').strip(),'value':str(round(float(v),2)) if v else ''} for k,v in data_from_mongo.get(subSegment_key,{}).items()]
-
+                
                     data_kable_excel_dict["bySegment"] = temp
                     if not self.dataCheckStatus(data_kable_excel_dict["byFunction"]): data_kable_excel_dict["byFunction"] = []
                     if not self.dataCheckStatus(data_kable_excel_dict["byChannel"]): data_kable_excel_dict["byChannel"] = []
@@ -258,10 +259,9 @@ class IctKableCrawler(Helper):
                     byChannel_status = self.dataCheckStatus(data_kable_excel_dict["byChannel"])
                     bySegment_status = self.dataCheckStatus(temp)
                     data_kable_excel_dict["source_link"] = [data_from_mongo['ICT Link 1']] if data_from_mongo['ICT Link 1'] else []
-
+                    json_data["kable_excel_data"] = True
                 if not any(data_kable_excel_dict.values()):
                     print "\nData not found in Excel DB."
-                    kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
                     jsonFormat_mongo = self.mongo_obj.getKableRawData(kable_id)
                     jsonFormat,jsonFormat_raw = {}, {}
                     if jsonFormat_mongo:
@@ -278,11 +278,13 @@ class IctKableCrawler(Helper):
                     if jsonFormat:
                         data_to_dump={"crawled_timestamp": timestamp,"collection_name":self.coll_name,"company_id":comp_id,"company_name":original_company_name,"company_data":jsonFormat,"source_name":"kable"}
                         self.mongo_obj.storeCompanyData(data_to_dump)
+                        if not kable_id:
+                            kable_id  = jsonFormat_raw.get('UrlNode','')
+                            if 'site_link' in json_data["company_data"][0]:json_data["company_data"][0]["site_link"]["kable"] = kable_id
+                            else:json_data["company_data"][0]['site_link']={"kable":kable_id}
                         processed_dict = self.ict_data_transformation.main(jsonFormat)
                         data_Visualize_dict = self.display_data.main(processed_dict,source)
-
                 data_Visualize_dict = {k: data_kable_excel_dict[k] if data_kable_excel_dict.get(k,{} if k=="bySegment" else [])  else data_Visualize_dict.get(k,{} if k=="bySegment" else [])  for k in ["byFunction","byChannel","bySegment","source_link"]}
-
                 if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) and ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) and ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
                     data_Visualize_dict = {}
                     print "no data found"

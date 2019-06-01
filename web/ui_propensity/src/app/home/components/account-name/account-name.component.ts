@@ -32,7 +32,7 @@ export class AccountNameComponent implements OnInit {
   limit:any = 16;
   companieDataLoading = true;
   newCompaniersData = [];
-  followLabel = "Following";
+  followLabel = [];
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
@@ -91,6 +91,15 @@ export class AccountNameComponent implements OnInit {
       });
 
     }
+
+    this.followLabel=[];
+
+    if(this.newCompaniersData.length){
+      this.newCompaniersData.forEach(obj => {
+        this.followLabel.push("Following");
+      })
+    }
+
   }
 
   ngDoCheck(): void {
@@ -224,19 +233,23 @@ export class AccountNameComponent implements OnInit {
   }
 
   //function for follow/unfollow
-  sendFollowStatus(e, accountData){
+  sendFollowStatus(e, accountData, index){
     e.preventDefault();
+    let filters = {};
+    filters['offset'] = (this.newCompaniersData.length == 1) ? ((this.selectedPage - 2) * 16) : (this.selectedPage - 1) * 16;
+    filters['limit'] = this.limit;
+
     // console.log("dfdfdf", e)
     if(e.target.className.indexOf("followCustomButton") != -1){
-      let action = (this.followLabel == "Following") ? "follow" : 'unfollow';
-      this.oppservice.sendFollowRequest({"follow_request":true,"account_id":accountData.account_id,"action":action, "call_from": "landing_page"});
+      let action = (this.followLabel[index] == "Following") ? "follow" : 'unfollow';
+      this.oppservice.sendFollowRequest({"follow_request":true,"account_id":accountData.account_id,"action":action, "call_from": "landing_page", "filters": filters});
       this.companieDataLoading = true;
     }
   }
 
   //function to change follow button label
-  changeFollowLabel(){
-    this.followLabel = (this.followLabel == "Following") ? "Unfollow": "Following";
+  changeFollowLabel(index){
+    this.followLabel[index] = (this.followLabel[index] == "Following") ? "Unfollow": "Following";
   }
 
 }

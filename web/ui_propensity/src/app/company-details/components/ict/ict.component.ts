@@ -52,7 +52,7 @@ export class IctComponent implements OnChanges {
   subSegmentArr = <any>[];
   recommendationData = {};
   functionTotal: any;
-  ictMsg = "* Data extracted for ";
+  ictMsg = "";
   constructor(private common: CommonServiceService) {
   }
 
@@ -60,6 +60,7 @@ export class IctComponent implements OnChanges {
 
     //for ictMsg
     if(this.ictDatas && this.ictDatas.hasOwnProperty('data_info')){
+      this.ictMsg = "* Data extracted for ";
       this.ictMsg += this.ictDatas.data_info.company_title;
       if(this.ictDatas.data_info.hasOwnProperty('city') && this.ictDatas.data_info.city){
         this.ictMsg += ', '+this.ictDatas.data_info.city;

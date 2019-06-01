@@ -50,7 +50,7 @@
               </div> -->
 
               <div class="pull-right notification relative" *ngIf="accountData.following">
-                <a class="ui button followCustomButton" (click)="sendFollowStatus($event, accountData)" (mouseover)="changeFollowLabel();" (mouseout)="changeFollowLabel();">{{followLabel}}</a>
+                <a class="ui button followCustomButton" (click)="sendFollowStatus($event, accountData, i)" (mouseover)="changeFollowLabel(i);" (mouseout)="changeFollowLabel(i);">{{followLabel[i]}}</a>
               </div>
             </div>
             <div class="search-middle-section search-common-padd w-100

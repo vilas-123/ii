@@ -21,7 +21,14 @@
                     <div class="sixteen wide column" id="custom-padd">
                         <div class="w-100">
                             <div class="chart-select relative Opportunityselect pull-left AccountWt">
-                                <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;">Account </div>
+                                <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;">
+                                  Account
+                                  <!-- <div class="pull-right notification relative" *ngIf="following"> -->
+                                    <a class="ui button followCustomButton" (click)="sendFollowStatus($event)" (mouseover)="changeFollowLabel();" (mouseout)="changeFollowLabel();" *ngIf="following" style="margin-left: 10px;">{{followLabel}}</a>
+
+                                    <a class="ui button followButton" *ngIf="!following" style="margin-left: 10px;" (click)="sendFollow($event)">Follow</a>
+                                  <!-- </div> -->
+                                </div>
                                 <div class="color-fff" style="font-size:16px;" suiPopup popupText="{{account_name}}" popupPlacement="bottom left">{{ account_name | words : 3 : ' ...'}}</div>
                             </div>
                             <div class="pull-right makeFull PortfolioWt" *ngIf="lob_names.length !== 0">

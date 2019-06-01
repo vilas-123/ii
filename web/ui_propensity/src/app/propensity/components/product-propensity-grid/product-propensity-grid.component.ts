@@ -162,6 +162,8 @@ export class ProductPropensityGridComponent implements OnInit {
   locationHasData:boolean = false;
   mapData : any = {};//to show map
   showLocationData:boolean = false;
+  following = false;
+  followLabel = "Following";
 
   constructor(
     private scrollService: ScrollToService,
@@ -261,6 +263,11 @@ export class ProductPropensityGridComponent implements OnInit {
                   if (!this.common.isEmpty(msg.propensity_data.header_data.account_name)) {
                     this.account_name = msg.propensity_data.header_data.account_name
                   }
+
+                  if (!this.common.isEmpty(msg.propensity_data) && msg.propensity_data.hasOwnProperty('following')) {
+                    this.following = msg.propensity_data.following;
+                  }
+
                   if (!this.common.isEmpty(msg.propensity_data.header_data.lob_names)) {
                     this.lob_names = msg.propensity_data.header_data.lob_names
                   }
@@ -1114,6 +1121,27 @@ export class ProductPropensityGridComponent implements OnInit {
         el.classList.remove('in');
       }
     }, 60 * i);
+  }
+
+  //function to change follow button label
+  changeFollowLabel(){
+    this.followLabel = (this.followLabel == "Following") ? "Unfollow": "Following";
+  }
+
+  //function for follow/unfollow
+  sendFollowStatus(e){
+    e.preventDefault();
+    // console.log("dfdfdf", e)
+    let action = (this.followLabel == "Following") ? "follow" : 'unfollow';
+    this.opService.sendFollowRequest({"follow_request":true,"account_id":this.currentId,"action":action});
+    this.following = false;
+  }
+
+  sendFollow(e){
+    let action = "follow";
+    this.opService.sendFollowRequest({"follow_request":true,"account_id":this.currentId,"action":action});
+    this.following = true;
+    this.followLabel = "Following";
   }
 
 }

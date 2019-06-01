@@ -1,0 +1,85 @@
+
+<div class="comanyinfo-section w-100 analysisPopup" style="z-index: 9999;"  [style.top.px]="headSpace">
+  <div class="ui doubling stackable grid container"  id="container">
+    <!-- <div class="ui active dimmer" *ngIf="mainLoader">
+        <div class="ui text loader">Loading</div>
+    </div> -->
+    <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
+    <div class="ui segment h-100 white-bg in">
+      <div class="close pointer color-fff absolute top-right" style="top: 1.6rem;right: 1rem;" (click)="hideMailerPopup()">&times;</div>
+      <div class="card-header color-fff head-common-padd pull-left"><span class="color-light-red" style="padding-bottom: 15px;display: inline-block;">Upload Excel</span></div>
+
+      <div class="w-100 pull-left"  style="margin:0px 0 30px">
+          <!-- <div class="mailerHead pull-left">Sent to</div> -->
+          <div class="mailer-headlist-section w-100 pull-left">
+              <div class="half-col Senttoblock">
+                  <button mat-button mat-stroked-button (click)="file.click()" color="accent">Upload a file</button>
+                  <input type="file" #file (change)="onFileChange($event)" style="display:none" />
+              </div>
+
+
+          </div>
+          <button class="ui button headCustomBtn addbtn pointer ng-star-inserted" (click)="uploadFile()">Upload</button>
+      </div>
+
+      <div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-bottom: 15px;">
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="tableLoader">
+          <div class="ui text loader" style="top: 110px !important; color: #333 !important;">Loading</div>
+        </div>
+        <div class="w-100 pull-left" id="custom-padd">
+          <div *ngIf="tableData.length">
+            <div content>
+              <div class="ui one column grid">
+                <div class="column">
+                  <table class="ui celled table">
+                    <thead>
+                      <tr>
+                        <th>
+                          <h5>User</h5>
+                        </th>
+                        <th>
+                          <h5>Upload url</h5>
+                        </th>
+                        <th>
+                          <h5>Download url</h5>
+                        </th>
+                        <th>
+                          <h5>Status</h5>
+                        </th>
+                        <th>
+                          <h5>Date</h5>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of tableData; let i=index;">
+                        <td>
+                          {{item.user_id}}
+                        </td>
+                        <td>
+                          <a href="{{item.upload_sheet}}" target="_blank">{{item.upload_sheet}}</a>
+                        </td>
+                        <td>
+                          -
+                        </td>
+                        <td>
+                          {{item.status}}
+                        </td>
+                        <td>
+                          {{item.date}}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

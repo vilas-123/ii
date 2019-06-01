@@ -217,7 +217,7 @@ class KableLogin(Helper):
                                 self.storeInMongo(company_entity,data.get("timestamp",""))
 
                 #TO GET DISTINCT SORTED RESULTS
-                intermediate_results = {self.cln_obj.synonymsMatch(i["company_name"]):i for i in intermediate_results}.values()
+                intermediate_results = {"_".join([self.cln_obj.synonymsMatch(i["company_name"]),i["city"],i["country"]]):i for i in intermediate_results}.values()
                 intermediate_results = sorted(intermediate_results, key=lambda x: (-x["revenue"],len(x['company_name']),x["company_name"]))
                 if company_entity["SFAccounts_Name"] not in result:
                     result[company_entity["SFAccounts_Name"]] = intermediate_results

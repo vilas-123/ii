@@ -3,6 +3,7 @@ import time
 import redis
 import MySQLdb
 import traceback
+from copy import deepcopy
 from datetime import datetime
 from initial_platform import InitialPlatform
 from gearman import GearmanWorker, GearmanClient
@@ -409,7 +410,6 @@ class UserInputs(object):
     def handle_propensity_account_requests(self, json_data):
         print "Propensity Account Access Request"
         try:
-
             user_details = {
                 "email_id": json_data["email"].strip().lower(),
                 "username": json_data["username"],
@@ -460,6 +460,53 @@ class UserInputs(object):
                 collection.insert(data_to_save)
         except Exception as e:
             print "Error in in save_propensity_account_requests:\n", traceback.format_exc(), e
+
+    def handle_follow_requests(self, json_data):
+        try:
+            email_id = json_data["email"].strip().lower()
+            account_id = json_data["account_id"]
+            action = json_data["action"]
+            account_name = self.mongo_obj.sfdc_db["SFAccounts"].find_one({"Id": account_id})["Name"]
+            collection_name = "account_followers"
+            collection = self.mongo_obj.sfdc_db[collection_name]
+            if action == "follow":
+                followed_time = int(time.time() * 1000)
+                collection.update(
+                    {"email_id": email_id},
+                    {"$push":
+                        {"followed_accounts":{
+                            "account_id": account_id,
+                            "account_name": account_name,
+                            "followed_time": followed_time
+                            }}},
+                    upsert=True)
+            elif action == "unfollow":
+                mongo_doc = collection.find_one({"email_id": email_id})
+                followed_accounts = mongo_doc.get("followed_accounts",[]) if mongo_doc else []
+                followed_accounts = filter(lambda x: x["account_id"] != account_id, followed_accounts)
+                if followed_accounts:
+                    collection.update({"email_id": email_id},{"$set":{"followed_accounts": followed_accounts}})
+                else:
+                    collection.delete_one({"email_id": email_id})
+
+                if json_data.get("call_from","") == "landing_page":  # Section to refresh landing page
+                    data_to_send = deepcopy(json_data)
+                    data_to_send.update({
+                        "user_id": json_data["userId"],
+                        "email_id": json_data["email"],
+                        "filters": json_data.get("filters",{}),
+                        "channel": "ui",
+                        "page": "propensity_page"
+                        })
+                    for each in ["userId","email","account_id","follow_request","action"]:
+                        if each in data_to_send:
+                            del data_to_send[each]
+                    self.gm_client.submit_job("landing_page_data", json.dumps(data_to_send), background=True)
+                    print "\tSubmitted job to refresh Landing Page"
+
+            print "\t", email_id, action,"===>", account_name, account_id
+        except Exception as e:
+            print "Error in handle_follow_requests: \n", traceback.format_exc(), e
 
     def save_feedback(self, json_data):
         try:
@@ -519,7 +566,7 @@ class UserInputs(object):
             if json_data.get("save_emailer", False):
                 self.save_emailer(json_data)
 
-            ######## Opportunity Page Requests starts ############
+            ######## Opportunity and Propensity Page Requests starts ############
             if json_data.get("competitor_request", {}):
                 self.handle_competitors(json_data)
 
@@ -535,13 +582,16 @@ class UserInputs(object):
             if json_data.get("page","") == "propensity" and (json_data.get("account_request", False) or json_data.get("account_access_action",{})):
                 self.handle_propensity_account_requests(json_data)
 
+            if json_data.get("follow_request", False):  # account follow request on Propensity page
+                self.handle_follow_requests(json_data)
+
             if json_data.get("feedback_data", {}) or json_data.get("product_feedback",{}):
                 self.save_feedback(json_data)
 
             if json_data.get("feedback_close", False):
                 self.save_closed_clicks(json_data)
 
-            ######## Opportunity Page Requests Ends ############
+            ######## Opportunity and Propensity Page Requests Ends ############
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
         print "-------"*15
@@ -554,3 +604,8 @@ if __name__ == '__main__':
     # obj.main({"emailer_preview":True,"mail_id":"MS41NDA2MzQ3MjA1ZSsxMl8x"})
     print "Waiting for call.."
     obj.gm_worker.work()
+    # obj.handle_follow_requests({
+    #     "follow_request":True,
+    #     "email":"rahul.sharma1@tatacommunications.com",
+    #     "account_id":"0012000000yOfbvAAC",
+    #     "action":"follow"})

@@ -673,6 +673,25 @@ class MongoGetStore(object):
             print "Error in get_access_requests:\n", traceback.format_exc(),e
         return requests_data
 
+    def check_followed_accounts(self, json_data, search_results, add_followed_accounts=False):
+        try:
+            mongo_doc = self.sfdc_db["account_followers"].find_one({"email_id": json_data["email_id"]})
+            followed_accounts = mongo_doc.get("followed_accounts",[]) if mongo_doc else []
+            followed_accounts = sorted(followed_accounts, key=lambda x:x["followed_time"], reverse=True)
+            followed_accounts = map(lambda acc: dict(filter(lambda x:x[0] in ["account_id","account_name"], acc.items()), following=True),followed_accounts)
+            followed_accounts_ids = list(set(map(lambda x:x["account_id"], followed_accounts)))
+
+            if add_followed_accounts:
+                search_results = filter(lambda x: x["account_id"] not in followed_accounts_ids, search_results)
+                search_results = followed_accounts + search_results
+            else:
+                for each in search_results:
+                    if each["account_id"] in followed_accounts_ids:
+                        each.update({"following":True})
+        except Exception as e:
+            print "Error in check_followed_accounts\n", traceback.format_exc(), e
+        return search_results
+
     def get_discover_raw_data(self, discover_id):
         doc = {}
         try:

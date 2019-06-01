@@ -277,6 +277,11 @@ class Sender(object):
                 # Commented this section to grant access to all users (removed access_requests flow and masked MRC entries from relationship_analysis on propensity_page)
                 # if json_data["user_type"] != "analyst":
                 #     landing_page_companies = self.mongo_obj.handle_account_access(json_data, landing_page_companies)
+
+                # added this call to handle followed accounts
+                landing_page_companies = self.mongo_obj.check_followed_accounts(json_data, landing_page_companies)
+                # followed accounts ENDS
+
                 landing_data = {"companies":landing_page_companies, "heading": "Search Results"}
             else:
                 user_specific_stats = self.mongo_obj.get_landing_page_data(email_id)

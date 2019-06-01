@@ -52,11 +52,24 @@ export class IctComponent implements OnChanges {
   subSegmentArr = <any>[];
   recommendationData = {};
   functionTotal: any;
- 
+  ictMsg = "* Data extracted for ";
   constructor(private common: CommonServiceService) {
   }
 
   ngOnChanges(changes: SimpleChanges){
+
+    //for ictMsg
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('data_info')){
+      this.ictMsg += this.ictDatas.data_info.company_title;
+      if(this.ictDatas.data_info.hasOwnProperty('city') && this.ictDatas.data_info.city){
+        this.ictMsg += ', '+this.ictDatas.data_info.city;
+      }
+      if(this.ictDatas.data_info.hasOwnProperty('country') && this.ictDatas.data_info.country){
+        this.ictMsg += ', '+this.ictDatas.data_info.country;
+      }
+
+      this.ictMsg += ' From '+this.ictDatas.data_info.source;
+    }
 
     //for byfunction data
     if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byFunction')){

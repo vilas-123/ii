@@ -107,6 +107,10 @@ export class MarketingViewComponent implements OnInit {
               this.chartData['flag'] = 'marketing_view';
             }
 
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('propensity_grid_matrix')){
+              this.matrixOf = this.marketingData.marketing_view_data.propensity_grid_matrix;
+            }
+
           }
         });
 

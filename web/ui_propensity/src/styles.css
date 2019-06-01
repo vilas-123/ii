@@ -4620,3 +4620,22 @@ body {
   position: relative;
   width: 17%;
 }
+
+.followCustomButton{
+  border-radius: 22px !important;
+  color: #fff !important;
+  background-color: #1da1f2 !important;
+}
+
+/* .followCustomButton::after{
+  content:"Following";
+} */
+
+.followCustomButton:hover{
+  background-color: #b31d4b !important;
+  content:"Unfollow" !important;
+}
+
+/* .followCustomButton:hover::after{
+  content:"Unfollow";
+} */

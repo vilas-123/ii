@@ -19,7 +19,7 @@ export class OpportunitiesService {
 
    sendInit(query){
      this.socket.emit("initial_call", query);
-   } 
+   }
 
    checkLoginAndUser(){
      this.socket.emit("check_login", {});
@@ -96,5 +96,9 @@ export class OpportunitiesService {
 
        saveTrcking(data) {
              this.socket.emit("save_tracking_info", data);
+       }
+
+       sendFollowRequest(query){
+         this.socket.emit("save_user_inputs", query);
        }
 }

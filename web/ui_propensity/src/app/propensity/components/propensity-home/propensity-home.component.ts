@@ -41,8 +41,7 @@ export class PropensityHomeComponent implements OnInit {
 
   }
 
-  ngOnInit() {
-    console.log("hello");   
+  ngOnInit() {  
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;

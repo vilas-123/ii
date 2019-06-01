@@ -7,6 +7,8 @@ from email.header import Header
 from email.utils import formataddr
 from email.MIMEText import MIMEText
 from email.MIMEImage import MIMEImage
+from email.MIMEBase import MIMEBase
+from email import encoders
 from email.MIMEMultipart import MIMEMultipart
 
 class SMTPWorker(object):
@@ -47,7 +49,7 @@ class SMTPWorker(object):
         except Exception:
             print '\n\n """IMPORTANT""" Error on Sending'
 
-    def mailStructure(self, toaddrs_dict, mailer, subject, image_dict={}):
+    def mailStructure(self, toaddrs_dict, mailer, subject, image_dict, attachment_dict):
         text = ""
         if mailer:
             try:
@@ -58,14 +60,21 @@ class SMTPWorker(object):
                     msg["cc"] = ", ".join(toaddrs_dict["cc"])
                 msg['Subject'] = subject
                 msg.attach(MIMEText(str(unidecode(mailer)), 'html'))
-                if image_dict:
-                    for k,v in image_dict.iteritems():
-                        fp = open(v, 'rb')
-                        msgImage = MIMEImage(fp.read())
-                        fp.close()
-                        # Define the image's ID as referenced above
-                        msgImage.add_header('Content-ID', '<'+k+'>')
-                        msg.attach(msgImage)
+                for k,v in image_dict.iteritems():
+                    fp = open(v, 'rb')
+                    msgImage = MIMEImage(fp.read())
+                    fp.close()
+                    # Define the image's ID as referenced above
+                    msgImage.add_header('Content-ID', '<'+k+'>')
+                    msg.attach(msgImage)
+                for k,v in attachment_dict.iteritems():
+                    fp = open(v, 'rb')
+                    msgAttach = MIMEBase('application', 'octet-stream')
+                    msgAttach.set_payload((fp).read())
+                    fp.close()
+                    encoders.encode_base64(msgAttach)
+                    msgAttach.add_header('Content-Disposition', "attachment; filename= %s" % k)
+                    msg.attach(msgAttach)
                 text = msg.as_string()
             except Exception:
                 print "Error in Mail Struture : ",traceback.format_exc()
@@ -80,12 +89,12 @@ class SMTPWorker(object):
                 print "Notified to : ",email_id
                 self.reLoginStatus()
                 self.server.sendmail(self.fromaddr, email_id, text)
-                if email_id not in ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"]:
+                if not set(email_id).intersection(set(["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"])):
                     print "-----Copy To :", ["vishwvir@lightinfosys.com"]
                     self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", text)
             else:
                 print "Skipped : ",email_id
-                self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", self.mailStructure(email_id,"MAIL NOT SENT TO :"+ str(email_id),[]))
+                self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", self.mailStructure(email_id,"MAIL NOT SENT TO :"+ str(email_id),[],{},{}))
                 status = True
         except Exception as e :
             status = True
@@ -95,14 +104,13 @@ class SMTPWorker(object):
     def main(self,g_j,g_d):
         data = {"html_txt": "", "toaddrs_dict": {}, "subject": ""}
         data = json.loads(g_d.data)
-        image_dict = {}
-        if "image_dict" in data:
-            image_dict = data["image_dict"]
+        image_dict = data.get("image_dict",{})
+        attachment_dict = data.get("attachment_dict",{})
         print "SUBSCRIBED NEWSLETTER REQUEST.........."
         self.login()
         try:
             if data["html_txt"]:
-                text = self.mailStructure(data["toaddrs_dict"],data["html_txt"], data["subject"], image_dict)
+                text = self.mailStructure(data["toaddrs_dict"],data["html_txt"], data["subject"], image_dict, attachment_dict)
                 miss_newsletter = self.mailNewsletter([data["toaddrs_dict"]["to"],data["toaddrs_dict"]["cc"]],text)
                 if miss_newsletter:
                     print "MISSED TO NOTIFY :",str(data["toaddrs_dict"])

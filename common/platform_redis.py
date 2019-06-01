@@ -10,7 +10,7 @@ class PlatfromCacheDb(object):
         self.ttl = 86400
 
 
-    def storeTabData(self, tab_name, company_id, old_format, replica, crawled_timestamp_dict, source_link = []):
+    def storeTabData(self, tab_name, company_id, old_format, replica, crawled_timestamp_dict, source_link = [],data_info={}):
         
         print  "\nSAVING DATA IN REDIS FOR :",tab_name,"\n"
         
@@ -21,6 +21,8 @@ class PlatfromCacheDb(object):
                         }
         if tab_name in ["geographic"]:
             data_to_store["source_link"] = source_link
+        if tab_name in ["ict"]:
+            data_to_store["data_info"] = data_info
         try:
             redis_key = str(company_id) + "_" + str(tab_name)
             self.redis_obj.setex(redis_key, self.ttl, json.dumps(data_to_store))

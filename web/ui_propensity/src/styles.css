@@ -4625,6 +4625,7 @@ body {
   border-radius: 22px !important;
   color: #fff !important;
   background-color: #1da1f2 !important;
+  font-size: 0.8rem !important;
 }
 
 /* .followCustomButton::after{
@@ -4634,6 +4635,13 @@ body {
 .followCustomButton:hover{
   background-color: #b31d4b !important;
   content:"Unfollow" !important;
+}
+
+.followButton{
+  border-radius: 22px !important;
+  color: #fff !important;
+  background-color: #1da1f2 !important;
+  font-size: 0.8rem !important;
 }
 
 /* .followCustomButton:hover::after{

@@ -69,7 +69,7 @@ export class IctComponent implements OnChanges {
         this.ictMsg += ', '+this.ictDatas.data_info.country;
       }
 
-      this.ictMsg += ' From '+this.ictDatas.data_info.source;
+      this.ictMsg += ' from '+this.ictDatas.data_info.source;
     }
 
     //for byfunction data

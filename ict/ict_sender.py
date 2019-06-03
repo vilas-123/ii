@@ -299,23 +299,25 @@ class IctSender(object):
                             source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] else source_data
                             data_Visualize_dict, replica_dict  = self.cleanData(source_data, source_name)
                     
-                    data_info_kable['source'] = 'GlobalData_Website' if not kable_excel_data else 'GlobalData_Backend'
+                    # data_info_kable['source'] = 'GlobalData_Website' if not kable_excel_data else 'GlobalData_Backend'
+                    data_info_kable['source'] = 'GlobalData'
                     kable_raw_data = self.kable_obj.get_summary_data(kable_id, pid)
                     if kable_raw_data:
                         city = kable_raw_data.get("City",[])
                         city = str(city[0]) if isinstance(city,list) else str(city)
-                        data_info_kable["city"]=city
-                        data_info_kable["company_title"]=kable_raw_data.get("Title",'')
-                        data_info_kable["country"]=kable_raw_data.get("Country",'')
+                        data_info_kable["city"] = city.title()
+                        data_info_kable["company_title"] = str(kable_raw_data.get("Title",'')).title()
+                        data_info_kable["country"] = str(kable_raw_data.get("Country",'')).title()
 
                     data_info_pivotal['source'] = "Pivotal"
                     spend_data = self.mongo_obj.getSpendViewDocument(SFAccounts_Name)
                     if spend_data:
-                        data_info_pivotal["company_title"] = spend_data.get("gu_company_name","")
-                        data_info_pivotal["city"] = spend_data.get("gu_city_name",'')
-                        data_info_pivotal["country"] = spend_data.get("gu_country_name",'')
+                        data_info_pivotal["company_title"] = str(spend_data.get("gu_company_name","")).title()
+                        data_info_pivotal["city"] = str(spend_data.get("gu_city_name",'')).title()
+                        data_info_pivotal["country"] = str(spend_data.get("gu_country_name",'')).title()
                      
                     data_info = data_info_kable if source_name=="kable" else data_info_pivotal
+                    # print json.dumps(data_info,indent =4)
                     if "endmost" in json_data and json_data["endmost"]:
                         if sources_update:
                             map(lambda d: self.updateTime(d,json_data),sources_update)
@@ -390,7 +392,6 @@ class IctSender(object):
                                    "widget_data":{"total_ict_expenditure":dict_value},
                                    "data_info":data_info
                                    }
-                        print(json.dumps(data_info,indent=4))
                         if socket_data.get("redirect_page_name", "") == "opportunity_page":
                             kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
                             jsonFormat = self.mongo_obj.getKableRawData(kable_id)

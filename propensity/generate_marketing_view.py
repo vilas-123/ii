@@ -1,3 +1,4 @@
+import re
 import os
 import json
 import redis
@@ -45,6 +46,7 @@ class MarketingWorker(object):
             "product_name": "Product Name"
             }
         self.check_data(True)
+        self.mes_product_names = self.marketing_view_collection.distinct("product_name",{"segment":"MES"})
 
     def get_stage_mapping(self):
         final_stage_mapping = {}
@@ -336,7 +338,7 @@ class MarketingWorker(object):
 
     def update_filters(self, match_condition):
         filters_dict = OrderedDict({})
-        filter_keys = ["product_name", "rtm", "segment", "industry", "hq_country", "hq_region", "am_region"]
+        filter_keys = ["segment", "product_name", "rtm", "industry", "hq_country", "hq_region", "am_region"]
         for each_key in filter_keys:
             filters_dict[each_key] = sorted(filter(None,self.marketing_view_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
         return filters_dict
@@ -424,12 +426,29 @@ class MarketingWorker(object):
         return matrix_dim
 
     def change_filter_keynames(self, data_dict, map_reverse=False):
+        # note that the order of function excecution is important as Key names are changing
         if data_dict.get("filters",{}):
             if map_reverse:
                 reverse_keyname_mapping = {v:k for k,v in self.excel_field_name_map.items()}
                 data_dict["filters"] = OrderedDict(map(lambda x:(reverse_keyname_mapping.get(x[0],x[0]),x[1]), data_dict["filters"].items()))
+                data_dict = self.change_product_names(data_dict, map_reverse)
             else:
+                data_dict = self.change_product_names(data_dict, map_reverse)
                 data_dict["filters"] = OrderedDict(map(lambda x:(self.excel_field_name_map.get(x[0],x[0]),x[1]), data_dict["filters"].items()))
+        return data_dict
+
+    def change_product_names(self, data_dict, map_reverse):
+        try:
+            key = "product_name"
+            product_values = data_dict.get("filters",{}).get(key,[])
+            if product_values:
+                if map_reverse:
+                    product_values = sorted(map(lambda x: re.sub("MES - ","",x).strip(), product_values))
+                else:
+                    product_values = sorted(map(lambda x:"MES - " + x if x in self.mes_product_names else x,product_values))
+                data_dict["filters"][key] = product_values
+        except Exception as e:
+            print "Error in change_product_names:\n", traceback.format_exc(), e
         return data_dict
 
 if __name__ == '__main__':

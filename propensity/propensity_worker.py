@@ -34,6 +34,9 @@ class Propensity(object):
         account_id_exists = bool(self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1}))
         if account_id_exists:
             try:
+                followed_accounts = self.mongo_obj.sfdc_db["account_followers"].distinct("followed_accounts.account_id",{"email_id": json_data["email_id"]})
+                if account_id in followed_accounts: propensity_data["following"] = True
+                
                 propensity_data["account_id"] = account_id
                 propensity_data["products_sold_data"] = self.geo_insights_obj.get_products_data(account_id, propensity_page=True)
 

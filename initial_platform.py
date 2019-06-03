@@ -82,12 +82,18 @@ class InitialPlatform(object):
         companies_data = []
         a = time.time()
         try:
+            followed_accounts = self.mongo_obj.check_followed_accounts(json_data, [], add_followed_accounts=True)  # to add following accounts
             if json_data["user_type"] == "analyst":
-                companies_data, heading = self.get_trending_companies(json_data)
-                # Commented this section to grant access to all users (removed access_requests flow and masked MRC entries from relationship_analysis on propensity_page)
-                # access_requests = self.mongo_obj.get_access_requests(json_data)
-                # access_requests = self.filter_access_requests(access_requests)
-                # insights_data["access_requests"] = sorted(sum(access_requests.values(),[]), key=lambda x:x.get("time",0), reverse=True)
+                if followed_accounts:
+                    heading = "Accounts You Are Following"
+                    insights_data["count"] = len(followed_accounts)
+                    companies_data = self.sampling(followed_accounts, json_data.get("filters",{}), "propensity")
+                else:
+                    companies_data, heading = self.get_trending_companies(json_data)
+                    # Commented this section to grant access to all users (removed access_requests flow and masked MRC entries from relationship_analysis on propensity_page)
+                    # access_requests = self.mongo_obj.get_access_requests(json_data)
+                    # access_requests = self.filter_access_requests(access_requests)
+                    # insights_data["access_requests"] = sorted(sum(access_requests.values(),[]), key=lambda x:x.get("time",0), reverse=True)
             else:
                 mongo_doc = self.mongo_obj.get_landing_page_data(person_email, "propensity_page")
                 companies_data = mongo_doc.get("companies", [])
@@ -125,8 +131,13 @@ class InitialPlatform(object):
                         companies_data = access_requests + companies_data
 
                 if companies_data:
+                    companies_data = self.mongo_obj.check_followed_accounts(json_data, companies_data, add_followed_accounts=True)  # to add following accounts
                     insights_data["count"] = len(companies_data)
                     companies_data = self.sampling(companies_data, json_data.get("filters",{}), "propensity")
+                elif followed_accounts:
+                    heading = "Accounts You Are Following"
+                    insights_data["count"] = len(followed_accounts)
+                    companies_data = self.sampling(followed_accounts, json_data.get("filters",{}), "propensity")
                 else:
                     companies_data, heading = self.get_trending_companies(json_data)
                     # Commented this section to grant access to all users (removed access_requests flow and masked MRC entries from relationship_analysis on propensity_page)

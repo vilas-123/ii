@@ -1979,6 +1979,7 @@ socket.on("connected", function(data) {
         data['email'] = socket.request.session.email;
         data['username'] = socket.request.session.username
         data['user_type'] = socket.request.session.type
+        data['input_timestamp'] = date.getTime();
         sendCallToEmailer(data);
       }
     });

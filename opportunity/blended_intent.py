@@ -163,7 +163,9 @@ class IntentData(object):
                     for d in result:
                         d = self.agent3_intent_obj.dates_to_week(d)
                         d["sorted_dates"] = sorted_dates
-                        blended_dict.setdefault(d['Intent_Category'].strip(),{}).setdefault(d['Intent_Topic'],[]).append(d)
+                        if d['Intent_Topic'].strip():
+                            intent_category = d['Intent_Category'].strip() if d['Intent_Category'] else "Other"
+                            blended_dict.setdefault(intent_category,{}).setdefault(d['Intent_Topic'],[]).append(d)
 
                 if not blended_dict:
                     print "#"*10,"Getting intent data from Agent3","#"*10
@@ -173,7 +175,8 @@ class IntentData(object):
             print "Error in main:\n", traceback.format_exc(),e
 
         intent_data['intent_data'] = blended_dict
-        if blended_dict and lob_mapping_dict.get(json_data.get('redirect_page_data',{}).get('updated_lob',""),"") in blended_dict:
+        updated_lob = lob_mapping_dict.get(json_data.get('redirect_page_data',{}).get('updated_lob',""),"")
+        if blended_dict and updated_lob and updated_lob in blended_dict:
             intent_data["default_filter_value"] = lob_mapping_dict[json_data['redirect_page_data']['updated_lob']]
 
         if "icp_prediction" in json_data and json_data["icp_prediction"]:

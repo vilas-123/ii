@@ -105,7 +105,7 @@ class icpReceiver():
     def check_crawl_timestamp(self,crawl_timestamp):
         crawl_status = False
         try:
-            crawl_threshold = 604800000
+            crawl_threshold = 259200000   #259200 will recral after 3 days
             current_time = int(time.time()*1000)
             if current_time-crawl_timestamp >= crawl_threshold:
                 crawl_status = True

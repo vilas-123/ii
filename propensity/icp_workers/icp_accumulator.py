@@ -4,7 +4,7 @@ from gearman import GearmanClient, GearmanWorker
 
 class ICPAccumulator(object):
     def __init__(self):
-        self.ttl = 800000
+        self.ttl = 8000   #2.22 hours
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker = GearmanWorker(["localhost:4730"])

@@ -59,9 +59,11 @@ export class IctComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges){
 
     //for ictMsg
-    if(this.ictDatas && this.ictDatas.hasOwnProperty('data_info')){
-      this.ictMsg = "* Data extracted for ";
-      this.ictMsg += this.ictDatas.data_info.company_title;
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('data_info') && this.ictDatas.data_info){
+      this.ictMsg = "* Data extracted";
+      if(this.ictDatas.data_info.hasOwnProperty('company_title') && this.ictDatas.data_info.company_title){
+        this.ictMsg += " for "+this.ictDatas.data_info.company_title;
+      }
       if(this.ictDatas.data_info.hasOwnProperty('city') && this.ictDatas.data_info.city){
         this.ictMsg += ', '+this.ictDatas.data_info.city;
       }

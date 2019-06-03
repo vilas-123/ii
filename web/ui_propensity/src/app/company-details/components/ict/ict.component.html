@@ -1,4 +1,9 @@
-<div>
+<div class="w-100 pull-left" id="custom-padd">
+  <div class="card-header color-black head-common-padd"
+    style="padding-bottom:0px !important"><span class="color-light-red">IT Spends & Priorities</span><span class="engagment_rating" style="color:#000000c4;top: 10px;left:40% !important;text-transform:none !important;" *ngIf="ictMsg">{{ictMsg}}</span></div>
+</div>
+
+<div class="ui segment in w-100 pull-left" style="padding:12px !important">
 
   <div [ngClass]="(showByFunctionChart && showByChannelChart)?'ui two column grid':'ui one column grid'">
     <div class="column " *ngIf="showByFunctionChart">
@@ -106,11 +111,5 @@
           </tbody>
         </table>
     </div>
-  </div>
-</div>
-
-<div class="ui one column grid" *ngIf="ictMsg">
-  <div class="column">
-    <div class="engagment_rating" style="color:#000;top: 10px;">{{ictMsg}}</div>
   </div>
 </div>

@@ -7,7 +7,7 @@
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
 
         <div class="pull-left" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}">
-            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 188px" *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}">
+            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 166px" *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}">
 
 
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"

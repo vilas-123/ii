@@ -32,6 +32,7 @@ export class AccountNameComponent implements OnInit {
   limit:any = 16;
   companieDataLoading = true;
   newCompaniersData = [];
+  followLabel = [];
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
@@ -57,6 +58,12 @@ export class AccountNameComponent implements OnInit {
         let request_sent = false;
         let request_denied = false;
         let clickable = true;
+        let following = false;
+
+        if(obj.hasOwnProperty('following')){
+          following = obj.following;
+        }
+
         if(obj.hasOwnProperty('account_access')){
           account_access =  obj.account_access;
           clickable = false;
@@ -76,13 +83,23 @@ export class AccountNameComponent implements OnInit {
           logo_path: obj.logo_path,
           request_sent,
           request_denied,
-          clickable
+          clickable,
+          following: following
         }
         this.newCompaniersData.push(newObjectData);
         // console.log('newCompaniersData',this.newCompaniersData);
       });
 
     }
+
+    this.followLabel=[];
+
+    if(this.newCompaniersData.length){
+      this.newCompaniersData.forEach(obj => {
+        this.followLabel.push("Following");
+      })
+    }
+
   }
 
   ngDoCheck(): void {
@@ -128,17 +145,21 @@ export class AccountNameComponent implements OnInit {
 
 
   /* When a card is clicked */
-  public onCardClick(card, accountData) {
-    this.currentCard = card;
-    this.animateOutCard()
-    setTimeout (() => {
-      this.animateCoverUp(this.currentCard)
-    }, 200)
+  public onCardClick(e, card, accountData) {
+    e.preventDefault();
+    if(e.target.className.indexOf("followCustomButton") == -1){
+      this.currentCard = card;
+      this.animateOutCard()
+      setTimeout (() => {
+        this.animateCoverUp(this.currentCard)
+      }, 200)
 
-    setTimeout (() => {
-        this.router.navigate(['/company-info/'+accountData.account_id]);
-        this.common.setAccountId(accountData.account_id);
-    }, 500);
+      setTimeout (() => {
+          this.router.navigate(['/company-info/'+accountData.account_id]);
+          this.common.setAccountId(accountData.account_id);
+      }, 500);
+    }
+
   }
 
   public opportunitieClick(card,accountData) {
@@ -209,6 +230,26 @@ export class AccountNameComponent implements OnInit {
     setTimeout (() => {
       el.classList.add('out');
     }, 100)
+  }
+
+  //function for follow/unfollow
+  sendFollowStatus(e, accountData, index){
+    e.preventDefault();
+    let filters = {};
+    filters['offset'] = (this.newCompaniersData.length == 1) ? ((this.selectedPage - 2) * 16) : (this.selectedPage - 1) * 16;
+    filters['limit'] = this.limit;
+
+    // console.log("dfdfdf", e)
+    if(e.target.className.indexOf("followCustomButton") != -1){
+      let action = (this.followLabel[index] == "Following") ? "follow" : 'unfollow';
+      this.oppservice.sendFollowRequest({"follow_request":true,"account_id":accountData.account_id,"action":action, "call_from": "landing_page", "filters": filters});
+      this.companieDataLoading = true;
+    }
+  }
+
+  //function to change follow button label
+  changeFollowLabel(index){
+    this.followLabel[index] = (this.followLabel[index] == "Following") ? "Unfollow": "Following";
   }
 
 }

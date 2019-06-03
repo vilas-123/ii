@@ -9,7 +9,7 @@ from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import cleanData
 from opportunity.ict_insights import generateICTinsights
-
+from common.kable import KableLogin
 
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 class IctSender(object):
@@ -18,7 +18,7 @@ class IctSender(object):
         self.mongo_obj = MongoGetStore()
         self.cache_obj = PlatfromCacheDb()
         self.data_analyzer_obj = IctAnalyzer()
-
+        self.kable_obj = KableLogin()
         with open("./web/config.json") as filename: self.config = json.load(filename)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -26,7 +26,7 @@ class IctSender(object):
         print "LOADED ICT Sender Worker....."
 
 
-    def storeInMongo(self,source,diary):
+    def storeInMongo(self,source,diary,data_info_kable,data_info_pivotal):
             self.mongo_obj.storeCompanyData({
                     "collection_name" : "tata_ict_collection",
                     "company_id" : diary["company_data"][0]["id"],
@@ -34,7 +34,8 @@ class IctSender(object):
                     "company_data" : dict(filter(lambda (k,v): k not in ["source_name","source_link","crawled_timestamp"],diary['data'][source].items())),
                     "source_name": source,
                     "crawled_timestamp":diary["timestamp"],
-                    "relevancy_checked":diary["relevancy_checked"]
+                    "relevancy_checked":diary["relevancy_checked"],
+                    "data_info":data_info_kable if source=="kable" else data_info_pivotal
                     })
 
     def getCrawledTimestamp(self, ict_dict, crawled_timestamp_dict):
@@ -234,13 +235,20 @@ class IctSender(object):
             socket_id = json_data.get("socket_id")
             grouped_socket_id = json_data.get('grouped_socket_id',{socket_id:json_data})
             json_data = cleanData(json_data, unique_id)
+            kable_excel_data = json_data.get("kable_excel_data",False)
             ppt_found_flag = json_data.get("ppt_found", False)
             crawled_timestamp_dict = {}
             feedback_flag = json_data.get("feedback_flag", False)
             comp_id = ""
+            duns_id = json_data["company_data"][0].get("duns","")
+            kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
             original_company_name = ""
             data_Visualize_dict = {}
             replica_dict = {}
+            Title,City,Country='','',''
+            data_info = {"source":"","city":"","country":"","company_title":""}
+            data_info_kable = {}
+            data_info_pivotal = {}
             data_changed = []
             update_flag = False
             ppt_found_flag = json_data.get("ppt_found", False)
@@ -248,24 +256,22 @@ class IctSender(object):
             receiver_to_sender  = json_data.get("receiver_to_sender",False)
             skip_receiver_to_sender = json_data.get("skip_receiver_to_sender",False)
             sources_name = json_data["sources"]
-
             if json_data["company_data"]:
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
+                SFAccounts_Name = json_data["company_data"][0].get('SFAccounts_Name','')
+                pid = json_data["company_data"][0].get('pid','')
                 print "company_name : " ,original_company_name
                 print "company_id : " ,comp_id
-
             try:
                 sources_present = []
                 no_data = []
                 sources_update = []
-
                 if not json_data["redis_data"]:
                     if json_data['data']:
                         for source in sources_name:
                             if not json_data['data'][source]:
                                 no_data.append(source)
-
                     if "data_from_mongo" in json_data and json_data["data_from_mongo"]:
                         records = self.mongo_obj.getCompanyData({"collection_name": self.config["ict_collection"],  "company_id": comp_id })
                         if records:
@@ -292,27 +298,45 @@ class IctSender(object):
                         if source_name and source_data:
                             source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] else source_data
                             data_Visualize_dict, replica_dict  = self.cleanData(source_data, source_name)
+                    
+                    # data_info_kable['source'] = 'GlobalData_Website' if not kable_excel_data else 'GlobalData_Backend'
+                    data_info_kable['source'] = 'GlobalData'
+                    kable_raw_data = self.kable_obj.get_summary_data(kable_id, pid)
+                    if kable_raw_data:
+                        city = kable_raw_data.get("City",[])
+                        city = str(city[0]) if isinstance(city,list) else str(city)
+                        data_info_kable["city"] = city.title()
+                        data_info_kable["company_title"] = str(kable_raw_data.get("Title",'')).title()
+                        data_info_kable["country"] = str(kable_raw_data.get("Country",'')).title()
 
+                    data_info_pivotal['source'] = "Pivotal"
+                    spend_data = self.mongo_obj.getSpendViewDocument(SFAccounts_Name)
+                    if spend_data:
+                        data_info_pivotal["company_title"] = str(spend_data.get("gu_company_name","")).title()
+                        data_info_pivotal["city"] = str(spend_data.get("gu_city_name",'')).title()
+                        data_info_pivotal["country"] = str(spend_data.get("gu_country_name",'')).title()
+                     
+                    data_info = data_info_kable if source_name=="kable" else data_info_pivotal
+                    # print json.dumps(data_info,indent =4)
                     if "endmost" in json_data and json_data["endmost"]:
                         if sources_update:
                             map(lambda d: self.updateTime(d,json_data),sources_update)
                         sources_toSave = []
                         sources_toSave.extend(list(set(sources_name).difference(set(sources_update))))
                         if sources_toSave and not dict_blank:
-                            map(lambda d: self.storeInMongo(d,json_data),sources_toSave)
+                            map(lambda d: self.storeInMongo(d,json_data,data_info_kable,data_info_pivotal),sources_toSave)
                         else:
                              map(lambda d: self.updateTime(d,json_data),sources_toSave)
-
                         if not no_compr and data_changed[0]:
                             if dict_blank:
                                 self.storeBlankInMongo(json_data,dict_blank)
                     if not skip_receiver_to_sender:
-                        self.cache_obj.storeTabData("ict", comp_id, data_Visualize_dict, replica_dict, crawled_timestamp_dict)
+                        self.cache_obj.storeTabData("ict", comp_id, data_Visualize_dict, replica_dict, crawled_timestamp_dict,[],data_info)
                 else:
                     data_Visualize_dict = json_data["redis_data"]["company_data"]
                     replica_dict = json_data["redis_data"]["replica"]
                     comp_id = json_data["redis_data"]["company_id"]
-
+                    data_info = json_data["redis_data"]["data_info"]
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
             data_Visualize_dict =  self.valueFormat(data_Visualize_dict)
@@ -322,12 +346,9 @@ class IctSender(object):
             if not self.config["source_link"]:
                 print "Removing source link"
                 data_Visualize_dict['source_link'] = []
-
             if any(data_changed):
                 update_flag = True
-
             if data_Visualize_dict.get('source_link',[]) : data_Visualize_dict['source_link'] = [SourceLink(link) for link in data_Visualize_dict['source_link']]
-
             if (endmost or receiver_to_sender) and not skip_receiver_to_sender:
                 if not ppt_found_flag and not "ppt_flag" in json_data:
                     data_for_ppt = {
@@ -343,7 +364,7 @@ class IctSender(object):
                     }
                     print "::::::::::CALL TO PPT WORKER:::::::::::"
                     self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
-
+            
             if (endmost or receiver_to_sender):
                 for each_socket_id,socket_data in grouped_socket_id.items():
                     channel = socket_data.get('channel','')
@@ -361,13 +382,16 @@ class IctSender(object):
                                 dict_value =  dict_value[0].get(key_to_pick,"")
                         except Exception:
                             dict_value=''
-                        ui_data = {"channel":channel,
+                        ui_data = {
+                                   "channel":channel,
                                    "company_id": comp_id,
                                    "company_data" : data_Visualize_dict,
                                    "company_name" : original_company_name,
                                    "crawled_timestamp" : socket_data["timestamp"],
-                                   "source_name" : "kable", "replica" : {"company_data" : replica_dict},
-                                   "widget_data":{"total_ict_expenditure":dict_value}}
+                                   "source_name" : "kable","replica" : {"company_data" : replica_dict},
+                                   "widget_data":{"total_ict_expenditure":dict_value},
+                                   "data_info":data_info
+                                   }
                         if socket_data.get("redirect_page_name", "") == "opportunity_page":
                             kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
                             jsonFormat = self.mongo_obj.getKableRawData(kable_id)

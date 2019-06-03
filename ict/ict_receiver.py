@@ -75,6 +75,7 @@ class ICTReceiver():
 
     def mongo_interface(self, instant, diary, module):
         try:
+            instant["kable_excel_data"] = False
             instant["data_from_mongo"] = False
             instant[module]["data"] = {}
             instant[module]["redis_data"] = {}

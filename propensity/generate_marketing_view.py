@@ -419,7 +419,8 @@ class MarketingWorker(object):
         try:
             all_dims = filter(None,sum(map(lambda secdata:map(lambda x: x["propensity_grid_matrix"], secdata["accounts"]), data),[]))
             all_dims = {i['y']:i for i in all_dims}
-            matrix_dim = all_dims[max(all_dims)]
+            if all_dims:
+                matrix_dim = all_dims[max(all_dims)]
         except Exception as e:
             print "Error in get_matrix_dim:\n", traceback.format_exc(),e
         return matrix_dim

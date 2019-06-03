@@ -2,6 +2,8 @@ import re
 import json
 import traceback
 import gearman
+import pymongo
+from unidecode import unidecode
 from socketIO_client import SocketIO
 from ict.ict_analyzer import IctAnalyzer
 from common.update_sourcelink import SourceLink
@@ -20,6 +22,7 @@ class IctSender(object):
         self.data_analyzer_obj = IctAnalyzer()
         self.kable_obj = KableLogin()
         with open("./web/config.json") as filename: self.config = json.load(filename)
+        self.mongo_raw_coll = pymongo.MongoClient()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("ict_sender", self.main)
@@ -225,6 +228,35 @@ class IctSender(object):
             print("Error in valueFormat:",traceback.format_exc(e))
         return data_Visualize_dict
 
+    def get_source_data_info(self, SFAccounts_Name, kable_id, pid):
+        data_info_kable, data_info_pivotal = {}, {}
+        # data_info_kable['source'] = 'GlobalData_Website' if not kable_excel_data else 'GlobalData_Backend'
+        data_info_kable['source'] = 'GlobalData'
+        data_info_pivotal['source'] = "Pivotal"
+        try:
+            kable_raw_data = self.kable_obj.get_summary_data(kable_id, pid)
+            if kable_raw_data and kable_raw_data.get("Title",""):
+                city = kable_raw_data.get("City",[])
+                city = (str(city[0]) if isinstance(city,list) else str(city)) if city else ""
+                data_info_kable["city"] = city.title()
+                data_info_kable["company_title"] = str(unidecode(kable_raw_data.get("Title",''))).title()
+                data_info_kable["country"] = str(unidecode(kable_raw_data.get("Country",''))).title()
+            else:
+                jsonFormat_raw = self.mongo_obj.crawler_raw_db["kable_ict"].find_one({"kable_id":kable_id})
+                if jsonFormat_raw and jsonFormat_raw.get("CompanyName", ""):
+                    data_info_kable["company_title"] = str(unidecode(jsonFormat_raw.get("CompanyName", ""))).title()
+                    data_info_kable["country"] = str(unidecode(jsonFormat_raw.get("Country", ""))).title() if jsonFormat_raw.get("Country", "") else ""
+                    data_info_kable["city"] = str(unidecode(jsonFormat_raw.get("City", ""))).title() if jsonFormat_raw.get("City", "") else ""
+
+            spend_data = self.mongo_obj.getSpendViewDocument(SFAccounts_Name)
+            if spend_data:
+                data_info_pivotal["company_title"] = str(unidecode(spend_data.get("gu_company_name",""))).title()
+                data_info_pivotal["city"] = str(unidecode(spend_data.get("gu_city_name",''))).title()
+                data_info_pivotal["country"] = str(unidecode(spend_data.get("gu_country_name",''))).title()
+        except Exception as e:
+            print "Error in get_source_data_info:\n", traceback.format_exc(), e
+        return data_info_kable, data_info_pivotal
+
     def main(self, job, gearman_job):
         print "Call received"
         try:
@@ -246,9 +278,7 @@ class IctSender(object):
             data_Visualize_dict = {}
             replica_dict = {}
             Title,City,Country='','',''
-            data_info = {"source":"","city":"","country":"","company_title":""}
-            data_info_kable = {}
-            data_info_pivotal = {}
+            data_info = {}
             data_changed = []
             update_flag = False
             ppt_found_flag = json_data.get("ppt_found", False)
@@ -298,26 +328,10 @@ class IctSender(object):
                         if source_name and source_data:
                             source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] else source_data
                             data_Visualize_dict, replica_dict  = self.cleanData(source_data, source_name)
-                    
-                    # data_info_kable['source'] = 'GlobalData_Website' if not kable_excel_data else 'GlobalData_Backend'
-                    data_info_kable['source'] = 'GlobalData'
-                    kable_raw_data = self.kable_obj.get_summary_data(kable_id, pid)
-                    if kable_raw_data:
-                        city = kable_raw_data.get("City",[])
-                        city = str(city[0]) if isinstance(city,list) else str(city)
-                        data_info_kable["city"] = city.title()
-                        data_info_kable["company_title"] = str(kable_raw_data.get("Title",'')).title()
-                        data_info_kable["country"] = str(kable_raw_data.get("Country",'')).title()
 
-                    data_info_pivotal['source'] = "Pivotal"
-                    spend_data = self.mongo_obj.getSpendViewDocument(SFAccounts_Name)
-                    if spend_data:
-                        data_info_pivotal["company_title"] = str(spend_data.get("gu_company_name","")).title()
-                        data_info_pivotal["city"] = str(spend_data.get("gu_city_name",'')).title()
-                        data_info_pivotal["country"] = str(spend_data.get("gu_country_name",'')).title()
-                     
-                    data_info = data_info_kable if source_name=="kable" else data_info_pivotal
-                    # print json.dumps(data_info,indent =4)
+
+                    data_info_kable, data_info_pivotal = self.get_source_data_info(SFAccounts_Name, kable_id, pid)
+                    data_info = data_info_kable if source_name =="kable" else data_info_pivotal
                     if "endmost" in json_data and json_data["endmost"]:
                         if sources_update:
                             map(lambda d: self.updateTime(d,json_data),sources_update)
@@ -364,7 +378,7 @@ class IctSender(object):
                     }
                     print "::::::::::CALL TO PPT WORKER:::::::::::"
                     self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
-            
+
             if (endmost or receiver_to_sender):
                 for each_socket_id,socket_data in grouped_socket_id.items():
                     channel = socket_data.get('channel','')

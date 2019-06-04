@@ -18,7 +18,7 @@ class MongoReader(object):
             self.client = MongoClient()
         self.source_db = self.client["tata_company_data"]
         self.sfdc_db = self.client["tata_sfdc_data"]
-
+        self.recrawl_status_db = self.client["configuration"]
         # uri = "mongodb://ASMI:" + urllib.parse.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
         # production_client = MongoClient(uri)
         # production_sfdc_database = production_client.ASMI
@@ -236,14 +236,19 @@ class MongoReader(object):
                 #"---------------calculated_icp"
                 response = {
                     "calculated_icp" : {},
+                    "recrawl_status" : {}
                 }
                 ICP_collection = self.sfdc_db["icp_fitment"]
+                recrawl_status_collection = self.recrawl_status_db["recrawl_status_collection"]
                 calculated_icp = ICP_collection.find_one({
                     "sfdc_id" : parameter_dict["sfdc_id"]
-                })
+                },{"_id":0})
+                recrawl_status = recrawl_status_collection.find_one({
+                    "module_name" : "icp_prediction"
+                },{"_id":0})
                 if calculated_icp:
-                    if "_id" in calculated_icp: del calculated_icp["_id"]
                     response["calculated_icp"] = calculated_icp
+                    response["recrawl_status"] = recrawl_status
             else:
                 response = {
                     "sfdeals_data" : [],

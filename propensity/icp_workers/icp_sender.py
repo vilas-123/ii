@@ -311,13 +311,10 @@ class ICP_DATA(object):
                     )
                 )
                 ik = rulebase_score[ek].keys()
-                if ["HQ","Industry"] in ik:
-                    rulebase_score.pop("HQ")
-                if ek == "1":
-                    score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values())) #int(max(rulebase_score[ek].values()) or 0)
-                else:
-                    score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values()))
-
+                # if "HQ" in ik and "Industry" in ik: print " Priority >> ",ek
+                if ek == "1" and "HQ" in ik and "Industry" in ik:
+                    rulebase_score[ek].pop("HQ")
+                score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values()))
         except Exception:
             print traceback.format_exc()
         return score,category_score_priority

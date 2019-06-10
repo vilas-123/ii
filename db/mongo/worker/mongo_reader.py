@@ -256,6 +256,8 @@ class MongoReader(object):
                     "maroon_data": {},
                     "leads":[]
                 }
+                maroon_data = []
+                sfleals_data = []
                 source_collection = self.sfdc_db["icp_5000_accounts"]
                 SFAccounts_collection = self.sfdc_db["SFAccounts"]
                 SFDeals_collection = self.sfdc_db["SFDeals"]
@@ -282,45 +284,66 @@ class MongoReader(object):
                         {"Id":parameter_dict["sfdc_id"]},
                         {"Account_ID__c":1,"_id":0}
                     )
-
                     if resp_SFAccounts and resp_SFAccounts["Account_ID__c"]:
                         response["account_id"] = resp_SFAccounts["Account_ID__c"]
                         #"---------------icp_data & sfdeals_products"
                         response["icp_data"] = source_collection.find_one({
                             "account_id" : resp_SFAccounts["Account_ID__c"]
-                        })
+                        },{"_id":0})
                         response["sfdeals_data"] = list(SFDeals_collection.distinct(
                             "Products_Services__r.records.Product_Type__c",
                             {"AccountId" : parameter_dict["sfdc_id"]}
                         ))
-                        if response["icp_data"] and "_id" in response["icp_data"]:
-                            del response["icp_data"]["_id"]
-
-                maroon_data = list(self.maroonScore_collection.aggregate([
-                    {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
-                    {"$project":{
-                        "_id":0,
-                        "product_list":
-                            {"$map":
-                                {"input": "$products",
-                                "as": "products_info",
-                                "in": {
-                                    "product_name": {"$ifNull":["$$products_info.ProductName",""]},
-                                    "activity": {"$arrayElemAt":["$$products_info.activity",0]}
-                                    }
-                    }}}}]))
-                if maroon_data and maroon_data[0].get("product_list",[]):
-                    response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
-                sfleals_data = self.sfleads_collection.find({
-                    "$or":[{"Company": parameter_dict["sfdc_name"]},{"Account__c": parameter_dict["sfdc_id"]}],
-                    "Solution_Interested_In__c":{"$ne": None},
-                    "Id":{"$ne": None},
-                    "LastModifiedDate":{"$ne": None}},
-                    {"_id":0})
+                        
+                if parameter_dict.get("sfdc_id"):
+                    maroon_data = list(self.maroonScore_collection.aggregate([
+                        {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
+                        {"$project":{
+                            "_id":0,
+                            "product_list":
+                                {"$map":
+                                    {"input": "$products",
+                                    "as": "products_info",
+                                    "in": {
+                                        "product_name": {"$ifNull":["$$products_info.ProductName",""]},
+                                        "activity": {"$arrayElemAt":["$$products_info.activity",0]}
+                                        }
+                        }}}}]))
+                    
+                    sfleals_data = self.sfleads_collection.find({
+                        "$or":[{"Company": parameter_dict["sfdc_name"]},{"Account__c": parameter_dict["sfdc_id"]}],
+                        "Solution_Interested_In__c":{"$ne": None},
+                        "Id":{"$ne": None},
+                        "LastModifiedDate":{"$ne": None}},
+                        {"_id":0})
+                elif parameter_dict.get("sfdc_name"):
+                    sfleals_data = self.sfleads_collection.find({
+                        "Company": parameter_dict["sfdc_name"],
+                        "Solution_Interested_In__c":{"$ne": None},
+                        "Id":{"$ne": None},
+                        "LastModifiedDate":{"$ne": None}},
+                        {"_id":0})
                 current_date = datetime.utcnow()
                 sfleals_data = list(filter(lambda x: (current_date - datetime.strptime(x["LastModifiedDate"],"%Y-%m-%dT%H:%M:%S.%f%z").replace(tzinfo=None)).days <=365, sfleals_data))
                 if sfleals_data:
                     response["leads"] = sfleals_data
+                if maroon_data and maroon_data[0].get("product_list",[]):
+                    response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
+            
+            #SETTING DATA IN READER ::: SOME EXCEPTION BCZ OF MULTIPROCESSING CONCEPT
+        #     if parameter_dict.get("icp_backend_job",False) and parameter_dict.get("sfdc_id"):
+        #         self.sfdc_db[parameter_dict["collection_name"]].update(
+        #             {'account_id': parameter_dict["account_id"]},
+        #             {'$set': {
+        #                 'instant.icp_prediction.sfdeals_data':  response["sfdeals_data"],
+        #                 'instant.icp_prediction.maroon_data':  response["maroon_data"],
+        #                 'instant.icp_prediction.leads':  response["leads"],
+        #                 'instant.sfdc_id':  parameter_dict["sfdc_id"],
+        #                 'instant.sfdc_name':  parameter_dict["sfdc_name"],
+        #                 'data_exists' : True
+        #                 }
+        #             }
+        #         )
         except Exception as e:
             self.log_traceback(e)
         return response

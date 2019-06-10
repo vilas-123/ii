@@ -17,15 +17,16 @@ class MongoWriter(object):
         self.sfdc_db = self.client["tata_sfdc_data"]
         self.name_resolve_db = self.client["name_resolution"]
         self.operation_function_mapper = {
-        "setRecentBlacklist":self.setRecentBlacklist,
-        "storeRecentDev":self.storeRecentDev,
-        "storeVersionData" : self.storeVersionData,
-        "storeCrawlerDataStatus" :self.storeCrawlerDataStatus,
-        "storeSSData" : self.storeSSData,
-        "storeIcpData" : self.storeIcpData,
-        "storeNameResolution" : self.storeNameResolution,
-        "storeCompanyData":self.storeCompanyData,
-        "setAnnualReport" : self.setAnnualReport
+            "setRecentBlacklist":self.setRecentBlacklist,
+            "storeRecentDev":self.storeRecentDev,
+            "storeVersionData" : self.storeVersionData,
+            "storeCrawlerDataStatus" :self.storeCrawlerDataStatus,
+            "storeSSData" : self.storeSSData,
+            "storeIcpData" : self.storeIcpData,
+            "storeNameResolution" : self.storeNameResolution,
+            "storeCompanyData":self.storeCompanyData,
+            "setAnnualReport" : self.setAnnualReport,
+            "specificActivities" : self.specificActivities
         }
         print ("LOADED")
 
@@ -153,7 +154,6 @@ class MongoWriter(object):
         return dump_status
 
     def storeIcpData(self, resp_obj):
-        sfdc_id = resp_obj["sfdc_id"]
         collection_name = resp_obj["collection_name"]
         dump_status = False
         try:
@@ -163,8 +163,12 @@ class MongoWriter(object):
                 collection_name = [collection_name]
             for each in collection_name:
                 source_collection = self.sfdc_db[str(each)]
-                source_collection.update({"sfdc_id": sfdc_id}, resp_obj, upsert = True)
-                print (resp_obj["sfdc_id"], ":==>> data inserted in mongo!")
+                if "sfdc_id" in resp_obj:
+                    source_collection.update({"sfdc_id": resp_obj["sfdc_id"]}, resp_obj, upsert = True)
+                    print (resp_obj["sfdc_id"], ":==>> data inserted in mongo!")
+                elif "account_id" in resp_obj:
+                    source_collection.update({"account_id": resp_obj["account_id"]}, resp_obj, upsert = True)
+                    print (resp_obj["account_id"], ":==>> data inserted in mongo!")
             dump_status = True
         except Exception as e:
             self.log_traceback(e)
@@ -212,6 +216,23 @@ class MongoWriter(object):
         except Exception as e:
             self.log_traceback(e)
         return response
+
+    def specificActivities(self,event_data):
+        status = False 
+        try:
+            collection_name =  event_data["collection_name"]
+            database_name = event_data["database_name"]
+            if event_data["task"] in ["delete_record"]:
+                status = self.client[database_name][collection_name].remove(event_data["remove_by"])
+            elif event_data["task"] in ["drop_collection"]:
+                print ("collection dropped : ",collection_name)
+                status = self.client[database_name][collection_name].drop()
+            elif event_data["task"] in ["rename_collection"]:
+                print (collection_name, " : collection name changed to : ", event_data["new_collection_name"])
+                status = self.client[database_name][collection_name].rename(event_data["new_collection_name"])
+        except Exception as e:
+            self.log_traceback(e)
+        return status
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

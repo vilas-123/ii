@@ -60,7 +60,7 @@ export class IctComponent implements OnChanges {
 
     //for ictMsg
     if(this.ictDatas && this.ictDatas.hasOwnProperty('data_info') && this.ictDatas.data_info){
-      this.ictMsg = "* Data extracted";
+      this.ictMsg = " Data extracted";
       if(this.ictDatas.data_info.hasOwnProperty('company_title') && this.ictDatas.data_info.company_title){
         this.ictMsg += " for "+this.ictDatas.data_info.company_title;
       }

@@ -195,11 +195,13 @@ class OverviewSender(object):
                         print 'icp_prediction_accumulator'
                     except Exception:
                         print traceback.format_exc()
-
+            
             if instant["channel"] in ["ui"]:
                 if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):
                     data_status = True
                 coverage_data = {'query': instant.get('query', ''), 'company_id': company_id, "company_name": company_name, 'tab': 'overview', 'data_status': data_status, 'channel': 'ui'}
+                coverage_data['sfdc_id'] = instant['company_data'][0].get('SFAccounts_Id', '')
+                coverage_data['sfdc_name'] = instant['company_data'][0].get('SFAccounts_Name', '')
                 if instant.get('company_coverage', False):
                     coverage_data['channel'] = 'coverage'
                     coverage_data['source_file_name'] = instant.get("source_file_name", "")

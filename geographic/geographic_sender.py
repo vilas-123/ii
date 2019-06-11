@@ -557,14 +557,15 @@ class GeographicSender(object):
                 }
                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                 print ":::::::::::::::: Call to HEATMAP :::::::::::::::::"
-
+                
                 coverage_data= {'query':each_instant.get('query',''),
                     "company_id": diary["company_id"],
                     "company_name" :diary["company_name"],
                     "tab":"geography",
                     "data_status": diary["data_status"],
                     "channel" : each_instant["channel"]}
-
+                coverage_data['sfdc_id'] = each_instant['company_data'][0].get('SFAccounts_Id', '')
+                coverage_data['sfdc_name'] = each_instant['company_data'][0].get('SFAccounts_Name', '')
                 if each_instant.get('company_coverage',False) :
                     coverage_data['channel'] ='coverage'
                     coverage_data['source_file_name'] = each_instant.get("source_file_name","")

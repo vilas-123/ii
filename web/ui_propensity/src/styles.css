@@ -4647,3 +4647,7 @@ body {
 /* .followCustomButton:hover::after{
   content:"Unfollow";
 } */
+.ict_msg_span{
+  font-weight: 800;
+  color: #ee376f;
+}

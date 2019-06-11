@@ -8,7 +8,8 @@ import re
 import time
 import redis
 import pickle
-
+import re
+import pymongo
 from bs4 import BeautifulSoup
 from gearman import PRIORITY_HIGH
 from ict.ict_data_transformation import IctDataTransformation
@@ -101,6 +102,8 @@ class IctKableCrawler(Helper):
             self.config = json.load(filename)
         with open('./ict/ict_flat_new.json','r') as json_d:
             self.json_data = json.load(json_d)
+        self.client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        self.ict_raw_coll = self.client['tata_crawlers_data']['kable_ict']
 
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -141,6 +144,8 @@ class IctKableCrawler(Helper):
             response = kable_req_obj.post(url)
             if response.status_code == 200:
                 jsonFormat_raw = response.json().get('Prospector',{})
+                if jsonFormat_raw:
+                    self.ict_raw_coll.update({"pid":company_id},{"kable_id":jsonFormat_raw.get('UrlNode',''),"ict_data":jsonFormat_raw,"crawled_timestamp":int(time.time()),"pid":company_id},upsert=True)
                 for key in self.json_data:
                     if key in jsonFormat_raw:
                         jsonFormat.setdefault(key,self.json_data[key])['budget_numerical'] = jsonFormat_raw[key]
@@ -187,6 +192,7 @@ class IctKableCrawler(Helper):
         json_data = json.loads(gearman_job.data)
         data_Visualize_dict = {}
         json_data["crawler_type"] = "ict"
+        re_crawl = True
         json_data["crawler_name"] = "kable"
         json_data["fresh_data"] = False
         json_data["module_name"] = "ict"
@@ -266,13 +272,15 @@ class IctKableCrawler(Helper):
                     jsonFormat,jsonFormat_raw = {}, {}
                     if jsonFormat_mongo:
                         print "Found Kable Raw Data from ICT DB"
-                        jsonFormat_mongo = jsonFormat_mongo["ict_data"]
-                        jsonFormat = {}
-                        jsonFormat_mongo = {key.lstrip('P_'): jsonFormat_mongo.pop(key) for key in jsonFormat_mongo.keys()}
-                        for key in self.json_data:
-                            if key in jsonFormat_mongo:
-                                jsonFormat.setdefault(key,self.json_data[key])['budget_numerical'] = jsonFormat_mongo[key]
-                    elif company_id:
+                        if not int(time.time())-int(jsonFormat_mongo.get('crawled_timestamp',0)) >=2592000:
+                            re_crawl = False
+                            jsonFormat_mongo = jsonFormat_mongo["ict_data"]
+                            jsonFormat = {}
+                            jsonFormat_mongo = {re.sub(r'^P_','',key): jsonFormat_mongo.pop(key) for key in jsonFormat_mongo.keys()}
+                            for key in self.json_data:
+                                if key in jsonFormat_mongo:
+                                    jsonFormat.setdefault(key,self.json_data[key])['budget_numerical'] = jsonFormat_mongo[key]
+                    if company_id and re_crawl:
                         print "Crawling--->", company_id
                         jsonFormat,jsonFormat_raw = self.scrap(page_number,company_name,company_id,comp_id)
                     if jsonFormat:

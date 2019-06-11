@@ -102,12 +102,16 @@ class icpReceiver():
         except Exception as e:
             print (traceback.format_exc())
 
-    def check_crawl_timestamp(self,crawl_timestamp):
+    def check_crawl_timestamp(self,mongo_status):
+        crawl_timestamp = int(mongo_status["calculated_icp"]["crawl_timestamp"])
+        min_timestamp = int(mongo_status["recrawl_status"]["min_timestamp"])
+        recrawl_threshold = int(mongo_status["recrawl_status"]["recrawl_threshold"])
         crawl_status = False
         try:
-            crawl_threshold = 604800000
             current_time = int(time.time()*1000)
-            if current_time-crawl_timestamp >= crawl_threshold:
+            print ("min_timestamp >= crawl_timestamp : ",bool(min_timestamp >= crawl_timestamp))
+            print ("current_time - crawl_timestamp >= recrawl_threshold : ",bool(current_time - crawl_timestamp >= recrawl_threshold))
+            if current_time - crawl_timestamp >= recrawl_threshold or min_timestamp >= crawl_timestamp:
                 crawl_status = True
         except Exception:
             print (traceback.format_exc())
@@ -121,8 +125,7 @@ class icpReceiver():
                 "sfdc_id" : instant["company_data"][0]["SFAccounts_Id"],
                 "saved_data_check" : True
                 }),background = False).result)
-
-            if mongo_status and mongo_status["calculated_icp"] and not self.check_crawl_timestamp(mongo_status["calculated_icp"]["crawl_timestamp"]):
+            if mongo_status and mongo_status["calculated_icp"] and not self.check_crawl_timestamp(mongo_status):
                 instant["icp_prediction"] = {
                     "calculated_icp" :mongo_status["calculated_icp"]["response"]
                 }

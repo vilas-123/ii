@@ -1,3 +1,4 @@
+import re
 import os
 import json
 import redis
@@ -336,7 +337,7 @@ class MarketingWorker(object):
 
     def update_filters(self, match_condition):
         filters_dict = OrderedDict({})
-        filter_keys = ["product_name", "rtm", "segment", "industry", "hq_country", "hq_region", "am_region"]
+        filter_keys = ["segment", "product_name", "rtm", "industry", "hq_country", "hq_region", "am_region"]
         for each_key in filter_keys:
             filters_dict[each_key] = sorted(filter(None,self.marketing_view_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
         return filters_dict
@@ -424,6 +425,7 @@ class MarketingWorker(object):
         return matrix_dim
 
     def change_filter_keynames(self, data_dict, map_reverse=False):
+        # note that the order of function excecution is important as Key names are changing
         if data_dict.get("filters",{}):
             if map_reverse:
                 reverse_keyname_mapping = {v:k for k,v in self.excel_field_name_map.items()}

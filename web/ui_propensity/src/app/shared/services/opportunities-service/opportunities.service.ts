@@ -107,4 +107,8 @@ export class OpportunitiesService {
              .fromEvent("asmi_data_request_to_ui")
                .pipe(map( data => { return data; } ));
        }
+
+       generateReport(query){
+         this.socket.emit("set_recipient_and_generate_report", query);
+       }
 }

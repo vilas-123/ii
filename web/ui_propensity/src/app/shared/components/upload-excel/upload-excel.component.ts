@@ -6,8 +6,9 @@ import { OpportunitiesService } from "../../services/opportunities-service/oppor
 import { Subscription } from 'rxjs';
 import { ModalPopupComponent } from '../modal-popup/modal-popup.component';
 import { ConfirmModal } from '../modal-popup/modal-popup.component';
+import { ModalService } from '../../services/modal-service/modal.service';
 import { ViewChild } from '@angular/core';
-import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
+// import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 
 import {COMMA, ENTER} from '@angular/cdk/keycodes';
 import {MatChipInputEvent} from '@angular/material';
@@ -36,27 +37,31 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   excelTypeFlag = false;
   fileExt = 'xls, xlsx';
   fileErrorMessage;
-  fileName;
+  fileName = "No file chosen....";
   uploadingFileName;
   docType: string;
   uploadedFile: any;
   filesArr: any;
   tableLoader = true;
   tableData = [];
-
+  showErrorMsg = false;
+  emailText = "";
+  userId = "";
+  disableSubmit = true;
 
   constructor(
     private common: CommonServiceService,
     private opService : OpportunitiesService,
-    public modalService:SuiModalService,
+    public modalService:ModalService,
     private fb: FormBuilder
   ) { }
 
   onFileChange(event) {
+      console.log("gdgd", event.target.files)
       const files = event.target.files;
 
       this.saveFiles(files);
-        event.target.value = "";
+        // event.target.value = "";
   }
 
   saveFiles(files) {
@@ -71,8 +76,19 @@ export class UploadExcelComponent implements OnInit, OnChanges {
               this.uploadedFile = files[0];
               console.log("files", this.uploadedFile);
               this.fileName = files[0].name; // show filename in setting popup
+              this.disableSubmit = false;
+              this.showErrorMsg = false;
           }
+      } else {
+        this.disableSubmit = true; //file is not valid
+        this.showErrorMsg = true;
       }
+  }
+
+  submitEmail(){
+    this.opService.generateReport({"request_type": "validate_report", "upload_sheet": this.uploadedFile, "user_id": this.userId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText});
+    this.closeModal('custom-modal-1');
+    this.getUploadHistory()
   }
 
   removeExcelTypeInputValidation() {
@@ -86,13 +102,23 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   getUploadHistory(){
-    this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "user_id": "abc", "user_specific": "", "timestamp": new Date().getTime()});
-
+    this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "user_id": this.userId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.opSubscription = this.opService.getUploadedExcelData().subscribe(
       (data: any) => {
         this.tableLoader = false;
-        if(!this.common.isEmpty(data)){
-          this.tableData = data;
+
+        if(!this.common.isEmpty(data) && data.hasOwnProperty('history') && !this.common.isEmpty(data.history)){
+          this.tableData = data.history;
+        } else if(!this.common.isEmpty(data) && data.hasOwnProperty('data_status')){
+          if(data.data_status == "valid"){
+            this.showErrorMsg = false;
+            this.emailText = (data.email_id) ? data.email_id : "";
+            this.userId = (data.unique_id) ? data.unique_id : "";
+            console.log("email", this.emailText);
+            this.openModal('custom-modal-1') //open email model
+          } else {
+            this.showErrorMsg = true;
+          }
         }
       }
     );
@@ -121,7 +147,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
           // Check the extension exists
           const exists = extensions.includes(ext);
           if (!exists) {
-              this.fileErrorMessage = 'Only PDF, XLS and XLSX file type is valid!!';
+              this.fileErrorMessage = 'Only XLS and XLSX file type is valid!!';
               return false;
           } else {
               this.docType = ''; // reset the doc type when new file is uploaded
@@ -156,10 +182,19 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   uploadFile(){
-    this.opService.uploadExcel({"request_type": "generate", "upload_sheet": this.uploadedFile, "user_id": "abc", "user_specific": "yes", "timestamp": new Date().getTime()});
+    this.opService.uploadExcel({"request_type": "validate_report", "upload_sheet": this.uploadedFile, "user_id": "abc", "user_specific": "yes", "timestamp": new Date().getTime()});
     this.uploadedFile = {};
     this.tableData = [];
 
     this.getUploadHistory();
   }
+
+  openModal(id: string) {
+      this.modalService.open(id);
+  }
+
+  closeModal(id: string) {
+      this.modalService.close(id);
+  }
+
 }

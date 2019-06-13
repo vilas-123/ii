@@ -29,6 +29,9 @@ import { SWOTAnalysiComponent } from '../company-details/components/swotanalysi/
 import { OverviewComponent } from '../company-details/components/overview/overview.component';
 import { UploadExcelComponent } from './components/upload-excel/upload-excel.component';
 
+import { ModalComponent } from './components/modal/modal.component';
+import { ModalService } from './services/modal-service/modal.service';
+
 
 @NgModule({
   imports: [
@@ -46,9 +49,12 @@ import { UploadExcelComponent } from './components/upload-excel/upload-excel.com
     PdfViewerModule,
     ChartsModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent],
   exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent],
-  entryComponents: [ModalPopupComponent]
+  entryComponents: [ModalPopupComponent],
+  providers: [
+        ModalService
+    ],
 })
 export class SharedModule {
   static forRoot(): any {

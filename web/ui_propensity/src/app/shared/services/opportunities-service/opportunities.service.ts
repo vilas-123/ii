@@ -100,5 +100,18 @@ export class OpportunitiesService {
 
        sendFollowRequest(query){
          this.socket.emit("save_user_inputs", query);
+         
+       uploadExcel(query){
+         this.socket.emit("asmi_data_request", query);
+       }
+
+       getUploadedExcelData(){
+         return this.socket
+             .fromEvent("asmi_data_request_to_ui")
+               .pipe(map( data => { return data; } ));
+       }
+
+       generateReport(query){
+         this.socket.emit("set_recipient_and_generate_report", query);
        }
 }

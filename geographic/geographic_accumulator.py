@@ -46,6 +46,11 @@ class GeographicAccumulator(object):
             response["module_data"] = redis_data["geographic"]
             response["relevancy_checked"] = instant["relevancy_checked"]
             response["response_to"] = list(re_response_to.values())
+            response["user_id"] = instant.get("user_id",'')
+            response["email_id"] = instant.get("email_id",'')
+            response["coverage_unique_id"] = instant.get("coverage_unique_id",'')
+            response["company_coverage"] = instant.get("company_coverage",'')
+            response["channel"] = instant.get('channel','')
             print ("------------Call to Geographic Sender------------")
             self.gm_client.submit_job("tata_geographic_sender", json.dumps(response), background= True)
         except Exception as e:

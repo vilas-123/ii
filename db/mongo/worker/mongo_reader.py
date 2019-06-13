@@ -27,6 +27,8 @@ class MongoReader(object):
         # self.sfleads_collection = production_sfdc_database["SFLeads"]
         self.maroonScore_collection = self.sfdc_db["maroonScore"]
         self.sfleads_collection = self.sfdc_db["SFLeads"]
+        self.coverage_db = self.client["coverage_status"]
+        self.compname_db = self.client["tata_compname_resolution"]
 
 
         self.operation_function_mapper = {
@@ -44,6 +46,8 @@ class MongoReader(object):
           "getCountryCityRegion"        :   self.getCountryCityRegion,
           "getSecPdfLink"               :   self.getSecPdfLink,
           "getAnnualReport"             :   self.getAnnualReport,
+          "getAsmiRequestData"          :   self.getAsmiRequestData,
+          "getAsmiCoverageData"         :   self.getAsmiCoverageData
         }
         print ("LOADED")
 
@@ -71,7 +75,6 @@ class MongoReader(object):
             elif event_data["task"] in ["analyst_read"]:
                 response = self.source_db["analyst_annual_report_source"].find_one({"company_id": event_data["company_id"]},{"_id":0})
                 if not response: response = {}
-
         except Exception as e:
             self.log_traceback(e)
         return response
@@ -329,21 +332,6 @@ class MongoReader(object):
                     response["leads"] = sfleals_data
                 if maroon_data and maroon_data[0].get("product_list",[]):
                     response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
-            
-            #SETTING DATA IN READER ::: SOME EXCEPTION BCZ OF MULTIPROCESSING CONCEPT
-        #     if parameter_dict.get("icp_backend_job",False) and parameter_dict.get("sfdc_id"):
-        #         self.sfdc_db[parameter_dict["collection_name"]].update(
-        #             {'account_id': parameter_dict["account_id"]},
-        #             {'$set': {
-        #                 'instant.icp_prediction.sfdeals_data':  response["sfdeals_data"],
-        #                 'instant.icp_prediction.maroon_data':  response["maroon_data"],
-        #                 'instant.icp_prediction.leads':  response["leads"],
-        #                 'instant.sfdc_id':  parameter_dict["sfdc_id"],
-        #                 'instant.sfdc_name':  parameter_dict["sfdc_name"],
-        #                 'data_exists' : True
-        #                 }
-        #             }
-        #         )
         except Exception as e:
             self.log_traceback(e)
         return response
@@ -381,7 +369,7 @@ class MongoReader(object):
                         }}
                     ]))
         except Exception as e:
-            print("Error in getSFDealsProductsData:\n", traceback.format_exc(), e)
+            self.log_traceback(e)
         return deals_data
 
     def getPptFromMongo(self,parameter_dict):
@@ -432,9 +420,48 @@ class MongoReader(object):
                 elif request["widget_key"] in data_dict:
                     data_dict[request["widget_key"]].setdefault("data_requests",[]).append(request)
         except Exception as e:
-            print("Error in add_propensity_data_requests:\n", traceback.format_exc(), e)
+            self.log_traceback(e)
         print("\tRetrieved data requests successfully..!!")
         return data_dict
+    
+    def getAsmiRequestData(self,req_obj):
+        data_to_return = {}
+        try:
+            collection_name = req_obj["collection_name"]
+            if req_obj["request_type"] == "status":
+                if req_obj["user_specific"]:
+                    data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({"user_id": req_obj["user_id"]},{"_id":0}))
+                elif req_obj["user_specific"]:
+                    data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({},{"_id":0}))
+                data_to_return["mongo_data"] = sorted(data_to_return["mongo_data"] ,key = lambda x: x["timestamp"],reverse=True)
+            
+            elif req_obj["request_type"] == "sfdc_presence_asmi_mapping":
+                company_search_sfdc_data = {}
+                tata_sfdc_companies_data = {}
+                tata_sfdc_companies_data = self.compname_db["tata_sfdc_companies"].find_one(
+                    { "$or": [{"SFAccounts_Id": req_obj["account_id"]}, {"SFAccounts_Account_ID__c": req_obj["account_id"]}]},
+                    {"_id":0})
+                if tata_sfdc_companies_data:
+                     company_search_sfdc_data = self.source_db["tata_company_search_sfdc"].find_one({"SFAccounts_Id": tata_sfdc_companies_data["SFAccounts_Id"]},{"_id":0})
+                data_to_return = {
+                    "company_search_sfdc_data" : [company_search_sfdc_data] if company_search_sfdc_data else [],
+                    "tata_sfdc_companies_data" : [tata_sfdc_companies_data] if tata_sfdc_companies_data else []}
+            elif req_obj["request_type"] == "get_data":
+                data_to_return = self.coverage_db[str(collection_name)].find_one({"user_id": req_obj["user_id"],"unique_id":req_obj["unique_id"]},{"_id":0})
+        except Exception as e:
+            self.log_traceback(e)
+        return data_to_return
+
+    def getAsmiCoverageData(self, req_obj):
+        data_to_return = []
+        collection_name = req_obj["collection_name"]
+        coverage_collection = self.coverage_db[str(collection_name)]
+        account_id = req_obj["account_id"]
+        try:
+            data_to_return = list(coverage_collection.find({"account_id":account_id},{"_id":0}))
+        except Exception as e:
+            self.log_traceback(e)
+        return data_to_return
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

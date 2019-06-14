@@ -261,6 +261,16 @@ io.sockets.on("connection", function(socket) {
          delete opportunity_page_data.sId
          io_redis.to(socket_id).emit("opportunity_page_data_to_ui", opportunity_page_data);
      });
+     
+     /*
+     * this event added for send data for excel_interface
+     */
+     socket.on('asmi_data_request', function(asmi_data){
+         // console.log("\n\t geographic_data", geographic_data);
+         socket_id = asmi_data.sId
+         delete asmi_data.sId
+         io_redis.to(socket_id).emit("asmi_data_request_to_ui", asmi_data.data);
+     });
 
      /*
      * this event added to send intent data on salesforce

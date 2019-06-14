@@ -23,6 +23,9 @@
 
         <div class="eight wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
           <div class="ui segment h-100 box-shadow-0 in">
+            <div class="card-header color-black head-common-padd w-100" id="custom-padd">
+              <span class="color-light-red">Classify Text</span>
+            </div>
               <form class="ui form">
                 <div class="field competitor-input">
                   <input type="text" name="input-source-link" placeholder="Enter source link....." [(ngModel)]="sourceLink">
@@ -30,7 +33,7 @@
                 <div class="field competitor-input">
                   <textarea placeholder="Enter text....." (change)="doTextareaValueChange($event)" rows="10">{{inputText}}</textarea>
                 </div>
-                  <button class="ui button submit-button" type="button" (click)="submitLabel()">Submit</button>
+                  <button class="ui button submit-button" type="button" (click)="submitLabel()">Extract Results</button>
               </form>
           </div>
         </div>
@@ -38,28 +41,35 @@
         <!---------------------------show result---------------------------------->
         <div class="eight wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" *ngIf="showResult">
           <div class="ui segment h-100 box-shadow-0 in">
+            <div class="card-header color-black head-common-padd w-100" id="custom-padd">
+              <span class="color-light-red">Classification Results</span>
+            </div>
             <div class="h-100 w-100" >
               <div class="w-100" id="custom-padd" style="margin-top:10px" *ngFor="let entry of resultData | keyvalue">
 
                 <!------------------label--------------->
-                <div class="chart-select pull-left relative" style="width: 25%;">
+                <div class="chart-select pull-left relative" style="width: 100%;font-weight: 600;">
                   {{entry.key | removeUnderscore | titlecase}}
                 </div>
 
                 <!------------------------values------------->
-                <div class="chart-select pull-left relative" style="width: 50%;">
+                <div class="chart-select pull-left relative" style="width: 100%;margin-top: 0px !important;">
                   <button class="competitor-button-list" *ngFor="let value of entry.value; let i=index;" (click)="buttonAction(entry.key, value)" [ngClass]="setStyles(entry.key, value)">
                       <span>{{value}}</span>
                   </button>
+                <!------------------------input text---------->
+                  <input type="text" name="input-source-link" placeholder="Other theme?" class="competitor-text-input" (keyup)="selectedValueChange($event, entry.key)" style="height: 32px;width: 120px;">
+
                 </div>
 
                 <!------------------------input text---------->
-                <div class="chart-select pull-left relative" style="width: 24%;">
+                <!-- <div class="chart-select pull-left relative" style="width: 24%;">
                   <input type="text" name="input-source-link" placeholder="Enter value....." class="competitor-text-input" (keyup)="selectedValueChange($event, entry.key)">
-                </div>
+                </div> -->
 
               </div>
-              <button class="ui button submit-button" type="button" style="float:left;position: absolute;bottom: 23px;left: 25px;" (click)="submitLabel()">Submit</button>
+              <button class="ui button submit-button" type="button" style="float:left;position: absolute;bottom: 23px;left: 25px;" (click)="submitResult()" [disabled]="disableSubmit">Correct Results</button>
+              <span class="result-msg" *ngIf="showResultMsg">Result has been corrected successfully</span>
             </div>
           </div>
         </div>

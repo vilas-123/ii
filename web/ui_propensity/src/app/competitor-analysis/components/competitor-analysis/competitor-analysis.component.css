@@ -46,10 +46,38 @@
 }
 
 .competitor-selected{
-  border:1px solid #f13770 !important;
-  color: #f13770 !important;
+  border:1px solid #208528 !important;
+  color: #208528 !important;
 }
 
 .submit-button{
-  
+  background: transparent;
+  border: 1px solid #313081;
+  color: #313081;
+}
+
+.submit-button:hover{
+  background: transparent !important;
+  border: 1px solid #6b69dc;
+  color: #6b69dc;
+}
+
+.submit-button:active{
+  background: transparent !important;
+  border: 1px solid #6b69dc;
+  color: #6b69dc;
+}
+
+.submit-button:focus{
+  background: transparent !important;
+  border: 1px solid #6b69dc;
+  color: #6b69dc;
+}
+
+.result-msg{
+  float: left;
+  position: absolute;
+  bottom: 32px;
+  left: 191px;
+  color: #ee376f;
 }

@@ -100,7 +100,7 @@ export class OpportunitiesService {
 
        sendFollowRequest(query){
          this.socket.emit("save_user_inputs", query);
-         
+       } 
        uploadExcel(query){
          this.socket.emit("asmi_data_request", query);
        }

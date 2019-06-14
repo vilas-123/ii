@@ -16,6 +16,8 @@ export class CompetitorAnalysisComponent implements OnInit {
   resultData = {};
   selectedData = {};
   selectedButtonStyle = {"border":"1px solid #f13770","color": "#f13770!important"};
+  disableSubmit = true;
+  showResultMsg = false;
   constructor(private competitorService: CompetitorAnalysisService, public common : CommonServiceService) { }
 
   ngOnInit() {
@@ -23,7 +25,6 @@ export class CompetitorAnalysisComponent implements OnInit {
 
   //submit form
   submitLabel(){
-    console.log("help",this.inputText);
     this.competitorService.sendTextRequest({"text": this.inputText, "source": this.sourceLink});
 
     if(this.getDataSubscription){
@@ -58,17 +59,26 @@ export class CompetitorAnalysisComponent implements OnInit {
   //set selected option on button click
   buttonAction(key, value){
     this.selectedData[key] = value;
+    this.disableSubmit = false;
   }
 
   //when user add new value other than selected value
   selectedValueChange(e, key){
     if(e.target.value.trim()){
       this.selectedData[key] = e.target.value;
+      this.disableSubmit = false;
     }
   }
 
   //when textarea value change
   doTextareaValueChange(e){
     this.inputText = e.target.value;
+  }
+
+  //submit corrected result
+  submitResult(){
+    this.competitorService.sendTextRequest({"text": this.inputText, "source": this.sourceLink, "corrected_results": this.selectedData});
+    this.disableSubmit = true;
+    this.showResultMsg = true;
   }
 }

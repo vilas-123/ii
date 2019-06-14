@@ -121,7 +121,7 @@
 
               <a class="ui button headCustomBtn" (click)="showMarketingData()" *ngIf="showMarketingViewButton && userType == 'analyst'">Smart Campaign List Builder</a>
 
-              <!-- <a class="ui button headCustomBtn" (click)="showAnalysisData()">Competitor Analysis</a> -->
+              <a class="ui button headCustomBtn" (click)="showAnalysisData()">Competitor Analysis</a>
 
               <ng-template let-popup #popupTemplate>
                 <!-- <div class="ui active dimmer" *ngIf="mainLoader">
@@ -170,7 +170,7 @@
               <!-- <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right" style="margin-left: 15px;">
                 Upload Excel
               </button> -->
-              <button [ngClass]="mainBtnClases" (click)="uploadExcel()" style="margin-left: 15px;">
+              <button [ngClass]="mainBtnClases" (click)="uploadExcel()">
                 Account Enrichment
               </button>
             </div>

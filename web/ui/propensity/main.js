@@ -10859,7 +10859,7 @@ var UploadExcelComponent = /** @class */ (function () {
         }
     };
     UploadExcelComponent.prototype.submitEmail = function () {
-        this.opService.generateReport({ "request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText });
+        this.opService.uploadExcel({ "request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText });
         this.closeModal('custom-modal-1');
         this.getUploadHistory();
     };

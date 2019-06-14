@@ -1973,6 +1973,7 @@ socket.on("connected", function(data) {
 
     // event to record user inputs such as analyst recommendations, data requests
     socket.on('save_user_inputs', function(data){
+      var date = new Date();
       if(data) {
         data['uId'] = socket.id;
         data['userId'] = socket.request.session.user_id;
@@ -2068,6 +2069,22 @@ socket.on("connected", function(data) {
                console.log(error.message);
             });
     });
+
+    //competitor analysis call to train model
+    socket.on('classify_competition_data', function(data){
+        console.log("data====>", data);
+          if(data) {
+            data['socket_id'] = socket.id;
+            data['userId'] = socket.request.session.user_id;
+            data['email'] = socket.request.session.email;
+            data['username'] = socket.request.session.username
+          }
+          var dataToSend = JSON.stringify(data);
+          var job = gearman_client.submitJob("classify_competition_data", dataToSend, background = true);
+          job.on("error", function(error){
+                 console.log(error.message);
+              });
+      });
 
   //Message Event
   socket.on('message', function(data){

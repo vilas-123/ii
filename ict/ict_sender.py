@@ -464,14 +464,26 @@ class IctSender(object):
                                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                                 print ":::::::::::::::::Call to Heatmap::::::::::::::::::"
                  
-                if (endmost or receiver_to_sender) and not skip_receiver_to_sender and comp_id and json_data["channel"] == 'ui':
+                if (endmost or receiver_to_sender) and not skip_receiver_to_sender and comp_id and json_data["channel"] in ["ui","excel_interface"]:
                     data_status = True if filter(None,(data_Visualize_dict.values())) else False
-                    coverage_data= {'query':json_data.get('query',''),'company_id': comp_id,"company_name" : original_company_name,'tab':'ict','data_status': data_status,'channel' : 'ui'}
-                    coverage_data['sfdc_id'] = json_data['company_data'][0].get('SFAccounts_Id', '')
-                    coverage_data['sfdc_name'] = json_data['company_data'][0].get('SFAccounts_Name', '')
-                    if json_data.get('company_coverage',False) :
-                        coverage_data['channel'] ='coverage'
-                        coverage_data['source_file_name'] = json_data.get("source_file_name","")
+                    coverage_data= {
+                        'query':json_data.get('query',''),
+                        'company_id': comp_id,
+                        'company_name' : original_company_name,
+                        'tab':'ict',
+                        'data_status': data_status,
+                        'channel' : json_data["channel"],
+                        'source_file_name': json_data.get("source_file_name","") ,
+                        'sfdc_id':json_data['company_data'][0].get('SFAccounts_Id', ''),
+                        'sfdc_name':json_data['company_data'][0].get('SFAccounts_Name', ''),
+                        'user_id': json_data.get('user_id', ''),
+                        'email_id': json_data.get('email_id', ''),
+                        'coverage_unique_id':json_data.get('coverage_unique_id', '')
+                        }
+                    print json.dumps(coverage_data,indent=4)
+                    # if json_data.get('company_coverage',False) :
+                    #     coverage_data['channel'] ='coverage'
+                    #     coverage_data['source_file_name'] = json_data.get("source_file_name","")
                     print "coverage call sent ......"
                     self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
 

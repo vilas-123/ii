@@ -16,6 +16,7 @@ class MongoWriter(object):
         self.version_db = self.client["version_data_db"]
         self.sfdc_db = self.client["tata_sfdc_data"]
         self.name_resolve_db = self.client["name_resolution"]
+        self.coverage_db = self.client["coverage_status"]
         self.operation_function_mapper = {
             "setRecentBlacklist":self.setRecentBlacklist,
             "storeRecentDev":self.storeRecentDev,
@@ -26,7 +27,9 @@ class MongoWriter(object):
             "storeNameResolution" : self.storeNameResolution,
             "storeCompanyData":self.storeCompanyData,
             "setAnnualReport" : self.setAnnualReport,
-            "specificActivities" : self.specificActivities
+            "specificActivities" : self.specificActivities,
+            "setAsmiRequestData" : self.setAsmiRequestData,
+            "updateAsmiCoverageData" : self.updateAsmiCoverageData
         }
         print ("LOADED")
 
@@ -209,7 +212,7 @@ class MongoWriter(object):
 
             elif event_data["task"] in ["delete"]:
                 self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
-            
+
             elif event_data["operation"] in ["analyst_delete"]:
                 self.source_db["analyst_annual_report_source"].remove({"company_id": event_data["company_id"]})
 
@@ -218,7 +221,7 @@ class MongoWriter(object):
         return response
 
     def specificActivities(self,event_data):
-        status = False 
+        status = False
         try:
             collection_name =  event_data["collection_name"]
             database_name = event_data["database_name"]
@@ -233,6 +236,68 @@ class MongoWriter(object):
         except Exception as e:
             self.log_traceback(e)
         return status
+
+    def setAsmiRequestData(self,resp_obj):
+        dump_status = False
+        try:
+            user_id = resp_obj["user_id"]
+            unique_id = resp_obj["unique_id"]
+            collection_name = resp_obj["collection_name"]
+            source_collection = self.coverage_db[str(collection_name)]
+            request_type = resp_obj["request_type"]
+            search_by = {"user_id":user_id,"unique_id":unique_id}
+            if "operation" in resp_obj : del resp_obj["operation"]
+            if "collection_name" in resp_obj : del resp_obj["collection_name"]
+            if "request_type" in resp_obj : del resp_obj["request_type"]
+            if request_type == "save_initial_status":
+                source_collection.insert(resp_obj)
+                print(resp_obj["user_id"], ":==>> data inserted in mongo!")
+            elif request_type == "update_data":
+                source_collection.update(search_by,{
+                    "$set":{
+                        "recipient_email" : resp_obj["update_data"]["recipient_email"],
+                        "ASMIAccounts" : resp_obj["update_data"]["ASMIAccounts"],
+                        "SFAccounts"   : resp_obj["update_data"]["SFAccounts"],
+                        "Non_SFAccounts":resp_obj["update_data"]["Non_SFAccounts"],
+                        "task_status" : resp_obj["update_data"]["task_status"]}})
+                print("DATA UPDATED FOR --->>>",json.dumps(search_by))
+            elif request_type == "update_account_id":
+                source_collection.update(search_by,{
+                    "$addToSet": {"SFAccounts_mapped": resp_obj["account_id"]}})
+                print("ACCOUNT ID INSERTED --->>>",json.dumps(search_by))
+            elif request_type == "add_excel_path":
+                source_collection.update(search_by,{
+                      "$set":{"download_sheet":resp_obj["update_data"]["excel_path"],
+                              "task_status" : resp_obj["update_data"]["task_status"]}})
+            elif request_type == "update_job_status":
+                source_collection.update(search_by,{
+                      "$set":{"task_status":resp_obj["update_data"]["status"]}})
+            dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+
+    def updateAsmiCoverageData(self,resp_obj):
+        dump_status = False
+        collection_name = resp_obj["collection_name"]
+        account_id = resp_obj["account_id"]
+        source_collection = self.coverage_db[str(collection_name)]
+        search_by = {"account_id" : account_id}
+        try:
+            if resp_obj["update_data"]:
+                tab_name = resp_obj["tab_name"]
+                source_collection.update(search_by,{"$set":{"tab_information."+tab_name:{"timestamp":resp_obj["timestamp"],"data_status":resp_obj["data_status"]}}})
+                print("DATA UPDATED FOR --->>>",json.dumps(resp_obj["account_id"]))
+            else:
+                if "operation" in resp_obj : del resp_obj["operation"]
+                if "collection_name" in resp_obj : del resp_obj["collection_name"]
+                if "update_data" in resp_obj : del resp_obj["update_data"]
+                source_collection.insert(resp_obj)
+                print("DATA INSERTED FOR --->>>",json.dumps(resp_obj["account_id"]))
+            dump_status = True
+        except Exception:
+            self.log_traceback(e)
+        return dump_status
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

@@ -558,17 +558,24 @@ class GeographicSender(object):
                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                 print ":::::::::::::::: Call to HEATMAP :::::::::::::::::"
                 
-                coverage_data= {'query':each_instant.get('query',''),
+                coverage_data= {
+                    "query":each_instant.get('query',''),
                     "company_id": diary["company_id"],
                     "company_name" :diary["company_name"],
                     "tab":"geography",
                     "data_status": diary["data_status"],
-                    "channel" : each_instant["channel"]}
-                coverage_data['sfdc_id'] = each_instant['company_data'][0].get('SFAccounts_Id', '')
-                coverage_data['sfdc_name'] = each_instant['company_data'][0].get('SFAccounts_Name', '')
-                if each_instant.get('company_coverage',False) :
-                    coverage_data['channel'] ='coverage'
-                    coverage_data['source_file_name'] = each_instant.get("source_file_name","")
+                    "channel" : each_instant["channel"],
+                    'source_file_name': each_instant.get("source_file_name","") ,
+                    'sfdc_id':each_instant['company_data'][0].get('SFAccounts_Id', ''),
+                    'sfdc_name':each_instant['company_data'][0].get('SFAccounts_Name', ''),
+                    'user_id': each_instant.get('user_id', ''),
+                    'email_id': each_instant.get('email_id', ''),
+                    'coverage_unique_id':each_instant.get('coverage_unique_id', '')
+                    }
+                print json.dumps(coverage_data,indent=4)
+                # if each_instant.get('company_coverage',False) :
+                #     coverage_data['channel'] ='coverage'
+                #     coverage_data['source_file_name'] = each_instant.get("source_file_name","")
                 self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
                 print ":::::::::::::::: Call to COVERAGE ::::::::::::::::"
 

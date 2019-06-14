@@ -621,9 +621,9 @@ if(false) {}
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! /home/light1/tata/web/ui_propensity/node_modules/@angular/material/prebuilt-themes/indigo-pink.css */"./node_modules/@angular/material/prebuilt-themes/indigo-pink.css");
-__webpack_require__(/*! /home/light1/tata/web/ui_propensity/semantic/dist/semantic.min.css */"./semantic/dist/semantic.min.css");
-module.exports = __webpack_require__(/*! /home/light1/tata/web/ui_propensity/src/styles.css */"./src/styles.css");
+__webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/node_modules/@angular/material/prebuilt-themes/indigo-pink.css */"./node_modules/@angular/material/prebuilt-themes/indigo-pink.css");
+__webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/semantic/dist/semantic.min.css */"./semantic/dist/semantic.min.css");
+module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/src/styles.css */"./src/styles.css");
 
 
 /***/ })

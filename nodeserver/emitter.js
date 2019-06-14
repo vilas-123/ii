@@ -344,6 +344,16 @@ io.sockets.on("connection", function(socket) {
      });
 
      /*
+     * this event added for send competition view classification results
+     */
+     socket.on('classify_competition_data', function(data){
+         var socket_id = data.socket_id;
+         delete data.socket_id;
+         console.log("send_to_ui competitor data:", data, socket_id);
+         io_redis.to(socket_id).emit("classify_competition_data_to_ui", data);
+     });
+
+     /*
      * this event added to render 404 not found HTML page when company_id / opportunity_id is incorrect
      */
      socket.on('page_not_found', function(data){

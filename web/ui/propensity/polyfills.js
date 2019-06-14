@@ -10785,7 +10785,7 @@ window.global = window;
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/src/polyfills.ts */"./src/polyfills.ts");
+module.exports = __webpack_require__(/*! /home/light1/tata/web/ui_propensity/src/polyfills.ts */"./src/polyfills.ts");
 
 
 /***/ })

@@ -35,7 +35,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   opListSubscription : Subscription;
   opPrSubscription : Subscription;
   Subscription : Subscription;
-  mailerpopup:boolean = false;
+  uploadeExcelPopup:boolean = false;
   userType: string = "";
   emailerData: any = [];
   allEmailerData: any = {};
@@ -241,31 +241,31 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.recommendationService.sendInit({ "account_access_action": setdatr, 'page': 'propensity'});
   }
 
-  addMailer(popup:IPopup) {
+  uploadExcel() {
+      this.uploadeExcelPopup = true;
 
-
-        this.allEmailerData = {};
-        this.allEmailerData['analyst_statement'] = [];
-        this.allEmailerData['asmi_statement'] = [];
-        this.btnClases.push("loading");
-        this.opService.requestEmailerData(this.common.opportunityId);
-        if(this.opSubscription) {
-          this.opSubscription.unsubscribe();
-        }
-      this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
-
-          if (!this.common.isEmpty(msg)) {
-            this.allEmailerData = {};
-            this.allEmailerData['analyst_statement'] = [];
-            this.allEmailerData['asmi_statement'] = [];
-              this.allEmailerData = msg;
-
-              this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
-              this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
-              popup.close();
-              this.mailerpopup = true;
-          }
-      });
+      //   this.allEmailerData = {};
+      //   this.allEmailerData['analyst_statement'] = [];
+      //   this.allEmailerData['asmi_statement'] = [];
+      //   this.btnClases.push("loading");
+      //   this.opService.requestEmailerData(this.common.opportunityId);
+      //   if(this.opSubscription) {
+      //     this.opSubscription.unsubscribe();
+      //   }
+      // this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
+      //
+      //     if (!this.common.isEmpty(msg)) {
+      //       this.allEmailerData = {};
+      //       this.allEmailerData['analyst_statement'] = [];
+      //       this.allEmailerData['asmi_statement'] = [];
+      //         this.allEmailerData = msg;
+      //
+      //         this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
+      //         this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
+      //         popup.close();
+      //         this.uploadeExcelPopup = true;
+      //     }
+      // });
   }
   getList(popup:IPopup) {
     this.mainLoader = true;
@@ -273,7 +273,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   }
   hideMailerPopup(vall) {
-    this.mailerpopup = vall;
+    this.uploadeExcelPopup = vall;
   }
   generateReport() {
     this.showcheckbox = !this.showcheckbox;
@@ -348,7 +348,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.opService.requestEmailerPreview(id, this.common.opportunityId);
 
     popup.close();
-    // this.mailerpopup = !this.mailerpopup;
+    // this.uploadeExcelPopup = !this.uploadeExcelPopup;
   }
 
   public open(data, flag):void {
@@ -366,7 +366,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
             }
             console.log("result----------", result);
-            this.mailerpopup = false;
+            this.uploadeExcelPopup = false;
         })
         .onDeny(result => console.log("---------deny", result));
     }
@@ -374,6 +374,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //redirect to marketing page
     showMarketingData(){
       this.router.navigate(['/marketing-view']);
+    }
+
+    //redirect to competitor analysis
+    showAnalysisData(){
+      this.router.navigate(['/competitor-analysis']);
     }
 
 }

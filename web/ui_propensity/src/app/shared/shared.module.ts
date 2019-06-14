@@ -27,6 +27,10 @@ import { PropensityChartComponent } from '../propensity/components/propensity-ch
 import { NotfoundComponent } from './components/notfound/notfound.component';
 import { SWOTAnalysiComponent } from '../company-details/components/swotanalysi/swotanalysi.component';
 import { OverviewComponent } from '../company-details/components/overview/overview.component';
+import { UploadExcelComponent } from './components/upload-excel/upload-excel.component';
+
+import { ModalComponent } from './components/modal/modal.component';
+import { ModalService } from './services/modal-service/modal.service';
 
 
 @NgModule({
@@ -45,9 +49,12 @@ import { OverviewComponent } from '../company-details/components/overview/overvi
     PdfViewerModule,
     ChartsModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent],
-  entryComponents: [ModalPopupComponent]
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent],
+  entryComponents: [ModalPopupComponent],
+  providers: [
+        ModalService
+    ],
 })
 export class SharedModule {
   static forRoot(): any {

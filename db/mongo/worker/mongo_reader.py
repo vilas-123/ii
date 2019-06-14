@@ -18,7 +18,7 @@ class MongoReader(object):
             self.client = MongoClient()
         self.source_db = self.client["tata_company_data"]
         self.sfdc_db = self.client["tata_sfdc_data"]
-
+        self.recrawl_status_db = self.client["configuration"]
         # uri = "mongodb://ASMI:" + urllib.parse.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
         # production_client = MongoClient(uri)
         # production_sfdc_database = production_client.ASMI
@@ -27,6 +27,8 @@ class MongoReader(object):
         # self.sfleads_collection = production_sfdc_database["SFLeads"]
         self.maroonScore_collection = self.sfdc_db["maroonScore"]
         self.sfleads_collection = self.sfdc_db["SFLeads"]
+        self.coverage_db = self.client["coverage_status"]
+        self.compname_db = self.client["tata_compname_resolution"]
 
 
         self.operation_function_mapper = {
@@ -44,6 +46,8 @@ class MongoReader(object):
           "getCountryCityRegion"        :   self.getCountryCityRegion,
           "getSecPdfLink"               :   self.getSecPdfLink,
           "getAnnualReport"             :   self.getAnnualReport,
+          "getAsmiRequestData"          :   self.getAsmiRequestData,
+          "getAsmiCoverageData"         :   self.getAsmiCoverageData
         }
         print ("LOADED")
 
@@ -71,7 +75,6 @@ class MongoReader(object):
             elif event_data["task"] in ["analyst_read"]:
                 response = self.source_db["analyst_annual_report_source"].find_one({"company_id": event_data["company_id"]},{"_id":0})
                 if not response: response = {}
-
         except Exception as e:
             self.log_traceback(e)
         return response
@@ -236,14 +239,19 @@ class MongoReader(object):
                 #"---------------calculated_icp"
                 response = {
                     "calculated_icp" : {},
+                    "recrawl_status" : {}
                 }
                 ICP_collection = self.sfdc_db["icp_fitment"]
+                recrawl_status_collection = self.recrawl_status_db["recrawl_status_collection"]
                 calculated_icp = ICP_collection.find_one({
                     "sfdc_id" : parameter_dict["sfdc_id"]
-                })
+                },{"_id":0})
+                recrawl_status = recrawl_status_collection.find_one({
+                    "module_name" : "icp_prediction"
+                },{"_id":0})
                 if calculated_icp:
-                    if "_id" in calculated_icp: del calculated_icp["_id"]
                     response["calculated_icp"] = calculated_icp
+                    response["recrawl_status"] = recrawl_status
             else:
                 response = {
                     "sfdeals_data" : [],
@@ -251,6 +259,8 @@ class MongoReader(object):
                     "maroon_data": {},
                     "leads":[]
                 }
+                maroon_data = []
+                sfleals_data = []
                 source_collection = self.sfdc_db["icp_5000_accounts"]
                 SFAccounts_collection = self.sfdc_db["SFAccounts"]
                 SFDeals_collection = self.sfdc_db["SFDeals"]
@@ -277,45 +287,51 @@ class MongoReader(object):
                         {"Id":parameter_dict["sfdc_id"]},
                         {"Account_ID__c":1,"_id":0}
                     )
-
                     if resp_SFAccounts and resp_SFAccounts["Account_ID__c"]:
                         response["account_id"] = resp_SFAccounts["Account_ID__c"]
                         #"---------------icp_data & sfdeals_products"
                         response["icp_data"] = source_collection.find_one({
                             "account_id" : resp_SFAccounts["Account_ID__c"]
-                        })
+                        },{"_id":0})
                         response["sfdeals_data"] = list(SFDeals_collection.distinct(
                             "Products_Services__r.records.Product_Type__c",
                             {"AccountId" : parameter_dict["sfdc_id"]}
                         ))
-                        if response["icp_data"] and "_id" in response["icp_data"]:
-                            del response["icp_data"]["_id"]
-
-                maroon_data = list(self.maroonScore_collection.aggregate([
-                    {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
-                    {"$project":{
-                        "_id":0,
-                        "product_list":
-                            {"$map":
-                                {"input": "$products",
-                                "as": "products_info",
-                                "in": {
-                                    "product_name": {"$ifNull":["$$products_info.ProductName",""]},
-                                    "activity": {"$arrayElemAt":["$$products_info.activity",0]}
-                                    }
-                    }}}}]))
-                if maroon_data and maroon_data[0].get("product_list",[]):
-                    response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
-                sfleals_data = self.sfleads_collection.find({
-                    "$or":[{"Company": parameter_dict["sfdc_name"]},{"Account__c": parameter_dict["sfdc_id"]}],
-                    "Solution_Interested_In__c":{"$ne": None},
-                    "Id":{"$ne": None},
-                    "LastModifiedDate":{"$ne": None}},
-                    {"_id":0})
+                        
+                if parameter_dict.get("sfdc_id"):
+                    maroon_data = list(self.maroonScore_collection.aggregate([
+                        {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
+                        {"$project":{
+                            "_id":0,
+                            "product_list":
+                                {"$map":
+                                    {"input": "$products",
+                                    "as": "products_info",
+                                    "in": {
+                                        "product_name": {"$ifNull":["$$products_info.ProductName",""]},
+                                        "activity": {"$arrayElemAt":["$$products_info.activity",0]}
+                                        }
+                        }}}}]))
+                    
+                    sfleals_data = self.sfleads_collection.find({
+                        "$or":[{"Company": parameter_dict["sfdc_name"]},{"Account__c": parameter_dict["sfdc_id"]}],
+                        "Solution_Interested_In__c":{"$ne": None},
+                        "Id":{"$ne": None},
+                        "LastModifiedDate":{"$ne": None}},
+                        {"_id":0})
+                elif parameter_dict.get("sfdc_name"):
+                    sfleals_data = self.sfleads_collection.find({
+                        "Company": parameter_dict["sfdc_name"],
+                        "Solution_Interested_In__c":{"$ne": None},
+                        "Id":{"$ne": None},
+                        "LastModifiedDate":{"$ne": None}},
+                        {"_id":0})
                 current_date = datetime.utcnow()
                 sfleals_data = list(filter(lambda x: (current_date - datetime.strptime(x["LastModifiedDate"],"%Y-%m-%dT%H:%M:%S.%f%z").replace(tzinfo=None)).days <=365, sfleals_data))
                 if sfleals_data:
                     response["leads"] = sfleals_data
+                if maroon_data and maroon_data[0].get("product_list",[]):
+                    response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
         except Exception as e:
             self.log_traceback(e)
         return response
@@ -353,7 +369,7 @@ class MongoReader(object):
                         }}
                     ]))
         except Exception as e:
-            print("Error in getSFDealsProductsData:\n", traceback.format_exc(), e)
+            self.log_traceback(e)
         return deals_data
 
     def getPptFromMongo(self,parameter_dict):
@@ -404,9 +420,50 @@ class MongoReader(object):
                 elif request["widget_key"] in data_dict:
                     data_dict[request["widget_key"]].setdefault("data_requests",[]).append(request)
         except Exception as e:
-            print("Error in add_propensity_data_requests:\n", traceback.format_exc(), e)
+            self.log_traceback(e)
         print("\tRetrieved data requests successfully..!!")
         return data_dict
+    
+    def getAsmiRequestData(self,req_obj):
+        data_to_return = {}
+        try:
+            collection_name = req_obj["collection_name"]
+            if req_obj["request_type"] == "status":
+                if req_obj["user_specific"]:
+                    data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({"user_id": req_obj["user_id"]},{"_id":0}))
+                elif req_obj["user_specific"]:
+                    data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({},{"_id":0}))
+                data_to_return["mongo_data"] = sorted(data_to_return["mongo_data"] ,key = lambda x: x["timestamp"],reverse=True)
+            
+            elif req_obj["request_type"] == "sfdc_presence_asmi_mapping":
+                company_search_sfdc_data = {}
+                tata_sfdc_companies_data = {}
+                tata_sfdc_companies_data = self.compname_db["tata_sfdc_companies"].find_one(
+                    { "$or": [{"SFAccounts_Id": req_obj["account_id"]}, {"SFAccounts_Account_ID__c": req_obj["account_id"]}]},
+                    {"_id":0})
+                if tata_sfdc_companies_data:
+                     company_search_sfdc_data = self.source_db["tata_company_search_sfdc"].find_one({"SFAccounts_Id": tata_sfdc_companies_data["SFAccounts_Id"]},{"_id":0})
+                data_to_return = {
+                    "company_search_sfdc_data" : [company_search_sfdc_data] if company_search_sfdc_data else [],
+                    "tata_sfdc_companies_data" : [tata_sfdc_companies_data] if tata_sfdc_companies_data else []}
+            elif req_obj["request_type"] == "get_data":
+                data_to_return = self.coverage_db[str(collection_name)].find_one({"user_id": req_obj["user_id"],"unique_id":req_obj["unique_id"]},{"_id":0})
+            elif req_obj["request_type"] == "task_status":
+                data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({ "task_status":"InProgress"},{"_id":0}))
+        except Exception as e:
+            self.log_traceback(e)
+        return data_to_return
+
+    def getAsmiCoverageData(self, req_obj):
+        data_to_return = []
+        collection_name = req_obj["collection_name"]
+        coverage_collection = self.coverage_db[str(collection_name)]
+        account_id = req_obj["account_id"]
+        try:
+            data_to_return = list(coverage_collection.find({"account_id":account_id},{"_id":0}))
+        except Exception as e:
+            self.log_traceback(e)
+        return data_to_return
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

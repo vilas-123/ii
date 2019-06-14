@@ -66,6 +66,11 @@ class GeographicReceiver():
             diary["company_id"] = instant["company_data"][0]["id"]
             diary["company_name"] = instant["company_data"][0]["company_name"]
             diary["unique_id"] = str(instant["socket_id"]) +"_"+ str(instant["timestamp"])
+            diary["user_id"] = instant.get("user_id",'')
+            diary["email_id"] = instant.get("email_id",'')
+            diary["coverage_unique_id"] = instant.get("coverage_unique_id",'')
+            diary["company_coverage"] = instant.get('company_coverage','')
+            diary["channel"] = instant.get('channel','')
             print ("Request : ", diary["company_name"])
         except Exception as e:
             self.log_traceback(traceback.format_exc())
@@ -156,6 +161,7 @@ class GeographicReceiver():
 
     def geo_interface(self, gjob, gdata):
         data_dict = json.loads(gdata.data)
+
         try:
             diary = {}
             self.receptionist(data_dict, diary)

@@ -66,6 +66,10 @@ class icpReceiver():
             instant["company_name"] = instant["company_data"][0]["company_name"]
             instant["sfdc_name"] = instant["company_data"][0]["SFAccounts_Name"]
             instant["sfdc_id"] = instant["company_data"][0]["SFAccounts_Id"]
+            instant["coverage_task"] = instant.get("coverage_task",False)
+            instant["coverage_unique_id"] = instant.get("coverage_unique_id","")
+            instant["user_id"] = instant.get("user_id",1)
+            instant["email_id"] = instant.get("email_id",1)
             instant["sources"] = self.sources
             instant["inessential"] = []
             instant["timestamp"] = int(time.time()*1000)
@@ -102,12 +106,16 @@ class icpReceiver():
         except Exception as e:
             print (traceback.format_exc())
 
-    def check_crawl_timestamp(self,crawl_timestamp):
+    def check_crawl_timestamp(self,mongo_status):
+        crawl_timestamp = int(mongo_status["calculated_icp"]["crawl_timestamp"])
+        min_timestamp = int(mongo_status["recrawl_status"]["min_timestamp"])
+        recrawl_threshold = int(mongo_status["recrawl_status"]["recrawl_threshold"])
         crawl_status = False
         try:
-            crawl_threshold = 259200000   #259200 will recral after 3 days
             current_time = int(time.time()*1000)
-            if current_time-crawl_timestamp >= crawl_threshold:
+            print ("min_timestamp >= crawl_timestamp : ",bool(min_timestamp >= crawl_timestamp))
+            print ("current_time - crawl_timestamp >= recrawl_threshold : ",bool(current_time - crawl_timestamp >= recrawl_threshold))
+            if current_time - crawl_timestamp >= recrawl_threshold or min_timestamp >= crawl_timestamp:
                 crawl_status = True
         except Exception:
             print (traceback.format_exc())
@@ -121,8 +129,7 @@ class icpReceiver():
                 "sfdc_id" : instant["company_data"][0]["SFAccounts_Id"],
                 "saved_data_check" : True
                 }),background = False).result)
-
-            if mongo_status and mongo_status["calculated_icp"] and not self.check_crawl_timestamp(mongo_status["calculated_icp"]["crawl_timestamp"]):
+            if mongo_status and mongo_status["calculated_icp"] and not self.check_crawl_timestamp(mongo_status):
                 instant["icp_prediction"] = {
                     "calculated_icp" :mongo_status["calculated_icp"]["response"]
                 }
@@ -171,15 +178,6 @@ class icpReceiver():
         # if present_employees and present_hq_region and present_hq_country and present_industry:
         #     instant["inessential"].append("overview")
         print ("INESSENTIALS :",instant["inessential"])
-        # print ("VERIFY : ",json.dumps({
-        #     "no_of_officess" : instant["icp_prediction"]["icp_data"]["total_no_of_offices"],
-        #     "no_of_countries" : instant["icp_prediction"]["icp_data"]["no_of_countries"],
-        #     "employees" : instant["icp_prediction"]["icp_data"]["employees"],
-        #     "hq_region" : instant["icp_prediction"]["icp_data"].get("hq_region"),
-        #     "hq_country" : instant["icp_prediction"]["icp_data"].get("hq_country"),
-        #     "industry" : instant["icp_prediction"]["icp_data"]["industry"],
-        #     "revenue" : instant["icp_prediction"]["icp_data"]["turnover_mn"]
-        # },indent = 4))
 
     def accumulator_interface(self,instant):
         self.gm_client.submit_job("icp_prediction_accumulator", json.dumps(instant), background= True)

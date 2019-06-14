@@ -42,6 +42,10 @@ class ICPAccumulator(object):
         response["company_name"] = instant["company_name"]
         response["sfdc_id"] = instant["sfdc_id"]
         response["sfdc_name"] = instant["sfdc_name"]
+        response["coverage_task"] = instant["coverage_task"]
+        response["coverage_unique_id"] = instant["coverage_unique_id"]
+        response["user_id"] = instant["user_id"]
+        response["email_id"] = instant["email_id"]
         response["icp_prediction"] = instant["icp_prediction"]
         response["icp_prediction"].update(redis_data["icp_prediction"])
         response["response_to"] = re_response_to.values()

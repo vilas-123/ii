@@ -326,6 +326,26 @@ class Sender(object):
         if comp_data.get("SFAccounts_Name",""):
             selected_comp["SFAccounts_Name"] = comp_data["SFAccounts_Name"]
         socketIO.emit("set_default_company", selected_comp)
+    
+    def propensityPageCall(self,json_data,comp_data):
+        try:
+            timestamp = str(int(time.time()*1000))
+            data_to_send = {
+                "user_id": json_data["user_id"],
+                "username": json_data["username"],
+                "user_type": "analyst",
+                "channel": "excel_interface",
+                "uId": json_data["uId"],
+                "email_id": json_data["email_id"],
+                "timestamp": timestamp,
+                "unique_id": json_data["unique_id"] + "__" + str(timestamp),
+                "coverage_unique_id": json_data["unique_id"],
+                "query": comp_data[0]["SFAccounts_Name"],
+                "account_id":comp_data[0]["SFAccounts_Id"]
+            }
+            self.gm_client.submit_job("propensity_page_call", json.dumps(data_to_send), background=True)
+        except Exception:
+            print traceback.format_exc()
 
     def loadrunner(self, json_data):
         comp_data = []
@@ -346,45 +366,38 @@ class Sender(object):
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
         req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
-        # if comp_data:
-        #     generate_id_string = comp_data[0]["company_name"] + "_" + comp_data[0]["city"] + "_" + comp_data[0]["country"]
-        #     company_id = base64.b64encode(generate_id_string)
-        #     comp_data[0]["id"] = company_id
-
-        # if json_data.get("feedback_flag", False): found_flag, ppt_name, ppt_link = False,'',''
-        # else : found_flag, ppt_name, ppt_link = self.checkPptInFolder(comp_data)
-        found_flag = False
-        if "merged_entities" in comp_data: del comp_data["merged_entities"]
+        if comp_data and "merged_entities" in comp_data[0]: del comp_data[0]["merged_entities"]
         data_to_send = {
-                        "user_id":json_data.get("user_id",1),
-                        "company_data" : comp_data,
-                        "req_obj_kable" : req_obj_kable,
-                        "req_obj_iv" : req_obj_iv,
-                        "req_obj_discover" : req_obj_discover,
-                        "req_obj_agent3": req_obj_agent3,
-                        "socket_id" : json_data["uId"],
-                        "channel":json_data["channel"],
-                        "tab_label":"finalizer",
-                        "timestamp" : str(json_data["timestamp"]),
-                        "ppt_found" : found_flag,
-                        "feedback_flag" : json_data.get("feedback_flag", False),
-                        "query" : json_data.get("query",""),
-                        "redirect_page_data": json_data.get("redirect_page_data",{}),
-                        "redirect_page_name": json_data.get("redirect_page_name", "")
-                        }
-        if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
-            data_to_send['company_coverage'] = True
-            data_to_send['source_file_name'] = json_data.get("source_file_name","")
+            "user_id":json_data.get("user_id",1),
+            "email_id": json_data.get("email_id",""),
+            "company_data" : comp_data,
+            "req_obj_kable" : req_obj_kable,
+            "req_obj_iv" : req_obj_iv,
+            "req_obj_discover" : req_obj_discover,
+            "req_obj_agent3": req_obj_agent3,
+            "socket_id" : json_data["uId"],
+            "channel":json_data["channel"],
+            "tab_label":"finalizer",
+            "timestamp" : str(json_data["timestamp"]),
+            "ppt_found" : False,
+            "feedback_flag" : json_data.get("feedback_flag", False),
+            "query" : json_data.get("query",""),
+            "redirect_page_data": json_data.get("redirect_page_data",{}),
+            "redirect_page_name": json_data.get("redirect_page_name", "")
+            }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
-        # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        # db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
-        # if not db.find_one(dict(company_name = comp_name_gen)):
-        #     db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
-        # mongo_obj.close()
         channel = json_data.get("channel","")
-        if json_data.get('uId',"") == 'TESTING_COMP_SEARCH_FLOW':
+        if json_data.get('uId',"") == 'TESTING_COMP_SEARCH_FLOW' or json_data["channel"] == 'excel_interface':
+            data_to_send['company_coverage'] = True
+            data_to_send["coverage_unique_id"] = json_data.get("coverage_unique_id","")
+            data_to_send['source_file_name'] = json_data.get("source_file_name","")
             self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
-            print "<<====== ONLY TO ICT : COVERAGE CALL ======>>"
+            self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
+            # self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
+            self.propensityPageCall(json_data,comp_data)
+            print "<<====== COVERAGE CALL ======>>"
         elif channel not in ["SFB","sfb_online"]:#channel != "SFB" :
             self.emit_company_data(comp_data[0], json_data)
             self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
@@ -401,9 +414,6 @@ class Sender(object):
             self.gm_client.submit_job("swot_strategy", json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("tata_ppt", json.dumps(data_to_send), background = True)
             print "<<====== Background call to all tab workers...!! ======>>"
-            if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
-                # self.call_top_companies(json_data,data_to_send)
-                pass
 
             if json_data.get("redirect_page_name", "") == "opportunity_page":
                 self.gm_client.submit_job("vendor_insights", json.dumps(data_to_send), background=True)
@@ -732,9 +742,27 @@ class Sender(object):
                             "companies.$.company_info": dict(filter(lambda x:x[0] in ["company_name","city","country"],each.items())) if each else {}
                             }}
                         )
-
-                ################# V1 SECTION ############################
-                if json_data["email_id"] == "asmiv1@test.com":
+                ################# EXCEL PLATFORM SECTION ############################
+                if channel in ["excel_interface"]:
+                    if sfdc_companies:
+                        print ("COUNT OF SFDC_COMPANIES : ", len(sfdc_companies))
+                        json_data["company_dict"] = sfdc_companies[0]
+                        self.loadrunner(json_data)
+                    else:
+                        coverage_data = {
+                            'query':json_data['query'],
+                            "user_id": json_data["user_id"],
+                            "channel": "excel_interface",
+                            "email_id": json_data["email_id"],
+                            "timestamp": json_data["timestamp"],
+                            "coverage_unique_id": json_data["coverage_unique_id"],
+                            'source_file_name' : json_data.get("source_file_name",""),
+                            "resolution_status" : "NOT RESOLVED"
+                        }
+                        self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
+                ################# EXCEL PLATFORM SECTION END ############################
+                ################# V1 SECTION ############################################
+                elif json_data["email_id"] == "asmiv1@test.com":
                     if sfdc_companies or results_:
                         self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results_))
                         json_data["company_dict"] = sfdc_companies[0] if sfdc_companies else results_[0]
@@ -742,7 +770,7 @@ class Sender(object):
                     else:
                         data_to_ui = {"session_id":json_data["uId"],"search_results":results_}
                         socketIO.emit("platform_return_data",data_to_ui)
-                ################ V1 SECTION ENDS ########################
+                ################ V1 SECTION ENDS ########################################
                 elif (json_data.get("account_id","") and sfdc_companies):
                     json_data["company_dict"] = sfdc_companies[0]
                     self.loadrunner(json_data)
@@ -751,13 +779,13 @@ class Sender(object):
                     landing_page_data.update({"sId":json_data["uId"]})
                     socketIO.emit('landing_page_data', landing_page_data)
                     print "Landing page data emitted..!!"
-
-                if not results_ and channel not in ["SFB","sfb_online"]:
-                    coverage_data = {'query':json_data.get('query',''),'channel': 'ui'}
-                    if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
-                        coverage_data['channel'] = 'coverage'
-                        coverage_data['source_file_name'] = json_data.get("source_file_name","")
-                    self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
+                
+                # if not sfdc_companies and channel not in ["SFB","sfb_online","excel_interface"]:
+                #     coverage_data = {'query':json_data.get('query',''),'channel': 'ui'}
+                #     if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
+                #         coverage_data['channel'] = 'coverage'
+                #         coverage_data['source_file_name'] = json_data.get("source_file_name","")
+                #     self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
         except Exception:
             print "Error in main",traceback.format_exc()
         print "DONE WITH THE JOB"

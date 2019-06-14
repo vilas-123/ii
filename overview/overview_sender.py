@@ -195,14 +195,28 @@ class OverviewSender(object):
                         print 'icp_prediction_accumulator'
                     except Exception:
                         print traceback.format_exc()
-
-            if instant["channel"] in ["ui"]:
+            
+            if instant["channel"] in ["ui","excel_interface"]:
                 if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):
                     data_status = True
-                coverage_data = {'query': instant.get('query', ''), 'company_id': company_id, "company_name": company_name, 'tab': 'overview', 'data_status': data_status, 'channel': 'ui'}
-                if instant.get('company_coverage', False):
-                    coverage_data['channel'] = 'coverage'
-                    coverage_data['source_file_name'] = instant.get("source_file_name", "")
+                coverage_data = {
+                    'query': instant.get('query', ''),
+                    'company_id': company_id,
+                    "company_name": company_name,
+                    'tab': 'overview',
+                    'data_status': data_status,
+                    'channel': instant["channel"],
+                    'source_file_name': instant.get("source_file_name", ""),
+                    'sfdc_id':instant['company_data'][0].get('SFAccounts_Id', ''),
+                    'sfdc_name':instant['company_data'][0].get('SFAccounts_Name', ''),
+                    'user_id': instant.get('user_id', ''),
+                    'email_id': instant.get('email_id', ''),
+                    'coverage_unique_id':instant.get('coverage_unique_id', '')
+                    }
+                print json.dumps(coverage_data,indent=4)
+                # if instant.get('company_coverage', False):
+                #     coverage_data['channel'] = 'coverage'
+                #     coverage_data['source_file_name'] = instant.get("source_file_name", "")
                 self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
 
 

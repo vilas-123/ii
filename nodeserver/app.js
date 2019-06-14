@@ -1911,6 +1911,25 @@ socket.on("connected", function(data) {
   });
 
   // asmi v2 event end
+  
+  // excel_interface
+  // this event added for feedback funtionality
+  socket.on("asmi_data_request", function(data){
+     console.log("DATA REQUEST ------- :",data);
+     data['socket_id'] = socket.id;
+      data['user_id'] = socket.request.session.user_id;
+     data['email'] = socket.request.session.email;
+     data['username'] = socket.request.session.username;
+     var date = new Date();
+     var input_timestamp = date.getTime()
+     data["timestamp"] = input_timestamp.toString();
+     dataToSend = JSON.stringify(data);
+     console.log(dataToSend)
+     gearman_client.submitJob("asmi_data_request", dataToSend, background=true);
+
+  });
+  // excel interface end
+  
   //check login
   socket.on('check_login', function(received_data){
       var data = {};
@@ -1980,6 +1999,7 @@ socket.on("connected", function(data) {
         data['email'] = socket.request.session.email;
         data['username'] = socket.request.session.username
         data['user_type'] = socket.request.session.type
+        var date = new Date();
         data['input_timestamp'] = date.getTime();
         sendCallToEmailer(data);
       }

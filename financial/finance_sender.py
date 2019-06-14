@@ -232,12 +232,26 @@ class FinanceSender(object):
                         instant_["source_name"] = "finance"
                         self.gm_client.submit_job("icp_prediction_accumulator",json.dumps(instant_),background=True)
                         print "Call to ICP prediction worker"
-
-            if ((diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui':
-                coverage_data = {'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}
-                if instant.get('company_coverage',False) :
-                    coverage_data['channel'] ='coverage'
-                    coverage_data['source_file_name'] = instant.get("source_file_name","")
+            
+            if ((diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] in ["ui","excel_interface"]:
+                coverage_data = {
+                    'query':instant.get('query',''),
+                    'company_id': diary["company_id"],
+                    'tab':'finance',
+                    'data_status': diary["data_exists"],
+                    'channel' : instant["channel"],
+                    'company_name' : diary["company_name"],
+                    'source_file_name': instant.get("source_file_name","") ,
+                    'sfdc_id':instant['company_data'][0].get('SFAccounts_Id', ''),
+                    'sfdc_name':instant['company_data'][0].get('SFAccounts_Name', ''),
+                    'user_id': instant.get('user_id', ''),
+                    'email_id': instant.get('email_id', ''),
+                    'coverage_unique_id':instant.get('coverage_unique_id', '')
+                    }
+                print json.dumps(coverage_data,indent=4)
+                # if instant.get('company_coverage',False) :
+                #     coverage_data['channel'] ='coverage'
+                #     coverage_data['source_file_name'] = instant.get("source_file_name","")
                 self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True )
                 print"coverage operation call..."
 

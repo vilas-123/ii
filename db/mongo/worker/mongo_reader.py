@@ -448,6 +448,8 @@ class MongoReader(object):
                     "tata_sfdc_companies_data" : [tata_sfdc_companies_data] if tata_sfdc_companies_data else []}
             elif req_obj["request_type"] == "get_data":
                 data_to_return = self.coverage_db[str(collection_name)].find_one({"user_id": req_obj["user_id"],"unique_id":req_obj["unique_id"]},{"_id":0})
+            elif req_obj["request_type"] == "task_status":
+                data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({ "task_status":"InProgress"},{"_id":0}))
         except Exception as e:
             self.log_traceback(e)
         return data_to_return

@@ -326,6 +326,26 @@ class Sender(object):
         if comp_data.get("SFAccounts_Name",""):
             selected_comp["SFAccounts_Name"] = comp_data["SFAccounts_Name"]
         socketIO.emit("set_default_company", selected_comp)
+    
+    def propensityPageCall(self,json_data,comp_data):
+        try:
+            timestamp = str(int(time.time()*1000))
+            data_to_send = {
+                "user_id": json_data["user_id"],
+                "username": json_data["username"],
+                "user_type": "analyst",
+                "channel": "excel_interface",
+                "uId": json_data["uId"],
+                "email_id": json_data["email_id"],
+                "timestamp": timestamp,
+                "unique_id": json_data["unique_id"] + "__" + str(timestamp),
+                "coverage_unique_id": json_data["unique_id"],
+                "query": comp_data[0]["SFAccounts_Name"],
+                "account_id":comp_data[0]["SFAccounts_Id"]
+            }
+            self.gm_client.submit_job("propensity_page_call", json.dumps(data_to_send), background=True)
+        except Exception:
+            print traceback.format_exc()
 
     def loadrunner(self, json_data):
         comp_data = []
@@ -375,7 +395,8 @@ class Sender(object):
             self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
+            # self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
+            self.propensityPageCall(json_data,comp_data)
             print "<<====== COVERAGE CALL ======>>"
         elif channel not in ["SFB","sfb_online"]:#channel != "SFB" :
             self.emit_company_data(comp_data[0], json_data)

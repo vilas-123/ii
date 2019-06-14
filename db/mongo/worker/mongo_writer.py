@@ -265,6 +265,13 @@ class MongoWriter(object):
                 source_collection.update(search_by,{
                     "$addToSet": {"SFAccounts_mapped": resp_obj["account_id"]}})
                 print("ACCOUNT ID INSERTED --->>>",json.dumps(search_by))
+            elif request_type == "add_excel_path":
+                source_collection.update(search_by,{
+                      "$set":{"download_sheet":resp_obj["update_data"]["excel_path"],
+                              "task_status" : resp_obj["update_data"]["task_status"]}})
+            elif request_type == "update_job_status":
+                source_collection.update(search_by,{
+                      "$set":{"task_status":resp_obj["update_data"]["status"]}})
             dump_status = True
         except Exception as e:
             self.log_traceback(e)
@@ -273,6 +280,7 @@ class MongoWriter(object):
     def updateAsmiCoverageData(self,resp_obj):
         dump_status = False
         collection_name = resp_obj["collection_name"]
+        account_id = resp_obj["account_id"]
         source_collection = self.coverage_db[str(collection_name)]
         search_by = {"account_id" : account_id}
         try:

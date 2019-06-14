@@ -140,11 +140,17 @@ class Propensity(object):
                     "feedback_flag": data_dict.get("feedback_flag", False),
                     "query": data_dict.get("query",""),
                     # "page": "propensity_page",
-                    "email_id": json_data["email_id"],
-                    "user_type": json_data["user_type"],
+                    "email_id": data_dict["email_id"],
+                    "user_type": data_dict["user_type"],
                     "redirect_page_data": propensity_data,
-                    "redirect_page_name": "propensity_page"
+                    "redirect_page_name": "propensity_page",
+                    "coverage_unique_id": data_dict.get("coverage_unique_id",""),
+                    "coverage_task":True if data_dict["channel"] == "excel_interface" else False
                     }
+                # if data_to_send["coverage_task"]:
+                #     self.gm_client.submit_job("icp_prediction_receiver", json.dumps(data_to_send), background=True)
+                #     print "COVERAGE CALL :: ICP worker"
+                # else:
                 self.gm_client.submit_job("tata_ict", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("tata_recent_development", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("tata_geographic", json.dumps(data_to_send), background=True)

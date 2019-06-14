@@ -67,7 +67,10 @@
                           <h5>Download url</h5>
                         </th>
                         <th>
-                          <h5>Status</h5>
+                          <h5>Data Status</h5>
+                        </th>
+                        <th>
+                          <h5>Task Status</h5>
                         </th>
                         <th>
                           <h5>Date</h5>
@@ -83,10 +86,13 @@
                           <a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.upload_sheet}}</a>
                         </td>
                         <td>
-                          -
+                            <a href="{{'../../'+item.download_sheet}}" target="_blank">{{item.download_sheet}}</a>
                         </td>
                         <td>
                           {{item.status}}
+                        </td>
+                        <td>
+                          {{item.task_status}}
                         </td>
                         <td>
                           {{item.date}}

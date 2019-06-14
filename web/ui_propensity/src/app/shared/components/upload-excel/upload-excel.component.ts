@@ -46,7 +46,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   tableData = [];
   showErrorMsg = false;
   emailText = "";
-  userId = "";
+  uniqueId = "";
   disableSubmit = true;
 
   constructor(
@@ -86,7 +86,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   submitEmail(){
-    this.opService.generateReport({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "user_id": this.userId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText});
+    this.opService.generateReport({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText});
     this.closeModal('custom-modal-1');
     this.getUploadHistory()
   }
@@ -102,10 +102,12 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   getUploadHistory(){
-    this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "user_id": this.userId, "user_specific": "yes", "timestamp": new Date().getTime()});
+    this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.opSubscription = this.opService.getUploadedExcelData().subscribe(
       (data: any) => {
         this.tableLoader = false;
+
+        this.uniqueId = (data.unique_id) ? data.unique_id : "";
 
         if(!this.common.isEmpty(data) && data.hasOwnProperty('history') && !this.common.isEmpty(data.history)){
           this.tableData = data.history;
@@ -113,7 +115,6 @@ export class UploadExcelComponent implements OnInit, OnChanges {
           if(data.data_status == "valid"){
             this.showErrorMsg = false;
             this.emailText = (data.email_id) ? data.email_id : "";
-            this.userId = (data.unique_id) ? data.unique_id : "";
             console.log("email", this.emailText);
             this.openModal('custom-modal-1') //open email model
           } else {
@@ -182,7 +183,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   uploadFile(){
-    this.opService.uploadExcel({"request_type": "validate_report", "upload_sheet": this.uploadedFile, "user_id": "abc", "user_specific": "yes", "timestamp": new Date().getTime()});
+    this.opService.uploadExcel({"request_type": "validate_report", "upload_sheet": this.uploadedFile, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.uploadedFile = {};
     this.tableData = [];
 

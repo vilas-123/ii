@@ -41,7 +41,7 @@ export class PropensityHomeComponent implements OnInit {
 
   }
 
-  ngOnInit() {  
+  ngOnInit() {
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -49,7 +49,8 @@ export class PropensityHomeComponent implements OnInit {
     if(this.winWT <= 768){
       this.headSpace = this.headerHt+30;
     } else {
-      this.headSpace = this.headerHt;
+      // this.headSpace = this.headerHt;
+      this.headSpace = this.headerHt-20;
     }
 
     this.common.changeMsgType(false);

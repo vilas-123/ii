@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ElementRef } from '@angular/core';
 import { Input } from '@angular/core';
 import { CommonServiceService } from '../../services/common/common-service.service';
 import { OnChanges } from '@angular/core';
@@ -33,6 +33,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   @Input() emailer:any;
 
   @ViewChild('app-modal-popup') child:ModalPopupComponent;
+  @ViewChild('chooseFile')myInputVariable: ElementRef;
 
   excelTypeFlag = false;
   fileExt = 'xls, xlsx';
@@ -74,7 +75,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
                   this.addExcelTypeInputValidation();
               }
               this.uploadedFile = files[0];
-              console.log("files", this.uploadedFile);
+              // console.log("files", this.uploadedFile);
               this.fileName = files[0].name; // show filename in setting popup
               this.disableSubmit = false;
               this.showErrorMsg = false;
@@ -102,6 +103,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   getUploadHistory(){
+    this.tableLoader = true;
     this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.opSubscription = this.opService.getUploadedExcelData().subscribe(
       (data: any) => {
@@ -183,6 +185,9 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   uploadFile(){
+    this.myInputVariable.nativeElement.value = "";
+    this.fileName = "No file chosen....";
+
     this.opService.uploadExcel({"request_type": "validate_report", "upload_sheet": this.uploadedFile, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.uploadedFile = {};
     this.tableData = [];

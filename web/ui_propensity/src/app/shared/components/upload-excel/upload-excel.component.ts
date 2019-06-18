@@ -114,7 +114,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
         if(!this.common.isEmpty(data) && data.hasOwnProperty('history') && !this.common.isEmpty(data.history)){
           this.tableData = data.history;
         } else if(!this.common.isEmpty(data) && data.hasOwnProperty('data_status')){
-          if(data.data_status == "valid"){
+          if(data.data_status.toLowerCase() == "valid"){
             this.showErrorMsg = false;
             this.emailText = (data.email_id) ? data.email_id : "";
             console.log("email", this.emailText);

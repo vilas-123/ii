@@ -12,7 +12,7 @@ class OverviewReceiver():
             self.config = json.load(filename)
         self.mongo_obj = MongoGetStore()
         self.cache_obj = PlatfromCacheDb()
-        self.relevancy_checked = 1
+        self.relevancy_checked = 2
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_overview", self.overviewReceiver )
@@ -130,7 +130,7 @@ class OverviewReceiver():
         instant = json.loads(gdata.data)
         diary = {}
         module = "overview"
-        if "unique_id" not in instant:    
+        if "unique_id" not in instant:
             unique_id = instant["socket_id"] + "_" + str(instant["timestamp"])
             instant["unique_id"] = unique_id
         self.receptionist(instant,diary)
@@ -152,7 +152,7 @@ class OverviewReceiver():
             else:
                 self.accumulator_interface(instant,diary)
 
-        if diary["receiver_to_sender_source"]:
+        elif diary["receiver_to_sender_source"]:
             self.sender_interface(instant,diary)
 
         return ""

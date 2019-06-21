@@ -2,7 +2,7 @@
   "apps": [
     {
       "name": "tatanode",
-      "script": "app.js",
+      "script": "app_saml.js",
       "instances": 4,
       "exec_mode": "cluster",
       "log_file": "./log/combined.outerr.log",

@@ -530,8 +530,8 @@ class GeographicSender(object):
                     platform_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                         "operation":"getPropensityDataRequests",
                         "account_id": each_instant["company_data"][0].get("SFAccounts_Id",""),
-                        "email_id": each_instant["email_id"],
-                        "user_type": each_instant["user_type"],
+                        "email_id": each_instant.get("email_id",""),
+                        "user_type": each_instant.get("user_type",""),
                         "widget_key": "geographic_presence",
                         "data_dict": platform_data,
                         }),background=False).result)

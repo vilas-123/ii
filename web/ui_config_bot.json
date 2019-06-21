@@ -1,5 +1,5 @@
 {
-  "serverip": "localhost",
+  "serverip": "asmiuat.com",
   "serverport": 8054,
   "gearmanip": "127.0.0.1",
   "gearmanport": 4730,

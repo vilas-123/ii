@@ -26,7 +26,7 @@ class CoverageMongoOperations():
             channel= str(recived_data.get('channel',''))
             source_file_name = str(recived_data.get('source_file_name',''))
             if tab in ["heatmap"]:
-            	print json.dumps({
+                print json.dumps({
                     "company_id" : company_id,
                     "company_name" : company_name,
                     "tab" : tab,
@@ -35,10 +35,10 @@ class CoverageMongoOperations():
                 },indent =4)
             else:
                 print "TAB : ",tab,"------COMPANY_NAME-----",company_name,"--query---",query
-            if source_file_name.strip().startswith('sfdc_accounts') or source_file_name.strip().startswith('tata_top') :
-                company_coverage = self.client['tata_company_data'][source_file_name]
+            if source_file_name:
+                company_coverage = self.client['coverage_status'][source_file_name]
                 print "collection name :",source_file_name
-            else : company_coverage = self.client.tata_company_data.company_coverage
+            else : company_coverage = self.client.coverage_status.company_coverage
             resolved_company = False
             query_in_mongo = {}
             current_time = time.time()
@@ -91,7 +91,7 @@ class CoverageMongoOperations():
                     query_list = query_in_mongo.get("query",[])
                     if query and query not in query_list:
                         query_list.append(query)
-                        document["query"] = query_list
+                    document["query"] = query_list
             except Exception as e:
                 print "ERROR in createDocument : \n", traceback.format_exc()
             
@@ -103,12 +103,22 @@ class CoverageMongoOperations():
                 else: print "ALL RECEIVED"
                 company_coverage.update({"company_id" : company_id}, document, upsert = True)
                 print "SAVED IN MONGO"
+            elif recived_data.get("operation","") in ["just_sfdc_mapping","propensity_page"]:
+                company_coverage.insert({
+                    "query" : query,
+                    "sfdc_accounts" : recived_data["companies_list"],
+                    "sfdc_accounts_count" : len(recived_data["companies_list"]),
+                    'timestamp':current_time,
+                    "operation" : recived_data["operation"]
+                })
+                print "WORKER CALL****************************************************"
             else: 
                 company_coverage.insert(document)
                 print "BLANK****************************************************************"
-            print "----------------------------------------------------"
+            print "-------------------------------------------------------------------------"
         except Exception:
             print traceback.format_exc()
+        print "DONE WITH THE JOB"
         return ""
 if __name__ == '__main__':
     obj = CoverageMongoOperations()

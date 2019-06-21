@@ -1,7 +1,7 @@
 {
   "gearmanip" : "127.0.0.1",
   "gearmanport" : 4730,
-  "webapp_ip" : "http://localhost:7054/auth/openid/return",
+  "webapp_ip" : "https://thelightapp.com/tata_bot/auth/openid/return",
   "webapp_port" : "3001",
   "api_endpoint" : "https://graph.microsoft.com/v1.0/",
   "timezone" : "India Standard Time",

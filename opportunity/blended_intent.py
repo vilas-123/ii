@@ -107,12 +107,13 @@ class IntentData(object):
                         "SFAccounts_Name": json_data["account_name"],
                         "company_name": json_data["account_name"],
                         "stripped_name": self.cleaner_obj.synonymsMatch(json_data["account_name"], True),
-                        "search_term": company_dict["stripped_name"]
+                        "stripped_url" : ""
                         }
+                    company_dict["search_term"] = company_dict["stripped_name"]
             else:
                 company_dict = json_data["company_data"][0]
             if company_dict:
-                print "\tAccount ID:", company_dict["SFAccounts_Id"], "Account Name:", company_dict['SFAccounts_Name']
+                print "\tAccount ID:", company_dict["SFAccounts_Id"]
                 matched_docs = []
                 mongo_list = []
                 account_id_c = self.sfaccounts_collection.find_one({"Id": company_dict["SFAccounts_Id"]},{"Account_ID__c":1,"_id":0})["Account_ID__c"]

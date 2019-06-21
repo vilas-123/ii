@@ -49,6 +49,9 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   emailText = "";
   uniqueId = "";
   disableSubmit = true;
+  sheets_in_report = [];
+  widgetsValue: any = [];
+  showEmail = false;
 
   constructor(
     private common: CommonServiceService,
@@ -58,7 +61,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   ) { }
 
   onFileChange(event) {
-      console.log("gdgd", event.target.files)
+      // console.log("gdgd", event.target.files)
       const files = event.target.files;
 
       this.saveFiles(files);
@@ -87,9 +90,27 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   submitEmail(){
-    this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText});
-    this.closeModal('custom-modal-1');
-    this.getUploadHistory()
+    let sendFileName = (this.fileName == "No file chosen....") ? "" : this.fileName;
+
+    let uploaded_sheets_arr = [];
+    uploaded_sheets_arr = this.getFilterData(this.widgetsValue, this.sheets_in_report);
+
+    this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText, "sheets_in_report": uploaded_sheets_arr});
+    this.hideMailerPopup();
+    this.getUploadHistory();
+  }
+
+  //set filtered data
+  getFilterData(filter, selectedData){
+    let data = [];
+    let cnt = 0;
+    for(let row of selectedData) {
+        if(filter[cnt]) {
+            data.push(row);
+        }
+        cnt ++;
+    }
+    return data;
   }
 
   removeExcelTypeInputValidation() {
@@ -104,12 +125,18 @@ export class UploadExcelComponent implements OnInit, OnChanges {
 
   getUploadHistory(){
     this.tableLoader = true;
-    this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
+    this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "uploaded_file_name":"", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.opSubscription = this.opService.getUploadedExcelData().subscribe(
       (data: any) => {
         this.tableLoader = false;
 
         this.uniqueId = (data.unique_id) ? data.unique_id : "";
+        this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
+        // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
+
+        if (!this.common.isEmpty(this.sheets_in_report)) {
+          this.widgetsValue =  Object.assign([], this.sheets_in_report);
+        }
 
         if(!this.common.isEmpty(data) && data.hasOwnProperty('history') && !this.common.isEmpty(data.history)){
           this.tableData = data.history;
@@ -117,8 +144,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
           if(data.data_status.toLowerCase() == "valid"){
             this.showErrorMsg = false;
             this.emailText = (data.email_id) ? data.email_id : "";
-            console.log("email", this.emailText);
-            this.openModal('custom-modal-1') //open email model
+            // this.openModal('custom-modal-1') //open email model
           } else {
             this.showErrorMsg = true;
           }
@@ -185,10 +211,12 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   uploadFile(){
+    this.disableSubmit = true;
+    this.showEmail = true;
     this.myInputVariable.nativeElement.value = "";
-    this.fileName = "No file chosen....";
 
-    this.opService.uploadExcel({"request_type": "validate_report", "upload_sheet": this.uploadedFile, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
+    this.opService.uploadExcel({"request_type": "validate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": this.fileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
+    this.fileName = "No file chosen....";
     this.uploadedFile = {};
     this.tableData = [];
 

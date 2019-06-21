@@ -20,6 +20,7 @@ declare function require(path: string);
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
+  styleUrls: ['./header.component.css']
 })
 export class HeaderComponent implements OnInit, OnDestroy{
 
@@ -58,6 +59,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   AccessReqInterval: any;
   AccessReqDatatype:boolean = false;
   showMarketingViewButton = true;
+  tableData: any = [];
+  uniqueId = "";
 
   constructor(
     private  router: Router,
@@ -93,6 +96,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   ngOnInit() {
     this.AccessReqData = [];
+    this.tableData = [];
     this.AccessReqInterval = setInterval(() => {
       this.AccessReqData = this.common.getAccesReqData();
       if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
@@ -109,7 +113,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
-    this.mainLoader = true;
+    // this.mainLoader = true;
 
     this.router.events.pipe(
              filter(event => event instanceof NavigationEnd)
@@ -200,6 +204,30 @@ export class HeaderComponent implements OnInit, OnDestroy{
         }
       });
 
+      //set excel upload history data
+      this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "uploaded_file_name":"", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
+      this.opSubscription = this.opService.getUploadedExcelData().subscribe(
+        (data: any) => {
+          console.log("hhhh")
+          this.mainLoader = false;
+
+          this.uniqueId = (data.unique_id) ? data.unique_id : "";
+          // this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
+          // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
+
+          if(!this.common.isEmpty(data) && data.hasOwnProperty('history') && !this.common.isEmpty(data.history)){
+            this.tableData = data.history;
+          } else if(!this.common.isEmpty(data) && data.hasOwnProperty('data_status')){
+            if(data.data_status.toLowerCase() == "valid"){
+              // this.showErrorMsg = false;
+              // this.emailText = (data.email_id) ? data.email_id : "";
+              // this.openModal('custom-modal-1') //open email model
+            } else {
+              // this.showErrorMsg = true;
+            }
+          }
+        }
+      );
   }
 
   setReqCount(arr){
@@ -243,33 +271,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   uploadExcel() {
       this.uploadeExcelPopup = true;
-
-      //   this.allEmailerData = {};
-      //   this.allEmailerData['analyst_statement'] = [];
-      //   this.allEmailerData['asmi_statement'] = [];
-      //   this.btnClases.push("loading");
-      //   this.opService.requestEmailerData(this.common.opportunityId);
-      //   if(this.opSubscription) {
-      //     this.opSubscription.unsubscribe();
-      //   }
-      // this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
-      //
-      //     if (!this.common.isEmpty(msg)) {
-      //       this.allEmailerData = {};
-      //       this.allEmailerData['analyst_statement'] = [];
-      //       this.allEmailerData['asmi_statement'] = [];
-      //         this.allEmailerData = msg;
-      //
-      //         this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
-      //         this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
-      //         popup.close();
-      //         this.uploadeExcelPopup = true;
-      //     }
-      // });
   }
   getList(popup:IPopup) {
     this.mainLoader = true;
-    this.opService.requestEmailerList(this.common.opportunityId);
+    // this.opService.requestEmailerList(this.common.opportunityId);
 
   }
   hideMailerPopup(vall) {
@@ -379,6 +384,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //redirect to competitor analysis
     showAnalysisData(){
       this.router.navigate(['/competitor-analysis']);
+    }
+
+    addExcel(popup:IPopup) {
+      // popup.close();
+      this.uploadeExcelPopup = true;
     }
 
 }

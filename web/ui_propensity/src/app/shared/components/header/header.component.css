@@ -1,0 +1,35 @@
+table.account-enriched {
+  border-collapse: collapse;
+  width: 100%;
+  border: 1px solid #ccc;
+}
+
+table.account-enriched tr:last-child {
+  border-bottom: 1px solid #dddddd;
+}
+
+table.account-enriched tbody tr td .dot{
+  width: 10px;
+  height: 10px;
+  background-color: #96a7db;
+  border-radius: 50%;
+  display: inline-block;
+}
+table.account-enriched tbody tr td a{
+  color: #000;
+}
+table.account-enriched tbody tr td:first-child{
+  width: 20px;
+  text-align: center;
+}
+table.account-enriched tbody tr:nth-child(2) td{
+  padding-bottom: 10px;
+}
+table.account-enriched tbody tr td.gray-title{
+  font-weight: 600;
+  color: #828282;
+}
+
+table.account-enriched tbody tr td a:hover{
+  color:#3562d8;
+}

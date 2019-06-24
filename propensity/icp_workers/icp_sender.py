@@ -641,6 +641,27 @@ class ICP_DATA(object):
         except Exception as e:
             print "Error in add_grid_insight:\n", traceback.format_exc(), e
         return grid_insight
+    
+    def coverage_task(self,instant,diary):
+        try:
+            coverage_data = {
+                'query': instant.get('query', instant["sfdc_name"]),
+                'company_id': instant["company_id"],
+                "company_name": instant["company_name"],
+                'tab': 'icp_fitment',
+                'data_status': True,  #need to replace it with actual check
+                'channel': "icp_prediction",
+                'source_file_name': "",
+                'sfdc_id': instant["sfdc_id"],
+                'sfdc_name': instant["sfdc_name"],
+                'user_id': instant['user_id'],
+                'email_id': instant['email_id'],
+                'coverage_unique_id': instant['coverage_unique_id']
+                }
+            print json.dumps(coverage_data,indent=4)
+            self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
+        except Exception:
+            print traceback.format_exc()
 
 class ICP_RULES_HELPER(object):
     def __init__(self):
@@ -1726,7 +1747,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             self.modify_blended_intent(diary, data_to_send)
             self.clerk(diary,data_to_send)
         try:
-            if diary["ASMI_FLOW_CALL"] and not diary["skip_emit"]:
+            if instant["coverage_task"]: self.coverage_task(instant,diary)
+            elif diary["ASMI_FLOW_CALL"] and not diary["skip_emit"]:
                 if "product_propensity_grid" in diary["widget"]:
                     diary["widget"].extend(["all_product_names","propensity_grid_insights","insights","propensity_grid_matrix"])
                 for key in list(data_to_send.keys()):

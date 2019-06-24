@@ -19,7 +19,7 @@ class IO_Operation(object):
 
     def log_traceback(self,ex):
         alert = {
-            "alert": " :: MONGO READER ERROR :: ",
+            "alert": " :: Asmi Account Enrichment Request :: ",
             "recipients" : ["vishwvir@lightinfosys.com"]
         }
         alert["alert"] = alert["alert"] + str(ex)
@@ -36,6 +36,7 @@ class IO_Operation(object):
 
     def uiEmits(self,instant,data_to_send):
         socketIO.emit('asmi_data_request', data_to_send)
+        print json.dumps(data_to_send,indent =4)
         print "USER DATA EMITTED"
 
     def fmtEmits(self,instant, diary, response, job_type):
@@ -52,8 +53,14 @@ class IO_Operation(object):
                 "request_type" : "data_status",
                 "data_status" : diary["status"],
                 "email_id" : diary["email"],
-                "unique_id" : diary["unique_id"]
-            }
+                "unique_id" : diary["unique_id"],
+                "sheets_in_report" : ["Firmographics Data",
+                                      "ICT Breakdown Details",
+                                      "ICP Products Details",
+                                      "Opportunities Details",
+                                      "Vendor Details",
+                                      "Relationship Summary Details"]
+                                     }
         self.uiEmits(instant,data_to_send)
 
     def storeData(self,instant,diary,data_to_mongo):
@@ -65,7 +72,7 @@ class IO_Operation(object):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-    
+
     def generateCompanyData(self, query, query_variation,companies_list):
         if not companies_list:
             data_to_send = {"email_id":"asmiv1@test.com","query": unicode(query)}
@@ -96,7 +103,7 @@ class DataProcessing(object):
     def objectToExcel(self,instant,diary):
         try:
             file_name = diary["user_id"] + "_" + diary["timestamp"]
-            sheet_path = "asmi_data_request/input/"+file_name+".xlsx"
+            sheet_path = "web/asmi_data_request/input/"+file_name+".xlsx"
             with open(sheet_path,"wb") as wf:
                 wf.write(bytearray(instant["upload_sheet"]["data"]))
             diary["upload_sheet_path"] = sheet_path
@@ -152,13 +159,13 @@ class DataProcessing(object):
         df = df.fillna(value = "")
         excel_data = df.to_dict(orient = "records")
         final_data = []
-        headers = ["_".join(h.split()).lower() for h in list(df)]
+        headers = ["_".join(h.strip().split()).lower() for h in list(df)]
         if "account_name" in headers:
-            diary["status"] = "valid"
+            diary["status"] = "Valid"
             for account in excel_data:
                 temp_acc = {}
                 for key,value in account.items():
-                    key = "_".join(key.split()).lower()
+                    key = "_".join(key.strip().split()).lower()
                     if key == "account_id" and value == "NA":
                         temp_acc["account_id"] = ""
                     else:
@@ -166,7 +173,8 @@ class DataProcessing(object):
                 final_data.append(temp_acc)
             diary["converted_data"] = final_data
         else:
-            diary["status"] = "invalid"
+            diary["status"] = "Invalid"
+        diary["error_message"] = ""
 
 class AsmiDataRequest(IO_Operation,DataProcessing):
     def __init__(self):
@@ -179,7 +187,8 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
         self.request_type = {
             "status" : self.getStatus,
             "validate_report" : self.validateReport,
-            "set_recipient_and_generate_report" : self.setRecipientGenerateReport
+            "set_recipient_and_generate_report" : self.setRecipientGenerateReport,
+            "client_coverage_v1" : self.clientCoverageV1
         }
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
@@ -202,29 +211,27 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
         diary["Non_SFAccounts"] = []
         diary["user_specific"] = True
         diary["date"] = datetime.utcfromtimestamp(int(time.time())).strftime('%d-%m-%Y %H:%M:%S')
-        if instant["request_type"] == "validate_report":
+        diary["unique_id"] = instant.get("unique_id","")
+        if not diary["unique_id"] or instant["request_type"] == "validate_report":
             diary["unique_id"] = instant["socket_id"] + "__" + str(instant["user_id"]) + "__" + str(instant["timestamp"])
-        else:
-            diary["unique_id"] = instant.get("unique_id",instant["socket_id"] + "__" + str(instant["user_id"]) + "__" + str(instant["timestamp"]))
-        
-        #for demo purpose :
-        # diary["unique_id"] = instant["socket_id"] + "__" + str(instant["user_id"])
-        # instant["request_type"] = "set_recipient_and_generate_report"
-        # instant["recipient_email"] = "vishwvir@lightinfosys.com"
-        # diary["unique_id"] = "Z7FYYhRFp_OlwfwmAAAr__4__1560507495604"
-        
-        print "Diary : ",json.dumps(diary,indent =4)
 
     def getStatus(self,instant,diary):
-        response = self.readData({
+        response = []
+        mongo_data = self.readData({
             "operation":"getAsmiRequestData",
             "request_type" : "status",
             "user_id": diary["user_id"],
             "user_specific" : diary["user_specific"],
             "collection_name": "asmi_user_request_collection"
             })
-        if response: response = response["mongo_data"]
-        else: response = []
+        if mongo_data:
+            for each_record in filter(lambda x : x["task_status"] not in ["Initialized","Terminated"] and x["socket_id"] not in ["client_coverage_v1"],mongo_data["mongo_data"]):
+                each_record["download_sheet"] = each_record["download_sheet"].replace("web/","")  if each_record["download_sheet"] else ""
+                each_record["upload_sheet"] = each_record["upload_sheet"].replace("web/","") if each_record["upload_sheet"] else ""
+                each_record = dict(filter(lambda (key,value): key in ["user_id","unique_id","user_email","recipient_email","username","date","upload_sheet",
+                    "download_sheet","status","task_status","uploaded_file_name","generated_file_name"
+                ],each_record.items()))
+                response.append(each_record)
         self.fmtEmits(instant,diary,response,"status")
 
     def validateReport(self,instant,diary):
@@ -236,25 +243,31 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
             "request_type" : "save_initial_status",
             "user_id" : diary["user_id"],
             "unique_id" : diary["unique_id"],
+            "user_email" : diary["email"],
             "recipient_email" : diary["email"],
             "username" : diary["username"],
             "socket_id" : instant["socket_id"],
             "timestamp": diary["timestamp"],
             "date" : diary["date"],
             "upload_sheet" : diary["upload_sheet_path"],
+            "uploaded_file_name":instant["uploaded_file_name"],
+            "generated_file_name":"",
             "download_sheet" : diary["download_sheet"],
             "status" : diary["status"],
             "converted_data" : diary["converted_data"],
             "ASMIAccounts" : diary["ASMIAccounts"],
             "SFAccounts": diary["SFAccounts"],
             "SFAccounts_mapped" : [],
+            "ICP_Fitment_accounts" : [],
             "Non_SFAccounts": diary["Non_SFAccounts"],
-            "task_status" : "Initialized"
+            "task_status" : "Initialized"  if diary["status"] == "Valid" else "Terminated",
+            "sheets_in_report" : []
         })
         self.fmtEmits(instant,diary,"","data_status")
 
     def setRecipientGenerateReport(self,instant,diary):
         try:
+            print (json.dumps(instant,indent =4))
             mongo_data = self.readData({
                 "operation":"getAsmiRequestData",
                 "user_id": diary["user_id"],
@@ -271,31 +284,64 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
                 "unique_id" : diary["unique_id"],
                 "update_data" : {
                     "recipient_email" : instant["recipient_email"],
+                    "sheets_in_report" : instant["sheets_in_report"],
                     "ASMIAccounts" : diary["ASMIAccounts"],
                     "SFAccounts": diary["SFAccounts"],
                     "Non_SFAccounts": diary["Non_SFAccounts"],
-                    "task_status" : "InProgress"
+                    "task_status" : "InProgress",
+                    "sheets_in_report" : instant["sheets_in_report"]
                 }
             })
         except Exception as ex:
             self.log_traceback(ex)
+        self.getStatus(instant,diary)
+        self.clientCoverage(instant,diary)
+        
+    def clientCoverageV1(self,instant,diary):
+        diary["converted_data"] = instant["converted_data"]
+        self.asmiMapping(diary)
+        self.storeData(instant,diary,{
+            "operation" : "setAsmiRequestData",
+            "collection_name" : "asmi_user_request_collection",
+            "request_type" : "save_initial_status",
+            "user_id" : diary["user_id"],
+            "unique_id" : diary["unique_id"],
+            "user_email" : diary["email"],
+            "recipient_email" : diary["email"],
+            "username" : diary["username"],
+            "socket_id" : instant["socket_id"],
+            "timestamp": diary["timestamp"],
+            "date" : diary["date"],
+            "upload_sheet" : instant["upload_sheet_path"],
+            "uploaded_file_name":instant["uploaded_file_name"],
+            "generated_file_name":"",
+            "download_sheet" : instant["download_sheet"],
+            "status" : "client_coverage_v1__Valid",
+            "converted_data" : instant["converted_data"],
+            "ASMIAccounts" : diary["ASMIAccounts"],
+            "SFAccounts": diary["SFAccounts"],
+            "SFAccounts_mapped" : [],
+            "ICP_Fitment_accounts" : [],
+            "Non_SFAccounts": diary["Non_SFAccounts"],
+            "task_status" : "client_coverage_v1",
+            "sheets_in_report" : []
+        })
         self.clientCoverage(instant,diary)
 
     def main(self, instant):
         try:
             diary = {}
-            self.receptionist(instant,diary)
             print ("REQUEST TYPE : ",instant["request_type"])
+            self.receptionist(instant,diary)
             self.request_type[instant["request_type"]](instant,diary)
         except Exception as e:
             self.log_traceback(e)
         print("DONE WITH THE JOB...")
         return json.dumps({})
-    
+
     def interface(self,_,g_d):
         print("CALL RECEIVED...")
         instant = json.loads(g_d.data)
-        print json.dumps(instant,indent =4)
         response = self.main(instant)
         return response
 

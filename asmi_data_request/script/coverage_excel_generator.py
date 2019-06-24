@@ -68,25 +68,25 @@ class SFDCExcelCreator(object):
                                 ('', 'No of Countries'),
                                 ('','Total no of Offices'),
                                 ('','Website')]
-    
+
     def AddDealsData(self,sf_id,sf_name,opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present):
         try:
             deals_data = list(self.deals_collection.find({"AccountId":sf_id}))
             deals_data =  [x for x in deals_data if x is not None]
             if not deals_data: deals_data_not_present.append({"account_name":sf_name,"account_id":sf_id})
-            
+
             closed_opps = filter(lambda x:self.get_updated_stage(x["StageName"]) == "closed_won", deals_data)
             product_dict_closed = self.processDicts(closed_opps,sf_name,sf_id)
             closed_opp_data.append(product_dict_closed)
-            
+
             opps_in_pipeline = filter(lambda x:self.get_updated_stage(x["StageName"]) == "opportunities_in_pipelines", deals_data)
             product_dict  = self.processDicts(opps_in_pipeline,sf_name,sf_id)
             opps_in_pipeline_data.append(product_dict)
-            
+
             closed_drop = filter(lambda x:self.get_updated_stage(x["StageName"]) == "closed_dropped",deals_data)
             product_dict_drop  = self.processDicts(closed_drop,sf_name,sf_id)
             opps_drop_data.append(product_dict_drop)
-        
+
         except Exception as e:
             print("Exception in AddDealsData",traceback.format_exc(e))
         return closed_opp_data,opps_in_pipeline_data,opps_drop_data,deals_data_not_present
@@ -107,14 +107,14 @@ class SFDCExcelCreator(object):
             #BySegment ICT Data
             for key_,value_ in data_ict.get('bySegment',{}).items():
                 if key_ in ict_data_final:key_ = "bySegment"+"_"+key_
-                tup_to_add = ('bySegment',key_)                   
+                tup_to_add = ('bySegment',key_)
                 if not tup_to_add in self.column_mapping:self.column_mapping.append(tup_to_add)
                 value_seg = value_.get('value','')
                 ict_data_final[key_] = value_seg
         except Exception:
                 print traceback.format_exc()
-        return ict_data_final    
-    
+        return ict_data_final
+
     def getICTdata(self,all_data,sfdc_dict,company_id,ict_data_not_found):
         try:
             ict_data_final = OrderedDict()
@@ -147,8 +147,8 @@ class SFDCExcelCreator(object):
         except Exception:
                 print traceback.format_exc()
         all_data.append(ict_data_final)
-        return all_data,ict_data_not_found    
-    
+        return all_data,ict_data_not_found
+
     def get_updated_lob(self,product_dict):
         product_type, product_lob = product_dict.get("Product_Type__c",""),product_dict.get("Product_Line_of_Business__c",""),
         lob_name = ""
@@ -170,13 +170,13 @@ class SFDCExcelCreator(object):
         except Exception as e:
             print "Error in get_updated_lob:\n", traceback.format_exc(), e
         return lob_name,product_type
-        
+
     def get_updated_stage(self, stagename):
         stagename = unidecode(stagename.strip().lower())
         stagename = self.stage_mapping[stagename]
         stagename = stagename.replace(" ","_")
         return stagename
-    
+
     def processDicts(self,deals_data,sf_name,sf_id):
         product_dict = OrderedDict()
         product_dict['Account Name'] = sf_name
@@ -201,7 +201,7 @@ class SFDCExcelCreator(object):
         for k,val in product_dict.items():
             if k not in['Account Name','Account Id']:product_dict[k] = ','.join(val)
         return product_dict
-    
+
     def getOverviewData(self,company_id):
         source_priority = ['sfdc']
         employees_,website,tier,global_footprint = '','','',''
@@ -230,7 +230,7 @@ class SFDCExcelCreator(object):
         except Exception as e:
             print e
         return employees_,website,tier,global_footprint
-    
+
     def AddICPData(self,final_data_icp,missing_grid,fitment_data_not_present,each,company_id = ''):
         try:
             icp_accounts_dict = {}
@@ -251,8 +251,8 @@ class SFDCExcelCreator(object):
         except Exception as e:
             print traceback.format_exc(e)
         return final_data_icp,missing_grid,fitment_data_not_present
-    
-    
+
+
     def prepareICPdata(self,icp_data_flag,data_list,icp_dict,account,grid_dict={},company_id = ''):
         employees_,website_,tier,global_foot = self.getOverviewData(company_id)
         website = account.get("response",{}).get("overview_header",{}).get('website','')
@@ -285,8 +285,8 @@ class SFDCExcelCreator(object):
                     print traceback.format_exc(e)
         data_list.append(temp_data)
         return data_list
-    
-    
+
+
     def addRelationshipSummary(self, sfdc_dict,relationship_summary,relation_data_not_found):
         try:
             relationship_data_list = []
@@ -307,8 +307,8 @@ class SFDCExcelCreator(object):
             print traceback.format_exc(e)
         relationship_summary.extend(final_relationship_list)
         return relationship_summary,relation_data_not_found
-    
-    
+
+
     def readData(self, job_data):
         response = []
         try:
@@ -316,8 +316,8 @@ class SFDCExcelCreator(object):
         except Exception as e:
             print "Exception in mongo interface: ",traceback.format_exc()
         return response
-    
-    
+
+
     def storeData(self,data_to_mongo):
         try:
             stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
@@ -327,7 +327,7 @@ class SFDCExcelCreator(object):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-    
+
     def addVendorData(self,sfdc_dict,vendor_data_final,vendor_data_not_found):
         try:
             vendor_data = self.vendor_insights.get_vendor_data({"company_data":[{"SFAccounts_Name":sfdc_dict['account_name']}]})
@@ -346,8 +346,8 @@ class SFDCExcelCreator(object):
         except Exception as e:
             print traceback.format_exc(e)
         return vendor_data_final,vendor_data_not_found
-    
-    
+
+
     def add_firmographics(self,sfdc_dict,final_data):
         try:
             firmographics_data = {}
@@ -394,108 +394,129 @@ class SFDCExcelCreator(object):
         except Exception as e:
             print traceback.format_exc(e)
         return final_data
-    
+
     def generateExcel(self,gjob,gdata):
         print ("Call Recieved----->")
         instant = json.loads(gdata.data)
-        mongo_data = self.readData({
-            "operation":"getAsmiRequestData",
-            "user_id": instant["user_id"],
-            "unique_id" :instant["unique_id"],
-            "request_type" : "get_data",
-            "collection_name":"asmi_user_request_collection"})
-        path = mongo_data.get('upload_sheet','').replace('input','output')
-        sheets_required = instant.get('sheets_required',['ICP Products Details','Opportunities Details'])
-        if mongo_data:
-            final_list = mongo_data.get('SFAccounts',[])+mongo_data.get('ASMIAccounts',[])
-            coverage_data = [{'account_name':d.get('SFAccounts_Name',''),'account_id':d.get('SFAccounts_Id',d.get('SFAccounts_Account_ID__c',''))} for d in final_list]
-        opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present = [],[],[],[]
-        company_id_not_found,firmographics_data ,no_sfdc_data = [],[],[]
-        ict_data,ict_data_not_present = [],[]
-        final_data_icp,missing_grid,fitment_data_not_present = [],[],[]
-        vendor_data_not_found,vendor_data_final = [],[]
-        relationship_summary,relation_not_found = [],[]
-        for sfdc_dict in tqdm.tqdm(coverage_data):
-            company_id = ''
-            try:
-                if not sfdc_dict.get('account_id',''):
-                    account_dict = list(self.sf_accounts_coll.find({"Name":sfdc_dict.get('account_name','')}))
-                else:
-                     account_dict = list(self.sf_accounts_coll.find({"Account_ID__c": sfdc_dict.get('account_id','')}))
-                     if not account_dict: list(self.sf_accounts_coll.find({ "Id": sfdc_dict.get('account_id','')}))
-                if account_dict:sfdc_dict['account_id'] = account_dict[0]['Id']
-                if sfdc_dict.get('account_id',''):
-                    company_dict = list(self.sfdc_search.find({"SFAccounts_Id":sfdc_dict.get('account_id','')}))
-                    if company_dict:
-                        company_id = company_dict[0].get('id','')
-                    if not company_id: company_id_not_found.append(sfdc_dict)
-                    sf_name = sfdc_dict['account_name']
-                    sf_id = sfdc_dict.get('account_id','')
-                    if 'Firmographics Data' in sheets_required:
-                        firmographics_data = self.add_firmographics(sfdc_dict,firmographics_data)
-                    if 'ICT Breakdown Details' in sheets_required:
-                        ict_data,ict_data_not_present = self.getICTdata(ict_data,sfdc_dict,company_id,ict_data_not_present)
-                    if 'ICP Products Details' in sheets_required:
-                        final_data_icp,missing_grid,fitment_data_not_present = self.AddICPData(final_data_icp,missing_grid,fitment_data_not_present,sfdc_dict,company_id)
-                    if 'Opportunities Details' in sheets_required:
-                        opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present = self.AddDealsData(sf_id,sf_name,opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present)
-                    if 'Vendor Details' in sheets_required:
-                        vendor_data_final,vendor_data_not_found = self.addVendorData(sfdc_dict,vendor_data_final,vendor_data_not_found)
-                    if "Relationship Summary Details" in sheets_required:
-                        relationship_summary,relation_not_found = self.addRelationshipSummary(sfdc_dict,relationship_summary,relation_not_found)
-                else:
-                    print"No SFDC ID for Account----->",sfdc_dict['account_name']
-                    no_sfdc_data.append(sfdc_dict)
-            except Exception as e:
-                print traceback.format_exc(e)
         try:
-            closed_df = pd.DataFrame(closed_opp_data)
-            closed_df = closed_df.fillna(value="")
-            pipeline_df  = pd.DataFrame(opps_in_pipeline_data)
-            pipeline_df = pipeline_df.fillna(value="")
-            ict_df = pd.DataFrame(ict_data)
-            
-            if ict_data:
+            mongo_data = self.readData({
+                "operation":"getAsmiRequestData",
+                "user_id": instant["user_id"],
+                "unique_id" :instant["unique_id"],
+                "request_type" : "get_data",
+                "collection_name":"asmi_user_request_collection"})
+            uploaded_file_name = mongo_data["uploaded_file_name"].split(".")[0] + "_ASMI_Report.xlsx" if mongo_data["uploaded_file_name"] else "ASMI_DATA_ENRICHEMNT_REPORT.xlsx"
+            path = mongo_data.get('upload_sheet','').replace('input','output')
+            # sheets_required = instant.get('sheets_required',['ICP Products Details','Opportunities Details'])
+            sheets_required = mongo_data["sheets_in_report"]
+            if mongo_data:
+                final_list = mongo_data.get('SFAccounts',[])+mongo_data.get('ASMIAccounts',[])
+                coverage_data = [{'account_name':d.get('SFAccounts_Name',''),'account_id':d.get('SFAccounts_Id',d.get('SFAccounts_Account_ID__c',''))} for d in final_list]
+            opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present = [],[],[],[]
+            company_id_not_found,firmographics_data ,no_sfdc_data = [],[],[]
+            ict_data,ict_data_not_present = [],[]
+            final_data_icp,missing_grid,fitment_data_not_present = [],[],[]
+            vendor_data_not_found,vendor_data_final = [],[]
+            relationship_summary,relation_not_found = [],[]
+            for sfdc_dict in tqdm.tqdm(coverage_data):
+                company_id = ''
+                try:
+                    if not sfdc_dict.get('account_id',''):
+                        account_dict = list(self.sf_accounts_coll.find({"Name":sfdc_dict.get('account_name','')}))
+                    else:
+                         account_dict = list(self.sf_accounts_coll.find({"Account_ID__c": sfdc_dict.get('account_id','')}))
+                         if not account_dict: list(self.sf_accounts_coll.find({ "Id": sfdc_dict.get('account_id','')}))
+                    if account_dict:sfdc_dict['account_id'] = account_dict[0]['Id']
+                    if sfdc_dict.get('account_id',''):
+                        company_dict = list(self.sfdc_search.find({"SFAccounts_Id":sfdc_dict.get('account_id','')}))
+                        if company_dict:
+                            company_id = company_dict[0].get('id','')
+                        if not company_id: company_id_not_found.append(sfdc_dict)
+                        sf_name = sfdc_dict['account_name']
+                        sf_id = sfdc_dict.get('account_id','')
+                        if 'Firmographics Data' in sheets_required:
+                            firmographics_data = self.add_firmographics(sfdc_dict,firmographics_data)
+                        if 'ICT Breakdown Details' in sheets_required:
+                            ict_data,ict_data_not_present = self.getICTdata(ict_data,sfdc_dict,company_id,ict_data_not_present)
+                        if 'ICP Products Details' in sheets_required:
+                            final_data_icp,missing_grid,fitment_data_not_present = self.AddICPData(final_data_icp,missing_grid,fitment_data_not_present,sfdc_dict,company_id)
+                        if 'Opportunities Details' in sheets_required:
+                            opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present = self.AddDealsData(sf_id,sf_name,opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present)
+                        if 'Vendor Details' in sheets_required:
+                            vendor_data_final,vendor_data_not_found = self.addVendorData(sfdc_dict,vendor_data_final,vendor_data_not_found)
+                        if "Relationship Summary Details" in sheets_required:
+                            relationship_summary,relation_not_found = self.addRelationshipSummary(sfdc_dict,relationship_summary,relation_not_found)
+                    else:
+                        print"No SFDC ID for Account----->",sfdc_dict['account_name']
+                        no_sfdc_data.append(sfdc_dict)
+                except Exception as e:
+                    print traceback.format_exc(e)
+            try:
+                closed_df = pd.DataFrame(closed_opp_data)
+                closed_df = closed_df.fillna(value="")
+                pipeline_df  = pd.DataFrame(opps_in_pipeline_data)
+                pipeline_df = pipeline_df.fillna(value="")
                 ict_df = pd.DataFrame(ict_data)
-                ict_df.columns = pd.MultiIndex.from_tuples(self.column_mapping)
-                level1_column_mapping = dict(zip(ict_df.columns.levels[1], ict_df.columns.levels[1].map(lambda x: x.split(".")[-1])))
-                ict_df = ict_df.rename(columns=level1_column_mapping, level=1)
-                ict_df = ict_df.fillna(value="")
-                ict_df.sort_index(axis=1, inplace=True)
-            
-            if final_data_icp:
-                final_data_icp_df = pd.DataFrame(final_data_icp)
-                final_data_icp_df.columns = pd.MultiIndex.from_tuples(self.column_mapping_icp)
-                level1_column_mapping_ = dict(zip(final_data_icp_df.columns.levels[1], final_data_icp_df.columns.levels[1].map(lambda x: x.split(".")[-1])))
-                final_data_icp_df = final_data_icp_df.rename(columns=level1_column_mapping_, level=1)
-                final_data_icp_df = final_data_icp_df.fillna(value="")
-                
-            with pd.ExcelWriter(path) as writer:  
-                if closed_opp_data : closed_df.to_excel(writer, sheet_name='Opportunities - Closed Won',index = False)
-                if opps_in_pipeline_data : pipeline_df.to_excel(writer, sheet_name='Opportunities - Pipeline',index = False)
-                if opps_drop_data:pd.DataFrame(opps_drop_data).fillna(value = "").to_excel(writer,sheet_name='Opportunities - Dropped',index = False)
-                if final_data_icp: final_data_icp_df.to_excel(writer,sheet_name='ICP Data')
-                if missing_grid : pd.DataFrame(missing_grid).to_excel(writer, sheet_name='Missing Products',index = False)
-                if ict_data:ict_df.to_excel(writer,sheet_name = 'ICT Breakdown')
-                if vendor_data_final:pd.DataFrame(vendor_data_final).fillna(value = "").to_excel(writer,sheet_name = 'Vendor Data',index = False)
-                if firmographics_data: pd.DataFrame(firmographics_data).fillna(value = "").to_excel(writer,sheet_name = 'Firmographics Data',index = False)
-                if relationship_summary:pd.DataFrame(relationship_summary).fillna(value = "").to_excel(writer,sheet_name = 'Relationship Summary',index=False)
-                if no_sfdc_data:pd.DataFrame(no_sfdc_data).fillna(value="").to_excel(writer,sheet_name = 'SFDC ID Not Present',index = False)
-        except Exception as e:
-                print traceback.format_exc(e)
-        # print "no_sfdc_data",no_sfdc_data
-        self.storeData({
-                "operation" : "setAsmiRequestData",
-                "collection_name" : "asmi_user_request_collection",
-                "request_type" : "add_excel_path",
-                "user_id" : instant["user_id"],
-                "unique_id" : instant["unique_id"],
-                "update_data":{"excel_path":path,"task_status":"ReportGenerated"} 
-            })
-        
+
+                if ict_data:
+                    ict_df = pd.DataFrame(ict_data)
+                    ict_df.columns = pd.MultiIndex.from_tuples(self.column_mapping)
+                    level1_column_mapping = dict(zip(ict_df.columns.levels[1], ict_df.columns.levels[1].map(lambda x: x.split(".")[-1])))
+                    ict_df = ict_df.rename(columns=level1_column_mapping, level=1)
+                    ict_df = ict_df.fillna(value="")
+                    ict_df.sort_index(axis=1, inplace=True)
+
+                if final_data_icp:
+                    final_data_icp_df = pd.DataFrame(final_data_icp)
+                    final_data_icp_df.columns = pd.MultiIndex.from_tuples(self.column_mapping_icp)
+                    level1_column_mapping_ = dict(zip(final_data_icp_df.columns.levels[1], final_data_icp_df.columns.levels[1].map(lambda x: x.split(".")[-1])))
+                    final_data_icp_df = final_data_icp_df.rename(columns=level1_column_mapping_, level=1)
+                    final_data_icp_df = final_data_icp_df.fillna(value="")
+
+                with pd.ExcelWriter(path) as writer:
+                    if closed_opp_data : closed_df.to_excel(writer, sheet_name='Opportunities - Closed Won',index = False)
+                    if opps_in_pipeline_data : pipeline_df.to_excel(writer, sheet_name='Opportunities - Pipeline',index = False)
+                    if opps_drop_data:pd.DataFrame(opps_drop_data).fillna(value = "").to_excel(writer,sheet_name='Opportunities - Dropped',index = False)
+                    if final_data_icp: final_data_icp_df.to_excel(writer,sheet_name='ICP Data')
+                    if missing_grid : pd.DataFrame(missing_grid).to_excel(writer, sheet_name='Missing Products',index = False)
+                    if ict_data:ict_df.to_excel(writer,sheet_name = 'ICT Breakdown')
+                    if vendor_data_final:pd.DataFrame(vendor_data_final).fillna(value = "").to_excel(writer,sheet_name = 'Vendor Data',index = False)
+                    if firmographics_data: pd.DataFrame(firmographics_data).fillna(value = "").to_excel(writer,sheet_name = 'Firmographics Data',index = False)
+                    if relationship_summary:pd.DataFrame(relationship_summary).fillna(value = "").to_excel(writer,sheet_name = 'Relationship Summary',index=False)
+                    if no_sfdc_data:pd.DataFrame(no_sfdc_data).fillna(value="").to_excel(writer,sheet_name = 'SFDC ID Not Present',index = False)
+            except Exception as e:
+                    print traceback.format_exc(e)
+            # print "no_sfdc_data",no_sfdc_data
+            self.storeData({
+                    "operation" : "setAsmiRequestData",
+                    "collection_name" : "asmi_user_request_collection",
+                    "request_type" : "add_excel_path",
+                    "user_id" : instant["user_id"],
+                    "unique_id" : instant["unique_id"],
+                    "update_data":{"excel_path":path,"task_status":"ReportGenerated","generated_file_name":uploaded_file_name, "sheets_in_report": sheets_required}
+                })
+
+            data_to_email={mongo_data['recipient_email']:path}
+            self.gm_client.submit_job('excel_email_responder',json.dumps(data_to_email),background = True)
+            print "Call to Email Responder------------->"
+            if mongo_data:
+                self.gm_client.submit_job('asmi_data_request',json.dumps({
+                    "username": mongo_data["username"],
+                    "user_id": mongo_data["user_id"],
+                    "user_specific": True,
+                    "socket_id": mongo_data["socket_id"],
+                    "request_type": "status",
+                    "timestamp": str(int(time.time()*1000)),
+                    "email": mongo_data["user_email"],
+                    "backend_job" : True,
+                    "client_name" : "excel_generator"
+                }),background = True)
+                print ("Status Update For Socket ID :",mongo_data['socket_id'])
+        except Exception:
+            print traceback.format_exc()
         return json.dumps({})
         # return path,no_sfdc_data,fitment_data_not_present,missing_grid,deals_data_not_present,ict_data_not_present,vendor_data_not_found,relation_not_found
-    
+
 if __name__ == '__main__':
     SFDCExcelCreator().gm_worker.work()
     # with open('icp_700_accounts_Name_Id_Segment.json') as f:
@@ -513,4 +534,3 @@ if __name__ == '__main__':
     # sheets_required = [mapper[str(sheet)] for sheet in items]
     # path,no_sfdc_data,fitment_data_not_present,missing_grid,deals_data_not_present,ict_data_not_present,vendor_data_not_found,relation_not_found = SFDCExcelCreator().generateExcel(coverage_data,sheets_required)
     # print path
-    

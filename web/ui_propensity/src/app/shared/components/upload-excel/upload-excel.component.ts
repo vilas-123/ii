@@ -120,6 +120,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
 
 
   ngOnInit() {
+    this.showEmail = false;
     this.getUploadHistory();
   }
 

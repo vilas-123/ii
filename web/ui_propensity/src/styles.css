@@ -388,7 +388,7 @@ html {
 
 .user-detail {
     position: relative;
-    top: 3px;
+    /*top: 3px;*/
     color: #2a2d7e;
 }
 

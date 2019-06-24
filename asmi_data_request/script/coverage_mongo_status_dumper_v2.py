@@ -28,17 +28,8 @@ class CoverageMongoDumper(object):
             'people':{},
             'recent_devlopment':{},
             'geography':{},
-            'client_relation':{},
             'vendor':{},
-            'research_product':{},
-            'research_shareholding':{},
-            'research_finance':{},
-            'research_expansion':{},
-            'research_financial_analysis':{},
-            'research_locations':{},
-            'research_technology':{},
-            'heatmap':{},
-            'sharepoint':{}
+            'icp_fitment':{}
         }
         document["tab_information"][tab_name] = {"timestamp":instant["timestamp"],"data_status":instant["data_status"]}
 
@@ -100,9 +91,32 @@ class CoverageMongoDumper(object):
                 "account_id": instant["sfdc_id"],
                 "user_id" : instant["user_id"],
                 "unique_id": instant["coverage_unique_id"],
-                "request_type" : "update_account_id"
                }
+            print json.dumps(data_to_send,indent =4)
+            if instant["channel"] == "excel_interface":
+                data_to_send["request_type"] = "update_account_id"
+                stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_send),background = False).result)
 
+            elif instant["channel"] == "icp_prediction":
+                data_to_send["request_type"] = "update_icp_fitment"
+                stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_send),background = False).result)
+            # if stored_data:
+            #     print ("UPDATED FOR {}".format(instant["user_id"]))
+            # else:
+            #     print ("FAILED TO UPDATE")
+        except Exception:
+            print traceback.format_exc()
+    
+    def updateIcpCoverageData(self,instant):
+        try:
+            data_to_send = {
+                "operation":"setAsmiRequestData",
+                "collection_name": "icp_fitment_coverage",
+                "unique_id": instant["coverage_unique_id"],
+                "account_id": instant["sfdc_id"],
+                "account_name": instant["sfdc_name"]
+            }
+            data_to_send.update(instant)
             stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_send),background = False).result)
             if stored_data:
                 print ("UPDATED FOR {}".format(instant["user_id"]))
@@ -124,10 +138,11 @@ class CoverageMongoDumper(object):
             else:
                 document = self.createNewDocument(instant)
                 self.updateCoverageData(instant, document = document)
-            if channel == "excel_interface":
+            if channel in ["icp_prediction", "excel_interface"]:
                 self.updateAsmiExcelData(instant)
         except Exception:
             print traceback.format_exc()
+        print "DONE WITH THE JOB"
         return ""
 
 

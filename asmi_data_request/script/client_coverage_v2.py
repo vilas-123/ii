@@ -15,6 +15,7 @@ class CoverageWorker(object):
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("client_coverage", self.main)
         self.gearman_admin_client =  gearman.GearmanAdminClient(["localhost:4730"])
+        print("LOADED")
     
     def readData(self, job_data):
         response = []
@@ -37,19 +38,12 @@ class CoverageWorker(object):
                     "uId": instant["socket_id"],
                     "email_id": mongo_data["recipient_email"],
                     "timestamp": mongo_data["timestamp"],
-                    "unique_id": mongo_data["unique_id"] + "__" + str(index),
                     "coverage_unique_id": mongo_data["unique_id"],
+                    "unique_id": mongo_data["unique_id"] + "__" + str(index),
                     "companies_list": [each_instant],
                     "query": each_instant["SFAccounts_Name"]
                 }
                 self.gm_client.submit_job("tata_search_list_provider", json.dumps(data_to_send), background= True)
-                # data_to_send.update({
-                #     "remote_ip": "default-user",
-                #     "timestamp": str(int(time.time())),
-                #     "page":"propensity_page",
-                #     "account_id":each_instant["SFAccounts_Id"]
-                # })
-                # self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
                 self.dynamicSleep()
             except Exception:
                 print traceback.format_exc()
@@ -65,7 +59,7 @@ class CoverageWorker(object):
 
     def get_pending_jobs(self,log=False):
         job_threshold = 15
-        ignore_jobs = ['tata_recent_development','swot_strategy','tata_ict','asmi_data_request','tatacomm_initial_msg_worker','lsi_wmd_worker_sharepoint','tata_heatmap_accumulator','tata_ppt','refill_tabs','tata_login_request', "tata_research_tab_reciever","save_raw_data_discover", "tata_product_accumulator"]
+        ignore_jobs = ['excel_email_responder','emailer_worker','client_coverage','asmi_data_request','tatacomm_initial_msg_worker','lsi_wmd_worker_sharepoint','tata_heatmap_accumulator','tata_ppt','refill_tabs','tata_login_request', "tata_research_tab_reciever","save_raw_data_discover", "tata_product_accumulator"]
         status_response = filter(lambda x: x['task'] not in ignore_jobs and x['queued'], list(self.gearman_admin_client.get_status()))
         sel_status_response = filter(lambda x: x['task'] in ["kable_login"] and x['queued'], list(self.gearman_admin_client.get_status()))
         count = sum(map(lambda x:x['queued'],status_response))
@@ -77,7 +71,7 @@ class CoverageWorker(object):
         return count
     
     def main(self,gjob,gdata):
-        print("CALL RECEIVED...")
+        print("CALL RECEIVED V2...")
         instant = json.loads(gdata.data)
         mongo_data = self.readData({
             "operation":"getAsmiRequestData",
@@ -88,6 +82,6 @@ class CoverageWorker(object):
         if mongo_data: self.NRReceiver_interface(instant,mongo_data)
         print ("DONE WITH THE JOB")
         return ""
-        
+    
 if __name__ == '__main__':
     CoverageWorker().gm_worker.work()

@@ -8785,6 +8785,17 @@ var ProductPropensityGridService = /** @class */ (function () {
 
 /***/ }),
 
+/***/ "./src/app/shared/components/header/header.component.css":
+/*!***************************************************************!*\
+  !*** ./src/app/shared/components/header/header.component.css ***!
+  \***************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "table.account-enriched {\n  border-collapse: collapse;\n  width: 100%;\n  border: 1px solid #ccc;\n}\n\ntable.account-enriched tr:last-child {\n  border-bottom: 1px solid #dddddd;\n}\n\ntable.account-enriched tbody tr td .dot{\n  width: 10px;\n  height: 10px;\n  background-color: #96a7db;\n  border-radius: 50%;\n  display: inline-block;\n}\n\ntable.account-enriched tbody tr td a{\n  color: #000;\n}\n\ntable.account-enriched tbody tr td:first-child{\n  width: 20px;\n  text-align: center;\n}\n\ntable.account-enriched tbody tr:nth-child(2) td{\n  padding-bottom: 10px;\n}\n\ntable.account-enriched tbody tr td.gray-title{\n  font-weight: 600;\n  color: #828282;\n}\n\ntable.account-enriched tbody tr td a:hover{\n  color:#3562d8;\n}\n"
+
+/***/ }),
+
 /***/ "./src/app/shared/components/header/header.component.html":
 /*!****************************************************************!*\
   !*** ./src/app/shared/components/header/header.component.html ***!
@@ -8792,7 +8803,7 @@ var ProductPropensityGridService = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\">Smart Campaign List Builder</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\">Competitor Analysis</a>\n\n              <ng-template let-popup #popupTemplate>\n                <!-- <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n                    <div class=\"ui text loader\">Loading</div>\n                </div> -->\n\n                <button [ngClass]=\"btnClases\" (click)=\"uploadExcel(popup)\" style=\"margin-right: 25px !important;\" >Upload Excel</button>\n\n                <div class=\"content fixht\" *ngIf=\"emailerData.length > 0\" >\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                  <table  class=\"ui small table headsticky\" style=\"width:530px;margin-top: 0 !important\" >\n                    <thead>\n                      <tr>\n                        <th>Sent to</th>\n                        <th>Opportunity Name</th>\n                        <th>Account Name</th>\n                        <th>Day & Time</th>\n                        <th>Status</th>\n                        <th></th>\n                      </tr>\n                    </thead>\n                    <tbody>\n                      <tr *ngFor=\"let row of emailerData\">\n                        <td>\n                            <span suiPopup popupText=\"{{row.userName}}\" popupPlacement=\"bottom\">{{row.userName | truncate:15 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.opportunity_name}}\" popupPlacement=\"bottom\">{{row.opportunity_name | truncate:10 }}</span>\n                        </td>\n                        <td>\n                          <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:10 }}</span>\n                        </td>\n                        <td>{{row.time | date :'medium'}}</td>\n                        <td>{{row.status}}</td>\n                        <td style=\"text-align: center;\">\n                            <button class=\"ui icon button\" (click)=\"getPreview(row.mail_id, popup)\" suiPopup popupText=\"Preview\" popupPlacement=\"left\">\n                              <i class=\"eye icon\"></i>\n                            </button>\n                        </td>\n                      </tr>\n\n                    </tbody>\n                  </table>\n                </div>\n              </ng-template>\n              <!-- <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" style=\"margin-left: 15px;\">\n                Upload Excel\n              </button> -->\n              <button [ngClass]=\"mainBtnClases\" (click)=\"uploadExcel()\">\n                Account Enrichment\n              </button>\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n"
+module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\">Smart Campaign List Builder</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\">Competitor Analysis</a>\n\n\n              <!-- <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" style=\"margin-left: 15px;\">\n                Upload Excel\n              </button> -->\n              <!-- <button [ngClass]=\"mainBtnClases\" (click)=\"uploadExcel()\">\n                Account Enrichment\n              </button> -->\n\n              <div class=\"pull-right user-detail\">\n                <ng-template let-popup #popupTemplate>\n                  <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n\n                  <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                  <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                  <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                    <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                      <div *ngFor=\"let item of tableData; let i=index;\">\n                        <table class=\"account-enriched\">\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\">FILE</td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td><span class=\"dot\"></span></td>\n                            <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\">UPLOADED URL</td>\n                            <td class=\"gray-title\">DATE</td>\n                            <td class=\"gray-title\">STATUS</td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                            <td>{{item.date}}</td>\n                            <td>{{item.task_status}}</td>\n                          </tr>\n                        </table>\n                      </div>\n                  </div>\n                  </div>\n                </ng-template>\n                <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                  Account Enrichment\n                </button>\n              </div>\n\n\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<!-- <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->\n"
 
 /***/ }),
 
@@ -8870,6 +8881,8 @@ var HeaderComponent = /** @class */ (function () {
         this.size = ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_7__["ModalSize"].Normal;
         this.AccessReqDatatype = false;
         this.showMarketingViewButton = true;
+        this.tableData = [];
+        this.uniqueId = "";
         this.common.currentType.subscribe(function (type) { return _this.type = type; });
         this.common.currentmsgType.subscribe(function (res) { _this.showmsg = res; });
     }
@@ -8887,6 +8900,7 @@ var HeaderComponent = /** @class */ (function () {
     HeaderComponent.prototype.ngOnInit = function () {
         var _this = this;
         this.AccessReqData = [];
+        this.tableData = [];
         this.AccessReqInterval = setInterval(function () {
             _this.AccessReqData = _this.common.getAccesReqData();
             if (_this.AccessReqData !== undefined && _this.AccessReqData.length !== 0) {
@@ -8902,7 +8916,7 @@ var HeaderComponent = /** @class */ (function () {
         // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
         this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
         this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
-        this.mainLoader = true;
+        // this.mainLoader = true;
         this.router.events.pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_5__["filter"])(function (event) { return event instanceof _angular_router__WEBPACK_IMPORTED_MODULE_1__["NavigationEnd"]; })).subscribe(function (event) {
             //  console.log("events", event);
             var userData = _this.common.getLocalData(0);
@@ -8977,6 +8991,28 @@ var HeaderComponent = /** @class */ (function () {
                 }
             }
         });
+        //set excel upload history data
+        this.opService.uploadExcel({ "request_type": "status", "upload_sheet": "", "uploaded_file_name": "", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime() });
+        this.opSubscription = this.opService.getUploadedExcelData().subscribe(function (data) {
+            console.log("hhhh");
+            _this.mainLoader = false;
+            _this.uniqueId = (data.unique_id) ? data.unique_id : "";
+            // this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
+            // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
+            if (!_this.common.isEmpty(data) && data.hasOwnProperty('history') && !_this.common.isEmpty(data.history)) {
+                _this.tableData = data.history;
+            }
+            else if (!_this.common.isEmpty(data) && data.hasOwnProperty('data_status')) {
+                if (data.data_status.toLowerCase() == "valid") {
+                    // this.showErrorMsg = false;
+                    // this.emailText = (data.email_id) ? data.email_id : "";
+                    // this.openModal('custom-modal-1') //open email model
+                }
+                else {
+                    // this.showErrorMsg = true;
+                }
+            }
+        });
     };
     HeaderComponent.prototype.setReqCount = function (arr) {
         var _this = this;
@@ -9016,32 +9052,10 @@ var HeaderComponent = /** @class */ (function () {
     };
     HeaderComponent.prototype.uploadExcel = function () {
         this.uploadeExcelPopup = true;
-        //   this.allEmailerData = {};
-        //   this.allEmailerData['analyst_statement'] = [];
-        //   this.allEmailerData['asmi_statement'] = [];
-        //   this.btnClases.push("loading");
-        //   this.opService.requestEmailerData(this.common.opportunityId);
-        //   if(this.opSubscription) {
-        //     this.opSubscription.unsubscribe();
-        //   }
-        // this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
-        //
-        //     if (!this.common.isEmpty(msg)) {
-        //       this.allEmailerData = {};
-        //       this.allEmailerData['analyst_statement'] = [];
-        //       this.allEmailerData['asmi_statement'] = [];
-        //         this.allEmailerData = msg;
-        //
-        //         this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
-        //         this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
-        //         popup.close();
-        //         this.uploadeExcelPopup = true;
-        //     }
-        // });
     };
     HeaderComponent.prototype.getList = function (popup) {
         this.mainLoader = true;
-        this.opService.requestEmailerList(this.common.opportunityId);
+        // this.opService.requestEmailerList(this.common.opportunityId);
     };
     HeaderComponent.prototype.hideMailerPopup = function (vall) {
         this.uploadeExcelPopup = vall;
@@ -9133,6 +9147,10 @@ var HeaderComponent = /** @class */ (function () {
     HeaderComponent.prototype.showAnalysisData = function () {
         this.router.navigate(['/competitor-analysis']);
     };
+    HeaderComponent.prototype.addExcel = function (popup) {
+        // popup.close();
+        this.uploadeExcelPopup = true;
+    };
     __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])(_mailer_mailer_component__WEBPACK_IMPORTED_MODULE_8__["MailerComponent"]),
         __metadata("design:type", _mailer_mailer_component__WEBPACK_IMPORTED_MODULE_8__["MailerComponent"])
@@ -9141,6 +9159,7 @@ var HeaderComponent = /** @class */ (function () {
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-header',
             template: __webpack_require__(/*! ./header.component.html */ "./src/app/shared/components/header/header.component.html"),
+            styles: [__webpack_require__(/*! ./header.component.css */ "./src/app/shared/components/header/header.component.css")]
         }),
         __metadata("design:paramtypes", [_angular_router__WEBPACK_IMPORTED_MODULE_1__["Router"],
             _angular_router__WEBPACK_IMPORTED_MODULE_1__["ActivatedRoute"],
@@ -10766,7 +10785,7 @@ var RecommendationComponent = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ""
+module.exports = "table#dummy-table tbody tr td{\n  background-color: #9d9797;\n  height: 25px;\n}\n"
 
 /***/ }),
 
@@ -10777,7 +10796,7 @@ module.exports = ""
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "\n<div class=\"w-100\" style=\"z-index: 9999;margin-top: 115px;\">\n\n  <modal id=\"custom-modal-1\">\n      <div class=\"modal\">\n          <div class=\"modal-body\">\n              <!-- <h1>A Custom Modal!</h1> -->\n              <p>\n                  Email Id: <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #2e4eb9 !important;\"/>\n              </p>\n              <button (click)=\"closeModal('custom-modal-1')\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;\">Close</button>\n              <button (click)=\"submitEmail()\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;margin-right: 10px !important;\">Ok</button>\n          </div>\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal>\n\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n    <!-- <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n        <div class=\"ui text loader\">Loading</div>\n    </div> -->\n    <div class=\"sixteen wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\" #relationshipTagTag>\n    <div class=\"ui segment h-100 white-bg in\" [ngClass]=\"{loading: tableLoader}\">\n      <div class=\"close pointer color-fff absolute top-right\" style=\"right: 1rem;\" (click)=\"hideMailerPopup()\">&times;</div>\n      <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Upload Excel</span></div>\n\n      <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n          <!-- <div class=\"mailerHead pull-left\">Sent to</div> -->\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n              <div class=\"half-col Senttoblock\">\n                  <!-- <button (click)=\"file.click()\" color=\"accent\">Upload a file</button> -->\n                  <!-- <input type=\"file\" #file (change)=\"onFileChange($event)\"/> -->\n\n                  <div class=\"file-upload\">\n                    <div class=\"file-select\">\n                      <div class=\"file-select-button\" id=\"fileName\">Choose File</div>\n                      <div class=\"file-select-name\" id=\"noFile\">{{fileName}}</div>\n                      <input type=\"file\" name=\"chooseFile\" id=\"chooseFile\" (change)=\"onFileChange($event)\" #chooseFile>\n                    </div>\n                  </div>\n\n              </div>\n              <button class=\"ui button headCustomBtn addbtn pointer ng-star-inserted\" (click)=\"uploadFile()\" [disabled]=\"disableSubmit\">Upload</button>\n          </div>\n            <span style=\"color:#e41111;\" *ngIf=\"showErrorMsg\">Invalid File</span>\n          </div>\n\n      <div class=\"ui segment in w-100 pull-left\" style=\"padding:12px !important; margin-bottom: 15px;\">\n        <!-- <div class=\"ui active inverted dimmer\" style=\"background-color: rgba(255, 255, 255, 0.67) !important;\" *ngIf=\"tableLoader\">\n          <div class=\"ui text loader\" style=\"top: 110px !important; color: #333 !important;\">Loading</div>\n        </div> -->\n        <div class=\"w-100 pull-left\" id=\"custom-padd\">\n          <div *ngIf=\"tableData.length\">\n            <div content>\n              <div class=\"ui one column grid\" style=\"height: 200px;overflow: auto;\">\n                <div class=\"column\">\n                  <table class=\"ui celled table\">\n                    <thead>\n                      <tr>\n                        <th>\n                          <h5>User</h5>\n                        </th>\n                        <th>\n                          <h5>Upload url</h5>\n                        </th>\n                        <th>\n                          <h5>Download url</h5>\n                        </th>\n                        <th>\n                          <h5>Data Status</h5>\n                        </th>\n                        <th>\n                          <h5>Task Status</h5>\n                        </th>\n                        <th>\n                          <h5>Date</h5>\n                        </th>\n                      </tr>\n                    </thead>\n                    <tbody>\n                      <tr *ngFor=\"let item of tableData; let i=index;\">\n                        <td>\n                          {{item.user_id}}\n                        </td>\n                        <td>\n                          <a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.upload_sheet}}</a>\n                        </td>\n                        <td>\n                            <a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.download_sheet}}</a>\n                        </td>\n                        <td>\n                          {{item.status}}\n                        </td>\n                        <td>\n                          {{item.task_status}}\n                        </td>\n                        <td>\n                          {{item.date}}\n                        </td>\n                      </tr>\n                    </tbody>\n                  </table>\n                </div>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      </div>\n    </div>\n  </div>\n\n\n\n</div>\n"
+module.exports = "\n<div class=\"w-100\">\n\n  <!-- <modal id=\"custom-modal-1\">\n      <div class=\"modal\">\n\n          <div class=\"comanyinfo-section w-100\">\n            <div class=\"ui doubling stackable grid container\"  id=\"container\">\n              <div class=\"sixteen wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\" #relationshipTagTag>\n                <div class=\"ui segment h-100 white-bg in\" style=\"margin-top: 9%;\">\n                  <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Edit Emailer</span></div>\n                  <button class=\"ui button pull-right SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(emailText.length == 0)\">Save</button>\n                  <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n\n\n                    <div class=\"mailer-headlist-section w-100 pull-left\">\n                      <div class=\"half-col Senttoblock\">\n                        <div class=\"example-chip-list relative w-100\">\n                          <span style=\"font-weight:600;\">Email Id: </span>\n                          <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #2e4eb9 !important;width: 80%;margin-left: 10px;\"/>\n\n                        </div>\n                      </div>\n                    </div>\n\n                    <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report\" style=\"margin-top: 30px;\">\n                      <div class=\"mailerHead w-100 pull-left\">Sheets in Report</div>\n                      <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                        <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                          <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                            <p class=\"checkboxinnertext\">{{row}}</p>\n                          </sui-checkbox>\n                        </div>\n\n                      </div>\n                    </div>\n\n                  </div>\n                </div>\n              </div>\n            </div>\n          </div>\n\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <!-- <modal id=\"custom-modal-2\">\n      <div class=\"modal\">\n          <div class=\"modal-body\">\n\n              <p>\n                  Hiiii\n              </p>\n              <button (click)=\"closeModal('custom-modal-2')\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;\">Close</button>\n              <button (click)=\"submitEmail()\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;margin-right: 10px !important;\">Ok</button>\n          </div>\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <div class=\"\"  id=\"container\">\n    <!-- <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n        <div class=\"ui text loader\">Loading</div>\n    </div> -->\n    <div class=\"\" id=\"custom-padd\" #relationshipTagTag>\n    <div class=\"\" [ngClass]=\"{loading: tableLoader}\">\n      <div class=\"close pointer color-fff absolute top-right\" style=\"right: 1rem;\" (click)=\"hideMailerPopup()\" style=\"display:none;\">&times;</div>\n      <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Upload Excel</span></div>\n\n      <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n          <!-- <div class=\"mailerHead pull-left\">Sent to</div> -->\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n              <div class=\"half-col Senttoblock\" style=\"width: 80%;\">\n                  <!-- <button (click)=\"file.click()\" color=\"accent\">Upload a file</button> -->\n                  <!-- <input type=\"file\" #file (change)=\"onFileChange($event)\"/> -->\n\n                  <div class=\"file-upload\">\n                    <div class=\"file-select\">\n                      <div class=\"file-select-button\" id=\"fileName\">Choose File</div>\n                      <div class=\"file-select-name\" id=\"noFile\">{{fileName}}</div>\n                      <input type=\"file\" name=\"chooseFile\" id=\"chooseFile\" (change)=\"onFileChange($event)\" #chooseFile>\n                    </div>\n                  </div>\n\n              </div>\n              <button class=\"ui button headCustomBtn addbtn pointer ng-star-inserted\" (click)=\"uploadFile()\" [disabled]=\"disableSubmit\" style=\"padding: 10px 18px !important;\">Upload</button>\n          </div>\n            <span style=\"color:#e41111;\" *ngIf=\"showErrorMsg\">Invalid File</span>\n      </div>\n\n      <div class=\"w-100 pull-left\" style=\"padding-bottom: 15px;\" *ngIf=\"!showEmail\">\n        <div class=\"mailerHead pull-left\">Sample File Format</div>\n        <div class=\"mailer-headlist-section w-100 pull-left\">\n          <table style=\"width:30%; border-collapse: collapse;text-align: center;\" border=\"1\" id=\"dummy-table\">\n            <tr>\n              <th>Account ID</th>\n              <th>Account Name</th>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n          </table>\n        </div>\n      </div>\n\n      <div class=\"w-100 pull-left\" *ngIf=\"showEmail\">\n\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n            <ul class=\"mailer-headlist w-100 pull-left\">\n              <li class=\"w-100 pull-left\">\n                  <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #c7c7c7 !important;width: 80%;margin-left: 10px;\" placeholder=\"Enter your email id*\"/>\n              </li>\n            </ul>\n          </div>\n        </div>\n\n        <div class=\"w-100 pull-left\">\n\n            <div class=\"mailer-headlist-section w-100 pull-left\">\n              <!--------------selected widgets-------------->\n              <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report.length\" style=\"margin-top: 30px;\">\n                <div class=\"mailerHead w-100 pull-left\">Select Data Type for Extraction</div>\n                <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                  <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                    <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                      <p class=\"checkboxinnertext\">{{row}}</p>\n                    </sui-checkbox>\n                  </div>\n\n                </div>\n              </div>\n\n            </div>\n          </div>\n\n          <button class=\"ui button pull-left SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(emailText.length == 0)\" *ngIf=\"showEmail\">Save</button>\n\n      </div>\n    </div>\n  </div>\n\n\n\n</div>\n"
 
 /***/ }),
 
@@ -10831,9 +10850,12 @@ var UploadExcelComponent = /** @class */ (function () {
         this.emailText = "";
         this.uniqueId = "";
         this.disableSubmit = true;
+        this.sheets_in_report = [];
+        this.widgetsValue = [];
+        this.showEmail = false;
     }
     UploadExcelComponent.prototype.onFileChange = function (event) {
-        console.log("gdgd", event.target.files);
+        // console.log("gdgd", event.target.files)
         var files = event.target.files;
         this.saveFiles(files);
         // event.target.value = "";
@@ -10860,9 +10882,25 @@ var UploadExcelComponent = /** @class */ (function () {
         }
     };
     UploadExcelComponent.prototype.submitEmail = function () {
-        this.opService.uploadExcel({ "request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText });
-        this.closeModal('custom-modal-1');
+        var sendFileName = (this.fileName == "No file chosen....") ? "" : this.fileName;
+        var uploaded_sheets_arr = [];
+        uploaded_sheets_arr = this.getFilterData(this.widgetsValue, this.sheets_in_report);
+        this.opService.uploadExcel({ "request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText, "sheets_in_report": uploaded_sheets_arr });
+        this.hideMailerPopup();
         this.getUploadHistory();
+    };
+    //set filtered data
+    UploadExcelComponent.prototype.getFilterData = function (filter, selectedData) {
+        var data = [];
+        var cnt = 0;
+        for (var _i = 0, selectedData_1 = selectedData; _i < selectedData_1.length; _i++) {
+            var row = selectedData_1[_i];
+            if (filter[cnt]) {
+                data.push(row);
+            }
+            cnt++;
+        }
+        return data;
     };
     UploadExcelComponent.prototype.removeExcelTypeInputValidation = function () {
         this.excelTypeFlag = false;
@@ -10873,10 +10911,15 @@ var UploadExcelComponent = /** @class */ (function () {
     UploadExcelComponent.prototype.getUploadHistory = function () {
         var _this = this;
         this.tableLoader = true;
-        this.opService.uploadExcel({ "request_type": "status", "upload_sheet": "", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime() });
+        this.opService.uploadExcel({ "request_type": "status", "upload_sheet": "", "uploaded_file_name": "", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime() });
         this.opSubscription = this.opService.getUploadedExcelData().subscribe(function (data) {
             _this.tableLoader = false;
             _this.uniqueId = (data.unique_id) ? data.unique_id : "";
+            _this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
+            // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
+            if (!_this.common.isEmpty(_this.sheets_in_report)) {
+                _this.widgetsValue = Object.assign([], _this.sheets_in_report);
+            }
             if (!_this.common.isEmpty(data) && data.hasOwnProperty('history') && !_this.common.isEmpty(data.history)) {
                 _this.tableData = data.history;
             }
@@ -10884,8 +10927,7 @@ var UploadExcelComponent = /** @class */ (function () {
                 if (data.data_status.toLowerCase() == "valid") {
                     _this.showErrorMsg = false;
                     _this.emailText = (data.email_id) ? data.email_id : "";
-                    console.log("email", _this.emailText);
-                    _this.openModal('custom-modal-1'); //open email model
+                    // this.openModal('custom-modal-1') //open email model
                 }
                 else {
                     _this.showErrorMsg = true;
@@ -10943,9 +10985,11 @@ var UploadExcelComponent = /** @class */ (function () {
         this.excelTypeFlag = true;
     };
     UploadExcelComponent.prototype.uploadFile = function () {
+        this.disableSubmit = true;
+        this.showEmail = true;
         this.myInputVariable.nativeElement.value = "";
+        this.opService.uploadExcel({ "request_type": "validate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": this.fileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime() });
         this.fileName = "No file chosen....";
-        this.opService.uploadExcel({ "request_type": "validate_report", "upload_sheet": this.uploadedFile, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime() });
         this.uploadedFile = {};
         this.tableData = [];
         this.getUploadHistory();
@@ -11571,14 +11615,12 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    // ws_url: "https://asmiuat.com" // asmiuat path
+    ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
     // ws_url: "http://35.230.19.148:8054" // staging path
     // ws_url: "http://192.168.1.186:8054" // shashank path
-    // ws_url: "http://192.168.1.127:8054" // pawan path
-    ws_url: "http://localhost:8054"
-    // ws_url: "http://192.168.1.190:8054" // heena path
-    // ws_url: "http://192.168.1.147:8054" // veer path
+    // ws_url: "http://192.168.1.127:8054" // pawan path 
+    // ws_url: "http://localhost:8054"
 };
 /*
  * In development mode, to ignore zone related error stack frames such as
@@ -11624,7 +11666,7 @@ Object(_angular_platform_browser_dynamic__WEBPACK_IMPORTED_MODULE_1__["platformB
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/light1/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
+module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
 
 
 /***/ }),

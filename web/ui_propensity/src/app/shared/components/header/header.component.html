@@ -133,7 +133,9 @@
 
               <div class="pull-right user-detail">
                 <ng-template let-popup #popupTemplate>
-                  <app-upload-excel *ngIf="uploadeExcelPopup" [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+                  <div *ngIf="uploadeExcelPopup" style="width: 540px">
+                    <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+                  </div>
 
                   <div class="w-100" *ngIf="!uploadeExcelPopup"  style="width: 540px">
                   <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
@@ -156,13 +158,13 @@
                           </tr>
                           <tr>
                             <td></td>
-                            <td class="gray-title">UPLOADED FILE</td>
+                            <td class="gray-title" style="width:45%;">UPLOADED FILE</td>
                             <td class="gray-title">DATE</td>
                             <td class="gray-title">STATUS</td>
                           </tr>
                           <tr>
                             <td></td>
-                            <td><a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.uploaded_file_name}}</a></td>
+                            <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.uploaded_file_name}}</a></td>
                             <td>{{item.date}}</td>
                             <td>{{item.task_status}}</td>
                           </tr>

@@ -33,3 +33,7 @@ table.account-enriched tbody tr td.gray-title{
 table.account-enriched tbody tr td a:hover{
   color:#3562d8;
 }
+
+.ui.bottom.right.popup{
+  right: 4% !important;
+}

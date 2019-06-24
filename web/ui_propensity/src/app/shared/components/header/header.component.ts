@@ -273,6 +273,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.uploadeExcelPopup = true;
   }
   getList(popup:IPopup) {
+    this.uploadeExcelPopup = false;
     this.mainLoader = true;
     // this.opService.requestEmailerList(this.common.opportunityId);
 

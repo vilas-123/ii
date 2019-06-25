@@ -344,9 +344,9 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
                             priority_accounts = sorted(priority_accounts, key=lambda x: -x.get("opportunities_in_pipelines",0))
                             best_user_account = priority_accounts[0]["account_id"]
                         valid_companies.extend(filter(lambda x:x["SFAccounts_Id"] == best_user_account, company_list))
-                    elif user_accounts:
+                    #elif user_accounts:
                         # this is for propensity page for normal users
-                        valid_companies.extend(filter(lambda x:x["SFAccounts_Id"] in user_accounts, company_list))
+                    #    valid_companies.extend(filter(lambda x:x["SFAccounts_Id"] in user_accounts, company_list))
                     else:
                         company_id_list = map(lambda x:x["SFAccounts_Id"], company_list)
                         valid_ids = self.mongo_obj.sfdc_rule_validation(company_id_list)

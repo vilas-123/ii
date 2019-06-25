@@ -84,8 +84,8 @@ class DataAnalyzer(object):
                 crawler_current_data = current_data_dict.get(crawler,{})
                 
                 cwcc,ccwc = {},{}
-                cwcc_stored_data = crawler_stored_data.get("location_info",[]).get("countryWiseCityCount",{})
-                cwcc_current_data = crawler_current_data.get("location_info",[]).get("countryWiseCityCount",{})
+                cwcc_stored_data = crawler_stored_data.get("location_info",{}).get("countryWiseCityCount",{})
+                cwcc_current_data = crawler_current_data.get("location_info",{}).get("countryWiseCityCount",{})
                 if cwcc_stored_data and cwcc_current_data:
                     for code,city_list in cwcc_current_data.items():
                         if code not in cwcc_stored_data:

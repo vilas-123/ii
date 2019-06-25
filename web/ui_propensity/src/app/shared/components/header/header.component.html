@@ -133,6 +133,9 @@
 
               <div class="pull-right user-detail">
                 <ng-template let-popup #popupTemplate>
+
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+
                   <div *ngIf="uploadeExcelPopup" style="width: 540px">
                     <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
                   </div>
@@ -141,7 +144,7 @@
                   <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
 
                   <div class="content fixht" *ngIf="tableData.length > 0" >
-                    <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+                    <!-- <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div> -->
                       <div *ngFor="let item of tableData; let i=index;">
                         <table class="account-enriched">
                           <tr>

@@ -1012,12 +1012,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var ng2_truncate__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ng2-truncate */ "./node_modules/ng2-truncate/dist/index.js");
 /* harmony import */ var _marketing_view_marketing_view_module__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./marketing-view/marketing-view.module */ "./src/app/marketing-view/marketing-view.module.ts");
 /* harmony import */ var _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./competitor-analysis/competitor-analysis.module */ "./src/app/competitor-analysis/competitor-analysis.module.ts");
+/* harmony import */ var _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./twitter/twitter.module */ "./src/app/twitter/twitter.module.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+
 
 
 
@@ -1060,7 +1062,8 @@ var AppModule = /** @class */ (function () {
                 _propensity_propensity_module__WEBPACK_IMPORTED_MODULE_14__["PropensityModule"],
                 ng2_truncate__WEBPACK_IMPORTED_MODULE_15__["TruncateModule"],
                 _marketing_view_marketing_view_module__WEBPACK_IMPORTED_MODULE_16__["MarketingViewModule"],
-                _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__["CompetitorAnalysisModule"]
+                _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__["CompetitorAnalysisModule"],
+                _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__["TwitterModule"]
             ],
             providers: [],
             bootstrap: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"]]
@@ -11585,6 +11588,361 @@ var SharedModule = /** @class */ (function () {
         })
     ], SharedModule);
     return SharedModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/components/twitter/date-format.ts":
+/*!***********************************************************!*\
+  !*** ./src/app/twitter/components/twitter/date-format.ts ***!
+  \***********************************************************/
+/*! exports provided: DateFormat */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "DateFormat", function() { return DateFormat; });
+/* harmony import */ var _angular_material__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/material */ "./node_modules/@angular/material/esm5/material.es5.js");
+var __extends = (undefined && undefined.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+
+var SUPPORTS_INTL_API = typeof Intl !== 'undefined';
+var DateFormat = /** @class */ (function (_super) {
+    __extends(DateFormat, _super);
+    function DateFormat() {
+        var _this = _super !== null && _super.apply(this, arguments) || this;
+        _this.useUtcForDisplay = true;
+        return _this;
+    }
+    DateFormat.prototype.parse = function (value) {
+        if ((typeof value === 'string') && (value.indexOf('/') > -1)) {
+            var str = value.split('/');
+            var year = Number(str[2]);
+            var month = Number(str[1]) - 1;
+            var date = Number(str[0]);
+            return new Date(year, month, date);
+        }
+        var timestamp = typeof value === 'number' ? value : Date.parse(value);
+        return isNaN(timestamp) ? null : new Date(timestamp);
+    };
+    return DateFormat;
+}(_angular_material__WEBPACK_IMPORTED_MODULE_0__["NativeDateAdapter"]));
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/components/twitter/twitter.component.css":
+/*!******************************************************************!*\
+  !*** ./src/app/twitter/components/twitter/twitter.component.css ***!
+  \******************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = ".main-menu{\n  width: 100%;\n}\n\n.main-menu-items{\n  border-bottom: 2px solid #72638a;\n}\n\n.ui.secondary.pointing.menu .active.item{\n  border-color: #a08cf6 !important;\n  border-width: 3px;\n  font-weight: 700 !important;\n  color: #fff !important;\n}\n\n.ui.menu .item{\n  color: #fff !important;\n}\n\n.ui.segment{\n  margin-top: 30px;\n  opacity: 1;\n}\n\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\n\n.twitter-auto-options{\n  position: relative;\n}\n\n.auto-option-label{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 20px;\n  font-weight: 800;\n  top: 0px;\n}\n\n.auto-option-img{\n  height: 29px;\n  width: 29px;\n  border-radius: 50%;\n  margin-right: 5px;\n}\n\n.auto-option-name{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 28px;\n  top: 17px;\n}\n\n.option-verified{\n  width: 25px;\n  height: 17px;\n  padding-top: 2px;\n}\n\n.tweet-name{\n  font-weight: 600;\n  font-size: 14px;\n  line-height: 13px;\n}\n\n.tweet-screen-name{\n  color: #8e8989;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.tweet-text{\n  font-size: 14px;\n  line-height: 20px;\n  color: #000;\n}\n\n.tweet-text a{\n  color: #000;\n}\n\n.tweet-screen-name a{\n  color: #8e8989;\n}\n\n.tweet-name a{\n  color: #333;\n}\n\n.tweet-list-div{\n  width: 100%;\n  clear:both;\n  padding-top: 20px;\n}\n"
+
+/***/ }),
+
+/***/ "./src/app/twitter/components/twitter/twitter.component.html":
+/*!*******************************************************************!*\
+  !*** ./src/app/twitter/components/twitter/twitter.component.html ***!
+  \*******************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "<!-- <sui-tabset>\n    <div class=\"ui pointing secondary menu\">\n        <a class=\"item\" suiTabHeader=\"1\">Nested 1</a>\n        <a class=\"item\" suiTabHeader=\"2\">Nested 2</a>\n    </div>\n    <div class=\"ui segment\" suiTabContent=\"1\">First nested tab!</div>\n    <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n</sui-tabset> -->\n\n<div class=\"comanyinfo-section w-100\" style=\"padding-top:100px;\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n    <sui-tabset class=\"main-menu\">\n        <div class=\"ui pointing secondary menu main-menu-items\">\n            <a class=\"item\" suiTabHeader=\"1\">TWITTER</a>\n            <a class=\"item\" suiTabHeader=\"2\">BLOG</a>\n        </div>\n\n        <!----------------------First tab------------------------->\n        <div class=\"ui\" suiTabContent=\"1\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n\n              <input type=\"text\" matInput placeholder=\"Enter twitter handle\" class=\"twitter-form-input\" style=\"margin-left: 2%;\" [matAutocomplete]=\"auto\" (keyup)=\"showTwitterOptions($event)\" [(ngModel)]=\"twitterHandler\"/>\n              <mat-autocomplete #auto=\"matAutocomplete\">\n                <mat-option *ngFor=\"let option of options\" [value]=\"option.screen_name\" class=\"twitter-auto-options\">\n                  <img class=\"auto-option-img\" aria-hidden [src]=\"option.profile_image_url\">\n                  <span class=\"auto-option-label\">\n                    {{option.name}}\n                    <img src=\"../../../../assets/images/twitter_verified.jpeg\" class=\"option-verified\" *ngIf=\"option.verified\">\n                  </span>\n                  <span class=\"auto-option-name\">@{{option.screen_name}}</span>\n                </mat-option>\n              </mat-autocomplete>\n\n\n            <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"From\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;\" readonly (click)=\"fromPicker.open()\" [(ngModel)]=\"fromDate\">\n            <mat-datepicker #fromPicker></mat-datepicker>\n\n            <input matInput [matDatepicker]=\"toPicker\" placeholder=\"To\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;margin-right: 5%;\" readonly (click)=\"toPicker.open()\" [(ngModel)]=\"toDate\" [max]=\"toDateMax\">\n            <mat-datepicker #toPicker></mat-datepicker>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;\" (click)=\"extractResult()\" [disabled]=\"((twitterHandler == '') || (fromDate == '') || (toDate == ''))\">Exract</button>\n          </div>\n        </div>\n\n        <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n    </sui-tabset>\n\n\n    <!---------------------------tweets popup----------------------->\n    <div class=\"ui segment h-100 full-bg in\" style=\"overflow:hidden; left: 20%;width: 600px;height: 420px;overflow-y: scroll;\" *ngIf=\"showTweets\" [ngClass]=\"{loading: showTweetsLoader}\">\n      <div style=\"width: 100%;\">\n        <button class=\"ui button headCustomBtn\" style=\"float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;\">Delete</button>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"hidePopup();\">&times;</div>\n\n        <div class=\"card-header color-black head-common-padd\" style=\"width: 70%;position: absolute;top: 22px;left: 50px;\"><span>Tweets</span></div>\n      </div>\n\n      <div class=\"tweet-list-div\">\n        <div *ngFor=\"let tweet of recent_tweets; let i = index;\">\n          <div style=\"float: left;width: 5%;\">\n            <sui-checkbox [(ngModel)]=\"eCheck\"></sui-checkbox>\n          </div>\n          <div style=\"float: left;width: 91%;\">\n            <div style=\"float: left;width: 10%;\"><a href=\"https://twitter.com/statuses/{{tweet.screen_name}}\" target=\"_blank\"><img class=\"auto-option-img\" src=\"{{tweet.profile_image_url}}\" style=\"height:35px; width:35px;\"></a></div>\n            <div style=\"float: left;width: 90%;\">\n              <!-- <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div> -->\n              <ul style=\"list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;\">\n                <li class=\"tweet-name\"><a href=\"https://twitter.com/statuses/{{tweet.screen_name}}\" target=\"_blank\">{{tweet.name}}</a></li>\n                <li class=\"tweet-screen-name\"><a href=\"https://twitter.com/statuses/{{tweet.screen_name}}\" target=\"_blank\">@{{tweet.screen_name}}</a></li>\n                <li class=\"tweet-text\"><a href=\"https://twitter.com/statuses/{{tweet.id_str}}\" target=\"_blank\">{{tweet.tweet_text}}</a></li>\n                <li class=\"tweet-screen-name\">{{tweet.tweet_date}}</li>\n              </ul>\n              <div></div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n    <!---------------------------tweets popup----------------------->\n  </div>\n</div>\n"
+
+/***/ }),
+
+/***/ "./src/app/twitter/components/twitter/twitter.component.ts":
+/*!*****************************************************************!*\
+  !*** ./src/app/twitter/components/twitter/twitter.component.ts ***!
+  \*****************************************************************/
+/*! exports provided: TwitterComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TwitterComponent", function() { return TwitterComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _services_twitter_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../services/twitter.service */ "./src/app/twitter/services/twitter.service.ts");
+/* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+
+var TwitterComponent = /** @class */ (function () {
+    function TwitterComponent(twitterService, common) {
+        this.twitterService = twitterService;
+        this.common = common;
+        this.fromDate = "";
+        this.options = [];
+        this.twitterHandler = "";
+        this.showTweets = false;
+        this.showTweetsLoader = false;
+        this.toDate = "";
+        this.toDateMax = new Date();
+        this.fromDateMax = new Date(this.toDateMax.getMonth() - 1); //set 1 month previous date
+        this.recent_tweets = [];
+    }
+    // recent_tweets_checkboxes = [];
+    TwitterComponent.prototype.ngOnInit = function () {
+    };
+    //on key up update autocomplete results
+    TwitterComponent.prototype.showTwitterOptions = function (e) {
+        var _this = this;
+        this.options = [];
+        if (e.target.value.trim() && e.target.value.trim().length > 3) {
+            var data = {};
+            data['twitter_section'] = true;
+            data['autocomplete_flag'] = true;
+            data['screen_name'] = "QUERY";
+            this.twitterService.sendOptionRequest(data);
+            if (this.getOptionsSubscription) {
+                this.getOptionsSubscription.unsubscribe();
+            }
+            this.getOptionsSubscription = this.twitterService.getOptions().subscribe(function (msg) {
+                // console.log("dddd", msg);
+                if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.autocomplete_results)) {
+                    _this.options = msg.autocomplete_results;
+                }
+            });
+        }
+    };
+    //show extracted result
+    TwitterComponent.prototype.extractResult = function () {
+        var _this = this;
+        this.recent_tweets = [];
+        var data = {};
+        data['twitter_section'] = true;
+        data['screen_name'] = this.twitterHandler;
+        data['start_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.fromDate).format("DD/MM/YYYY");
+        data['end_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.toDate).format("DD/MM/YYYY");
+        this.twitterService.sendOptionRequest(data);
+        this.showTweets = true;
+        this.showTweetsLoader = true;
+        //get tweets
+        if (this.getOptionsSubscription) {
+            this.getOptionsSubscription.unsubscribe();
+        }
+        this.getOptionsSubscription = this.twitterService.getOptions().subscribe(function (msg) {
+            // console.log("dddd", msg);
+            _this.showTweetsLoader = false;
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.recent_tweets)) {
+                _this.recent_tweets = msg.recent_tweets;
+            }
+        });
+    };
+    //close tweets popup
+    TwitterComponent.prototype.hidePopup = function () {
+        this.showTweets = false;
+    };
+    TwitterComponent.prototype.checkStatus = function (e) {
+        console.log("status", e);
+    };
+    TwitterComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-twitter',
+            template: __webpack_require__(/*! ./twitter.component.html */ "./src/app/twitter/components/twitter/twitter.component.html"),
+            styles: [__webpack_require__(/*! ./twitter.component.css */ "./src/app/twitter/components/twitter/twitter.component.css")]
+        }),
+        __metadata("design:paramtypes", [_services_twitter_service__WEBPACK_IMPORTED_MODULE_1__["TwitterService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"]])
+    ], TwitterComponent);
+    return TwitterComponent;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/services/twitter.service.ts":
+/*!*****************************************************!*\
+  !*** ./src/app/twitter/services/twitter.service.ts ***!
+  \*****************************************************/
+/*! exports provided: TwitterService */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TwitterService", function() { return TwitterService; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var ngx_socket_io__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ngx-socket-io */ "./node_modules/ngx-socket-io/index.js");
+/* harmony import */ var rxjs_operators__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! rxjs/operators */ "./node_modules/rxjs/_esm5/operators/index.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+var TwitterService = /** @class */ (function () {
+    function TwitterService(socket) {
+        this.socket = socket;
+    }
+    TwitterService.prototype.sendOptionRequest = function (query) {
+        this.socket.emit("competition_view_correction", query);
+    };
+    TwitterService.prototype.getOptions = function () {
+        return this.socket
+            .fromEvent("competition_view_correction_to_ui")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    TwitterService = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Injectable"])({
+            providedIn: 'root'
+        }),
+        __metadata("design:paramtypes", [ngx_socket_io__WEBPACK_IMPORTED_MODULE_1__["Socket"]])
+    ], TwitterService);
+    return TwitterService;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/twitter-routing.module.ts":
+/*!***************************************************!*\
+  !*** ./src/app/twitter/twitter-routing.module.ts ***!
+  \***************************************************/
+/*! exports provided: TwitterRoutingModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TwitterRoutingModule", function() { return TwitterRoutingModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
+/* harmony import */ var _components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/twitter/twitter.component */ "./src/app/twitter/components/twitter/twitter.component.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+
+var routes = [
+    { path: "twitter", component: _components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_4__["TwitterComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
+];
+var TwitterRoutingModule = /** @class */ (function () {
+    function TwitterRoutingModule() {
+    }
+    TwitterRoutingModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"].forRoot(routes, { useHash: true })
+            ],
+            exports: [_angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"]],
+            declarations: []
+        })
+    ], TwitterRoutingModule);
+    return TwitterRoutingModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/twitter.module.ts":
+/*!*******************************************!*\
+  !*** ./src/app/twitter/twitter.module.ts ***!
+  \*******************************************/
+/*! exports provided: TwitterModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TwitterModule", function() { return TwitterModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _twitter_routing_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./twitter-routing.module */ "./src/app/twitter/twitter-routing.module.ts");
+/* harmony import */ var _components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/twitter/twitter.component */ "./src/app/twitter/components/twitter/twitter.component.ts");
+/* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
+/* harmony import */ var _angular_material_autocomplete__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/autocomplete */ "./node_modules/@angular/material/esm5/autocomplete.es5.js");
+/* harmony import */ var _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/material/datepicker */ "./node_modules/@angular/material/esm5/datepicker.es5.js");
+/* harmony import */ var _angular_material_input__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @angular/material/input */ "./node_modules/@angular/material/esm5/input.es5.js");
+/* harmony import */ var _angular_material_core__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/material/core */ "./node_modules/@angular/material/esm5/core.es5.js");
+/* harmony import */ var _angular_material__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @angular/material */ "./node_modules/@angular/material/esm5/material.es5.js");
+/* harmony import */ var _components_twitter_date_format__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./components/twitter/date-format */ "./src/app/twitter/components/twitter/date-format.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+
+
+
+
+
+
+
+
+
+var TwitterModule = /** @class */ (function () {
+    function TwitterModule(dateAdapter) {
+        this.dateAdapter = dateAdapter;
+        dateAdapter.setLocale('en-in'); // DD/MM/YYYY
+    }
+    TwitterModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _twitter_routing_module__WEBPACK_IMPORTED_MODULE_2__["TwitterRoutingModule"],
+                ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__["SuiModule"],
+                _angular_forms__WEBPACK_IMPORTED_MODULE_5__["FormsModule"],
+                _angular_material_autocomplete__WEBPACK_IMPORTED_MODULE_6__["MatAutocompleteModule"],
+                _angular_material_input__WEBPACK_IMPORTED_MODULE_8__["MatInputModule"],
+                _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_7__["MatDatepickerModule"],
+                _angular_material_core__WEBPACK_IMPORTED_MODULE_9__["MatNativeDateModule"]
+            ],
+            declarations: [_components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_3__["TwitterComponent"]],
+            providers: [
+                { provide: _angular_material__WEBPACK_IMPORTED_MODULE_10__["DateAdapter"], useClass: _components_twitter_date_format__WEBPACK_IMPORTED_MODULE_11__["DateFormat"] },
+            ],
+        }),
+        __metadata("design:paramtypes", [_angular_material__WEBPACK_IMPORTED_MODULE_10__["DateAdapter"]])
+    ], TwitterModule);
+    return TwitterModule;
 }());
 
 

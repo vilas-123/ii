@@ -1,5 +1,5 @@
 
-<div class="w-100">
+<div class="w-100"> 
 
   <!-- <modal id="custom-modal-1">
       <div class="modal">
@@ -60,15 +60,15 @@
   </modal> -->
 
   <div class=""  id="container">
-    <!-- <div class="ui active dimmer" *ngIf="mainLoader">
-        <div class="ui text loader">Loading</div>
-    </div> -->
+    <div class="ui active dimmer" *ngIf="tableLoader">
+        <div class="ui text loader">Uploading File...</div>
+    </div>
     <div class="" id="custom-padd" #relationshipTagTag>
-    <div class="" [ngClass]="{loading: tableLoader}">
+    <div class="">
       <div class="close pointer color-fff absolute top-right" style="right: 1rem;" (click)="hideMailerPopup()" style="display:none;">&times;</div>
       <div class="card-header color-fff head-common-padd pull-left"><span class="color-light-red" style="padding-bottom: 15px;display: inline-block;">Upload Excel</span></div>
 
-      <div class="w-100 pull-left"  style="margin:0px 0 30px">
+      <div class="w-100 pull-left"  style="margin:0px 0 30px" *ngIf="showUpload">
           <!-- <div class="mailerHead pull-left">Sent to</div> -->
           <div class="mailer-headlist-section w-100 pull-left">
               <div class="half-col Senttoblock" style="width: 80%;">
@@ -84,15 +84,15 @@
                   </div>
 
               </div>
-              <button class="ui button headCustomBtn addbtn pointer ng-star-inserted" (click)="uploadFile()" [disabled]="disableSubmit" style="padding: 10px 18px !important;">Upload</button>
+              <button class="ui button headCustomBtn addbtn pointer ng-star-inserted" (click)="uploadFile()" [disabled]="disableSubmit" style="padding: 9px 18px !important;margin-top: 5px !important;">Upload</button>
           </div>
             <span style="color:#e41111;" *ngIf="showErrorMsg">Invalid File</span>
       </div>
 
       <div class="w-100 pull-left" style="padding-bottom: 15px;" *ngIf="!showEmail">
         <div class="mailerHead pull-left">Sample File Format</div>
-        <div class="mailer-headlist-section w-100 pull-left">
-          <table style="width:40%; border-collapse: collapse;text-align: center;" border="1" id="dummy-table">
+        <div class="mailer-headlist-section w-100 pull-left" style="padding-top: 15px;">
+          <!-- <table style="width:35%; border-collapse: collapse;text-align: center;" border="1" id="dummy-table">
             <tr>
               <th>Account ID</th>
               <th>Account Name</th>
@@ -105,16 +105,36 @@
             	<td></td>
               <td></td>
             </tr>
-          </table>
+          </table> -->
+          <img src="../../../../assets/images/sample_excel.png">
         </div>
       </div>
 
-      <div class="w-100 pull-left" *ngIf="showEmail">
+      <div class="w-100 pull-left" *ngIf="showEmail" [formGroup]="emailForm">
           <div class="mailerHead w-100 pull-left">Recipient Email</div>
           <div class="mailer-headlist-section w-100 pull-left">
             <ul class="mailer-headlist w-100 pull-left">
               <li class="w-100 pull-left">
-                  <input type="text" [(ngModel)]="emailText" style="border: 0!important;border-bottom: 1px solid #c7c7c7 !important;width: 80%;margin-left: 10px;" placeholder="Enter your email id*"/>
+                  <!-- <input type="text" [(ngModel)]="emailText" style="border: 0!important;border-bottom: 1px solid #c7c7c7 !important;width: 80%;margin-left: 10px;" placeholder="Enter your email id*"/> -->
+
+                  <mat-form-field class="example-chip-list relative w-100">
+                      <mat-chip-list #chipList1>
+                        <mat-chip *ngFor="let email of to_email" [selectable]="selectable"
+                                 [removable]="removable" (removed)="to_remove(email)">
+                          {{email}}
+                          <div matChipRemove *ngIf="removable" class="close pointer ChipRemove relative">×</div>
+                        </mat-chip>
+                        <input formControlName="toEmail" placeholder=""
+                               [matChipInputFor]="chipList1"
+                               [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                               [matChipInputAddOnBlur]="addOnBlur"
+                               (matChipInputTokenEnd)="to_add($event)">
+
+                          <mat-error *ngIf="emailForm.controls['toEmail'].invalid && (emailForm.controls['toEmail'].dirty || emailForm.controls['toEmail'].touched)">Please enter valid email.</mat-error>
+                      </mat-chip-list>
+                    </mat-form-field>
+
+
               </li>
             </ul>
           </div>
@@ -139,7 +159,7 @@
             </div>
           </div>
 
-          <button class="ui button pull-left SaveandPreviewbtn addbtn" (click)="submitEmail()" [disabled]="(emailText.length == 0)" *ngIf="showEmail">Save</button>
+          <button class="ui button pull-left SaveandPreviewbtn addbtn" (click)="submitEmail()" [disabled]="(to_email.length == 0)" *ngIf="showEmail">Save</button>
 
       </div>
     </div>

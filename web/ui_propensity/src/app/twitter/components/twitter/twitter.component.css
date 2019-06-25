@@ -1,0 +1,104 @@
+.main-menu{
+  width: 100%;
+}
+
+.main-menu-items{
+  border-bottom: 2px solid #72638a;
+}
+
+.ui.secondary.pointing.menu .active.item{
+  border-color: #a08cf6 !important;
+  border-width: 3px;
+  font-weight: 700 !important;
+  color: #fff !important;
+}
+
+.ui.menu .item{
+  color: #fff !important;
+}
+
+.ui.segment{
+  margin-top: 30px;
+  opacity: 1;
+}
+
+.twitter-form-input{
+  border: 0!important;
+  border-bottom: 1px solid #c7c7c7 !important;
+  width: 40%;
+  background-color: transparent;
+  padding-bottom: 8px;
+  color: #fff;
+}
+
+.twitter-form-input::placeholder{
+  color: #aba7b6;
+}
+
+.twitter-auto-options{
+  position: relative;
+}
+
+.auto-option-label{
+  font-family: "Lato,'Helvetica Neue',Arial,Helvetica,sans-serif";
+  position: absolute;
+  line-height: 20px;
+  font-weight: 800;
+  top: 0px;
+}
+
+.auto-option-img{
+  height: 29px;
+  width: 29px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.auto-option-name{
+  font-family: "Lato,'Helvetica Neue',Arial,Helvetica,sans-serif";
+  position: absolute;
+  line-height: 28px;
+  top: 17px;
+}
+
+.option-verified{
+  width: 25px;
+  height: 17px;
+  padding-top: 2px;
+}
+
+.tweet-name{
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 13px;
+}
+
+.tweet-screen-name{
+  color: #8e8989;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tweet-text{
+  font-size: 14px;
+  line-height: 20px;
+  color: #000;
+}
+
+.tweet-text a{
+  color: #000;
+}
+
+.tweet-screen-name a{
+  color: #8e8989;
+}
+
+.tweet-name a{
+  color: #333;
+}
+
+.tweet-list-div{
+  width: 100%;
+  clear:both;
+  padding-top: 20px;
+}

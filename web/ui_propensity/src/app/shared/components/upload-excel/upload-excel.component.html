@@ -1,5 +1,5 @@
 
-<div class="w-100"> 
+<div class="w-100">
 
   <!-- <modal id="custom-modal-1">
       <div class="modal">
@@ -68,7 +68,8 @@
       <div class="close pointer color-fff absolute top-right" style="right: 1rem;" (click)="hideMailerPopup()" style="display:none;">&times;</div>
       <div class="card-header color-fff head-common-padd pull-left"><span class="color-light-red" style="padding-bottom: 15px;display: inline-block;">Upload Excel</span></div>
 
-      <div class="w-100 pull-left"  style="margin:0px 0 30px" *ngIf="showUpload">
+      <!-- <div class="w-100 pull-left"  style="margin:0px 0 30px" *ngIf="showUpload"> -->
+      <div class="w-100 pull-left"  style="margin:0px 0 30px">
           <!-- <div class="mailerHead pull-left">Sent to</div> -->
           <div class="mailer-headlist-section w-100 pull-left">
               <div class="half-col Senttoblock" style="width: 80%;">
@@ -76,8 +77,8 @@
                   <!-- <input type="file" #file (change)="onFileChange($event)"/> -->
 
                   <div class="file-upload">
-                    <div class="file-select">
-                      <div class="file-select-button" id="fileName">Choose File</div>
+                    <div class="file-select" [ngClass]="{disable: !showUpload}">
+                      <div class="file-select-button" id="fileName" [ngClass]="{disable: !showUpload}">Choose File</div>
                       <div class="file-select-name" id="noFile">{{fileName}}</div>
                       <input type="file" name="chooseFile" id="chooseFile" (change)="onFileChange($event)" #chooseFile>
                     </div>

@@ -52,15 +52,16 @@ class IO_Operation(object):
             data_to_send["data"] = {
                 "request_type" : "data_status",
                 "data_status" : diary["status"],
-                "email_id" : diary["email"],
-                "unique_id" : diary["unique_id"],
-                "sheets_in_report" : ["Firmographics Data",
-                                      "ICT Breakdown Details",
-                                      "ICP Products Details",
-                                      "Opportunities Details",
-                                      "Vendor Details",
-                                      "Relationship Summary Details"]
-                                     }
+                "email_id" : [diary["email"]],
+                "unique_id" : diary["unique_id"]
+                }
+            if diary["status"].lower() == "valid":
+                data_to_send["data"]["sheets_in_report"] = ["Firmographics Data",
+                    "ICT Breakdown Details",
+                    "ICP Products Details",
+                    "Opportunities Details",
+                    "Vendor Details",
+                    "Relationship Summary Details"]
         self.uiEmits(instant,data_to_send)
 
     def storeData(self,instant,diary,data_to_mongo):
@@ -244,7 +245,7 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
             "user_id" : diary["user_id"],
             "unique_id" : diary["unique_id"],
             "user_email" : diary["email"],
-            "recipient_email" : diary["email"],
+            "recipient_email" : [diary["email"]],
             "username" : diary["username"],
             "socket_id" : instant["socket_id"],
             "timestamp": diary["timestamp"],
@@ -307,7 +308,7 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
             "user_id" : diary["user_id"],
             "unique_id" : diary["unique_id"],
             "user_email" : diary["email"],
-            "recipient_email" : diary["email"],
+            "recipient_email" : [diary["email"]],
             "username" : diary["username"],
             "socket_id" : instant["socket_id"],
             "timestamp": diary["timestamp"],

@@ -117,10 +117,12 @@ class CoverageExcelEmail(object):
 
     def ExcelInterface(self,g_j,g_d):
         excel_sheet = json.loads(g_d.data)
-        print "Coverage Excel Request.........."
+        email_id_list = excel_sheet.get('recipient_email',[])
+        excel_sheet_path = excel_sheet.get('path','')
+        print "Coverage Excel Request..........",email_id_list
         self.login()
         try:
-            for email_id,excel_sheet_path in excel_sheet.items():
+            for email_id in email_id_list:
                 miss_excel = True
                 if excel_sheet_path:
                     text = self.mailStructure(email_id,excel_sheet_path)

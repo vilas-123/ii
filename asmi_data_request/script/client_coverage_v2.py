@@ -36,7 +36,7 @@ class CoverageWorker(object):
                     "user_type": "analyst",
                     "channel": "excel_interface",
                     "uId": instant["socket_id"],
-                    "email_id": mongo_data["recipient_email"],
+                    "email_id": mongo_data["user_email"],
                     "timestamp": mongo_data["timestamp"],
                     "coverage_unique_id": mongo_data["unique_id"],
                     "unique_id": mongo_data["unique_id"] + "__" + str(index),
@@ -59,6 +59,7 @@ class CoverageWorker(object):
 
     def get_pending_jobs(self,log=False):
         job_threshold = 15
+        #'tata_finance','tata_overview','propensity_marketing_view','swot_strategy','tata_recent_development', 'tata_geographic'
         ignore_jobs = ['excel_email_responder','emailer_worker','client_coverage','asmi_data_request','tatacomm_initial_msg_worker','lsi_wmd_worker_sharepoint','tata_heatmap_accumulator','tata_ppt','refill_tabs','tata_login_request', "tata_research_tab_reciever","save_raw_data_discover", "tata_product_accumulator"]
         status_response = filter(lambda x: x['task'] not in ignore_jobs and x['queued'], list(self.gearman_admin_client.get_status()))
         sel_status_response = filter(lambda x: x['task'] in ["kable_login"] and x['queued'], list(self.gearman_admin_client.get_status()))

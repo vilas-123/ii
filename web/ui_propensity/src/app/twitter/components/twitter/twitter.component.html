@@ -36,7 +36,7 @@
             <input matInput [matDatepicker]="fromPicker" placeholder="From" class="twitter-form-input" style="margin-left: 2%;width:15%;" readonly (click)="fromPicker.open()" [(ngModel)]="fromDate" [max]="toDate">
             <mat-datepicker #fromPicker></mat-datepicker>
 
-            <input matInput [matDatepicker]="toPicker" placeholder="To" class="twitter-form-input" style="margin-left: 2%;width:15%;margin-right: 5%;" readonly (click)="toPicker.open()" [(ngModel)]="toDate" [max]="toDateMax">
+            <input matInput [matDatepicker]="toPicker" placeholder="To" class="twitter-form-input" style="margin-left: 2%;width:15%;margin-right: 5%;" readonly (click)="toPicker.open()" [(ngModel)]="toDate" [max]="toDateMax" [min]="fromDate">
             <mat-datepicker #toPicker></mat-datepicker>
 
             <button class="ui button headCustomBtn" style="padding: 8px 26px !important;" (click)="extractResult()" [disabled]="((twitterHandler == '') || (fromDate == '') || (toDate == ''))">Exract</button>

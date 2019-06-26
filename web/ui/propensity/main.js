@@ -1012,12 +1012,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var ng2_truncate__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ng2-truncate */ "./node_modules/ng2-truncate/dist/index.js");
 /* harmony import */ var _marketing_view_marketing_view_module__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./marketing-view/marketing-view.module */ "./src/app/marketing-view/marketing-view.module.ts");
 /* harmony import */ var _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./competitor-analysis/competitor-analysis.module */ "./src/app/competitor-analysis/competitor-analysis.module.ts");
+/* harmony import */ var _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./twitter/twitter.module */ "./src/app/twitter/twitter.module.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+
 
 
 
@@ -1060,7 +1062,8 @@ var AppModule = /** @class */ (function () {
                 _propensity_propensity_module__WEBPACK_IMPORTED_MODULE_14__["PropensityModule"],
                 ng2_truncate__WEBPACK_IMPORTED_MODULE_15__["TruncateModule"],
                 _marketing_view_marketing_view_module__WEBPACK_IMPORTED_MODULE_16__["MarketingViewModule"],
-                _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__["CompetitorAnalysisModule"]
+                _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__["CompetitorAnalysisModule"],
+                _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__["TwitterModule"]
             ],
             providers: [],
             bootstrap: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"]]
@@ -8803,7 +8806,7 @@ module.exports = "table.account-enriched {\n  border-collapse: collapse;\n  widt
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\">Smart Campaign List Builder</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\">Competitor Analysis</a>\n\n\n              <!-- <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" style=\"margin-left: 15px;\">\n                Upload Excel\n              </button> -->\n              <!-- <button [ngClass]=\"mainBtnClases\" (click)=\"uploadExcel()\">\n                Account Enrichment\n              </button> -->\n\n              <div class=\"pull-right user-detail\">\n                <ng-template let-popup #popupTemplate>\n                  <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                    <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                  </div>\n\n                  <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                  <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                  <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                    <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                      <div *ngFor=\"let item of tableData; let i=index;\">\n                        <table class=\"account-enriched\">\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td><span class=\"dot\"></span></td>\n                            <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                            <td class=\"gray-title\">DATE</td>\n                            <td class=\"gray-title\">STATUS</td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                            <td>{{item.date}}</td>\n                            <td>{{item.task_status}}</td>\n                          </tr>\n                        </table>\n                      </div>\n                  </div>\n                  </div>\n                </ng-template>\n                <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                  Account Enrichment\n                </button>\n              </div>\n\n\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<!-- <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->\n"
+module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\">Smart Campaign List Builder</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\">Competitor Analysis</a>\n\n\n              <!-- <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" style=\"margin-left: 15px;\">\n                Upload Excel\n              </button> -->\n              <!-- <button [ngClass]=\"mainBtnClases\" (click)=\"uploadExcel()\">\n                Account Enrichment\n              </button> -->\n\n              <div class=\"pull-right user-detail\">\n                <ng-template let-popup #popupTemplate>\n\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                  <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                    <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                  </div>\n\n                  <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                  <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                  <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                    <!-- <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div> -->\n                      <div *ngFor=\"let item of tableData; let i=index;\">\n                        <table class=\"account-enriched\">\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td><span class=\"dot\"></span></td>\n                            <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                            <td class=\"gray-title\">DATE</td>\n                            <td class=\"gray-title\">STATUS</td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                            <td>{{item.date}}</td>\n                            <td>{{item.task_status}}</td>\n                          </tr>\n                        </table>\n                      </div>\n                  </div>\n                  </div>\n                </ng-template>\n                <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                  Account Enrichment\n                </button>\n              </div>\n\n\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<!-- <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->\n"
 
 /***/ }),
 
@@ -10797,7 +10800,7 @@ module.exports = "table#dummy-table tbody tr td{\n  background-color: #9d9797;\n
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "\n<div class=\"w-100\">\n\n  <!-- <modal id=\"custom-modal-1\">\n      <div class=\"modal\">\n\n          <div class=\"comanyinfo-section w-100\">\n            <div class=\"ui doubling stackable grid container\"  id=\"container\">\n              <div class=\"sixteen wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\" #relationshipTagTag>\n                <div class=\"ui segment h-100 white-bg in\" style=\"margin-top: 9%;\">\n                  <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Edit Emailer</span></div>\n                  <button class=\"ui button pull-right SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(emailText.length == 0)\">Save</button>\n                  <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n\n\n                    <div class=\"mailer-headlist-section w-100 pull-left\">\n                      <div class=\"half-col Senttoblock\">\n                        <div class=\"example-chip-list relative w-100\">\n                          <span style=\"font-weight:600;\">Email Id: </span>\n                          <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #2e4eb9 !important;width: 80%;margin-left: 10px;\"/>\n\n                        </div>\n                      </div>\n                    </div>\n\n                    <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report\" style=\"margin-top: 30px;\">\n                      <div class=\"mailerHead w-100 pull-left\">Sheets in Report</div>\n                      <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                        <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                          <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                            <p class=\"checkboxinnertext\">{{row}}</p>\n                          </sui-checkbox>\n                        </div>\n\n                      </div>\n                    </div>\n\n                  </div>\n                </div>\n              </div>\n            </div>\n          </div>\n\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <!-- <modal id=\"custom-modal-2\">\n      <div class=\"modal\">\n          <div class=\"modal-body\">\n\n              <p>\n                  Hiiii\n              </p>\n              <button (click)=\"closeModal('custom-modal-2')\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;\">Close</button>\n              <button (click)=\"submitEmail()\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;margin-right: 10px !important;\">Ok</button>\n          </div>\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <div class=\"\"  id=\"container\">\n    <!-- <div class=\"ui active dimmer\" *ngIf=\"mainLoader\">\n        <div class=\"ui text loader\">Loading</div>\n    </div> -->\n    <div class=\"\" id=\"custom-padd\" #relationshipTagTag>\n    <div class=\"\" [ngClass]=\"{loading: tableLoader}\">\n      <div class=\"close pointer color-fff absolute top-right\" style=\"right: 1rem;\" (click)=\"hideMailerPopup()\" style=\"display:none;\">&times;</div>\n      <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Upload Excel</span></div>\n\n      <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n          <!-- <div class=\"mailerHead pull-left\">Sent to</div> -->\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n              <div class=\"half-col Senttoblock\" style=\"width: 80%;\">\n                  <!-- <button (click)=\"file.click()\" color=\"accent\">Upload a file</button> -->\n                  <!-- <input type=\"file\" #file (change)=\"onFileChange($event)\"/> -->\n\n                  <div class=\"file-upload\">\n                    <div class=\"file-select\">\n                      <div class=\"file-select-button\" id=\"fileName\">Choose File</div>\n                      <div class=\"file-select-name\" id=\"noFile\">{{fileName}}</div>\n                      <input type=\"file\" name=\"chooseFile\" id=\"chooseFile\" (change)=\"onFileChange($event)\" #chooseFile>\n                    </div>\n                  </div>\n\n              </div>\n              <button class=\"ui button headCustomBtn addbtn pointer ng-star-inserted\" (click)=\"uploadFile()\" [disabled]=\"disableSubmit\" style=\"padding: 10px 18px !important;\">Upload</button>\n          </div>\n            <span style=\"color:#e41111;\" *ngIf=\"showErrorMsg\">Invalid File</span>\n      </div>\n\n      <div class=\"w-100 pull-left\" style=\"padding-bottom: 15px;\" *ngIf=\"!showEmail\">\n        <div class=\"mailerHead pull-left\">Sample File Format</div>\n        <div class=\"mailer-headlist-section w-100 pull-left\">\n          <table style=\"width:40%; border-collapse: collapse;text-align: center;\" border=\"1\" id=\"dummy-table\">\n            <tr>\n              <th>Account ID</th>\n              <th>Account Name</th>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n          </table>\n        </div>\n      </div>\n\n      <div class=\"w-100 pull-left\" *ngIf=\"showEmail\">\n          <div class=\"mailerHead w-100 pull-left\">Recipient Email</div>\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n            <ul class=\"mailer-headlist w-100 pull-left\">\n              <li class=\"w-100 pull-left\">\n                  <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #c7c7c7 !important;width: 80%;margin-left: 10px;\" placeholder=\"Enter your email id*\"/>\n              </li>\n            </ul>\n          </div>\n        </div>\n\n        <div class=\"w-100 pull-left\">\n\n            <div class=\"mailer-headlist-section w-100 pull-left\">\n              <!--------------selected widgets-------------->\n              <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report.length\" style=\"margin-top: 30px;\">\n                <div class=\"mailerHead w-100 pull-left\">Select Data Type for Extraction</div>\n                <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                  <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                    <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                      <p class=\"checkboxinnertext\">{{row}}</p>\n                    </sui-checkbox>\n                  </div>\n\n                </div>\n              </div>\n\n            </div>\n          </div>\n\n          <button class=\"ui button pull-left SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(emailText.length == 0)\" *ngIf=\"showEmail\">Save</button>\n\n      </div>\n    </div>\n  </div>\n\n\n\n</div>\n"
+module.exports = "\n<div class=\"w-100\"> \n\n  <!-- <modal id=\"custom-modal-1\">\n      <div class=\"modal\">\n\n          <div class=\"comanyinfo-section w-100\">\n            <div class=\"ui doubling stackable grid container\"  id=\"container\">\n              <div class=\"sixteen wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\" #relationshipTagTag>\n                <div class=\"ui segment h-100 white-bg in\" style=\"margin-top: 9%;\">\n                  <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Edit Emailer</span></div>\n                  <button class=\"ui button pull-right SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(emailText.length == 0)\">Save</button>\n                  <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n\n\n                    <div class=\"mailer-headlist-section w-100 pull-left\">\n                      <div class=\"half-col Senttoblock\">\n                        <div class=\"example-chip-list relative w-100\">\n                          <span style=\"font-weight:600;\">Email Id: </span>\n                          <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #2e4eb9 !important;width: 80%;margin-left: 10px;\"/>\n\n                        </div>\n                      </div>\n                    </div>\n\n                    <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report\" style=\"margin-top: 30px;\">\n                      <div class=\"mailerHead w-100 pull-left\">Sheets in Report</div>\n                      <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                        <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                          <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                            <p class=\"checkboxinnertext\">{{row}}</p>\n                          </sui-checkbox>\n                        </div>\n\n                      </div>\n                    </div>\n\n                  </div>\n                </div>\n              </div>\n            </div>\n          </div>\n\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <!-- <modal id=\"custom-modal-2\">\n      <div class=\"modal\">\n          <div class=\"modal-body\">\n\n              <p>\n                  Hiiii\n              </p>\n              <button (click)=\"closeModal('custom-modal-2')\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;\">Close</button>\n              <button (click)=\"submitEmail()\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;margin-right: 10px !important;\">Ok</button>\n          </div>\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <div class=\"\"  id=\"container\">\n    <div class=\"ui active dimmer\" *ngIf=\"tableLoader\">\n        <div class=\"ui text loader\">Uploading File...</div>\n    </div>\n    <div class=\"\" id=\"custom-padd\" #relationshipTagTag>\n    <div class=\"\">\n      <div class=\"close pointer color-fff absolute top-right\" style=\"right: 1rem;\" (click)=\"hideMailerPopup()\" style=\"display:none;\">&times;</div>\n      <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Upload Excel</span></div>\n\n      <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\" *ngIf=\"showUpload\">\n          <!-- <div class=\"mailerHead pull-left\">Sent to</div> -->\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n              <div class=\"half-col Senttoblock\" style=\"width: 80%;\">\n                  <!-- <button (click)=\"file.click()\" color=\"accent\">Upload a file</button> -->\n                  <!-- <input type=\"file\" #file (change)=\"onFileChange($event)\"/> -->\n\n                  <div class=\"file-upload\">\n                    <div class=\"file-select\">\n                      <div class=\"file-select-button\" id=\"fileName\">Choose File</div>\n                      <div class=\"file-select-name\" id=\"noFile\">{{fileName}}</div>\n                      <input type=\"file\" name=\"chooseFile\" id=\"chooseFile\" (change)=\"onFileChange($event)\" #chooseFile>\n                    </div>\n                  </div>\n\n              </div>\n              <button class=\"ui button headCustomBtn addbtn pointer ng-star-inserted\" (click)=\"uploadFile()\" [disabled]=\"disableSubmit\" style=\"padding: 9px 18px !important;margin-top: 5px !important;\">Upload</button>\n          </div>\n            <span style=\"color:#e41111;\" *ngIf=\"showErrorMsg\">Invalid File</span>\n      </div>\n\n      <div class=\"w-100 pull-left\" style=\"padding-bottom: 15px;\" *ngIf=\"!showEmail\">\n        <div class=\"mailerHead pull-left\">Sample File Format</div>\n        <div class=\"mailer-headlist-section w-100 pull-left\" style=\"padding-top: 15px;\">\n          <!-- <table style=\"width:35%; border-collapse: collapse;text-align: center;\" border=\"1\" id=\"dummy-table\">\n            <tr>\n              <th>Account ID</th>\n              <th>Account Name</th>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n          </table> -->\n          <img src=\"../../../../assets/images/sample_excel.png\">\n        </div>\n      </div>\n\n      <div class=\"w-100 pull-left\" *ngIf=\"showEmail\" [formGroup]=\"emailForm\">\n          <div class=\"mailerHead w-100 pull-left\">Recipient Email</div>\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n            <ul class=\"mailer-headlist w-100 pull-left\">\n              <li class=\"w-100 pull-left\">\n                  <!-- <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #c7c7c7 !important;width: 80%;margin-left: 10px;\" placeholder=\"Enter your email id*\"/> -->\n\n                  <mat-form-field class=\"example-chip-list relative w-100\">\n                      <mat-chip-list #chipList1>\n                        <mat-chip *ngFor=\"let email of to_email\" [selectable]=\"selectable\"\n                                 [removable]=\"removable\" (removed)=\"to_remove(email)\">\n                          {{email}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer ChipRemove relative\">×</div>\n                        </mat-chip>\n                        <input formControlName=\"toEmail\" placeholder=\"\"\n                               [matChipInputFor]=\"chipList1\"\n                               [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                               [matChipInputAddOnBlur]=\"addOnBlur\"\n                               (matChipInputTokenEnd)=\"to_add($event)\">\n\n                          <mat-error *ngIf=\"emailForm.controls['toEmail'].invalid && (emailForm.controls['toEmail'].dirty || emailForm.controls['toEmail'].touched)\">Please enter valid email.</mat-error>\n                      </mat-chip-list>\n                    </mat-form-field>\n\n\n              </li>\n            </ul>\n          </div>\n        </div>\n\n        <div class=\"w-100 pull-left\">\n\n            <div class=\"mailer-headlist-section w-100 pull-left\">\n              <!--------------selected widgets-------------->\n              <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report.length\" style=\"margin-top: 30px;\">\n                <div class=\"mailerHead w-100 pull-left\">Select Data Type for Extraction</div>\n                <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                  <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                    <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                      <p class=\"checkboxinnertext\">{{row}}</p>\n                    </sui-checkbox>\n                  </div>\n\n                </div>\n              </div>\n\n            </div>\n          </div>\n\n          <button class=\"ui button pull-left SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(to_email.length == 0)\" *ngIf=\"showEmail\">Save</button>\n\n      </div>\n    </div>\n  </div>\n\n\n\n</div>\n"
 
 /***/ }),
 
@@ -10816,7 +10819,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
 /* harmony import */ var _modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../modal-popup/modal-popup.component */ "./src/app/shared/components/modal-popup/modal-popup.component.ts");
 /* harmony import */ var _services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../services/modal-service/modal.service */ "./src/app/shared/services/modal-service/modal.service.ts");
-/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
+/* harmony import */ var _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/cdk/keycodes */ "./node_modules/@angular/cdk/esm5/keycodes.es5.js");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -10833,6 +10837,9 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+// import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
+
+
 
 var UploadExcelComponent = /** @class */ (function () {
     function UploadExcelComponent(common, opService, modalService, fb) {
@@ -10845,7 +10852,7 @@ var UploadExcelComponent = /** @class */ (function () {
         this.excelTypeFlag = false;
         this.fileExt = 'xls, xlsx';
         this.fileName = "No file chosen....";
-        this.tableLoader = true;
+        this.tableLoader = false;
         this.tableData = [];
         this.showErrorMsg = false;
         this.emailText = "";
@@ -10853,7 +10860,11 @@ var UploadExcelComponent = /** @class */ (function () {
         this.disableSubmit = true;
         this.sheets_in_report = [];
         this.widgetsValue = [];
-        this.showEmail = false;
+        this.showEmail = false; //show/hide email part
+        this.showUpload = true; //show/hide upload file part
+        this.to_email = [];
+        this.removable = true;
+        this.separatorKeysCodes = [_angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_5__["ENTER"], _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_5__["COMMA"]];
     }
     UploadExcelComponent.prototype.onFileChange = function (event) {
         // console.log("gdgd", event.target.files)
@@ -10883,10 +10894,12 @@ var UploadExcelComponent = /** @class */ (function () {
         }
     };
     UploadExcelComponent.prototype.submitEmail = function () {
+        this.fileName = "No file chosen....";
         var sendFileName = (this.fileName == "No file chosen....") ? "" : this.fileName;
         var uploaded_sheets_arr = [];
         uploaded_sheets_arr = this.getFilterData(this.widgetsValue, this.sheets_in_report);
-        this.opService.uploadExcel({ "request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText, "sheets_in_report": uploaded_sheets_arr });
+        // this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText, "sheets_in_report": uploaded_sheets_arr});
+        this.opService.uploadExcel({ "request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.to_email, "sheets_in_report": uploaded_sheets_arr });
         this.hideMailerPopup();
         this.getUploadHistory();
     };
@@ -10907,15 +10920,28 @@ var UploadExcelComponent = /** @class */ (function () {
         this.excelTypeFlag = false;
     };
     UploadExcelComponent.prototype.ngOnInit = function () {
+        this.emailForm = this.fb.group({
+            toEmail: ['', [_angular_forms__WEBPACK_IMPORTED_MODULE_6__["Validators"].required, this.emailValidator()]],
+        });
         this.showEmail = false;
-        this.getUploadHistory();
+        // this.getUploadHistory();
+    };
+    UploadExcelComponent.prototype.emailValidator = function () {
+        return function (control) {
+            var forbidden = control.value;
+            var reg = /^[_a-zA-Z0-9]+(\.[_a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*(\.[a-zA-Z]{2,4})$/;
+            var flag = true;
+            flag = (forbidden == "" || reg.test(forbidden)) ? true : false;
+            return flag ? null : { 'emailValidator': { value: false } };
+        };
     };
     UploadExcelComponent.prototype.getUploadHistory = function () {
         var _this = this;
-        this.tableLoader = true;
         this.opService.uploadExcel({ "request_type": "status", "upload_sheet": "", "uploaded_file_name": "", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime() });
         this.opSubscription = this.opService.getUploadedExcelData().subscribe(function (data) {
             _this.tableLoader = false;
+            _this.showEmail = true;
+            _this.showUpload = false;
             _this.uniqueId = (data.unique_id) ? data.unique_id : "";
             _this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
             // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
@@ -10928,11 +10954,14 @@ var UploadExcelComponent = /** @class */ (function () {
             else if (!_this.common.isEmpty(data) && data.hasOwnProperty('data_status')) {
                 if (data.data_status.toLowerCase() == "valid") {
                     _this.showErrorMsg = false;
-                    _this.emailText = (data.email_id) ? data.email_id : "";
+                    // this.emailText = (data.email_id) ? data.email_id : "";
+                    _this.to_email = (data.email_id) ? data.email_id : [];
                     // this.openModal('custom-modal-1') //open email model
                 }
                 else {
                     _this.showErrorMsg = true;
+                    _this.showEmail = false;
+                    _this.showUpload = true;
                 }
             }
         });
@@ -10987,11 +11016,10 @@ var UploadExcelComponent = /** @class */ (function () {
         this.excelTypeFlag = true;
     };
     UploadExcelComponent.prototype.uploadFile = function () {
+        this.tableLoader = true;
         this.disableSubmit = true;
-        this.showEmail = true;
         this.myInputVariable.nativeElement.value = "";
         this.opService.uploadExcel({ "request_type": "validate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": this.fileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime() });
-        this.fileName = "No file chosen....";
         this.uploadedFile = {};
         this.tableData = [];
         this.getUploadHistory();
@@ -11001,6 +11029,28 @@ var UploadExcelComponent = /** @class */ (function () {
     };
     UploadExcelComponent.prototype.closeModal = function (id) {
         this.modalService.close(id);
+    };
+    //add multiple emails
+    UploadExcelComponent.prototype.to_add = function (event) {
+        var input = event.input;
+        var value = event.value;
+        // Add our to_email
+        if ((value !== '')) {
+            this.to_email.push(value);
+        }
+        // Reset the input value
+        if (input) {
+            input.value = '';
+        }
+    };
+    UploadExcelComponent.prototype.to_remove = function (email) {
+        var index = this.to_email.indexOf(email);
+        if (index >= 0) {
+            this.to_email.splice(index, 1);
+        }
+    };
+    UploadExcelComponent.prototype.checkEmail = function (e) {
+        console.log("gggg", e.target.value);
     };
     __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Output"])(),
@@ -11027,7 +11077,7 @@ var UploadExcelComponent = /** @class */ (function () {
         __metadata("design:paramtypes", [_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"],
             _services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_2__["OpportunitiesService"],
             _services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_4__["ModalService"],
-            _angular_forms__WEBPACK_IMPORTED_MODULE_5__["FormBuilder"]])
+            _angular_forms__WEBPACK_IMPORTED_MODULE_6__["FormBuilder"]])
     ], UploadExcelComponent);
     return UploadExcelComponent;
 }());
@@ -11585,6 +11635,361 @@ var SharedModule = /** @class */ (function () {
         })
     ], SharedModule);
     return SharedModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/components/twitter/date-format.ts":
+/*!***********************************************************!*\
+  !*** ./src/app/twitter/components/twitter/date-format.ts ***!
+  \***********************************************************/
+/*! exports provided: DateFormat */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "DateFormat", function() { return DateFormat; });
+/* harmony import */ var _angular_material__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/material */ "./node_modules/@angular/material/esm5/material.es5.js");
+var __extends = (undefined && undefined.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+
+var SUPPORTS_INTL_API = typeof Intl !== 'undefined';
+var DateFormat = /** @class */ (function (_super) {
+    __extends(DateFormat, _super);
+    function DateFormat() {
+        var _this = _super !== null && _super.apply(this, arguments) || this;
+        _this.useUtcForDisplay = true;
+        return _this;
+    }
+    DateFormat.prototype.parse = function (value) {
+        if ((typeof value === 'string') && (value.indexOf('/') > -1)) {
+            var str = value.split('/');
+            var year = Number(str[2]);
+            var month = Number(str[1]) - 1;
+            var date = Number(str[0]);
+            return new Date(year, month, date);
+        }
+        var timestamp = typeof value === 'number' ? value : Date.parse(value);
+        return isNaN(timestamp) ? null : new Date(timestamp);
+    };
+    return DateFormat;
+}(_angular_material__WEBPACK_IMPORTED_MODULE_0__["NativeDateAdapter"]));
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/components/twitter/twitter.component.css":
+/*!******************************************************************!*\
+  !*** ./src/app/twitter/components/twitter/twitter.component.css ***!
+  \******************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = ".main-menu{\n  width: 100%;\n}\n\n.main-menu-items{\n  border-bottom: 2px solid #72638a;\n}\n\n.ui.secondary.pointing.menu .active.item{\n  border-color: #a08cf6 !important;\n  border-width: 3px;\n  font-weight: 700 !important;\n  color: #fff !important;\n}\n\n.ui.menu .item{\n  color: #fff !important;\n}\n\n.ui.segment{\n  margin-top: 30px;\n  opacity: 1;\n}\n\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\n\n.twitter-auto-options{\n  position: relative;\n}\n\n.auto-option-label{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 20px;\n  font-weight: 800;\n  top: 0px;\n}\n\n.auto-option-img{\n  height: 29px;\n  width: 29px;\n  border-radius: 50%;\n  margin-right: 5px;\n}\n\n.auto-option-name{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 28px;\n  top: 17px;\n}\n\n.option-verified{\n  width: 25px;\n  height: 17px;\n  padding-top: 2px;\n}\n\n.tweet-name{\n  font-weight: 600;\n  font-size: 14px;\n  line-height: 13px;\n}\n\n.tweet-screen-name{\n  color: #8e8989;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.tweet-text{\n  font-size: 14px;\n  line-height: 20px;\n  color: #000;\n}\n\n.tweet-text a{\n  color: #000;\n}\n\n.tweet-screen-name a{\n  color: #8e8989;\n}\n\n.tweet-name a{\n  color: #333;\n}\n\n.tweet-list-div{\n  width: 100%;\n  clear:both;\n  padding-top: 20px;\n}\n"
+
+/***/ }),
+
+/***/ "./src/app/twitter/components/twitter/twitter.component.html":
+/*!*******************************************************************!*\
+  !*** ./src/app/twitter/components/twitter/twitter.component.html ***!
+  \*******************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "<!-- <sui-tabset>\n    <div class=\"ui pointing secondary menu\">\n        <a class=\"item\" suiTabHeader=\"1\">Nested 1</a>\n        <a class=\"item\" suiTabHeader=\"2\">Nested 2</a>\n    </div>\n    <div class=\"ui segment\" suiTabContent=\"1\">First nested tab!</div>\n    <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n</sui-tabset> -->\n\n<div class=\"comanyinfo-section w-100\" style=\"padding-top:100px;\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n    <sui-tabset class=\"main-menu\">\n        <div class=\"ui pointing secondary menu main-menu-items\">\n            <a class=\"item\" suiTabHeader=\"1\">TWITTER</a>\n            <a class=\"item\" suiTabHeader=\"2\">BLOG</a>\n        </div>\n\n        <!----------------------First tab------------------------->\n        <div class=\"ui\" suiTabContent=\"1\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n\n              <input type=\"text\" matInput placeholder=\"Enter twitter handle\" class=\"twitter-form-input\" style=\"margin-left: 2%;\" [matAutocomplete]=\"auto\" (keyup)=\"showTwitterOptions($event)\" [(ngModel)]=\"twitterHandler\"/>\n              <mat-autocomplete #auto=\"matAutocomplete\">\n                <mat-option *ngFor=\"let option of options\" [value]=\"option.screen_name\" class=\"twitter-auto-options\">\n                  <img class=\"auto-option-img\" aria-hidden [src]=\"option.profile_image_url\">\n                  <span class=\"auto-option-label\">\n                    {{option.name}}\n                    <img src=\"../../../../assets/images/twitter_verified.jpeg\" class=\"option-verified\" *ngIf=\"option.verified\">\n                  </span>\n                  <span class=\"auto-option-name\">@{{option.screen_name}}</span>\n                </mat-option>\n              </mat-autocomplete>\n\n\n            <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"From\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;\" readonly (click)=\"fromPicker.open()\" [(ngModel)]=\"fromDate\">\n            <mat-datepicker #fromPicker></mat-datepicker>\n\n            <input matInput [matDatepicker]=\"toPicker\" placeholder=\"To\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;margin-right: 5%;\" readonly (click)=\"toPicker.open()\" [(ngModel)]=\"toDate\" [max]=\"toDateMax\">\n            <mat-datepicker #toPicker></mat-datepicker>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;\" (click)=\"extractResult()\" [disabled]=\"((twitterHandler == '') || (fromDate == '') || (toDate == ''))\">Exract</button>\n          </div>\n        </div>\n\n        <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n    </sui-tabset>\n\n\n    <!---------------------------tweets popup----------------------->\n    <div class=\"ui segment h-100 full-bg in\" style=\"overflow:hidden; left: 20%;width: 600px;height: 420px;overflow-y: scroll;\" *ngIf=\"showTweets\" [ngClass]=\"{loading: showTweetsLoader}\">\n      <div style=\"width: 100%;\">\n        <button class=\"ui button headCustomBtn\" style=\"float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;\">Delete</button>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"hidePopup();\">&times;</div>\n\n        <div class=\"card-header color-black head-common-padd\" style=\"width: 70%;position: absolute;top: 22px;left: 50px;\"><span>Tweets</span></div>\n      </div>\n\n      <div class=\"tweet-list-div\">\n        <div *ngFor=\"let tweet of recent_tweets; let i = index;\">\n          <div style=\"float: left;width: 5%;\">\n            <sui-checkbox [(ngModel)]=\"eCheck\"></sui-checkbox>\n          </div>\n          <div style=\"float: left;width: 91%;\">\n            <div style=\"float: left;width: 10%;\"><a href=\"https://twitter.com/statuses/{{tweet.screen_name}}\" target=\"_blank\"><img class=\"auto-option-img\" src=\"{{tweet.profile_image_url}}\" style=\"height:35px; width:35px;\"></a></div>\n            <div style=\"float: left;width: 90%;\">\n              <!-- <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div> -->\n              <ul style=\"list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;\">\n                <li class=\"tweet-name\"><a href=\"https://twitter.com/statuses/{{tweet.screen_name}}\" target=\"_blank\">{{tweet.name}}</a></li>\n                <li class=\"tweet-screen-name\"><a href=\"https://twitter.com/statuses/{{tweet.screen_name}}\" target=\"_blank\">@{{tweet.screen_name}}</a></li>\n                <li class=\"tweet-text\"><a href=\"https://twitter.com/statuses/{{tweet.id_str}}\" target=\"_blank\">{{tweet.tweet_text}}</a></li>\n                <li class=\"tweet-screen-name\">{{tweet.tweet_date}}</li>\n              </ul>\n              <div></div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n    <!---------------------------tweets popup----------------------->\n  </div>\n</div>\n"
+
+/***/ }),
+
+/***/ "./src/app/twitter/components/twitter/twitter.component.ts":
+/*!*****************************************************************!*\
+  !*** ./src/app/twitter/components/twitter/twitter.component.ts ***!
+  \*****************************************************************/
+/*! exports provided: TwitterComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TwitterComponent", function() { return TwitterComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _services_twitter_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../services/twitter.service */ "./src/app/twitter/services/twitter.service.ts");
+/* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+
+var TwitterComponent = /** @class */ (function () {
+    function TwitterComponent(twitterService, common) {
+        this.twitterService = twitterService;
+        this.common = common;
+        this.fromDate = "";
+        this.options = [];
+        this.twitterHandler = "";
+        this.showTweets = false;
+        this.showTweetsLoader = false;
+        this.toDate = "";
+        this.toDateMax = new Date();
+        this.fromDateMax = new Date(this.toDateMax.getMonth() - 1); //set 1 month previous date
+        this.recent_tweets = [];
+    }
+    // recent_tweets_checkboxes = [];
+    TwitterComponent.prototype.ngOnInit = function () {
+    };
+    //on key up update autocomplete results
+    TwitterComponent.prototype.showTwitterOptions = function (e) {
+        var _this = this;
+        this.options = [];
+        if (e.target.value.trim() && e.target.value.trim().length > 3) {
+            var data = {};
+            data['twitter_section'] = true;
+            data['autocomplete_flag'] = true;
+            data['screen_name'] = "QUERY";
+            this.twitterService.sendOptionRequest(data);
+            if (this.getOptionsSubscription) {
+                this.getOptionsSubscription.unsubscribe();
+            }
+            this.getOptionsSubscription = this.twitterService.getOptions().subscribe(function (msg) {
+                // console.log("dddd", msg);
+                if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.autocomplete_results)) {
+                    _this.options = msg.autocomplete_results;
+                }
+            });
+        }
+    };
+    //show extracted result
+    TwitterComponent.prototype.extractResult = function () {
+        var _this = this;
+        this.recent_tweets = [];
+        var data = {};
+        data['twitter_section'] = true;
+        data['screen_name'] = this.twitterHandler;
+        data['start_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.fromDate).format("DD/MM/YYYY");
+        data['end_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.toDate).format("DD/MM/YYYY");
+        this.twitterService.sendOptionRequest(data);
+        this.showTweets = true;
+        this.showTweetsLoader = true;
+        //get tweets
+        if (this.getOptionsSubscription) {
+            this.getOptionsSubscription.unsubscribe();
+        }
+        this.getOptionsSubscription = this.twitterService.getOptions().subscribe(function (msg) {
+            // console.log("dddd", msg);
+            _this.showTweetsLoader = false;
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.recent_tweets)) {
+                _this.recent_tweets = msg.recent_tweets;
+            }
+        });
+    };
+    //close tweets popup
+    TwitterComponent.prototype.hidePopup = function () {
+        this.showTweets = false;
+    };
+    TwitterComponent.prototype.checkStatus = function (e) {
+        console.log("status", e);
+    };
+    TwitterComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-twitter',
+            template: __webpack_require__(/*! ./twitter.component.html */ "./src/app/twitter/components/twitter/twitter.component.html"),
+            styles: [__webpack_require__(/*! ./twitter.component.css */ "./src/app/twitter/components/twitter/twitter.component.css")]
+        }),
+        __metadata("design:paramtypes", [_services_twitter_service__WEBPACK_IMPORTED_MODULE_1__["TwitterService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"]])
+    ], TwitterComponent);
+    return TwitterComponent;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/services/twitter.service.ts":
+/*!*****************************************************!*\
+  !*** ./src/app/twitter/services/twitter.service.ts ***!
+  \*****************************************************/
+/*! exports provided: TwitterService */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TwitterService", function() { return TwitterService; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var ngx_socket_io__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ngx-socket-io */ "./node_modules/ngx-socket-io/index.js");
+/* harmony import */ var rxjs_operators__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! rxjs/operators */ "./node_modules/rxjs/_esm5/operators/index.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+var TwitterService = /** @class */ (function () {
+    function TwitterService(socket) {
+        this.socket = socket;
+    }
+    TwitterService.prototype.sendOptionRequest = function (query) {
+        this.socket.emit("competition_view_correction", query);
+    };
+    TwitterService.prototype.getOptions = function () {
+        return this.socket
+            .fromEvent("competition_view_correction_to_ui")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    TwitterService = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Injectable"])({
+            providedIn: 'root'
+        }),
+        __metadata("design:paramtypes", [ngx_socket_io__WEBPACK_IMPORTED_MODULE_1__["Socket"]])
+    ], TwitterService);
+    return TwitterService;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/twitter-routing.module.ts":
+/*!***************************************************!*\
+  !*** ./src/app/twitter/twitter-routing.module.ts ***!
+  \***************************************************/
+/*! exports provided: TwitterRoutingModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TwitterRoutingModule", function() { return TwitterRoutingModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
+/* harmony import */ var _components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/twitter/twitter.component */ "./src/app/twitter/components/twitter/twitter.component.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+
+var routes = [
+    { path: "twitter", component: _components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_4__["TwitterComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
+];
+var TwitterRoutingModule = /** @class */ (function () {
+    function TwitterRoutingModule() {
+    }
+    TwitterRoutingModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"].forRoot(routes, { useHash: true })
+            ],
+            exports: [_angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"]],
+            declarations: []
+        })
+    ], TwitterRoutingModule);
+    return TwitterRoutingModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/twitter/twitter.module.ts":
+/*!*******************************************!*\
+  !*** ./src/app/twitter/twitter.module.ts ***!
+  \*******************************************/
+/*! exports provided: TwitterModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TwitterModule", function() { return TwitterModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _twitter_routing_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./twitter-routing.module */ "./src/app/twitter/twitter-routing.module.ts");
+/* harmony import */ var _components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/twitter/twitter.component */ "./src/app/twitter/components/twitter/twitter.component.ts");
+/* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
+/* harmony import */ var _angular_material_autocomplete__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/autocomplete */ "./node_modules/@angular/material/esm5/autocomplete.es5.js");
+/* harmony import */ var _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/material/datepicker */ "./node_modules/@angular/material/esm5/datepicker.es5.js");
+/* harmony import */ var _angular_material_input__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @angular/material/input */ "./node_modules/@angular/material/esm5/input.es5.js");
+/* harmony import */ var _angular_material_core__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/material/core */ "./node_modules/@angular/material/esm5/core.es5.js");
+/* harmony import */ var _angular_material__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @angular/material */ "./node_modules/@angular/material/esm5/material.es5.js");
+/* harmony import */ var _components_twitter_date_format__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./components/twitter/date-format */ "./src/app/twitter/components/twitter/date-format.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+
+
+
+
+
+
+
+
+
+var TwitterModule = /** @class */ (function () {
+    function TwitterModule(dateAdapter) {
+        this.dateAdapter = dateAdapter;
+        dateAdapter.setLocale('en-in'); // DD/MM/YYYY
+    }
+    TwitterModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _twitter_routing_module__WEBPACK_IMPORTED_MODULE_2__["TwitterRoutingModule"],
+                ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__["SuiModule"],
+                _angular_forms__WEBPACK_IMPORTED_MODULE_5__["FormsModule"],
+                _angular_material_autocomplete__WEBPACK_IMPORTED_MODULE_6__["MatAutocompleteModule"],
+                _angular_material_input__WEBPACK_IMPORTED_MODULE_8__["MatInputModule"],
+                _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_7__["MatDatepickerModule"],
+                _angular_material_core__WEBPACK_IMPORTED_MODULE_9__["MatNativeDateModule"]
+            ],
+            declarations: [_components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_3__["TwitterComponent"]],
+            providers: [
+                { provide: _angular_material__WEBPACK_IMPORTED_MODULE_10__["DateAdapter"], useClass: _components_twitter_date_format__WEBPACK_IMPORTED_MODULE_11__["DateFormat"] },
+            ],
+        }),
+        __metadata("design:paramtypes", [_angular_material__WEBPACK_IMPORTED_MODULE_10__["DateAdapter"]])
+    ], TwitterModule);
+    return TwitterModule;
 }());
 
 

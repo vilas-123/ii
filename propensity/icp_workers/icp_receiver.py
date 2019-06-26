@@ -107,11 +107,11 @@ class icpReceiver():
             print (traceback.format_exc())
 
     def check_crawl_timestamp(self,mongo_status):
-        crawl_timestamp = int(mongo_status["calculated_icp"]["crawl_timestamp"])
-        min_timestamp = int(mongo_status["recrawl_status"]["min_timestamp"])
-        recrawl_threshold = int(mongo_status["recrawl_status"]["recrawl_threshold"])
         crawl_status = False
         try:
+            crawl_timestamp = int(mongo_status["calculated_icp"]["crawl_timestamp"])
+            min_timestamp = int(mongo_status["recrawl_status"]["min_timestamp"])
+            recrawl_threshold = int(mongo_status["recrawl_status"]["recrawl_threshold"])
             current_time = int(time.time()*1000)
             print ("min_timestamp >= crawl_timestamp : ",bool(min_timestamp >= crawl_timestamp))
             print ("current_time - crawl_timestamp >= recrawl_threshold : ",bool(current_time - crawl_timestamp >= recrawl_threshold))

@@ -1137,11 +1137,8 @@ var Common = function () {};
                                         if (err) {
                                             return cb && cb(err, null);
                                         }
-                                        if (!isEmpty(udata)) {
+                                        if (udata) {
                                           var response = {"user_id":udata, "type": type, "name":param.displayName, };
-
-
-
                                             cb(null, response);
                                         }
 

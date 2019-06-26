@@ -4,6 +4,7 @@ import gearman
 import traceback
 from pymongo import MongoClient
 from helper.cleaner import Cleaner
+from unidecode import unidecode
 from tatabot.extractor.company_identifier import CompanyIdentifier
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
@@ -52,8 +53,25 @@ class Runner(object):
                         companies_list = sum(self.comp_extractor_obj.getCompany(json_data).values(),[])
                         companies_list = self.add_ordered_search_names(companies_list)
                         json_data["companies_list"] = companies_list
-                        self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
-                        print "Call to search_list_provider"
+                        if json_data.get("uId","") == "TESTING_COMP_SEARCH_FLOW" and json_data.get("operation","") == "just_sfdc_mapping":
+                            print "JUST_SFDC_MAPPING : ",json_data["companies_list"]
+                            self.gm_client.submit_job("tata_coverage_mongo_operations", json.dumps(json_data), background= True)
+                            print "Call to coverage dumper"
+                        elif json_data.get("uId","") == "TESTING_COMP_SEARCH_FLOW" and json_data.get("operation","") == "propensity_page":
+                            print "PROPENSITY_PAGE ACCOUNT : ", len(json_data["companies_list"])
+                            for each_company in json_data["companies_list"]:
+                                json_data["account_id"] = each_company["SFAccounts_Id"]
+                                if not json_data.get("repeated",False):
+                                    json_data["repeated"] = True
+                                    self.gm_client.submit_job("propensity_page_call", json.dumps(json_data), background=True)
+                                    print "CALL TO PROPENSITY_PAGE"
+                                else:
+                                    print "PROPENSITY_PAGE REPEADTED"
+                            self.gm_client.submit_job("tata_coverage_mongo_operations", json.dumps(json_data), background= True)
+                            print "CALL TO COVERAGE DUMPER"
+                        else:
+                            self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
+                            print "Call to search_list_provider"
             ################# V1 SECTION ENDS #########################
             else:
                 if json_data.get("opportunity_flag", False):
@@ -74,11 +92,14 @@ class Runner(object):
 
                     companies_list = self.add_ordered_search_names(companies_list)
                     json_data["companies_list"] = companies_list
+                    if json_data.get('query',""):
+                        json_data['query'] = unidecode(json_data['query'])
                     self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
                     print "Call to search_list_provider"
                 print "------"*15
         except Exception as e:
             print "Error in run:\n", traceback.format_exc(), e
+        print "DONE WITH THE JOB"
         return json.dumps(companies_list)
 
     def add_ordered_search_names(self, companies_list):

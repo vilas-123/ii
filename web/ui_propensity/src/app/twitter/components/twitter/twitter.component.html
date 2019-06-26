@@ -12,7 +12,7 @@
     <sui-tabset class="main-menu">
         <div class="ui pointing secondary menu main-menu-items">
             <a class="item" suiTabHeader="1">TWITTER</a>
-            <a class="item" suiTabHeader="2">BLOG</a>
+            <!-- <a class="item" suiTabHeader="2">BLOG</a> -->
         </div>
 
         <!----------------------First tab------------------------->
@@ -33,10 +33,10 @@
               </mat-autocomplete>
 
 
-            <input matInput [matDatepicker]="fromPicker" placeholder="From" class="twitter-form-input" style="margin-left: 2%;width:15%;" readonly (click)="fromPicker.open()" [(ngModel)]="fromDate">
+            <input matInput [matDatepicker]="fromPicker" placeholder="From" class="twitter-form-input" style="margin-left: 2%;width:15%;" readonly (click)="fromPicker.open()" [(ngModel)]="fromDate" [max]="toDate">
             <mat-datepicker #fromPicker></mat-datepicker>
 
-            <input matInput [matDatepicker]="toPicker" placeholder="To" class="twitter-form-input" style="margin-left: 2%;width:15%;margin-right: 5%;" readonly (click)="toPicker.open()" [(ngModel)]="toDate" [max]="toDateMax">
+            <input matInput [matDatepicker]="toPicker" placeholder="To" class="twitter-form-input" style="margin-left: 2%;width:15%;margin-right: 5%;" readonly (click)="toPicker.open()" [(ngModel)]="toDate" [max]="toDateMax" [min]="fromDate">
             <mat-datepicker #toPicker></mat-datepicker>
 
             <button class="ui button headCustomBtn" style="padding: 8px 26px !important;" (click)="extractResult()" [disabled]="((twitterHandler == '') || (fromDate == '') || (toDate == ''))">Exract</button>
@@ -48,7 +48,7 @@
 
 
     <!---------------------------tweets popup----------------------->
-    <div class="ui segment h-100 full-bg in" style="overflow:hidden; left: 20%;width: 600px;height: 420px;overflow-y: scroll;" *ngIf="showTweets" [ngClass]="{loading: showTweetsLoader}">
+    <div class="ui segment h-100 full-bg in" style="overflow:hidden; left: 20%;width: 600px;height: 420px;overflow-y: scroll;" *ngIf="showTweets" [ngClass]="{loading: showTweetsLoader}" (scroll)="(!showTableLoader) ? onScroll($event) : ''">
       <div style="width: 100%;">
         <button class="ui button headCustomBtn" style="float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;">Delete</button>
 
@@ -63,17 +63,104 @@
             <sui-checkbox [(ngModel)]="eCheck"></sui-checkbox>
           </div>
           <div style="float: left;width: 91%;">
-            <div style="float: left;width: 10%;"><a href="https://twitter.com/statuses/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
+            <div style="float: left;width: 10%;"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
             <div style="float: left;width: 90%;">
               <!-- <div> Facebook for Developers</div>
               <div> Facebook for Developers</div>
               <div> Facebook for Developers</div>
               <div> Facebook for Developers</div> -->
               <ul style="list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;">
-                <li class="tweet-name"><a href="https://twitter.com/statuses/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
-                <li class="tweet-screen-name"><a href="https://twitter.com/statuses/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a></li>
+                <li class="tweet-name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
+                <li class="tweet-screen-name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a></li>
                 <li class="tweet-text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
                 <li class="tweet-screen-name">{{tweet.tweet_date}}</li>
+
+                <!------------------------show dropdown values-------------------->
+                <li *ngIf="!showResultDropdown[i]">
+                  <table class="classification-results">
+                    <tr>
+                      <th *ngFor="let button_value of tweet.classification_results | keyvalue" style="padding-right: 10px;" ><span *ngIf="button_value.value && button_value.key != 'lob'">{{button_value.key | removeUnderscore | titlecase}}</span></th>
+                    </tr>
+                    <tr>
+                      <td *ngFor="let button_value of tweet.classification_results | keyvalue"><button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" *ngIf="button_value.value  && button_value.key != 'lob'">{{button_value.value}}</button></td>
+                      <td><button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" (click)="showDropdownOptions(i)">Edit</button></td>
+                    </tr>
+                  </table>
+                </li>
+
+                <!------------------------show dropdown values-------------------->
+                <li *ngIf="showResultDropdown[i]">
+                  <table style="text-align: center;">
+                    <tr>
+                      <th *ngFor="let button_value of resultDropdownValues | keyvalue" style="padding-right: 10px;"><span *ngIf="button_value.key != 'lob'">{{button_value.key | removeUnderscore | titlecase}}</span></th>
+                    </tr>
+                    <tr>
+                      <td *ngFor="let button_value of resultDropdownValues | keyvalue; let index of pointIndex;">
+                        <div class="W-100 CustomlabelField" *ngIf="button_value.key != 'lob'">{{ button_value.key }}</div>
+
+
+                        <ng-select *ngIf="button_value.key != 'lob'" class="W-100" [items]="fitersObj[button_value.key]"
+                          [virtualScroll]="true"
+                          [multiple]=false
+                          [hideSelected]=false
+                          [(ngModel)]="selectedFilters[tweet.id_str][button_value.key]"
+                          placeholder="{{button_value.key | removeUnderscore  }}"
+                         style="cursor: pointer">
+                          <!---tooltip------->
+                          <ng-template ng-option-tmp let-item="item">
+                            <div title="{{item}}">{{item}}</div>
+                          </ng-template>
+                        </ng-select>
+
+                      </td>
+                      <td><button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" (click)="submitFilters(tweet.id_str, i);">Submit</button></td>
+                    </tr>
+                  </table>
+                </li>
+
+                <!------------------------show lob-------------------->
+                <li *ngIf="!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.lob)">
+                  <!-- <mat-form-field class="example-chip-list">
+                    <mat-chip-list #chipList aria-label="Fruit selection">
+                      <mat-chip *ngFor="let fruit of fruits" [selectable]="selectable"
+                               [removable]="removable" (removed)="remove(fruit)">
+                        {{fruit.name}}
+                        <div matChipRemove *ngIf="removable" class="close pointer ChipRemove relative">×</div>
+                      </mat-chip>
+                      <input placeholder="New fruit..."
+                             [matChipInputFor]="chipList"
+                             [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                             [matChipInputAddOnBlur]="addOnBlur"
+                             (matChipInputTokenEnd)="add($event)">
+                    </mat-chip-list>
+                  </mat-form-field> -->
+
+                  <table style="width: 100%;" id="lob-table">
+                    <tr *ngFor="let lob_value of tweet.classification_results.lob | keyvalue; let index of pointIndex;">
+                      <td *ngIf="!common.isEmpty(lob_value.value)" style="width: 10%;" class="chip-label">
+                        {{lob_value.key}}
+                      </td>
+                      <td *ngIf="!common.isEmpty(lob_value.value)" style="width: 70%;">
+                        <mat-form-field class="example-chip-list" style="width: 100%;">
+                          <mat-chip-list #chipList aria-label="Fruit selection">
+                            <mat-chip *ngFor="let val of lob_value.value" [selectable]="selectable"
+                                     [removable]="removable" (removed)="remove(val)" class="lob-chip">
+                              {{val}}
+                              <!-- <div matChipRemove *ngIf="removable" class="close pointer lobRemove relative">×</div> -->
+                            </mat-chip>
+                            <!-- <input placeholder=""
+                                   [matChipInputFor]="chipList"
+                                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                                   [matChipInputAddOnBlur]="addOnBlur"
+                                   (matChipInputTokenEnd)="add($event)"> -->
+                          </mat-chip-list>
+                        </mat-form-field>
+                      </td>
+                    </tr>
+                  </table>
+
+                </li>
+
               </ul>
               <div></div>
             </div>

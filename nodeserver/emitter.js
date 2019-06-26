@@ -261,7 +261,7 @@ io.sockets.on("connection", function(socket) {
          delete opportunity_page_data.sId
          io_redis.to(socket_id).emit("opportunity_page_data_to_ui", opportunity_page_data);
      });
-     
+
      /*
      * this event added for send data for excel_interface
      */
@@ -346,11 +346,11 @@ io.sockets.on("connection", function(socket) {
      /*
      * this event added for send competition view classification results
      */
-     socket.on('classify_competition_data', function(data){
+     socket.on('competition_view_correction', function(data){
          var socket_id = data.socket_id;
          delete data.socket_id;
-         console.log("send_to_ui competitor data:", data, socket_id);
-         io_redis.to(socket_id).emit("classify_competition_data_to_ui", data);
+         console.log("competition_view_correction_to_ui:", data, socket_id);
+         io_redis.to(socket_id).emit("competition_view_correction_to_ui", data);
      });
 
      /*

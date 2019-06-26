@@ -10,6 +10,8 @@ import {MatInputModule} from '@angular/material/input';
 import {MatNativeDateModule} from '@angular/material/core';
 import {DateAdapter} from '@angular/material';
 import { DateFormat } from './components/twitter/date-format';
+import { SharedModule } from '../shared/shared.module';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @NgModule({
   imports: [
@@ -20,7 +22,9 @@ import { DateFormat } from './components/twitter/date-format';
     MatAutocompleteModule,
     MatInputModule,
     MatDatepickerModule,
-    MatNativeDateModule
+    MatNativeDateModule,
+    SharedModule,
+    NgSelectModule
   ],
   declarations: [TwitterComponent],
   providers: [

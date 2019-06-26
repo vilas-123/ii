@@ -243,6 +243,7 @@ class IctSender(object):
                 data_info_kable["country"] = str(unidecode(kable_raw_data.get("Country",''))).title()
             else:
                 jsonFormat_raw = self.mongo_obj.crawler_raw_db["kable_ict"].find_one({"kable_id":kable_id})
+                jsonFormat_raw = jsonFormat_raw.get("ict_data",{})
                 if jsonFormat_raw and jsonFormat_raw.get("CompanyName", ""):
                     data_info_kable["company_title"] = str(unidecode(jsonFormat_raw.get("CompanyName", ""))).title()
                     data_info_kable["country"] = str(unidecode(jsonFormat_raw.get("Country", ""))).title() if jsonFormat_raw.get("Country", "") else ""

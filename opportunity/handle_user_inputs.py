@@ -493,7 +493,7 @@ class UserInputs(object):
                     data_to_send = deepcopy(json_data)
                     data_to_send.update({
                         "user_id": json_data["userId"],
-                        "email_id": json_data["email"],
+                        "email_id": email_id,
                         "filters": json_data.get("filters",{}),
                         "channel": "ui",
                         "page": "propensity_page"

@@ -16,13 +16,13 @@ export class TwitterComponent implements OnInit {
 
   constructor(private twitterService: TwitterService, public common : CommonServiceService) { }
 
-  fromDate = "";
+  toDate=new Date();
+  fromDate = new Date(new Date().setMonth(new Date().getMonth() - 1));
   options = [];
   getOptionsSubscription : Subscription;
   twitterHandler = "";
   showTweets = false;
   showTweetsLoader = false;
-  toDate="";
   toDateMax = new Date();
   fromDateMax= new Date(this.toDateMax.getMonth()-1);//set 1 month previous date
   recent_tweets = [];

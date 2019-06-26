@@ -12,7 +12,7 @@
     <sui-tabset class="main-menu">
         <div class="ui pointing secondary menu main-menu-items">
             <a class="item" suiTabHeader="1">TWITTER</a>
-            <a class="item" suiTabHeader="2">BLOG</a>
+            <!-- <a class="item" suiTabHeader="2">BLOG</a> -->
         </div>
 
         <!----------------------First tab------------------------->
@@ -33,7 +33,7 @@
               </mat-autocomplete>
 
 
-            <input matInput [matDatepicker]="fromPicker" placeholder="From" class="twitter-form-input" style="margin-left: 2%;width:15%;" readonly (click)="fromPicker.open()" [(ngModel)]="fromDate">
+            <input matInput [matDatepicker]="fromPicker" placeholder="From" class="twitter-form-input" style="margin-left: 2%;width:15%;" readonly (click)="fromPicker.open()" [(ngModel)]="fromDate" [max]="toDate">
             <mat-datepicker #fromPicker></mat-datepicker>
 
             <input matInput [matDatepicker]="toPicker" placeholder="To" class="twitter-form-input" style="margin-left: 2%;width:15%;margin-right: 5%;" readonly (click)="toPicker.open()" [(ngModel)]="toDate" [max]="toDateMax">

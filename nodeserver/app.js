@@ -1911,7 +1911,7 @@ socket.on("connected", function(data) {
   });
 
   // asmi v2 event end
-  
+
   // excel_interface
   // this event added for feedback funtionality
   socket.on("asmi_data_request", function(data){
@@ -1929,7 +1929,7 @@ socket.on("connected", function(data) {
 
   });
   // excel interface end
-  
+
   //check login
   socket.on('check_login', function(received_data){
       var data = {};
@@ -2090,8 +2090,8 @@ socket.on("connected", function(data) {
             });
     });
 
-    //competitor analysis call to train model
-    socket.on('classify_competition_data', function(data){
+    //competition_view_correction call to train model
+    socket.on('competition_view_correction', function(data){
         console.log("data====>", data);
           if(data) {
             data['socket_id'] = socket.id;
@@ -2100,7 +2100,7 @@ socket.on("connected", function(data) {
             data['username'] = socket.request.session.username
           }
           var dataToSend = JSON.stringify(data);
-          var job = gearman_client.submitJob("classify_competition_data", dataToSend, background = true);
+          var job = gearman_client.submitJob("competition_view_correction", dataToSend, background = true);
           job.on("error", function(error){
                  console.log(error.message);
               });

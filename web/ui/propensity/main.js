@@ -12028,6 +12028,7 @@ var environment = {
     // ws_url: "http://192.168.1.186:8054" // shashank path
     // ws_url: "http://192.168.1.127:8054" // pawan path 
     // ws_url: "http://localhost:8054"
+    //ws_url: "http://192.168.1.147:8054" // Vishwvir path
 };
 /*
  * In development mode, to ignore zone related error stack frames such as

@@ -89,7 +89,7 @@ class SFDCExcelCreator(object):
 
         except Exception as e:
             print("Exception in AddDealsData",traceback.format_exc(e))
-        return closed_opp_data,opps_in_pipeline_data,opps_drop_data,deals_data_not_present
+        return opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present
 
     def prepareICTdata(self,ict_data_final,data_ict):
         try:
@@ -496,9 +496,12 @@ class SFDCExcelCreator(object):
                     "update_data":{"excel_path":path,"task_status":"ReportGenerated","generated_file_name":uploaded_file_name, "sheets_in_report": sheets_required}
                 })
 
-            data_to_email={mongo_data['recipient_email']:path}
+            data_to_email={
+                "recipient_email" :  mongo_data['recipient_email'],
+                "path":path
+            }
             self.gm_client.submit_job('excel_email_responder',json.dumps(data_to_email),background = True)
-            print "Call to Email Responder------------->"
+            print "Call to Email Responder------------->",data_to_email
             if mongo_data:
                 self.gm_client.submit_job('asmi_data_request',json.dumps({
                     "username": mongo_data["username"],

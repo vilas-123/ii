@@ -11696,7 +11696,7 @@ var DateFormat = /** @class */ (function (_super) {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ".main-menu{\n  width: 100%;\n}\n\n.main-menu-items{\n  border-bottom: 2px solid #72638a;\n}\n\n.ui.secondary.pointing.menu .active.item{\n  border-color: #a08cf6 !important;\n  border-width: 3px;\n  font-weight: 700 !important;\n  color: #fff !important;\n}\n\n.ui.menu .item{\n  color: #fff !important;\n}\n\n.ui.segment{\n  margin-top: 30px;\n  opacity: 1;\n}\n\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\n\n.twitter-auto-options{\n  position: relative;\n}\n\n.auto-option-label{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 20px;\n  font-weight: 800;\n  top: 0px;\n}\n\n.auto-option-img{\n  height: 29px;\n  width: 29px;\n  border-radius: 50%;\n  margin-right: 5px;\n}\n\n.auto-option-name{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 28px;\n  top: 17px;\n}\n\n.option-verified{\n  width: 25px;\n  height: 17px;\n  padding-top: 2px;\n}\n\n.tweet-name{\n  font-weight: 600;\n  font-size: 14px;\n  line-height: 13px;\n}\n\n.tweet-screen-name{\n  color: #8e8989;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.tweet-text{\n  font-size: 14px;\n  line-height: 20px;\n  color: #000;\n}\n\n.tweet-text a{\n  color: #000;\n}\n\n.tweet-screen-name a{\n  color: #8e8989;\n}\n\n.tweet-name a{\n  color: #333;\n}\n\n.tweet-list-div{\n  width: 100%;\n  clear:both;\n  padding-top: 20px;\n}\n"
+module.exports = ".main-menu{\n  width: 100%;\n}\n\n.main-menu-items{\n  border-bottom: 2px solid #72638a;\n}\n\n.ui.secondary.pointing.menu .active.item{\n  border-color: #a08cf6 !important;\n  border-width: 3px;\n  font-weight: 700 !important;\n  color: #fff !important;\n}\n\n.ui.menu .item{\n  color: #fff !important;\n}\n\n.ui.segment{\n  margin-top: 30px;\n  opacity: 1;\n}\n\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\n\n.twitter-auto-options{\n  position: relative;\n}\n\n.auto-option-label{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 20px;\n  font-weight: 800;\n  top: 0px;\n}\n\n.auto-option-img{\n  height: 29px;\n  width: 29px;\n  border-radius: 50%;\n  margin-right: 5px;\n}\n\n.auto-option-name{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 28px;\n  top: 17px;\n}\n\n.option-verified{\n  width: 25px;\n  height: 17px;\n  padding-top: 2px;\n}\n\n.tweet-name{\n  font-weight: 600;\n  font-size: 14px;\n  line-height: 13px;\n}\n\n.tweet-screen-name{\n  color: #8e8989;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.tweet-text{\n  font-size: 14px;\n  line-height: 20px;\n  color: #000;\n}\n\n.tweet-text a{\n  color: #000;\n}\n\n.tweet-screen-name a{\n  color: #8e8989;\n}\n\n.tweet-name a{\n  color: #333;\n}\n\n.tweet-list-div{\n  width: 100%;\n  clear:both;\n  padding-top: 20px;\n}\n\n.classification-results{\n  text-align: center;\n}\n\ntable.classification-results tr th{\n  font-size: 10px;\n  text-align: left;\n  line-height: 11px;\n}\n"
 
 /***/ }),
 
@@ -11707,7 +11707,7 @@ module.exports = ".main-menu{\n  width: 100%;\n}\n\n.main-menu-items{\n  border-
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<!-- <sui-tabset>\n    <div class=\"ui pointing secondary menu\">\n        <a class=\"item\" suiTabHeader=\"1\">Nested 1</a>\n        <a class=\"item\" suiTabHeader=\"2\">Nested 2</a>\n    </div>\n    <div class=\"ui segment\" suiTabContent=\"1\">First nested tab!</div>\n    <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n</sui-tabset> -->\n\n<div class=\"comanyinfo-section w-100\" style=\"padding-top:100px;\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n    <sui-tabset class=\"main-menu\">\n        <div class=\"ui pointing secondary menu main-menu-items\">\n            <a class=\"item\" suiTabHeader=\"1\">TWITTER</a>\n            <a class=\"item\" suiTabHeader=\"2\">BLOG</a>\n        </div>\n\n        <!----------------------First tab------------------------->\n        <div class=\"ui\" suiTabContent=\"1\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n\n              <input type=\"text\" matInput placeholder=\"Enter twitter handle\" class=\"twitter-form-input\" style=\"margin-left: 2%;\" [matAutocomplete]=\"auto\" (keyup)=\"showTwitterOptions($event)\" [(ngModel)]=\"twitterHandler\"/>\n              <mat-autocomplete #auto=\"matAutocomplete\">\n                <mat-option *ngFor=\"let option of options\" [value]=\"option.screen_name\" class=\"twitter-auto-options\">\n                  <img class=\"auto-option-img\" aria-hidden [src]=\"option.profile_image_url\">\n                  <span class=\"auto-option-label\">\n                    {{option.name}}\n                    <img src=\"../../../../assets/images/twitter_verified.jpeg\" class=\"option-verified\" *ngIf=\"option.verified\">\n                  </span>\n                  <span class=\"auto-option-name\">@{{option.screen_name}}</span>\n                </mat-option>\n              </mat-autocomplete>\n\n\n            <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"From\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;\" readonly (click)=\"fromPicker.open()\" [(ngModel)]=\"fromDate\">\n            <mat-datepicker #fromPicker></mat-datepicker>\n\n            <input matInput [matDatepicker]=\"toPicker\" placeholder=\"To\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;margin-right: 5%;\" readonly (click)=\"toPicker.open()\" [(ngModel)]=\"toDate\" [max]=\"toDateMax\">\n            <mat-datepicker #toPicker></mat-datepicker>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;\" (click)=\"extractResult()\" [disabled]=\"((twitterHandler == '') || (fromDate == '') || (toDate == ''))\">Exract</button>\n          </div>\n        </div>\n\n        <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n    </sui-tabset>\n\n\n    <!---------------------------tweets popup----------------------->\n    <div class=\"ui segment h-100 full-bg in\" style=\"overflow:hidden; left: 20%;width: 600px;height: 420px;overflow-y: scroll;\" *ngIf=\"showTweets\" [ngClass]=\"{loading: showTweetsLoader}\">\n      <div style=\"width: 100%;\">\n        <button class=\"ui button headCustomBtn\" style=\"float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;\">Delete</button>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"hidePopup();\">&times;</div>\n\n        <div class=\"card-header color-black head-common-padd\" style=\"width: 70%;position: absolute;top: 22px;left: 50px;\"><span>Tweets</span></div>\n      </div>\n\n      <div class=\"tweet-list-div\">\n        <div *ngFor=\"let tweet of recent_tweets; let i = index;\">\n          <div style=\"float: left;width: 5%;\">\n            <sui-checkbox [(ngModel)]=\"eCheck\"></sui-checkbox>\n          </div>\n          <div style=\"float: left;width: 91%;\">\n            <div style=\"float: left;width: 10%;\"><a href=\"https://twitter.com/statuses/{{tweet.screen_name}}\" target=\"_blank\"><img class=\"auto-option-img\" src=\"{{tweet.profile_image_url}}\" style=\"height:35px; width:35px;\"></a></div>\n            <div style=\"float: left;width: 90%;\">\n              <!-- <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div> -->\n              <ul style=\"list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;\">\n                <li class=\"tweet-name\"><a href=\"https://twitter.com/statuses/{{tweet.screen_name}}\" target=\"_blank\">{{tweet.name}}</a></li>\n                <li class=\"tweet-screen-name\"><a href=\"https://twitter.com/statuses/{{tweet.screen_name}}\" target=\"_blank\">@{{tweet.screen_name}}</a></li>\n                <li class=\"tweet-text\"><a href=\"https://twitter.com/statuses/{{tweet.id_str}}\" target=\"_blank\">{{tweet.tweet_text}}</a></li>\n                <li class=\"tweet-screen-name\">{{tweet.tweet_date}}</li>\n              </ul>\n              <div></div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n    <!---------------------------tweets popup----------------------->\n  </div>\n</div>\n"
+module.exports = "<!-- <sui-tabset>\n    <div class=\"ui pointing secondary menu\">\n        <a class=\"item\" suiTabHeader=\"1\">Nested 1</a>\n        <a class=\"item\" suiTabHeader=\"2\">Nested 2</a>\n    </div>\n    <div class=\"ui segment\" suiTabContent=\"1\">First nested tab!</div>\n    <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n</sui-tabset> -->\n\n<div class=\"comanyinfo-section w-100\" style=\"padding-top:100px;\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n    <sui-tabset class=\"main-menu\">\n        <div class=\"ui pointing secondary menu main-menu-items\">\n            <a class=\"item\" suiTabHeader=\"1\">TWITTER</a>\n            <a class=\"item\" suiTabHeader=\"2\">BLOG</a>\n        </div>\n\n        <!----------------------First tab------------------------->\n        <div class=\"ui\" suiTabContent=\"1\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n\n              <input type=\"text\" matInput placeholder=\"Enter twitter handle\" class=\"twitter-form-input\" style=\"margin-left: 2%;\" [matAutocomplete]=\"auto\" (keyup)=\"showTwitterOptions($event)\" [(ngModel)]=\"twitterHandler\"/>\n              <mat-autocomplete #auto=\"matAutocomplete\">\n                <mat-option *ngFor=\"let option of options\" [value]=\"option.screen_name\" class=\"twitter-auto-options\">\n                  <img class=\"auto-option-img\" aria-hidden [src]=\"option.profile_image_url\">\n                  <span class=\"auto-option-label\">\n                    {{option.name}}\n                    <img src=\"../../../../assets/images/twitter_verified.jpeg\" class=\"option-verified\" *ngIf=\"option.verified\">\n                  </span>\n                  <span class=\"auto-option-name\">@{{option.screen_name}}</span>\n                </mat-option>\n              </mat-autocomplete>\n\n\n            <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"From\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;\" readonly (click)=\"fromPicker.open()\" [(ngModel)]=\"fromDate\">\n            <mat-datepicker #fromPicker></mat-datepicker>\n\n            <input matInput [matDatepicker]=\"toPicker\" placeholder=\"To\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;margin-right: 5%;\" readonly (click)=\"toPicker.open()\" [(ngModel)]=\"toDate\" [max]=\"toDateMax\">\n            <mat-datepicker #toPicker></mat-datepicker>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;\" (click)=\"extractResult()\" [disabled]=\"((twitterHandler == '') || (fromDate == '') || (toDate == ''))\">Exract</button>\n          </div>\n        </div>\n\n        <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n    </sui-tabset>\n\n\n    <!---------------------------tweets popup----------------------->\n    <div class=\"ui segment h-100 full-bg in\" style=\"overflow:hidden; left: 20%;width: 600px;height: 420px;overflow-y: scroll;\" *ngIf=\"showTweets\" [ngClass]=\"{loading: showTweetsLoader}\" (scroll)=\"(!showTableLoader) ? onScroll($event) : ''\">\n      <div style=\"width: 100%;\">\n        <button class=\"ui button headCustomBtn\" style=\"float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;\">Delete</button>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"hidePopup();\">&times;</div>\n\n        <div class=\"card-header color-black head-common-padd\" style=\"width: 70%;position: absolute;top: 22px;left: 50px;\"><span>Tweets</span></div>\n      </div>\n\n      <div class=\"tweet-list-div\">\n        <div *ngFor=\"let tweet of recent_tweets; let i = index;\">\n          <div style=\"float: left;width: 5%;\">\n            <sui-checkbox [(ngModel)]=\"eCheck\"></sui-checkbox>\n          </div>\n          <div style=\"float: left;width: 91%;\">\n            <div style=\"float: left;width: 10%;\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\"><img class=\"auto-option-img\" src=\"{{tweet.profile_image_url}}\" style=\"height:35px; width:35px;\"></a></div>\n            <div style=\"float: left;width: 90%;\">\n              <!-- <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div> -->\n              <ul style=\"list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;\">\n                <li class=\"tweet-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">{{tweet.name}}</a></li>\n                <li class=\"tweet-screen-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">@{{tweet.screen_name}}</a></li>\n                <li class=\"tweet-text\"><a href=\"https://twitter.com/statuses/{{tweet.id_str}}\" target=\"_blank\">{{tweet.tweet_text}}</a></li>\n                <li class=\"tweet-screen-name\">{{tweet.tweet_date}}</li>\n\n                <!------------------------show dropdown values-------------------->\n                <li *ngIf=\"!showResultDropdown[i]\">\n                  <table class=\"classification-results\">\n                    <tr>\n                      <th *ngFor=\"let button_value of tweet.classification_results | keyvalue\" style=\"padding-right: 10px;\" ><span *ngIf=\"button_value.value && button_value.key != 'lob'\">{{button_value.key | removeUnderscore | titlecase}}</span></th>\n                    </tr>\n                    <tr>\n                      <td *ngFor=\"let button_value of tweet.classification_results | keyvalue\"><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" *ngIf=\"button_value.value  && button_value.key != 'lob'\">{{button_value.value}}</button></td>\n                      <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"showDropdownOptions(i)\">Edit</button></td>\n                    </tr>\n                  </table>\n                </li>\n\n                <!------------------------show dropdown values-------------------->\n                <li *ngIf=\"showResultDropdown[i]\">\n                  <table style=\"text-align: center;\">\n                    <tr>\n                      <th *ngFor=\"let button_value of resultDropdownValues | keyvalue\" style=\"padding-right: 10px;\"><span *ngIf=\"button_value.key != 'lob'\">{{button_value.key | removeUnderscore | titlecase}}</span></th>\n                    </tr>\n                    <tr>\n                      <td *ngFor=\"let button_value of resultDropdownValues | keyvalue; let index of pointIndex;\">\n                        <div class=\"W-100 CustomlabelField\" *ngIf=\"button_value.key != 'lob'\">{{ button_value.key }}</div>\n\n\n                        <ng-select *ngIf=\"button_value.key != 'lob'\" class=\"W-100\" [items]=\"fitersObj[button_value.key]\"\n                          [virtualScroll]=\"true\"\n                          [multiple]=false\n                          [hideSelected]=false\n                          [(ngModel)]=\"selectedFilters[tweet.id_str][button_value.key]\"\n                          placeholder=\"{{button_value.key | removeUnderscore  }}\"\n                         style=\"cursor: pointer\">\n                          <!---tooltip------->\n                          <ng-template ng-option-tmp let-item=\"item\">\n                            <div title=\"{{item}}\">{{item}}</div>\n                          </ng-template>\n                        </ng-select>\n\n                      </td>\n                      <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td>\n                    </tr>\n                  </table>\n                </li>\n\n                <!------------------------show lob-------------------->\n                <li *ngIf=\"!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.lob)\">\n                  <!-- <mat-form-field class=\"example-chip-list\">\n                    <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                      <mat-chip *ngFor=\"let fruit of fruits\" (removed)=\"remove(fruit)\">\n                        {{fruit.name}}\n\n                      </mat-chip>\n                      <input placeholder=\"New fruit...\"\n                             [matChipInputFor]=\"chipList\"\n                             [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                             [matChipInputAddOnBlur]=\"addOnBlur\"\n                             (matChipInputTokenEnd)=\"add($event)\">\n                    </mat-chip-list>\n                  </mat-form-field> -->\n\n                </li>\n\n              </ul>\n              <div></div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n    <!---------------------------tweets popup----------------------->\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -11739,6 +11739,10 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+// import {MatChipInputEvent} from '@angular/material/chips';
+// export interface Fruit {
+//   name: string;
+// }
 var TwitterComponent = /** @class */ (function () {
     function TwitterComponent(twitterService, common) {
         this.twitterService = twitterService;
@@ -11752,8 +11756,29 @@ var TwitterComponent = /** @class */ (function () {
         this.toDateMax = new Date();
         this.fromDateMax = new Date(this.toDateMax.getMonth() - 1); //set 1 month previous date
         this.recent_tweets = [];
+        this.showResultDropdown = []; // show/hide classification dropdown values
+        // recent_tweets_checkboxes = [];
+        this.resultDropdownValues = {};
+        this.selectedOption = {};
+        this.filterList = [];
+        this.fitersObj = {};
+        this.selectedFilters = {};
+        this.totalCount = 0;
+        this.recordLimit = 10;
+        this.offset = 1;
+        this.showTableLoader = false;
     }
-    // recent_tweets_checkboxes = [];
+    //chips for lob
+    // visible = true;
+    // selectable = true;
+    // removable = true;
+    // addOnBlur = true;
+    // readonly separatorKeysCodes: number[] = [ENTER, COMMA];
+    // fruits: Fruit[] = [
+    //   {name: 'Lemon'},
+    //   {name: 'Lime'},
+    //   {name: 'Apple'},
+    // ];
     TwitterComponent.prototype.ngOnInit = function () {
     };
     //on key up update autocomplete results
@@ -11762,9 +11787,9 @@ var TwitterComponent = /** @class */ (function () {
         this.options = [];
         if (e.target.value.trim() && e.target.value.trim().length > 3) {
             var data = {};
-            data['twitter_section'] = true;
+            data['section'] = "twitter";
             data['autocomplete_flag'] = true;
-            data['screen_name'] = "QUERY";
+            data['screen_name'] = e.target.value.trim();
             this.twitterService.sendOptionRequest(data);
             if (this.getOptionsSubscription) {
                 this.getOptionsSubscription.unsubscribe();
@@ -11779,16 +11804,21 @@ var TwitterComponent = /** @class */ (function () {
     };
     //show extracted result
     TwitterComponent.prototype.extractResult = function () {
-        var _this = this;
         this.recent_tweets = [];
+        this.resultDropdownValues = {};
+        this.selectedFilters = {};
         var data = {};
-        data['twitter_section'] = true;
+        data['section'] = "twitter";
         data['screen_name'] = this.twitterHandler;
         data['start_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.fromDate).format("DD/MM/YYYY");
         data['end_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.toDate).format("DD/MM/YYYY");
         this.twitterService.sendOptionRequest(data);
         this.showTweets = true;
         this.showTweetsLoader = true;
+        this.getTweets(false);
+    };
+    TwitterComponent.prototype.getTweets = function (flag) {
+        var _this = this;
         //get tweets
         if (this.getOptionsSubscription) {
             this.getOptionsSubscription.unsubscribe();
@@ -11797,7 +11827,29 @@ var TwitterComponent = /** @class */ (function () {
             // console.log("dddd", msg);
             _this.showTweetsLoader = false;
             if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.recent_tweets)) {
-                _this.recent_tweets = msg.recent_tweets;
+                if (!flag) {
+                    _this.showTableLoader = false;
+                    _this.recent_tweets = msg.recent_tweets;
+                }
+                else {
+                    var tweets = msg.recent_tweets;
+                    if (!_this.common.isEmpty(tweets)) {
+                        tweets.forEach(function (element) {
+                            _this.recent_tweets.push(element);
+                        });
+                    }
+                }
+                _this.totalCount = msg.total_count;
+            }
+            if (!_this.common.isEmpty(msg.classification_values)) {
+                _this.resultDropdownValues = msg.classification_values;
+                _this.createFilters();
+            }
+            //create selected filters for all tweets
+            _this.createSelectedFilters();
+            //show edit for all tweets
+            for (var i = 0; i < _this.recent_tweets.length; i++) {
+                _this.showResultDropdown[i] = false;
             }
         });
     };
@@ -11807,6 +11859,81 @@ var TwitterComponent = /** @class */ (function () {
     };
     TwitterComponent.prototype.checkStatus = function (e) {
         console.log("status", e);
+    };
+    TwitterComponent.prototype.showDropdownOptions = function (index) {
+        this.showResultDropdown[index] = true;
+        console.log("gggg", this.showResultDropdown);
+    };
+    TwitterComponent.prototype.createFilters = function () {
+        var filters = [];
+        var cnt = 0;
+        for (var subrow in this.resultDropdownValues) {
+            if (subrow != "lob") {
+                filters.push(subrow);
+            }
+        }
+        this.filterList = Object.assign([], filters);
+        // this.filterValueList = Object.assign([], filters);
+        for (var key in this.resultDropdownValues) {
+            if (key != "lob") {
+                this.fitersObj[key] = this.resultDropdownValues[key];
+            }
+        }
+    };
+    TwitterComponent.prototype.createSelectedFilters = function () {
+        for (var i = 0; i < this.recent_tweets.length; i++) {
+            var objKey = this.recent_tweets[i]['id_str'];
+            var results = Object.assign({}, this.recent_tweets[i]['classification_results']);
+            this.selectedFilters[objKey] = {};
+            //create filters
+            for (var key in this.resultDropdownValues) {
+                this.selectedFilters[objKey][key] = (results.hasOwnProperty(key)) ? results[key] : "";
+            }
+        }
+    };
+    TwitterComponent.prototype.submitFilters = function (id, index) {
+        this.showResultDropdown[index] = false;
+        var data = {};
+        data['section'] = "twitter";
+        data['correction_data'] = {};
+        data['correction_data']["id_str"] = id;
+        data['correction_data']['results'] = Object.assign({}, this.selectedFilters[id]);
+        this.twitterService.sendOptionRequest(data);
+        //set filters to view
+        for (var key in this.selectedFilters[id]) {
+            if (this.selectedFilters[id][key]) {
+                this.recent_tweets[index]['classification_results'][key] = this.selectedFilters[id][key];
+            }
+        }
+    };
+    //on scroll
+    TwitterComponent.prototype.onScroll = function (event) {
+        event.preventDefault();
+        if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
+            if (((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount && !this.showTableLoader) {
+                this.showTableLoader = true;
+                // this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset});
+                var data = {};
+                data['section'] = "twitter";
+                data['screen_name'] = this.twitterHandler;
+                data['start_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.fromDate).format("DD/MM/YYYY");
+                data['end_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.toDate).format("DD/MM/YYYY");
+                data['offset'] = this.offset;
+                this.twitterService.sendOptionRequest(data);
+                this.offset++;
+                //
+            }
+            else {
+                this.showTableLoader = false;
+            }
+            //
+            this.getTweets(true);
+            this.showTableLoader = false;
+            // console.log("on end")
+        }
+        else {
+            // console.log("not end");
+        }
     };
     TwitterComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
@@ -11944,6 +12071,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_material_core__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/material/core */ "./node_modules/@angular/material/esm5/core.es5.js");
 /* harmony import */ var _angular_material__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @angular/material */ "./node_modules/@angular/material/esm5/material.es5.js");
 /* harmony import */ var _components_twitter_date_format__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./components/twitter/date-format */ "./src/app/twitter/components/twitter/date-format.ts");
+/* harmony import */ var _shared_shared_module__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../shared/shared.module */ "./src/app/shared/shared.module.ts");
+/* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -11953,6 +12082,8 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 var __metadata = (undefined && undefined.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+
+
 
 
 
@@ -11980,7 +12111,9 @@ var TwitterModule = /** @class */ (function () {
                 _angular_material_autocomplete__WEBPACK_IMPORTED_MODULE_6__["MatAutocompleteModule"],
                 _angular_material_input__WEBPACK_IMPORTED_MODULE_8__["MatInputModule"],
                 _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_7__["MatDatepickerModule"],
-                _angular_material_core__WEBPACK_IMPORTED_MODULE_9__["MatNativeDateModule"]
+                _angular_material_core__WEBPACK_IMPORTED_MODULE_9__["MatNativeDateModule"],
+                _shared_shared_module__WEBPACK_IMPORTED_MODULE_12__["SharedModule"],
+                _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_13__["NgSelectModule"]
             ],
             declarations: [_components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_3__["TwitterComponent"]],
             providers: [
@@ -12024,9 +12157,9 @@ var environment = {
     production: false,
     ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
-    // ws_url: "http://35.230.19.148:8054" // staging path
+    // ws_url: "http://13.235.84.107:8054" // staging path
     // ws_url: "http://192.168.1.186:8054" // shashank path
-    // ws_url: "http://192.168.1.127:8054" // pawan path 
+    // ws_url: "http://192.168.1.147:8054" // vir path 
     // ws_url: "http://localhost:8054"
 };
 /*

@@ -102,3 +102,13 @@
   clear:both;
   padding-top: 20px;
 }
+
+.classification-results{
+  text-align: center;
+}
+
+table.classification-results tr th{
+  font-size: 10px;
+  text-align: left;
+  line-height: 11px;
+}

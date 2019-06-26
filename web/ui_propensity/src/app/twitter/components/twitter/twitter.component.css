@@ -112,3 +112,26 @@ table.classification-results tr th{
   text-align: left;
   line-height: 11px;
 }
+
+.chip-label{
+  font-size: 11px;
+  text-align: left;
+  line-height: 11px;
+  font-weight: 600
+}
+
+.lob-chip{
+  font-size: 10px;
+  line-height: 11px;
+}
+
+.lobRemove{
+  top: -2px;
+  right: 3px;
+  font-size: 20px !important;
+}
+
+/*hide bottom line for lob chips*/
+.mat-form-field-underline{
+  height: 0 !important;
+}

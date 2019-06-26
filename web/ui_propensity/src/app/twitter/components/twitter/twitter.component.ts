@@ -3,11 +3,9 @@ import { TwitterService } from '../../services/twitter.service';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import * as moment from 'moment';
-// import {MatChipInputEvent} from '@angular/material/chips';
+import {MatChipInputEvent} from '@angular/material/chips';
+import {COMMA, ENTER} from '@angular/cdk/keycodes';
 
-// export interface Fruit {
-//   name: string;
-// }
 
 @Component({
   selector: 'app-twitter',
@@ -41,16 +39,11 @@ export class TwitterComponent implements OnInit {
   showTableLoader = false;
 
   //chips for lob
-  // visible = true;
-  // selectable = true;
-  // removable = true;
-  // addOnBlur = true;
-  // readonly separatorKeysCodes: number[] = [ENTER, COMMA];
-  // fruits: Fruit[] = [
-  //   {name: 'Lemon'},
-  //   {name: 'Lime'},
-  //   {name: 'Apple'},
-  // ];
+  visible = true;
+  selectable = true;
+  removable = true;
+  addOnBlur = true;
+  readonly separatorKeysCodes: number[] = [ENTER, COMMA];
 
   ngOnInit() {
   }

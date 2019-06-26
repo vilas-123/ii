@@ -123,60 +123,69 @@
 
               <a class="ui button headCustomBtn" (click)="showAnalysisData()">Competitor Analysis</a>
 
-              <ng-template let-popup #popupTemplate>
-                <!-- <div class="ui active dimmer" *ngIf="mainLoader">
-                    <div class="ui text loader">Loading</div>
-                </div> -->
 
-                <button [ngClass]="btnClases" (click)="uploadExcel(popup)" style="margin-right: 25px !important;" >Upload Excel</button>
-
-                <div class="content fixht" *ngIf="emailerData.length > 0" >
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
-                  <table  class="ui small table headsticky" style="width:530px;margin-top: 0 !important" >
-                    <thead>
-                      <tr>
-                        <th>Sent to</th>
-                        <th>Opportunity Name</th>
-                        <th>Account Name</th>
-                        <th>Day & Time</th>
-                        <th>Status</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr *ngFor="let row of emailerData">
-                        <td>
-                            <span suiPopup popupText="{{row.userName}}" popupPlacement="bottom">{{row.userName | truncate:15 }}</span>
-                        </td>
-                        <td>
-                          <span suiPopup popupText="{{row.opportunity_name}}" popupPlacement="bottom">{{row.opportunity_name | truncate:10 }}</span>
-                        </td>
-                        <td>
-                          <span suiPopup popupText="{{row.account_name}}" popupPlacement="bottom">{{row.account_name | truncate:10 }}</span>
-                        </td>
-                        <td>{{row.time | date :'medium'}}</td>
-                        <td>{{row.status}}</td>
-                        <td style="text-align: center;">
-                            <button class="ui icon button" (click)="getPreview(row.mail_id, popup)" suiPopup popupText="Preview" popupPlacement="left">
-                              <i class="eye icon"></i>
-                            </button>
-                        </td>
-                      </tr>
-
-                    </tbody>
-                  </table>
-                </div>
-              </ng-template>
               <!-- <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right" style="margin-left: 15px;">
                 Upload Excel
               </button> -->
-              <button [ngClass]="mainBtnClases" (click)="uploadExcel()">
+              <!-- <button [ngClass]="mainBtnClases" (click)="uploadExcel()">
                 Account Enrichment
-              </button>
+              </button> -->
+
+              <div class="pull-right user-detail">
+                <ng-template let-popup #popupTemplate>
+
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+
+                  <div *ngIf="uploadeExcelPopup" style="width: 540px">
+                    <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+                  </div>
+
+                  <div class="w-100" *ngIf="!uploadeExcelPopup"  style="width: 540px">
+                  <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
+
+                  <div class="content fixht" *ngIf="tableData.length > 0" >
+                    <!-- <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div> -->
+                      <div *ngFor="let item of tableData; let i=index;">
+                        <table class="account-enriched">
+                          <tr>
+                            <td></td>
+                            <td class="gray-title">DOWNLOAD REPORT</td>
+                            <td></td>
+                            <td></td>
+                          </tr>
+                          <tr>
+                            <td><span class="dot"></span></td>
+                            <td><a href="{{'../../'+item.download_sheet}}" target="_blank">{{item.generated_file_name}}</a></td>
+                            <td></td>
+                            <td></td>
+                          </tr>
+                          <tr>
+                            <td></td>
+                            <td class="gray-title" style="width:45%;">UPLOADED FILE</td>
+                            <td class="gray-title">DATE</td>
+                            <td class="gray-title">STATUS</td>
+                          </tr>
+                          <tr>
+                            <td></td>
+                            <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.uploaded_file_name}}</a></td>
+                            <td>{{item.date}}</td>
+                            <td>{{item.task_status}}</td>
+                          </tr>
+                        </table>
+                      </div>
+                  </div>
+                  </div>
+                </ng-template>
+                <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
+                  Account Enrichment
+                </button>
+              </div>
+
+
             </div>
           </div>
       </div>
     </div>
 </div>
 
-<app-upload-excel *ngIf="uploadeExcelPopup" [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+<!-- <app-upload-excel *ngIf="uploadeExcelPopup" [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->

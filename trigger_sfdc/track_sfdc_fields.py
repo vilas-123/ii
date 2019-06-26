@@ -12,7 +12,8 @@ class FieldTracker(object):
         self.sfdc_database = self.client.tata_sfdc_data
         self.sfdc_opp_tracking_data = self.sfdc_database["SFDCTriggerData"]
         #
-        self.collections = ["SFAccounts", "SFDeals"]
+        self.collections = ["SFAccounts","SFDeals", "SFLeads"]
+        #self.collections = ["SFDeals", "SFLeads"]
 
         self.opportunity_mapping = {
             "opportunity_stage": "StageName",

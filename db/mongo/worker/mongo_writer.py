@@ -29,7 +29,8 @@ class MongoWriter(object):
             "setAnnualReport" : self.setAnnualReport,
             "specificActivities" : self.specificActivities,
             "setAsmiRequestData" : self.setAsmiRequestData,
-            "updateAsmiCoverageData" : self.updateAsmiCoverageData
+            "updateAsmiCoverageData" : self.updateAsmiCoverageData,
+            "setIcpFitmentCoverageData" : self.setIcpFitmentCoverageData
         }
         print ("LOADED")
 
@@ -259,7 +260,8 @@ class MongoWriter(object):
                         "ASMIAccounts" : resp_obj["update_data"]["ASMIAccounts"],
                         "SFAccounts"   : resp_obj["update_data"]["SFAccounts"],
                         "Non_SFAccounts":resp_obj["update_data"]["Non_SFAccounts"],
-                        "task_status" : resp_obj["update_data"]["task_status"]}})
+                        "task_status" : resp_obj["update_data"]["task_status"],
+                        "sheets_in_report": resp_obj["update_data"]["sheets_in_report"]}})
                 print("DATA UPDATED FOR --->>>",json.dumps(search_by))
             elif request_type == "update_account_id":
                 source_collection.update(search_by,{
@@ -268,10 +270,16 @@ class MongoWriter(object):
             elif request_type == "add_excel_path":
                 source_collection.update(search_by,{
                       "$set":{"download_sheet":resp_obj["update_data"]["excel_path"],
-                              "task_status" : resp_obj["update_data"]["task_status"]}})
+                              "task_status" : resp_obj["update_data"]["task_status"],
+                              "generated_file_name" : resp_obj["update_data"]["generated_file_name"]
+                              }})
             elif request_type == "update_job_status":
                 source_collection.update(search_by,{
                       "$set":{"task_status":resp_obj["update_data"]["status"]}})
+            elif request_type == "update_icp_fitment":
+                source_collection.update(search_by,{
+                    "$addToSet": {"ICP_Fitment_accounts": resp_obj["account_id"]}})
+                print("ACCOUNT ID INSERTED IN ICP FITMENT DATA--->>>",json.dumps(search_by))
             dump_status = True
         except Exception as e:
             self.log_traceback(e)
@@ -294,6 +302,21 @@ class MongoWriter(object):
                 if "update_data" in resp_obj : del resp_obj["update_data"]
                 source_collection.insert(resp_obj)
                 print("DATA INSERTED FOR --->>>",json.dumps(resp_obj["account_id"]))
+            dump_status = True
+        except Exception:
+            self.log_traceback(e)
+        return dump_status
+
+    def setIcpFitmentCoverageData(self, resp_obj):
+        dump_status = False
+        collection_name = resp_obj["collection_name"]
+        account_id = resp_obj["account_id"]
+        source_collection = self.coverage_db[str(collection_name)]
+        search_by = {"account_id" : account_id}
+        try:
+            if "operation" in resp_obj : del resp_obj["operation"]
+            if "collection_name" in resp_obj : del resp_obj["collection_name"]
+            source_collection.update(search_by, resp_obj, upsert = True)
             dump_status = True
         except Exception:
             self.log_traceback(e)

@@ -596,6 +596,29 @@ class AnnualReport_Crawler(Helper):
         elif os.path.exists(diary["filepath"]):
             source_link = self.existence(diary)
         return source_link
+
+    def analyst_source(self,diary):
+        source_link = ""
+        try:
+            diary["operation"] = "analyst_read"
+            print "READING ANALYST SOURCE MONGO TO GET ANNUAL REPORT"
+            record = self.mongo_obj.getSetAnnualReport(diary)
+            if ("company_id" in record and "link" in record and record["link"]):
+                source_link = record["link"]
+                _, _status,report = self.requestHandler("annualreports", source_link, 60, {}, False, False) if source_link else ("", 500, "")
+                if report and _status == 200:
+                    with open(diary["filepath"], 'wb') as fr: fr.write(report)
+		valid = self.validateAnnualReport(diary)
+		print "CONSIDERING IT VALID"
+                diary["operation"] = "analyst_delete"
+                self.mongo_obj.getSetAnnualReport(diary)
+                print "DELETED RECORD IN ANALYST SOURCE"
+                diary["download"] = False
+                print "PICKED UP SAVED ONE",source_link
+        except Exception:
+            source_link = ""
+            print traceback.format_exc()
+        return source_link
    ################################ ANNUAL REPORT #################################         
             
     def findLinks(self,company_name):
@@ -1112,6 +1135,9 @@ class AnnualReport_Crawler(Helper):
         try:
             response["link"] = self.pdf_existence(diary)
             if response["link"] : save = False
+            if diary["download"]:
+                print "LOOKING IF ADDED MANUALLY"
+                response["link"] = self.analyst_source(diary)
             if diary["download"]:
                 print "LOOKING AT ANNUAL REPORT SOURCE"
                 response["link"] = self.annual_report_source(diary)

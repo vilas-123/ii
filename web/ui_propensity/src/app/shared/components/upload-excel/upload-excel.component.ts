@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ElementRef } from '@angular/core';
 import { Input } from '@angular/core';
 import { CommonServiceService } from '../../services/common/common-service.service';
 import { OnChanges } from '@angular/core';
@@ -28,11 +28,13 @@ export class UploadExcelComponent implements OnInit, OnChanges {
 
 
   Emailreg = /^[_a-z0-9]+(\.[_a-z0-9]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$/;
+  emailForm: FormGroup;
   opSubscription: Subscription;
   @Output() valueChange = new EventEmitter();
   @Input() emailer:any;
 
   @ViewChild('app-modal-popup') child:ModalPopupComponent;
+  @ViewChild('chooseFile')myInputVariable: ElementRef;
 
   excelTypeFlag = false;
   fileExt = 'xls, xlsx';
@@ -42,12 +44,19 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   docType: string;
   uploadedFile: any;
   filesArr: any;
-  tableLoader = true;
+  tableLoader = false;
   tableData = [];
   showErrorMsg = false;
   emailText = "";
-  userId = "";
+  uniqueId = "";
   disableSubmit = true;
+  sheets_in_report = [];
+  widgetsValue: any = [];
+  showEmail = false;//show/hide email part
+  showUpload = true; //show/hide upload file part
+  to_email: any = [];
+  removable = true;
+  readonly separatorKeysCodes: number[] = [ENTER, COMMA];
 
   constructor(
     private common: CommonServiceService,
@@ -57,7 +66,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   ) { }
 
   onFileChange(event) {
-      console.log("gdgd", event.target.files)
+      // console.log("gdgd", event.target.files)
       const files = event.target.files;
 
       this.saveFiles(files);
@@ -74,7 +83,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
                   this.addExcelTypeInputValidation();
               }
               this.uploadedFile = files[0];
-              console.log("files", this.uploadedFile);
+              // console.log("files", this.uploadedFile);
               this.fileName = files[0].name; // show filename in setting popup
               this.disableSubmit = false;
               this.showErrorMsg = false;
@@ -86,9 +95,31 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   submitEmail(){
-    this.opService.generateReport({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "user_id": this.userId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText});
-    this.closeModal('custom-modal-1');
-    this.getUploadHistory()
+    this.fileName = "No file chosen....";
+    let sendFileName = (this.fileName == "No file chosen....") ? "" : this.fileName;
+
+    let uploaded_sheets_arr = [];
+    uploaded_sheets_arr = this.getFilterData(this.widgetsValue, this.sheets_in_report);
+
+    // this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText, "sheets_in_report": uploaded_sheets_arr});
+
+    this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.to_email, "sheets_in_report": uploaded_sheets_arr});
+
+    this.hideMailerPopup();
+    this.getUploadHistory();
+  }
+
+  //set filtered data
+  getFilterData(filter, selectedData){
+    let data = [];
+    let cnt = 0;
+    for(let row of selectedData) {
+        if(filter[cnt]) {
+            data.push(row);
+        }
+        cnt ++;
+    }
+    return data;
   }
 
   removeExcelTypeInputValidation() {
@@ -98,26 +129,57 @@ export class UploadExcelComponent implements OnInit, OnChanges {
 
 
   ngOnInit() {
-    this.getUploadHistory();
+
+    this.emailForm = this.fb.group({
+      toEmail: ['', [Validators.required,this.emailValidator()]],
+    });
+
+    this.showEmail = false;
+    // this.getUploadHistory();
+  }
+
+  emailValidator(): ValidatorFn {
+    return (control: AbstractControl): {[key: string]: any}  | null => {
+      const forbidden = control.value;
+      let reg = /^[_a-zA-Z0-9]+(\.[_a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*(\.[a-zA-Z]{2,4})$/;
+      let flag = true;
+
+      flag = (forbidden == "" || reg.test(forbidden)) ? true : false;
+
+      return flag ? null : {'emailValidator': {value: false}};
+    };
   }
 
   getUploadHistory(){
-    this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "user_id": this.userId, "user_specific": "yes", "timestamp": new Date().getTime()});
+    this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "uploaded_file_name":"", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.opSubscription = this.opService.getUploadedExcelData().subscribe(
       (data: any) => {
         this.tableLoader = false;
 
+        this.showEmail = true;
+        this.showUpload = false;
+
+        this.uniqueId = (data.unique_id) ? data.unique_id : "";
+        this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
+        // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
+
+        if (!this.common.isEmpty(this.sheets_in_report)) {
+          this.widgetsValue =  Object.assign([], this.sheets_in_report);
+        }
+
         if(!this.common.isEmpty(data) && data.hasOwnProperty('history') && !this.common.isEmpty(data.history)){
           this.tableData = data.history;
         } else if(!this.common.isEmpty(data) && data.hasOwnProperty('data_status')){
-          if(data.data_status == "valid"){
+          if(data.data_status.toLowerCase() == "valid"){
             this.showErrorMsg = false;
-            this.emailText = (data.email_id) ? data.email_id : "";
-            this.userId = (data.unique_id) ? data.unique_id : "";
-            console.log("email", this.emailText);
-            this.openModal('custom-modal-1') //open email model
+            // this.emailText = (data.email_id) ? data.email_id : "";
+            this.to_email = (data.email_id) ? data.email_id : [];
+            // this.openModal('custom-modal-1') //open email model
+
           } else {
             this.showErrorMsg = true;
+            this.showEmail = false;
+            this.showUpload = true;
           }
         }
       }
@@ -182,7 +244,11 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   }
 
   uploadFile(){
-    this.opService.uploadExcel({"request_type": "validate_report", "upload_sheet": this.uploadedFile, "user_id": "abc", "user_specific": "yes", "timestamp": new Date().getTime()});
+    this.tableLoader = true;
+    this.disableSubmit = true;
+    this.myInputVariable.nativeElement.value = "";
+
+    this.opService.uploadExcel({"request_type": "validate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": this.fileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.uploadedFile = {};
     this.tableData = [];
 
@@ -195,6 +261,34 @@ export class UploadExcelComponent implements OnInit, OnChanges {
 
   closeModal(id: string) {
       this.modalService.close(id);
+  }
+
+  //add multiple emails
+  to_add(event: MatChipInputEvent): void {
+    const input = event.input;
+    const value = event.value;
+
+    // Add our to_email
+    if ((value !== '')) {
+      this.to_email.push(value);
+    }
+    // Reset the input value
+    if (input) {
+      input.value = '';
+    }
+  }
+
+  to_remove(email:any): void {
+    const index = this.to_email.indexOf(email);
+
+    if (index >= 0) {
+      this.to_email.splice(index, 1);
+    }
+
+  }
+
+  checkEmail(e){
+    console.log("gggg", e.target.value)
   }
 
 }

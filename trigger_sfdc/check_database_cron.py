@@ -21,7 +21,7 @@ class SFDCMongo(object):
         self.headers = {
             'content-type': "application/json"
             }
-        self.collections = ["SFAccounts", "SFDeals"]
+        self.collections = ["SFAccounts", "SFDeals", "SFLeads"]
 
 
     def getQuery(self, collection_name):

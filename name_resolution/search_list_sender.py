@@ -339,7 +339,7 @@ class Sender(object):
                 "email_id": json_data["email_id"],
                 "timestamp": timestamp,
                 "unique_id": json_data["unique_id"] + "__" + str(timestamp),
-                "coverage_unique_id": json_data["unique_id"],
+                "coverage_unique_id": json_data["coverage_unique_id"],
                 "query": comp_data[0]["SFAccounts_Name"],
                 "account_id":comp_data[0]["SFAccounts_Id"]
             }

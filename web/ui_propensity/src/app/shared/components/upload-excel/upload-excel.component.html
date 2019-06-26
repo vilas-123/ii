@@ -1,33 +1,77 @@
 
-<div class="w-100" style="z-index: 9999;margin-top: 130px;">
+<div class="w-100"> 
 
-  <modal id="custom-modal-1">
+  <!-- <modal id="custom-modal-1">
+      <div class="modal">
+
+          <div class="comanyinfo-section w-100">
+            <div class="ui doubling stackable grid container"  id="container">
+              <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
+                <div class="ui segment h-100 white-bg in" style="margin-top: 9%;">
+                  <div class="card-header color-fff head-common-padd pull-left"><span class="color-light-red" style="padding-bottom: 15px;display: inline-block;">Edit Emailer</span></div>
+                  <button class="ui button pull-right SaveandPreviewbtn addbtn" (click)="submitEmail()" [disabled]="(emailText.length == 0)">Save</button>
+                  <div class="w-100 pull-left"  style="margin:0px 0 30px">
+
+
+                    <div class="mailer-headlist-section w-100 pull-left">
+                      <div class="half-col Senttoblock">
+                        <div class="example-chip-list relative w-100">
+                          <span style="font-weight:600;">Email Id: </span>
+                          <input type="text" [(ngModel)]="emailText" style="border: 0!important;border-bottom: 1px solid #2e4eb9 !important;width: 80%;margin-left: 10px;"/>
+
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="w-100 pull-left" *ngIf="sheets_in_report" style="margin-top: 30px;">
+                      <div class="mailerHead w-100 pull-left">Sheets in Report</div>
+                      <div class="w-100 pull-left" style="padding:20px 0;">
+                        <div class="custom-widgt" *ngFor="let row of sheets_in_report; let i = index;" [ngClass]="{active: widgetsValue[i]}">
+                          <sui-checkbox [(ngModel)]="widgetsValue[i]" [ngModelOptions]="{standalone: true}">
+                            <p class="checkboxinnertext">{{row}}</p>
+                          </sui-checkbox>
+                        </div>
+
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+      </div>
+      <div class="modal-background"></div>
+  </modal> -->
+
+  <!-- <modal id="custom-modal-2">
       <div class="modal">
           <div class="modal-body">
-              <!-- <h1>A Custom Modal!</h1> -->
+
               <p>
-                  Email Id: <input type="text" [(ngModel)]="emailText" style="border: 0!important;border-bottom: 1px solid #2e4eb9 !important;"/>
+                  Hiiii
               </p>
-              <button (click)="closeModal('custom-modal-1')" class="ui button headCustomBtn addbtn" style="float: right;">Close</button>
+              <button (click)="closeModal('custom-modal-2')" class="ui button headCustomBtn addbtn" style="float: right;">Close</button>
               <button (click)="submitEmail()" class="ui button headCustomBtn addbtn" style="float: right;margin-right: 10px !important;">Ok</button>
           </div>
       </div>
       <div class="modal-background"></div>
-  </modal>
+  </modal> -->
 
-  <div class="ui doubling stackable grid container"  id="container">
-    <!-- <div class="ui active dimmer" *ngIf="mainLoader">
-        <div class="ui text loader">Loading</div>
-    </div> -->
-    <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
-    <div class="ui segment h-100 white-bg in">
-      <div class="close pointer color-fff absolute top-right" style="right: 1rem;" (click)="hideMailerPopup()">&times;</div>
+  <div class=""  id="container">
+    <div class="ui active dimmer" *ngIf="tableLoader">
+        <div class="ui text loader">Uploading File...</div>
+    </div>
+    <div class="" id="custom-padd" #relationshipTagTag>
+    <div class="">
+      <div class="close pointer color-fff absolute top-right" style="right: 1rem;" (click)="hideMailerPopup()" style="display:none;">&times;</div>
       <div class="card-header color-fff head-common-padd pull-left"><span class="color-light-red" style="padding-bottom: 15px;display: inline-block;">Upload Excel</span></div>
 
-      <div class="w-100 pull-left"  style="margin:0px 0 30px">
+      <div class="w-100 pull-left"  style="margin:0px 0 30px" *ngIf="showUpload">
           <!-- <div class="mailerHead pull-left">Sent to</div> -->
           <div class="mailer-headlist-section w-100 pull-left">
-              <div class="half-col Senttoblock">
+              <div class="half-col Senttoblock" style="width: 80%;">
                   <!-- <button (click)="file.click()" color="accent">Upload a file</button> -->
                   <!-- <input type="file" #file (change)="onFileChange($event)"/> -->
 
@@ -35,71 +79,87 @@
                     <div class="file-select">
                       <div class="file-select-button" id="fileName">Choose File</div>
                       <div class="file-select-name" id="noFile">{{fileName}}</div>
-                      <input type="file" name="chooseFile" id="chooseFile" (change)="onFileChange($event)">
+                      <input type="file" name="chooseFile" id="chooseFile" (change)="onFileChange($event)" #chooseFile>
                     </div>
                   </div>
 
               </div>
-              <button class="ui button headCustomBtn addbtn pointer ng-star-inserted" (click)="uploadFile()" [disabled]="disableSubmit">Upload</button>
+              <button class="ui button headCustomBtn addbtn pointer ng-star-inserted" (click)="uploadFile()" [disabled]="disableSubmit" style="padding: 9px 18px !important;margin-top: 5px !important;">Upload</button>
           </div>
             <span style="color:#e41111;" *ngIf="showErrorMsg">Invalid File</span>
-          </div>
+      </div>
 
-      <div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-bottom: 15px;">
-        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="tableLoader">
-          <div class="ui text loader" style="top: 110px !important; color: #333 !important;">Loading</div>
-        </div>
-        <div class="w-100 pull-left" id="custom-padd">
-          <div *ngIf="tableData.length">
-            <div content>
-              <div class="ui one column grid">
-                <div class="column">
-                  <table class="ui celled table">
-                    <thead>
-                      <tr>
-                        <th>
-                          <h5>User</h5>
-                        </th>
-                        <th>
-                          <h5>Upload url</h5>
-                        </th>
-                        <th>
-                          <h5>Download url</h5>
-                        </th>
-                        <th>
-                          <h5>Status</h5>
-                        </th>
-                        <th>
-                          <h5>Date</h5>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr *ngFor="let item of tableData; let i=index;">
-                        <td>
-                          {{item.user_id}}
-                        </td>
-                        <td>
-                          <a href="{{item.upload_sheet}}" target="_blank">{{item.upload_sheet}}</a>
-                        </td>
-                        <td>
-                          -
-                        </td>
-                        <td>
-                          {{item.status}}
-                        </td>
-                        <td>
-                          {{item.date}}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
+      <div class="w-100 pull-left" style="padding-bottom: 15px;" *ngIf="!showEmail">
+        <div class="mailerHead pull-left">Sample File Format</div>
+        <div class="mailer-headlist-section w-100 pull-left" style="padding-top: 15px;">
+          <!-- <table style="width:35%; border-collapse: collapse;text-align: center;" border="1" id="dummy-table">
+            <tr>
+              <th>Account ID</th>
+              <th>Account Name</th>
+            </tr>
+            <tr>
+            	<td></td>
+              <td></td>
+            </tr>
+            <tr>
+            	<td></td>
+              <td></td>
+            </tr>
+          </table> -->
+          <img src="../../../../assets/images/sample_excel.png">
         </div>
       </div>
+
+      <div class="w-100 pull-left" *ngIf="showEmail" [formGroup]="emailForm">
+          <div class="mailerHead w-100 pull-left">Recipient Email</div>
+          <div class="mailer-headlist-section w-100 pull-left">
+            <ul class="mailer-headlist w-100 pull-left">
+              <li class="w-100 pull-left">
+                  <!-- <input type="text" [(ngModel)]="emailText" style="border: 0!important;border-bottom: 1px solid #c7c7c7 !important;width: 80%;margin-left: 10px;" placeholder="Enter your email id*"/> -->
+
+                  <mat-form-field class="example-chip-list relative w-100">
+                      <mat-chip-list #chipList1>
+                        <mat-chip *ngFor="let email of to_email" [selectable]="selectable"
+                                 [removable]="removable" (removed)="to_remove(email)">
+                          {{email}}
+                          <div matChipRemove *ngIf="removable" class="close pointer ChipRemove relative">×</div>
+                        </mat-chip>
+                        <input formControlName="toEmail" placeholder=""
+                               [matChipInputFor]="chipList1"
+                               [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                               [matChipInputAddOnBlur]="addOnBlur"
+                               (matChipInputTokenEnd)="to_add($event)">
+
+                          <mat-error *ngIf="emailForm.controls['toEmail'].invalid && (emailForm.controls['toEmail'].dirty || emailForm.controls['toEmail'].touched)">Please enter valid email.</mat-error>
+                      </mat-chip-list>
+                    </mat-form-field>
+
+
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="w-100 pull-left">
+
+            <div class="mailer-headlist-section w-100 pull-left">
+              <!--------------selected widgets-------------->
+              <div class="w-100 pull-left" *ngIf="sheets_in_report.length" style="margin-top: 30px;">
+                <div class="mailerHead w-100 pull-left">Select Data Type for Extraction</div>
+                <div class="w-100 pull-left" style="padding:20px 0;">
+                  <div class="custom-widgt" *ngFor="let row of sheets_in_report; let i = index;" [ngClass]="{active: widgetsValue[i]}">
+                    <sui-checkbox [(ngModel)]="widgetsValue[i]" [ngModelOptions]="{standalone: true}">
+                      <p class="checkboxinnertext">{{row}}</p>
+                    </sui-checkbox>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <button class="ui button pull-left SaveandPreviewbtn addbtn" (click)="submitEmail()" [disabled]="(to_email.length == 0)" *ngIf="showEmail">Save</button>
 
       </div>
     </div>

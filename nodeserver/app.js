@@ -927,7 +927,7 @@ app.get('/ui/propensity', function(req,res){
           }
 
 
-      // console.log("login flag ==>", config.production_server);
+       console.log("login flag ==>", config.production_server);
        if (config.production_server){                //explicity for server
           if (req.isAuthenticated()) {
 
@@ -948,6 +948,7 @@ app.get('/ui/propensity', function(req,res){
            res.redirect('/');
          }
         } else  {
+            console.log("manual entry............")
             req.session.email = "sanjeev.nair2@tatacommunications.com"
             req.session.username = 'sanjeev';
             req.session.type = "analyst"
@@ -1915,16 +1916,17 @@ socket.on("connected", function(data) {
   // excel_interface
   // this event added for feedback funtionality
   socket.on("asmi_data_request", function(data){
-     console.log("DATA REQUEST ------- :",data);
+	  console.log("inside asmi excel data req")
+     //console.log("DATA REQUEST ------- :",data,socket.request.session.user_id);
      data['socket_id'] = socket.id;
-      data['user_id'] = socket.request.session.user_id;
+     data['user_id'] = socket.request.session.user_id;
      data['email'] = socket.request.session.email;
      data['username'] = socket.request.session.username;
      var date = new Date();
      var input_timestamp = date.getTime()
      data["timestamp"] = input_timestamp.toString();
      dataToSend = JSON.stringify(data);
-     console.log(dataToSend)
+     //console.log(dataToSend)
      gearman_client.submitJob("asmi_data_request", dataToSend, background=true);
 
   });

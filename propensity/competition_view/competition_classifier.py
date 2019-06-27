@@ -1,5 +1,4 @@
 import traceback
-from datetime import datetime
 from pymongo import MongoClient
 from unidecode import unidecode
 from light_nlu.model import Interpreter
@@ -12,9 +11,20 @@ class CompetitionClassifier():
         self.sfdc_db = mongo_conn["tata_sfdc_data"]
         self.tweets_classification_collection = self.sfdc_db["competition_tweets_classification"]
         self.blogs_classification_collection = self.sfdc_db["competition_blogs_classification"]
+        print "Loading models..."
         self.primary_theme_model = Interpreter.load('./propensity/competition_view/LightNLU/primary_themes')
         self.secondary_theme_model = Interpreter.load('./propensity/competition_view/LightNLU/secondary_themes')
         self.objective_model = Interpreter.load('./propensity/competition_view/LightNLU/objectives')
+        self.business_model = Interpreter.load('./propensity/competition_view/LightNLU/business')
+        self.technology_model = Interpreter.load('./propensity/competition_view/LightNLU/technology')
+        self.testimony_model = Interpreter.load('./propensity/competition_view/LightNLU/testimony')
+        self.model_mapping_dict = {
+            "business": self.business_model,
+            "technology": self.technology_model,
+            "testimony": self.testimony_model,
+            "primary_theme": self.primary_theme_model,
+            "secondary_theme": self.secondary_theme_model
+            }
         self.keyword_classifier = KeywordClassifier()
 
     def classify_text(self, text_obj, json_data):
@@ -56,20 +66,21 @@ class CompetitionClassifier():
                     result_dict["lob"] = lob_resp
 
             nlu_query = unidecode(input_text).decode('utf-8')
-            if not old_results.get("primary_theme",""):
-                primary_resp = self.primary_theme_model.parse(nlu_query)
-                if primary_resp.get("intent",{}).get("confidence",0) >= 0.9:
-                    result_dict["primary_theme"] = primary_resp["intent"]["name"]
+            for th_type in ["primary_theme", "secondary_theme"]:
+                if not old_results.get(th_type,{}):
+                    primary_resp = self.model_mapping_dict[th_type].parse(nlu_query)
+                    if primary_resp.get("intent",{}).get("confidence",0) >= 0.9:
+                        theme = primary_resp["intent"]["name"]
+                        result_dict.setdefault(th_type,{}).setdefault(theme,[])
+                        sub_theme_resp = self.model_mapping_dict[theme].parse(nlu_query)
+                        if sub_theme_resp.get("intent",{}).get("confidence",0) >= 0.6:
+                            sub_theme = sub_theme_resp["intent"]["name"].replace("_"," ").split("+")
+                            result_dict[th_type][theme].extend(sub_theme)
 
-            if not old_results.get("secondary_theme",""):
-                secondary_resp = self.secondary_theme_model.parse(nlu_query)
-                if secondary_resp.get("intent",{}).get("confidence",0) >= 0.9:
-                    result_dict["secondary_theme"] = secondary_resp["intent"]["name"]
-
-            if not old_results.get("objective",""):
+            if not old_results.get("objective",{}):
                 objective_resp = self.objective_model.parse(nlu_query)
                 if objective_resp.get("intent",{}).get("confidence",0) >= 0.9:
-                    result_dict["objective"] = objective_resp["intent"]["name"]
+                    result_dict.setdefault("objective",{}).setdefault(objective_resp["intent"]["name"],[])
         except Exception as e:
             print "Error in get_results:\n", traceback.format_exc(), e
         return result_dict

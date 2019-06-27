@@ -29,9 +29,11 @@ class CompetitionViewCorrection():
         try:
             user_id_str = user_info["id_str"]
             screen_name = user_info["screen_name"]
-            if user_id_str not in self.twitter_cron_obj.twitter_collection.distinct("user.id_str"):
+            tweet_dates = self.twitter_cron_obj.twitter_collection.distinct("tweet_date",{"user.id_str":user_id_str})
+            older_tweet_exists = any(map(lambda x:x < start_date, tweet_dates))
+            if not tweet_dates or not older_tweet_exists:
                 print "Fetching tweets for the first time.."
-                self.twitter_cron_obj.extract_tweets(screen_name)
+                self.twitter_cron_obj.extract_tweets(screen_name, start_date)
             all_tweets = list(self.twitter_cron_obj.twitter_collection.aggregate([
                 {"$match":{
                     "user.id_str": user_id_str,
@@ -57,8 +59,8 @@ class CompetitionViewCorrection():
                     "urls": "$entities.urls.expanded_url",
                     "tweet_date": "$tweet_date"
                     }},
-                {"$sort":{"tweet_date":-1}}
-                ]))
+                {"$sort":{"tweet_date":-1}},
+                ], allowDiskUse=True))
             for each in all_tweets:
                 each["tweet_date"] = datetime.strftime(each["tweet_date"],"%I:%m %p - %d %b %y")
         except Exception as e:
@@ -140,8 +142,20 @@ class CompetitionViewCorrection():
         results = []
         try:
             a = time.time()
-            results = self.twitter_cron_obj.api.search_users(query, count=5)
-            results = filter(None,map(lambda usr:dict(filter(lambda x:x[0] in ["name","screen_name","profile_image_url","verified"],usr._json.items())), results))
+            results = list(self.twitter_cron_obj.twitter_collection.aggregate([
+                {"$match":{"user.screen_name":{"$regex":"^" + str(query),"$options":"i"}}},
+                {"$group":{
+                    "_id":"$user.id_str",
+                    "name":{"$first":"$$ROOT.user.name"},
+                    "verified":{"$first":"$$ROOT.user.verified"},
+                    "screen_name":{"$first":"$$ROOT.user.screen_name"},
+                    "profile_image_url":{"$first":"$$ROOT.user.profile_image_url"}
+                    }},
+                {"$project":{"_id":0}}
+                ]))
+            if not results:
+                results = self.twitter_cron_obj.api.search_users(query, count=5)
+                results = filter(None,map(lambda usr:dict(filter(lambda x:x[0] in ["name","screen_name","profile_image_url","verified"],usr._json.items())), results))
             print "Total time:", time.time()-a
         except Exception as e:
             print "Error in search_twitter_users:\n", traceback.format_exc(), e
@@ -180,28 +194,31 @@ class CompetitionViewCorrection():
                 "time": int(time.time() * 1000)
                 }
             correction_data = json_data["correction_data"]
-            tweet_id_str = correction_data["id_str"]
             delete_flag = correction_data.get("delete", False)
-            print "Updating...", tweet_id_str
-            mongo_doc = self.twitter_cron_obj.twitter_collection.find_one({"id_str": tweet_id_str})
-            data_to_save = {
-                "tweet_id": mongo_doc["id"],
-                "tweet_id_str": tweet_id_str,
-                "tweet_text": mongo_doc["tweet_text"]
-                }
-            if delete_flag:
-                data_to_save["delete_tweet"] = True
-            else:
-                data_to_save["classification_results"] = dict(filter(lambda x:x[1],correction_data["results"].items()))
-                self.classifier_obj.tweets_classification_collection.update({"tweet_id_str": tweet_id_str}, data_to_save, upsert=True)
+            tweet_id_str_list = correction_data.get("id_list",[])
+            if not tweet_id_str_list:
+                tweet_id_str_list = [correction_data["id_str"]]
 
-            data_to_save.update({"corrected_by":user_details})
-            self.twitter_cron_obj.sfdc_db["competition_tweets_corrections"].update({"id_str": tweet_id_str}, data_to_save, upsert=True)
+            print "Updating...", tweet_id_str_list
+            for tweet_id_str in tweet_id_str_list:
+                mongo_doc = self.twitter_cron_obj.twitter_collection.find_one({"id_str": tweet_id_str})
+                data_to_save = {
+                    "tweet_id": mongo_doc["id"],
+                    "tweet_id_str": tweet_id_str,
+                    "tweet_text": mongo_doc["tweet_text"]
+                    }
+                if delete_flag:
+                    data_to_save["delete_tweet"] = True
+                else:
+                    data_to_save["classification_results"] = dict(filter(lambda x:x[1],correction_data["results"].items()))
+                    self.classifier_obj.tweets_classification_collection.update({"tweet_id_str": tweet_id_str}, data_to_save, upsert=True)
+
+                data_to_save.update({"corrected_by":user_details})
+                self.twitter_cron_obj.sfdc_db["competition_tweets_corrections"].update({"id_str": tweet_id_str}, data_to_save, upsert=True)
         except Exception as e:
             print "Error in correct_twitter_data:\n", traceback.format_exc(), e
 
     def main(self, gjob, gdata):
-    # def main(self, json_data):
         print "Call received.."
         try:
             json_data = json.loads(gdata.data)
@@ -232,18 +249,3 @@ if __name__ == '__main__':
     obj = CompetitionViewCorrection()
     print "Waiting for call..!!"
     obj.gm_worker.work()
-    # obj.get_blog_data({
-    #     "section":"blog",
-    #     "link":'https://www.emeoutlookmag.com/news/mwc-exclusive-vodafones-phil-skipper-on-the-future-of-iot'
-    #     })
-    # # with open("twitter_handles.json") as f:
-    # #     twitter_handles = json.load(f)
-    # # tracking_handles = sum(twitter_handles.values(),[])
-    # # for each in tracking_handles:
-    # #     obj.main({
-    # #         "twitter_section":True,
-    # #         "screen_name":each,
-    # #         "start_date":"10/06/2014",
-    # #         "end_date": "22/06/2019",
-    # #         "socket_id":"test"
-    # #         })

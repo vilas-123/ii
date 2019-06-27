@@ -2,6 +2,7 @@ import re
 import json
 import tweepy
 import traceback
+from pytz import UTC
 from tqdm import tqdm
 from pymongo import MongoClient, ASCENDING, DESCENDING
 from dateutil.parser import parse
@@ -30,7 +31,7 @@ class TwitterCron():
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
 
-    def extract_tweets(self, screen_name):
+    def extract_tweets(self, screen_name, thres_date=""):
         try:
             print "\nExtracting Tweets: ", screen_name
             user_info = self.get_user_info(screen_name)
@@ -40,24 +41,26 @@ class TwitterCron():
                 if recent_tweets:
                     args_dict["since_id"] = int(recent_tweets[0]["id"])
 
-                print "    Recent Tweets: ", self.get_user_timeline(screen_name, args_dict)
+                print "    Recent Tweets: ", self.get_user_timeline(screen_name, args_dict, thres_date)
 
                 oldest_tweets = list(self.twitter_collection.find({"user.id_str": user_info["id_str"]}).sort([("tweet_date", ASCENDING)]).limit(1))
                 if oldest_tweets:
                     args_dict["max_id"] = int(oldest_tweets[0]["id"])
                     if "since_id" in args_dict: del args_dict["since_id"]
 
-                print "    Older Tweets: ", self.get_user_timeline(screen_name, args_dict)
+                print "    Older Tweets: ", self.get_user_timeline(screen_name, args_dict, thres_date)
             print "------"*15
         except Exception as e:
             print "Error in extract_tweets:\n", traceback.format_exc(), e
 
-    def get_user_timeline(self, screen_name, args_dict):
+    def get_user_timeline(self, screen_name, args_dict, thres_date):
         count = 0
         for status in tqdm(tweepy.Cursor(self.api.user_timeline, **args_dict).items(), ncols=80):
             status_data = self.process_status(status)
             self.twitter_collection.update({"id":status_data["id"]}, status_data, upsert=True)
             count +=1
+            if thres_date and status_data.get("tweet_date") and thres_date.replace(tzinfo=UTC) > status_data["tweet_date"].replace(tzinfo=UTC):
+                break
         return count
 
     def get_user_info(self, screen_name):

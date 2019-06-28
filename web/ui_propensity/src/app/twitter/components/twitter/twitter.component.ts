@@ -49,8 +49,12 @@ export class TwitterComponent implements OnInit {
   deleteTweetPopup = false;
   @ViewChild('auto') matAutocomplete: MatAutocomplete;
   searchText = "";
+  editChip = {};
+
 
   ngOnInit() {
+    this.editChip['primary_theme'] = [];
+    this.editChip['secondary_theme'] = [];
   }
 
   //on key up update autocomplete results
@@ -127,10 +131,17 @@ export class TwitterComponent implements OnInit {
 
         //create selected filters for all tweets
         this.createSelectedFilters();
+        console.log("kkk", this.selectedFilters)
 
         //show edit for all tweets
         for(let i=0; i< this.recent_tweets.length; i++){
           this.showResultDropdown[i] = false;
+        }
+
+        //show edit for all tweets
+        for(let i=0; i< this.recent_tweets.length; i++){
+          this.editChip['primary_theme'][i] = false;
+          this.editChip['secondary_theme'][i] = false;
         }
 
       });
@@ -182,13 +193,16 @@ export class TwitterComponent implements OnInit {
 
       //create filters
       for(let key in this.resultDropdownValues){
-        this.selectedFilters[objKey][key] = (results.hasOwnProperty(key)) ? results[key] : [];
+        this.selectedFilters[objKey][key] = (results.hasOwnProperty(key)) ? results[key] : {};
       }
 
     }
   }
 
   submitFilters(id, index){
+
+    this.createSelectedFilters();
+
     this.showResultDropdown[index] = false;
     let data = {};
     data['section'] = "twitter";
@@ -269,37 +283,46 @@ export class TwitterComponent implements OnInit {
   }
 
   //add result for classified results
-  add(event: MatChipInputEvent,id, key, isLob, options): void {
+  add(event: MatChipInputEvent,id, key, parentKey, options): void {
+    console.log("jjjj", options)
     if(!this.matAutocomplete.isOpen)
     {
         const input = event.input;
         const value = event.value;
 
         //if key from lob
-        if(isLob){
-          if(!this.selectedFilters[id].hasOwnProperty('lob')){
-            this.selectedFilters[id]['lob'] = {};
+        // if(isLob){
+          if(!this.selectedFilters[id].hasOwnProperty(parentKey)){
+            this.selectedFilters[id][parentKey] = {};
           }
 
-          if(!this.selectedFilters[id]['lob'].hasOwnProperty(key)){
-            this.selectedFilters[id]['lob'][key]=[];
+          if(!this.selectedFilters[id][parentKey].hasOwnProperty(key)){
+            this.selectedFilters[id][parentKey][key]=[];
           }
 
           // Add
+
+        if(parentKey == "lob"){
           if ((value || '').trim() && options.indexOf(value) != -1) {
-            this.selectedFilters[id]['lob'][key].push(value.trim());
+            this.selectedFilters[id][parentKey][key].push(value.trim());
           }
         } else {
-          //if key from other than lob
-          if(!this.selectedFilters[id].hasOwnProperty(key)){
-            this.selectedFilters[id][key]=[];
-          }
-
-          // Add
-          if ((value || '').trim() && options.indexOf(value) != -1) {
-            this.selectedFilters[id][key].push(value.trim());
+          if ((value || '').trim()) {
+            this.selectedFilters[id][parentKey][key].push(value.trim());
           }
         }
+
+        // } else {
+        //   //if key from other than lob
+        //   if(!this.selectedFilters[id].hasOwnProperty(key)){
+        //     this.selectedFilters[id][key]=[];
+        //   }
+        //
+        //   // Add
+        //   if ((value || '').trim() && options.indexOf(value) != -1) {
+        //     this.selectedFilters[id][key].push(value.trim());
+        //   }
+        // }
 
         // Reset the input value
         if (input) {
@@ -309,46 +332,73 @@ export class TwitterComponent implements OnInit {
   }
 
   //if result selected from autocomplete for classified results
-  selected(event: MatAutocompleteSelectedEvent,id, key, isLob): void {
-    if(isLob){
-      if(!this.selectedFilters[id].hasOwnProperty('lob')){
-        this.selectedFilters[id]['lob'] = {};
+  selected(event: MatAutocompleteSelectedEvent,id, key, parentKey): void {
+    // if(isLob){
+      if(!this.selectedFilters[id].hasOwnProperty(parentKey)){
+        this.selectedFilters[id][parentKey] = {};
       }
 
-      if(!this.selectedFilters[id]['lob'].hasOwnProperty(key)){
-        this.selectedFilters[id]['lob'][key]=[];
+      if(!this.selectedFilters[id][parentKey].hasOwnProperty(key)){
+        this.selectedFilters[id][parentKey][key]=[];
       }
 
-      this.selectedFilters[id]['lob'][key].push(event.option.viewValue.trim());
-    } else {
-      if(!this.selectedFilters[id].hasOwnProperty(key)){
-        this.selectedFilters[id][key]=[];
-      }
-      this.selectedFilters[id][key].push(event.option.viewValue.trim());
-    }
+      this.selectedFilters[id][parentKey][key].push(event.option.viewValue.trim());
+    // } else {
+    //   if(!this.selectedFilters[id].hasOwnProperty(key)){
+    //     this.selectedFilters[id][key]=[];
+    //   }
+    //   this.selectedFilters[id][key].push(event.option.viewValue.trim());
+    // }
 
   }
   //remove chip from classified results
-  remove(val,id, key, isLob): void {
+  remove(val,id, key, parentKey): void {
     //if key from lob
-    if(isLob){
-      const index = this.selectedFilters[id]['lob'][key].indexOf(val);
+    // if(isLob){
+    if(val){
+      const index = this.selectedFilters[id][parentKey][key].indexOf(val);
 
       if (index >= 0) {
-        this.selectedFilters[id]['lob'][key].splice(index, 1);
+        this.selectedFilters[id][parentKey][key].splice(index, 1);
       }
     } else {
-      //if key not in lob
-      const index = this.selectedFilters[id][key].indexOf(val);
-
-      if (index >= 0) {
-        this.selectedFilters[id][key].splice(index, 1);
-      }
+      //delete key from object
+      delete this.selectedFilters[id][parentKey][key];
     }
+
+    console.log("hhhh", this.selectedFilters[id])
+    // } else {
+    //   //if key not in lob
+    //   const index = this.selectedFilters[id][key].indexOf(val);
+    //
+    //   if (index >= 0) {
+    //     this.selectedFilters[id][key].splice(index, 1);
+    //   }
+    // }
   }
 
   hideDeletePopup(){
     this.deleteTweetPopup = false;
+  }
+
+  changedObjectiveValue(val,id,i, key, oldKey){
+    // console.log("hhh1",this.recent_tweets[i])
+    if(key == "objective"){
+      this.recent_tweets[i]['classification_results'][key] = {};
+      this.recent_tweets[i]['classification_results'][key][val] = [];
+      this.showResultDropdown[i] = false;
+    } else {
+      this.editChip[key][i] = false;
+      let arr = Object.assign([], this.recent_tweets[i]['classification_results'][key][oldKey])
+      delete this.recent_tweets[i]['classification_results'][key][oldKey];
+      this.recent_tweets[i]['classification_results'][key][val] = [];
+      // this.recent_tweets[i]['classification_results'][key][val] =  arr;
+    }
+    console.log("hhh2",this.recent_tweets[i])
+  }
+
+  showDropdownValues(key, index){
+    this.editChip[key][index] = true;
   }
 
 }

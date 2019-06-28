@@ -1750,9 +1750,12 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             self.modify_blended_intent(diary, data_to_send)
             self.clerk(diary,data_to_send)
         try:
-            if instant["coverage_task"] and diary["endmost"]:
-                self.coverage_task(instant,diary)
-                print "ACCOUNT ENRICHEMENT CALL"
+            if instant["coverage_task"]:
+                if diary["endmost"]:
+                    self.coverage_task(instant,diary)
+                    print "ACCOUNT ENRICHEMENT CALL CONSIDERD"
+                else:
+                    print "ACCOUNT ENRICHEMENT CALL NOT CONSIDERD"
             elif diary["ASMI_FLOW_CALL"] and not diary["skip_emit"]:
                 if "product_propensity_grid" in diary["widget"]:
                     diary["widget"].extend(["all_product_names","propensity_grid_insights","insights","propensity_grid_matrix"])

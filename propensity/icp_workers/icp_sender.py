@@ -1751,7 +1751,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             self.clerk(diary,data_to_send)
         try:
             if instant["coverage_task"]:
-                if diary["endmost"]:
+                if diary["endmost"] or diary["icp_prediction"].get("calculated_icp"):
                     self.coverage_task(instant,diary)
                     print "ACCOUNT ENRICHEMENT CALL CONSIDERD"
                 else:

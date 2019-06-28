@@ -493,7 +493,7 @@ class SFDCExcelCreator(object):
                     "request_type" : "add_excel_path",
                     "user_id" : instant["user_id"],
                     "unique_id" : instant["unique_id"],
-                    "update_data":{"excel_path":path,"task_status":"ReportGenerated","generated_file_name":uploaded_file_name, "sheets_in_report": sheets_required}
+                    "update_data":{"excel_path":path,"task_status":"ReportGenerated","generated_file_name":uploaded_file_name}
                 })
 
             data_to_email={

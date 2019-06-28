@@ -7,10 +7,7 @@ import unidecode
 import pandas as pd
 from tqdm import tqdm
 from datetime import datetime
-from helper.cleaner import Cleaner
 from socketIO_client import SocketIO
-from worker import Runner
-from tatabot.extractor.company_identifier import CompanyIdentifier
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class IO_Operation(object):
@@ -74,21 +71,11 @@ class IO_Operation(object):
         except Exception:
             print traceback.format_exc()
 
-    def generateCompanyData(self, query, query_variation,companies_list):
-        if not companies_list:
-            data_to_send = {"email_id":"asmiv1@test.com","query": unicode(query)}
-            companies_list = sum(self.comp_extractor_obj.getCompany(data_to_send).values(),[])
-        companies_list = self.worker_obj.add_ordered_search_names(companies_list)
-        if companies_list:
-            for c_dict in companies_list:
-                c_dict["search_term"] = query_variation
-                c_dict["company_name"] = query
-        return companies_list
-
     def clientCoverage(self,instant,diary):
         try:
             data_to_send  = {
                 "user_id" : diary["user_id"],
+                "username" : diary["username"],
                 "unique_id" : diary["unique_id"],
                 "socket_id" : instant["socket_id"]
             }
@@ -110,46 +97,6 @@ class DataProcessing(object):
             diary["upload_sheet_path"] = sheet_path
         except Exception:
             print traceback.format_exc()
-
-    def asmiMapping(self,diary):
-        for index, accounts in enumerate(tqdm(diary["converted_data"])):
-            try:
-                RESOLVED = False
-                account_id = accounts.get("account_id","")
-                query = accounts.get("account_name","").strip().lower()
-                if isinstance(query,unicode): query = unidecode.unidecode(query)
-                query_variation = self.cln_obj.synonymsMatch(query, True)
-                if account_id:
-                    company_data = []
-                    sfdc_company_data = []
-                    mongo_data = self.readData({
-                        "operation":"getAsmiRequestData",
-                        "request_type" : "sfdc_presence_asmi_mapping",
-                        "user_id": diary["user_id"],
-                        "account_id" :account_id,
-                        "collection_name":"tata_company_search_sfdc"})
-                    if mongo_data:
-                        company_data = mongo_data["company_search_sfdc_data"]
-                        sfdc_company_data = mongo_data["tata_sfdc_companies_data"]
-                    if sfdc_company_data and company_data :
-                        diary["ASMIAccounts"].extend(self.generateCompanyData(query, query_variation,sfdc_company_data))
-                        RESOLVED = True
-                    elif sfdc_company_data:
-                        diary["SFAccounts"].extend(self.generateCompanyData(query, query_variation,sfdc_company_data))
-                        RESOLVED = True
-                elif accounts.get("account_name",""):
-                    sfdc_company_data = self.generateCompanyData(query, query_variation,[])
-                    if sfdc_company_data:
-                        diary["SFAccounts"].extend(sfdc_company_data)
-                        RESOLVED = True
-                if not RESOLVED:
-                    diary["Non_SFAccounts"].append({
-                        "account_id" : account_id,
-                        "account_name":query,
-                        "stripped_name":query_variation,
-                        "search_term":query_variation})
-            except Exception:
-                print traceback.format_exc()
 
     def excelConversion(self, diary):
         diary["converted_data"] = []
@@ -180,11 +127,6 @@ class DataProcessing(object):
 class AsmiDataRequest(IO_Operation,DataProcessing):
     def __init__(self):
         super(AsmiDataRequest, self).__init__()
-        self.cln_obj = Cleaner()
-        self.worker_obj = Runner()
-        self.io_operation = IO_Operation()
-        self.data_processing = DataProcessing()
-        self.comp_extractor_obj = CompanyIdentifier()
         self.request_type = {
             "status" : self.getStatus,
             "validate_report" : self.validateReport,
@@ -197,9 +139,6 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
         print "AsmiDataRequest LOADED"
 
     def receptionist(self,instant,diary):
-        diary["ASMIAccounts"] = []
-        diary["SFAccounts"] = []
-        diary["Non_SFAccounts"] = []
         diary["upload_sheet_path"] = ""
         diary["download_sheet"] = ""
         diary["json_file"] = ""
@@ -208,8 +147,6 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
         diary["email"] = instant["email"]
         diary["timestamp"] = str(instant["timestamp"])
         diary["username"] = instant["username"]
-        diary["SFAccounts"] = []
-        diary["Non_SFAccounts"] = []
         diary["user_specific"] = True
         diary["date"] = datetime.utcfromtimestamp(int(time.time())).strftime('%d-%m-%Y %H:%M:%S')
         diary["unique_id"] = instant.get("unique_id","")
@@ -256,11 +193,11 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
             "download_sheet" : diary["download_sheet"],
             "status" : diary["status"],
             "converted_data" : diary["converted_data"],
-            "ASMIAccounts" : diary["ASMIAccounts"],
-            "SFAccounts": diary["SFAccounts"],
+            "ASMIAccounts" : [],
+            "SFAccounts": [],
             "SFAccounts_mapped" : [],
             "ICP_Fitment_accounts" : [],
-            "Non_SFAccounts": diary["Non_SFAccounts"],
+            "Non_SFAccounts": [],
             "task_status" : "Initialized"  if diary["status"] == "Valid" else "Terminated",
             "sheets_in_report" : []
         })
@@ -268,15 +205,6 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
 
     def setRecipientGenerateReport(self,instant,diary):
         try:
-            print (json.dumps(instant,indent =4))
-            mongo_data = self.readData({
-                "operation":"getAsmiRequestData",
-                "user_id": diary["user_id"],
-                "unique_id" :diary["unique_id"],
-                "request_type" : "get_data",
-                "collection_name":"asmi_user_request_collection"})
-            diary["converted_data"] = mongo_data["converted_data"]
-            self.asmiMapping(diary)
             self.storeData(instant,diary,{
                 "operation" : "setAsmiRequestData",
                 "collection_name" : "asmi_user_request_collection",
@@ -286,48 +214,49 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
                 "update_data" : {
                     "recipient_email" : instant["recipient_email"],
                     "sheets_in_report" : instant["sheets_in_report"],
-                    "ASMIAccounts" : diary["ASMIAccounts"],
-                    "SFAccounts": diary["SFAccounts"],
-                    "Non_SFAccounts": diary["Non_SFAccounts"],
-                    "task_status" : "InProgress",
-                    "sheets_in_report" : instant["sheets_in_report"]
+                    "task_status" : "InProgress"
+                    # "ASMIAccounts" : diary["ASMIAccounts"],
+                    # "SFAccounts": diary["SFAccounts"],
+                    # "Non_SFAccounts": diary["Non_SFAccounts"],
                 }
             })
+            self.getStatus(instant,diary)
+            self.clientCoverage(instant,diary)
         except Exception as ex:
             self.log_traceback(ex)
-        self.getStatus(instant,diary)
-        self.clientCoverage(instant,diary)
         
     def clientCoverageV1(self,instant,diary):
-        diary["converted_data"] = instant["converted_data"]
-        self.asmiMapping(diary)
-        self.storeData(instant,diary,{
-            "operation" : "setAsmiRequestData",
-            "collection_name" : "asmi_user_request_collection",
-            "request_type" : "save_initial_status",
-            "user_id" : diary["user_id"],
-            "unique_id" : diary["unique_id"],
-            "user_email" : diary["email"],
-            "recipient_email" : [diary["email"]],
-            "username" : diary["username"],
-            "socket_id" : instant["socket_id"],
-            "timestamp": diary["timestamp"],
-            "date" : diary["date"],
-            "upload_sheet" : instant["upload_sheet_path"],
-            "uploaded_file_name":instant["uploaded_file_name"],
-            "generated_file_name":"",
-            "download_sheet" : instant["download_sheet"],
-            "status" : "client_coverage_v1__Valid",
-            "converted_data" : instant["converted_data"],
-            "ASMIAccounts" : diary["ASMIAccounts"],
-            "SFAccounts": diary["SFAccounts"],
-            "SFAccounts_mapped" : [],
-            "ICP_Fitment_accounts" : [],
-            "Non_SFAccounts": diary["Non_SFAccounts"],
-            "task_status" : "client_coverage_v1",
-            "sheets_in_report" : []
-        })
-        self.clientCoverage(instant,diary)
+        try:
+            print ("Client Coverage - V1 Job Received")
+            self.storeData(instant,diary,{
+                "operation" : "setAsmiRequestData",
+                "collection_name" : "asmi_user_request_collection",
+                "request_type" : "save_initial_status",
+                "user_id" : diary["user_id"],
+                "unique_id" : diary["unique_id"],
+                "user_email" : diary["email"],
+                "recipient_email" : [diary["email"]],
+                "username" : diary["username"],
+                "socket_id" : instant["socket_id"],
+                "timestamp": diary["timestamp"],
+                "date" : diary["date"],
+                "upload_sheet" : instant["upload_sheet_path"],
+                "uploaded_file_name":instant["uploaded_file_name"],
+                "generated_file_name":"",
+                "download_sheet" : instant["download_sheet"],
+                "status" : "client_coverage_v1__Valid",
+                "converted_data" : instant["converted_data"],
+                "ASMIAccounts" : [],
+                "SFAccounts": [],
+                "SFAccounts_mapped" : [],
+                "ICP_Fitment_accounts" : [],
+                "Non_SFAccounts": [],
+                "task_status" : "client_coverage_v1",
+                "sheets_in_report" : []
+            })
+            self.clientCoverage(instant,diary)
+        except Exception:
+            print traceback.format_exc()
 
     def main(self, instant):
         try:

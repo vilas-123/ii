@@ -556,7 +556,7 @@ class ICP_DATA(object):
                 "operation":"getPropensityDataRequests",
                 "account_id": instant["sfdc_id"],
                 "email_id": instant["email_id"],
-                "user_type": instant["user_type"],
+                "user_type": instant.get("user_type","analyst"),
                 "data_dict": data_to_send,
                 }),background=False).result, object_pairs_hook=OrderedDict)
             if data_to_send_: data_to_send = data_to_send_
@@ -583,6 +583,9 @@ class ICP_DATA(object):
                 "icp_data" : diary["icp_prediction"]["icp_data"],
                 "region" : diary["icp_prediction"]["icp_data"]["hq_region"],
                 "segment" : diary["icp_prediction"]["icp_data"].get("segment",""),
+                "raw_data" : {
+                    "blended_intent" : diary['icp_prediction'].get('blended_intent',{"intent_data" : {}})
+                },
                 "crawl_timestamp" : int(time.time()*1000)
             }
             stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
@@ -658,7 +661,7 @@ class ICP_DATA(object):
                 'email_id': instant['email_id'],
                 'coverage_unique_id': instant['coverage_unique_id']
                 }
-            print json.dumps(coverage_data,indent=4)
+            # print json.dumps(coverage_data,indent=4)
             self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
         except Exception:
             print traceback.format_exc()
@@ -1747,7 +1750,9 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             self.modify_blended_intent(diary, data_to_send)
             self.clerk(diary,data_to_send)
         try:
-            if instant["coverage_task"]: self.coverage_task(instant,diary)
+            if instant["coverage_task"] and diary["endmost"]:
+                self.coverage_task(instant,diary)
+                print "ACCOUNT ENRICHEMENT CALL"
             elif diary["ASMI_FLOW_CALL"] and not diary["skip_emit"]:
                 if "product_propensity_grid" in diary["widget"]:
                     diary["widget"].extend(["all_product_names","propensity_grid_insights","insights","propensity_grid_matrix"])

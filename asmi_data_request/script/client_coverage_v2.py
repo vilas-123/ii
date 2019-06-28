@@ -8,9 +8,15 @@ import pandas as pd
 from tqdm import tqdm
 from datetime import datetime
 from pprint import pprint
+from helper.cleaner import Cleaner
+from worker import Runner
+from tatabot.extractor.company_identifier import CompanyIdentifier
 
 class CoverageWorker(object):
     def __init__(self):
+        self.cln_obj = Cleaner()
+        self.worker_obj = Runner()
+        self.comp_extractor_obj = CompanyIdentifier()
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("client_coverage", self.main)
@@ -25,21 +31,82 @@ class CoverageWorker(object):
             print "Exception in mongo interface: ",traceback.format_exc()
         return response
     
-    def NRReceiver_interface(self,instant,mongo_data):
+    def storeData(self,instant,diary,data_to_mongo):
+        try:
+            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
+            if stored_data:
+                print ("SAVED IN MONGO")
+            else:
+                print ("FAILED TO SAVE IN MONGO")
+        except Exception:
+            print traceback.format_exc()
+    
+    def generateCompanyData(self, query, query_variation,companies_list):
+        if not companies_list:
+            data_to_send = {"email_id":"asmiv1@test.com","query": unicode(query)}
+            companies_list = sum(self.comp_extractor_obj.getCompany(data_to_send).values(),[])
+        companies_list = self.worker_obj.add_ordered_search_names(companies_list)
+        if companies_list:
+            for c_dict in companies_list:
+                c_dict["search_term"] = query_variation
+                c_dict["company_name"] = query
+        return companies_list
+    
+    def asmiMapping(self,diary):
+        for index, accounts in enumerate(tqdm(diary["converted_data"])):
+            try:
+                RESOLVED = False
+                account_id = accounts.get("account_id","")
+                query = accounts.get("account_name","").strip().lower()
+                if isinstance(query,unicode): query = unidecode.unidecode(query)
+                query_variation = self.cln_obj.synonymsMatch(query, True)
+                if account_id:
+                    company_data = []
+                    sfdc_company_data = []
+                    mongo_data = self.readData({
+                        "operation":"getAsmiRequestData",
+                        "request_type" : "sfdc_presence_asmi_mapping",
+                        "user_id": diary["user_id"],
+                        "account_id" :account_id,
+                        "collection_name":"tata_company_search_sfdc"})
+                    if mongo_data:
+                        company_data = mongo_data["company_search_sfdc_data"]
+                        sfdc_company_data = mongo_data["tata_sfdc_companies_data"]
+                    if sfdc_company_data and company_data :
+                        diary["ASMIAccounts"].extend(self.generateCompanyData(query, query_variation,sfdc_company_data))
+                        RESOLVED = True
+                    elif sfdc_company_data:
+                        diary["SFAccounts"].extend(self.generateCompanyData(query, query_variation,sfdc_company_data))
+                        RESOLVED = True
+                elif accounts.get("account_name",""):
+                    sfdc_company_data = self.generateCompanyData(query, query_variation,[])
+                    if sfdc_company_data:
+                        diary["SFAccounts"].extend(sfdc_company_data)
+                        RESOLVED = True
+                if not RESOLVED:
+                    diary["Non_SFAccounts"].append({
+                        "account_id" : account_id,
+                        "account_name":query,
+                        "stripped_name":query_variation,
+                        "search_term":query_variation})
+            except Exception:
+                print traceback.format_exc()
+    
+    def nrreceiver_interface(self,instant,diary):
         print ("Conveying Job To Name Resolution Receiver")
-        accounts = mongo_data["SFAccounts"] + mongo_data["ASMIAccounts"]
+        accounts = diary["SFAccounts"] + diary["ASMIAccounts"]
         for index, each_instant in enumerate(tqdm(accounts)):
             try:
                 data_to_send = {
-                    "user_id": mongo_data["user_id"],
-                    "username": mongo_data["username"],
+                    "user_id": diary["user_id"],
+                    "username": diary["username"],
                     "user_type": "analyst",
                     "channel": "excel_interface",
                     "uId": instant["socket_id"],
-                    "email_id": mongo_data["user_email"],
-                    "timestamp": mongo_data["timestamp"],
-                    "coverage_unique_id": mongo_data["unique_id"],
-                    "unique_id": mongo_data["unique_id"] + "__" + str(index),
+                    "email_id": diary["user_email"],
+                    "timestamp": diary["timestamp"],
+                    "coverage_unique_id": diary["unique_id"],
+                    "unique_id": diary["unique_id"] + "__" + str(index),
                     "companies_list": [each_instant],
                     "query": each_instant["SFAccounts_Name"]
                 }
@@ -49,7 +116,7 @@ class CoverageWorker(object):
                 print traceback.format_exc()
 
     def dynamicSleep(self):
-        time.sleep(10)
+        time.sleep(3)
         pending_jobs = self.get_pending_jobs()
         while pending_jobs:
             sleep_time = int(pending_jobs*3)
@@ -59,7 +126,7 @@ class CoverageWorker(object):
 
     def get_pending_jobs(self,log=False):
         job_threshold = 15
-        #'tata_finance','tata_overview','propensity_marketing_view','swot_strategy','tata_recent_development', 'tata_geographic'
+        #'tata_finance','tata_overview','swot_strategy','tata_recent_development', 'tata_geographic','propensity_marketing_view'
         ignore_jobs = ['excel_email_responder','emailer_worker','client_coverage','asmi_data_request','tatacomm_initial_msg_worker','lsi_wmd_worker_sharepoint','tata_heatmap_accumulator','tata_ppt','refill_tabs','tata_login_request', "tata_research_tab_reciever","save_raw_data_discover", "tata_product_accumulator"]
         status_response = filter(lambda x: x['task'] not in ignore_jobs and x['queued'], list(self.gearman_admin_client.get_status()))
         sel_status_response = filter(lambda x: x['task'] in ["kable_login"] and x['queued'], list(self.gearman_admin_client.get_status()))
@@ -71,16 +138,49 @@ class CoverageWorker(object):
             print "\tFINALE COUNT :",count
         return count
     
+    def mapping_interface(self,instant,diary):
+        try:
+            self.asmiMapping(diary)
+            self.storeData(instant,diary,{
+                "operation" : "setAsmiRequestData",
+                "collection_name" : "asmi_user_request_collection",
+                "request_type" : "update_data",
+                "user_id" : diary["user_id"],
+                "unique_id" : diary["unique_id"],
+                "update_data" : {
+                    "ASMIAccounts" : diary["ASMIAccounts"],
+                    "SFAccounts": diary["SFAccounts"],
+                    "Non_SFAccounts": diary["Non_SFAccounts"]
+                }
+            })
+        except Exception:
+            print traceback.format_exc()
+    
+    
+    def receptionist(self,instant,diary,mongo_data):
+        diary["ASMIAccounts"] = []
+        diary["SFAccounts"] = []
+        diary["Non_SFAccounts"] = []
+        diary["converted_data"] = mongo_data["converted_data"]
+        diary["user_id"] = instant["user_id"]
+        diary["username"] = instant["username"]
+        diary["unique_id"] = instant["unique_id"]
+        diary["user_email"] = mongo_data["user_email"]
+        diary["timestamp"] = mongo_data["timestamp"]
+    
     def main(self,gjob,gdata):
         print("CALL RECEIVED V2...")
         instant = json.loads(gdata.data)
+        diary = {}
         mongo_data = self.readData({
             "operation":"getAsmiRequestData",
             "user_id": instant["user_id"],
             "unique_id" :instant["unique_id"],
             "request_type" : "get_data",
             "collection_name":"asmi_user_request_collection"})
-        if mongo_data: self.NRReceiver_interface(instant,mongo_data)
+        self.receptionist(instant,diary,mongo_data)
+        self.mapping_interface(instant,diary)
+        self.nrreceiver_interface(instant,diary)
         print ("DONE WITH THE JOB")
         return ""
     

@@ -1,11 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { TwitterService } from '../../services/twitter.service';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import * as moment from 'moment';
 import {MatChipInputEvent} from '@angular/material/chips';
 import {COMMA, ENTER} from '@angular/cdk/keycodes';
-
+import {MatAutocompleteSelectedEvent, MatAutocomplete} from '@angular/material/autocomplete';
 
 @Component({
   selector: 'app-twitter',
@@ -27,7 +27,7 @@ export class TwitterComponent implements OnInit {
   fromDateMax= new Date(this.toDateMax.getMonth()-1);//set 1 month previous date
   recent_tweets = [];
   showResultDropdown = []; // show/hide classification dropdown values
-  // recent_tweets_checkboxes = [];
+  recent_tweets_checkboxes = {};
   resultDropdownValues = {};
   selectedOption = {};
   filterList: any = [];
@@ -44,6 +44,11 @@ export class TwitterComponent implements OnInit {
   removable = true;
   addOnBlur = true;
   readonly separatorKeysCodes: number[] = [ENTER, COMMA];
+
+  //show delete tweet popup
+  deleteTweetPopup = false;
+  @ViewChild('auto') matAutocomplete: MatAutocomplete;
+  searchText = "";
 
   ngOnInit() {
   }
@@ -177,7 +182,7 @@ export class TwitterComponent implements OnInit {
 
       //create filters
       for(let key in this.resultDropdownValues){
-        this.selectedFilters[objKey][key] = (results.hasOwnProperty(key)) ? results[key] : "";
+        this.selectedFilters[objKey][key] = (results.hasOwnProperty(key)) ? results[key] : [];
       }
 
     }
@@ -232,27 +237,118 @@ export class TwitterComponent implements OnInit {
     }
   }
 
-  // add(event: MatChipInputEvent): void {
-  //   const input = event.input;
-  //   const value = event.value;
-  //
-  //   // Add our fruit
-  //   if ((value || '').trim()) {
-  //     this.fruits.push({name: value.trim()});
-  //   }
-  //
-  //   // Reset the input value
-  //   if (input) {
-  //     input.value = '';
-  //   }
-  // }
-  //
-  // remove(fruit: Fruit): void {
-  //   const index = this.fruits.indexOf(fruit);
-  //
-  //   if (index >= 0) {
-  //     this.fruits.splice(index, 1);
-  //   }
-  // }
+  //show cnfirm alert for delete
+  deleteTweets(){
+    this.deleteTweetPopup = true;
+  }
+
+  //delete tweets after confirm
+  confirmDelete(){
+    this.deleteTweetPopup = false;
+    let deleteArr = [];
+    if(!this.common.isEmpty(this.recent_tweets_checkboxes)){
+      this.showTweetsLoader = true;
+      for(let key in this.recent_tweets_checkboxes){
+        let index = parseInt(key);
+        deleteArr.push(this.recent_tweets[index].id_str);
+        this.recent_tweets.splice(index, 1);
+      }
+
+      //call delete
+      let data= {};
+      data['section'] = "twitter";
+      data['correction_data'] = {};
+      data['correction_data']['id_list'] = deleteArr;
+      data['correction_data']['delete'] = true;
+
+      //empty checkbox empty
+      this.recent_tweets_checkboxes = {};
+      this.twitterService.sendOptionRequest(data);
+      this.showTweetsLoader = false;
+    }
+  }
+
+  //add result for classified results
+  add(event: MatChipInputEvent,id, key, isLob, options): void {
+    if(!this.matAutocomplete.isOpen)
+    {
+        const input = event.input;
+        const value = event.value;
+
+        //if key from lob
+        if(isLob){
+          if(!this.selectedFilters[id].hasOwnProperty('lob')){
+            this.selectedFilters[id]['lob'] = {};
+          }
+
+          if(!this.selectedFilters[id]['lob'].hasOwnProperty(key)){
+            this.selectedFilters[id]['lob'][key]=[];
+          }
+
+          // Add
+          if ((value || '').trim() && options.indexOf(value) != -1) {
+            this.selectedFilters[id]['lob'][key].push(value.trim());
+          }
+        } else {
+          //if key from other than lob
+          if(!this.selectedFilters[id].hasOwnProperty(key)){
+            this.selectedFilters[id][key]=[];
+          }
+
+          // Add
+          if ((value || '').trim() && options.indexOf(value) != -1) {
+            this.selectedFilters[id][key].push(value.trim());
+          }
+        }
+
+        // Reset the input value
+        if (input) {
+          input.value = '';
+        }
+    }
+  }
+
+  //if result selected from autocomplete for classified results
+  selected(event: MatAutocompleteSelectedEvent,id, key, isLob): void {
+    if(isLob){
+      if(!this.selectedFilters[id].hasOwnProperty('lob')){
+        this.selectedFilters[id]['lob'] = {};
+      }
+
+      if(!this.selectedFilters[id]['lob'].hasOwnProperty(key)){
+        this.selectedFilters[id]['lob'][key]=[];
+      }
+
+      this.selectedFilters[id]['lob'][key].push(event.option.viewValue.trim());
+    } else {
+      if(!this.selectedFilters[id].hasOwnProperty(key)){
+        this.selectedFilters[id][key]=[];
+      }
+      this.selectedFilters[id][key].push(event.option.viewValue.trim());
+    }
+
+  }
+  //remove chip from classified results
+  remove(val,id, key, isLob): void {
+    //if key from lob
+    if(isLob){
+      const index = this.selectedFilters[id]['lob'][key].indexOf(val);
+
+      if (index >= 0) {
+        this.selectedFilters[id]['lob'][key].splice(index, 1);
+      }
+    } else {
+      //if key not in lob
+      const index = this.selectedFilters[id][key].indexOf(val);
+
+      if (index >= 0) {
+        this.selectedFilters[id][key].splice(index, 1);
+      }
+    }
+  }
+
+  hideDeletePopup(){
+    this.deleteTweetPopup = false;
+  }
 
 }

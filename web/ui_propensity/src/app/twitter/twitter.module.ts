@@ -12,6 +12,7 @@ import {DateAdapter} from '@angular/material';
 import { DateFormat } from './components/twitter/date-format';
 import { SharedModule } from '../shared/shared.module';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { FilterPipe} from './components/twitter/filter.pipe';
 
 @NgModule({
   imports: [
@@ -26,7 +27,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     SharedModule,
     NgSelectModule
   ],
-  declarations: [TwitterComponent],
+  declarations: [TwitterComponent, FilterPipe],
   providers: [
     { provide: DateAdapter, useClass: DateFormat },
   ],

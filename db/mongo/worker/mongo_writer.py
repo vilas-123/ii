@@ -255,13 +255,15 @@ class MongoWriter(object):
                 print(resp_obj["user_id"], ":==>> data inserted in mongo!")
             elif request_type == "update_data":
                 source_collection.update(search_by,{
-                    "$set":{
-                        "recipient_email" : resp_obj["update_data"]["recipient_email"],
-                        "ASMIAccounts" : resp_obj["update_data"]["ASMIAccounts"],
-                        "SFAccounts"   : resp_obj["update_data"]["SFAccounts"],
-                        "Non_SFAccounts":resp_obj["update_data"]["Non_SFAccounts"],
-                        "task_status" : resp_obj["update_data"]["task_status"],
-                        "sheets_in_report": resp_obj["update_data"]["sheets_in_report"]}})
+                    "$set":
+                        # {"recipient_email" : resp_obj["update_data"]["recipient_email"],
+                        # "ASMIAccounts" : resp_obj["update_data"]["ASMIAccounts"],
+                        # "SFAccounts"   : resp_obj["update_data"]["SFAccounts"],
+                        # "Non_SFAccounts":resp_obj["update_data"]["Non_SFAccounts"],
+                        # "task_status" : resp_obj["update_data"]["task_status"],
+                        # "sheets_in_report": resp_obj["update_data"]["sheets_in_report"]}
+                        resp_obj["update_data"]
+                        })
                 print("DATA UPDATED FOR --->>>",json.dumps(search_by))
             elif request_type == "update_account_id":
                 source_collection.update(search_by,{

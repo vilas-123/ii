@@ -78,7 +78,6 @@ class CoverageExcelEmail(object):
             except Exception:
                 print "Error in Mail Struture : ",traceback.format_exc()
                 self.telegramAlert(str(traceback.format_exc()))
-                file_e.close()
         return text
 
     def mailCoverageExcel(self,email_id,text):

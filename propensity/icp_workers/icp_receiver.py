@@ -113,8 +113,8 @@ class icpReceiver():
             min_timestamp = int(mongo_status["recrawl_status"]["min_timestamp"])
             recrawl_threshold = int(mongo_status["recrawl_status"]["recrawl_threshold"])
             current_time = int(time.time()*1000)
-            print ("min_timestamp >= crawl_timestamp : ",bool(min_timestamp >= crawl_timestamp))
-            print ("current_time - crawl_timestamp >= recrawl_threshold : ",bool(current_time - crawl_timestamp >= recrawl_threshold))
+            # print ("min_timestamp >= crawl_timestamp : ",bool(min_timestamp >= crawl_timestamp))
+            # print ("current_time - crawl_timestamp >= recrawl_threshold : ",bool(current_time - crawl_timestamp >= recrawl_threshold))
             if current_time - crawl_timestamp >= recrawl_threshold or min_timestamp >= crawl_timestamp:
                 crawl_status = True
         except Exception:

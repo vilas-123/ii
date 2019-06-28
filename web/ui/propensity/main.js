@@ -11690,6 +11690,52 @@ var DateFormat = /** @class */ (function (_super) {
 
 /***/ }),
 
+/***/ "./src/app/twitter/components/twitter/filter.pipe.ts":
+/*!***********************************************************!*\
+  !*** ./src/app/twitter/components/twitter/filter.pipe.ts ***!
+  \***********************************************************/
+/*! exports provided: FilterPipe */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "FilterPipe", function() { return FilterPipe; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+var FilterPipe = /** @class */ (function () {
+    function FilterPipe() {
+    }
+    FilterPipe.prototype.transform = function (items, searchText) {
+        if (!items)
+            return [];
+        if (!searchText)
+            return items;
+        // searchText = searchText.toLowerCase();
+        //
+        // return items.filter( it => {
+        //       return it.toLowerCase().includes(searchText);
+        //     });
+        //    }
+        return items.filter(function (item) { return item.indexOf(searchText) !== -1; });
+    };
+    FilterPipe = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Pipe"])({
+            name: 'myFilter'
+        })
+    ], FilterPipe);
+    return FilterPipe;
+}());
+
+
+
+/***/ }),
+
 /***/ "./src/app/twitter/components/twitter/twitter.component.css":
 /*!******************************************************************!*\
   !*** ./src/app/twitter/components/twitter/twitter.component.css ***!
@@ -11697,7 +11743,7 @@ var DateFormat = /** @class */ (function (_super) {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ".main-menu{\n  width: 100%;\n}\n\n.main-menu-items{\n  border-bottom: 2px solid #72638a;\n}\n\n.ui.secondary.pointing.menu .active.item{\n  border-color: #a08cf6 !important;\n  border-width: 3px;\n  font-weight: 700 !important;\n  color: #fff !important;\n}\n\n.ui.menu .item{\n  color: #fff !important;\n}\n\n.ui.segment{\n  margin-top: 30px;\n  opacity: 1;\n}\n\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\n\n.twitter-auto-options{\n  position: relative;\n}\n\n.auto-option-label{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 20px;\n  font-weight: 800;\n  top: 0px;\n}\n\n.auto-option-img{\n  height: 29px;\n  width: 29px;\n  border-radius: 50%;\n  margin-right: 5px;\n}\n\n.auto-option-name{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 28px;\n  top: 17px;\n}\n\n.option-verified{\n  width: 25px;\n  height: 17px;\n  padding-top: 2px;\n}\n\n.tweet-name{\n  font-weight: 600;\n  font-size: 14px;\n  line-height: 13px;\n}\n\n.tweet-screen-name{\n  color: #8e8989;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.tweet-text{\n  font-size: 14px;\n  line-height: 20px;\n  color: #000;\n}\n\n.tweet-text a{\n  color: #000;\n}\n\n.tweet-screen-name a{\n  color: #8e8989;\n}\n\n.tweet-name a{\n  color: #333;\n}\n\n.tweet-list-div{\n  width: 100%;\n  clear:both;\n  padding-top: 20px;\n}\n\n.classification-results{\n  text-align: center;\n}\n\ntable.classification-results tr th{\n  font-size: 10px;\n  text-align: left;\n  line-height: 11px;\n}\n\n.chip-label{\n  font-size: 11px;\n  text-align: left;\n  line-height: 11px;\n  font-weight: 600\n}\n\n.lob-chip{\n  font-size: 10px;\n  line-height: 11px;\n}\n\n.lobRemove{\n  top: -2px;\n  right: 3px;\n  font-size: 20px !important;\n}\n\n/*hide bottom line for lob chips*/\n\n.mat-form-field-underline{\n  height: 0 !important;\n}\n"
+module.exports = ".main-menu{\n  width: 100%;\n}\n\n.main-menu-items{\n  border-bottom: 2px solid #72638a;\n}\n\n.ui.secondary.pointing.menu .active.item{\n  border-color: #a08cf6 !important;\n  border-width: 3px;\n  font-weight: 700 !important;\n  color: #fff !important;\n}\n\n.ui.menu .item{\n  color: #fff !important;\n}\n\n.ui.segment{\n  margin-top: 30px;\n  opacity: 1;\n}\n\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\n\n.twitter-auto-options{\n  position: relative;\n}\n\n.auto-option-label{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 20px;\n  font-weight: 800;\n  top: 0px;\n}\n\n.auto-option-img{\n  height: 29px;\n  width: 29px;\n  border-radius: 50%;\n  margin-right: 5px;\n}\n\n.auto-option-name{\n  font-family: \"Lato,'Helvetica Neue',Arial,Helvetica,sans-serif\";\n  position: absolute;\n  line-height: 28px;\n  top: 17px;\n}\n\n.option-verified{\n  width: 25px;\n  height: 17px;\n  padding-top: 2px;\n}\n\n.tweet-name{\n  font-weight: 600;\n  font-size: 14px;\n  line-height: 13px;\n}\n\n.tweet-screen-name{\n  color: #8e8989;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.tweet-text{\n  font-size: 14px;\n  line-height: 20px;\n  color: #000;\n}\n\n.tweet-text a{\n  color: #000;\n}\n\n.tweet-screen-name a{\n  color: #8e8989;\n}\n\n.tweet-name a{\n  color: #333;\n}\n\n.tweet-list-div{\n  width: 100%;\n  clear:both;\n  padding-top: 20px;\n}\n\n.classification-results{\n  text-align: center;\n}\n\ntable.classification-results tr th{\n  font-size: 10px;\n  text-align: left;\n  line-height: 11px;\n}\n\n.chip-label{\n  font-size: 11px;\n  text-align: left;\n  line-height: 11px;\n  font-weight: 600\n}\n\n.lob-chip{\n  font-size: 10px;\n  line-height: 11px;\n}\n\n.lobRemove{\n  top: -2px;\n  right: 3px;\n  font-size: 20px !important;\n}\n\n/*hide bottom line for lob chips*/\n\n.mat-form-field-underline{\n  height: 0 !important;\n}\n\n/************ MODAL STYLE START ********/\n\n.modalPopUp {z-index: 9;\n    width: 350px;\n    background: #fff;\n    box-shadow: 0px 1px 7px 3px rgba(0,0,0,0.12);\n    top: 50%;\n    left: 35%;\n    position: fixed;\n    border-radius: 6px;\n\n}\n\n.mat-dialog-container {border-radius: 6px!important; padding: 25px 10px!important; position: relative; height: 700px !important;}\n\n.mat-dialog-content {padding: 0px 15px!important; margin: 0px!important;}\n\n.mat-dialog-container .btn {margin-top: 8px;}\n\n.modal_heading {font-size: 20px; padding: 0px 15px 10px 15px;}\n\n.close_modal {position: absolute; top: 15px; right: 15px; color:var(--font-color-dark); z-index: 9; cursor: pointer;}\n\n.close_modal .material-icons {font-size: 24px;}\n\n.close_modal:focus {outline: none;}\n\n.modal_body {width: 100%; padding: 25px 10px;}\n\n.modal_body h3{margin: 0px; font-weight: 300; font-size: 20px;}\n\n.modal_footer {width: 100%; border-top: 1px solid #E9E9E9; padding: 15px; display: flex; direction: rtl;}\n\n.modal-subheading {padding: 0 15px 15px 15px;}\n\n.noSubheading {margin-bottom: 10px;}\n\n.button-parent {margin-top: 20px;}\n\n/************  MODAL STYLE END ********/\n\n.comanyinfo-section.disable{\n  opacity: 0.2;\n  pointer-events: none;\n}\n"
 
 /***/ }),
 
@@ -11708,7 +11754,7 @@ module.exports = ".main-menu{\n  width: 100%;\n}\n\n.main-menu-items{\n  border-
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<!-- <sui-tabset>\n    <div class=\"ui pointing secondary menu\">\n        <a class=\"item\" suiTabHeader=\"1\">Nested 1</a>\n        <a class=\"item\" suiTabHeader=\"2\">Nested 2</a>\n    </div>\n    <div class=\"ui segment\" suiTabContent=\"1\">First nested tab!</div>\n    <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n</sui-tabset> -->\n\n<div class=\"comanyinfo-section w-100\" style=\"padding-top:100px;\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n    <sui-tabset class=\"main-menu\">\n        <div class=\"ui pointing secondary menu main-menu-items\">\n            <a class=\"item\" suiTabHeader=\"1\">TWITTER</a>\n            <!-- <a class=\"item\" suiTabHeader=\"2\">BLOG</a> -->\n        </div>\n\n        <!----------------------First tab------------------------->\n        <div class=\"ui\" suiTabContent=\"1\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n\n              <input type=\"text\" matInput placeholder=\"Enter twitter handle\" class=\"twitter-form-input\" style=\"margin-left: 2%;\" [matAutocomplete]=\"auto\" (keyup)=\"showTwitterOptions($event)\" [(ngModel)]=\"twitterHandler\"/>\n              <mat-autocomplete #auto=\"matAutocomplete\">\n                <mat-option *ngFor=\"let option of options\" [value]=\"option.screen_name\" class=\"twitter-auto-options\">\n                  <img class=\"auto-option-img\" aria-hidden [src]=\"option.profile_image_url\">\n                  <span class=\"auto-option-label\">\n                    {{option.name}}\n                    <img src=\"../../../../assets/images/twitter_verified.jpeg\" class=\"option-verified\" *ngIf=\"option.verified\">\n                  </span>\n                  <span class=\"auto-option-name\">@{{option.screen_name}}</span>\n                </mat-option>\n              </mat-autocomplete>\n\n\n            <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"From\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;\" readonly (click)=\"fromPicker.open()\" [(ngModel)]=\"fromDate\" [max]=\"toDate\">\n            <mat-datepicker #fromPicker></mat-datepicker>\n\n            <input matInput [matDatepicker]=\"toPicker\" placeholder=\"To\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;margin-right: 5%;\" readonly (click)=\"toPicker.open()\" [(ngModel)]=\"toDate\" [max]=\"toDateMax\" [min]=\"fromDate\">\n            <mat-datepicker #toPicker></mat-datepicker>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;\" (click)=\"extractResult()\" [disabled]=\"((twitterHandler == '') || (fromDate == '') || (toDate == ''))\">Exract</button>\n          </div>\n        </div>\n\n        <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n    </sui-tabset>\n\n\n    <!---------------------------tweets popup----------------------->\n    <div class=\"ui segment h-100 full-bg in\" style=\"overflow:hidden; left: 20%;width: 600px;height: 420px;overflow-y: scroll;\" *ngIf=\"showTweets\" [ngClass]=\"{loading: showTweetsLoader}\" (scroll)=\"(!showTableLoader) ? onScroll($event) : ''\">\n      <div style=\"width: 100%;\">\n        <button class=\"ui button headCustomBtn\" style=\"float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;\">Delete</button>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"hidePopup();\">&times;</div>\n\n        <div class=\"card-header color-black head-common-padd\" style=\"width: 70%;position: absolute;top: 22px;left: 50px;\"><span>Tweets</span></div>\n      </div>\n\n      <div class=\"tweet-list-div\">\n        <div *ngFor=\"let tweet of recent_tweets; let i = index;\">\n          <div style=\"float: left;width: 5%;\">\n            <sui-checkbox [(ngModel)]=\"eCheck\"></sui-checkbox>\n          </div>\n          <div style=\"float: left;width: 91%;\">\n            <div style=\"float: left;width: 10%;\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\"><img class=\"auto-option-img\" src=\"{{tweet.profile_image_url}}\" style=\"height:35px; width:35px;\"></a></div>\n            <div style=\"float: left;width: 90%;\">\n              <!-- <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div> -->\n              <ul style=\"list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;\">\n                <li class=\"tweet-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">{{tweet.name}}</a></li>\n                <li class=\"tweet-screen-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">@{{tweet.screen_name}}</a></li>\n                <li class=\"tweet-text\"><a href=\"https://twitter.com/statuses/{{tweet.id_str}}\" target=\"_blank\">{{tweet.tweet_text}}</a></li>\n                <li class=\"tweet-screen-name\">{{tweet.tweet_date}}</li>\n\n                <!------------------------show dropdown values-------------------->\n                <li *ngIf=\"!showResultDropdown[i]\">\n                  <table class=\"classification-results\">\n                    <tr>\n                      <th *ngFor=\"let button_value of tweet.classification_results | keyvalue\" style=\"padding-right: 10px;\" ><span *ngIf=\"button_value.value && button_value.key != 'lob'\">{{button_value.key | removeUnderscore | titlecase}}</span></th>\n                    </tr>\n                    <tr>\n                      <td *ngFor=\"let button_value of tweet.classification_results | keyvalue\"><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" *ngIf=\"button_value.value  && button_value.key != 'lob'\">{{button_value.value}}</button></td>\n                      <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"showDropdownOptions(i)\">Edit</button></td>\n                    </tr>\n                  </table>\n                </li>\n\n                <!------------------------show dropdown values-------------------->\n                <li *ngIf=\"showResultDropdown[i]\">\n                  <table style=\"text-align: center;\">\n                    <tr>\n                      <th *ngFor=\"let button_value of resultDropdownValues | keyvalue\" style=\"padding-right: 10px;\"><span *ngIf=\"button_value.key != 'lob'\">{{button_value.key | removeUnderscore | titlecase}}</span></th>\n                    </tr>\n                    <tr>\n                      <td *ngFor=\"let button_value of resultDropdownValues | keyvalue; let index of pointIndex;\">\n                        <div class=\"W-100 CustomlabelField\" *ngIf=\"button_value.key != 'lob'\">{{ button_value.key }}</div>\n\n\n                        <ng-select *ngIf=\"button_value.key != 'lob'\" class=\"W-100\" [items]=\"fitersObj[button_value.key]\"\n                          [virtualScroll]=\"true\"\n                          [multiple]=false\n                          [hideSelected]=false\n                          [(ngModel)]=\"selectedFilters[tweet.id_str][button_value.key]\"\n                          placeholder=\"{{button_value.key | removeUnderscore  }}\"\n                         style=\"cursor: pointer\">\n                          <!---tooltip------->\n                          <ng-template ng-option-tmp let-item=\"item\">\n                            <div title=\"{{item}}\">{{item}}</div>\n                          </ng-template>\n                        </ng-select>\n\n                      </td>\n                      <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td>\n                    </tr>\n                  </table>\n                </li>\n\n                <!------------------------show lob-------------------->\n                <li *ngIf=\"!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.lob)\">\n                  <!-- <mat-form-field class=\"example-chip-list\">\n                    <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                      <mat-chip *ngFor=\"let fruit of fruits\" [selectable]=\"selectable\"\n                               [removable]=\"removable\" (removed)=\"remove(fruit)\">\n                        {{fruit.name}}\n                        <div matChipRemove *ngIf=\"removable\" class=\"close pointer ChipRemove relative\">×</div>\n                      </mat-chip>\n                      <input placeholder=\"New fruit...\"\n                             [matChipInputFor]=\"chipList\"\n                             [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                             [matChipInputAddOnBlur]=\"addOnBlur\"\n                             (matChipInputTokenEnd)=\"add($event)\">\n                    </mat-chip-list>\n                  </mat-form-field> -->\n\n                  <table style=\"width: 100%;\" id=\"lob-table\">\n                    <tr *ngFor=\"let lob_value of tweet.classification_results.lob | keyvalue; let index of pointIndex;\">\n                      <td *ngIf=\"!common.isEmpty(lob_value.value)\" style=\"width: 10%;\" class=\"chip-label\">\n                        {{lob_value.key}}\n                      </td>\n                      <td *ngIf=\"!common.isEmpty(lob_value.value)\" style=\"width: 70%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of lob_value.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val)\" class=\"lob-chip\">\n                              {{val}}\n                              <!-- <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div> -->\n                            </mat-chip>\n                            <!-- <input placeholder=\"\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event)\"> -->\n                          </mat-chip-list>\n                        </mat-form-field>\n                      </td>\n                    </tr>\n                  </table>\n\n                </li>\n\n              </ul>\n              <div></div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n    <!---------------------------tweets popup----------------------->\n  </div>\n</div>\n"
+module.exports = "<!-- <sui-tabset>\n    <div class=\"ui pointing secondary menu\">\n        <a class=\"item\" suiTabHeader=\"1\">Nested 1</a>\n        <a class=\"item\" suiTabHeader=\"2\">Nested 2</a>\n    </div>\n    <div class=\"ui segment\" suiTabContent=\"1\">First nested tab!</div>\n    <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n</sui-tabset> -->\n\n  <div class=\"comanyinfo-section w-100\" style=\"padding-top:100px;\" [ngClass]=\"{disable: deleteTweetPopup}\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n    <sui-tabset class=\"main-menu\">\n        <div class=\"ui pointing secondary menu main-menu-items\">\n            <a class=\"item\" suiTabHeader=\"1\">TWITTER</a>\n            <!-- <a class=\"item\" suiTabHeader=\"2\">BLOG</a> -->\n        </div>\n\n        <!----------------------First tab------------------------->\n        <div class=\"ui\" suiTabContent=\"1\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n\n              <input type=\"text\" matInput placeholder=\"Enter twitter handle\" class=\"twitter-form-input\" style=\"margin-left: 2%;\" [matAutocomplete]=\"auto\" (keyup)=\"showTwitterOptions($event)\" [(ngModel)]=\"twitterHandler\"/>\n              <mat-autocomplete #auto=\"matAutocomplete\">\n                <mat-option *ngFor=\"let option of options\" [value]=\"option.screen_name\" class=\"twitter-auto-options\">\n                  <img class=\"auto-option-img\" aria-hidden [src]=\"option.profile_image_url\">\n                  <span class=\"auto-option-label\">\n                    {{option.name}}\n                    <img src=\"../../../../assets/images/twitter_verified.jpeg\" class=\"option-verified\" *ngIf=\"option.verified\">\n                  </span>\n                  <span class=\"auto-option-name\">@{{option.screen_name}}</span>\n                </mat-option>\n              </mat-autocomplete>\n\n\n            <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"From\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;\" readonly (click)=\"fromPicker.open()\" [(ngModel)]=\"fromDate\" [max]=\"toDate\">\n            <mat-datepicker #fromPicker></mat-datepicker>\n\n            <input matInput [matDatepicker]=\"toPicker\" placeholder=\"To\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;margin-right: 5%;\" readonly (click)=\"toPicker.open()\" [(ngModel)]=\"toDate\" [max]=\"toDateMax\" [min]=\"fromDate\">\n            <mat-datepicker #toPicker></mat-datepicker>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;\" (click)=\"extractResult()\" [disabled]=\"((twitterHandler == '') || (fromDate == '') || (toDate == ''))\">Exract</button>\n          </div>\n        </div>\n\n        <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n    </sui-tabset>\n\n\n    <!---------------------------tweets popup----------------------->\n    <div class=\"ui segment h-100 full-bg in\" style=\"overflow:hidden; left: 20%;width: 600px;height: 420px;overflow-y: scroll;\" *ngIf=\"showTweets\" [ngClass]=\"{loading: showTweetsLoader}\" (scroll)=\"(!showTableLoader) ? onScroll($event) : ''\">\n      <div style=\"width: 100%;\">\n        <button class=\"ui button headCustomBtn\" style=\"float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;cursor: pointer;\" (click)=\"deleteTweets()\">Delete</button>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"hidePopup();\">&times;</div>\n\n        <div class=\"card-header color-black head-common-padd\" style=\"width: 60%;position: absolute;top: 22px;left: 50px;\"><span>Tweets</span></div>\n      </div>\n\n      <div class=\"tweet-list-div\">\n        <div *ngFor=\"let tweet of recent_tweets; let i = index;\">\n          <div style=\"float: left;width: 5%;\">\n            <sui-checkbox [(ngModel)]=\"recent_tweets_checkboxes[i]\"></sui-checkbox>\n          </div>\n          <div style=\"float: left;width: 91%;\">\n            <div style=\"float: left;width: 10%;\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\"><img class=\"auto-option-img\" src=\"{{tweet.profile_image_url}}\" style=\"height:35px; width:35px;\"></a></div>\n            <div style=\"float: left;width: 90%;\">\n              <!-- <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div> -->\n              <ul style=\"list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;\">\n                <li class=\"tweet-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">{{tweet.name}}</a></li>\n                <li class=\"tweet-screen-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">@{{tweet.screen_name}}</a></li>\n                <li class=\"tweet-text\"><a href=\"https://twitter.com/statuses/{{tweet.id_str}}\" target=\"_blank\">{{tweet.tweet_text}}</a></li>\n                <li class=\"tweet-screen-name\">{{tweet.tweet_date}}</li>\n\n                <!-----------------------------show mat chips for classified results new table-------------------------------->\n                <li *ngIf=\"!common.isEmpty(tweet.classification_results)\">\n                  <!-- <table style=\"width: 100%;\" id=\"lob-table\">\n                    <tr *ngFor=\"let result of tweet.classification_results | keyvalue; let index of pointIndex;\">\n                      <td *ngIf=\"result.key != 'lob'\" style=\"width: 10%;\" class=\"chip-label\">\n                        {{result.key}}\n                      </td>\n                      <td *ngIf=\"result.key != 'lob'\" style=\"width: 70%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of result.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,result.key, false)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [(ngModel)] = \"searchText\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matAutocomplete]=\"auto\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,result.key, false, resultDropdownValues[result.key])\">\n                          </mat-chip-list>\n                          <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,result.key, false)\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues[result.key] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete>\n                        </mat-form-field>\n                      </td>\n                    </tr>\n                  </table> -->\n\n                  <ul style=\"list-style: none;\" *ngFor=\"let result of tweet.classification_results | keyvalue; let index of pointIndex;\">\n                    <li *ngIf=\"result.key != 'lob'\" style=\"width: 100%;\" class=\"chip-label\">\n                      {{result.key}}\n                    </li>\n                    <li *ngIf=\"result.key != 'lob'\" style=\"width: 100%;\">\n                      <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                        <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                          <mat-chip *ngFor=\"let val of result.value\" [selectable]=\"selectable\"\n                                   [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,result.key, false)\" class=\"lob-chip\" style=\"text-transform: none;border-radius: 4px;background: transparent;border: 1px solid #323a90;color: #323a90;\">\n                            {{val}}\n                            <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\" style=\"color: #323a90;opacity: 1;\">×</div>\n                          </mat-chip>\n                          <input placeholder=\"\"\n                                 [(ngModel)] = \"searchText\"\n                                 [matChipInputFor]=\"chipList\"\n                                 [matAutocomplete]=\"auto\"\n                                 [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                 [matChipInputAddOnBlur]=\"addOnBlur\"\n                                 (matChipInputTokenEnd)=\"add($event,tweet.id_str,result.key, false, resultDropdownValues[result.key])\">\n                        </mat-chip-list>\n                        <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,result.key, false)\">\n                          <mat-option *ngFor=\"let opt of resultDropdownValues[result.key] | myFilter : searchText\" [value]=\"opt\">\n                            {{opt}}\n                          </mat-option>\n                        </mat-autocomplete>\n                      </mat-form-field>\n                    </li>\n                  </ul>\n\n                </li>\n                <!-----------------------------show mat chips for classified results-------------------------------->\n\n                <!------------------------show dropdown values-------------------->\n                <!-- <li *ngIf=\"!showResultDropdown[i]\">\n                  <table class=\"classification-results\">\n                    <tr>\n                      <th *ngFor=\"let button_value of tweet.classification_results | keyvalue\" style=\"padding-right: 10px;\" ><span *ngIf=\"button_value.value && button_value.key != 'lob'\">{{button_value.key | removeUnderscore | titlecase}}</span></th>\n                    </tr>\n                    <tr>\n                      <td *ngFor=\"let button_value of tweet.classification_results | keyvalue\"><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" *ngIf=\"button_value.value  && button_value.key != 'lob'\">{{button_value.value}}</button></td>\n                      <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"showDropdownOptions(i)\">Edit</button></td>\n                    </tr>\n                  </table>\n                </li> -->\n\n                <!------------------------show dropdown values-------------------->\n                <!-- <li *ngIf=\"showResultDropdown[i]\">\n                  <table style=\"text-align: center;\">\n                    <tr>\n                      <th *ngFor=\"let button_value of resultDropdownValues | keyvalue\" style=\"padding-right: 10px;\"><span *ngIf=\"button_value.key != 'lob'\">{{button_value.key | removeUnderscore | titlecase}}</span></th>\n                    </tr>\n                    <tr>\n                      <td *ngFor=\"let button_value of resultDropdownValues | keyvalue; let index of pointIndex;\">\n                        <div class=\"W-100 CustomlabelField\" *ngIf=\"button_value.key != 'lob'\">{{ button_value.key }}</div>\n\n\n                        <ng-select *ngIf=\"button_value.key != 'lob'\" class=\"W-100\" [items]=\"fitersObj[button_value.key]\"\n                          [virtualScroll]=\"true\"\n                          [multiple]=false\n                          [hideSelected]=false\n                          [(ngModel)]=\"selectedFilters[tweet.id_str][button_value.key]\"\n                          placeholder=\"{{button_value.key | removeUnderscore  }}\"\n                         style=\"cursor: pointer\">\n                          <ng-template ng-option-tmp let-item=\"item\">\n                            <div title=\"{{item}}\">{{item}}</div>\n                          </ng-template>\n                        </ng-select>\n\n                      </td>\n                      <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td>\n                    </tr>\n                  </table>\n                </li> -->\n\n                <!------------------------show lob-------------------->\n                <li *ngIf=\"!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.lob)\">\n\n                  <table style=\"width: 100%;\" id=\"lob-table\">\n                    <tr *ngFor=\"let lob_value of tweet.classification_results.lob | keyvalue; let index of pointIndex;\">\n                      <td *ngIf=\"!common.isEmpty(lob_value.value)\" style=\"width: 10%;\" class=\"chip-label\">\n                        {{lob_value.key}}\n                      </td>\n                      <td *ngIf=\"!common.isEmpty(lob_value.value)\" style=\"width: 70%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of lob_value.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,lob_value.key, true)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [(ngModel)] = \"searchText\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matAutocomplete]=\"auto\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,lob_value.key, true, resultDropdownValues['lob'][lob_value.key])\">\n                          </mat-chip-list>\n                          <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,lob_value.key, true)\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues['lob'][lob_value.key] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete>\n                        </mat-form-field>\n                      </td>\n                      <!-- <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td> -->\n                    </tr>\n                  </table>\n\n                </li>\n\n                <li>\n                  <button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button>\n                </li>\n\n              </ul>\n              <div></div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n    <!---------------------------tweets popup----------------------->\n  </div>\n</div>\n\n<!-------------------popup for delete tweet------------------------->\n<div class=\"modalPopUp prompt\" *ngIf=\"deleteTweetPopup\">\n    <div class=\"modal_body\">\n      <div class=\"prompt_info pdf\">\n        <br/>Are you sure you want to delete it?\n        <br/>\n        <a href=\"javascript:void(0)\" (click)=\"confirmDelete()\" class=\"ui button\">Yes</a>\n        <a href=\"javascript:void(0)\" (click)=\"hideDeletePopup()\" class=\"ui button\">Cancel</a>\n      </div>\n    </div>\n  </div>\n  <!-------------------popup for delete tweet------------------------->\n"
 
 /***/ }),
 
@@ -11728,6 +11774,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/cdk/keycodes */ "./node_modules/@angular/cdk/esm5/keycodes.es5.js");
+/* harmony import */ var _angular_material_autocomplete__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/material/autocomplete */ "./node_modules/@angular/material/esm5/autocomplete.es5.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -11737,6 +11784,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 var __metadata = (undefined && undefined.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+
 
 
 
@@ -11756,7 +11804,7 @@ var TwitterComponent = /** @class */ (function () {
         this.fromDateMax = new Date(this.toDateMax.getMonth() - 1); //set 1 month previous date
         this.recent_tweets = [];
         this.showResultDropdown = []; // show/hide classification dropdown values
-        // recent_tweets_checkboxes = [];
+        this.recent_tweets_checkboxes = {};
         this.resultDropdownValues = {};
         this.selectedOption = {};
         this.filterList = [];
@@ -11772,6 +11820,9 @@ var TwitterComponent = /** @class */ (function () {
         this.removable = true;
         this.addOnBlur = true;
         this.separatorKeysCodes = [_angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_4__["ENTER"], _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_4__["COMMA"]];
+        //show delete tweet popup
+        this.deleteTweetPopup = false;
+        this.searchText = "";
     }
     TwitterComponent.prototype.ngOnInit = function () {
     };
@@ -11881,7 +11932,7 @@ var TwitterComponent = /** @class */ (function () {
             this.selectedFilters[objKey] = {};
             //create filters
             for (var key in this.resultDropdownValues) {
-                this.selectedFilters[objKey][key] = (results.hasOwnProperty(key)) ? results[key] : "";
+                this.selectedFilters[objKey][key] = (results.hasOwnProperty(key)) ? results[key] : [];
             }
         }
     };
@@ -11929,6 +11980,109 @@ var TwitterComponent = /** @class */ (function () {
             // console.log("not end");
         }
     };
+    //show cnfirm alert for delete
+    TwitterComponent.prototype.deleteTweets = function () {
+        this.deleteTweetPopup = true;
+    };
+    //delete tweets after confirm
+    TwitterComponent.prototype.confirmDelete = function () {
+        this.deleteTweetPopup = false;
+        var deleteArr = [];
+        if (!this.common.isEmpty(this.recent_tweets_checkboxes)) {
+            this.showTweetsLoader = true;
+            for (var key in this.recent_tweets_checkboxes) {
+                var index = parseInt(key);
+                deleteArr.push(this.recent_tweets[index].id_str);
+                this.recent_tweets.splice(index, 1);
+            }
+            //call delete
+            var data = {};
+            data['section'] = "twitter";
+            data['correction_data'] = {};
+            data['correction_data']['id_list'] = deleteArr;
+            data['correction_data']['delete'] = true;
+            //empty checkbox empty
+            this.recent_tweets_checkboxes = {};
+            this.twitterService.sendOptionRequest(data);
+            this.showTweetsLoader = false;
+        }
+    };
+    //add result for classified results
+    TwitterComponent.prototype.add = function (event, id, key, isLob, options) {
+        if (!this.matAutocomplete.isOpen) {
+            var input = event.input;
+            var value = event.value;
+            //if key from lob
+            if (isLob) {
+                if (!this.selectedFilters[id].hasOwnProperty('lob')) {
+                    this.selectedFilters[id]['lob'] = {};
+                }
+                if (!this.selectedFilters[id]['lob'].hasOwnProperty(key)) {
+                    this.selectedFilters[id]['lob'][key] = [];
+                }
+                // Add
+                if ((value || '').trim() && options.indexOf(value) != -1) {
+                    this.selectedFilters[id]['lob'][key].push(value.trim());
+                }
+            }
+            else {
+                //if key from other than lob
+                if (!this.selectedFilters[id].hasOwnProperty(key)) {
+                    this.selectedFilters[id][key] = [];
+                }
+                // Add
+                if ((value || '').trim() && options.indexOf(value) != -1) {
+                    this.selectedFilters[id][key].push(value.trim());
+                }
+            }
+            // Reset the input value
+            if (input) {
+                input.value = '';
+            }
+        }
+    };
+    //if result selected from autocomplete for classified results
+    TwitterComponent.prototype.selected = function (event, id, key, isLob) {
+        if (isLob) {
+            if (!this.selectedFilters[id].hasOwnProperty('lob')) {
+                this.selectedFilters[id]['lob'] = {};
+            }
+            if (!this.selectedFilters[id]['lob'].hasOwnProperty(key)) {
+                this.selectedFilters[id]['lob'][key] = [];
+            }
+            this.selectedFilters[id]['lob'][key].push(event.option.viewValue.trim());
+        }
+        else {
+            if (!this.selectedFilters[id].hasOwnProperty(key)) {
+                this.selectedFilters[id][key] = [];
+            }
+            this.selectedFilters[id][key].push(event.option.viewValue.trim());
+        }
+    };
+    //remove chip from classified results
+    TwitterComponent.prototype.remove = function (val, id, key, isLob) {
+        //if key from lob
+        if (isLob) {
+            var index = this.selectedFilters[id]['lob'][key].indexOf(val);
+            if (index >= 0) {
+                this.selectedFilters[id]['lob'][key].splice(index, 1);
+            }
+        }
+        else {
+            //if key not in lob
+            var index = this.selectedFilters[id][key].indexOf(val);
+            if (index >= 0) {
+                this.selectedFilters[id][key].splice(index, 1);
+            }
+        }
+    };
+    TwitterComponent.prototype.hideDeletePopup = function () {
+        this.deleteTweetPopup = false;
+    };
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('auto'),
+        __metadata("design:type", _angular_material_autocomplete__WEBPACK_IMPORTED_MODULE_5__["MatAutocomplete"])
+    ], TwitterComponent.prototype, "matAutocomplete", void 0);
     TwitterComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-twitter',
@@ -12067,6 +12221,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_twitter_date_format__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./components/twitter/date-format */ "./src/app/twitter/components/twitter/date-format.ts");
 /* harmony import */ var _shared_shared_module__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../shared/shared.module */ "./src/app/shared/shared.module.ts");
 /* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
+/* harmony import */ var _components_twitter_filter_pipe__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ./components/twitter/filter.pipe */ "./src/app/twitter/components/twitter/filter.pipe.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -12076,6 +12231,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 var __metadata = (undefined && undefined.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+
 
 
 
@@ -12109,7 +12265,7 @@ var TwitterModule = /** @class */ (function () {
                 _shared_shared_module__WEBPACK_IMPORTED_MODULE_12__["SharedModule"],
                 _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_13__["NgSelectModule"]
             ],
-            declarations: [_components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_3__["TwitterComponent"]],
+            declarations: [_components_twitter_twitter_component__WEBPACK_IMPORTED_MODULE_3__["TwitterComponent"], _components_twitter_filter_pipe__WEBPACK_IMPORTED_MODULE_14__["FilterPipe"]],
             providers: [
                 { provide: _angular_material__WEBPACK_IMPORTED_MODULE_10__["DateAdapter"], useClass: _components_twitter_date_format__WEBPACK_IMPORTED_MODULE_11__["DateFormat"] },
             ],

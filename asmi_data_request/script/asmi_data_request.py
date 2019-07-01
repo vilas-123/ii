@@ -213,11 +213,7 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
                 "unique_id" : diary["unique_id"],
                 "update_data" : {
                     "recipient_email" : instant["recipient_email"],
-                    "sheets_in_report" : instant["sheets_in_report"],
-                    "task_status" : "InProgress"
-                    # "ASMIAccounts" : diary["ASMIAccounts"],
-                    # "SFAccounts": diary["SFAccounts"],
-                    # "Non_SFAccounts": diary["Non_SFAccounts"],
+                    "sheets_in_report" : instant["sheets_in_report"]
                 }
             })
             self.getStatus(instant,diary)

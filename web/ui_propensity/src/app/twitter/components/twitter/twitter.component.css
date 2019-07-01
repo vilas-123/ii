@@ -123,12 +123,18 @@ table.classification-results tr th{
 .lob-chip{
   font-size: 10px;
   line-height: 11px;
+  background-color: transparent !important;
+  border-radius: 5px;
+  border: 1px solid #2a37b3;
+  color: #2a37b3;
 }
 
 .lobRemove{
   top: -2px;
   right: 3px;
   font-size: 20px !important;
+  color: #2a37b3;
+  opacity: 1;
 }
 
 /*hide bottom line for lob chips*/

@@ -297,7 +297,7 @@ class MongoReader(object):
                             "Products_Services__r.records.Product_Type__c",
                             {"AccountId" : parameter_dict["sfdc_id"]}
                         ))
-                        
+
                 if parameter_dict.get("sfdc_id"):
                     maroon_data = list(self.maroonScore_collection.aggregate([
                         {"$match":{"SFDC Id":parameter_dict["sfdc_id"]}},
@@ -312,7 +312,7 @@ class MongoReader(object):
                                         "activity": {"$arrayElemAt":["$$products_info.activity",0]}
                                         }
                         }}}}]))
-                    
+
                     sfleals_data = self.sfleads_collection.find({
                         "$or":[{"Company": parameter_dict["sfdc_name"]},{"Account__c": parameter_dict["sfdc_id"]}],
                         "Solution_Interested_In__c":{"$ne": None},
@@ -423,7 +423,7 @@ class MongoReader(object):
             self.log_traceback(e)
         print("\tRetrieved data requests successfully..!!")
         return data_dict
-    
+
     def getAsmiRequestData(self,req_obj):
         data_to_return = {}
         try:
@@ -434,7 +434,7 @@ class MongoReader(object):
                 elif req_obj["user_specific"]:
                     data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({},{"_id":0}))
                 data_to_return["mongo_data"] = sorted(data_to_return["mongo_data"] ,key = lambda x: x["timestamp"],reverse=True)
-            
+
             elif req_obj["request_type"] == "sfdc_presence_asmi_mapping":
                 company_search_sfdc_data = {}
                 tata_sfdc_companies_data = {}
@@ -455,12 +455,15 @@ class MongoReader(object):
         return data_to_return
 
     def getAsmiCoverageData(self, req_obj):
-        data_to_return = []
+        data_to_return = {}
         collection_name = req_obj["collection_name"]
-        coverage_collection = self.coverage_db[str(collection_name)]
         account_id = req_obj["account_id"]
+        request_type = req_obj["request_type"]
         try:
-            data_to_return = list(coverage_collection.find({"account_id":account_id},{"_id":0}))
+            if request_type == "coverage_data":
+                data_to_return = self.coverage_db[str(collection_name)].find_one({"account_id":account_id},{"_id":0})
+            elif request_type == "icp_fitment_data":
+                data_to_return = self.sfdc_db[str(collection_name)].find_one({"sfdc_id":account_id},{"_id":0,"crawl_timestamp":1})
         except Exception as e:
             self.log_traceback(e)
         return data_to_return

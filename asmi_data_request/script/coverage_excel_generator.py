@@ -498,7 +498,9 @@ class SFDCExcelCreator(object):
 
             data_to_email={
                 "recipient_email" :  mongo_data['recipient_email'],
-                "path":path
+                "path":path,
+                "username" : mongo_data['username'],
+                "uploaded_file_name":mongo_data['uploaded_file_name']
             }
             self.gm_client.submit_job('excel_email_responder',json.dumps(data_to_email),background = True)
             print "Call to Email Responder------------->",data_to_email

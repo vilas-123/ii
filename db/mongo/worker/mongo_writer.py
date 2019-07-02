@@ -291,18 +291,22 @@ class MongoWriter(object):
         dump_status = False
         collection_name = resp_obj["collection_name"]
         account_id = resp_obj["account_id"]
-        source_collection = self.coverage_db[str(collection_name)]
         search_by = {"account_id" : account_id}
         try:
             if resp_obj["update_data"]:
                 tab_name = resp_obj["tab_name"]
-                source_collection.update(search_by,{"$set":{"tab_information."+tab_name:{"timestamp":resp_obj["timestamp"],"data_status":resp_obj["data_status"]}}})
+                self.coverage_db[str(collection_name)].update(search_by,{
+                    "$set":{
+                        "timestamp":resp_obj["timestamp"],
+                        "tab_information."+tab_name:{"timestamp":resp_obj["timestamp"],"data_status":resp_obj["data_status"]}
+                        }
+                    },True)
                 print("DATA UPDATED FOR --->>>",json.dumps(resp_obj["account_id"]))
             else:
                 if "operation" in resp_obj : del resp_obj["operation"]
                 if "collection_name" in resp_obj : del resp_obj["collection_name"]
                 if "update_data" in resp_obj : del resp_obj["update_data"]
-                source_collection.insert(resp_obj)
+                self.coverage_db[str(collection_name)].insert(resp_obj)
                 print("DATA INSERTED FOR --->>>",json.dumps(resp_obj["account_id"]))
             dump_status = True
         except Exception:

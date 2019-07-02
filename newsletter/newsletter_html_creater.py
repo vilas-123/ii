@@ -16,8 +16,9 @@ from email.MIMEImage import MIMEImage
 from email.MIMEMultipart import MIMEMultipart
 from email.header import Header
 from email.utils import formataddr
+from email.mime.base import MIMEBase
+from email import encoders
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-
 
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -33,6 +34,7 @@ class HtmlCreater(object):
         self.gm_worker.register_task("newsletter_html_worker", self.nlInterface)
         self.gm_worker.register_task("tata_analyst_newsletter_html", self.analystInterface)
         self.gm_worker.register_task("alert_about_issues", self.alertInterface)
+        self.gm_worker.register_task("excel_email_responder", self.ExcelInterface)
         # Switch fromaddr on Tata Server
         self.fromaddr = "asmi.marketing.insights@gmail.com"
         # self.fromaddr = "no-reply@tatacommunications.com"
@@ -818,6 +820,73 @@ class HtmlCreater(object):
         self.logout()
         if miss_newsletter or not html_newsletter:
             print "MISSED TO ALERT :",json.dumps(miss_newsletter,indent = 4)
+        return ""
+
+    def ExcelmailStructure(self,email_id,excel_path,file_name='',user_name=''):
+        text = ""
+        if excel_path:
+            try:
+                msg = MIMEMultipart()
+                msg["From"] = formataddr((str(Header('ASMI', 'utf-8')), self.fromaddr))
+                msg['To'] = email_id
+                msg['Subject'] = "Enriched Data Report"
+                part = MIMEBase('application', "octet-stream")
+                with open(excel_path, 'rb') as file_e:
+                    part.set_payload(file_e.read())
+                encoders.encode_base64(part)
+                part.add_header('Content-Disposition',
+                                'attachment; filename="{}"'.format(os.path.basename(file_name)))
+                greeting = str("Hi " + user_name+",") if user_name else "Hi There,"
+                body = str(greeting+"\n\n Please find attached coverage report for "+ file_name if file_name else "uploaded accounts")
+                msg.attach(MIMEText(body,'plain'))
+                msg.attach(part)
+                text = msg.as_string()
+            except Exception:
+                print "Error in Mail Struture : ",traceback.format_exc()
+                self.telegramAlert(str(traceback.format_exc()))
+        return text
+    
+    def mailCoverageExcel(self,email_id,text):
+        status = False
+        try:
+            if email_id and text:
+                print "Notified to : ",email_id
+                self.reLoginStatus()
+                self.server.sendmail(self.fromaddr, email_id, text)
+                if email_id not in ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"]:
+                    print "-----Copy To :", ["vishwvir@lightinfosys.com","pavan@lightinfosys.com"]
+                    self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", text)
+                    self.server.sendmail(self.fromaddr, "pavan@lightinfosys.com", text)
+            else:
+                print "Skipped : ",email_id
+                self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", self.ExcelmailStructure(email_id,"MAIL NOT SENT TO : "+email_id))
+                status = True
+        except Exception as e :
+            status = True
+            print traceback.format_exc()
+            self.telegramAlert(str(traceback.format_exc()))
+        return status
+
+    def ExcelInterface(self,g_j,g_d):
+        excel_sheet = json.loads(g_d.data)
+        email_id_list = excel_sheet.get('recipient_email',[])
+        excel_sheet_path = excel_sheet.get('path','')
+        user_name = excel_sheet.get("username","")
+        file_name = excel_sheet.get("uploaded_file_name","")
+        print "Coverage Excel Request.........."
+        self.login()
+        try:
+            for email_id in email_id_list:
+                miss_excel = True
+                if excel_sheet_path:
+                    text = self.ExcelmailStructure(email_id,excel_sheet_path,file_name,user_name)
+                    miss_excel = self.mailCoverageExcel(email_id,text)
+                if miss_excel:
+                    print "MISSED TO NOTIFY :",str(email_id)
+            print "---------------"
+        except Exception:
+            print "EXCEPTION IN ExcelInterface : ",traceback.format_exc()
+        self.logout()
         return ""
 
     def get_ip_hostname(self):

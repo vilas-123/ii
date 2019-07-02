@@ -36,12 +36,13 @@ class CoverageMongoDumper(object):
         return document
 
     def readCoverageData(self,instant):
-        response = []
+        response = {}
         try:
             data_to_send = {
                 "operation":"getAsmiCoverageData",
                 "account_id": instant["sfdc_id"],
-                "collection_name": "company_coverage"
+                "collection_name": "company_coverage",
+                "request_type" : "coverage_data"
                 }
 
             response = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps(data_to_send),background = False).result)
@@ -50,7 +51,7 @@ class CoverageMongoDumper(object):
             print "Exception in mongo interface: ",traceback.format_exc()
         return response
 
-    def updateCoverageData(self, instant, document ={}, response=[]):
+    def updateCoverageData(self, instant, document ={}, response={}):
         data_to_send = {
                         "operation":"updateAsmiCoverageData",
                         "account_id": instant["sfdc_id"],
@@ -104,24 +105,6 @@ class CoverageMongoDumper(object):
             #     print ("UPDATED FOR {}".format(instant["user_id"]))
             # else:
             #     print ("FAILED TO UPDATE")
-        except Exception:
-            print traceback.format_exc()
-    
-    def updateIcpCoverageData(self,instant):
-        try:
-            data_to_send = {
-                "operation":"setAsmiRequestData",
-                "collection_name": "icp_fitment_coverage",
-                "unique_id": instant["coverage_unique_id"],
-                "account_id": instant["sfdc_id"],
-                "account_name": instant["sfdc_name"]
-            }
-            data_to_send.update(instant)
-            stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_send),background = False).result)
-            if stored_data:
-                print ("UPDATED FOR {}".format(instant["user_id"]))
-            else:
-                print ("FAILED TO UPDATE")
         except Exception:
             print traceback.format_exc()
 

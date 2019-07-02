@@ -3431,7 +3431,7 @@ button {
     background: #fff;
     left: 0;
 }
-.ta-item[_ngcontent-c1] {
+/*.ta-item[_ngcontent-c1] {
     cursor: pointer;
     border: none;
     text-align: left;
@@ -3449,6 +3449,30 @@ button {
 }
 
 .ta-item[_ngcontent-c1]:hover {
+    background-color: #5658ca !important;
+    box-shadow: none !important;
+    font-weight: 300 !important;
+    color: #fff !important;
+}*/
+
+.ta-item {
+    cursor: pointer;
+    border: none;
+    text-align: left;
+    border-top: none;
+    box-shadow: none;
+    -webkit-touch-callout: none;
+    font-size: 14px !important;
+    font-weight: 300 !important;
+    color: #333 !important;
+    border-top: 1px solid #dddddd;
+    padding: .78571429rem 1.14285714rem !important;
+    word-wrap: normal;
+    width: 100%;
+    background: transparent;
+}
+
+.ta-item:hover {
     background-color: #5658ca !important;
     box-shadow: none !important;
     font-weight: 300 !important;
@@ -4721,3 +4745,7 @@ modal .modal-background {
 .file-upload .file-select.file-select-disabled:hover{cursor:default;display:block;border: 2px solid #dce4ec;color: #34495e;cursor:pointer;height:40px;line-height:40px;margin-top:5px;text-align:left;background:#FFFFFF;overflow:hidden;position:relative;}
 .file-upload .file-select.file-select-disabled:hover .file-select-button{background:#dce4ec;color:#666666;padding:0 10px;display:inline-block;height:40px;line-height:40px;}
 .file-upload .file-select.file-select-disabled:hover .file-select-name{line-height:40px;display:inline-block;padding:0 10px;}
+
+.example-chip-list .mat-input-underline {
+    display: none;
+}

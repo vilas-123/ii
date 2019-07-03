@@ -398,7 +398,9 @@ export class TwitterComponent implements OnInit {
         this.selectedFilters[id][parentKey][key]=[];
       }
 
+
       this.selectedFilters[id][parentKey][key].push(event.option.viewValue.trim());
+      this.recent_tweets[index]['classification_results'][parentKey][key].push(event.option.viewValue.trim());
       this.enableSubmit[index] = true;
 
   }

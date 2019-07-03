@@ -10801,7 +10801,7 @@ module.exports = "table#dummy-table tbody tr td{\n  background-color: #9d9797;\n
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "\n<div class=\"w-100\">\n\n  <!-- <modal id=\"custom-modal-1\">\n      <div class=\"modal\">\n\n          <div class=\"comanyinfo-section w-100\">\n            <div class=\"ui doubling stackable grid container\"  id=\"container\">\n              <div class=\"sixteen wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\" #relationshipTagTag>\n                <div class=\"ui segment h-100 white-bg in\" style=\"margin-top: 9%;\">\n                  <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Edit Emailer</span></div>\n                  <button class=\"ui button pull-right SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(emailText.length == 0)\">Save</button>\n                  <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n\n\n                    <div class=\"mailer-headlist-section w-100 pull-left\">\n                      <div class=\"half-col Senttoblock\">\n                        <div class=\"example-chip-list relative w-100\">\n                          <span style=\"font-weight:600;\">Email Id: </span>\n                          <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #2e4eb9 !important;width: 80%;margin-left: 10px;\"/>\n\n                        </div>\n                      </div>\n                    </div>\n\n                    <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report\" style=\"margin-top: 30px;\">\n                      <div class=\"mailerHead w-100 pull-left\">Sheets in Report</div>\n                      <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                        <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                          <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                            <p class=\"checkboxinnertext\">{{row}}</p>\n                          </sui-checkbox>\n                        </div>\n\n                      </div>\n                    </div>\n\n                  </div>\n                </div>\n              </div>\n            </div>\n          </div>\n\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <!-- <modal id=\"custom-modal-2\">\n      <div class=\"modal\">\n          <div class=\"modal-body\">\n\n              <p>\n                  Hiiii\n              </p>\n              <button (click)=\"closeModal('custom-modal-2')\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;\">Close</button>\n              <button (click)=\"submitEmail()\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;margin-right: 10px !important;\">Ok</button>\n          </div>\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <div class=\"\"  id=\"container\">\n    <div class=\"ui active dimmer\" *ngIf=\"tableLoader\">\n        <div class=\"ui text loader\">Uploading File...</div>\n    </div>\n    <div class=\"\" id=\"custom-padd\" #relationshipTagTag>\n    <div class=\"\">\n      <div class=\"close pointer color-fff absolute top-right\" style=\"right: 1rem;\" (click)=\"hideMailerPopup()\" style=\"display:none;\">&times;</div>\n      <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Upload Excel</span></div>\n\n      <!-- <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\" *ngIf=\"showUpload\"> -->\n      <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n          <!-- <div class=\"mailerHead pull-left\">Sent to</div> -->\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n              <div class=\"half-col Senttoblock\" style=\"width: 80%;\">\n                  <!-- <button (click)=\"file.click()\" color=\"accent\">Upload a file</button> -->\n                  <!-- <input type=\"file\" #file (change)=\"onFileChange($event)\"/> -->\n\n                  <div class=\"file-upload\">\n                    <div class=\"file-select\" [ngClass]=\"{disable: !showUpload}\">\n                      <div class=\"file-select-button\" id=\"fileName\" [ngClass]=\"{disable: !showUpload}\">Choose File</div>\n                      <div class=\"file-select-name\" id=\"noFile\">{{fileName}}</div>\n                      <input type=\"file\" name=\"chooseFile\" id=\"chooseFile\" (change)=\"onFileChange($event)\" #chooseFile>\n                    </div>\n                  </div>\n\n              </div>\n              <button class=\"ui button headCustomBtn addbtn pointer ng-star-inserted\" (click)=\"uploadFile()\" [disabled]=\"disableSubmit\" style=\"padding: 9px 18px !important;margin-top: 5px !important;\">Upload</button>\n          </div>\n            <span style=\"color:#e41111;\" *ngIf=\"showErrorMsg\">Invalid File</span>\n      </div>\n\n      <div class=\"w-100 pull-left\" style=\"padding-bottom: 15px;\" *ngIf=\"!showEmail\">\n        <div class=\"mailerHead pull-left\">Sample File Format</div>\n        <div class=\"mailer-headlist-section w-100 pull-left\" style=\"padding-top: 15px;\">\n          <!-- <table style=\"width:35%; border-collapse: collapse;text-align: center;\" border=\"1\" id=\"dummy-table\">\n            <tr>\n              <th>Account ID</th>\n              <th>Account Name</th>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n          </table> -->\n          <img src=\"../../../../images/sample_excel.png\">\n        </div>\n      </div>\n\n      <div class=\"w-100 pull-left\" *ngIf=\"showEmail\" [formGroup]=\"emailForm\">\n          <div class=\"mailerHead w-100 pull-left\">Recipient Email</div>\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n            <ul class=\"mailer-headlist w-100 pull-left\">\n              <li class=\"w-100 pull-left\">\n                  <!-- <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #c7c7c7 !important;width: 80%;margin-left: 10px;\" placeholder=\"Enter your email id*\"/> -->\n\n                  <mat-form-field class=\"example-chip-list relative w-100\">\n                      <mat-chip-list #chipList1>\n                        <mat-chip *ngFor=\"let email of to_email\" [selectable]=\"selectable\"\n                                 [removable]=\"removable\" (removed)=\"to_remove(email)\">\n                          {{email}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer ChipRemove relative\">×</div>\n                        </mat-chip>\n                        <input formControlName=\"toEmail\" placeholder=\"\"\n                               [matChipInputFor]=\"chipList1\"\n                               [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                               [matChipInputAddOnBlur]=\"addOnBlur\"\n                               (matChipInputTokenEnd)=\"to_add($event)\">\n\n                          <mat-error *ngIf=\"emailForm.controls['toEmail'].invalid && (emailForm.controls['toEmail'].dirty || emailForm.controls['toEmail'].touched)\">Please enter valid email.</mat-error>\n                      </mat-chip-list>\n                    </mat-form-field>\n\n\n              </li>\n            </ul>\n          </div>\n        </div>\n\n        <div class=\"w-100 pull-left\">\n\n            <div class=\"mailer-headlist-section w-100 pull-left\">\n              <!--------------selected widgets-------------->\n              <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report.length\" style=\"margin-top: 30px;\">\n                <div class=\"mailerHead w-100 pull-left\">Select Data Type for Extraction</div>\n                <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                  <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                    <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                      <p class=\"checkboxinnertext\">{{row}}</p>\n                    </sui-checkbox>\n                  </div>\n\n                </div>\n              </div>\n\n            </div>\n          </div>\n\n          <button class=\"ui button pull-left SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(to_email.length == 0)\" *ngIf=\"showEmail\">Save</button>\n\n      </div>\n    </div>\n  </div>\n\n\n\n</div>\n"
+module.exports = "\n<div class=\"w-100\">\n\n  <!-- <modal id=\"custom-modal-1\">\n      <div class=\"modal\">\n\n          <div class=\"comanyinfo-section w-100\">\n            <div class=\"ui doubling stackable grid container\"  id=\"container\">\n              <div class=\"sixteen wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\" #relationshipTagTag>\n                <div class=\"ui segment h-100 white-bg in\" style=\"margin-top: 9%;\">\n                  <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Edit Emailer</span></div>\n                  <button class=\"ui button pull-right SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(emailText.length == 0)\">Save</button>\n                  <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n\n\n                    <div class=\"mailer-headlist-section w-100 pull-left\">\n                      <div class=\"half-col Senttoblock\">\n                        <div class=\"example-chip-list relative w-100\">\n                          <span style=\"font-weight:600;\">Email Id: </span>\n                          <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #2e4eb9 !important;width: 80%;margin-left: 10px;\"/>\n\n                        </div>\n                      </div>\n                    </div>\n\n                    <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report\" style=\"margin-top: 30px;\">\n                      <div class=\"mailerHead w-100 pull-left\">Sheets in Report</div>\n                      <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                        <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                          <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                            <p class=\"checkboxinnertext\">{{row}}</p>\n                          </sui-checkbox>\n                        </div>\n\n                      </div>\n                    </div>\n\n                  </div>\n                </div>\n              </div>\n            </div>\n          </div>\n\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <!-- <modal id=\"custom-modal-2\">\n      <div class=\"modal\">\n          <div class=\"modal-body\">\n\n              <p>\n                  Hiiii\n              </p>\n              <button (click)=\"closeModal('custom-modal-2')\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;\">Close</button>\n              <button (click)=\"submitEmail()\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;margin-right: 10px !important;\">Ok</button>\n          </div>\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal> -->\n\n  <div class=\"\"  id=\"container\">\n    <div class=\"ui active dimmer\" *ngIf=\"tableLoader\">\n        <div class=\"ui text loader\">Uploading File...</div>\n    </div>\n    <div class=\"\" id=\"custom-padd\" #relationshipTagTag>\n    <div class=\"\">\n      <div class=\"close pointer color-fff absolute top-right\" style=\"right: 1rem;\" (click)=\"hideMailerPopup()\" style=\"display:none;\">&times;</div>\n      <div class=\"card-header color-fff head-common-padd pull-left\"><span class=\"color-light-red\" style=\"padding-bottom: 15px;display: inline-block;\">Upload Excel</span></div>\n\n      <!-- <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\" *ngIf=\"showUpload\"> -->\n      <div class=\"w-100 pull-left\"  style=\"margin:0px 0 30px\">\n          <!-- <div class=\"mailerHead pull-left\">Sent to</div> -->\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n              <div class=\"half-col Senttoblock\" style=\"width: 80%;\">\n                  <!-- <button (click)=\"file.click()\" color=\"accent\">Upload a file</button> -->\n                  <!-- <input type=\"file\" #file (change)=\"onFileChange($event)\"/> -->\n\n                  <div class=\"file-upload\">\n                    <div class=\"file-select\" [ngClass]=\"{disable: !showUpload}\">\n                      <div class=\"file-select-button\" id=\"fileName\" [ngClass]=\"{disable: !showUpload}\">Choose File</div>\n                      <div class=\"file-select-name\" id=\"noFile\">{{fileName}}</div>\n                      <input type=\"file\" name=\"chooseFile\" id=\"chooseFile\" (change)=\"onFileChange($event)\" #chooseFile>\n                    </div>\n                  </div>\n\n              </div>\n              <button class=\"ui button headCustomBtn addbtn pointer ng-star-inserted\" (click)=\"uploadFile()\" [disabled]=\"disableSubmit\" style=\"padding: 9px 18px !important;margin-top: 5px !important;\">Upload</button>\n          </div>\n            <span style=\"color:#e41111;\" *ngIf=\"showErrorMsg\">Invalid File</span>\n      </div>\n\n      <div class=\"w-100 pull-left\" style=\"padding-bottom: 15px;\" *ngIf=\"!showEmail\">\n        <div class=\"mailerHead pull-left\">Sample File Format</div>\n        <div class=\"mailer-headlist-section w-100 pull-left\" style=\"padding-top: 15px;\">\n          <!-- <table style=\"width:35%; border-collapse: collapse;text-align: center;\" border=\"1\" id=\"dummy-table\">\n            <tr>\n              <th>Account ID</th>\n              <th>Account Name</th>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n            <tr>\n            \t<td></td>\n              <td></td>\n            </tr>\n          </table> -->\n          <img src=\"../../../../images/sample_excel.png\">\n        </div>\n      </div>\n\n      <div class=\"w-100 pull-left\" *ngIf=\"showEmail\" [formGroup]=\"emailForm\">\n          <div class=\"mailerHead w-100 pull-left\">Recipient Email</div>\n          <div class=\"mailer-headlist-section w-100 pull-left\">\n            <ul class=\"mailer-headlist w-100 pull-left\">\n              <li class=\"w-100 pull-left\">\n                  <!-- <input type=\"text\" [(ngModel)]=\"emailText\" style=\"border: 0!important;border-bottom: 1px solid #c7c7c7 !important;width: 80%;margin-left: 10px;\" placeholder=\"Enter your email id*\"/> -->\n\n                  <mat-form-field class=\"example-chip-list relative w-100\">\n                      <mat-chip-list #chipList1>\n                        <mat-chip *ngFor=\"let email of to_email\" [selectable]=\"selectable\"\n                                 [removable]=\"removable\" (removed)=\"to_remove(email)\" style=\"text-transform: none;\">\n                          {{email}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer ChipRemove relative\">×</div>\n                        </mat-chip>\n                        <input formControlName=\"toEmail\" placeholder=\"\"\n                               [matChipInputFor]=\"chipList1\"\n                               [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                               [matChipInputAddOnBlur]=\"addOnBlur\"\n                               (matChipInputTokenEnd)=\"to_add($event)\">\n\n                          <mat-error *ngIf=\"emailForm.controls['toEmail'].invalid && (emailForm.controls['toEmail'].dirty || emailForm.controls['toEmail'].touched)\">Please enter valid email.</mat-error>\n                      </mat-chip-list>\n                    </mat-form-field>\n\n\n              </li>\n            </ul>\n          </div>\n        </div>\n\n        <div class=\"w-100 pull-left\">\n\n            <div class=\"mailer-headlist-section w-100 pull-left\">\n              <!--------------selected widgets-------------->\n              <div class=\"w-100 pull-left\" *ngIf=\"sheets_in_report.length\" style=\"margin-top: 30px;\">\n                <div class=\"mailerHead w-100 pull-left\">Select Data Type for Extraction</div>\n                <div class=\"w-100 pull-left\" style=\"padding:20px 0;\">\n                  <div class=\"custom-widgt\" *ngFor=\"let row of sheets_in_report; let i = index;\" [ngClass]=\"{active: widgetsValue[i]}\">\n                    <sui-checkbox [(ngModel)]=\"widgetsValue[i]\" [ngModelOptions]=\"{standalone: true}\">\n                      <p class=\"checkboxinnertext\">{{row}}</p>\n                    </sui-checkbox>\n                  </div>\n\n                </div>\n              </div>\n\n            </div>\n          </div>\n\n          <button class=\"ui button pull-left SaveandPreviewbtn addbtn\" (click)=\"submitEmail()\" [disabled]=\"(to_email.length == 0)\" *ngIf=\"showEmail\">Save</button>\n\n      </div>\n    </div>\n  </div>\n\n\n\n</div>\n"
 
 /***/ }),
 
@@ -11904,39 +11904,11 @@ var TwitterComponent = /** @class */ (function () {
                 _this.showResultDropdown[i] = false;
             }
             //show edit for all tweets for primary & secondary themes
-            for (var i = 0; i < _this.recent_tweets.length; i++) {
-                var checkPrimaryPresent = Object.keys(_this.recent_tweets[i]['classification_results']['primary_theme']).length;
-                var checkSecondaryPresent = Object.keys(_this.recent_tweets[i]['classification_results']['secondary_theme']).length;
-                var checkObjectivePresent = Object.keys(_this.recent_tweets[i]['classification_results']['objective']).length;
-                //add empty primary theme if primary theme not present
-                if (checkPrimaryPresent) {
-                    _this.editChip['primary_theme'][i] = false;
-                }
-                else {
-                    _this.recent_tweets[i]['classification_results']['primary_theme']['lob_key'] = [];
-                    _this.editChip['primary_theme'][i] = true;
-                }
-                //add empty secondary theme if secondary theme not present
-                if (checkSecondaryPresent) {
-                    _this.editChip['secondary_theme'][i] = false;
-                }
-                else {
-                    _this.recent_tweets[i]['classification_results']['secondary_theme']['lob_key'] = [];
-                    _this.editChip['secondary_theme'][i] = true;
-                }
-                //add empty objective if objective not present
-                if (checkObjectivePresent) {
-                    _this.editChip['objective'][i] = false;
-                }
-                else {
-                    _this.recent_tweets[i]['classification_results']['objective']['lob_key'] = [];
-                    _this.editChip['objective'][i] = true;
-                }
-            }
+            _this.showHideDropdownValues();
             //show edit for all tweets for lob
             for (var i = 0; i < _this.recent_tweets.length; i++) {
                 _this.editLobChip['lob'][i] = {};
-                if ((_this.recent_tweets[i].hasOwnProperty('classification_results')) && (_this.recent_tweets[i].classification_results.hasOwnProperty('lob')) && !_this.common.isEmpty(_this.recent_tweets[i].classification_results.lob)) {
+                if ((_this.recent_tweets[i].hasOwnProperty('classification_results')) && (_this.recent_tweets[i].classification_results.hasOwnProperty('lob')) && _this.checkLobKeyPresent(_this.recent_tweets[i].classification_results.lob)) {
                     var data = _this.recent_tweets[i].classification_results.lob;
                     for (var key in data) {
                         _this.editLobChip['lob'][i][key] = false;
@@ -11953,6 +11925,41 @@ var TwitterComponent = /** @class */ (function () {
                 _this.enableSubmit[i] = false;
             }
         });
+    };
+    //hide or show dropdown values
+    TwitterComponent.prototype.showHideDropdownValues = function () {
+        for (var i = 0; i < this.recent_tweets.length; i++) {
+            // let checkPrimaryPresent = Object.keys(this.recent_tweets[i]['classification_results']['primary_theme']).length;
+            // let checkSecondaryPresent = Object.keys(this.recent_tweets[i]['classification_results']['secondary_theme']).length;
+            // let checkObjectivePresent = Object.keys(this.recent_tweets[i]['classification_results']['objective']).length;
+            var checkPrimaryPresent = this.checkLobKeyPresent(this.recent_tweets[i]['classification_results']['primary_theme']);
+            var checkSecondaryPresent = this.checkLobKeyPresent(this.recent_tweets[i]['classification_results']['secondary_theme']);
+            var checkObjectivePresent = this.checkLobKeyPresent(this.recent_tweets[i]['classification_results']['objective']);
+            //add empty primary theme if primary theme not present
+            if (checkPrimaryPresent) {
+                this.editChip['primary_theme'][i] = false;
+            }
+            else {
+                this.recent_tweets[i]['classification_results']['primary_theme']['lob_key'] = [];
+                this.editChip['primary_theme'][i] = true;
+            }
+            //add empty secondary theme if secondary theme not present
+            if (checkSecondaryPresent) {
+                this.editChip['secondary_theme'][i] = false;
+            }
+            else {
+                this.recent_tweets[i]['classification_results']['secondary_theme']['lob_key'] = [];
+                this.editChip['secondary_theme'][i] = true;
+            }
+            //add empty objective if objective not present
+            if (checkObjectivePresent) {
+                this.editChip['objective'][i] = false;
+            }
+            else {
+                this.recent_tweets[i]['classification_results']['objective']['lob_key'] = [];
+                this.editChip['objective'][i] = true;
+            }
+        }
     };
     //close tweets popup
     TwitterComponent.prototype.hidePopup = function () {
@@ -11985,6 +11992,16 @@ var TwitterComponent = /** @class */ (function () {
             }
         }
     };
+    //check only lob_key present in object
+    TwitterComponent.prototype.checkLobKeyPresent = function (obj) {
+        if (Object.keys(obj).length == 1 && Object.keys(obj)[0] == "lob_key") {
+            return false;
+        }
+        else if (Object.keys(obj).length == 0) {
+            return false;
+        }
+        return true;
+    };
     TwitterComponent.prototype.createSelectedFilters = function () {
         for (var i = 0; i < this.recent_tweets.length; i++) {
             var objKey = this.recent_tweets[i]['id_str'];
@@ -11992,7 +12009,7 @@ var TwitterComponent = /** @class */ (function () {
             this.selectedFilters[objKey] = {};
             //create filters
             for (var key in this.resultDropdownValues) {
-                this.selectedFilters[objKey][key] = (results.hasOwnProperty(key)) ? results[key] : {};
+                this.selectedFilters[objKey][key] = (results.hasOwnProperty(key) && this.checkLobKeyPresent(results[key])) ? results[key] : {};
             }
         }
     };
@@ -12110,6 +12127,7 @@ var TwitterComponent = /** @class */ (function () {
             this.selectedFilters[id][parentKey][key] = [];
         }
         this.selectedFilters[id][parentKey][key].push(event.option.viewValue.trim());
+        this.recent_tweets[index]['classification_results'][parentKey][key].push(event.option.viewValue.trim());
         this.enableSubmit[index] = true;
     };
     //remove chip from classified results
@@ -12125,12 +12143,13 @@ var TwitterComponent = /** @class */ (function () {
         else {
             //delete key from object
             delete this.selectedFilters[id][parentKey][key];
+            delete this.recent_tweets[index]['classification_results'][parentKey][key];
             //check sub keys present or not for show empty input
-            if (this.common.isEmpty(this.selectedFilters[id][parentKey]) && (['primary_theme', 'secondary_theme'].indexOf(parentKey) != -1)) {
+            if (this.common.isEmpty(this.selectedFilters[id][parentKey]) && (['primary_theme', 'secondary_theme', 'objective'].indexOf(parentKey) != -1)) {
                 this.selectedFilters[id][parentKey]['lob_key'] = [];
                 this.editChip[parentKey][index] = true;
             }
-            else if (parentKey == 'lob' && this.common.isEmpty(this.selectedFilters[id][parentKey])) {
+            else if (parentKey == 'lob' && this.common.isEmpty(this.selectedFilters[id]['lob'])) {
                 this.recent_tweets[index]['classification_results']['lob']['lob_key'] = [];
                 this.editLobChip['lob'][index]['lob_key'] = true;
                 this.enableSubmit[index] = true;

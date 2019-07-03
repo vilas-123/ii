@@ -418,11 +418,18 @@ export class TwitterComponent implements OnInit {
     //if key from lob
     // if(isLob){
     if(val){
-      const index = this.selectedFilters[id][parentKey][key].indexOf(val);
+      const newIndex = this.selectedFilters[id][parentKey][key].indexOf(val);
 
-      if (index >= 0) {
-        this.selectedFilters[id][parentKey][key].splice(index, 1);
+      if (newIndex >= 0) {
+        this.selectedFilters[id][parentKey][key].splice(newIndex, 1);
+        this.recent_tweets[index]['classification_results'][parentKey][key].splice(newIndex, 1);
       }
+      console.log("ffff", this.recent_tweets[index]['classification_results'][parentKey][key])
+      // const rIndex = this.recent_tweets[index]['classification_results'][parentKey][key].indexOf(val);
+      // if (index >= 0) {
+      //   this.recent_tweets[index]['classification_results'][parentKey][key].splice(rIndex, 1);
+      // }
+
     } else {
       //delete key from object
       delete this.selectedFilters[id][parentKey][key];

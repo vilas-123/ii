@@ -143,21 +143,51 @@ export class TwitterComponent implements OnInit {
 
         //show edit for all tweets for primary & secondary themes
         for(let i=0; i< this.recent_tweets.length; i++){
-          this.editChip['primary_theme'][i] = false;
-          this.editChip['secondary_theme'][i] = false;
-          this.editChip['objective'][i] = false;
+          let checkPrimaryPresent = Object.keys(this.recent_tweets[i]['classification_results']['primary_theme']).length;
+          let checkSecondaryPresent = Object.keys(this.recent_tweets[i]['classification_results']['secondary_theme']).length;
+          let checkObjectivePresent = Object.keys(this.recent_tweets[i]['classification_results']['objective']).length;
+
+          //add empty primary theme if primary theme not present
+          if(checkPrimaryPresent){
+            this.editChip['primary_theme'][i] = false;
+          } else {
+            this.recent_tweets[i]['classification_results']['primary_theme']['lob_key'] = [];
+            this.editChip['primary_theme'][i] = true;
+          }
+
+          //add empty secondary theme if secondary theme not present
+          if(checkSecondaryPresent){
+            this.editChip['secondary_theme'][i] = false;
+          } else {
+            this.recent_tweets[i]['classification_results']['secondary_theme']['lob_key'] = [];
+            this.editChip['secondary_theme'][i] = true;
+          }
+
+          //add empty objective if objective not present
+          if(checkObjectivePresent){
+            this.editChip['objective'][i] = false;
+          } else {
+            this.recent_tweets[i]['classification_results']['objective']['lob_key'] = [];
+            this.editChip['objective'][i] = true;
+          }
+
         }
 
         //show edit for all tweets for lob
         for(let i=0; i< this.recent_tweets.length; i++){
+          this.editLobChip['lob'][i] = {};
+          
           if((this.recent_tweets[i].hasOwnProperty('classification_results')) && (this.recent_tweets[i].classification_results.hasOwnProperty('lob')) &&  !this.common.isEmpty(this.recent_tweets[i].classification_results.lob))
           {
-            this.editLobChip['lob'][i] = {};
             let data = this.recent_tweets[i].classification_results.lob;
             for(var key in data){
               this.editLobChip['lob'][i][key] = false;
             }
 
+          } else {
+            this.recent_tweets[i]['classification_results']['lob'] = {};
+            this.recent_tweets[i]['classification_results']['lob']['lob_key'] = [];
+            this.editLobChip['lob'][i]['lob_key'] = true;
           }
 
         }
@@ -375,8 +405,18 @@ export class TwitterComponent implements OnInit {
     } else {
       //delete key from object
       delete this.selectedFilters[id][parentKey][key];
-    }
 
+      //check sub keys present or not for show empty input
+      if(this.common.isEmpty(this.selectedFilters[id][parentKey]) && (['primary_theme', 'secondary_theme'].indexOf(parentKey) != -1)){
+        this.selectedFilters[id][parentKey]['lob_key'] = [];
+        this.editChip[parentKey][index] = true;
+      } else if(parentKey == 'lob' && this.common.isEmpty(this.selectedFilters[id][parentKey])){
+        this.recent_tweets[index]['classification_results']['lob']['lob_key'] = [];
+        this.editLobChip['lob'][index]['lob_key'] = true;
+        this.enableSubmit[index] = true;
+      }
+
+    }
     this.enableSubmit[index] = true;
   }
 

@@ -128,7 +128,7 @@
                         [multiple]=false
                         [hideSelected]=false
                         (change)="changedObjectiveValue($event, tweet.id_str, i, 'objective', obj_val.key)"
-                        placeholder="Primary"
+                        placeholder="Objective"
                        style="cursor: pointer" *ngIf="editChip['objective'][i]" style="width: 100px;">
                         <ng-template ng-option-tmp let-item="item" style="width: 100px;">
                           <div title="{{item}}">{{item}}</div>
@@ -167,7 +167,7 @@
                 <!------------------------show objective-------------------->
 
                 <!------------------------show primary theme-------------------->
-                <li *ngIf="!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.primary_theme)">
+                <li>
 
                   <table style="width: 100%;" id="lob-table">
                     <tr class="chip-label">Primary Theme</tr>
@@ -188,7 +188,7 @@
                         [multiple]=false
                         [hideSelected]=false
                         (change)="changedObjectiveValue($event, tweet.id_str, i, 'primary_theme', pr_val.key)"
-                        placeholder="Primary"
+                        placeholder="Primary Theme"
                        style="cursor: pointer" *ngIf="editChip['primary_theme'][i]" style="width: 100px;">
                         <ng-template ng-option-tmp let-item="item" style="width: 100px;">
                           <div title="{{item}}">{{item}}</div>
@@ -227,7 +227,7 @@
                 <!------------------------show primary theme-------------------->
 
                 <!------------------------show secondary theme-------------------->
-                <li *ngIf="!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.secondary_theme)">
+                <li>
 
                   <table style="width: 100%;" id="lob-table">
                     <tr class="chip-label">Secondary Theme</tr>
@@ -249,7 +249,7 @@
                         [multiple]=false
                         [hideSelected]=false
                         (change)="changedObjectiveValue($event, tweet.id_str, i, 'secondary_theme', pr_val.key)"
-                        placeholder="Primary"
+                        placeholder="Secondary Theme"
                        style="cursor: pointer" *ngIf="editChip['secondary_theme'][i]" style="width: 100px;">
                         <ng-template ng-option-tmp let-item="item" style="width: 100px;">
                           <div title="{{item}}">{{item}}</div>

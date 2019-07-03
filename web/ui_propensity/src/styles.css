@@ -4735,7 +4735,7 @@ modal .modal-background {
 .file-upload{display:block;text-align:center;font-family: Helvetica, Arial, sans-serif;font-size: 12px;}
 .file-upload .file-select{display:block;border: 2px solid #294dae;color: #34495e;cursor:pointer;height:35px;line-height:40px;text-align:left;background:#FFFFFF;overflow:hidden;position:relative;top:5px;border-radius: 5px;}
 .file-upload .file-select .file-select-button{background:#2c52b8;padding:0 12px;display:inline-block;height:32px;line-height:32px;float:left;color: #fff;}
-.file-upload .file-select .file-select-name{line-height:32px;display:inline-block;padding:0 12px;float:left;}
+.file-upload .file-select .file-select-name{line-height:32px;display:inline-block;padding:0 12px;float:left;width: 74%;overflow: hidden;text-overflow: ellipsis;}
 .file-upload .file-select:hover{border-color:#294dae;transition:all .2s ease-in-out;-moz-transition:all .2s ease-in-out;-webkit-transition:all .2s ease-in-out;-o-transition:all .2s ease-in-out;}
 .file-upload .file-select:hover .file-select-button{background:#2c52b8;color:#FFFFFF;transition:all .2s ease-in-out;-moz-transition:all .2s ease-in-out;-webkit-transition:all .2s ease-in-out;-o-transition:all .2s ease-in-out;}
 .file-upload.active .file-select{border-color:#3fa46a;transition:all .2s ease-in-out;-moz-transition:all .2s ease-in-out;-webkit-transition:all .2s ease-in-out;-o-transition:all .2s ease-in-out;}

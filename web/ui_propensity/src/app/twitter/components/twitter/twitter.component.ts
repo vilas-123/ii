@@ -176,7 +176,7 @@ export class TwitterComponent implements OnInit {
         //show edit for all tweets for lob
         for(let i=0; i< this.recent_tweets.length; i++){
           this.editLobChip['lob'][i] = {};
-          
+
           if((this.recent_tweets[i].hasOwnProperty('classification_results')) && (this.recent_tweets[i].classification_results.hasOwnProperty('lob')) &&  !this.common.isEmpty(this.recent_tweets[i].classification_results.lob))
           {
             let data = this.recent_tweets[i].classification_results.lob;
@@ -241,6 +241,14 @@ export class TwitterComponent implements OnInit {
 
   }
 
+  //check only lob_key present in object
+  checkLobKeyPresent(obj){
+    if(Object.keys(obj).length == 1 && Object.keys(obj)[0] == "lob_key"){
+      return false;
+    }
+    return true;
+  }
+
   createSelectedFilters(){
     for(let i=0; i<this.recent_tweets.length; i++){
       let objKey = this.recent_tweets[i]['id_str'];
@@ -249,7 +257,7 @@ export class TwitterComponent implements OnInit {
 
       //create filters
       for(let key in this.resultDropdownValues){
-        this.selectedFilters[objKey][key] = (results.hasOwnProperty(key)) ? results[key] : {};
+        this.selectedFilters[objKey][key] = (results.hasOwnProperty(key) && this.checkLobKeyPresent(results[key])) ? results[key] : {};
       }
 
     }
@@ -258,6 +266,8 @@ export class TwitterComponent implements OnInit {
   submitFilters(id, index){
 
     this.createSelectedFilters();
+
+    console.log("selected", this.selectedFilters[id])
 
     this.showResultDropdown[index] = false;
     let data = {};
@@ -405,12 +415,13 @@ export class TwitterComponent implements OnInit {
     } else {
       //delete key from object
       delete this.selectedFilters[id][parentKey][key];
+      delete this.recent_tweets[index]['classification_results'][parentKey][key];
 
       //check sub keys present or not for show empty input
-      if(this.common.isEmpty(this.selectedFilters[id][parentKey]) && (['primary_theme', 'secondary_theme'].indexOf(parentKey) != -1)){
+      if(this.common.isEmpty(this.selectedFilters[id][parentKey]) && (['primary_theme', 'secondary_theme', 'objective'].indexOf(parentKey) != -1)){
         this.selectedFilters[id][parentKey]['lob_key'] = [];
         this.editChip[parentKey][index] = true;
-      } else if(parentKey == 'lob' && this.common.isEmpty(this.selectedFilters[id][parentKey])){
+      } else if(parentKey == 'lob' && this.common.isEmpty(this.selectedFilters[id]['lob'])){
         this.recent_tweets[index]['classification_results']['lob']['lob_key'] = [];
         this.editLobChip['lob'][index]['lob_key'] = true;
         this.enableSubmit[index] = true;

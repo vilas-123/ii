@@ -121,7 +121,7 @@
                   <mat-form-field class="example-chip-list relative w-100">
                       <mat-chip-list #chipList1>
                         <mat-chip *ngFor="let email of to_email" [selectable]="selectable"
-                                 [removable]="removable" (removed)="to_remove(email)">
+                                 [removable]="removable" (removed)="to_remove(email)" style="text-transform: none;">
                           {{email}}
                           <div matChipRemove *ngIf="removable" class="close pointer ChipRemove relative">×</div>
                         </mat-chip>

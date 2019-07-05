@@ -7,7 +7,7 @@ import { TwitterComponent } from '../twitter/components/twitter/twitter.componen
 
 const routes: Routes = [
   // {path:"competitor-analysis", component: CompetitorAnalysisComponent,canActivate: [AuthGuard]}
-  {path:"competitor-analysis", component: TwitterComponent,canActivate: [AuthGuard]}
+  {path:"learning-dashboard", component: TwitterComponent,canActivate: [AuthGuard]}
 ];
 
 @NgModule({

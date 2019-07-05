@@ -384,7 +384,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //redirect to competitor analysis
     showAnalysisData(){
-      this.router.navigate(['/competitor-analysis']);
+      this.router.navigate(['/learning-dashboard']);
     }
 
     addExcel(popup:IPopup) {

@@ -172,3 +172,42 @@ table.classification-results tr th{
   opacity: 0.2;
   pointer-events: none;
 }
+
+.example-chip-list .mat-form-field-underline.ng-tns-c11-0.ng-star-inserted{
+    display: none;
+}
+
+.add-category{
+  width: 36px;
+  height: 36px;
+  font-size: 35px;
+  color: #2a37b3;
+  font-family: light-font;
+  padding: 4px;
+  text-align: center;
+  cursor: pointer;
+  float: left;
+}
+
+.add-category:hover{
+  background-color: rgba(0, 0, 0, 0.059) !important;
+  border: none !important;
+  opacity: 1;
+  -webkit-transform: scale(1);
+  transform: scale(1);
+  border-radius: 50%;
+}
+
+li {
+  width: 100%;
+  float: left;
+}
+
+.mat-chip.mat-standard-chip .mat-chip-remove{
+  color: rgb(42, 55, 179) !important;
+  opacity: 1 !important;
+}
+
+.mat-chip.mat-standard-chip .mat-chip-remove.main-chip{
+  color: #fff !important;
+}

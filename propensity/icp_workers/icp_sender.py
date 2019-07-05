@@ -570,7 +570,7 @@ class ICP_DATA(object):
         elif diary["ASMI_FLOW_CALL"]:
             collection_name = ["icp_fitment"]
         else:
-            collection_name =  ["marketing_view_page","icp_fitment_backend"]
+            collection_name =  ["marketing_view_page"]
         try:
             data_to_mongo = {
                 "operation" : "storeIcpData",

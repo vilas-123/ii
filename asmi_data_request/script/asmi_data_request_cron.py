@@ -34,9 +34,9 @@ class ExcelTaskManager(object):
             "collection_name":"asmi_user_request_collection"})
         if records and records['mongo_data']:
             for mongo_data in records['mongo_data']:
-                account_ids = [d['SFAccounts_Id'] for d in mongo_data['SFAccounts']]
-                matched_ids = mongo_data['SFAccounts_mapped']
-                account_ids_asmi = [d['SFAccounts_Id'] for d in mongo_data['ASMIAccounts']]
+                account_ids = list(set([d['SFAccounts_Id'] for d in mongo_data['SFAccounts']]))
+                account_ids_asmi = list(set([d['SFAccounts_Id'] for d in mongo_data['ASMIAccounts']]))
+                matched_ids = list(set(mongo_data['SFAccounts_mapped']).intersection(set(mongo_data['ICP_Fitment_accounts'])))
                 account_ids = account_ids + account_ids_asmi
                 try:
                     if len(account_ids)==len(matched_ids) and not set(account_ids).difference(set(matched_ids)):

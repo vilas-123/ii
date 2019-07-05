@@ -1013,12 +1013,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _marketing_view_marketing_view_module__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./marketing-view/marketing-view.module */ "./src/app/marketing-view/marketing-view.module.ts");
 /* harmony import */ var _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./competitor-analysis/competitor-analysis.module */ "./src/app/competitor-analysis/competitor-analysis.module.ts");
 /* harmony import */ var _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./twitter/twitter.module */ "./src/app/twitter/twitter.module.ts");
+/* harmony import */ var _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./marketing-dependency/marketing-dependency.module */ "./src/app/marketing-dependency/marketing-dependency.module.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+
 
 
 
@@ -1063,7 +1065,8 @@ var AppModule = /** @class */ (function () {
                 ng2_truncate__WEBPACK_IMPORTED_MODULE_15__["TruncateModule"],
                 _marketing_view_marketing_view_module__WEBPACK_IMPORTED_MODULE_16__["MarketingViewModule"],
                 _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__["CompetitorAnalysisModule"],
-                _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__["TwitterModule"]
+                _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__["TwitterModule"],
+                _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__["MarketingDependencyModule"]
             ],
             providers: [],
             bootstrap: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"]]
@@ -5841,6 +5844,559 @@ var HomeModule = /** @class */ (function () {
         })
     ], HomeModule);
     return HomeModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.css":
+/*!*********************************************************************************************************!*\
+  !*** ./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.css ***!
+  \*********************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "\n"
+
+/***/ }),
+
+/***/ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.html":
+/*!**********************************************************************************************************!*\
+  !*** ./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.html ***!
+  \**********************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\" style=\"margin-top: 50px;position: relative;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:540px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:scroll;position: relative;\" id=\"canvas_div\">\n        <canvas id=\"chartJSContainer\"></canvas>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+
+/***/ }),
+
+/***/ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.ts":
+/*!********************************************************************************************************!*\
+  !*** ./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.ts ***!
+  \********************************************************************************************************/
+/*! exports provided: MarketingDependencyComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MarketingDependencyComponent", function() { return MarketingDependencyComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/marketing-dependency.service */ "./src/app/marketing-dependency/services/marketing-dependency.service.ts");
+/* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+
+var MarketingDependencyComponent = /** @class */ (function () {
+    function MarketingDependencyComponent(marketingDependencyService, common) {
+        this.marketingDependencyService = marketingDependencyService;
+        this.common = common;
+        this.dynamicColosrArr = [];
+        this.datasets = [];
+        this.legendsArr = [];
+    }
+    MarketingDependencyComponent.prototype.ngOnInit = function () {
+        var _this = this;
+        this.winHT = window.innerHeight;
+        this.winWT = window.innerWidth;
+        this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
+        if (this.winWT <= 768) {
+            this.headSpace = this.headerHt + 30;
+        }
+        else {
+            this.headSpace = this.headerHt;
+        }
+        this.datasets = []; //reset dataset
+        this.dynamicColosrArr = []; //reset colors arr
+        this.legendsArr = []; //reset legends arr
+        this.marketingDependencyService.sendDataRequest({ "request_type": "get_marketing_dependence_data" });
+        if (this.getChartDataSubscription) {
+            this.getChartDataSubscription.unsubscribe();
+        }
+        this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(function (msg) {
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data)) {
+                // to generate color & legends array
+                for (var i = 0; i < msg.dependency_data.length; i++) {
+                    if (i < 10) {
+                        _this.legendsArr.push(msg.dependency_data[i]['label']);
+                    }
+                    _this.generateColorsArr();
+                }
+                // this.datasets = msg.dependency_data;
+                for (var i = 0; i < msg.dependency_data.length; i++) {
+                    var obj = {};
+                    obj['label'] = msg.dependency_data[i]['label'];
+                    obj['data'] = [];
+                    var dataObj = {};
+                    dataObj['x'] = msg.dependency_data[i]['x'];
+                    dataObj['y'] = msg.dependency_data[i]['y'];
+                    dataObj['r'] = msg.dependency_data[i]['r'];
+                    obj['data'].push(dataObj);
+                    obj['backgroundColor'] = _this.dynamicColosrArr[i];
+                    obj['hoverBackgroundColor'] = _this.dynamicColosrArr[i];
+                    obj['tooltipData'] = msg.dependency_data[i]['tooltip'];
+                    obj['legendsArr'] = [];
+                    obj['legendsArr'] = _this.legendsArr;
+                    _this.datasets.push(obj);
+                }
+                var chartData_1 = {
+                    datasets: _this.datasets
+                };
+                _this.chartinIt(chartData_1);
+            }
+        });
+        var chartData = {
+            // datasets: [
+            //   {
+            //     label: 'John',
+            //     data: [
+            //       {
+            //         x: 3,
+            //         y: 8,
+            //         r: 10
+            //       }
+            //     ],
+            //     backgroundColor:this.dynamicColosrArr[0],
+            //     hoverBackgroundColor: this.dynamicColosrArr[0]
+            //   },
+            //   {
+            //     label: 'Paul',
+            //       data: [
+            //         {
+            //           x: 6,
+            //           y: 2,
+            //           r: 10
+            //         }
+            //       ],
+            //       backgroundColor:this.dynamicColosrArr[1],
+            //       hoverBackgroundColor: this.dynamicColosrArr[1]
+            //   },
+            //   {
+            //     label: 'George',
+            //       data: [
+            //         {
+            //           x: 2,
+            //           y: 6,
+            //           r: 10
+            //         }
+            //       ],
+            //       backgroundColor:this.dynamicColosrArr[2],
+            //       hoverBackgroundColor: this.dynamicColosrArr[2]
+            //   },
+            //   {
+            //     label: 'Ringo',
+            //       data: [
+            //         {
+            //           x: 5,
+            //           y: 3,
+            //           r: 10
+            //         }
+            //       ],
+            //       backgroundColor:this.dynamicColosrArr[3],
+            //       hoverBackgroundColor: this.dynamicColosrArr[3]
+            //   },
+            //   {
+            //     label: 'John',
+            //       data: [
+            //         {
+            //           x: 2,
+            //           y: 1,
+            //           r: 10
+            //         }
+            //       ],
+            //       backgroundColor:this.dynamicColosrArr[4],
+            //       hoverBackgroundColor: this.dynamicColosrArr[4]
+            //   },
+            //   {
+            //     label: 'George',
+            //       data: [
+            //         {
+            //           x: 1,
+            //           y: 3,
+            //           r: 10
+            //         }
+            //       ],
+            //       backgroundColor:this.dynamicColosrArr[5],
+            //       hoverBackgroundColor: this.dynamicColosrArr[5]
+            //   },
+            //   {
+            //     label: 'Ringo',
+            //       data: [
+            //         {
+            //           x: 1,
+            //           y: 1,
+            //           r: 10
+            //         }
+            //       ],
+            //       backgroundColor:this.dynamicColosrArr[6],
+            //       hoverBackgroundColor: this.dynamicColosrArr[6]
+            //   },
+            //   {
+            //     label: 'George',
+            //       data: [
+            //         {
+            //           x: 1,
+            //           y: 2,
+            //           r: 10
+            //         }
+            //       ],
+            //       backgroundColor:this.dynamicColosrArr[7],
+            //       hoverBackgroundColor: this.dynamicColosrArr[7]
+            //   }
+            // ]
+            datasets: this.datasets
+        };
+        // this.chartinIt(chartData)
+    };
+    MarketingDependencyComponent.prototype.chartinIt = function (data) {
+        var divId = "chartJSContainer";
+        var chartObject;
+        if (this.chart) {
+            this.chart.destroy();
+        }
+        chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"].defaults.global.defaultFontFamily = 'semibold-font';
+        chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"].defaults.global.defaultFontSize = 10;
+        chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"].defaults.global.pointHitDetectionRadius = 1;
+        var el = document.getElementById(divId);
+        var chartOptions = {
+            type: 'bubble',
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                responsiveAnimationDuration: 0,
+                layout: {
+                    padding: {
+                        left: 0,
+                        right: 0,
+                        top: 20,
+                        bottom: 10
+                    }
+                },
+                legend: {
+                    position: 'right',
+                    display: true,
+                    labels: {
+                        boxWidth: 10,
+                        filter: function (item, chart) {
+                            // Logic to remove a particular legend item goes here
+                            return (chart['datasets'][0]['legendsArr'].indexOf(item.text) != -1);
+                        }
+                    }
+                },
+                tooltips: {
+                    // Disable the on-canvas tooltip
+                    enabled: false,
+                    yAlign: 'bottom',
+                    custom: function (tooltipModel) {
+                        var canvas = this._chart.canvas;
+                        var orgData = Object.assign([], this._data['datasets']);
+                        // Tooltip Element
+                        var tooltipEl = document.getElementById('chartjs-tooltip');
+                        // Create element on first render
+                        if (!tooltipEl) {
+                            tooltipEl = document.createElement('div');
+                            tooltipEl.id = 'chartjs-tooltip';
+                            tooltipEl.innerHTML = '<table class="tooltip-table"></table>';
+                            // document.body.appendChild(tooltipEl);
+                            this._chart.canvas.parentNode.appendChild(tooltipEl);
+                        }
+                        // Hide if no tooltip
+                        if (tooltipModel.opacity === 0) {
+                            tooltipEl.style.opacity = 0;
+                            return;
+                        }
+                        // Set caret Position
+                        tooltipEl.classList.remove('above', 'below', 'no-transform');
+                        if (tooltipModel.yAlign) {
+                            tooltipEl.classList.add(tooltipModel.yAlign);
+                        }
+                        else {
+                            tooltipEl.classList.add('no-transform');
+                        }
+                        tooltipEl.classList.add(tooltipModel.xAlign);
+                        function getBody(bodyItem) {
+                            return bodyItem.lines;
+                        }
+                        // Set Text
+                        if (tooltipModel.body) {
+                            var titleLines = tooltipModel.title || [];
+                            var bodyLines = tooltipModel.body.map(getBody);
+                            var innerHtml = '<thead>';
+                            titleLines.forEach(function (title) {
+                                innerHtml += '<tr><th>' + title + '</th></tr>';
+                            });
+                            innerHtml += '</thead><tbody>';
+                            bodyLines.forEach(function (body, i) {
+                                var label = body[0].split(":")[0];
+                                // var tooltipData = this.findData(label, orgData);
+                                var tooltipData = {};
+                                var dataPresent = false;
+                                //find tooltip Data
+                                orgData.forEach(function (element) {
+                                    if (element.label == label && !dataPresent) {
+                                        tooltipData = element.tooltipData;
+                                        dataPresent = true;
+                                    }
+                                });
+                                var colors = tooltipModel.labelColors[i];
+                                var style = 'background:' + colors.backgroundColor;
+                                style += '; border-color:' + colors.borderColor;
+                                style += '; border-width: 2px';
+                                style += '; border-radius: 50%';
+                                style += '; height: 15px';
+                                style += '; width: 15px';
+                                style += '; margin-top: 4px';
+                                style += '; margin-right: 7px';
+                                style += '; float: left';
+                                var div = '<div style="' + style + '"></div>';
+                                // innerHtml += '<tr style="word-break: normal;"><td>' + div + '<div class="tooltip-label">'+body[0].split(":")[0] + '</div></td></tr>';
+                                for (var key in tooltipData) {
+                                    innerHtml += '<tr><td class="tooltip-key-label">' + key + '</td><td class="tooltip-key-value">' + tooltipData[key] + '</td></tr>';
+                                }
+                            });
+                            innerHtml += '</tbody>';
+                            var tableRoot = tooltipEl.querySelector('table');
+                            tableRoot.innerHTML = innerHtml;
+                        }
+                        // `this` will be the overall tooltip
+                        var position = this._chart.canvas.getBoundingClientRect();
+                        // Find Y Location on page
+                        var top;
+                        if (tooltipModel.yAlign == 'above') {
+                            top = tooltipModel.y - tooltipModel.caretHeight - tooltipModel.caretPadding;
+                        }
+                        else {
+                            top = tooltipModel.y + tooltipModel.caretHeight + tooltipModel.caretPadding;
+                        }
+                        // Display, position, and set styles for font
+                        tooltipEl.style.opacity = 1;
+                        tooltipEl.style.position = 'absolute';
+                        // tooltipEl.style.left = position.left + window.pageXOffset + tooltipModel.caretX + 'px';
+                        // tooltipEl.style.top = position.top + window.pageYOffset + tooltipModel.caretY + 'px';
+                        tooltipEl.style.left = this._chart.canvas.offsetLeft + tooltipModel.caretX + 'px';
+                        tooltipEl.style.top = this._chart.canvas.offsetTop + tooltipModel.caretY + 'px';
+                        tooltipEl.style.fontFamily = tooltipModel._bodyFontFamily;
+                        tooltipEl.style.fontSize = tooltipModel.bodyFontSize + 'px';
+                        tooltipEl.style.fontStyle = tooltipModel._bodyFontStyle;
+                        tooltipEl.style.padding = tooltipModel.yPadding + 'px ' + tooltipModel.xPadding + 'px';
+                        tooltipEl.style.pointerEvents = 'none';
+                        tooltipEl.style.width = '20%';
+                        tooltipEl.style.boxShadow = "3px 5px 8px #888888";
+                        tooltipEl.style.backgroundColor = "#fff";
+                        //set style for table
+                        var tableRoot = tooltipEl.querySelector('table');
+                        tableRoot.style.width = '100%';
+                        tableRoot.style.borderCollapse = 'collapse';
+                        tableRoot.style.wordBreak = 'break-word';
+                        //set border bottom for table
+                        var tableRow = Array.from(tooltipEl.querySelectorAll('tr'));
+                        tableRow.forEach(function (element, i) {
+                            tableRow[i].style.borderBottom = "1px solid #d0c9c9";
+                        });
+                        //set style for tooltip label
+                        // var tableHeader = tooltipEl.querySelectorAll('.tooltip-label') as HTMLCollectionOf<HTMLElement>;
+                        // tableHeader[0].style.fontSize = "16px";
+                        //set style for tooltip value
+                        var tooltipValue = Array.from(tooltipEl.querySelectorAll('.tooltip-key-value'));
+                        tooltipValue.forEach(function (element, i) {
+                            tooltipValue[i].style.color = "#b3acac";
+                        });
+                        //set style for tooltip key label
+                        var tooltipKey = Array.from(tooltipEl.querySelectorAll('.tooltip-key-label'));
+                        tooltipKey.forEach(function (element, i) {
+                            tooltipKey[i].style.paddingRight = "10px";
+                        });
+                    }
+                }
+            },
+            data: data
+        };
+        var ctx = el.getContext('2d');
+        ctx.clip();
+        chartObject = new chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"](ctx, chartOptions);
+        this.chart = chartObject;
+    };
+    MarketingDependencyComponent.prototype.generateColorsArr = function () {
+        var color = this.dynamicColors();
+        if (this.dynamicColosrArr.indexOf(color) === -1) {
+            this.dynamicColosrArr.push(color);
+            return;
+        }
+        else {
+            this.generateColorsArr();
+        }
+    };
+    MarketingDependencyComponent.prototype.dynamicColors = function () {
+        var r = Math.floor(Math.random() * 256);
+        var g = Math.floor(Math.random() * 256);
+        var b = Math.floor(Math.random() * 256);
+        return "rgb(" + r + "," + g + "," + b + ",0.8)";
+    };
+    ;
+    MarketingDependencyComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-marketing-dependency',
+            template: __webpack_require__(/*! ./marketing-dependency.component.html */ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.html"),
+            styles: [__webpack_require__(/*! ./marketing-dependency.component.css */ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.css")]
+        }),
+        __metadata("design:paramtypes", [_services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__["MarketingDependencyService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__["CommonServiceService"]])
+    ], MarketingDependencyComponent);
+    return MarketingDependencyComponent;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/marketing-dependency/marketing-dependency-routing.module.ts":
+/*!*****************************************************************************!*\
+  !*** ./src/app/marketing-dependency/marketing-dependency-routing.module.ts ***!
+  \*****************************************************************************/
+/*! exports provided: MarketingDependencyRoutingModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MarketingDependencyRoutingModule", function() { return MarketingDependencyRoutingModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
+/* harmony import */ var _components_marketing_dependency_marketing_dependency_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/marketing-dependency/marketing-dependency.component */ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+
+var routes = [
+    { path: "marketing-dependency", component: _components_marketing_dependency_marketing_dependency_component__WEBPACK_IMPORTED_MODULE_4__["MarketingDependencyComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
+];
+var MarketingDependencyRoutingModule = /** @class */ (function () {
+    function MarketingDependencyRoutingModule() {
+    }
+    MarketingDependencyRoutingModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"].forRoot(routes, { useHash: true })
+            ],
+            exports: [_angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"]],
+            declarations: []
+        })
+    ], MarketingDependencyRoutingModule);
+    return MarketingDependencyRoutingModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/marketing-dependency/marketing-dependency.module.ts":
+/*!*********************************************************************!*\
+  !*** ./src/app/marketing-dependency/marketing-dependency.module.ts ***!
+  \*********************************************************************/
+/*! exports provided: MarketingDependencyModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MarketingDependencyModule", function() { return MarketingDependencyModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _marketing_dependency_routing_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./marketing-dependency-routing.module */ "./src/app/marketing-dependency/marketing-dependency-routing.module.ts");
+/* harmony import */ var _components_marketing_dependency_marketing_dependency_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/marketing-dependency/marketing-dependency.component */ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+var MarketingDependencyModule = /** @class */ (function () {
+    function MarketingDependencyModule() {
+    }
+    MarketingDependencyModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _marketing_dependency_routing_module__WEBPACK_IMPORTED_MODULE_2__["MarketingDependencyRoutingModule"]
+            ],
+            declarations: [_components_marketing_dependency_marketing_dependency_component__WEBPACK_IMPORTED_MODULE_3__["MarketingDependencyComponent"]]
+        })
+    ], MarketingDependencyModule);
+    return MarketingDependencyModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/marketing-dependency/services/marketing-dependency.service.ts":
+/*!*******************************************************************************!*\
+  !*** ./src/app/marketing-dependency/services/marketing-dependency.service.ts ***!
+  \*******************************************************************************/
+/*! exports provided: MarketingDependencyService */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MarketingDependencyService", function() { return MarketingDependencyService; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var ngx_socket_io__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ngx-socket-io */ "./node_modules/ngx-socket-io/index.js");
+/* harmony import */ var rxjs_operators__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! rxjs/operators */ "./node_modules/rxjs/_esm5/operators/index.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+var MarketingDependencyService = /** @class */ (function () {
+    function MarketingDependencyService(socket) {
+        this.socket = socket;
+    }
+    MarketingDependencyService.prototype.getOptions = function () {
+        return this.socket
+            .fromEvent("marketing_dependency_data_to_ui")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    MarketingDependencyService.prototype.sendDataRequest = function (query) {
+        this.socket.emit("marketing_dependency_call", query);
+    };
+    MarketingDependencyService = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Injectable"])({
+            providedIn: 'root'
+        }),
+        __metadata("design:paramtypes", [ngx_socket_io__WEBPACK_IMPORTED_MODULE_1__["Socket"]])
+    ], MarketingDependencyService);
+    return MarketingDependencyService;
 }());
 
 

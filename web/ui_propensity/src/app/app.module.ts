@@ -17,6 +17,7 @@ import { TruncateModule } from 'ng2-truncate';
 import { MarketingViewModule } from './marketing-view/marketing-view.module';
 import { CompetitorAnalysisModule } from './competitor-analysis/competitor-analysis.module';
 import { TwitterModule } from './twitter/twitter.module';
+import { MarketingDependencyModule } from './marketing-dependency/marketing-dependency.module';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -40,7 +41,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     TruncateModule,
     MarketingViewModule,
     CompetitorAnalysisModule,
-    TwitterModule
+    TwitterModule,
+    MarketingDependencyModule
   ],
   providers: [],
   bootstrap: [AppComponent]

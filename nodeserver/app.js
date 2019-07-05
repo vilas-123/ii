@@ -2108,6 +2108,22 @@ socket.on("connected", function(data) {
               });
       });
 
+    //marketing dependency call
+    socket.on('marketing_dependency_call', function(data){
+        //console.log("data====>", data);
+          if(data) {
+            data['socket_id'] = socket.id;
+            data['userId'] = socket.request.session.user_id;
+            data['email'] = socket.request.session.email;
+            data['username'] = socket.request.session.username
+          }
+          var dataToSend = JSON.stringify(data);
+          var job = gearman_client.submitJob("marketing_dependency_call", dataToSend, background = true);
+          job.on("error", function(error){
+                 console.log(error.message);
+              });
+      });
+
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';

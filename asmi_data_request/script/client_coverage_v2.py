@@ -51,43 +51,50 @@ class CoverageWorker(object):
                 c_dict["company_name"] = query
         return companies_list
 
+    def mapAccounts(self,account_id,diary,query,query_variation):
+        try:
+            RESOLVED = False
+            company_data = []
+            sfdc_company_data = []
+            if account_id:
+                mongo_data = self.readData({
+                "operation":"getAsmiRequestData",
+                "request_type" : "sfdc_presence_asmi_mapping",
+                "user_id": diary["user_id"],
+                "account_id" :account_id,
+                "collection_name":"tata_company_search_sfdc"})
+                if mongo_data:
+                    company_data = mongo_data["company_search_sfdc_data"]
+                    sfdc_company_data = mongo_data["tata_sfdc_companies_data"]
+                if sfdc_company_data and company_data :
+                    diary["ASMIAccounts"].extend(self.generateCompanyData(query, query_variation,sfdc_company_data))
+                    RESOLVED = True
+                elif sfdc_company_data:
+                    diary["SFAccounts"].extend(self.generateCompanyData(query, query_variation,sfdc_company_data))
+                    RESOLVED = True
+            if not RESOLVED:
+                diary["Non_SFAccounts"].append({
+                    "account_id" : account_id,
+                    "account_name":query,
+                    "stripped_name":query_variation,
+                    "search_term":query_variation})
+        except Exception as e:
+            print traceback.format_exc(e)
+        
+    
     def asmiMapping(self,diary):
         for index, accounts in enumerate(tqdm(diary["converted_data"])):
             try:
-                RESOLVED = False
                 account_id = accounts.get("account_id","")
                 query = accounts.get("account_name","").strip().lower()
                 if isinstance(query,unicode): query = unidecode.unidecode(query)
                 query_variation = self.cln_obj.synonymsMatch(query, True)
                 if account_id:
-                    company_data = []
-                    sfdc_company_data = []
-                    mongo_data = self.readData({
-                        "operation":"getAsmiRequestData",
-                        "request_type" : "sfdc_presence_asmi_mapping",
-                        "user_id": diary["user_id"],
-                        "account_id" :account_id,
-                        "collection_name":"tata_company_search_sfdc"})
-                    if mongo_data:
-                        company_data = mongo_data["company_search_sfdc_data"]
-                        sfdc_company_data = mongo_data["tata_sfdc_companies_data"]
-                    if sfdc_company_data and company_data :
-                        diary["ASMIAccounts"].extend(self.generateCompanyData(query, query_variation,sfdc_company_data))
-                        RESOLVED = True
-                    elif sfdc_company_data:
-                        diary["SFAccounts"].extend(self.generateCompanyData(query, query_variation,sfdc_company_data))
-                        RESOLVED = True
+                    self.mapAccounts(account_id,diary,query,query_variation)
                 elif accounts.get("account_name",""):
                     sfdc_company_data = self.generateCompanyData(query, query_variation,[])
                     if sfdc_company_data:
-                        diary["SFAccounts"].extend(sfdc_company_data)
-                        RESOLVED = True
-                if not RESOLVED:
-                    diary["Non_SFAccounts"].append({
-                        "account_id" : account_id,
-                        "account_name":query,
-                        "stripped_name":query_variation,
-                        "search_term":query_variation})
+                        map(lambda d: self.mapAccounts(d.get('SFAccounts_Id',''),diary,query,query_variation) ,sfdc_company_data)
             except Exception:
                 print traceback.format_exc()
                 

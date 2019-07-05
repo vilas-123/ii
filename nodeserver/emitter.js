@@ -353,6 +353,14 @@ io.sockets.on("connection", function(socket) {
          io_redis.to(socket_id).emit("competition_view_correction_to_ui", data);
      });
 
+     /* this event added to send marketing dependency data */
+     socket.on('marketing_dependency_call', function(data){
+         var socket_id = data.socket_id;
+         delete data.socket_id;
+         console.log("marketinf dependency call:", socket_id)
+         io_redis.to(socket_id).emit("marketing_dependency_data_to_ui", data);
+     });
+
      /*
      * this event added to render 404 not found HTML page when company_id / opportunity_id is incorrect
      */

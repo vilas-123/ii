@@ -1,0 +1,1134 @@
+[{
+		"SP -Telco": "GVPN",
+		"Enterprise": "GVPN",
+		"SFDC Product Name": "AAN - Advanced Reporting",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "GVPN",
+		"SFDC Product Name": "AAN Audit",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "GVPN",
+		"SFDC Product Name": "APO",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "Audio Conference",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "Broadcasting Solutions",
+		"MES": "Video Connect",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "Bulk LNS",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "CDN",
+		"MES": "Video Connect",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "",
+		"SFDC Product Name": "CPE aEUR\" Overlay",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "CUG",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "CUG Dial OUT",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "Cisco WebEx CCA",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "GHCC",
+		"Enterprise": "GHCC",
+		"SFDC Product Name": "Click2RTC",
+		"MES": "",
+		"SP- Non Telco": "GHCC"
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "Content",
+		"MES": "Video Connect",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "Content Aggregation Management (CAM)",
+		"MES": "Storage",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "Content Distribution Network",
+		"MES": "Video Connect",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "Content Service",
+		"MES": "Storage",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "DRB",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "DSX",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "Dedicated Collaboration Solutions",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Dedicated Ethernet  - 10 GE",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Dedicated Ethernet - Point to Point",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "EOS Service - Point to Point",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "EoSecure",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Ethernet Hub Setup",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "SIEM + SOC",
+		"SFDC Product Name": "Fraud Management Platform",
+		"MES": "",
+		"SP- Non Telco": "SIEM + SOC"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "GSC National",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "GVPN",
+		"SFDC Product Name": "GVPN",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Global Dedicated Ethernet",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "Global SIP Connect(GSC)",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "Global UC Connect",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "GVPN",
+		"SFDC Product Name": "Global VPN",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "GHCC",
+		"Enterprise": "GHCC",
+		"SFDC Product Name": "HCC Europe",
+		"MES": "",
+		"SP- Non Telco": "GHCC"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "",
+		"SFDC Product Name": "HPE",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "Hosted / White Label Conferencing",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "GHCC",
+		"Enterprise": "GHCC",
+		"SFDC Product Name": "Hosted Contact Center (HIPCC)",
+		"MES": "",
+		"SP- Non Telco": "GHCC"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Hub - Global Dedicated Ethernet",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Hub-National Dedicated Ethernet",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "ICX",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "IP Telephony & UC",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "INTERNET SERVICES",
+		"SFDC Product Name": "IP Transit",
+		"MES": "",
+		"SP- Non Telco": "INTERNET SERVICES"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "IP Voice Connect",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "INTERNET SERVICES",
+		"SFDC Product Name": "IPL",
+		"MES": "",
+		"SP- Non Telco": "INTERNET SERVICES"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "",
+		"SFDC Product Name": "IPX - New IPX Interconnect",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "ITFS",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "IZO WAN / SD-WAN",
+		"SFDC Product Name": "IZO Internet WAN",
+		"MES": "",
+		"SP- Non Telco": "IZO WAN / SD-WAN"
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "IZO PRIVATE CLOUD",
+		"SFDC Product Name": "IZO Private Cloud",
+		"MES": "",
+		"SP- Non Telco": "IZO PRIVATE CLOUD"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "IZO WAN / SD-WAN",
+		"SFDC Product Name": "IZO SDWAN",
+		"MES": "",
+		"SP- Non Telco": "IZO WAN / SD-WAN"
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "",
+		"SFDC Product Name": "Insta Compute",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GHCC",
+		"Enterprise": "GHCC",
+		"SFDC Product Name": "InstaCC",
+		"MES": "",
+		"SP- Non Telco": "GHCC"
+	},
+	{
+		"SP -Telco": "GHCC",
+		"Enterprise": "GHCC",
+		"SFDC Product Name": "InstaCC Global",
+		"MES": "",
+		"SP- Non Telco": "GHCC"
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "",
+		"SFDC Product Name": "InstaHCM",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "",
+		"SFDC Product Name": "InstaMEET",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "",
+		"SFDC Product Name": "InstaOffice",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "INTERNET SERVICES",
+		"SFDC Product Name": "Internet Access Service",
+		"MES": "",
+		"SP- Non Telco": "INTERNET SERVICES"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "",
+		"SFDC Product Name": "LNS/DID",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "LTE MRS",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Low Latency GDE",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Low Latency ME",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "MCX - Mobile Commerce Hub",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "MDNS",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "MRS",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "SIEM + SOC",
+		"SFDC Product Name": "MSS- SIEM",
+		"MES": "",
+		"SP- Non Telco": "SIEM + SOC"
+	},
+	{
+		"SP -Telco": "MOVE",
+		"Enterprise": "",
+		"SFDC Product Name": "MVNx",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "MVOIP",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "MANAGED PUBLIC CLOUD",
+		"SFDC Product Name": "Managed Azure",
+		"MES": "",
+		"SP- Non Telco": "MANAGED PUBLIC CLOUD"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Managed LAN and WLAN",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "MMX",
+		"Enterprise": "",
+		"SFDC Product Name": "Managed Messaging",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "",
+		"SFDC Product Name": "Managed SMS Firewall",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "MHS",
+		"SFDC Product Name": "Managed Services for Big Data",
+		"MES": "",
+		"SP- Non Telco": "MHS"
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "IZO Cloud storage",
+		"SFDC Product Name": "Managed Storage",
+		"MES": "",
+		"SP- Non Telco": "IZO Cloud storage"
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "Media Management",
+		"MES": "Remote Production",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "Media Solutions",
+		"MES": "Ultra Live",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "Mobile Applications MVoIP",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "Mobile Messaging Exchange",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "Mobile Top Up",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "Mobile VOIP",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "MobileVOIP",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Multipoint Ethernet",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "NPL",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "National Dedicated Ethernet",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "IZO WAN / SD-WAN",
+		"SFDC Product Name": "Netfoundry AppWAN",
+		"MES": "",
+		"SP- Non Telco": "IZO WAN / SD-WAN"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Priority Ethernet",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Priority Ethernet - Point to MultiPoint",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Priority Ethernet - Point to Point",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Priority Stretch",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "ETHERNET",
+		"SFDC Product Name": "Ready Access",
+		"MES": "",
+		"SP- Non Telco": "ETHERNET"
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "RoamPulse",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "",
+		"SFDC Product Name": "SCCP",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "",
+		"SFDC Product Name": "SCCP Farming",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "SDH Video Connect",
+		"MES": "Video Connect",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "SMS Hub Enablement",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "SMS Hubbing",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "SMS Translation",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "",
+		"SFDC Product Name": "STP Transit",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "Spark",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "TTXL Voice",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "TV Uplinking",
+		"MES": "Playout",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MOVE",
+		"Enterprise": "IOT CONNECT",
+		"SFDC Product Name": "Tata Communications MOVE",
+		"MES": "",
+		"SP- Non Telco": "IOT CONNECT",
+		"icp_enterprise_priority": 1,
+		"icp_sp_non_telco_priority": 1
+	},
+	{
+		"SP -Telco": "MOVE",
+		"Enterprise": "SIM CONNECT",
+		"SFDC Product Name": "Tata Communications MOVE",
+		"MES": "",
+		"SP- Non Telco": "SIM CONNECT",
+		"icp_enterprise_priority": 2,
+		"icp_sp_non_telco_priority": 2
+	},
+	{
+		"SP -Telco": "MOVE",
+		"Enterprise": "Mobile Network enablement (MVNE)",
+		"SFDC Product Name": "Tata Communications MOVE",
+		"MES": "",
+		"SP- Non Telco": "Mobile Network enablement (MVNE)",
+		"icp_enterprise_priority": 3,
+		"icp_sp_non_telco_priority": 3
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "Tata Communications w Skype for Business",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "Telepresence",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "True Roots",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "UIFN",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "GSIP",
+		"SFDC Product Name": "VCIPLC",
+		"MES": "",
+		"SP- Non Telco": "GSIP"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "MOVE",
+		"SFDC Product Name": "VNO Services (CIPRIS)",
+		"MES": "",
+		"SP- Non Telco": "IZO WAN / SD-WAN"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "Core Mobile",
+		"SFDC Product Name": "VTS",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "Core Mobile",
+		"SFDC Product Name": "VTS - Outbound & Circuit",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "Video Connect",
+		"MES": "Video Connect",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "",
+		"SFDC Product Name": "Video Connect OU",
+		"MES": "Video Connect",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "GVPN",
+		"SFDC Product Name": "Virtual Direct Transit",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "GVPN",
+		"SFDC Product Name": "Virtual POP",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "Voice Access Numbers for Jamvee",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "GVPN",
+		"SFDC Product Name": "Voice VPN",
+		"MES": "",
+		"SP- Non Telco": "GVPN"
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "UCAAS",
+		"SFDC Product Name": "Web Conference",
+		"MES": "",
+		"SP- Non Telco": "UCAAS"
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "",
+		"SFDC Product Name": "IDC Crossconnect",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "SIP",
+		"Enterprise": "",
+		"SFDC Product Name": "WebEx",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "",
+		"SFDC Product Name": "Global IPVC",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "",
+		"SFDC Product Name": "CPE - Overlay",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "",
+		"SFDC Product Name": "Tata Communications with Direct Routing",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GSIP",
+		"Enterprise": "",
+		"SFDC Product Name": "Tata Communications with Direct Routing112",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "",
+		"SFDC Product Name": "2FA",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GHCC",
+		"Enterprise": "",
+		"SFDC Product Name": "Amazon Connect By Tata Communications",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MMX",
+		"Enterprise": "",
+		"SFDC Product Name": "MMX-DT",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "GVPN",
+		"Enterprise": "IZO WAN / SD-WAN",
+		"SFDC Product Name": "IZO Private Connect - GVPN",
+		"MES": "",
+		"SP- Non Telco": "IZO WAN / SD-WAN"
+	},
+	{
+		"SP -Telco": "MMX",
+		"Enterprise": "",
+		"SFDC Product Name": "ManagedSMSC",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Mobile Core",
+		"Enterprise": "",
+		"SFDC Product Name": "Data Roaming Boost",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "",
+		"SFDC Product Name": "In premises SMS Firewall",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "Core Network Services",
+		"Enterprise": "",
+		"SFDC Product Name": "Low Latency Multipoint Ethernet",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "",
+		"SFDC Product Name": "MSS mAMPS",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "",
+		"SFDC Product Name": "Managed Firewalls (mFW)",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "DDOS",
+		"Enterprise": "Managed DDoS",
+		"SFDC Product Name": "Denial of Service Detection and Mitigation (DoS D&M)",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "SIEM + SOC",
+		"SFDC Product Name": "MSS- SIEM",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "SIEM + SOC",
+		"SFDC Product Name": "Exposure Monitoring - new services",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "SIEM + SOC",
+		"SFDC Product Name": "GRC Consulting - new services",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "DDOS",
+		"Enterprise": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+		"SFDC Product Name": "Virtual UTM (vUTM)",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "DDOS",
+		"Enterprise": "Managed DDoS",
+		"SFDC Product Name": "Managed DDOS",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "",
+		"SFDC Product Name": "CASB - new services",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "DDOS",
+		"Enterprise": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+		"SFDC Product Name": "Managed  UTM IPSec/SSL VPN (mVPN)",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "DDOS",
+		"Enterprise": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+		"SFDC Product Name": "Managed IDPS",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "SIEM + SOC",
+		"SFDC Product Name": "Managed Authentication (mAuthN)",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "DDOS",
+		"Enterprise": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+		"SFDC Product Name": "Managed Advance Endpoint Protection",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "SIEM + SOC",
+		"SFDC Product Name": "Cloud SIEM - New Services",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "SIEM + SOC",
+		"SFDC Product Name": "Cyber Threat Intelligence as a Service",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "DDOS",
+		"Enterprise": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+		"SFDC Product Name": "Managed Intrusion Detection & Prevention (mIDP)",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "SIEM + SOC",
+		"SFDC Product Name": "Digital Exposure Monitoring",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "IZO PRIVATE CLOUD",
+		"SFDC Product Name": "Cloud Service",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "MHS",
+		"SFDC Product Name": "MHS Extra Items",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "MHS",
+		"SFDC Product Name": "Managed Server",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "IZO PRIVATE CLOUD",
+		"SFDC Product Name": "IZO Private Cloud VPC Fixed Charges New",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "IZO PRIVATE CLOUD",
+		"SFDC Product Name": "IZO Private Cloud DPC Fixed Charges",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "IZO PRIVATE CLOUD",
+		"SFDC Product Name": "IZO Private Cloud-DPC Usage Charges",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "IZO Cloud storage",
+		"SFDC Product Name": "IZO Cloud Storage",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "IZO Cloud storage",
+		"SFDC Product Name": "Managed Backup",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "MHS",
+		"SFDC Product Name": "Managed Storage",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "",
+		"Enterprise": "IZO PRIVATE CLOUD",
+		"SFDC Product Name": "IZO Private Cloud-VPC Usage Charges",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "MHS",
+		"SFDC Product Name": "Managed Load Balancer",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "MHS",
+		"SFDC Product Name": "Managed Switch",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "",
+		"SFDC Product Name": "MSS",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "HOSTING",
+		"Enterprise": "",
+		"SFDC Product Name": "Managed Hosting",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "",
+		"SFDC Product Name": "Managed Security Services",
+		"MES": "",
+		"SP- Non Telco": ""
+	}
+]

@@ -1,0 +1,167 @@
+[
+    {
+        "icp_name": "IOT CONNECT",
+        "segment": "Enterprise",
+        "projections": "MOVE"
+    },
+    {
+        "icp_name": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+        "segment": "Enterprise",
+        "projections": "Security"
+    },
+    {
+        "icp_name": "GSIP",
+        "segment": "Enterprise",
+        "projections": "SIP"
+    },
+    {
+        "icp_name": "IZO PRIVATE CLOUD",
+        "segment": "Enterprise",
+        "projections": "Hosting"
+    },
+    {
+        "icp_name": "UCAAS",
+        "segment": "Enterprise",
+        "projections": "Other UCC"
+    },
+    {
+        "icp_name": "IZO Cloud storage",
+        "segment": "Enterprise",
+        "projections": "Hosting"
+    },
+    {
+        "icp_name": "GVPN",
+        "segment": "Enterprise",
+        "projections": "MPLS"
+    },
+    {
+        "icp_name": "MANAGED PUBLIC CLOUD",
+        "segment": "Enterprise",
+        "projections": "Other Network and Cloud"
+    },
+    {
+        "icp_name": "ETHERNET",
+        "segment": "Enterprise",
+        "projections": "Ethernet + IPL + NPL"
+    },
+    {
+        "icp_name": "GHCC",
+        "segment": "Enterprise",
+        "projections": "Other UCC"
+    },
+    {
+        "icp_name": "MHS",
+        "segment": "Enterprise",
+        "projections": "Hosting"
+    },
+    {
+        "icp_name": "IZO WAN / SD-WAN",
+        "segment": "Enterprise",
+        "projections": "Hybrid WAN"
+    },
+    {
+        "icp_name": "SIM CONNECT",
+        "segment": "Enterprise",
+        "projections": "MOVE"
+    },
+    {
+        "icp_name": "Managed DDoS",
+        "segment": "Enterprise",
+        "projections": "Security"
+    },
+    {
+        "icp_name": "SIEM + SOC",
+        "segment": "Enterprise",
+        "projections": "Security"
+    },
+    {
+        "icp_name": "INTERNET SERVICES",
+        "segment": "Enterprise",
+        "projections": "Other Network and Cloud"
+    },
+    {
+        "icp_name": "Mobile Network enablement (MVNE)",
+        "segment": "Enterprise",
+        "projections": "Other Mobility & IoT"
+    },
+    {
+        "icp_name": "Mobile Core",
+        "segment": "SP -Telco",
+        "projections": "Other Mobility & IOT"
+    },
+    {
+        "icp_name": "GVPN",
+        "segment": "SP -Telco",
+        "projections": "MPLS"
+    },
+    {
+        "icp_name": "GSIP",
+        "segment": "SP -Telco",
+        "projections": "SIP"
+    },
+    {
+        "icp_name": "MOVE",
+        "segment": "SP -Telco",
+        "projections": "MOVE"
+    },
+    {
+        "icp_name": "MSS",
+        "segment": "SP -Telco",
+        "projections": "Security"
+    },
+    {
+        "icp_name": "HOSTING",
+        "segment": "SP -Telco",
+        "projections": "Hosting"
+    },
+    {
+        "icp_name": "DDOS",
+        "segment": "SP -Telco",
+        "projections": "Security"
+    },
+    {
+        "icp_name": "GHCC",
+        "segment": "SP -Telco",
+        "projections": "Other UCC"
+    },
+    {
+        "icp_name": "Core Network Services",
+        "segment": "SP -Telco",
+        "projections": "Other Network and cloud"
+    },
+    {
+        "icp_name": "MMX",
+        "segment": "SP -Telco",
+        "projections": "Other Mobility & IOT"
+    },
+    {
+        "icp_name": "Remote Production",
+        "segment": "MES",
+        "projections": "Media Ecosystem"
+    },
+    {
+        "icp_name": "Storage",
+        "segment": "MES",
+        "projections": "Hosting"
+    },
+    {
+        "icp_name": "Video Connect",
+        "segment": "MES",
+        "projections": "Video Connect"
+    },
+    {
+        "icp_name": "Playout",
+        "segment": "MES",
+        "projections": "Media Ecosystem"
+    },
+    {
+        "icp_name": "OTT",
+        "segment": "MES",
+        "projections": "Broadcasting Solutions"
+    },
+    {
+        "icp_name": "Ultra Live",
+        "segment": "MES",
+        "projections": "Broadcasting Solutions"
+    }
+]

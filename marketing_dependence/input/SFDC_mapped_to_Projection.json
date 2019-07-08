@@ -1,0 +1,646 @@
+[
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "VTS"
+    }, 
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "VTS - Outbound & Circuit"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Dedicated Ethernet  - 10 GE"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Dedicated Ethernet - Point to Point"
+    }, 
+    {
+        "projection": "Broadcasting Solutions", 
+        "sfdc_product_name": "Broadcasting Solutions"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "Bulk LNS"
+    }, 
+    {
+        "projection": "Video Connect", 
+        "sfdc_product_name": "CDN"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "CPE - Overlay"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "EOS Service - Point to Point"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "EoSecure"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Ethernet Hub Setup"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Global Dedicated Ethernet"
+    }, 
+    {
+        "projection": "Video Connect", 
+        "sfdc_product_name": "Content"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Content Aggregation Management (CAM)"
+    }, 
+    {
+        "projection": "Video Connect", 
+        "sfdc_product_name": "Content Distribution Network"
+    }, 
+    {
+        "projection": "Media Ecosystem", 
+        "sfdc_product_name": "Content Service"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "DRB"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "DSX"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Hub - Global Dedicated Ethernet"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Hub-National Dedicated Ethernet"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Low Latency GDE"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Low Latency ME"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Managed LAN and WLAN"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Multipoint Ethernet"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "NPL"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "National Dedicated Ethernet"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Priority Ethernet"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Priority Ethernet - Point to MultiPoint"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Priority Ethernet - Point to Point"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Priority Stretch"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "Ready Access"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Click2RTC"
+    }, 
+    {
+        "projection": "Other Network and cloud", 
+        "sfdc_product_name": "HPE"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "HCC Europe"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Hosted Contact Center (HIPCC)"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "InstaCC"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "InstaCC Global"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "ICX"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "Audio Conference"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "Dedicated Collaboration Solutions"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "GSC National"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "Global SIP Connect(GSC)"
+    }, 
+    {
+        "projection": "Other Network and cloud", 
+        "sfdc_product_name": "IPX - New IPX Interconnect"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "Global UC Connect"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "IP Voice Connect"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "MVOIP"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "Mobile Applications MVoIP"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Insta Compute"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "Mobile VOIP"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "MobileVOIP"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "InstaHCM"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "InstaMEET"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "InstaOffice"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "VCIPLC"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "LNS/DID"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "LTE MRS"
+    }, 
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "AAN - Advanced Reporting"
+    }, 
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "AAN Audit"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "MCX - Mobile Commerce Hub"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "MDNS"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "MRS"
+    }, 
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "APO"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "MVNx"
+    }, 
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "GVPN"
+    }, 
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "Global VPN"
+    }, 
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "Virtual Direct Transit"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "Managed Messaging"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed SMS Firewall"
+    }, 
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "Virtual POP"
+    }, 
+    {
+        "projection": "MPLS", 
+        "sfdc_product_name": "Voice VPN"
+    }, 
+    {
+        "projection": "Media Ecosystem", 
+        "sfdc_product_name": "Media Management"
+    }, 
+    {
+        "projection": "Broadcasting Solutions", 
+        "sfdc_product_name": "Media Solutions"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Virtual UTM (vUTM)"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "Mobile Messaging Exchange"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "Mobile Top Up"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed  UTM IPSec/SSL VPN (mVPN)"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed IDPS"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed Advance Endpoint Protection"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed Intrusion Detection & Prevention (mIDP)"
+    }, 
+    {
+        "projection": "Other Network and Cloud", 
+        "sfdc_product_name": "IP Transit"
+    }, 
+    {
+        "projection": "Ethernet + IPL + NPL", 
+        "sfdc_product_name": "IPL"
+    }, 
+    {
+        "projection": "Other Network and Cloud", 
+        "sfdc_product_name": "Internet Access Service"
+    }, 
+    {
+        "projection": "MOVE", 
+        "sfdc_product_name": "Tata Communications MOVE"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Managed Storage"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "IZO Cloud Storage"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Managed Backup"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "RoamPulse"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "SCCP"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "SCCP Farming"
+    }, 
+    {
+        "projection": "Video Connect", 
+        "sfdc_product_name": "SDH Video Connect"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "SMS Hub Enablement"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "SMS Hubbing"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "SMS Translation"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "STP Transit"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "IZO Private Cloud"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "TTXL Voice"
+    }, 
+    {
+        "projection": "Media Ecosystem", 
+        "sfdc_product_name": "TV Uplinking"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Cloud Service"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "IZO Private Cloud VPC Fixed Charges New"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "IZO Private Cloud DPC Fixed Charges"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "True Roots"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "IZO Private Cloud-DPC Usage Charges"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "IZO Private Cloud-VPC Usage Charges"
+    }, 
+    {
+        "projection": "Hybrid WAN", 
+        "sfdc_product_name": "IZO Internet WAN"
+    }, 
+    {
+        "projection": "Hybrid WAN", 
+        "sfdc_product_name": "IZO SDWAN"
+    }, 
+    {
+        "projection": "Hybrid WAN", 
+        "sfdc_product_name": "Netfoundry AppWAN"
+    }, 
+    {
+        "projection": "Video Connect", 
+        "sfdc_product_name": "Video Connect"
+    }, 
+    {
+        "projection": "Video Connect", 
+        "sfdc_product_name": "Video Connect OU"
+    }, 
+    {
+        "projection": "Hybrid WAN", 
+        "sfdc_product_name": "IZO Private Connect - GVPN"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Denial of Service Detection and Mitigation (DoS D&M)"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed DDOS"
+    }, 
+    {
+        "projection": "Other Network and Cloud", 
+        "sfdc_product_name": "Managed Azure"
+    }, 
+    {
+        "projection": "Other Network and Cloud", 
+        "sfdc_product_name": "Managed Services for Big Data"
+    }, 
+    {
+        "projection": "Other Network and Cloud", 
+        "sfdc_product_name": "IDC Crossconnect"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "WebEx"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "Global IPVC"
+    }, 
+    {
+        "projection": "Other Network and cloud", 
+        "sfdc_product_name": "CPE - Overlay"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Tata Communications with Direct Routing"
+    }, 
+    {
+        "projection": "SIP", 
+        "sfdc_product_name": "Tata Communications with Direct Routing112"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "2FA"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Amazon Connect By Tata Communications"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "MMX-DT"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "MHS Extra Items"
+    }, 
+    {
+        "projection": "Other Mobility & IoT", 
+        "sfdc_product_name": "ManagedSMSC"
+    }, 
+    {
+        "projection": "Other Mobility & IOT", 
+        "sfdc_product_name": "Data Roaming Boost"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "In premises SMS Firewall"
+    }, 
+    {
+        "projection": "Other Network and cloud", 
+        "sfdc_product_name": "Low Latency Multipoint Ethernet"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "MSS mAMPS"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed Firewalls (mFW)"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Managed Server"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Managed Storage"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Managed Load Balancer"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Managed Switch"
+    }, 
+    {
+        "projection": "MOVE", 
+        "sfdc_product_name": "VNO Services (CIPRIS)"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Fraud Management Platform"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "CASB - new services"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "MSS- SIEM"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "MSS - SIEM"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Exposure Monitoring - new services"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "GRC Consulting - new services"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed Authentication (mAuthN)"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Cloud SIEM - New Services"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Cyber Threat Intelligence as a Service"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Digital Exposure Monitoring"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "CUG"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "CUG Dial OUT"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Cisco WebEx CCA"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Hosted / White Label Conferencing"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "IP Telephony & UC"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "ITFS"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Spark"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Tata Communications w Skype for Business"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Telepresence"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "UIFN"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Voice Access Numbers for Jamvee"
+    }, 
+    {
+        "projection": "Other UCC", 
+        "sfdc_product_name": "Web Conference"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Tata Communications Cloud WAF - new services"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed WAF"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "MSS"
+    }, 
+    {
+        "projection": "Hosting", 
+        "sfdc_product_name": "Managed Hosting"
+    }, 
+    {
+        "projection": "Security", 
+        "sfdc_product_name": "Managed Security Services"
+    }
+]

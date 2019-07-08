@@ -57,6 +57,8 @@ class Helper(object):
                 {"$project":{"opp_owner_region":"$_id", "product_list":1,"sfdc_product_stages":1,"_id":0}}
                 ]))
             diary["marketing_dependence_raw"][account["group_level_account_name"]]["icp_fitment_data"][each_account["sfdc_id"]] = self.get_icp_fitment_data(each_account["sfdc_id"])
+            
+            # print "SEGMENT :",diary["marketing_dependence_raw"][account["group_level_account_name"]]["icp_fitment_data"][each_account["sfdc_id"]].get("segment")
 
     def preoperation_on_sfdc_products(self, account,diary):
         """
@@ -101,9 +103,11 @@ class Helper(object):
 
     def get_correct_projections_name(self,sfdc_product_name):
         correct_projections_name = ""
-        product_name_mapped = self.sfdc_db["marketing_dependence_product_mapping"].find_one({"product_name": sfdc_product_name},{"_id":0,"correct_projections":1})
+        product_name_mapped = [d['projection'] for d in self.sfdc_mapped_to_projection if d['sfdc_product_name'].lower()==sfdc_product_name.lower()]
         if product_name_mapped:
-            correct_projections_name = unidecode(product_name_mapped["correct_projections"])
+            correct_projections_name = unidecode(product_name_mapped[0])
+        # if not correct_projections_name:
+        #     print "sfdc_product_name PROJECT NOT PRESENT :",sfdc_product_name
         return correct_projections_name
 
     def get_icp_fitment_data(self, sfdc_id):
@@ -207,8 +211,8 @@ class Helper(object):
         new_products = []
         remaining_regions = list(set(all_projection_regions).difference(set(mapped_projection_regions)))
         if remaining_regions:
-            print "REMAINING REGIONS:",remaining_regions
-            print "ACCOUNT :",json.dumps(account,indent =4)
+            # print "REMAINING REGIONS:",remaining_regions
+            # print "ACCOUNT :",json.dumps(account,indent =4)
             for region in remaining_regions:
                 region_product_dict = OrderedDict()
                 projection_products = self.get_region_projection_products(region,diary["marketing_dependence_raw"][account["group_level_account_name"]]["projection_products"])
@@ -291,12 +295,12 @@ class Helper(object):
                         region_product_dict["products"].append(each_correct_proj)
             missed_products = self.get_projections_product_not_present_in_sfdc(correct_projections_names,projection_products,account,diary)
             if missed_products:
-                print account["group_level_account_name"]," :: ",region_product_dict["opp_owner_region"]," ::: PRODUCTS NOT PRESENTS IN REGION"
+                # print account["group_level_account_name"]," :: ",region_product_dict["opp_owner_region"]," ::: PRODUCTS NOT PRESENTS IN REGION"
                 region_product_dict["products"].extend(missed_products)
             diary["marketing_dependence"][account["group_level_account_name"]]["company_data"]["data"].append(region_product_dict)
         missed_region_products = self.get_projections_region_not_present_in_sfdc(account,mapped_projections_regions,diary)
         if missed_region_products:
-            print account["group_level_account_name"]," :: ","REGION NOT PRESENTS"
+            # print account["group_level_account_name"]," :: ","REGION NOT PRESENTS"
             diary["marketing_dependence"][account["group_level_account_name"]]["company_data"]["data"].extend(missed_region_products)
         diary["marketing_dependence"][account["group_level_account_name"]]["company_data"] = self.get_final_score_calculations(diary["marketing_dependence"][account["group_level_account_name"]]["company_data"])
 
@@ -334,38 +338,61 @@ class Helper(object):
         else:
             company_data["final_score"] = sum_icp_fit_and_sfdc/float(sum_icp_fit_and_projection)
         return company_data
-
+    
     def get_icp_fitment_score(self,sfdc_product_name_list,correct_projection_name,account,diary):
         sfdc_product_name_dicts = []
+        sfdc_product_name_list_not_mapped = []
         final_icp_rating = 0
         product_rating_list = []
         group_level_account_name = account["group_level_account_name"]
+        func =""
         if not sfdc_product_name_list and correct_projection_name:
-            sfdc_product_name_dicts = self.project_mapping_dict.get(correct_projection_name,[])
+            func = "PROJECTION"
+            sfdc_product_name_dicts = [d for d in self.icp_mapped_to_projection if d["projections"]==correct_projection_name]
             # print "REVERSE MAPPING :: sfdc_product_name_dicts :",json.dumps(sfdc_product_name_dicts)
         else :
+            func = "SFDC_PRODUCT"
             for sfdc_product_name in sfdc_product_name_list:
                 if sfdc_product_name:
                     for each in self.sfdc_mapping_icp_json:
                         if each["SFDC Product Name"] and unidecode(each["SFDC Product Name"]).lower() == sfdc_product_name.lower():
                             sfdc_product_name_dicts.append(each)
+                            break
+                    else:
+                        sfdc_product_name_list_not_mapped.append(sfdc_product_name)
             # print "SFDC MAPPING :: sfdc_product_name_dicts :",json.dumps(sfdc_product_name_dicts)
-
+        prior_product_name_list = []
+        prior_product_name_list_icp_accounts = []
+        non_icp_mapped_sfdc_products = []
         for prior_product in sfdc_product_name_dicts:
             try:
                 for icp_account in diary["marketing_dependence_raw"][group_level_account_name]["icp_fitment_data"].values():
-                    segment_to_pick = self.get_segment_to_pick(icp_account)
-                    prior_product_name =  prior_product[segment_to_pick] if segment_to_pick else ""
+                    if func == "SFDC_PRODUCT":
+                        segment_to_pick = self.get_segment_to_pick(icp_account)
+                        prior_product_name = prior_product[segment_to_pick] if segment_to_pick else ""
+                    else:
+                        if prior_product['segment'].lower() == self.get_segment_to_pick(icp_account).lower():
+                            segment_to_pick = self.get_segment_to_pick(icp_account)
+                            prior_product_name = prior_product['icp_name'] if prior_product.get('icp_name','') else ""
+                        else:continue
                     if prior_product_name:
+                        prior_product_name_list.append(prior_product_name)
                         icp_rating = 0
                         for product,product_dict in icp_account["response"]["product_propensity_grid"].items():
                             if product.lower() == prior_product_name.lower():
-                                icp_rating = 1 if product_dict["icp_rating"] > 1 else 0
+                                prior_product_name_list_icp_accounts.append(prior_product_name)
+                                if segment_to_pick in ['MES','SP -Telco']:
+                                    icp_rating = 1 if product_dict["color"] == "green" else 0
+                                elif segment_to_pick in ['SP- Non Telco','Enterprise']:
+                                    icp_rating = 1 if product_dict["icp_rating"] > 1 else 0
                                 break
                         product_rating_list.append(icp_rating)
+                    else:
+                        non_icp_mapped_sfdc_products.append(prior_product['SFDC Product Name'])
                 if product_rating_list and max(product_rating_list) == 1: break
             except Exception as e:
                 print "Error in fitmentFromProjection",traceback.format_exc()
+        if not prior_product_name_list: product_rating_list.append(1)
         if product_rating_list:final_icp_rating = max(product_rating_list)
         return final_icp_rating
 
@@ -395,14 +422,15 @@ class MarketingDependence(Helper):
             self.sfdc_mapping_icp_json = json.load(rf)
         with open("opportunity/region_mapping.json","r") as rf:
             self.region_mapping = json.load(rf)
-        with open('marketing_dependence/input/reverse_mapping_icp.json') as projection_mapping:
-            self.project_mapping_dict = json.load(projection_mapping)
+        with open('marketing_dependence/input/SFDC_mapped_to_Projection.json') as sfdc_mapped_to_projection:
+            self.sfdc_mapped_to_projection = json.load(sfdc_mapped_to_projection)
+        with open('marketing_dependence/input/ICP_Mapped_to_Projection.json') as icp_mapped_to_projection:
+            self.icp_mapped_to_projection = json.load(icp_mapped_to_projection)
         self.request_type = {
             "get_marketing_dependence_data" : self.getMarketingDependenceData,
             "backend_interface" : self.backendInterface
         }
         self.gm_worker.register_task("marketing_dependency_call", self.mainInterface)
-
 
     def calculateMarketingDependence(self,diary):
         print "CALCULATING MARKETING DEPENDENCY"
@@ -458,6 +486,7 @@ class MarketingDependence(Helper):
                     final_list.append(temp)
         except Exception:
             print traceback.format_exc()
+        final_list = sorted(final_list, key=lambda x: x.get("x",0) + x.get("y",0), reverse=True)
         self.fmtEmits(instant,final_list,"get_marketing_dependence_data")
         return ""
 

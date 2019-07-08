@@ -392,4 +392,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.uploadeExcelPopup = true;
     }
 
+    //show account view
+    showAccountView(){
+      this.router.navigate(['/top-account-view']);
+    }
 }

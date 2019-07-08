@@ -5,7 +5,7 @@ import { AuthGuardHome, AuthGuard } from '../home/auth.gaurd';
 import { MarketingDependencyComponent } from './components/marketing-dependency/marketing-dependency.component';
 
 const routes: Routes = [
-  {path:"marketing-dependency", component: MarketingDependencyComponent,canActivate: [AuthGuard]}
+  {path:"top-account-view", component: MarketingDependencyComponent,canActivate: [AuthGuard]}
 ];
 
 @NgModule({

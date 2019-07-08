@@ -123,6 +123,12 @@
 
               <a class="ui button headCustomBtn" (click)="showAnalysisData()">Learning Dashboard</a>
 
+              <a class="ui button headCustomBtn" (click)="showAccountView()">Top Account<br> View</a>
+
+              <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
+                Account Enrichment
+              </a>
+
 
               <!-- <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right" style="margin-left: 15px;">
                 Upload Excel
@@ -131,7 +137,7 @@
                 Account Enrichment
               </button> -->
 
-              <div class="pull-right user-detail">
+              <!-- <div class="pull-right user-detail"> -->
                 <ng-template let-popup #popupTemplate>
 
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
@@ -176,10 +182,10 @@
                   </div>
                   </div>
                 </ng-template>
-                <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
+                <!-- <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
                   Account Enrichment
-                </button>
-              </div>
+                </button> -->
+              <!-- </div> -->
 
 
             </div>

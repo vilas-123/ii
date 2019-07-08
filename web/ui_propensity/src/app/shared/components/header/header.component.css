@@ -37,3 +37,12 @@ table.account-enriched tbody tr td a:hover{
 .ui.bottom.right.popup{
   right: 4% !important;
 }
+
+.headCustomBtn{
+  width: 130px !important;
+  font-size: 12px !important;
+}
+
+.user-detail{
+  width: 25%;
+}

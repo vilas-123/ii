@@ -67,7 +67,7 @@ export class MarketingDependencyComponent implements OnInit {
             let dataObj = {};
             dataObj['x'] = msg.dependency_data[i]['x'];
             dataObj['y'] = msg.dependency_data[i]['y'];
-            dataObj['r'] = msg.dependency_data[i]['r'];
+            dataObj['r'] = (msg.dependency_data[i]['r'] * 2);
             obj['data'].push(dataObj);
 
             obj['backgroundColor'] = this.dynamicColosrArr[i];
@@ -388,6 +388,23 @@ export class MarketingDependencyComponent implements OnInit {
                 })
             }
 
+        },
+        scales: {
+          yAxes: [{
+            scaleLabel: {
+              display: true,
+              labelString: 'Marketing Dependence Index'
+            }
+          }],
+          xAxes: [{
+            scaleLabel: {
+              display: true,
+              labelString: 'Count of “Not Attempted” Opportunities'
+            },
+            ticks: {
+                min: -5
+            }
+          }]
         }
       },
       data: data

@@ -62,7 +62,7 @@ class CompetitionViewCorrection():
                 {"$sort":{"tweet_date":-1}},
                 ], allowDiskUse=True))
 
-            deleted_tweet_ids = self.twitter_cron_obj.sfdc_db["competition_tweets_corrections"].distinct("tweet_id_str")
+            deleted_tweet_ids = self.twitter_cron_obj.sfdc_db["competition_tweets_corrections"].distinct("tweet_id_str",{"delete_tweet":True})
             all_tweets = list(filter(lambda x: x["id_str"] not in deleted_tweet_ids, all_tweets))
             for each in all_tweets:
                 each["tweet_date"] = datetime.strftime(each["tweet_date"],"%I:%m %p - %d %b %y")
@@ -215,7 +215,8 @@ class CompetitionViewCorrection():
                 if delete_flag:
                     data_to_save["delete_tweet"] = True
                 else:
-                    data_to_save["classification_results"] = dict(filter(lambda x:x[1],correction_data["results"].items()))
+                    updated_results = dict(filter(lambda x:x[1],correction_data["results"].items()))
+                    data_to_save["classification_results"] = updated_results
                     self.classifier_obj.tweets_classification_collection.update({"tweet_id_str": tweet_id_str}, data_to_save, upsert=True)
 
                 data_to_save.update({"corrected_by":user_details})

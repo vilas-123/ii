@@ -211,29 +211,34 @@ export class HeaderComponent implements OnInit, OnDestroy{
       });
 
       //set excel upload history data
-      this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "uploaded_file_name":"", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
-      this.opSubscription = this.opService.getUploadedExcelData().subscribe(
-        (data: any) => {
-          console.log("hhhh")
-          this.mainLoader = false;
+      this.getUploadExcelCall();
+  }
 
-          this.uniqueId = (data.unique_id) ? data.unique_id : "";
-          // this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
-          // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
+  //get list of uploaded excel
+  getUploadExcelCall(){
+    this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "uploaded_file_name":"", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
+    this.opSubscription = this.opService.getUploadedExcelData().subscribe(
+      (data: any) => {
+        console.log("hhhh")
+        this.mainLoader = false;
 
-          if(!this.common.isEmpty(data) && data.hasOwnProperty('history') && !this.common.isEmpty(data.history)){
-            this.tableData = data.history;
-          } else if(!this.common.isEmpty(data) && data.hasOwnProperty('data_status')){
-            if(data.data_status.toLowerCase() == "valid"){
-              // this.showErrorMsg = false;
-              // this.emailText = (data.email_id) ? data.email_id : "";
-              // this.openModal('custom-modal-1') //open email model
-            } else {
-              // this.showErrorMsg = true;
-            }
+        this.uniqueId = (data.unique_id) ? data.unique_id : "";
+        // this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
+        // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
+
+        if(!this.common.isEmpty(data) && data.hasOwnProperty('history') && !this.common.isEmpty(data.history)){
+          this.tableData = data.history;
+        } else if(!this.common.isEmpty(data) && data.hasOwnProperty('data_status')){
+          if(data.data_status.toLowerCase() == "valid"){
+            // this.showErrorMsg = false;
+            // this.emailText = (data.email_id) ? data.email_id : "";
+            // this.openModal('custom-modal-1') //open email model
+          } else {
+            // this.showErrorMsg = true;
           }
         }
-      );
+      }
+    );
   }
 
   setReqCount(arr){
@@ -279,6 +284,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.uploadeExcelPopup = true;
   }
   getList(popup:IPopup) {
+    this.getUploadExcelCall();
     this.uploadeExcelPopup = false;
     this.mainLoader = true;
     // this.opService.requestEmailerList(this.common.opportunityId);

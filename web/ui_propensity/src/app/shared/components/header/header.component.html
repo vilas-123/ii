@@ -125,7 +125,7 @@
 
               <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard">Top Account<br> View</a>
 
-              <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
+              <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
                 Account Enrichment
               </a>
 
@@ -148,7 +148,7 @@
               </button> -->
 
               <!-- <div class="pull-right user-detail"> -->
-                <ng-template let-popup #popupTemplate>
+                <ng-template let-popup #popupTemplate1>
 
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
 

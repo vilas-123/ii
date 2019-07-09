@@ -61,6 +61,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showMarketingViewButton = true;
   tableData: any = [];
   uniqueId = "";
+  accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com','mitali.juneja@contractor.tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'sanjeev.nair2@contractor.tatacommunications.com'];
+
+  showLearningDashboard = false;
 
   constructor(
     private  router: Router,
@@ -122,6 +125,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
         let userData: any = this.common.getLocalData(0);
         console.log("events11",userData);
         if(!this.common.isEmpty(userData)) {
+
+            this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+
             if(userData.usertype){
               this.userType = userData.usertype;
 
@@ -276,8 +282,21 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.uploadeExcelPopup = false;
     this.mainLoader = true;
     // this.opService.requestEmailerList(this.common.opportunityId);
-
+    this.sendTrackStatus();
   }
+
+  //send track status
+  sendTrackStatus() {
+    let data = {};
+    data['tabname'] = 'account_enrichment';
+    data['page'] = 'propensity_page';
+    data['opportunityId'] = "";
+    data['accountId'] = "";
+    data['source'] = "web";
+    data['emailerId'] = "";
+    this.opService.saveTrcking(data);
+  }
+
   hideMailerPopup(vall) {
     this.uploadeExcelPopup = vall;
   }
@@ -379,7 +398,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //redirect to marketing page
     showMarketingData(){
-      this.router.navigate(['/marketing-view']);
+      this.router.navigate(['/campaign-intelligence-builder']);
     }
 
     //redirect to competitor analysis

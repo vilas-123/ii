@@ -6,6 +6,7 @@ import * as moment from 'moment';
 import {MatChipInputEvent} from '@angular/material/chips';
 import {COMMA, ENTER} from '@angular/cdk/keycodes';
 import {MatAutocompleteSelectedEvent, MatAutocomplete} from '@angular/material/autocomplete';
+import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 
 @Component({
   selector: 'app-twitter',
@@ -14,13 +15,14 @@ import {MatAutocompleteSelectedEvent, MatAutocomplete} from '@angular/material/a
 })
 export class TwitterComponent implements OnInit {
 
-  constructor(private twitterService: TwitterService, public common : CommonServiceService) { }
+  constructor(private twitterService: TwitterService, public common : CommonServiceService, private opService: OpportunitiesService) { }
 
   toDate=new Date();
   fromDate = new Date(new Date().setMonth(new Date().getMonth() - 1));
   options = [];
   getOptionsSubscription : Subscription;
   twitterHandler = "";
+  blogUrl = "";
   showTweets = false;
   showTweetsLoader = false;
   toDateMax = new Date();
@@ -59,6 +61,19 @@ export class TwitterComponent implements OnInit {
     this.editChip['secondary_theme'] = [];
     this.editChip['objective'] = [];
     this.editLobChip['lob'] = {};
+    this.sendTrackStatus();
+  }
+
+  //send track status
+  sendTrackStatus() {
+    let data = {};
+    data['tabname'] = 'learning_dashboard';
+    data['page'] = 'propensity_page';
+    data['opportunityId'] = "";
+    data['accountId'] = "";
+    data['source'] = "web";
+    data['emailerId'] = "";
+    this.opService.saveTrcking(data);
   }
 
   //on key up update autocomplete results
@@ -85,7 +100,7 @@ export class TwitterComponent implements OnInit {
     }
   }
 
-  //show extracted result
+  //show extracted result for twitter
   extractResult(){
     this.recent_tweets = [];
     this.resultDropdownValues = {};
@@ -95,6 +110,21 @@ export class TwitterComponent implements OnInit {
     data['screen_name'] = this.twitterHandler;
     data['start_date'] = moment(this.fromDate).format("DD/MM/YYYY");
     data['end_date'] = moment(this.toDate).format("DD/MM/YYYY");
+    this.twitterService.sendOptionRequest(data);
+    this.showTweets = true;
+    this.showTweetsLoader = true;
+
+    this.getTweets(false);
+  }
+
+  //show extracted result for blog
+  extractBlogResult(){
+    this.recent_tweets = [];
+    this.resultDropdownValues = {};
+    this.selectedFilters = {};
+    let data = {};
+    data['section'] = "blog";
+    data['screen_name'] = this.blogUrl;
     this.twitterService.sendOptionRequest(data);
     this.showTweets = true;
     this.showTweetsLoader = true;

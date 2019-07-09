@@ -347,7 +347,7 @@ export class TwitterComponent implements OnInit {
         this.showTableLoader = false;
       }
       //
-      this.getTweets(true);
+      // this.getTweets(true);
       this.showTableLoader = false;
       // console.log("on end")
 
@@ -414,6 +414,7 @@ export class TwitterComponent implements OnInit {
         } else {
           if ((value || '').trim()) {
             this.selectedFilters[id][parentKey][key].push(value.trim());
+            this.recent_tweets[index]['classification_results'][parentKey][key].push(value.trim());
             this.enableSubmit[index] = true;
           }
         }
@@ -467,6 +468,7 @@ export class TwitterComponent implements OnInit {
 
       //check sub keys present or not for show empty input
       if(this.common.isEmpty(this.selectedFilters[id][parentKey]) && (['primary_theme', 'secondary_theme', 'objective'].indexOf(parentKey) != -1)){
+        this.recent_tweets[index]['classification_results'][parentKey]['lob_key'] = [];
         this.selectedFilters[id][parentKey]['lob_key'] = [];
         this.editChip[parentKey][index] = true;
       } else if(parentKey == 'lob' && this.common.isEmpty(this.selectedFilters[id]['lob'])){

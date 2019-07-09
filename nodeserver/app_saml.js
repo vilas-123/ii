@@ -2045,6 +2045,25 @@ socket.on("connected", function(data) {
       }
       io.to(socket.id).emit("get_login" , data);
   });
+
+    // excel_interface
+    // this event added for feedback funtionality
+    socket.on("asmi_data_request", function(data){
+        //console.log("DATA REQUEST ------- :",data);
+        data['socket_id'] = socket.id;
+        data['user_id'] = socket.request.session.user_id;
+        data['email'] = socket.request.session.email;
+        data['username'] = socket.request.session.username;
+        var date = new Date();
+        var input_timestamp = date.getTime()
+        data["timestamp"] = input_timestamp.toString();
+        dataToSend = JSON.stringify(data);
+        //console.log(dataToSend)
+        gearman_client.submitJob("asmi_data_request", dataToSend, background=true);
+
+    });
+    // excel interface end
+
   // emailer events
   // send call to emailer worker
   socket.on('get_emailer_data', function(data){
@@ -2088,7 +2107,7 @@ socket.on("connected", function(data) {
 
     // event to record user inputs such as analyst recommendations, data requests
     socket.on('save_user_inputs', function(data){
-      var date = new Date();  
+      var date = new Date();
       if(data) {
         data['uId'] = socket.id;
         data['userId'] = socket.request.session.user_id;
@@ -2153,6 +2172,38 @@ socket.on("connected", function(data) {
                console.log(error.message);
             });
     });
+
+    //marketing dependency call
+    socket.on('marketing_dependency_call', function(data){
+        //console.log("data====>", data);
+          if(data) {
+            data['socket_id'] = socket.id;
+            data['userId'] = socket.request.session.user_id;
+            data['email'] = socket.request.session.email;
+            data['username'] = socket.request.session.username
+          }
+          var dataToSend = JSON.stringify(data);
+          var job = gearman_client.submitJob("marketing_dependency_call", dataToSend, background = true);
+          job.on("error", function(error){
+                 console.log(error.message);
+              });
+      });
+
+    //competition_view_correction call to train model
+    socket.on('competition_view_correction', function(data){
+        //console.log("data====>", data);
+          if(data) {
+            data['socket_id'] = socket.id;
+            data['userId'] = socket.request.session.user_id;
+            data['email'] = socket.request.session.email;
+            data['username'] = socket.request.session.username
+          }
+          var dataToSend = JSON.stringify(data);
+          var job = gearman_client.submitJob("competition_view_correction", dataToSend, background = true);
+          job.on("error", function(error){
+                 console.log(error.message);
+              });
+      });
 
     // event to handle ppt call on company page
     socket.on('generate_ppt_call', function(data){

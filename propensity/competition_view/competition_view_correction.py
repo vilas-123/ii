@@ -61,6 +61,9 @@ class CompetitionViewCorrection():
                     }},
                 {"$sort":{"tweet_date":-1}},
                 ], allowDiskUse=True))
+
+            deleted_tweet_ids = self.twitter_cron_obj.sfdc_db["competition_tweets_corrections"].distinct("tweet_id_str")
+            all_tweets = list(filter(lambda x: x["id_str"] not in deleted_tweet_ids, all_tweets))
             for each in all_tweets:
                 each["tweet_date"] = datetime.strftime(each["tweet_date"],"%I:%m %p - %d %b %y")
         except Exception as e:
@@ -84,7 +87,8 @@ class CompetitionViewCorrection():
                 end_date = datetime.strptime(end_dt,"%d/%m/%Y")
 
                 redis_key = self.prefix_name + "_" + "_".join([screen_name,start_dt,end_dt]).replace(" ","_")
-                all_tweets = self.get_redis_Data(redis_key)
+                all_tweets = self.get_redis_Data(redis_key) if "offset" in json_data else []
+
                 if not all_tweets:
                     print "Redis data not present for: ", screen_name
                     user_info = self.twitter_cron_obj.get_user_info(screen_name)
@@ -194,6 +198,7 @@ class CompetitionViewCorrection():
                 "time": int(time.time() * 1000)
                 }
             correction_data = json_data["correction_data"]
+            print "====>", user_details, correction_data
             delete_flag = correction_data.get("delete", False)
             tweet_id_str_list = correction_data.get("id_list",[])
             if not tweet_id_str_list:
@@ -214,7 +219,7 @@ class CompetitionViewCorrection():
                     self.classifier_obj.tweets_classification_collection.update({"tweet_id_str": tweet_id_str}, data_to_save, upsert=True)
 
                 data_to_save.update({"corrected_by":user_details})
-                self.twitter_cron_obj.sfdc_db["competition_tweets_corrections"].update({"id_str": tweet_id_str}, data_to_save, upsert=True)
+                self.twitter_cron_obj.sfdc_db["competition_tweets_corrections"].update({"tweet_id_str": tweet_id_str}, data_to_save, upsert=True)
         except Exception as e:
             print "Error in correct_twitter_data:\n", traceback.format_exc(), e
 

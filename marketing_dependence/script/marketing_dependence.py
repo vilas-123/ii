@@ -57,7 +57,7 @@ class Helper(object):
                 {"$project":{"opp_owner_region":"$_id", "product_list":1,"sfdc_product_stages":1,"_id":0}}
                 ]))
             diary["marketing_dependence_raw"][account["group_level_account_name"]]["icp_fitment_data"][each_account["sfdc_id"]] = self.get_icp_fitment_data(each_account["sfdc_id"])
-            
+
             # print "SEGMENT :",diary["marketing_dependence_raw"][account["group_level_account_name"]]["icp_fitment_data"][each_account["sfdc_id"]].get("segment")
 
     def preoperation_on_sfdc_products(self, account,diary):
@@ -338,7 +338,7 @@ class Helper(object):
         else:
             company_data["final_score"] = sum_icp_fit_and_sfdc/float(sum_icp_fit_and_projection)
         return company_data
-    
+
     def get_icp_fitment_score(self,sfdc_product_name_list,correct_projection_name,account,diary):
         sfdc_product_name_dicts = []
         sfdc_product_name_list_not_mapped = []
@@ -404,7 +404,7 @@ class Helper(object):
             data_to_send["request_type"] = "get_marketing_dependence_data"
             data_to_send["dependency_data"] = response
         self.uiEmits(instant,data_to_send)
-    
+
     def uiEmits(self,instant,data_to_send):
         socketIO.emit("marketing_dependency_call", data_to_send)
         # print json.dumps(data_to_send,indent =4)
@@ -478,11 +478,12 @@ class MarketingDependence(Helper):
                     temp["label"] = record['group_level_account_name']
                     temp["x"] = record.get('company_data',{}).get('no_of_4',0)
                     temp["y"] = round(record.get('company_data',{}).get('final_score',0.0),4)
-                    temp["r"] = record.get('company_data',{}).get('radius',0.0)
+                    temp["r"] = record.get('company_data',{}).get('radius',0.0) * 1.5
                     temp['tooltip'] = OrderedDict()
                     temp['tooltip']['Account Name'] = record['group_level_account_name']
                     temp['tooltip']['Not Touched Products'] = record.get('company_data',{}).get('no_of_4',0)
                     temp['tooltip']['Marketing Dependency Index'] = round(record.get('company_data',{}).get('final_score',0.0),4)
+                    temp["tooltip"]["Projection Score"] = record.get('company_data',{}).get('radius',0.0)
                     final_list.append(temp)
         except Exception:
             print traceback.format_exc()
@@ -497,6 +498,6 @@ class MarketingDependence(Helper):
         self.request_type[instant['request_type']](instant)
         return ""
 
-if __name__ == "__main__": 
+if __name__ == "__main__":
     MarketingDependence().gm_worker.work()
     # MarketingDependence().backendInterface({"unique_id":"TJEht_r_9ge-K10rAABd__4__1562078844142"})

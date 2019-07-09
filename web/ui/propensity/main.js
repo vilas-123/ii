@@ -5943,7 +5943,7 @@ var MarketingDependencyComponent = /** @class */ (function () {
                     var dataObj = {};
                     dataObj['x'] = msg.dependency_data[i]['x'];
                     dataObj['y'] = msg.dependency_data[i]['y'];
-                    dataObj['r'] = (msg.dependency_data[i]['r'] * 2);
+                    dataObj['r'] = msg.dependency_data[i]['r'];
                     obj['data'].push(dataObj);
                     obj['backgroundColor'] = _this.dynamicColosrArr[i];
                     obj['hoverBackgroundColor'] = _this.dynamicColosrArr[i];
@@ -6079,8 +6079,8 @@ var MarketingDependencyComponent = /** @class */ (function () {
                 responsiveAnimationDuration: 0,
                 layout: {
                     padding: {
-                        left: 0,
-                        right: 0,
+                        left: 20,
+                        right: 10,
                         top: 20,
                         bottom: 10
                     }
@@ -6088,6 +6088,7 @@ var MarketingDependencyComponent = /** @class */ (function () {
                 legend: {
                     position: 'right',
                     display: true,
+                    onClick: function (event, legendItem) { },
                     labels: {
                         boxWidth: 10,
                         filter: function (item, chart) {
@@ -6226,15 +6227,15 @@ var MarketingDependencyComponent = /** @class */ (function () {
                             scaleLabel: {
                                 display: true,
                                 labelString: 'Marketing Dependence Index'
-                            }
+                            },
+                            ticks: {
+                                max: 4,
+                            },
                         }],
                     xAxes: [{
                             scaleLabel: {
                                 display: true,
                                 labelString: 'Count of “Not Attempted” Opportunities'
-                            },
-                            ticks: {
-                                min: -5
                             }
                         }]
                 }

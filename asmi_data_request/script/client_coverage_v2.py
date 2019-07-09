@@ -214,6 +214,17 @@ class CoverageWorker(object):
                     "Non_SFAccounts": diary["Non_SFAccounts"],
                     "task_status" : "InProgress"
                     }})
+            self.gm_client.submit_job('asmi_data_request',json.dumps({
+                "username": diary["username"],
+                "user_id": diary["user_id"],
+                "user_specific": True,
+                "socket_id": instant["socket_id"],
+                "request_type": "status",
+                "timestamp": str(int(time.time()*1000)),
+                "email": diary["user_email"],
+                "backend_job" : True,
+                "client_name" : "client_coverage"
+            }),background = True)
         except Exception:
             print traceback.format_exc()
 

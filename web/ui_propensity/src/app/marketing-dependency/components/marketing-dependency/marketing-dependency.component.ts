@@ -216,7 +216,7 @@ export class MarketingDependencyComponent implements OnInit {
     let divId = "chartJSContainer";
     let chartObject: Chart;
 
-    if (this.chart) {
+    if(this.chart) {
          this.chart.destroy();
     }
 
@@ -431,6 +431,8 @@ export class MarketingDependencyComponent implements OnInit {
     chartObject = new Chart(ctx, chartOptions);
 
     this.chart = chartObject;
+    this.chart.destroy();
+    this.chart = new Chart(ctx, chartOptions);
   }
 
   generateColorsArr(){

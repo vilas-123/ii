@@ -3,6 +3,7 @@ import { Chart } from 'chart.js';
 import { Subscription } from 'rxjs';
 import { MarketingDependencyService } from '../../services/marketing-dependency.service';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 
 @Component({
   selector: 'app-marketing-dependency',
@@ -22,7 +23,7 @@ export class MarketingDependencyComponent implements OnInit {
 
   getChartDataSubscription : Subscription;
 
-  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService) { }
+  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService) { }
 
   ngOnInit() {
 
@@ -38,6 +39,8 @@ export class MarketingDependencyComponent implements OnInit {
     this.datasets = [];//reset dataset
     this.dynamicColosrArr = [];//reset colors arr
     this.legendsArr = [];//reset legends arr
+
+    this.sendTrackStatus();
 
     this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data"});
 
@@ -195,6 +198,18 @@ export class MarketingDependencyComponent implements OnInit {
 
     // this.chartinIt(chartData)
 
+  }
+
+  //send track status
+  sendTrackStatus() {
+    let data = {};
+    data['tabname'] = 'top_account_view';
+    data['page'] = 'propensity_page';
+    data['opportunityId'] = "";
+    data['accountId'] = "";
+    data['source'] = "web";
+    data['emailerId'] = "";
+    this.opService.saveTrcking(data);
   }
 
   public chartinIt(data){

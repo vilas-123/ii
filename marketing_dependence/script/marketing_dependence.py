@@ -488,6 +488,10 @@ class MarketingDependence(Helper):
         except Exception:
             print traceback.format_exc()
         final_list = sorted(final_list, key=lambda x: x.get("x",0) + x.get("y",0), reverse=True)
+        for i , each  in enumerate(final_list):
+            if i >= 10:
+                each["label"] = ""
+        print json.dumps(final_list)
         self.fmtEmits(instant,final_list,"get_marketing_dependence_data")
         return ""
 

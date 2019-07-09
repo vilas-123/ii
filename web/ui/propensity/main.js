@@ -5868,7 +5868,7 @@ module.exports = "\n"
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\" style=\"margin-top: 50px;position: relative;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:540px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:scroll;position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;text-align: right;padding-right: 115px !important;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important; font-size: 16px !important;\"><span class=\"color-light-red\">Account Names</span></div></div>\n        <div style=\"height: 80%; width: 100%; text-align: center;\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\"></canvas>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\" style=\"margin-top: 50px;position: relative;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:540px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:scroll;position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"closeChart();\">&times;</div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;text-align: right;padding-right: 115px !important;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important; font-size: 16px !important;\"><span class=\"color-light-red\">Account Names</span></div></div>\n        <div style=\"height: 80%; width: 100%; text-align: center;\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\"></canvas>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -5888,6 +5888,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/marketing-dependency.service */ "./src/app/marketing-dependency/services/marketing-dependency.service.ts");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
 /* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -5902,11 +5903,13 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var MarketingDependencyComponent = /** @class */ (function () {
-    function MarketingDependencyComponent(marketingDependencyService, common, opService) {
+    function MarketingDependencyComponent(marketingDependencyService, common, opService, router) {
         this.marketingDependencyService = marketingDependencyService;
         this.common = common;
         this.opService = opService;
+        this.router = router;
         this.dynamicColosrArr = [];
         this.datasets = [];
         this.legendsArr = [];
@@ -6285,13 +6288,17 @@ var MarketingDependencyComponent = /** @class */ (function () {
         return "rgb(" + r + "," + g + "," + b + ",0.8)";
     };
     ;
+    //redirect to home
+    MarketingDependencyComponent.prototype.closeChart = function () {
+        this.router.navigate(['/']);
+    };
     MarketingDependencyComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-marketing-dependency',
             template: __webpack_require__(/*! ./marketing-dependency.component.html */ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.html"),
             styles: [__webpack_require__(/*! ./marketing-dependency.component.css */ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.css")]
         }),
-        __metadata("design:paramtypes", [_services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__["MarketingDependencyService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__["OpportunitiesService"]])
+        __metadata("design:paramtypes", [_services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__["MarketingDependencyService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__["OpportunitiesService"], _angular_router__WEBPACK_IMPORTED_MODULE_5__["Router"]])
     ], MarketingDependencyComponent);
     return MarketingDependencyComponent;
 }());

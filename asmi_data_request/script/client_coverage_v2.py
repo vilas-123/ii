@@ -152,6 +152,17 @@ class CoverageWorker(object):
 
     def nrreceiver_interface(self,instant,diary):
         print ("Conveying Job To Name Resolution Receiver")
+        self.gm_client.submit_job('asmi_data_request',json.dumps({
+            "username": diary["username"],
+            "user_id": diary["user_id"],
+            "user_specific": True,
+            "socket_id": instant["socket_id"],
+            "request_type": "status",
+            "timestamp": str(int(time.time()*1000)),
+            "email": diary["user_email"],
+            "backend_job" : True,
+            "client_name" : "client_coverage"
+        }),background = True)
         accounts = diary["SFAccounts"] + diary["ASMIAccounts"]
         for index, each_instant in enumerate(tqdm(accounts)):
             try:

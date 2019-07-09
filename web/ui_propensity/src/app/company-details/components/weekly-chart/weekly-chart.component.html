@@ -28,7 +28,7 @@
           </sui-select-option>
         </sui-select>
 
-      </div>  
+      </div>
 
 
       <div class="ui secondary pointing  pull-left pointing-cutom-css
@@ -36,11 +36,11 @@
         <div class="W-100 CustomlabelField">Status</div>
         <ul class="m-0 p-0 legend-list">
           <!-- <li class="Focusing"><span class="legend-bg"></span>Focusing</li> -->
-          <li class="Engaging"><span class="legend-bg"></span>Engaging</li>
-          <li class="Qualifying"><span class="legend-bg"></span>Qualifying</li>
-          <li class="Researching"><span class="legend-bg"></span>Researching</li> 
-          <li class="Unestablished"><span class="legend-bg"></span>Unestablished</li> 
-          
+          <li class="Engaging"><span class="legend-bg"></span>Engaging<i class="exclamation circle icon pointer" style=" padding-left: 5px;color: #a8a7aa;" suiPopup popupText="Customer is engaging directly with our solutions."></i></li>
+          <li class="Qualifying"><span class="legend-bg"></span>Qualifying<i class="exclamation circle icon pointer" style=" padding-left: 5px;color: #a8a7aa;" suiPopup popupText="Customer is currently researching solutions and is showing engagement on our website as well"></i></li>
+          <li class="Researching"><span class="legend-bg"></span>Researching<i class="exclamation circle icon pointer" style=" padding-left: 5px;color: #a8a7aa;" suiPopup popupText="Customer is currently researching solutions but has not shown relevant engagement on our website"></i></li>
+          <li class="Unestablished"><span class="legend-bg"></span>Unestablished<i class="exclamation circle icon pointer" style=" padding-left: 5px;color: #a8a7aa;" suiPopup popupText="Customer is showing inconsistent / low interest (not able to establish a behaviour)"></i></li>
+
         </ul>
       </div>
     </div>
@@ -53,7 +53,7 @@
           *ngFor="let legend of legends; let i=index;"
           (click)="legendAction(i)"
           [ngStyle]="topicClasses[i]">
-            <span >{{legend}}</span> 
+            <span >{{legend}}</span>
         </button>
       </div>
     </div>
@@ -64,7 +64,7 @@
         <div class="h-100 w-100" >
           <canvas id="first_chart" ></canvas>
         </div>
-      </div> 
+      </div>
     </div>
     <div class="six wide computer sixteen wide tablet sixteen wide mobile
       column" id="custom-padd">

@@ -139,6 +139,9 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
         print "AsmiDataRequest LOADED"
 
     def receptionist(self,instant,diary):
+        if "user_id" not in instant:
+            instant["user_id"] = "4"
+            print "user id is not coming"
         diary["upload_sheet_path"] = ""
         diary["download_sheet"] = ""
         diary["json_file"] = ""
@@ -163,7 +166,7 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
             "collection_name": "asmi_user_request_collection"
             })
         if mongo_data:
-            for each_record in filter(lambda x : x["task_status"] not in ["Initialized","Terminated"] and x["socket_id"] not in ["client_coverage_v1"],mongo_data["mongo_data"]):
+            for each_record in filter(lambda x : x["task_status"] not in ["Initializing","Terminated"] and x["socket_id"] not in ["client_coverage_v1"],mongo_data["mongo_data"]):
                 each_record["download_sheet"] = each_record["download_sheet"].replace("web/","")  if each_record["download_sheet"] else ""
                 each_record["upload_sheet"] = each_record["upload_sheet"].replace("web/","") if each_record["upload_sheet"] else ""
                 each_record = dict(filter(lambda (key,value): key in ["user_id","unique_id","user_email","recipient_email","username","date","upload_sheet",
@@ -198,7 +201,7 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
             "SFAccounts_mapped" : [],
             "ICP_Fitment_accounts" : [],
             "Non_SFAccounts": [],
-            "task_status" : "Initialized"  if diary["status"] == "Valid" else "Terminated",
+            "task_status" : "Initializing"  if diary["status"] == "Valid" else "Terminated",
             "sheets_in_report" : []
         })
         self.fmtEmits(instant,diary,"","data_status")

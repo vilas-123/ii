@@ -3,6 +3,7 @@ import { Chart } from 'chart.js';
 import { Subscription } from 'rxjs';
 import { MarketingDependencyService } from '../../services/marketing-dependency.service';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 
 @Component({
   selector: 'app-marketing-dependency',
@@ -21,8 +22,9 @@ export class MarketingDependencyComponent implements OnInit {
   legendsArr = [];
 
   getChartDataSubscription : Subscription;
+  showLoader = true;
 
-  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService) { }
+  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService) { }
 
   ngOnInit() {
 
@@ -39,6 +41,8 @@ export class MarketingDependencyComponent implements OnInit {
     this.dynamicColosrArr = [];//reset colors arr
     this.legendsArr = [];//reset legends arr
 
+    this.sendTrackStatus();
+
     this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data"});
 
     if(this.getChartDataSubscription){
@@ -49,7 +53,7 @@ export class MarketingDependencyComponent implements OnInit {
       (msg: any)  => {
 
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data)){
-
+          this.legendsArr = [];
           // to generate color & legends array
           for(let i=0;i < msg.dependency_data.length; i++){
             if(i < 10){
@@ -67,7 +71,7 @@ export class MarketingDependencyComponent implements OnInit {
             let dataObj = {};
             dataObj['x'] = msg.dependency_data[i]['x'];
             dataObj['y'] = msg.dependency_data[i]['y'];
-            dataObj['r'] = (msg.dependency_data[i]['r'] * 2);
+            dataObj['r'] = msg.dependency_data[i]['r'];
             obj['data'].push(dataObj);
 
             obj['backgroundColor'] = this.dynamicColosrArr[i];
@@ -75,7 +79,7 @@ export class MarketingDependencyComponent implements OnInit {
             obj['tooltipData'] = msg.dependency_data[i]['tooltip'];
 
             obj['legendsArr'] = [];
-            obj['legendsArr'] = this.legendsArr;
+            obj['legendsArr'] = Object.assign([],this.legendsArr);
 
             this.datasets.push(obj);
           }
@@ -197,11 +201,23 @@ export class MarketingDependencyComponent implements OnInit {
 
   }
 
+  //send track status
+  sendTrackStatus() {
+    let data = {};
+    data['tabname'] = 'top_account_view';
+    data['page'] = 'propensity_page';
+    data['opportunityId'] = "";
+    data['accountId'] = "";
+    data['source'] = "web";
+    data['emailerId'] = "";
+    this.opService.saveTrcking(data);
+  }
+
   public chartinIt(data){
     let divId = "chartJSContainer";
     let chartObject: Chart;
 
-    if (this.chart) {
+    if(this.chart) {
          this.chart.destroy();
     }
 
@@ -219,8 +235,8 @@ export class MarketingDependencyComponent implements OnInit {
         responsiveAnimationDuration: 0,
         layout: {
             padding: {
-                left: 0,
-                right: 0,
+                left: 20,
+                right: 10,
                 top: 20,
                 bottom: 10
             }
@@ -228,10 +244,10 @@ export class MarketingDependencyComponent implements OnInit {
         legend: {
           position: 'right',
           display: true,
+          onClick: function(event, legendItem) {},//disable click on legend
           labels: {
                 boxWidth: 10,
                 filter: function(item, chart) {
-
                 // Logic to remove a particular legend item goes here
                 return (chart['datasets'][0]['legendsArr'].indexOf(item.text) != -1);
               }
@@ -394,15 +410,15 @@ export class MarketingDependencyComponent implements OnInit {
             scaleLabel: {
               display: true,
               labelString: 'Marketing Dependence Index'
-            }
+            },
+            ticks: {
+              max: 4,
+            },
           }],
           xAxes: [{
             scaleLabel: {
               display: true,
               labelString: 'Count of “Not Attempted” Opportunities'
-            },
-            ticks: {
-                min: -5
             }
           }]
         }
@@ -413,8 +429,10 @@ export class MarketingDependencyComponent implements OnInit {
     var ctx = el.getContext('2d');
     ctx.clip();
     chartObject = new Chart(ctx, chartOptions);
-
+    this.showLoader = false;
     this.chart = chartObject;
+    this.chart.destroy();
+    this.chart = new Chart(ctx, chartOptions);
   }
 
   generateColorsArr(){

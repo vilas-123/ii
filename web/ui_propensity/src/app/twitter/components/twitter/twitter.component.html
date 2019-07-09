@@ -42,8 +42,18 @@
             <button class="ui button headCustomBtn" style="padding: 8px 26px !important;" (click)="extractResult()" [disabled]="((twitterHandler == '') || (fromDate == '') || (toDate == ''))">Exract</button>
           </div>
         </div>
+        <!----------------------First tab------------------------->
 
-        <div class="ui segment" suiTabContent="2">Second nested tab!</div>
+        <!----------------------Second tab------------------------->
+        <div class="ui" suiTabContent="2" style="margin-top: 30px;">
+          <div class="w-100 pull-left">
+
+            <input type="text" matInput placeholder="Enter blog url" class="twitter-form-input" style="margin-left: 2%;width: 60%;" [(ngModel)]="blogUrl"/>
+
+            <button class="ui button headCustomBtn" style="padding: 8px 26px !important;float: right;" (click)="extractBlogResult()" [disabled]="(blogUrl == '')">Exract</button>
+          </div>
+        </div>
+        <!----------------------Second tab------------------------->
     </sui-tabset>
 
 

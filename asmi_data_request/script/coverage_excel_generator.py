@@ -302,6 +302,7 @@ class SFDCExcelCreator(object):
                 product_dict["Product_Type__c"] = product_dict["product"]
                 lob_name,product_type = self.get_updated_lob(product_dict)
                 # if lob_name.lower() == "security":
+                if "mrc" in temp_prod_dict: del temp_prod_dict["mrc"]
                 final_relationship_list.append(temp_prod_dict)
         except Exception as e:
             print traceback.format_exc(e)

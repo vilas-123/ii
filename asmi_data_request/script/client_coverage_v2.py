@@ -80,9 +80,9 @@ class CoverageWorker(object):
                     "search_term":query_variation})
         except Exception as e:
             print traceback.format_exc(e)
-        
     
     def asmiMapping(self,diary):
+        print ("LINKING TO ACCOUNTs")
         for index, accounts in enumerate(tqdm(diary["converted_data"])):
             try:
                 account_id = accounts.get("account_id","")
@@ -201,6 +201,15 @@ class CoverageWorker(object):
 
     def mapping_interface(self,instant,diary):
         try:
+            self.storeData({
+                "operation" : "setAsmiRequestData",
+                "collection_name" : "asmi_user_request_collection",
+                "request_type" : "update_data",
+                "user_id" : diary["user_id"],
+                "unique_id" : diary["unique_id"],
+                "update_data" : {
+                    "task_status" : "Initialized"
+                    }})
             self.asmiMapping(diary)
             self.storeData({
                 "operation" : "setAsmiRequestData",
@@ -214,9 +223,20 @@ class CoverageWorker(object):
                     "Non_SFAccounts": diary["Non_SFAccounts"],
                     "task_status" : "InProgress"
                     }})
+            self.gm_client.submit_job('asmi_data_request',json.dumps({
+                "username": diary["username"],
+                "user_id": diary["user_id"],
+                "user_specific": True,
+                "socket_id": instant["socket_id"],
+                "request_type": "status",
+                "timestamp": str(int(time.time()*1000)),
+                "email": diary["user_email"],
+                "backend_job" : True,
+                "client_name" : "client_coverage"
+            }),background = True)
+            print ("STATUS CALL SENT ON ASMI_DATA_REQUEST")
         except Exception:
             print traceback.format_exc()
-
 
     def receptionist(self,instant,diary,mongo_data):
         diary["ASMIAccounts"] = []

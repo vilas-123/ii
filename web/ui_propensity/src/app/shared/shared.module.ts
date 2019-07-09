@@ -31,6 +31,8 @@ import { UploadExcelComponent } from './components/upload-excel/upload-excel.com
 
 import { ModalComponent } from './components/modal/modal.component';
 import { ModalService } from './services/modal-service/modal.service';
+import {MatMenuModule} from '@angular/material/menu';
+import {MatButtonModule} from '@angular/material/button';
 
 
 @NgModule({
@@ -47,7 +49,9 @@ import { ModalService } from './services/modal-service/modal.service';
     NgxTypeaheadModule,
     NgSelectModule,
     PdfViewerModule,
-    ChartsModule
+    ChartsModule,
+    MatMenuModule,
+    MatButtonModule
   ],
   declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent],
   exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule],

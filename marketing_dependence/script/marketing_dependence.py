@@ -496,6 +496,7 @@ class MarketingDependence(Helper):
         instant = json.loads(gd.data)
         print ("REQUEST TYPE :",instant['request_type'])
         self.request_type[instant['request_type']](instant)
+        print "DONE WITH THE JOB"
         return ""
 
 if __name__ == "__main__":

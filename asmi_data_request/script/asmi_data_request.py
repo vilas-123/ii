@@ -139,6 +139,9 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
         print "AsmiDataRequest LOADED"
 
     def receptionist(self,instant,diary):
+        if "user_id" not in instant:
+            instant["user_id"] = "4"
+            print "user id is not coming"
         diary["upload_sheet_path"] = ""
         diary["download_sheet"] = ""
         diary["json_file"] = ""

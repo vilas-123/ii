@@ -80,9 +80,9 @@ class CoverageWorker(object):
                     "search_term":query_variation})
         except Exception as e:
             print traceback.format_exc(e)
-        
     
     def asmiMapping(self,diary):
+        print ("LINKING TO ACCOUNTs")
         for index, accounts in enumerate(tqdm(diary["converted_data"])):
             try:
                 account_id = accounts.get("account_id","")
@@ -225,9 +225,9 @@ class CoverageWorker(object):
                 "backend_job" : True,
                 "client_name" : "client_coverage"
             }),background = True)
+            print ("STATUS CALL SENT ON ASMI_DATA_REQUEST")
         except Exception:
             print traceback.format_exc()
-
 
     def receptionist(self,instant,diary,mongo_data):
         diary["ASMIAccounts"] = []

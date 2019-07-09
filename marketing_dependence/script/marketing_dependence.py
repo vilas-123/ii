@@ -478,10 +478,10 @@ class MarketingDependence(Helper):
                     temp["label"] = record['group_level_account_name']
                     temp["x"] = record.get('company_data',{}).get('no_of_4',0)
                     temp["y"] = round(record.get('company_data',{}).get('final_score',0.0),4)
-                    temp["r"] = record.get('company_data',{}).get('radius',0.0) * 1.5
+                    temp["r"] = round(record.get('company_data',{}).get('radius',0.0) * 2,4)
                     temp['tooltip'] = OrderedDict()
                     temp['tooltip']['Account Name'] = record['group_level_account_name']
-                    temp['tooltip']['Not Touched Products'] = record.get('company_data',{}).get('no_of_4',0)
+                    temp['tooltip']['No of 4\'s'] = record.get('company_data',{}).get('no_of_4',0)
                     temp['tooltip']['Marketing Dependency Index'] = round(record.get('company_data',{}).get('final_score',0.0),4)
                     temp["tooltip"]["Projection Score"] = record.get('company_data',{}).get('radius',0.0)
                     final_list.append(temp)

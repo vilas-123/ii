@@ -22,6 +22,7 @@ export class MarketingDependencyComponent implements OnInit {
   legendsArr = [];
 
   getChartDataSubscription : Subscription;
+  showLoader = true;
 
   constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService) { }
 
@@ -52,7 +53,7 @@ export class MarketingDependencyComponent implements OnInit {
       (msg: any)  => {
 
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data)){
-
+          this.legendsArr = [];
           // to generate color & legends array
           for(let i=0;i < msg.dependency_data.length; i++){
             if(i < 10){
@@ -78,7 +79,7 @@ export class MarketingDependencyComponent implements OnInit {
             obj['tooltipData'] = msg.dependency_data[i]['tooltip'];
 
             obj['legendsArr'] = [];
-            obj['legendsArr'] = this.legendsArr;
+            obj['legendsArr'] = Object.assign([],this.legendsArr);
 
             this.datasets.push(obj);
           }
@@ -247,7 +248,6 @@ export class MarketingDependencyComponent implements OnInit {
           labels: {
                 boxWidth: 10,
                 filter: function(item, chart) {
-
                 // Logic to remove a particular legend item goes here
                 return (chart['datasets'][0]['legendsArr'].indexOf(item.text) != -1);
               }
@@ -429,7 +429,7 @@ export class MarketingDependencyComponent implements OnInit {
     var ctx = el.getContext('2d');
     ctx.clip();
     chartObject = new Chart(ctx, chartOptions);
-
+    this.showLoader = false;
     this.chart = chartObject;
     this.chart.destroy();
     this.chart = new Chart(ctx, chartOptions);

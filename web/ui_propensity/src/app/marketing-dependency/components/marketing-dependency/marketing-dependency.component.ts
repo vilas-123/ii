@@ -54,6 +54,7 @@ export class MarketingDependencyComponent implements OnInit {
 
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data)){
           this.legendsArr = [];
+          this.datasets = [];
           // to generate color & legends array
           for(let i=0;i < msg.dependency_data.length; i++){
             if(i < 10){
@@ -61,6 +62,7 @@ export class MarketingDependencyComponent implements OnInit {
             }
             this.generateColorsArr();
           }
+
 
           // this.datasets = msg.dependency_data;
           for(let i=0; i<msg.dependency_data.length; i++){
@@ -249,7 +251,7 @@ export class MarketingDependencyComponent implements OnInit {
                 boxWidth: 10,
                 filter: function(item, chart) {
                 // Logic to remove a particular legend item goes here
-                return (chart['datasets'][0]['legendsArr'].indexOf(item.text) != -1);
+                return (item.text != "");
               }
             }
         },

@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { MarketingDependencyService } from '../../services/marketing-dependency.service';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-marketing-dependency',
@@ -24,7 +25,7 @@ export class MarketingDependencyComponent implements OnInit {
   getChartDataSubscription : Subscription;
   showLoader = true;
 
-  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService) { }
+  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router) { }
 
   ngOnInit() {
 
@@ -454,5 +455,8 @@ export class MarketingDependencyComponent implements OnInit {
     return "rgb(" + r + "," + g + "," + b + ",0.8)";
   };
 
-
+  //redirect to home
+  closeChart(){
+    this.router.navigate(['/']);
+  }
 }

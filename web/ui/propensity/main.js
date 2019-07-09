@@ -5934,6 +5934,7 @@ var MarketingDependencyComponent = /** @class */ (function () {
         this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(function (msg) {
             if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data)) {
                 _this.legendsArr = [];
+                _this.datasets = [];
                 // to generate color & legends array
                 for (var i = 0; i < msg.dependency_data.length; i++) {
                     if (i < 10) {
@@ -6110,7 +6111,7 @@ var MarketingDependencyComponent = /** @class */ (function () {
                         boxWidth: 10,
                         filter: function (item, chart) {
                             // Logic to remove a particular legend item goes here
-                            return (chart['datasets'][0]['legendsArr'].indexOf(item.text) != -1);
+                            return (item.text != "");
                         }
                     }
                 },
@@ -12704,7 +12705,7 @@ var TwitterComponent = /** @class */ (function () {
                 this.showTableLoader = false;
             }
             //
-            this.getTweets(true);
+            // this.getTweets(true);
             this.showTableLoader = false;
             // console.log("on end")
         }
@@ -12762,6 +12763,7 @@ var TwitterComponent = /** @class */ (function () {
             else {
                 if ((value || '').trim()) {
                     this.selectedFilters[id][parentKey][key].push(value.trim());
+                    this.recent_tweets[index]['classification_results'][parentKey][key].push(value.trim());
                     this.enableSubmit[index] = true;
                 }
             }
@@ -12806,6 +12808,7 @@ var TwitterComponent = /** @class */ (function () {
             delete this.recent_tweets[index]['classification_results'][parentKey][key];
             //check sub keys present or not for show empty input
             if (this.common.isEmpty(this.selectedFilters[id][parentKey]) && (['primary_theme', 'secondary_theme', 'objective'].indexOf(parentKey) != -1)) {
+                this.recent_tweets[index]['classification_results'][parentKey]['lob_key'] = [];
                 this.selectedFilters[id][parentKey]['lob_key'] = [];
                 this.editChip[parentKey][index] = true;
             }

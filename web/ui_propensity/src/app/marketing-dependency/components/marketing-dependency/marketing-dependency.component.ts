@@ -67,7 +67,7 @@ export class MarketingDependencyComponent implements OnInit {
             let dataObj = {};
             dataObj['x'] = msg.dependency_data[i]['x'];
             dataObj['y'] = msg.dependency_data[i]['y'];
-            dataObj['r'] = (msg.dependency_data[i]['r'] * 2);
+            dataObj['r'] = msg.dependency_data[i]['r'];
             obj['data'].push(dataObj);
 
             obj['backgroundColor'] = this.dynamicColosrArr[i];
@@ -219,8 +219,8 @@ export class MarketingDependencyComponent implements OnInit {
         responsiveAnimationDuration: 0,
         layout: {
             padding: {
-                left: 0,
-                right: 0,
+                left: 20,
+                right: 10,
                 top: 20,
                 bottom: 10
             }
@@ -228,6 +228,7 @@ export class MarketingDependencyComponent implements OnInit {
         legend: {
           position: 'right',
           display: true,
+          onClick: function(event, legendItem) {},//disable click on legend
           labels: {
                 boxWidth: 10,
                 filter: function(item, chart) {
@@ -394,15 +395,15 @@ export class MarketingDependencyComponent implements OnInit {
             scaleLabel: {
               display: true,
               labelString: 'Marketing Dependence Index'
-            }
+            },
+            ticks: {
+              max: 4,
+            },
           }],
           xAxes: [{
             scaleLabel: {
               display: true,
               labelString: 'Count of “Not Attempted” Opportunities'
-            },
-            ticks: {
-                min: -5
             }
           }]
         }

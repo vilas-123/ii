@@ -14,6 +14,7 @@ export class CommonServiceService {
   relationshipRecommendations = <any>[];
   AccReqData: any[];
   accountsTableLoader = false;
+  selectedMatrixValue = [];
 
   constructor() {
     this.opportunityPageDataStatus = [];

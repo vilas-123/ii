@@ -180,12 +180,15 @@ export class ExportContactsComponent implements OnInit {
     if(flag){
       this.setSelectedFilters();
       let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
-      this.marketingService.sendInit({"filters": newSelectedFilets, "section": "contacts", "offset": this.recordOffset});
+      let selectedMatrixValue = Object.assign([], this.common.selectedMatrixValue);
+      this.marketingService.sendInit({"accounts_view": selectedMatrixValue, "filters": newSelectedFilets, "section": "contacts", "offset": this.recordOffset});
       this.showCount = true;
       this.loaderText = "Extracting Contacts....";
     } else {
       this.loaderText = "Generating Excel....";
     }
+
+    this.common.selectedMatrixValue = [];
 
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();

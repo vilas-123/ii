@@ -542,6 +542,7 @@ export class MarketingViewComponent implements OnInit {
 
   //click on export contacts
   exportContacts(){
+    this.common.selectedMatrixValue = this.ratingArr;
     // this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": {}, "section": "contacts"});
     this.router.navigate(['/export-contacts'])
   }

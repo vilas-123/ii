@@ -60,6 +60,8 @@ var map = {
 	"./dv.js": "./node_modules/moment/locale/dv.js",
 	"./el": "./node_modules/moment/locale/el.js",
 	"./el.js": "./node_modules/moment/locale/el.js",
+	"./en-SG": "./node_modules/moment/locale/en-SG.js",
+	"./en-SG.js": "./node_modules/moment/locale/en-SG.js",
 	"./en-au": "./node_modules/moment/locale/en-au.js",
 	"./en-au.js": "./node_modules/moment/locale/en-au.js",
 	"./en-ca": "./node_modules/moment/locale/en-ca.js",
@@ -98,6 +100,8 @@ var map = {
 	"./fr.js": "./node_modules/moment/locale/fr.js",
 	"./fy": "./node_modules/moment/locale/fy.js",
 	"./fy.js": "./node_modules/moment/locale/fy.js",
+	"./ga": "./node_modules/moment/locale/ga.js",
+	"./ga.js": "./node_modules/moment/locale/ga.js",
 	"./gd": "./node_modules/moment/locale/gd.js",
 	"./gd.js": "./node_modules/moment/locale/gd.js",
 	"./gl": "./node_modules/moment/locale/gl.js",
@@ -121,6 +125,8 @@ var map = {
 	"./is": "./node_modules/moment/locale/is.js",
 	"./is.js": "./node_modules/moment/locale/is.js",
 	"./it": "./node_modules/moment/locale/it.js",
+	"./it-ch": "./node_modules/moment/locale/it-ch.js",
+	"./it-ch.js": "./node_modules/moment/locale/it-ch.js",
 	"./it.js": "./node_modules/moment/locale/it.js",
 	"./ja": "./node_modules/moment/locale/ja.js",
 	"./ja.js": "./node_modules/moment/locale/ja.js",
@@ -136,6 +142,8 @@ var map = {
 	"./kn.js": "./node_modules/moment/locale/kn.js",
 	"./ko": "./node_modules/moment/locale/ko.js",
 	"./ko.js": "./node_modules/moment/locale/ko.js",
+	"./ku": "./node_modules/moment/locale/ku.js",
+	"./ku.js": "./node_modules/moment/locale/ku.js",
 	"./ky": "./node_modules/moment/locale/ky.js",
 	"./ky.js": "./node_modules/moment/locale/ky.js",
 	"./lb": "./node_modules/moment/locale/lb.js",
@@ -1014,12 +1022,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./competitor-analysis/competitor-analysis.module */ "./src/app/competitor-analysis/competitor-analysis.module.ts");
 /* harmony import */ var _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./twitter/twitter.module */ "./src/app/twitter/twitter.module.ts");
 /* harmony import */ var _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./marketing-dependency/marketing-dependency.module */ "./src/app/marketing-dependency/marketing-dependency.module.ts");
+/* harmony import */ var _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./export-contacts/export-contacts.module */ "./src/app/export-contacts/export-contacts.module.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+
 
 
 
@@ -1066,7 +1076,8 @@ var AppModule = /** @class */ (function () {
                 _marketing_view_marketing_view_module__WEBPACK_IMPORTED_MODULE_16__["MarketingViewModule"],
                 _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__["CompetitorAnalysisModule"],
                 _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__["TwitterModule"],
-                _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__["MarketingDependencyModule"]
+                _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__["MarketingDependencyModule"],
+                _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__["ExportContactsModule"]
             ],
             providers: [],
             bootstrap: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"]]
@@ -2461,7 +2472,7 @@ module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doublin
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "WeeklyChartComponent", function() { return WeeklyChartComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
@@ -3493,6 +3504,593 @@ var CompetitorAnalysisService = /** @class */ (function () {
         __metadata("design:paramtypes", [ngx_socket_io__WEBPACK_IMPORTED_MODULE_1__["Socket"]])
     ], CompetitorAnalysisService);
     return CompetitorAnalysisService;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/export-contacts/components/export-contacts/export-contacts.component.css":
+/*!******************************************************************************************!*\
+  !*** ./src/app/export-contacts/components/export-contacts/export-contacts.component.css ***!
+  \******************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n\n.download-excel{\n  cursor: pointer;\n}\n\n.download-excel img{\n  background-color: #00000042;\n  border-radius: 50%;\n  margin-top: 6px;\n}\n\n.download-excel span{\n  margin: 3px 0 0 9px;\n  color: #333;\n  text-transform: capitalize;\n  font-size: 16px !important;\n}\n\n.table-div{\n  width: 100%;\n  overflow-x: scroll;\n}\n\n.data-not-found{\n  padding-top: 10%;\n  font-size: 25px;\n  color: #c31313;\n  text-align: center;\n}\n"
+
+/***/ }),
+
+/***/ "./src/app/export-contacts/components/export-contacts/export-contacts.component.html":
+/*!*******************************************************************************************!*\
+  !*** ./src/app/export-contacts/components/export-contacts/export-contacts.component.html ***!
+  \*******************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showExportLoader}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-right: 12px;\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [multiple]=true\n                [hideSelected]=true\n                placeholder=\"{{filters}}\"\n                (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n          </div>\n\n        </div>\n      </div>\n    </div>\n\n    <!-------------------------------------------Div for yes/no filters----------------------------------->\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showExportLoader}\">\n          <div class=\"chart-select button-select pull-left relative select-box-section\"  style=\"width: 300px;\" *ngFor=\"let button of buttonList; let i = index;\" [ngClass]=\"{'disable-filters': (buttonsObj[button].length == 0)}\">\n\n            <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"buttonsObj[button]\"\n              [virtualScroll]=\"true\"\n              [(ngModel)]=\"buttonValueList[i]\"\n              placeholder=\"{{button | removeUnderscore | titlecase  }}\"\n              (change)=\"changedButtonValue($event, button, i)\" style=\"cursor: pointer;text-transform: capitalize;\">\n\n              <ng-template ng-option-tmp let-item=\"item\">\n                <div title=\"{{item}}\">{{item}}</div>\n              </ng-template>\n            </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!--------------------------------Div for accounts-------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\" id=\"makefull\">\n      <div class=\"ui segment in h-100 dark-blue-bg full-bg in\" [ngClass]=\"{loading: showExportLoader}\" style=\"overflow: hidden;\">\n\n        <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showExportLoader && loaderText\">{{loaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n          <div class=\"ui one column grid\" >\n\n            <div class=\"column\" *ngIf=\"headings\">\n\n              <div class=\"card-header color-black head-common-padd\">\n                <span>Account Preview</span>\n                <a class=\"pull-right download-excel\" id=\"hover-eff-id\" target=\"_blank\" (click) = \"downloadExcel($event)\" *ngIf=\"showDownload\">\n                  <img src=\"assets/images/download.png\" style=\"float: left;\" /><span style=\"float: left; margin: 3px 0 0 9px;\">Download</span>\n                </a>\n\n                <div class=\"pull-right download-excel loadingcustom\" [ngClass]=\"{'loading': (showCount && !showExportLoader)}\"><span style=\"float: left; margin: 3px 10px 0 9px;\">Accounts: {{totalContactAccounts}}</span></div>\n\n                <div class=\"pull-right download-excel loadingcustom\" [ngClass]=\"{'loading': (showCount && !showExportLoader)}\"><span style=\"float: left; margin: 3px 10px 0 9px;\">Contacts: {{totalContacts}}</span></div>\n\n              </div>\n              <div class=\"table-div\" *ngIf=\"headings.length\">\n                <table class=\"ui celled table\" style=\"margin-top: 0 !important;\">\n                  <thead>\n                    <tr>\n                      <th *ngFor=\"let heading of headings\">\n                        <h5>{{heading}}</h5>\n                      </th>\n                    </tr>\n                  </thead>\n                  <tbody>\n                    <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                      <td *ngFor=\"let heading of headings\" >\n                        {{item1[heading]}}\n                      </td>\n                    </tr>\n                  </tbody>\n                </table>\n              </div>\n\n              <div *ngIf=\"!headings.length && !showExportLoader\" class=\"data-not-found\">\n                No contacts found!!!\n              </div>\n\n              <div class=\"ui pagination menu pull-right\" *ngIf=\"paginationArray.length\">\n                <a class=\"item\" (click)=\"setPagination('prev')\" [ngStyle]=\"(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret left icon\"></i></a>\n                <a *ngFor=\"let item of paginationArray; let pointIndex=index\" class=\"{{item.class}}\" (click)=\"changePage(item, pointIndex)\">{{item.name}}</a>\n\n                <a class=\"item\" (click)=\"setPagination('next')\" [ngStyle]=\"(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret right icon\"></i></a>\n                <!-- <div class=\"disabled item\">\n                  ...\n                </div>\n                <a class=\"item\">\n                  10\n                </a>\n                <a class=\"item\">\n                  11\n                </a>\n                <a class=\"item\">\n                  12\n                </a> -->\n              </div>\n\n            </div>\n\n          </div>\n\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+
+/***/ }),
+
+/***/ "./src/app/export-contacts/components/export-contacts/export-contacts.component.ts":
+/*!*****************************************************************************************!*\
+  !*** ./src/app/export-contacts/components/export-contacts/export-contacts.component.ts ***!
+  \*****************************************************************************************/
+/*! exports provided: ExportContactsComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ExportContactsComponent", function() { return ExportContactsComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _marketing_view_services_marketingService_marketing_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../marketing-view/services/marketingService/marketing.service */ "./src/app/marketing-view/services/marketingService/marketing.service.ts");
+/* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+var ExportContactsComponent = /** @class */ (function () {
+    function ExportContactsComponent(marketingService, common) {
+        this.marketingService = marketingService;
+        this.common = common;
+        this.showExportLoader = true;
+        this.filterList = [];
+        this.headings = [];
+        this.accountsData = [];
+        this.fitersObj = {};
+        this.selectedFilters = {};
+        this.filterValueList = [];
+        this.filtersData = {};
+        this.showClearFilter = false;
+        this.buttonList = [];
+        this.buttonValueList = [];
+        this.buttonsObj = {};
+        this.selectedButtons = {};
+        this.showCount = true;
+        this.totalContactAccounts = 0;
+        this.totalContacts = 0;
+        this.showDownload = false;
+        this.loaderText = "";
+        //classes & data for pagination
+        this.activeClassForPagination = "item active";
+        this.classForPagination = "item";
+        this.paginationArray = [];
+        this.showNumbers = 4;
+        this.pageNumber = 1;
+        this.checkPaginationFlag = "";
+        this.disableNextArrow = false;
+        this.disablePrevArrow = false;
+        this.recordCount = 0;
+        this.recordOffset = 0;
+        this.recordLimit = 10;
+    }
+    ExportContactsComponent.prototype.ngOnInit = function () {
+        this.showCount = true;
+        this.totalContactAccounts = 0;
+        this.totalContacts = 0;
+        this.winHT = window.innerHeight;
+        this.winWT = window.innerWidth;
+        this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
+        if (this.winWT <= 768) {
+            this.headSpace = this.headerHt + 30;
+        }
+        else {
+            this.headSpace = this.headerHt;
+        }
+        this.filtericon = 'assets/images/filter-icon.svg';
+        this.getTableData(true);
+    };
+    //create filters
+    ExportContactsComponent.prototype.createFilters = function (data) {
+        var filters = [];
+        var cnt = 0;
+        for (var subrow in data) {
+            filters.push(subrow);
+        }
+        this.filterList = Object.assign([], filters);
+        this.fitersObj = data;
+        if (!this.common.isEmpty(this.selectedFilters)) {
+            for (var subrow in this.selectedFilters) {
+                var value = this.selectedFilters[subrow];
+                var index = this.filterList.indexOf(subrow);
+                if (index !== -1 && !this.common.isEmpty(value)) {
+                    this.filterValueList[index] = value;
+                }
+                else {
+                    //if no one selected filter for dropdown then push by default 'all'
+                    if (data[this.filterList[index]]) {
+                        if (this.common.isEmpty(this.filterValueList[index])) {
+                            this.filterValueList[index] = [];
+                        }
+                    }
+                }
+            }
+        }
+        else {
+            //set all for filters
+            if (!this.common.isEmpty(data)) {
+                for (var i = 0; i < this.filterList.length; i++) {
+                    if (this.common.isEmpty(this.filterValueList[i])) {
+                        this.filterValueList[i] = [];
+                    }
+                }
+            }
+        }
+    };
+    //when filter value changed
+    ExportContactsComponent.prototype.changedMainValue = function (value, filterValue, i) {
+        //for disable exxport excel link
+        // console.log("changed value", value, filterValue, i, this.filterValueList);
+        this.filterValueList[i] = value;
+        this.showExportLoader = true;
+        this.setFilterValues();
+        this.resetPagination();
+        // console.log("selected filters", this.selectedFilters);
+        this.showHideClearFilters();
+        this.getTableData(true);
+    };
+    //set filters
+    ExportContactsComponent.prototype.setFilterValues = function () {
+        var _this = this;
+        this.selectedFilters = {};
+        if (!this.common.isEmpty(this.filtersData)) {
+            var allFilters = this.filtersData;
+            var index = 0;
+            var _loop_1 = function (key) {
+                if (!this_1.common.isEmpty(this_1.filterValueList[index])) {
+                    this_1.filterValueList[index].forEach(function (variable) {
+                        if (_this.common.isEmpty(_this.selectedFilters[key])) {
+                            _this.selectedFilters[key] = [];
+                        }
+                        _this.selectedFilters[key].push(variable);
+                    });
+                }
+                else {
+                    //pushed all by default for filter value
+                    if (this_1.common.isEmpty(this_1.filterValueList[index])) {
+                        this_1.filterValueList[index] = [];
+                    }
+                    // this.filterValueList[index].push('All');
+                }
+                index++;
+            };
+            var this_1 = this;
+            for (var key in allFilters) {
+                _loop_1(key);
+            }
+        }
+    };
+    //show or hide clear filters button
+    ExportContactsComponent.prototype.showHideClearFilters = function () {
+        var _this = this;
+        var totalFilters = 0;
+        for (var key in this.selectedButtons) {
+            if (this.selectedButtons[key] != "") {
+                totalFilters++;
+            }
+        }
+        this.filterValueList.forEach(function (element) {
+            if (!_this.common.isEmpty(element) && element.length) {
+                totalFilters++;
+            }
+        });
+        this.showClearFilter = (totalFilters) ? true : false;
+    };
+    //get table data
+    ExportContactsComponent.prototype.getTableData = function (flag) {
+        var _this = this;
+        if (flag) {
+            this.setSelectedFilters();
+            var newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+            this.marketingService.sendInit({ "filters": newSelectedFilets, "section": "contacts", "offset": this.recordOffset });
+            this.showCount = true;
+            this.loaderText = "Extracting Contacts....";
+        }
+        else {
+            this.loaderText = "Generating Excel....";
+        }
+        if (this.getMarketingSubscription) {
+            this.getMarketingSubscription.unsubscribe();
+        }
+        this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(function (msg) {
+            _this.showExportLoader = false;
+            _this.showCount = false;
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.marketing_view_data)) {
+                var data = msg.marketing_view_data;
+                if (!_this.common.isEmpty(data.contacts_view) && !_this.common.isEmpty(data.contacts_view.contacts)) {
+                    _this.showDownload = true;
+                    //get total count
+                    _this.recordCount = (data.contacts_view.total_count) ? data.contacts_view.total_count : 0;
+                    //generate headers for table
+                    _this.headings = Object.assign([], Object.keys(data.contacts_view.contacts[0]));
+                    //assign data
+                    _this.accountsData = Object.assign([], data.contacts_view.contacts);
+                }
+                else {
+                    _this.showDownload = false;
+                    _this.recordCount = 0;
+                    _this.headings = [];
+                    _this.accountsData = [];
+                }
+                //create filters
+                if (!_this.common.isEmpty(data.filters)) {
+                    _this.filtersData = Object.assign({}, data.filters);
+                    _this.createFilters(data.filters);
+                }
+                if (!_this.common.isEmpty(data.selected_filters)) {
+                    _this.createButtonList(data.selected_filters);
+                    //create yes/no buttons
+                    _this.createButtons(data.selected_filters);
+                }
+                //download excel
+                if (!_this.common.isEmpty(data.excel_path) && !flag) {
+                    var file_link = data.excel_path;
+                    window.open(file_link, '_blank');
+                }
+                //get count
+                if (!_this.common.isEmpty(data.count_dist)) {
+                    _this.totalContactAccounts = (data.count_dist.accounts) ? data.count_dist.accounts : 0;
+                    _this.totalContacts = (data.count_dist.contacts) ? data.count_dist.contacts : 0;
+                }
+                //add pagination
+                _this.createPagination();
+            }
+        });
+    };
+    //clear filters
+    ExportContactsComponent.prototype.clearFilters = function () {
+        //get filter keys
+        var keys = Object.keys(this.selectedFilters);
+        var i = 0;
+        for (var key in this.selectedButtons) {
+            this.selectedButtons[key] = "";
+            i++;
+        }
+        //set all for filters
+        if (!this.common.isEmpty(this.buttonList)) {
+            for (var i_1 = 0; i_1 < this.buttonList.length; i_1++) {
+                this.buttonValueList[i_1] = 'all';
+            }
+        }
+        this.selectedFilters = {};
+        this.filterValueList = [];
+        this.showExportLoader = true;
+        this.getTableData(true);
+        this.resetPagination();
+        this.showClearFilter = false;
+    };
+    //download excel
+    ExportContactsComponent.prototype.downloadExcel = function (e) {
+        this.showExportLoader = true;
+        var newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+        this.marketingService.sendInit({ "filters": newSelectedFilets, "export": true, "section": "contacts" });
+        this.getTableData(false);
+    };
+    ExportContactsComponent.prototype.resetPagination = function () {
+        this.recordOffset = 0;
+        this.pageNumber = 1;
+        this.paginationArray = [];
+    };
+    ExportContactsComponent.prototype.createPagination = function () {
+        var last_item = this.setPaginationSpan();
+        this.paginationArray = [];
+        // this.checkPaginationFlag = "";
+        if (this.recordCount) {
+            var j = last_item;
+            for (var i = 0; ((i < Math.ceil(this.recordCount / this.recordLimit)) && j <= Math.ceil(this.recordCount / this.recordLimit)); i++) {
+                if (i == 0 || (i % this.showNumbers != 0)) {
+                    var obj = { "name": j };
+                    if (j == this.pageNumber && (this.checkPaginationFlag == "" || this.checkPaginationFlag == "next")) {
+                        obj['class'] = this.activeClassForPagination;
+                    }
+                    else {
+                        obj['class'] = this.classForPagination;
+                    }
+                    this.paginationArray.push(obj);
+                    j++;
+                }
+                else {
+                    break;
+                }
+            }
+            //add active for last page when click on prev button
+            if (this.checkPaginationFlag == "prev") {
+                this.paginationArray[this.paginationArray.length - 1].class = this.activeClassForPagination;
+            }
+            //disable next arrow key
+            if (j > Math.ceil(this.recordCount / this.recordLimit)) {
+                this.disableNextArrow = true;
+            }
+            else {
+                this.disableNextArrow = false;
+            }
+            //disable previous arrow key
+            if (j <= (this.showNumbers + 1)) {
+                this.disablePrevArrow = true;
+            }
+            else {
+                this.disablePrevArrow = false;
+            }
+        }
+        this.checkPaginationFlag = "";
+    };
+    //change page number
+    ExportContactsComponent.prototype.changePage = function (item, index) {
+        this.showExportLoader = true;
+        index = parseInt(index);
+        if (!this.common.isEmpty(this.paginationArray)) {
+            for (var i = 0; i < this.paginationArray.length; i++) {
+                if (i == index) {
+                    this.paginationArray[i]['class'] = this.activeClassForPagination;
+                }
+                else {
+                    this.paginationArray[i]['class'] = this.classForPagination;
+                }
+            }
+        }
+        this.pageNumber = item.name;
+        this.recordOffset = (this.pageNumber == 1) ? 0 : ((this.pageNumber - 1) * this.recordLimit);
+        this.getTableData(true);
+    };
+    //set previous next
+    ExportContactsComponent.prototype.setPagination = function (flag) {
+        this.showExportLoader = true;
+        this.checkPaginationFlag = flag;
+        this.pageNumber = this.setPaginationSpan();
+        if (flag == "prev") {
+            this.recordOffset = (this.paginationArray[0].name - 2) * this.recordLimit;
+        }
+        else {
+            this.recordOffset = (this.pageNumber == 1) ? 0 : ((this.pageNumber - 1) * this.recordLimit);
+        }
+        this.getTableData(true);
+    };
+    ExportContactsComponent.prototype.setPaginationSpan = function () {
+        var last_item = 1;
+        if (this.checkPaginationFlag != "prev" && this.checkPaginationFlag != "next") {
+            return this.paginationArray[0] ? this.paginationArray[0].name : 1;
+        }
+        if (!this.common.isEmpty(this.paginationArray)) {
+            if (this.checkPaginationFlag == "next") {
+                last_item = this.paginationArray[this.paginationArray.length - 1].name + 1;
+            }
+            else {
+                last_item = this.paginationArray[0].name;
+                if (last_item > this.showNumbers) {
+                    last_item = last_item - this.showNumbers;
+                }
+                else {
+                }
+            }
+        }
+        return last_item;
+    };
+    //create filters
+    ExportContactsComponent.prototype.createButtonList = function (data) {
+        var filters = [];
+        var cnt = 0;
+        for (var subrow in data) {
+            if (typeof data[subrow] == "string") {
+                filters.push(subrow);
+            }
+        }
+        this.buttonList = Object.assign([], filters);
+        this.buttonsObj = Object.assign({}, data);
+        for (var subrow in data) {
+            this.buttonsObj[subrow] = ['all', 'yes', 'no'];
+        }
+        if (!this.common.isEmpty(this.selectedButtons)) {
+            for (var subrow in this.selectedButtons) {
+                var value = this.selectedButtons[subrow];
+                var index = this.buttonList.indexOf(subrow);
+                if (index !== -1 && !this.common.isEmpty(value)) {
+                    this.buttonValueList[index] = value;
+                }
+                else {
+                    //if no one selected filter for dropdown then push by default 'all'
+                    if (data[this.buttonList[index]]) {
+                        if (this.common.isEmpty(this.buttonValueList[index])) {
+                            this.buttonValueList[index] = [];
+                        }
+                        // this.filterValueList[index].push(data[this.filterList[index]][0]);
+                    }
+                }
+            }
+        }
+        else {
+            //set all for filters
+            if (!this.common.isEmpty(data)) {
+                for (var i = 0; i < this.buttonList.length; i++) {
+                    this.buttonValueList[i] = 'all';
+                    // this.filterValueList[i].push(data[this.filterList[i]][0]);
+                }
+            }
+        }
+    };
+    //change main value of filters
+    ExportContactsComponent.prototype.changedButtonValue = function (value, filterValue, i) {
+        this.buttonValueList[i] = value;
+        this.buttonAction(i, value);
+    };
+    //button click
+    ExportContactsComponent.prototype.buttonAction = function (i, value) {
+        this.showExportLoader = true;
+        var selectedButton = Object.keys(this.selectedButtons)[i];
+        console.log("hfff", this.selectedButtons);
+        if (value && value != 'all') {
+            this.selectedButtons[selectedButton] = value;
+        }
+        else {
+            this.selectedButtons[selectedButton] = "";
+        }
+        console.log("ggg", selectedButton);
+        this.showHideClearFilters();
+        this.getTableData(true);
+    };
+    ExportContactsComponent.prototype.setSelectedFilters = function () {
+        var _this = this;
+        var index = 0;
+        this.filterList.forEach(function (element) {
+            if (_this.common.isEmpty(_this.selectedFilters[element])) {
+                _this.selectedFilters[element] = [];
+            }
+            _this.selectedFilters[element] = _this.filterValueList[index];
+            index++;
+        });
+    };
+    //create yes/no buttons
+    ExportContactsComponent.prototype.createButtons = function (data) {
+        this.selectedButtons = {};
+        if (!this.common.isEmpty(data)) {
+            var i = 0;
+            for (var key in data) {
+                if (typeof data[key] == "string") {
+                    this.selectedButtons[key] = data[key];
+                    i++;
+                }
+            }
+        }
+    };
+    ExportContactsComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-export-contacts',
+            template: __webpack_require__(/*! ./export-contacts.component.html */ "./src/app/export-contacts/components/export-contacts/export-contacts.component.html"),
+            styles: [__webpack_require__(/*! ./export-contacts.component.css */ "./src/app/export-contacts/components/export-contacts/export-contacts.component.css")]
+        }),
+        __metadata("design:paramtypes", [_marketing_view_services_marketingService_marketing_service__WEBPACK_IMPORTED_MODULE_1__["MarketingService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"]])
+    ], ExportContactsComponent);
+    return ExportContactsComponent;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/export-contacts/export-contacts-routing.module.ts":
+/*!*******************************************************************!*\
+  !*** ./src/app/export-contacts/export-contacts-routing.module.ts ***!
+  \*******************************************************************/
+/*! exports provided: ExportContactsRoutingModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ExportContactsRoutingModule", function() { return ExportContactsRoutingModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _components_export_contacts_export_contacts_component__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/export-contacts/export-contacts.component */ "./src/app/export-contacts/components/export-contacts/export-contacts.component.ts");
+/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+
+var routes = [
+    { path: "export-contacts", component: _components_export_contacts_export_contacts_component__WEBPACK_IMPORTED_MODULE_2__["ExportContactsComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
+];
+var ExportContactsRoutingModule = /** @class */ (function () {
+    function ExportContactsRoutingModule() {
+    }
+    ExportContactsRoutingModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _angular_router__WEBPACK_IMPORTED_MODULE_4__["RouterModule"].forRoot(routes, { useHash: true })
+            ],
+            declarations: []
+        })
+    ], ExportContactsRoutingModule);
+    return ExportContactsRoutingModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/export-contacts/export-contacts.module.ts":
+/*!***********************************************************!*\
+  !*** ./src/app/export-contacts/export-contacts.module.ts ***!
+  \***********************************************************/
+/*! exports provided: ExportContactsModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ExportContactsModule", function() { return ExportContactsModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _export_contacts_routing_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./export-contacts-routing.module */ "./src/app/export-contacts/export-contacts-routing.module.ts");
+/* harmony import */ var _components_export_contacts_export_contacts_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/export-contacts/export-contacts.component */ "./src/app/export-contacts/components/export-contacts/export-contacts.component.ts");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
+/* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
+/* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
+/* harmony import */ var _shared_shared_module__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../shared/shared.module */ "./src/app/shared/shared.module.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+
+
+
+
+var ExportContactsModule = /** @class */ (function () {
+    function ExportContactsModule() {
+    }
+    ExportContactsModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _export_contacts_routing_module__WEBPACK_IMPORTED_MODULE_2__["ExportContactsRoutingModule"],
+                _angular_forms__WEBPACK_IMPORTED_MODULE_4__["FormsModule"],
+                ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_5__["SuiModule"],
+                _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_6__["NgSelectModule"],
+                _shared_shared_module__WEBPACK_IMPORTED_MODULE_7__["SharedModule"]
+            ],
+            declarations: [_components_export_contacts_export_contacts_component__WEBPACK_IMPORTED_MODULE_3__["ExportContactsComponent"]]
+        })
+    ], ExportContactsModule);
+    return ExportContactsModule;
 }());
 
 
@@ -5883,7 +6481,7 @@ module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MarketingDependencyComponent", function() { return MarketingDependencyComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/marketing-dependency.service */ "./src/app/marketing-dependency/services/marketing-dependency.service.ts");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
@@ -6456,7 +7054,7 @@ var MarketingDependencyService = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ".account-file-download{\n  margin-right: 40px !important;\n  margin-top: -4px !important;\n}\n\n/* .filter-label{\n  color: #fff;\n  margin-right: 10px;\n} */\n\n/* The filter-label */\n\n.filter-label {\n  /* display: block; */\n  position: relative;\n  padding-left: 27px;\n  padding-right: 20px;\n  /* margin-bottom: 12px; */\n  cursor: pointer;\n  /* font-size: 22px; */\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  color: #fff;\n}\n\n/* Hide the browser's default checkbox */\n\n.filter-label input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  /* height: 0;\n  width: 0; */\n}\n\n/* Create a custom checkbox */\n\n.checkmark {\n  position: absolute;\n  top: 1px;\n  left: 0;\n  height: 17px;\n  width: 17px;\n  background-color: #eee;\n  border: 1px solid #d4d4d5;\n  border-radius: .21428571rem;\n}\n\n/* On mouse-over, add a grey background color */\n\n.filter-label:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n\n/* When the checkbox is checked, add a blue background */\n\n.filter-label input:checked ~ .checkmark {\n  background-color: #32b768;\n}\n\n/* Create the checkmark/indicator (hidden when not checked) */\n\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n\n/* Show the checkmark when checked */\n\n.filter-label input:checked ~ .checkmark:after {\n  display: block;\n}\n\n/* Style the checkmark/indicator */\n\n.filter-label .checkmark:after {\n  left: 5px;\n  top: 1px;\n  width: 5px;\n  height: 10px;\n  border: solid white;\n  border-width: 0 2px 2px 0;\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n}\n\n.filter-buttons{\n  /* border: 1px solid #c0c8dc !important;\n  color: #c0c8dc !important;\n  margin-bottom: 6px;\n  cursor: pointer;\n  display: inline-block !important;\n  min-height: 1em;\n  outline: 0;\n  text-transform: none;\n  text-shadow: none;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  will-change: '';\n  -webkit-tap-highlight-color: transparent;\n  transition: all .3s ease-in-out;\n  padding: 8px 20px !important;\n  font-size: 12px !important;\n  font-weight: 400 !important;\n  border-radius: 4px !important;\n  width: auto; */\n  margin-right: 10px;\n}\n\n.download-excel{\n  border: none !important;\n  background-color: transparent !important;\n  margin-right: 8px !important;\n  font-weight: 400;\n  cursor: pointer;\n  font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;\n  line-height: 1em;\n  font-size: 1rem !important;\n  margin-top: -6px;\n  padding: 10px 7px;\n  color: #fff;\n}\n\n.disable-download{\n  color: #ffffff7a;\n  cursor: auto;\n  pointer-events: none;\n}\n\na.disabled {\n   pointer-events: none;\n   cursor: default;\n}\n\n.disable-download-img{\n  opacity:0.4;\n}\n\n.disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n"
+module.exports = ".account-file-download{\n  margin-right: 40px !important;\n  margin-top: -4px !important;\n}\n\n/* .filter-label{\n  color: #fff;\n  margin-right: 10px;\n} */\n\n/* The filter-label */\n\n.filter-label {\n  /* display: block; */\n  position: relative;\n  padding-left: 27px;\n  padding-right: 20px;\n  /* margin-bottom: 12px; */\n  cursor: pointer;\n  /* font-size: 22px; */\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  color: #fff;\n}\n\n/* Hide the browser's default checkbox */\n\n.filter-label input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  /* height: 0;\n  width: 0; */\n}\n\n/* Create a custom checkbox */\n\n.checkmark {\n  position: absolute;\n  top: 1px;\n  left: 0;\n  height: 17px;\n  width: 17px;\n  background-color: #eee;\n  border: 1px solid #d4d4d5;\n  border-radius: .21428571rem;\n}\n\n/* On mouse-over, add a grey background color */\n\n.filter-label:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n\n/* When the checkbox is checked, add a blue background */\n\n.filter-label input:checked ~ .checkmark {\n  background-color: #32b768;\n}\n\n/* Create the checkmark/indicator (hidden when not checked) */\n\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n\n/* Show the checkmark when checked */\n\n.filter-label input:checked ~ .checkmark:after {\n  display: block;\n}\n\n/* Style the checkmark/indicator */\n\n.filter-label .checkmark:after {\n  left: 5px;\n  top: 1px;\n  width: 5px;\n  height: 10px;\n  border: solid white;\n  border-width: 0 2px 2px 0;\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n}\n\n.filter-buttons{\n  /* border: 1px solid #c0c8dc !important;\n  color: #c0c8dc !important;\n  margin-bottom: 6px;\n  cursor: pointer;\n  display: inline-block !important;\n  min-height: 1em;\n  outline: 0;\n  text-transform: none;\n  text-shadow: none;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  will-change: '';\n  -webkit-tap-highlight-color: transparent;\n  transition: all .3s ease-in-out;\n  padding: 8px 20px !important;\n  font-size: 12px !important;\n  font-weight: 400 !important;\n  border-radius: 4px !important;\n  width: auto; */\n  margin-right: 10px;\n}\n\n.download-excel{\n  border: none;\n  background-color: transparent !important;\n  margin-right: 8px !important;\n  font-weight: 400;\n  cursor: pointer;\n  font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;\n  line-height: 1em;\n  font-size: 1rem !important;\n  /* margin-top: -6px; */\n  padding: 8px 7px;\n  color: #fff;\n  position: relative;\n}\n\n.disable-download{\n  color: #ffffff7a;\n  cursor: auto;\n  pointer-events: none;\n  border: 1px solid #ffffff7a !important;\n}\n\n.download-excel-button{\n  border-radius: 2px;\n  border: 1px solid rgba(255, 255, 255, 0.69);\n  padding: 8px;\n  margin-top: 0px;\n}\n\na.disabled {\n   pointer-events: none;\n   cursor: default;\n}\n\n.disable-download-img{\n  opacity:0.4;\n}\n\n.disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n\n.download-excel.loading.loadingcustom:before {\n  position: absolute;\n  content: '';\n  top: 0;\n  left: 0;\n  background: rgba(255, 255, 255, 0.43);\n  width: 100%;\n  height: 100%;\n  border-radius: .28571429rem;\n  z-index: 100;\n}\n\n.download-excel.loading.loadingcustom:after {\n    border-color: #9ca0be rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) !important;\n}\n\n.download-excel.no-segmentstyle.loading::before{\n    background: linear-gradient(to left, rgba(38, 45, 125, 0.82), rgba(92, 54, 141, 0.82)) !important;\n}\n\n.download-excel.loading:after{\n  border-color: #fff1f1 rgba(0,0,0,.25) rgba(0,0,0,.25) rgba(0,0,0,.25) !important;\n  position: absolute;\n  content: '';\n  top: 50%;\n  left: 50%;\n  margin: -13px 0 0 -13px;\n  width: 2em;\n  height: 2em;\n  -webkit-animation: segment-spin 0.6s linear;\n          animation: segment-spin 0.6s linear;\n  webkit-animation: segment-spin 0.6s linear;\n  border-radius: 500rem;\n  border-style: solid;\n  border-width: .2em;\n  box-shadow: 0 0 0 1px transparent;\n  visibility: visible;\n  z-index: 101;\n  -webkit-animation-iteration-count: infinite;\n          animation-iteration-count: infinite;\n  webkit-animation-iteration-count: infinite;\n}\n\n.export-contacts{\n  margin-top: 0px !important;\n}\n\n.disableChart{\n  pointer-events: none;\n  cursor: pointer;\n}\n"
 
 /***/ }),
 
@@ -6467,7 +7065,7 @@ module.exports = ".account-file-download{\n  margin-right: 40px !important;\n  m
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-bottom: 0px !important;width: 166px\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n\n\n                <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                  [virtualScroll]=\"true\"\n                  [(ngModel)]=\"filterValueList[i]\"\n                  [multiple]=true\n                  [hideSelected]=true\n                  placeholder=\"{{filters | removeUnderscore  }}\"\n                  (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                  <!---tooltip------->\n                  <ng-template ng-option-tmp let-item=\"item\">\n                    <div title=\"{{item}}\">{{item}}</div>\n                  </ng-template>\n                </ng-select>\n\n              </div>\n\n\n\n        </div>\n\n      </div>\n    </div>\n\n    <!-------------------------------------------Div for yes/no filters----------------------------------->\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\" style=\"z-index: 9\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <!-- <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n          <label class=\"filter-label\" *ngFor=\"let button of buttons; let i=index;\">{{button | removeUnderscore | titlecase }}\n            <input type=\"checkbox\" [checked]='(selectedButtons.button == \"yes\") ? \"checked\" : null' (click)=\"buttonAction(i)\" id=\"filter_button_{{i}}\">\n            <span class=\"checkmark\" [ngStyle]=\"buttonStyleArr[i]\"></span>\n          </label>\n\n        </div> -->\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n          <div class=\"chart-select button-select pull-left relative select-box-section\"  style=\"margin-bottom: 0px !important;width: 300px\" *ngFor=\"let button of buttonList; let i = index;\" [ngClass]=\"{'disable-filters': (buttonsObj[button].length == 0)}\">\n\n            <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"buttonsObj[button]\"\n              [virtualScroll]=\"true\"\n              [(ngModel)]=\"buttonValueList[i]\"\n              placeholder=\"{{button | removeUnderscore | titlecase  }}\"\n              (change)=\"changedButtonValue($event, button, i)\" style=\"cursor: pointer;text-transform: capitalize;\">\n              <!---tooltip------->\n              <ng-template ng-option-tmp let-item=\"item\">\n                <div title=\"{{item}}\">{{item}}</div>\n              </ng-template>\n            </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!-----------------------------Div for chart--------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\" id=\"custom-padd\" style=\"overflow:hidden\" *ngIf=\"showChart\">\n      <div class=\"ui segment in h-100 dark-blue-bg full-bg\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\" style=\"z-index: 1;\">\n\n        <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showMarketingLoader && exportLoaderText\">{{exportLoaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n            <div class=\"card-header color-fff head-common-padd\" style=\"padding-bottom: 10px;\">\n              <span>Focus Account List</span>\n              <a class=\"pull-right download-excel\" id=\"hover-eff-id\" target=\"_blank\" [ngClass]=\"{'disable-download': disableDownload}\" (click) = \"downloadExcel($event)\">\n                <div><img src=\"assets/images/download.png\" style=\"float: left;\" [ngClass]=\"{'disable-download-img': disableDownload}\"/><span style=\"float: left; margin: 3px 0 0 9px;\">Export Excel</span></div>\n              </a>\n            </div>\n            <div class=\"propensity-chart-section\">\n                <!-- <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\" (disableExcelDownloadLink) = \"disableDownloadLink($event)\"></app-propensity-chart> -->\n\n                <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\"></app-propensity-chart>\n            </div>\n\n        </div>\n      </div>\n    </div>\n\n    <!--------------------------------Div for accounts-------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" *ngIf=\"showAccountsTable\" style=\"height:auto;max-height: 450px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:hidden; overflow-y: scroll;\" (scroll)=\"(!showTableLoader) ? onScroll($event) : ''\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\">\n\n        <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showMarketingLoader && exportLoaderText\">{{exportLoaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" (click)=\"showChartData($event);\">&times;</div>\n\n          <div class=\"ui one column grid\" >\n\n            <div class=\"column\">\n\n              <div class=\"card-header color-black head-common-padd\">\n                <span>Account Preview</span>\n                <!-- <a *ngIf=\"file_link\" href=\"{{file_link}}\" class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\">\n                  <i class=\"download icon\"></i>\n                </a> -->\n\n                <a class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\" (click)=\"downloadExcel($event)\">\n                  <i class=\"download icon\"></i>\n                </a>\n              </div>\n\n              <table class=\"ui celled table\" style=\"margin-top: 0 !important;\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let heading of headings\">\n                      <h5>{{heading | removeUnderscore}}</h5>\n                    </th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                    <td *ngFor=\"let heading of headings\" >\n                      {{item1[heading]}}\n                    </td>\n                  </tr>\n\n                  <tr *ngIf=\"showTableLoader\">\n                    <td rowspan=\"5\" [attr.colspan]=\"headings.length\" style=\"text-align:center;\" *ngIf=\"showTableLoader\">\n                      <img src=\"assets/images/Spinner-1s-200px.gif\" width=\"60px\" *ngIf=\"showTableLoader\">\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n\n          </div>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-right: 12px;\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n\n\n                <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                  [virtualScroll]=\"true\"\n                  [(ngModel)]=\"filterValueList[i]\"\n                  [multiple]=true\n                  [hideSelected]=true\n                  placeholder=\"{{filters | removeUnderscore  }}\"\n                  (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                  <!---tooltip------->\n                  <ng-template ng-option-tmp let-item=\"item\">\n                    <div title=\"{{item}}\">{{item}}</div>\n                  </ng-template>\n                </ng-select>\n\n              </div>\n\n\n\n        </div>\n\n      </div>\n    </div>\n\n    <!-------------------------------------------Div for yes/no filters----------------------------------->\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\" style=\"z-index: 9\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <!-- <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n          <label class=\"filter-label\" *ngFor=\"let button of buttons; let i=index;\">{{button | removeUnderscore | titlecase }}\n            <input type=\"checkbox\" [checked]='(selectedButtons.button == \"yes\") ? \"checked\" : null' (click)=\"buttonAction(i)\" id=\"filter_button_{{i}}\">\n            <span class=\"checkmark\" [ngStyle]=\"buttonStyleArr[i]\"></span>\n          </label>\n\n        </div> -->\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n          <div class=\"chart-select button-select pull-left relative select-box-section\"  style=\"margin-bottom: 0px !important;width: 300px\" *ngFor=\"let button of buttonList; let i = index;\" [ngClass]=\"{'disable-filters': (buttonsObj[button].length == 0)}\">\n\n            <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"buttonsObj[button]\"\n              [virtualScroll]=\"true\"\n              [(ngModel)]=\"buttonValueList[i]\"\n              placeholder=\"{{button | removeUnderscore | titlecase  }}\"\n              (change)=\"changedButtonValue($event, button, i)\" style=\"cursor: pointer;text-transform: capitalize;\">\n              <!---tooltip------->\n              <ng-template ng-option-tmp let-item=\"item\">\n                <div title=\"{{item}}\">{{item}}</div>\n              </ng-template>\n            </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!-----------------------------Div for chart--------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\" id=\"custom-padd\" style=\"overflow:hidden\" *ngIf=\"showChart\">\n      <div class=\"ui segment in h-100 dark-blue-bg full-bg\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\" style=\"z-index: 1;\">\n\n        <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showMarketingLoader && exportLoaderText\">{{exportLoaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n            <div class=\"card-header color-fff head-common-padd\" style=\"padding-bottom: 10px;\">\n              <span>Focus Account List</span>\n              <a class=\"pull-right download-excel download-excel-button\" id=\"hover-eff-id\" target=\"_blank\" [ngClass]=\"{'disable-download': disableDownload}\" (click) = \"downloadExcel($event)\">\n                <div>\n                  <!-- <img src=\"assets/images/download.png\" style=\"float: left;\" [ngClass]=\"{'disable-download-img': disableDownload}\"/> -->\n                  <!-- <span style=\"float: left; margin: 3px 0 0 9px;\">Export Accounts</span> -->\n                  Export Accounts\n                </div>\n              </a>\n              <div class=\"ui button headCustomBtn pull-right export-contacts\" [ngClass]=\"{'disable-download': (totalContacts <= 0 || showCount)}\" (click)=\"exportContacts()\">Export Contacts</div>\n\n              <div class=\"pull-right download-excel loadingcustom\" [ngClass]=\"{'loading': (showCount && !showMarketingLoader)}\"><span style=\"float: left; margin: 3px 0 0 9px;\">Accounts: {{totalContactAccounts}}</span></div>\n\n              <div class=\"pull-right download-excel loadingcustom\" [ngClass]=\"{'loading': (showCount && !showMarketingLoader)}\"><span style=\"float: left; margin: 3px 0 0 9px;\">Contacts: {{totalContacts}}</span></div>\n            </div>\n            <div class=\"propensity-chart-section\" [ngClass]=\"{'disableChart': showCount}\">\n                <!-- <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\" (disableExcelDownloadLink) = \"disableDownloadLink($event)\"></app-propensity-chart> -->\n\n                <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\"></app-propensity-chart>\n            </div>\n\n        </div>\n      </div>\n    </div>\n\n    <!--------------------------------Div for accounts-------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" *ngIf=\"showAccountsTable\" style=\"height:auto;max-height: 450px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:hidden; overflow-y: scroll;\" (scroll)=\"(!showTableLoader) ? onScroll($event) : ''\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\">\n\n        <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showMarketingLoader && exportLoaderText\">{{exportLoaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" (click)=\"showChartData($event);\">&times;</div>\n\n          <div class=\"ui one column grid\" >\n\n            <div class=\"column\">\n\n              <div class=\"card-header color-black head-common-padd\">\n                <span>Account Preview</span>\n                <!-- <a *ngIf=\"file_link\" href=\"{{file_link}}\" class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\">\n                  <i class=\"download icon\"></i>\n                </a> -->\n\n                <a class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\" (click)=\"downloadExcel($event)\">\n                  <i class=\"download icon\"></i>\n                </a>\n              </div>\n\n              <table class=\"ui celled table\" style=\"margin-top: 0 !important;\">\n                <thead>\n                  <tr>\n                    <th *ngFor=\"let heading of headings\">\n                      <h5>{{heading | removeUnderscore}}</h5>\n                    </th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                    <td *ngFor=\"let heading of headings\" >\n                      {{item1[heading]}}\n                    </td>\n                  </tr>\n\n                  <tr *ngIf=\"showTableLoader\">\n                    <td rowspan=\"5\" [attr.colspan]=\"headings.length\" style=\"text-align:center;\" *ngIf=\"showTableLoader\">\n                      <img src=\"assets/images/Spinner-1s-200px.gif\" width=\"60px\" *ngIf=\"showTableLoader\">\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n\n          </div>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -6485,6 +7083,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _services_marketingService_marketing_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../services/marketingService/marketing.service */ "./src/app/marketing-view/services/marketingService/marketing.service.ts");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
 /* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -6498,11 +7097,13 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var MarketingViewComponent = /** @class */ (function () {
-    function MarketingViewComponent(marketingService, common, opService) {
+    function MarketingViewComponent(marketingService, common, opService, router) {
         this.marketingService = marketingService;
         this.common = common;
         this.opService = opService;
+        this.router = router;
         //show loader
         this.showMarketingLoader = true;
         this.marketingData = {};
@@ -6532,8 +7133,14 @@ var MarketingViewComponent = /** @class */ (function () {
         this.totalCount = 0;
         this.recordLimit = 10;
         this.exportLoaderText = "";
+        this.totalContactAccounts = 0;
+        this.totalContacts = 0;
+        this.showCount = true;
     }
     MarketingViewComponent.prototype.ngOnInit = function () {
+        this.totalContactAccounts = 0;
+        this.totalContacts = 0;
+        this.showCount = true;
         this.filtericon = 'assets/images/filter-icon.svg';
         this.sendTrackStatus();
         this.getMarketingData(this.selectedFilters);
@@ -6564,7 +7171,7 @@ var MarketingViewComponent = /** @class */ (function () {
         if (filters === void 0) { filters = {}; }
         this.setSelectedFilters();
         var newSelectedFilets = Object.assign(filters, this.selectedButtons);
-        this.marketingService.sendInit({ "filters": newSelectedFilets });
+        this.marketingService.sendInit({ "filters": newSelectedFilets, "section": "accounts" });
         console.log("selected filters", newSelectedFilets);
         if (this.getMarketingSubscription) {
             this.getMarketingSubscription.unsubscribe();
@@ -6574,6 +7181,7 @@ var MarketingViewComponent = /** @class */ (function () {
             _this.showMarketingLoader = false;
             if (!_this.common.isEmpty(msg)) {
                 _this.marketingData = msg; //get data
+                _this.showCount = false;
                 if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.filters)) {
                     _this.createFilters(_this.marketingData.marketing_view_data.filters);
                     _this.createButtonList(_this.marketingData.marketing_view_data.selected_filters);
@@ -6586,6 +7194,10 @@ var MarketingViewComponent = /** @class */ (function () {
                 }
                 if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && _this.marketingData.marketing_view_data.hasOwnProperty('propensity_grid_matrix')) {
                     _this.matrixOf = _this.marketingData.marketing_view_data.propensity_grid_matrix;
+                }
+                if (msg && msg.marketing_view_data && msg.marketing_view_data.count_dist) {
+                    _this.totalContactAccounts = (msg.marketing_view_data.count_dist.accounts) ? msg.marketing_view_data.count_dist.accounts : 0;
+                    _this.totalContacts = (msg.marketing_view_data.count_dist.contacts) ? msg.marketing_view_data.count_dist.contacts : 0;
                 }
             }
         });
@@ -6815,7 +7427,6 @@ var MarketingViewComponent = /** @class */ (function () {
                     });
                 }
             }
-            console.log("accountsData", this.accountsData);
             this.file_link = data.marketing_view_data.accounts_view.excel_path;
             this.totalAccounts = this.accountsData.length;
             this.headings = Object.keys(this.accountsData[0]);
@@ -6837,6 +7448,9 @@ var MarketingViewComponent = /** @class */ (function () {
             this.disableDownload = true;
             this.ratingArr = [];
         }
+        //call for display account count
+        this.marketingService.sendInit({ "accounts_view": this.ratingArr, "count_dist": true, "section": "accounts" });
+        this.showCount = true;
         // if(!this.common.isEmpty(data)){
         //   this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
         // }
@@ -6849,7 +7463,7 @@ var MarketingViewComponent = /** @class */ (function () {
         this.showMarketingLoader = true;
         this.exportLoaderText = "Generating Excel.....";
         if (!this.common.isEmpty(this.ratingArr)) {
-            this.marketingService.sendInit({ "accounts_view": this.ratingArr, "export": true });
+            this.marketingService.sendInit({ "accounts_view": this.ratingArr, "export": true, "section": "accounts" });
         }
         if (this.getExcelSubscription) {
             this.getExcelSubscription.unsubscribe();
@@ -6916,7 +7530,7 @@ var MarketingViewComponent = /** @class */ (function () {
             if ((this.totalCount - (this.offset * this.recordLimit) > 0) && this.accountsData.length < this.totalCount && !this.showTableLoader) {
                 this.showTableLoader = true;
                 console.log("hhhhhh", this.accountsData.length);
-                this.marketingService.sendInit({ "accounts_view": this.ratingArr, "offset": this.offset });
+                this.marketingService.sendInit({ "accounts_view": this.ratingArr, "offset": this.offset, "section": "accounts" });
                 this.offset++;
             }
             else {
@@ -6936,13 +7550,18 @@ var MarketingViewComponent = /** @class */ (function () {
             // console.log("not end");
         }
     };
+    //click on export contacts
+    MarketingViewComponent.prototype.exportContacts = function () {
+        // this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": {}, "section": "contacts"});
+        this.router.navigate(['/export-contacts']);
+    };
     MarketingViewComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-marketing-view',
             template: __webpack_require__(/*! ./marketing-view.component.html */ "./src/app/marketing-view/components/marketing-view/marketing-view.component.html"),
             styles: [__webpack_require__(/*! ./marketing-view.component.css */ "./src/app/marketing-view/components/marketing-view/marketing-view.component.css")]
         }),
-        __metadata("design:paramtypes", [_services_marketingService_marketing_service__WEBPACK_IMPORTED_MODULE_1__["MarketingService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesService"]])
+        __metadata("design:paramtypes", [_services_marketingService_marketing_service__WEBPACK_IMPORTED_MODULE_1__["MarketingService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesService"], _angular_router__WEBPACK_IMPORTED_MODULE_4__["Router"]])
     ], MarketingViewComponent);
     return MarketingViewComponent;
 }());
@@ -9398,7 +10017,7 @@ var ProductPropensityGridService = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "table.account-enriched {\n  border-collapse: collapse;\n  width: 100%;\n  border: 1px solid #ccc;\n}\n\ntable.account-enriched tr:last-child {\n  border-bottom: 1px solid #dddddd;\n}\n\ntable.account-enriched tbody tr td .dot{\n  width: 10px;\n  height: 10px;\n  background-color: #96a7db;\n  border-radius: 50%;\n  display: inline-block;\n}\n\ntable.account-enriched tbody tr td a{\n  color: #000;\n}\n\ntable.account-enriched tbody tr td:first-child{\n  width: 20px;\n  text-align: center;\n}\n\ntable.account-enriched tbody tr:nth-child(2) td{\n  padding-bottom: 10px;\n}\n\ntable.account-enriched tbody tr td.gray-title{\n  font-weight: 600;\n  color: #828282;\n}\n\ntable.account-enriched tbody tr td a:hover{\n  color:#3562d8;\n}\n\n.ui.bottom.right.popup{\n  right: 4% !important;\n}\n\n.headCustomBtn{\n  width: 130px !important;\n  font-size: 12px !important;\n}\n\n.user-detail{\n  width: 25%;\n}\n"
+module.exports = "table.account-enriched {\n  border-collapse: collapse;\n  width: 100%;\n  border: 1px solid #ccc;\n}\n\ntable.account-enriched tr:last-child {\n  border-bottom: 1px solid #dddddd;\n}\n\ntable.account-enriched tbody tr td .dot{\n  width: 10px;\n  height: 10px;\n  background-color: #96a7db;\n  border-radius: 50%;\n  display: inline-block;\n}\n\ntable.account-enriched tbody tr td a{\n  color: #000;\n}\n\ntable.account-enriched tbody tr td:first-child{\n  width: 20px;\n  text-align: center;\n}\n\ntable.account-enriched tbody tr:nth-child(2) td{\n  padding-bottom: 10px;\n}\n\ntable.account-enriched tbody tr td.gray-title{\n  font-weight: 600;\n  color: #828282;\n}\n\ntable.account-enriched tbody tr td a:hover{\n  color:#3562d8;\n}\n\n.ui.bottom.right.popup{\n  right: 4% !important;\n}\n\n.headCustomBtn{\n  width: 130px !important;\n  font-size: 12px !important;\n}\n\n.user-detail{\n  width: 25%;\n  /* top: 15px; */\n}\n\n.menu-item{\n  padding: 8px 11px !important;\n  font-size: 20px !important;\n  margin-top: 10px !important;\n  color: rgba(255, 255, 255, 0.72) !important;\n  margin-right: 15px;\n}\n"
 
 /***/ }),
 
@@ -9409,7 +10028,7 @@ module.exports = "table.account-enriched {\n  border-collapse: collapse;\n  widt
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\">Campaign Intelligence Builder</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\" *ngIf=\"showLearningDashboard\">Learning Dashboard</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAccountView()\" *ngIf=\"showLearningDashboard\">Top Account<br> View</a>\n\n              <a [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst'\">\n                Account Enrichment\n              </a>\n\n\n              <!-- <div class=\"ui right dropdown item\">\n                <i class=\"th icon\" style=\"color: #fff;\"></i>\n                <div class=\"menu\">\n                  <div class=\"item\">Applications</div>\n                  <div class=\"item\">International Students</div>\n                  <div class=\"item\">Scholarships</div>\n                </div>\n              </div> -->\n\n\n              <!-- <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" style=\"margin-left: 15px;\">\n                Upload Excel\n              </button> -->\n              <!-- <button [ngClass]=\"mainBtnClases\" (click)=\"uploadExcel()\">\n                Account Enrichment\n              </button> -->\n\n              <!-- <div class=\"pull-right user-detail\"> -->\n                <ng-template let-popup #popupTemplate1>\n\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                  <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                    <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                  </div>\n\n                  <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                  <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                  <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                    <!-- <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div> -->\n                      <div *ngFor=\"let item of tableData; let i=index;\">\n                        <table class=\"account-enriched\">\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td><span class=\"dot\"></span></td>\n                            <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                            <td class=\"gray-title\">DATE</td>\n                            <td class=\"gray-title\">STATUS</td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                            <td>{{item.date}}</td>\n                            <td>{{item.task_status}}</td>\n                          </tr>\n                        </table>\n                      </div>\n                  </div>\n                  </div>\n                </ng-template>\n                <!-- <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                  Account Enrichment\n                </button> -->\n              <!-- </div> -->\n\n\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<!-- <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->\n"
+module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\">Campaign Intelligence Builder</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\" *ngIf=\"showLearningDashboard\">Learning Dashboard</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAccountView()\" *ngIf=\"showLearningDashboard\">Top Account<br> View</a>\n\n\n              <!-- <div class=\"ui right dropdown item menu-item\" suiDropdown>\n                <i class=\"th icon\"></i>\n                <div class=\"menu\" suiDropdownMenu>\n                  <div class=\"item\" (click)=\"showMarketingData()\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\">Campaign Intelligence Builder</div>\n                  <div class=\"item\" (click)=\"showAnalysisData()\" *ngIf=\"showLearningDashboard\">Learning Dashboard</div>\n                  <div class=\"item\" (click)=\"showAccountView()\" *ngIf=\"showLearningDashboard\">Top Account View</div>\n                  <div suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst'\">Top Account View</div>\n                </div>\n              </div> -->\n\n              <a [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst'\">\n                Account Enrichment\n              </a>\n\n\n              <!-- <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" style=\"margin-left: 15px;\">\n                Upload Excel\n              </button> -->\n              <!-- <button [ngClass]=\"mainBtnClases\" (click)=\"uploadExcel()\">\n                Account Enrichment\n              </button> -->\n\n              <!-- <div class=\"pull-right user-detail\"> -->\n                <ng-template let-popup #popupTemplate1>\n\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                  <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                    <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                  </div>\n\n                  <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                  <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                  <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                    <!-- <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div> -->\n                      <div *ngFor=\"let item of tableData; let i=index;\">\n                        <table class=\"account-enriched\">\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td><span class=\"dot\"></span></td>\n                            <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                            <td></td>\n                            <td></td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                            <td class=\"gray-title\">DATE</td>\n                            <td class=\"gray-title\">STATUS</td>\n                          </tr>\n                          <tr>\n                            <td></td>\n                            <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                            <td>{{item.date}}</td>\n                            <td>{{item.task_status}}</td>\n                          </tr>\n                        </table>\n                      </div>\n                  </div>\n                  </div>\n                </ng-template>\n                <!-- <button [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\">\n                  Account Enrichment\n                </button> -->\n              <!-- </div> -->\n\n\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<!-- <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->\n"
 
 /***/ }),
 
@@ -12182,7 +12801,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var ngx_typeahead__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ngx-typeahead */ "./node_modules/ngx-typeahead/esm5/ngx-typeahead.js");
 /* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
 /* harmony import */ var _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./components/pdfviewer/pdf-viewer.component */ "./src/app/shared/components/pdfviewer/pdf-viewer.component.ts");
-/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/ng2-pdf-viewer.es5.js");
+/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/fesm5/ng2-pdf-viewer.js");
 /* harmony import */ var _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../company-details/components/ict/ict.component */ "./src/app/company-details/components/ict/ict.component.ts");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ng2-charts/ng2-charts */ "./node_modules/ng2-charts/ng2-charts.js");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22___default = /*#__PURE__*/__webpack_require__.n(ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__);
@@ -12387,7 +13006,7 @@ module.exports = ".main-menu{\n  width: 100%;\n}\n\n.main-menu-items{\n  border-
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<!-- <sui-tabset>\n    <div class=\"ui pointing secondary menu\">\n        <a class=\"item\" suiTabHeader=\"1\">Nested 1</a>\n        <a class=\"item\" suiTabHeader=\"2\">Nested 2</a>\n    </div>\n    <div class=\"ui segment\" suiTabContent=\"1\">First nested tab!</div>\n    <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n</sui-tabset> -->\n\n  <div class=\"comanyinfo-section w-100\" style=\"padding-top:100px;\" [ngClass]=\"{disable: deleteTweetPopup}\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n    <sui-tabset class=\"main-menu\">\n        <div class=\"ui pointing secondary menu main-menu-items\">\n            <a class=\"item\" suiTabHeader=\"1\">TWITTER</a>\n            <!-- <a class=\"item\" suiTabHeader=\"2\">BLOG</a> -->\n        </div>\n\n        <!----------------------First tab------------------------->\n        <div class=\"ui\" suiTabContent=\"1\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n\n              <input type=\"text\" matInput placeholder=\"Enter twitter handle\" class=\"twitter-form-input\" style=\"margin-left: 2%;\" [matAutocomplete]=\"auto\" (keyup)=\"showTwitterOptions($event)\" [(ngModel)]=\"twitterHandler\"/>\n              <mat-autocomplete #auto=\"matAutocomplete\">\n                <mat-option *ngFor=\"let option of options\" [value]=\"option.screen_name\" class=\"twitter-auto-options\">\n                  <img class=\"auto-option-img\" aria-hidden [src]=\"option.profile_image_url\">\n                  <span class=\"auto-option-label\">\n                    {{option.name}}\n                    <img src=\"../../../../assets/images/twitter_verified.jpeg\" class=\"option-verified\" *ngIf=\"option.verified\">\n                  </span>\n                  <span class=\"auto-option-name\">@{{option.screen_name}}</span>\n                </mat-option>\n              </mat-autocomplete>\n\n\n            <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"From\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;\" readonly (click)=\"fromPicker.open()\" [(ngModel)]=\"fromDate\" [max]=\"toDate\">\n            <mat-datepicker #fromPicker></mat-datepicker>\n\n            <input matInput [matDatepicker]=\"toPicker\" placeholder=\"To\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;margin-right: 5%;\" readonly (click)=\"toPicker.open()\" [(ngModel)]=\"toDate\" [max]=\"toDateMax\" [min]=\"fromDate\">\n            <mat-datepicker #toPicker></mat-datepicker>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;\" (click)=\"extractResult()\" [disabled]=\"((twitterHandler == '') || (fromDate == '') || (toDate == ''))\">Exract</button>\n          </div>\n        </div>\n        <!----------------------First tab------------------------->\n\n        <!----------------------Second tab------------------------->\n        <div class=\"ui\" suiTabContent=\"2\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n            <input type=\"text\" matInput placeholder=\"Enter blog url\" class=\"twitter-form-input\" style=\"margin-left: 2%;width: 60%;\" [(ngModel)]=\"blogUrl\"/>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;float: right;\" (click)=\"extractBlogResult()\" [disabled]=\"(blogUrl == '')\">Exract</button>\n          </div>\n        </div>\n        <!----------------------Second tab------------------------->\n    </sui-tabset>\n\n\n    <!---------------------------tweets popup----------------------->\n    <div class=\"ui segment h-100 full-bg in\" style=\"overflow:hidden; width: 95%;height: 420px;overflow-y: scroll;\" *ngIf=\"showTweets\" [ngClass]=\"{loading: showTweetsLoader}\" (scroll)=\"(!showTableLoader) ? onScroll($event) : ''\">\n      <div style=\"width: 100%;\">\n        <button class=\"ui button headCustomBtn\" style=\"float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;cursor: pointer;\" (click)=\"deleteTweets()\">Delete</button>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"hidePopup();\">&times;</div>\n\n        <div class=\"card-header color-black head-common-padd\" style=\"width: 60%;position: absolute;top: 22px;left: 50px;\"><span>Tweets</span></div>\n      </div>\n\n      <div class=\"tweet-list-div\">\n        <div *ngFor=\"let tweet of recent_tweets; let i = index;\">\n          <div style=\"float: left;width: 5%;\">\n            <sui-checkbox [(ngModel)]=\"recent_tweets_checkboxes[i]\"></sui-checkbox>\n          </div>\n          <div style=\"float: left;width: 91%;\">\n            <div style=\"float: left;width: 10%;\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\"><img class=\"auto-option-img\" src=\"{{tweet.profile_image_url}}\" style=\"height:35px; width:35px;\"></a></div>\n            <div style=\"float: left;width: 90%;\">\n              <!-- <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div> -->\n              <ul style=\"list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;\">\n                <li class=\"tweet-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">{{tweet.name}}</a></li>\n                <li class=\"tweet-screen-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">@{{tweet.screen_name}}</a></li>\n                <li class=\"tweet-text\"><a href=\"https://twitter.com/statuses/{{tweet.id_str}}\" target=\"_blank\">{{tweet.tweet_text}}</a></li>\n                <li class=\"tweet-screen-name\">{{tweet.tweet_date}}</li>\n\n\n                <!------------------------show buttons for objective-------------------->\n                <!-- <li *ngIf=\"!showResultDropdown[i] && !common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.objective)\">\n                  <table class=\"classification-results\">\n                    <tr class=\"chip-label\">Objective</tr>\n                    <tr>\n                      <td *ngFor=\"let button_value of tweet.classification_results.objective | keyvalue\" style=\"padding-right: 10px;\"><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" *ngIf=\"button_value.value  && button_value.key != 'lob'\">{{button_value.key}}</button></td>\n                      <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"showDropdownOptions(i)\">Edit</button></td>\n                    </tr>\n                  </table>\n                </li> -->\n\n                <!------------------------show dropdown values for objective-------------------->\n                <!-- <li *ngIf=\"showResultDropdown[i]\">\n                  <table style=\"text-align: center;width:100%;\">\n                    <tr>\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['objective']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedObjectiveValue($event, tweet.id_str, i, 'objective')\"\n                        placeholder=\"Objective\"\n                       style=\"cursor: pointer\">\n                        <ng-template ng-option-tmp let-item=\"item\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n                    </tr>\n                  </table>\n                </li> -->\n\n                <!------------------------show objective-------------------->\n                <li *ngIf=\"!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.objective)\">\n\n                  <table style=\"width: 100%;\" id=\"lob-table\">\n                    <tr class=\"chip-label\">Objective</tr>\n                    <tr *ngFor=\"let obj_val of tweet.classification_results.objective | keyvalue; let index of pointIndex;\">\n                      <td style=\"width: 10%;\" class=\"chip-label\">\n                        <mat-chip-list #chipList aria-label=\"Fruit selection\" *ngIf=\"!editChip['objective'][i]\">\n                        <mat-chip [selectable]=\"selectable\"\n                                 [removable]=\"removable\" class=\"lob-chip\" style=\"text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;\" (removed)=\"remove('',tweet.id_str,obj_val.key, 'objective', i)\" (click)=\"showDropdownValues('objective', i)\">\n                          {{obj_val.key}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative main-chip\">×</div>\n                        </mat-chip>\n                      </mat-chip-list>\n\n                      <!-----------------------show dropdown------------>\n\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['objective']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedObjectiveValue($event, tweet.id_str, i, 'objective', obj_val.key)\"\n                        placeholder=\"Objective\"\n                       style=\"cursor: pointer\" *ngIf=\"editChip['objective'][i]\" style=\"width: 100px;\">\n                        <ng-template ng-option-tmp let-item=\"item\" style=\"width: 100px;\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n                      <!-----------------------show dropdown------------>\n\n                      </td>\n                      <td style=\"width: 70%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of obj_val.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,obj_val.key, 'objective', i)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,obj_val.key, 'objective', resultDropdownValues['lob'][obj_val.key],i)\">\n                          </mat-chip-list>\n                          <!-- <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,obj_val.key, 'objective')\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues['objective'] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete> -->\n                        </mat-form-field>\n                      </td>\n                      <!-- <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td> -->\n                    </tr>\n                  </table>\n\n                </li>\n                <!------------------------show objective-------------------->\n\n                <!------------------------show primary theme-------------------->\n                <li>\n\n                  <table style=\"width: 100%;\" id=\"lob-table\">\n                    <tr class=\"chip-label\">Primary Theme</tr>\n                    <tr *ngFor=\"let pr_val of tweet.classification_results.primary_theme | keyvalue; let index of pointIndex;\">\n                      <td style=\"width: 10%;\" class=\"chip-label\">\n                        <mat-chip-list #chipList aria-label=\"Fruit selection\" *ngIf=\"!editChip['primary_theme'][i]\">\n                        <mat-chip [selectable]=\"selectable\"\n                                 [removable]=\"removable\" class=\"lob-chip\" style=\"text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;\" (removed)=\"remove('',tweet.id_str,pr_val.key, 'primary_theme', i)\" (click)=\"showDropdownValues('primary_theme', i)\">\n                          {{pr_val.key}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative main-chip\">×</div>\n                        </mat-chip>\n                      </mat-chip-list>\n\n                      <!-----------------------show dropdown------------>\n\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['primary_theme']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedObjectiveValue($event, tweet.id_str, i, 'primary_theme', pr_val.key)\"\n                        placeholder=\"Primary Theme\"\n                       style=\"cursor: pointer\" *ngIf=\"editChip['primary_theme'][i]\" style=\"width: 100px;\">\n                        <ng-template ng-option-tmp let-item=\"item\" style=\"width: 100px;\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n                      <!-----------------------show dropdown------------>\n\n                      </td>\n                      <td style=\"width: 70%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of pr_val.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,pr_val.key, 'primary_theme', i)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,pr_val.key, 'primary_theme', resultDropdownValues['lob'][pr_val.key],i)\">\n                          </mat-chip-list>\n                          <!-- <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,pr_val.key, 'primary_theme')\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues['primary_theme'] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete> -->\n                        </mat-form-field>\n                      </td>\n                      <!-- <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td> -->\n                    </tr>\n                  </table>\n\n                </li>\n                <!------------------------show primary theme-------------------->\n\n                <!------------------------show secondary theme-------------------->\n                <li>\n\n                  <table style=\"width: 100%;\" id=\"lob-table\">\n                    <tr class=\"chip-label\">Secondary Theme</tr>\n                    <tr *ngFor=\"let pr_val of tweet.classification_results.secondary_theme | keyvalue; let index of pointIndex;\">\n                      <td style=\"width: 10%;\" class=\"chip-label\">\n                        <!-- {{pr_val.key}} -->\n                        <mat-chip-list #chipList aria-label=\"Fruit selection\" *ngIf=\"!editChip['secondary_theme'][i]\">\n                        <mat-chip [selectable]=\"selectable\"\n                                 [removable]=\"removable\" class=\"lob-chip\" style=\"text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;\" (removed)=\"remove('',tweet.id_str,pr_val.key, 'secondary_theme', i)\" (click)=\"showDropdownValues('secondary_theme', i)\">\n                          {{pr_val.key}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative main-chip\">×</div>\n                        </mat-chip>\n                      </mat-chip-list>\n\n                      <!-----------------------show dropdown------------>\n\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['secondary_theme']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedObjectiveValue($event, tweet.id_str, i, 'secondary_theme', pr_val.key)\"\n                        placeholder=\"Secondary Theme\"\n                       style=\"cursor: pointer\" *ngIf=\"editChip['secondary_theme'][i]\" style=\"width: 100px;\">\n                        <ng-template ng-option-tmp let-item=\"item\" style=\"width: 100px;\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n                      <!-----------------------show dropdown------------>\n\n                      </td>\n                      <td style=\"width: 70%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of pr_val.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,pr_val.key, 'secondary_theme', i)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,pr_val.key, 'secondary_theme', resultDropdownValues['lob'][pr_val.key],i)\">\n                          </mat-chip-list>\n                          <!-- <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,pr_val.key, 'secondary_theme')\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues['secondary_theme'] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete> -->\n                        </mat-form-field>\n                      </td>\n                      <!-- <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td> -->\n                    </tr>\n                  </table>\n\n                </li>\n                <!------------------------show secondary theme-------------------->\n\n                <!------------------------show lob-------------------->\n                <li *ngIf=\"!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.lob)\">\n\n                  <table style=\"width: 100%;float: left;\" id=\"lob-table\">\n                    <tr class=\"chip-label\">Lob</tr>\n                    <tr *ngFor=\"let lob_value of tweet.classification_results.lob | keyvalue; let lobIndex = index;\">\n                      <td style=\"width: 10%;\" class=\"chip-label\">\n                        <!-- {{lob_value.key}} -->\n\n                        <mat-chip-list #chipList aria-label=\"Fruit selection\" *ngIf=\"!editLobChip['lob'][i][lob_value.key]\">\n                        <mat-chip [selectable]=\"selectable\"\n                                 [removable]=\"removable\" class=\"lob-chip\" style=\"text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;\" (removed)=\"remove('',tweet.id_str,lob_value.key, 'lob', i)\" (click)=\"showLobDropdownValues(lob_value.key, i)\">\n                          {{lob_value.key}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative main-chip\">×</div>\n                        </mat-chip>\n                      </mat-chip-list>\n\n                      <!-----------------------show dropdown------------>\n\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['lob']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedLobValue($event, tweet.id_str, i, lob_value.key)\"\n                        placeholder=\"lob\"\n                       style=\"cursor: pointer\" *ngIf=\"editLobChip['lob'][i][lob_value.key]\" style=\"width: 100px;\">\n                        <ng-template ng-option-tmp let-item=\"item\" style=\"width: 100px;\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n                      <!-----------------------show dropdown------------>\n\n                      </td>\n                      <td style=\"width: 60%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of lob_value.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,lob_value.key, 'lob', i)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [(ngModel)] = \"searchText\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matAutocomplete]=\"auto\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,lob_value.key, 'lob', resultDropdownValues['lob'][lob_value.key], i)\">\n                          </mat-chip-list>\n                          <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,lob_value.key, 'lob', i)\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues['lob'][lob_value.key] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete>\n                        </mat-form-field>\n                      </td>\n                      <td style=\"width: 10%;\" *ngIf=\"isShowPlus(lobIndex,tweet.classification_results.lob)\">\n                        <div class=\"add-category\" (click)=\"addLob(i)\">+</div>\n                      </td>\n                    </tr>\n                  </table>\n                  <!-- <div class=\"add-category\" (click)=\"addLob(i)\">+</div> -->\n                </li>\n\n                <li *ngIf=\"enableSubmit[i]\">\n                  <button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button>\n                </li>\n\n              </ul>\n              <div></div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n    <!---------------------------tweets popup----------------------->\n  </div>\n</div>\n\n<!-------------------popup for delete tweet------------------------->\n<div class=\"modalPopUp prompt\" *ngIf=\"deleteTweetPopup\">\n    <div class=\"modal_body\">\n      <div class=\"prompt_info pdf\">\n        <br/>Are you sure you want to delete it?\n        <br/>\n        <a href=\"javascript:void(0)\" (click)=\"confirmDelete()\" class=\"ui button\">Yes</a>\n        <a href=\"javascript:void(0)\" (click)=\"hideDeletePopup()\" class=\"ui button\">Cancel</a>\n      </div>\n    </div>\n  </div>\n  <!-------------------popup for delete tweet------------------------->\n"
+module.exports = "<!-- <sui-tabset>\n    <div class=\"ui pointing secondary menu\">\n        <a class=\"item\" suiTabHeader=\"1\">Nested 1</a>\n        <a class=\"item\" suiTabHeader=\"2\">Nested 2</a>\n    </div>\n    <div class=\"ui segment\" suiTabContent=\"1\">First nested tab!</div>\n    <div class=\"ui segment\" suiTabContent=\"2\">Second nested tab!</div>\n</sui-tabset> -->\n\n  <div class=\"comanyinfo-section w-100\" style=\"padding-top:100px;\" [ngClass]=\"{disable: deleteTweetPopup}\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n    <sui-tabset class=\"main-menu\">\n        <div class=\"ui pointing secondary menu main-menu-items\">\n            <a class=\"item\" suiTabHeader=\"1\">TWITTER</a>\n            <!-- <a class=\"item\" suiTabHeader=\"2\">BLOG</a> -->\n        </div>\n\n        <!----------------------First tab------------------------->\n        <div class=\"ui\" suiTabContent=\"1\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n\n              <input type=\"text\" matInput placeholder=\"Enter twitter handle\" class=\"twitter-form-input\" style=\"margin-left: 2%;\" [matAutocomplete]=\"auto\" (keyup)=\"showTwitterOptions($event)\" [(ngModel)]=\"twitterHandler\"/>\n              <mat-autocomplete #auto=\"matAutocomplete\">\n                <mat-option *ngFor=\"let option of options\" [value]=\"option.screen_name\" class=\"twitter-auto-options\">\n                  <img class=\"auto-option-img\" aria-hidden [src]=\"option.profile_image_url\">\n                  <span class=\"auto-option-label\">\n                    {{option.name}}\n                    <img src=\"../../../../assets/images/twitter_verified.jpeg\" class=\"option-verified\" *ngIf=\"option.verified\">\n                  </span>\n                  <span class=\"auto-option-name\">@{{option.screen_name}}</span>\n                </mat-option>\n              </mat-autocomplete>\n\n\n            <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"From\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;\" readonly (click)=\"fromPicker.open()\" [(ngModel)]=\"fromDate\" [max]=\"toDate\">\n            <mat-datepicker #fromPicker></mat-datepicker>\n\n            <input matInput [matDatepicker]=\"toPicker\" placeholder=\"To\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:15%;margin-right: 5%;\" readonly (click)=\"toPicker.open()\" [(ngModel)]=\"toDate\" [max]=\"toDateMax\" [min]=\"fromDate\">\n            <mat-datepicker #toPicker></mat-datepicker>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;\" (click)=\"extractResult()\" [disabled]=\"((twitterHandler == '') || (!fromDate) || (!toDate))\">Exract</button>\n          </div>\n        </div>\n        <!----------------------First tab------------------------->\n\n        <!----------------------Second tab------------------------->\n        <div class=\"ui\" suiTabContent=\"2\" style=\"margin-top: 30px;\">\n          <div class=\"w-100 pull-left\">\n\n            <input type=\"text\" matInput placeholder=\"Enter blog url\" class=\"twitter-form-input\" style=\"margin-left: 2%;width: 60%;\" [(ngModel)]=\"blogUrl\"/>\n\n            <button class=\"ui button headCustomBtn\" style=\"padding: 8px 26px !important;float: right;\" (click)=\"extractBlogResult()\" [disabled]=\"(blogUrl == '')\">Exract</button>\n          </div>\n        </div>\n        <!----------------------Second tab------------------------->\n    </sui-tabset>\n\n\n    <!---------------------------tweets popup----------------------->\n    <div class=\"ui segment h-100 full-bg in\" style=\"overflow:hidden; width: 95%;height: 420px;overflow-y: scroll;\" *ngIf=\"showTweets\" [ngClass]=\"{loading: showTweetsLoader}\" (scroll)=\"(!showTableLoader) ? onScroll($event) : ''\">\n      <div style=\"width: 100%;\">\n        <button class=\"ui button headCustomBtn\" style=\"float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;cursor: pointer;\" (click)=\"deleteTweets()\">Delete</button>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"hidePopup();\">&times;</div>\n\n        <div class=\"card-header color-black head-common-padd\" style=\"width: 60%;position: absolute;top: 22px;left: 50px;\"><span>Tweets</span></div>\n      </div>\n\n      <div class=\"tweet-list-div\">\n        <div *ngFor=\"let tweet of recent_tweets; let i = index;\">\n          <div style=\"float: left;width: 5%;\">\n            <sui-checkbox [(ngModel)]=\"recent_tweets_checkboxes[i]\"></sui-checkbox>\n          </div>\n          <div style=\"float: left;width: 91%;\">\n            <div style=\"float: left;width: 10%;\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\"><img class=\"auto-option-img\" src=\"{{tweet.profile_image_url}}\" style=\"height:35px; width:35px;\"></a></div>\n            <div style=\"float: left;width: 90%;\">\n              <!-- <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div>\n              <div> Facebook for Developers</div> -->\n              <ul style=\"list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;\">\n                <li class=\"tweet-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">{{tweet.name}}</a></li>\n                <li class=\"tweet-screen-name\"><a href=\"https://twitter.com/{{tweet.screen_name}}\" target=\"_blank\">@{{tweet.screen_name}}</a></li>\n                <li class=\"tweet-text\"><a href=\"https://twitter.com/statuses/{{tweet.id_str}}\" target=\"_blank\">{{tweet.tweet_text}}</a></li>\n                <li class=\"tweet-screen-name\">{{tweet.tweet_date}}</li>\n\n\n                <!------------------------show buttons for objective-------------------->\n                <!-- <li *ngIf=\"!showResultDropdown[i] && !common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.objective)\">\n                  <table class=\"classification-results\">\n                    <tr class=\"chip-label\">Objective</tr>\n                    <tr>\n                      <td *ngFor=\"let button_value of tweet.classification_results.objective | keyvalue\" style=\"padding-right: 10px;\"><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" *ngIf=\"button_value.value  && button_value.key != 'lob'\">{{button_value.key}}</button></td>\n                      <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"showDropdownOptions(i)\">Edit</button></td>\n                    </tr>\n                  </table>\n                </li> -->\n\n                <!------------------------show dropdown values for objective-------------------->\n                <!-- <li *ngIf=\"showResultDropdown[i]\">\n                  <table style=\"text-align: center;width:100%;\">\n                    <tr>\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['objective']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedObjectiveValue($event, tweet.id_str, i, 'objective')\"\n                        placeholder=\"Objective\"\n                       style=\"cursor: pointer\">\n                        <ng-template ng-option-tmp let-item=\"item\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n                    </tr>\n                  </table>\n                </li> -->\n\n                <!------------------------show objective-------------------->\n                <li *ngIf=\"!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.objective)\">\n\n                  <table style=\"width: 100%;\" id=\"lob-table\">\n                    <tr class=\"chip-label\">Objective</tr>\n                    <tr *ngFor=\"let obj_val of tweet.classification_results.objective | keyvalue; let index of pointIndex;\">\n                      <td style=\"width: 10%;\" class=\"chip-label\">\n                        <mat-chip-list #chipList aria-label=\"Fruit selection\" *ngIf=\"!editChip['objective'][i]\">\n                        <mat-chip [selectable]=\"selectable\"\n                                 [removable]=\"removable\" class=\"lob-chip\" style=\"text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;\" (removed)=\"remove('',tweet.id_str,obj_val.key, 'objective', i)\" (click)=\"showDropdownValues('objective', i)\">\n                          {{obj_val.key}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative main-chip\">×</div>\n                        </mat-chip>\n                      </mat-chip-list>\n\n                      <!-----------------------show dropdown------------>\n\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['objective']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedObjectiveValue($event, tweet.id_str, i, 'objective', obj_val.key)\"\n                        placeholder=\"Objective\"\n                       style=\"cursor: pointer\" *ngIf=\"editChip['objective'][i]\" style=\"width: 100px;\">\n                        <ng-template ng-option-tmp let-item=\"item\" style=\"width: 100px;\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n                      <!-----------------------show dropdown------------>\n\n                      </td>\n                      <td style=\"width: 70%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of obj_val.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,obj_val.key, 'objective', i)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,obj_val.key, 'objective', resultDropdownValues['lob'][obj_val.key],i)\">\n                          </mat-chip-list>\n                          <!-- <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,obj_val.key, 'objective')\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues['objective'] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete> -->\n                        </mat-form-field>\n                      </td>\n                      <!-- <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td> -->\n                    </tr>\n                  </table>\n\n                </li>\n                <!------------------------show objective-------------------->\n\n                <!------------------------show primary theme-------------------->\n                <li>\n\n                  <table style=\"width: 100%;\" id=\"lob-table\">\n                    <tr class=\"chip-label\">Primary Theme</tr>\n                    <tr *ngFor=\"let pr_val of tweet.classification_results.primary_theme | keyvalue; let index of pointIndex;\">\n                      <td style=\"width: 10%;\" class=\"chip-label\">\n                        <mat-chip-list #chipList aria-label=\"Fruit selection\" *ngIf=\"!editChip['primary_theme'][i]\">\n                        <mat-chip [selectable]=\"selectable\"\n                                 [removable]=\"removable\" class=\"lob-chip\" style=\"text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;\" (removed)=\"remove('',tweet.id_str,pr_val.key, 'primary_theme', i)\" (click)=\"showDropdownValues('primary_theme', i)\">\n                          {{pr_val.key}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative main-chip\">×</div>\n                        </mat-chip>\n                      </mat-chip-list>\n\n                      <!-----------------------show dropdown------------>\n\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['primary_theme']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedObjectiveValue($event, tweet.id_str, i, 'primary_theme', pr_val.key)\"\n                        placeholder=\"Primary Theme\"\n                       style=\"cursor: pointer\" *ngIf=\"editChip['primary_theme'][i]\" style=\"width: 100px;\">\n                        <ng-template ng-option-tmp let-item=\"item\" style=\"width: 100px;\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n                      <!-----------------------show dropdown------------>\n\n                      </td>\n                      <td style=\"width: 70%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of pr_val.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,pr_val.key, 'primary_theme', i)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,pr_val.key, 'primary_theme', resultDropdownValues['lob'][pr_val.key],i)\">\n                          </mat-chip-list>\n                          <!-- <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,pr_val.key, 'primary_theme')\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues['primary_theme'] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete> -->\n                        </mat-form-field>\n                      </td>\n                      <!-- <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td> -->\n                    </tr>\n                  </table>\n\n                </li>\n                <!------------------------show primary theme-------------------->\n\n                <!------------------------show secondary theme-------------------->\n                <li>\n\n                  <table style=\"width: 100%;\" id=\"lob-table\">\n                    <tr class=\"chip-label\">Secondary Theme</tr>\n                    <tr *ngFor=\"let pr_val of tweet.classification_results.secondary_theme | keyvalue; let index of pointIndex;\">\n                      <td style=\"width: 10%;\" class=\"chip-label\">\n                        <!-- {{pr_val.key}} -->\n                        <mat-chip-list #chipList aria-label=\"Fruit selection\" *ngIf=\"!editChip['secondary_theme'][i]\">\n                        <mat-chip [selectable]=\"selectable\"\n                                 [removable]=\"removable\" class=\"lob-chip\" style=\"text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;\" (removed)=\"remove('',tweet.id_str,pr_val.key, 'secondary_theme', i)\" (click)=\"showDropdownValues('secondary_theme', i)\">\n                          {{pr_val.key}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative main-chip\">×</div>\n                        </mat-chip>\n                      </mat-chip-list>\n\n                      <!-----------------------show dropdown------------>\n\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['secondary_theme']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedObjectiveValue($event, tweet.id_str, i, 'secondary_theme', pr_val.key)\"\n                        placeholder=\"Secondary Theme\"\n                       style=\"cursor: pointer\" *ngIf=\"editChip['secondary_theme'][i]\" style=\"width: 100px;\">\n                        <ng-template ng-option-tmp let-item=\"item\" style=\"width: 100px;\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n                      <!-----------------------show dropdown------------>\n\n                      </td>\n                      <td style=\"width: 70%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of pr_val.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,pr_val.key, 'secondary_theme', i)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,pr_val.key, 'secondary_theme', resultDropdownValues['lob'][pr_val.key],i)\">\n                          </mat-chip-list>\n                          <!-- <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,pr_val.key, 'secondary_theme')\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues['secondary_theme'] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete> -->\n                        </mat-form-field>\n                      </td>\n                      <!-- <td><button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button></td> -->\n                    </tr>\n                  </table>\n\n                </li>\n                <!------------------------show secondary theme-------------------->\n\n                <!------------------------show lob-------------------->\n                <li *ngIf=\"!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.lob)\">\n\n                  <table style=\"width: 100%;float: left;\" id=\"lob-table\">\n                    <tr class=\"chip-label\">Lob</tr>\n                    <tr *ngFor=\"let lob_value of tweet.classification_results.lob | keyvalue; let lobIndex = index;\">\n                      <td style=\"width: 10%;\" class=\"chip-label\">\n                        <!-- {{lob_value.key}} -->\n\n                        <mat-chip-list #chipList aria-label=\"Fruit selection\" *ngIf=\"!editLobChip['lob'][i][lob_value.key]\">\n                        <mat-chip [selectable]=\"selectable\"\n                                 [removable]=\"removable\" class=\"lob-chip\" style=\"text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;\" (removed)=\"remove('',tweet.id_str,lob_value.key, 'lob', i)\" (click)=\"showLobDropdownValues(lob_value.key, i)\">\n                          {{lob_value.key}}\n                          <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative main-chip\">×</div>\n                        </mat-chip>\n                      </mat-chip-list>\n\n                      <!-----------------------show dropdown------------>\n\n                      <ng-select class=\"W-100\" [items]=\"fitersObj['lob']\"\n                        [virtualScroll]=\"true\"\n                        [multiple]=false\n                        [hideSelected]=false\n                        (change)=\"changedLobValue($event, tweet.id_str, i, lob_value.key)\"\n                        placeholder=\"lob\"\n                       style=\"cursor: pointer\" *ngIf=\"editLobChip['lob'][i][lob_value.key]\" style=\"width: 100px;\">\n                        <ng-template ng-option-tmp let-item=\"item\" style=\"width: 100px;\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n                      <!-----------------------show dropdown------------>\n\n                      </td>\n                      <td style=\"width: 60%;\">\n                        <mat-form-field class=\"example-chip-list\" style=\"width: 100%;\">\n                          <mat-chip-list #chipList aria-label=\"Fruit selection\">\n                            <mat-chip *ngFor=\"let val of lob_value.value\" [selectable]=\"selectable\"\n                                     [removable]=\"removable\" (removed)=\"remove(val,tweet.id_str,lob_value.key, 'lob', i)\" class=\"lob-chip\" style=\"text-transform: none;\">\n                              {{val}}\n                              <div matChipRemove *ngIf=\"removable\" class=\"close pointer lobRemove relative\">×</div>\n                            </mat-chip>\n                            <input placeholder=\"\"\n                                   [(ngModel)] = \"searchText\"\n                                   [matChipInputFor]=\"chipList\"\n                                   [matAutocomplete]=\"auto\"\n                                   [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                                   [matChipInputAddOnBlur]=\"addOnBlur\"\n                                   (matChipInputTokenEnd)=\"add($event,tweet.id_str,lob_value.key, 'lob', resultDropdownValues['lob'][lob_value.key], i)\">\n                          </mat-chip-list>\n                          <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event,tweet.id_str,lob_value.key, 'lob', i)\">\n                            <mat-option *ngFor=\"let opt of resultDropdownValues['lob'][lob_value.key] | myFilter : searchText\" [value]=\"opt\">\n                              {{opt}}\n                            </mat-option>\n                          </mat-autocomplete>\n                        </mat-form-field>\n                      </td>\n                      <td style=\"width: 10%;\" *ngIf=\"isShowPlus(lobIndex,tweet.classification_results.lob)\">\n                        <div class=\"add-category\" (click)=\"addLob(i)\">+</div>\n                      </td>\n                    </tr>\n                  </table>\n                  <!-- <div class=\"add-category\" (click)=\"addLob(i)\">+</div> -->\n                </li>\n\n                <li *ngIf=\"enableSubmit[i]\">\n                  <button class=\"ui button headCustomBtn\" style=\"border-color: #727fee !important;color: #727fee !important;\" (click)=\"submitFilters(tweet.id_str, i);\">Submit</button>\n                </li>\n\n              </ul>\n              <div></div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n    <!---------------------------tweets popup----------------------->\n  </div>\n</div>\n\n<!-------------------popup for delete tweet------------------------->\n<div class=\"modalPopUp prompt\" *ngIf=\"deleteTweetPopup\">\n    <div class=\"modal_body\" style=\"text-align: center;\">\n      <div class=\"prompt_info pdf\">\n        Are you sure you want to delete it?\n        <br/>\n        <a href=\"javascript:void(0)\" (click)=\"confirmDelete()\" class=\"ui button\">Yes</a>\n        <a href=\"javascript:void(0)\" (click)=\"hideDeletePopup()\" class=\"ui button\">Cancel</a>\n      </div>\n    </div>\n  </div>\n  <!-------------------popup for delete tweet------------------------->\n"
 
 /***/ }),
 
@@ -12752,24 +13371,14 @@ var TwitterComponent = /** @class */ (function () {
         if (!this.matAutocomplete.isOpen) {
             var input = event.input;
             var value = event.value;
-            //if key from lob
-            // if(isLob){
-            if (!this.selectedFilters[id].hasOwnProperty(parentKey)) {
-                this.selectedFilters[id][parentKey] = {};
-            }
-            if (!this.selectedFilters[id][parentKey].hasOwnProperty(key)) {
-                this.selectedFilters[id][parentKey][key] = [];
-            }
             // Add
             if (parentKey == "lob") {
                 if ((value || '').trim() && options.indexOf(value) != -1) {
-                    this.selectedFilters[id][parentKey][key].push(value.trim());
                     this.enableSubmit[index] = true;
                 }
             }
             else {
                 if ((value || '').trim()) {
-                    this.selectedFilters[id][parentKey][key].push(value.trim());
                     this.recent_tweets[index]['classification_results'][parentKey][key].push(value.trim());
                     this.enableSubmit[index] = true;
                 }
@@ -12782,14 +13391,9 @@ var TwitterComponent = /** @class */ (function () {
     };
     //if result selected from autocomplete for classified results
     TwitterComponent.prototype.selected = function (event, id, key, parentKey, index) {
-        // if(isLob){
-        if (!this.selectedFilters[id].hasOwnProperty(parentKey)) {
-            this.selectedFilters[id][parentKey] = {};
+        if (!this.recent_tweets[index]['classification_results'][parentKey].hasOwnProperty(key)) {
+            this.recent_tweets[index]['classification_results'][parentKey][key] = [];
         }
-        if (!this.selectedFilters[id][parentKey].hasOwnProperty(key)) {
-            this.selectedFilters[id][parentKey][key] = [];
-        }
-        this.selectedFilters[id][parentKey][key].push(event.option.viewValue.trim());
         this.recent_tweets[index]['classification_results'][parentKey][key].push(event.option.viewValue.trim());
         this.enableSubmit[index] = true;
     };
@@ -12798,25 +13402,18 @@ var TwitterComponent = /** @class */ (function () {
         //if key from lob
         // if(isLob){
         if (val) {
-            var newIndex = this.selectedFilters[id][parentKey][key].indexOf(val);
+            var newIndex = this.recent_tweets[index]['classification_results'][parentKey][key].indexOf(val);
             if (newIndex >= 0) {
-                this.selectedFilters[id][parentKey][key].splice(newIndex, 1);
                 this.recent_tweets[index]['classification_results'][parentKey][key].splice(newIndex, 1);
             }
             console.log("ffff", this.recent_tweets[index]['classification_results'][parentKey][key]);
-            // const rIndex = this.recent_tweets[index]['classification_results'][parentKey][key].indexOf(val);
-            // if (index >= 0) {
-            //   this.recent_tweets[index]['classification_results'][parentKey][key].splice(rIndex, 1);
-            // }
         }
         else {
             //delete key from object
-            delete this.selectedFilters[id][parentKey][key];
             delete this.recent_tweets[index]['classification_results'][parentKey][key];
             //check sub keys present or not for show empty input
             if (this.common.isEmpty(this.selectedFilters[id][parentKey]) && (['primary_theme', 'secondary_theme', 'objective'].indexOf(parentKey) != -1)) {
                 this.recent_tweets[index]['classification_results'][parentKey]['lob_key'] = [];
-                this.selectedFilters[id][parentKey]['lob_key'] = [];
                 this.editChip[parentKey][index] = true;
             }
             else if (parentKey == 'lob' && this.common.isEmpty(this.selectedFilters[id]['lob'])) {
@@ -13102,7 +13699,7 @@ var environment = {
     // ws_url: "http://115.110.89.110:8054" // tata production path
     // ws_url: "http://13.235.84.107:8054" // staging path
     // ws_url: "http://192.168.1.186:8054" // shashank path
-    // ws_url: "http://192.168.1.147:8054" // vir path 
+    // ws_url: "http://192.168.1.147:8054" // vir path
     // ws_url: "http://localhost:8054"
 };
 /*
@@ -13149,7 +13746,7 @@ Object(_angular_platform_browser_dynamic__WEBPACK_IMPORTED_MODULE_1__["platformB
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
+module.exports = __webpack_require__(/*! /home/light1/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
 
 
 /***/ }),

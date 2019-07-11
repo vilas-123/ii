@@ -39,7 +39,7 @@
             <input matInput [matDatepicker]="toPicker" placeholder="To" class="twitter-form-input" style="margin-left: 2%;width:15%;margin-right: 5%;" readonly (click)="toPicker.open()" [(ngModel)]="toDate" [max]="toDateMax" [min]="fromDate">
             <mat-datepicker #toPicker></mat-datepicker>
 
-            <button class="ui button headCustomBtn" style="padding: 8px 26px !important;" (click)="extractResult()" [disabled]="((twitterHandler == '') || (fromDate == '') || (toDate == ''))">Exract</button>
+            <button class="ui button headCustomBtn" style="padding: 8px 26px !important;" (click)="extractResult()" [disabled]="((twitterHandler == '') || (!fromDate) || (!toDate))">Exract</button>
           </div>
         </div>
         <!----------------------First tab------------------------->
@@ -380,9 +380,9 @@
 
 <!-------------------popup for delete tweet------------------------->
 <div class="modalPopUp prompt" *ngIf="deleteTweetPopup">
-    <div class="modal_body">
+    <div class="modal_body" style="text-align: center;">
       <div class="prompt_info pdf">
-        <br/>Are you sure you want to delete it?
+        Are you sure you want to delete it?
         <br/>
         <a href="javascript:void(0)" (click)="confirmDelete()" class="ui button">Yes</a>
         <a href="javascript:void(0)" (click)="hideDeletePopup()" class="ui button">Cancel</a>

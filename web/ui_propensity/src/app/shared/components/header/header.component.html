@@ -125,19 +125,20 @@
 
               <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard">Top Account<br> View</a>
 
+
+              <!-- <div class="ui right dropdown item menu-item" suiDropdown>
+                <i class="th icon"></i>
+                <div class="menu" suiDropdownMenu>
+                  <div class="item" (click)="showMarketingData()" *ngIf="showMarketingViewButton && userType == 'analyst'">Campaign Intelligence Builder</div>
+                  <div class="item" (click)="showAnalysisData()" *ngIf="showLearningDashboard">Learning Dashboard</div>
+                  <div class="item" (click)="showAccountView()" *ngIf="showLearningDashboard">Top Account View</div>
+                  <div suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">Top Account View</div>
+                </div>
+              </div> -->
+
               <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
                 Account Enrichment
               </a>
-
-
-              <!-- <div class="ui right dropdown item">
-                <i class="th icon" style="color: #fff;"></i>
-                <div class="menu">
-                  <div class="item">Applications</div>
-                  <div class="item">International Students</div>
-                  <div class="item">Scholarships</div>
-                </div>
-              </div> -->
 
 
               <!-- <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right" style="margin-left: 15px;">

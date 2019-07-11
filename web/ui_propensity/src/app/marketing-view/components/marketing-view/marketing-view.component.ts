@@ -3,6 +3,7 @@ import { MarketingService } from '../../services/marketingService/marketing.serv
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-marketing-view',
@@ -48,10 +49,16 @@ export class MarketingViewComponent implements OnInit {
   totalCount = 0;
   recordLimit = 10;
   exportLoaderText = "";
+  totalContactAccounts = 0;
+  totalContacts = 0;
+  showCount = true;
 
-  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService) { }
+  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router) { }
 
   ngOnInit() {
+    this.totalContactAccounts = 0;
+    this.totalContacts = 0;
+    this.showCount = true;
     this.filtericon = 'assets/images/filter-icon.svg';
     this.sendTrackStatus();
     this.getMarketingData(this.selectedFilters);
@@ -81,7 +88,7 @@ export class MarketingViewComponent implements OnInit {
   getMarketingData(filters= <any>{}){
     this.setSelectedFilters();
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
-    this.marketingService.sendInit({"filters": newSelectedFilets});
+    this.marketingService.sendInit({"filters": newSelectedFilets, "section": "accounts"});
     console.log("selected filters", newSelectedFilets);
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();
@@ -93,6 +100,7 @@ export class MarketingViewComponent implements OnInit {
           this.showMarketingLoader = false;
           if(!this.common.isEmpty(msg)){
             this.marketingData = msg;//get data
+            this.showCount = false;
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.filters)){
               this.createFilters(this.marketingData.marketing_view_data.filters);
@@ -109,6 +117,11 @@ export class MarketingViewComponent implements OnInit {
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('propensity_grid_matrix')){
               this.matrixOf = this.marketingData.marketing_view_data.propensity_grid_matrix;
+            }
+
+            if(msg && msg.marketing_view_data && msg.marketing_view_data.count_dist){
+              this.totalContactAccounts = (msg.marketing_view_data.count_dist.accounts) ? msg.marketing_view_data.count_dist.accounts : 0;
+              this.totalContacts = (msg.marketing_view_data.count_dist.contacts) ? msg.marketing_view_data.count_dist.contacts : 0;
             }
 
           }
@@ -373,7 +386,7 @@ export class MarketingViewComponent implements OnInit {
         }
 
       }
-      console.log("accountsData", this.accountsData);
+
       this.file_link = data.marketing_view_data.accounts_view.excel_path;
 
       this.totalAccounts =  this.accountsData.length;
@@ -400,6 +413,11 @@ export class MarketingViewComponent implements OnInit {
       this.ratingArr = [];
     }
 
+    //call for display account count
+    this.marketingService.sendInit({"accounts_view": this.ratingArr, "count_dist": true, "section": "accounts"});
+
+    this.showCount = true;
+
     // if(!this.common.isEmpty(data)){
     //   this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
     // }
@@ -412,7 +430,7 @@ export class MarketingViewComponent implements OnInit {
     this.showMarketingLoader = true;
     this.exportLoaderText = "Generating Excel.....";
     if(!this.common.isEmpty(this.ratingArr)){
-      this.marketingService.sendInit({"accounts_view": this.ratingArr, "export": true});
+      this.marketingService.sendInit({"accounts_view": this.ratingArr, "export": true, "section": "accounts"});
     }
 
     if(this.getExcelSubscription){
@@ -498,7 +516,7 @@ export class MarketingViewComponent implements OnInit {
       if((this.totalCount - (this.offset * this.recordLimit) > 0) && this.accountsData.length < this.totalCount && !this.showTableLoader){
         this.showTableLoader = true;
         console.log("hhhhhh", this.accountsData.length);
-        this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset});
+        this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset, "section": "accounts"});
         this.offset++;
 
       } else {
@@ -522,4 +540,9 @@ export class MarketingViewComponent implements OnInit {
     }
   }
 
+  //click on export contacts
+  exportContacts(){
+    // this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": {}, "section": "contacts"});
+    this.router.navigate(['/export-contacts'])
+  }
 }

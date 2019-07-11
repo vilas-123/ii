@@ -16,6 +16,7 @@ import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
 import { RecommendationService } from '../../services/recommendation/recommendation.service';
+
 declare function require(path: string);
 @Component({
   selector: 'app-header',

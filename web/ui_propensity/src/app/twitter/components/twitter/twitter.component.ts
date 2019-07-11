@@ -393,27 +393,15 @@ export class TwitterComponent implements OnInit {
     {
         const input = event.input;
         const value = event.value;
-
-        //if key from lob
-        // if(isLob){
-          if(!this.selectedFilters[id].hasOwnProperty(parentKey)){
-            this.selectedFilters[id][parentKey] = {};
-          }
-
-          if(!this.selectedFilters[id][parentKey].hasOwnProperty(key)){
-            this.selectedFilters[id][parentKey][key]=[];
-          }
-
           // Add
 
         if(parentKey == "lob"){
           if ((value || '').trim() && options.indexOf(value) != -1) {
-            this.selectedFilters[id][parentKey][key].push(value.trim());
+
             this.enableSubmit[index] = true;
           }
         } else {
           if ((value || '').trim()) {
-            this.selectedFilters[id][parentKey][key].push(value.trim());
             this.recent_tweets[index]['classification_results'][parentKey][key].push(value.trim());
             this.enableSubmit[index] = true;
           }
@@ -429,17 +417,9 @@ export class TwitterComponent implements OnInit {
 
   //if result selected from autocomplete for classified results
   selected(event: MatAutocompleteSelectedEvent,id, key, parentKey, index): void {
-    // if(isLob){
-      if(!this.selectedFilters[id].hasOwnProperty(parentKey)){
-        this.selectedFilters[id][parentKey] = {};
+      if(!this.recent_tweets[index]['classification_results'][parentKey].hasOwnProperty(key)){
+        this.recent_tweets[index]['classification_results'][parentKey][key] = [];
       }
-
-      if(!this.selectedFilters[id][parentKey].hasOwnProperty(key)){
-        this.selectedFilters[id][parentKey][key]=[];
-      }
-
-
-      this.selectedFilters[id][parentKey][key].push(event.option.viewValue.trim());
       this.recent_tweets[index]['classification_results'][parentKey][key].push(event.option.viewValue.trim());
       this.enableSubmit[index] = true;
 
@@ -449,27 +429,20 @@ export class TwitterComponent implements OnInit {
     //if key from lob
     // if(isLob){
     if(val){
-      const newIndex = this.selectedFilters[id][parentKey][key].indexOf(val);
+      const newIndex = this.recent_tweets[index]['classification_results'][parentKey][key].indexOf(val);
 
       if (newIndex >= 0) {
-        this.selectedFilters[id][parentKey][key].splice(newIndex, 1);
         this.recent_tweets[index]['classification_results'][parentKey][key].splice(newIndex, 1);
       }
       console.log("ffff", this.recent_tweets[index]['classification_results'][parentKey][key])
-      // const rIndex = this.recent_tweets[index]['classification_results'][parentKey][key].indexOf(val);
-      // if (index >= 0) {
-      //   this.recent_tweets[index]['classification_results'][parentKey][key].splice(rIndex, 1);
-      // }
 
     } else {
       //delete key from object
-      delete this.selectedFilters[id][parentKey][key];
       delete this.recent_tweets[index]['classification_results'][parentKey][key];
 
       //check sub keys present or not for show empty input
       if(this.common.isEmpty(this.selectedFilters[id][parentKey]) && (['primary_theme', 'secondary_theme', 'objective'].indexOf(parentKey) != -1)){
         this.recent_tweets[index]['classification_results'][parentKey]['lob_key'] = [];
-        this.selectedFilters[id][parentKey]['lob_key'] = [];
         this.editChip[parentKey][index] = true;
       } else if(parentKey == 'lob' && this.common.isEmpty(this.selectedFilters[id]['lob'])){
         this.recent_tweets[index]['classification_results']['lob']['lob_key'] = [];

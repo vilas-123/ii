@@ -3710,13 +3710,15 @@ var ExportContactsComponent = /** @class */ (function () {
         if (flag) {
             this.setSelectedFilters();
             var newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
-            this.marketingService.sendInit({ "filters": newSelectedFilets, "section": "contacts", "offset": this.recordOffset });
+            var selectedMatrixValue = Object.assign([], this.common.selectedMatrixValue);
+            this.marketingService.sendInit({ "accounts_view": selectedMatrixValue, "filters": newSelectedFilets, "section": "contacts", "offset": this.recordOffset });
             this.showCount = true;
             this.loaderText = "Extracting Contacts....";
         }
         else {
             this.loaderText = "Generating Excel....";
         }
+        this.common.selectedMatrixValue = [];
         if (this.getMarketingSubscription) {
             this.getMarketingSubscription.unsubscribe();
         }
@@ -7552,6 +7554,7 @@ var MarketingViewComponent = /** @class */ (function () {
     };
     //click on export contacts
     MarketingViewComponent.prototype.exportContacts = function () {
+        this.common.selectedMatrixValue = this.ratingArr;
         // this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": {}, "section": "contacts"});
         this.router.navigate(['/export-contacts']);
     };
@@ -12399,6 +12402,7 @@ var CommonServiceService = /** @class */ (function () {
         this.contractsInfoRecommendations = [];
         this.relationshipRecommendations = [];
         this.accountsTableLoader = false;
+        this.selectedMatrixValue = [];
         // changing value for loader
         this.type = new rxjs__WEBPACK_IMPORTED_MODULE_1__["BehaviorSubject"](false);
         this.currentType = this.type.asObservable();
@@ -13695,10 +13699,10 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    ws_url: "https://asmiuat.com" // asmiuat path
+    // ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
     // ws_url: "http://13.235.84.107:8054" // staging path
-    // ws_url: "http://192.168.1.186:8054" // shashank path
+    ws_url: "http://192.168.1.186:8054" // shashank path
     // ws_url: "http://192.168.1.147:8054" // vir path
     // ws_url: "http://localhost:8054"
 };

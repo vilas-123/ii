@@ -428,7 +428,7 @@ class MarketingWorker(object):
 
     def update_contact_filters(self, match_condition):
         filters_dict = OrderedDict({})
-        filter_keys = ["Designation", "Region", "CompanyName"]
+        filter_keys = ["Designation", "Function", "Region", "CompanyName"]
         for each_key in filter_keys:
             filters_dict[each_key] = sorted(filter(None,self.contacts_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
         return filters_dict
@@ -441,9 +441,10 @@ class MarketingWorker(object):
         if section == "accounts":
             match_condition = deepcopy(input_filters)
         else:
-            yes_no_mapping = {"have_phone":"OfficeDirectTelNo", "have_email":"EmailID"}
-            yes_no_filters = {yes_no_mapping[k]:v for k,v in input_filters.items() if k not in multiselect_filters}
-            match_condition = {k:{"$exists":True if v == "yes" else False} for k,v in yes_no_filters.items()}
+            phone_keys = ["MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
+            yes_no_mapping = {"have_phone": phone_keys, "have_email": ["EmailID"]}
+            yes_no_filters = {k:v for k,v in input_filters.items() if k not in multiselect_filters}
+            match_condition = {"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k]) for k,v in yes_no_filters.items()}
         match_condition.update(multiselect_query)
         return match_condition
 
@@ -455,6 +456,7 @@ class MarketingWorker(object):
         return input_filters, multiselect_filters
 
     # def main(self, json_data):
+
     def main(self, gjob, gdata):
         logging.info("Call received..!!")
         json_data = json.loads(gdata.data)
@@ -583,15 +585,9 @@ class MarketingWorker(object):
     def order_contact_keynames(self, contacts_data):
         ordered_all_fields = ["Designation", "Function", "Country", "Region", "CompanyName", "EmailID", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo", "MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
         person_name_keys = ["PrefixDesc", "FirstName", "MiddleName", "LastName"]
-
         ordered_all_fields.insert(0, "Name")
-
         for contact in contacts_data:
             contact["Name"] = " ".join(filter(None,map(lambda x:unidecode(contact.get(x,"")), person_name_keys))).strip()
-            for k in person_name_keys:
-                if k in contact:
-                    del contact[k]
-
         contacts_data = map(lambda x:OrderedDict(filter(lambda val:val[1], map(lambda k:(k, x.get(k)),ordered_all_fields))), contacts_data)
         return contacts_data
 

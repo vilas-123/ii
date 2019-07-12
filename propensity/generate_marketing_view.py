@@ -354,9 +354,9 @@ class MarketingWorker(object):
         return redis_data
 
     def check_data(self, init_call=False):
-        accounts_list = list(self.marketing_view_collection.find({},{"_id":0}))
-        recent_saved_date = self.marketing_view_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if accounts_list else ""
-        if not accounts_list:
+        data_exists = bool(self.marketing_view_collection.count())
+        recent_saved_date = self.marketing_view_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if data_exists else ""
+        if not data_exists:
             logging.warning("Data not exists in collection: " + self.prefix_name)
             accounts_list = self.getMongoData()
             self.marketing_view_collection.insert_many(accounts_list)
@@ -552,13 +552,13 @@ class MarketingWorker(object):
                 match_condition.update({"AccountID":{"$in":unique_account_ids}})
 
                 contacts_data = list(self.contacts_collection.find(match_condition,{"_id":0}))
-                # contacts_data = self.order_contact_keynames(contacts_data)
+                contacts_data = self.order_contact_keynames(contacts_data)
 
                 marketing_view_data["filters"] = self.update_contact_filters(match_condition)
                 marketing_view_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
 
                 view_limit = 10
-                offset = json_data.get("offset",0)
+                offset = int(json_data.get("offset",0) / 10)  # need to correct this from UI side
                 marketing_view_data["contacts_view"] = {
                     "contacts": self.sampling(contacts_data, view_limit, offset),
                     "total_count": len(contacts_data),
@@ -581,15 +581,18 @@ class MarketingWorker(object):
         return json.dumps({})
 
     def order_contact_keynames(self, contacts_data):
-        all_fields = ["Designation", "Function", "Country", "Region", "CompanyName", "EmailID", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo", "MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
+        ordered_all_fields = ["Designation", "Function", "Country", "Region", "CompanyName", "EmailID", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo", "MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
         person_name_keys = ["PrefixDesc", "FirstName", "MiddleName", "LastName"]
-        all_fields.insert(0, "Name")
+
+        ordered_all_fields.insert(0, "Name")
 
         for contact in contacts_data:
             contact["Name"] = " ".join(filter(None,map(lambda x:unidecode(contact.get(x,"")), person_name_keys))).strip()
             for k in person_name_keys:
                 if k in contact:
                     del contact[k]
+
+        contacts_data = map(lambda x:OrderedDict(filter(lambda val:val[1], map(lambda k:(k, x.get(k)),ordered_all_fields))), contacts_data)
         return contacts_data
 
     def get_contacts_count(self, account_ids):

@@ -1,3 +1,5 @@
+import re
+import math
 import json
 import time
 import MySQLdb
@@ -20,6 +22,7 @@ class V2Logs(object):
         self.sfdeals_collection = self.client["tata_sfdc_data"]["SFDeals"]
         self.sfaccounts_collection = self.client["tata_sfdc_data"]["SFAccounts"]
         self.mailer_collection = self.client["tata_sfdc_data"]["OpportunityMailer"]
+        self.tata_comm_employees_collection = self.client["tata_sfdc_data"]["tata_comm_employees"]
         self.db = MySQLdb.connect("localhost", "root", self.config["mysql_password"], "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
@@ -147,8 +150,99 @@ class V2Logs(object):
             print "Error in save_email_logs:\n", traceback.format_exc(), e
         return mail_logs
 
+    def save_graphs(self, writer, new_users):
+        email_list = map(lambda x: x["Email Id"].strip().lower(), new_users)
+        regex_pattern = r'^(' + r'|'.join(email_list) + r')$'
+        user_data = list(self.tata_comm_employees_collection.aggregate([
+            {"$match":{"Business  Email Information Email Address":{"$regex":regex_pattern,"$options":"i"}}},
+            {"$project":{
+                "_id":0,
+                "email_id":"$Business  Email Information Email Address",
+                "segment":"$LOB/Segment Description",
+                "region":"$International Region",
+                "job_level":"$Job Level"
+                }}
+            ]))
+        user_data = {i["email_id"].strip().lower():i for i in user_data}
+        default_val = "Other"
+        for email in email_list:
+            if email not in user_data:
+                user_data[email] = {"email_id":email,"segment":default_val,"region":default_val,"job_level":default_val}
+        user_data = user_data.values()
+
+        user_split_data = {}
+        user_split_types = ["segment", "region", "job_level"]
+        for each in user_data:
+            for stype in user_split_types:
+                val = each[stype].split("-")[0].strip().lower().title()
+                user_split_data.setdefault(stype,{}).setdefault(val,0)
+                user_split_data[stype][val] += 1
+
+        for stype, usage_dict in user_split_data.items():
+            usage_dict = OrderedDict(sorted(usage_dict.items(), key=lambda x:x[1]))
+            data_for_excel = OrderedDict()
+            data_for_excel[stype] = usage_dict.keys()
+            data_for_excel["No. of Users"] = usage_dict.values()
+
+            usage_df = pd.DataFrame.from_dict(data_for_excel)
+            sheet_name = 'New_Users_{}_wise'.format(stype.title())
+            usage_df.to_excel(writer, sheet_name=sheet_name, header=True, index=False)
+            workbook = writer.book
+            worksheet = writer.sheets[sheet_name]
+            chart = workbook.add_chart({'type': 'column'})
+
+            chart.add_series({
+                'name':'Users split by {}'.format(stype.replace("_"," ").title()),
+                'categories':'={}!$A$2:$A${}'.format(sheet_name, len(usage_dict) + 1),
+                'values':'={}!$B$2:$B${}'.format(sheet_name, len(usage_dict) + 1),
+                })
+            # chart.set_plotarea({'gradient': {'colors': ['#e8f1fc','#e8f1fc']}})
+
+            chart.set_x_axis({'name': stype.replace("_"," ").title()})
+            chart.set_y_axis({'name': 'No. of Users', 'major_gridlines': {'visible': False}})
+            chart.set_legend({'position': 'none'})
+            worksheet.insert_chart('D2', chart)
+        return user_split_data
+
+    def generate_insights(self, usage_dict, threshold_timestamp):
+        insights = []
+        sql_query_mapping = {
+            "total_users": {
+                "query": "SELECT COUNT(DISTINCT(user_id)) FROM `trackv2_logs` WHERE createdOn >= {} AND id NOT IN (1,2,3,4,298,397)".format(threshold_timestamp),
+                "text": "Total users: {}"
+                },
+            "unique_accounts": {
+                "query": "SELECT COUNT(DISTINCT(accountId)) FROM `trackv2_logs` WHERE createdOn >= {} AND user_id NOT IN (1,2,3,4,298,397)".format(threshold_timestamp),
+                "text": "Unique Accounts Searched: {}"
+                },
+            "active_users": {
+                "query": "SELECT COUNT(DISTINCT(user_id)) FROM (SELECT user_id, COUNT(DISTINCT(accountId)) as 'account_search_count' FROM `trackv2_logs` WHERE createdOn >= {} AND user_id NOT IN (1,2,3,4,298,397) GROUP BY user_id ORDER BY account_search_count DESC) AS SUBQUERY WHERE account_search_count > 5".format(threshold_timestamp),
+                "text": "Active users searched for more than 5 accounts: {}"
+                },
+            "engaged_users": {
+                "query": "SELECT COUNT(user_id) FROM (SELECT user_id, COUNT(tabname) as 'widget_clicks' FROM `trackv2_logs` WHERE createdOn >= {} AND user_id NOT IN (1,2,3,4,298,397) GROUP BY user_id) AS SUBQUERY WHERE widget_clicks >10".format(threshold_timestamp),
+                "text": "Actively enagaged users with more than 10 widget clicks: {}"
+                },
+            "avg_account_searched": {
+                "query": "SELECT AVG(account_search_count) as 'avg_accounts' FROM (SELECT user_id, COUNT(DISTINCT(accountId)) AS 'account_search_count' from trackv2_logs  WHERE createdOn >= {} AND user_id NOT IN (1,2,3,4,298,397) GROUP BY user_id) AS SUBQUERY".format(threshold_timestamp),
+                "text": "Average unique accounts per user searched: {}"
+                }
+            }
+        for q_type, data in sql_query_mapping.items():
+            sql_query = data["query"]
+            self.cursor.execute(sql_query)
+            sql_results = self.cursor.fetchall()[0][0]
+            self.db.commit()
+            insights.append(data["text"].format("<b>" + str(int(math.ceil(sql_results)))) + "</b>")
+
+        if usage_dict.get("segment",{}):
+            top_segment = filter(lambda x:x[0]!="Other",sorted(usage_dict['segment'].items(), key=lambda x:x[1], reverse=True))[0][0]
+            insights.append("<b>" + top_segment + "</b>" + " team has highest number of users")
+        return insights
+
     def save_new_users(self, writer, threshold_timestamp):
         new_users = []
+        insights = []
         try:
             sql_query = """SELECT
                 userDb.firstName as "Name",
@@ -174,19 +268,24 @@ class V2Logs(object):
                 my_df = pd.DataFrame(new_users)
                 my_df.to_excel(writer, index=False, header=field_names, encoding='utf-8', sheet_name="New Users")
                 print "New users saved successfully..!!"
+                usage_dict = self.save_graphs(writer, new_users)
+                insights = self.generate_insights(usage_dict, threshold_timestamp)
         except Exception as e:
             print "Error in save_new_users:\n", traceback.format_exc(), e
-        return new_users
+        return new_users, insights
 
     def main(self, send_mail=False):
         filepath = 'usage_report.xlsx'
         writer = pd.ExcelWriter(filepath, engine='xlsxwriter')
         current_date = datetime.today()
+        # current_date = datetime.strptime("28-Jun-2019","%d-%b-%Y")
         previous_month_date = current_date - relativedelta(days=7)
+        previous_month_date = datetime.strptime("1-Jul-2019","%d-%b-%Y")
+
         threshold_timestamp = int(time.mktime(previous_month_date.timetuple()))
         user_clicks = self.save_user_clicks(writer, threshold_timestamp)
         email_logs = self.save_email_logs(writer, threshold_timestamp)
-        new_users = self.save_new_users(writer, threshold_timestamp)
+        new_users, insights = self.save_new_users(writer, threshold_timestamp)
         writer.save()
         if any([user_clicks,email_logs,new_users]) and send_mail:
             if self.config["production_server"]:
@@ -201,23 +300,24 @@ class V2Logs(object):
             <b>End Date:</b> {end_date} <br><br>
 
             <b>Statistics:</b>
-            <li>Total Clicks: {total_clicks} </li>
-            <li>Active Users: {active_users} </li>
-            <li>Most Active User: {most_active_user} </li>
-            <li>Most Searched Account: {account_name} </li>
-            <li>New Users: {new_users} </li>
-            <li>Number of Mail sent: {mail_count} </li>
             """.format(
                 recipient_name=toaddrs_dict['to'][0].split("@")[0].split(".")[0].title(),
                 start_date=datetime.strftime(previous_month_date,"%d %b, %Y %H:%M:%S %p"),
                 end_date=datetime.strftime(current_date,"%d %b, %Y %H:%M:%S %p"),
-                total_clicks=str(len(user_clicks)),
-                active_users=str(len(set(active_users))),
-                most_active_user=str(Counter(active_users).most_common(1)[0][0]) if active_users else "-",
-                account_name=str(Counter(searched_accounts).most_common(1)[0][0]) if searched_accounts else "-",
-                new_users=str(len(new_users)),
-                mail_count=str(len(email_logs))
-                )
+                # total_clicks=str(len(user_clicks)),
+                # active_users=str(len(set(active_users))),
+                # most_active_user=str(Counter(active_users).most_common(1)[0][0]) if active_users else "-",
+                # account_name=str(Counter(searched_accounts).most_common(1)[0][0]) if searched_accounts else "-",
+                # new_users=str(len(new_users)),
+                # mail_count=str(len(email_logs))
+               )
+            # <li>Total Clicks: {total_clicks} </li>
+            # <li>Active Users: {active_users} </li>
+            # <li>Most Active User: {most_active_user} </li>
+            # <li>Most Searched Account: {account_name} </li>
+            # <li>New Users: {new_users} </li>
+            # <li>Number of Mail sent: {mail_count} </li>
+            html_text += "".join(map(lambda x: "<li>" + x + "</li>", insights))
             send_dict = {
                 "html_txt": html_text,
                 "toaddrs_dict": toaddrs_dict,

@@ -17,6 +17,7 @@ from socketIO_client import SocketIO
 from collections import OrderedDict, defaultdict
 from opportunity.opportunity_worker import Opportunity
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
+logging.getLogger('socketIO-client').setLevel(logging.ERROR)
 logging.basicConfig(level=logging.DEBUG,format='\n%(asctime)s - %(levelname)s - %(message)s', datefmt='%d-%b-%Y %I:%M:%S %p')
 
 class MarketingWorker(object):
@@ -135,7 +136,7 @@ class MarketingWorker(object):
         try:
             logging.info("Getting SFDeals data..")
             sfdeals = list(self.sfdeals_collection.aggregate([
-                {"$match":{"AccountId":{"$in":accountIds}}},
+                {"$match":{"AccountId":{"$in":accountIds}, "Opportunity_Type_Category__c":"New Order"}},
                 {"$unwind":"$Products_Services__r.records"},
                 {"$group":{
                     "_id":{
@@ -270,7 +271,7 @@ class MarketingWorker(object):
             account_id__c_mapping = dict(map(lambda x:(x["account_id__c"],x["account_id"]), sfaccounts_doc))
 
             sfdeals_doc = list(self.sfdeals_collection.aggregate([
-                {"$match":{"AccountId":{"$in":account_ids}}},
+                {"$match":{"AccountId":{"$in":account_ids}, "Opportunity_Type_Category__c":"New Order"}},
                 {"$group":{
                     "_id":"$AccountId",
                     "account_owners":{"$push":{
@@ -354,9 +355,9 @@ class MarketingWorker(object):
         return redis_data
 
     def check_data(self, init_call=False):
-        accounts_list = list(self.marketing_view_collection.find({},{"_id":0}))
-        recent_saved_date = self.marketing_view_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if accounts_list else ""
-        if not accounts_list:
+        data_exists = bool(self.marketing_view_collection.count())
+        recent_saved_date = self.marketing_view_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if data_exists else ""
+        if not data_exists:
             logging.warning("Data not exists in collection: " + self.prefix_name)
             accounts_list = self.getMongoData()
             self.marketing_view_collection.insert_many(accounts_list)
@@ -428,7 +429,7 @@ class MarketingWorker(object):
 
     def update_contact_filters(self, match_condition):
         filters_dict = OrderedDict({})
-        filter_keys = ["Designation", "Region", "CompanyName"]
+        filter_keys = ["Designation", "Function", "Region", "CompanyName"]
         for each_key in filter_keys:
             filters_dict[each_key] = sorted(filter(None,self.contacts_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
         return filters_dict
@@ -441,9 +442,10 @@ class MarketingWorker(object):
         if section == "accounts":
             match_condition = deepcopy(input_filters)
         else:
-            yes_no_mapping = {"have_phone":"OfficeDirectTelNo", "have_email":"EmailID"}
-            yes_no_filters = {yes_no_mapping[k]:v for k,v in input_filters.items() if k not in multiselect_filters}
-            match_condition = {k:{"$exists":True if v == "yes" else False} for k,v in yes_no_filters.items()}
+            phone_keys = ["MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
+            yes_no_mapping = {"have_phone": phone_keys, "have_email": ["EmailID"]}
+            yes_no_filters = {k:v for k,v in input_filters.items() if k not in multiselect_filters}
+            match_condition = {"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k]) for k,v in yes_no_filters.items()}
         match_condition.update(multiselect_query)
         return match_condition
 
@@ -454,7 +456,6 @@ class MarketingWorker(object):
         logging.info("Multi select: {}".format(multiselect_filters))
         return input_filters, multiselect_filters
 
-    # def main(self, json_data):
     def main(self, gjob, gdata):
         logging.info("Call received..!!")
         json_data = json.loads(gdata.data)
@@ -489,10 +490,14 @@ class MarketingWorker(object):
                     input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                     match_condition = self.get_match_query(input_filters, multiselect_filters, section)
 
-                    filtered_results = self.marketing_view_collection.find(match_condition,{"_id":0})
+                    filtered_results = list(self.marketing_view_collection.aggregate([
+                        {"$match": match_condition},
+                        {"$project":{"_id":0}}
+                        ], allowDiskUse=True))
                     marketing_view_data["filters"] = self.update_account_filters(match_condition)
                     section_wise_info = []
                     all_account_ids = []
+                    filtered_results = self.change_icp_values(filtered_results)
                     for x,y in itertools.groupby(sorted(filtered_results,key=lambda x: (x['icp_rating'],x['engagment_rating'])),lambda x: (x['icp_rating'],x['engagment_rating'])):
                         section_accounts = list(y)
                         distinct_accounts = list(set(map(lambda x:x['sfdc_id'], section_accounts)))
@@ -552,13 +557,13 @@ class MarketingWorker(object):
                 match_condition.update({"AccountID":{"$in":unique_account_ids}})
 
                 contacts_data = list(self.contacts_collection.find(match_condition,{"_id":0}))
-                # contacts_data = self.order_contact_keynames(contacts_data)
+                contacts_data = self.order_contact_keynames(contacts_data)
 
                 marketing_view_data["filters"] = self.update_contact_filters(match_condition)
                 marketing_view_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
 
                 view_limit = 10
-                offset = json_data.get("offset",0)
+                offset = int(json_data.get("offset",0) / 10)  # need to correct this from UI side
                 marketing_view_data["contacts_view"] = {
                     "contacts": self.sampling(contacts_data, view_limit, offset),
                     "total_count": len(contacts_data),
@@ -577,19 +582,16 @@ class MarketingWorker(object):
         data_to_send["marketing_view_data"] = self.change_filter_keynames(marketing_view_data)
         socketIO.emit("marketing_view_data", data_to_send)
         logging.info("Data send to ui")
-        print "----"*25
+        print "----"*30
         return json.dumps({})
 
     def order_contact_keynames(self, contacts_data):
-        all_fields = ["Designation", "Function", "Country", "Region", "CompanyName", "EmailID", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo", "MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
+        ordered_all_fields = ["Designation", "Function", "Country", "Region", "CompanyName", "EmailID", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo", "MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
         person_name_keys = ["PrefixDesc", "FirstName", "MiddleName", "LastName"]
-        all_fields.insert(0, "Name")
-
+        ordered_all_fields.insert(0, "Name")
         for contact in contacts_data:
             contact["Name"] = " ".join(filter(None,map(lambda x:unidecode(contact.get(x,"")), person_name_keys))).strip()
-            for k in person_name_keys:
-                if k in contact:
-                    del contact[k]
+        contacts_data = map(lambda x:OrderedDict(filter(lambda val:val[1], map(lambda k:(k, x.get(k)),ordered_all_fields))), contacts_data)
         return contacts_data
 
     def get_contacts_count(self, account_ids):
@@ -622,6 +624,23 @@ class MarketingWorker(object):
         except Exception as e:
             logging.error("Error in get_matrix_dim: {0}\n{1}".format(traceback.format_exc(),e))
         return matrix_dim
+
+    def change_icp_values(self, data):
+        try:
+            all_segments = set(map(lambda x:x["mapped_segment"], data))
+            to_change_segments = set(["SP -Telco","MES"])
+
+            other_segments = all_segments - to_change_segments
+            req_segments = all_segments.intersection(to_change_segments)
+            if other_segments and req_segments:
+                logging.info("Changing ICP values from 1 to 3 for {}".format(req_segments))
+                logging.info("Current Segments: {}".format(all_segments))
+                for each in data:
+                    if each["mapped_segment"] in to_change_segments and each["icp_rating"] == '1':
+                        each["icp_rating"] = '3'
+        except Exception as e:
+            logging.error("Error in change_icp_values\n" + traceback.format_exc() + e)
+        return data
 
     def change_filter_keynames(self, data_dict, map_reverse=False):
         # note that the order of function excecution is important as Key names are changing

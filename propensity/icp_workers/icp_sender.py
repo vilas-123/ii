@@ -33,12 +33,14 @@ class ICP_DATA(object):
             self.blended_intent_map = json.load(c)
         with open('propensity/data/leads_lob_mapping.json') as f:
             self.leads_lob_mapping = json.load(f)
-        with open("propensity/data/sfdc_icp_aop_product_name_mapping.json") as f:
-            product_name_map_data = json.load(f)
-            product_name_map = {}
-            for each in product_name_map_data:
-                product_name_map.setdefault(each["icp_product_name"],[]).append(each["sfdc_product_name"])
-            self.product_name_map = product_name_map
+        # with open("propensity/data/sfdc_icp_aop_product_name_mapping.json") as f:
+        #     product_name_map_data = json.load(f)
+        #     product_name_map = {}
+        #     for each in product_name_map_data:
+        #         product_name_map.setdefault(each["icp_product_name"],[]).append(each["sfdc_product_name"])
+        #     self.product_name_map = product_name_map
+        with open("./propensity/data/sfdc_products_mapped_to_icp_5_july.json", "r") as f:
+            self.product_name_map = json.load(f)
         print ("LOADED ICP_DATA_FUNCT")
 
     def blended_category_operation(self,blended_intent_data):
@@ -90,11 +92,32 @@ class ICP_DATA(object):
             print "Error in related_qualified_opportunity_lead:\n", traceback.format_exc(), e
         return qualified_lead
 
+    def get_segment_to_pick(self, diary):
+        segment = ""
+        icp_account = diary['icp_prediction']['icp_data']
+        if icp_account:
+            if icp_account["segment"].lower() in ["enterprise","gvs","next - gen"]:
+                segment = "Enterprise"
+            if icp_account['segment'].lower() in ["mes"]:
+                segment = "MES"
+            if icp_account['segment'].lower() in ["service provider"] and diary['execution_type'].upper() in ['SUGGESTED FITMENT']:
+                segment = "SP -Telco"
+            elif icp_account['segment'].lower() in ["service provider"] and diary['execution_type'].upper() in ['RULE BASED FITMENT CALCULATION']:
+                segment = "SP- Non Telco"
+        return segment
+
     def get_box_type_value(self, diary, erg_product, icp_rules_score):
         box_val = 0
         try:
             current_date = datetime.today()
-            sfdc_product_names = self.product_name_map.get(erg_product['Product'])
+
+            mapped_segment = self.get_segment_to_pick(diary)
+            sfdc_product_names = []
+            for each in self.product_name_map:
+                if each.get(mapped_segment, "") == erg_product['Product']:
+                    sfdc_product_names.append(each["SFDC Product Name"])
+
+            # sfdc_product_names = self.product_name_map.get(erg_product['Product'])
             response_dict = {i["key"]:i["value"] for i in diary["response"][erg_product['Product']]}
             first_intent = True if response_dict["engagment_on_tcl_website"] == "yes" else False
             third_intent = True if response_dict["engagment_on_other websites/journals/review portals"] == "yes" else False
@@ -644,7 +667,7 @@ class ICP_DATA(object):
         except Exception as e:
             print "Error in add_grid_insight:\n", traceback.format_exc(), e
         return grid_insight
-    
+
     def coverage_task(self,instant,diary):
         try:
             coverage_data = {

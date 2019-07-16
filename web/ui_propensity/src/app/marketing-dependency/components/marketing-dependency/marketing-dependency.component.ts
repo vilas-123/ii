@@ -314,14 +314,17 @@ export class MarketingDependencyComponent implements OnInit {
                     innerHtml += '</thead><tbody>';
 
                     bodyLines.forEach(function(body, i) {
-                        var label = body[0].split(":")[0];
+                        // var label = body[0].split(":")[0];
+
+                        var arr = body[0].split(":")[1].replace('(','').replace(')', '').split(","); //get x, y & z value
+
                         // var tooltipData = this.findData(label, orgData);
                         var tooltipData = {};
                         var dataPresent = false;
 
                         //find tooltip Data
                         orgData.forEach((element)=>{
-                          if(element.label == label && !dataPresent){
+                          if(element.data[0].x == arr[0].trim() && element.data[0].y == arr[1].trim() && element.data[0].r == arr[2].trim() && !dataPresent){
                             tooltipData = element.tooltipData;
                             dataPresent = true;
                           }
@@ -428,7 +431,7 @@ export class MarketingDependencyComponent implements OnInit {
       },
       data: data
     };
-
+console.log(chartOptions)
     var ctx = el.getContext('2d');
     ctx.clip();
     chartObject = new Chart(ctx, chartOptions);

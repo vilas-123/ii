@@ -16,7 +16,7 @@ class ICP_BACKEND():
     def __init__(self):
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gearman_admin_client = GearmanAdminClient(["localhost:4730"])
-        self.collection_name = "icp_fitment_data_assemble_pool"
+        self.collection_name = "icp_fitment_data_assemble"
         self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db&maxPoolSize=500")
         self.sfdc_db = self.client["tata_sfdc_data"]
         self.icp_fitment_no_sfdc_id_account  =self.sfdc_db["icp_fitment_no_sfdc_id_account"]
@@ -316,6 +316,14 @@ class ICP_BACKEND():
                 "collection_name" : "icp_5000_accounts",
                 "sheet_name" : ""
                 }),background = False).result)
+            
+            completed_account_ids = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "operation":"getICPALLData",
+                "collection_name" : "icp_fitment_data_assemble",
+                "method" : "distinct",
+                "sheet_name" : ""
+                }),background = False).result)
+            mongo_data = filter(lambda d: d["account_id"] not in completed_account_ids, mongo_data)
             # mongo_data = mongo_data[:10]
         else:
             mongo_data = [{"ict_spending__mn": "", "no_of_countries": "154", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000GqmKq", "no_of_offices_in_australia": "0", "global_250": "No", "hq_region": "Americas", "no_of_offices_in_france": "0", "no_of_offices_in_india": "8", "total_no_of_offices": "674", "no_of_offices_in_japan": "0", "sheet_name": "Enterprise", "hq_country": "USA", "no_of_offices_in_rest_of_apac": "0", "am_region": "Americas", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "0", "remarks": "34 Cases due to Delivery done in Global_India Research have told us to capture India Locations only", "no_of_offices_in_hongkong": "0", "local_region": "Americas", "account_name": "Deloitte", "account_rtm": "Direct", "salesgroup": "Deloitte LLP", "local_country": "USA", "segment": "Enterprise", "employees": "244400", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "36800", "et500_yes_no": "No", "filename": "Global_India Research_Merged_DeliveryFile_120218", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "0", "europe_region_presence_no_of_offices": "0", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "0", "industry": "Financial", "no_of_offices_in_germany": "0"}]

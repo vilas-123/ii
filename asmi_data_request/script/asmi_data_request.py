@@ -216,7 +216,8 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
                 "unique_id" : diary["unique_id"],
                 "update_data" : {
                     "recipient_email" : instant["recipient_email"],
-                    "sheets_in_report" : instant["sheets_in_report"]
+                    "sheets_in_report" : instant["sheets_in_report"],
+                    "task_status" : "Initialized"
                 }
             })
             self.getStatus(instant,diary)

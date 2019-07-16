@@ -223,15 +223,6 @@ class CoverageWorker(object):
 
     def mapping_interface(self,instant,diary):
         try:
-            self.storeData({
-                "operation" : "setAsmiRequestData",
-                "collection_name" : "asmi_user_request_collection",
-                "request_type" : "update_data",
-                "user_id" : diary["user_id"],
-                "unique_id" : diary["unique_id"],
-                "update_data" : {
-                    "task_status" : "Initialized"
-                    }})
             self.asmiMapping(diary)
             self.storeData({
                 "operation" : "setAsmiRequestData",

@@ -26,6 +26,15 @@ class ExcelTaskManager(object):
             print "Exception in mongo interface: ",traceback.format_exc()
         return response
 
+    def client_coverge_staus(self, mongo_data):
+        status = False
+        if mongo_data.get("client_coverage_v2",{}):
+           time_diff = int(time.time()*1000) - mongo_data["client_coverage_v2"]["timestamp"]
+           if mongo_data["client_coverage_v2"]["completed"] and time_diff >= 3600000 :
+               status = True
+        print "client_coverge_staus : ",status
+        return status
+
     def checkAccounts(self):
         print ("CRON JOB INITIATED")
         records = self.readData({
@@ -39,7 +48,7 @@ class ExcelTaskManager(object):
                 matched_ids = list(set(mongo_data['SFAccounts_mapped']).intersection(set(mongo_data['ICP_Fitment_accounts'])))
                 account_ids = account_ids + account_ids_asmi
                 try:
-                    if len(account_ids)==len(matched_ids) and not set(account_ids).difference(set(matched_ids)):
+                    if len(account_ids)==len(matched_ids) and not set(account_ids).difference(set(matched_ids)) or self.client_coverge_staus(mongo_data):
                         instant = {}
                         instant['user_id'] = mongo_data['user_id']
                         instant['unique_id'] = mongo_data['unique_id']

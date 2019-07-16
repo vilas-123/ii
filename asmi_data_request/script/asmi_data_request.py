@@ -140,7 +140,7 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
 
     def receptionist(self,instant,diary):
         if "user_id" not in instant:
-            instant["user_id"] = "4"
+            instant["user_id"] = "397"
             print "user id is not coming"
         diary["upload_sheet_path"] = ""
         diary["download_sheet"] = ""
@@ -162,7 +162,7 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
             "operation":"getAsmiRequestData",
             "request_type" : "status",
             "user_id": diary["user_id"],
-            "user_specific" : diary["user_specific"],
+            "user_specific" : diary["user_specific"] if diary["user_id"] not in ["397"] else False ,
             "collection_name": "asmi_user_request_collection"
             })
         if mongo_data:
@@ -216,7 +216,8 @@ class AsmiDataRequest(IO_Operation,DataProcessing):
                 "unique_id" : diary["unique_id"],
                 "update_data" : {
                     "recipient_email" : instant["recipient_email"],
-                    "sheets_in_report" : instant["sheets_in_report"]
+                    "sheets_in_report" : instant["sheets_in_report"],
+                    "task_status" : "Initialized"
                 }
             })
             self.getStatus(instant,diary)

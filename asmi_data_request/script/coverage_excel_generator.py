@@ -410,9 +410,9 @@ class SFDCExcelCreator(object):
             path = mongo_data.get('upload_sheet','').replace('input','output')
             # sheets_required = instant.get('sheets_required',['ICP Products Details','Opportunities Details'])
             sheets_required = mongo_data["sheets_in_report"]
-            if mongo_data:
-                final_list = mongo_data.get('SFAccounts',[])+mongo_data.get('ASMIAccounts',[])
-                coverage_data = [{'account_name':d.get('SFAccounts_Name',''),'account_id':d.get('SFAccounts_Id',d.get('SFAccounts_Account_ID__c',''))} for d in final_list]
+            final_list = mongo_data.get('SFAccounts',[])+mongo_data.get('ASMIAccounts',[])
+            coverage_data = [{'account_name':d.get('SFAccounts_Name',''),'account_id':d.get('SFAccounts_Id',d.get('SFAccounts_Account_ID__c',''))} for d in final_list]
+            coverage_data = filter(lambda d : d["account_id"] and d["account_id"] in mongo_data["ICP_Fitment_accounts"], coverage_data)
             opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present = [],[],[],[]
             company_id_not_found,firmographics_data ,no_sfdc_data = [],[],[]
             ict_data,ict_data_not_present = [],[]
@@ -458,7 +458,6 @@ class SFDCExcelCreator(object):
                 pipeline_df  = pd.DataFrame(opps_in_pipeline_data)
                 pipeline_df = pipeline_df.fillna(value="")
                 ict_df = pd.DataFrame(ict_data)
-
                 if ict_data:
                     ict_df = pd.DataFrame(ict_data)
                     ict_df.columns = pd.MultiIndex.from_tuples(self.column_mapping)

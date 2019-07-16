@@ -80,7 +80,7 @@ class CoverageWorker(object):
                     "search_term":query_variation})
         except Exception as e:
             print traceback.format_exc(e)
-    
+
     def asmiMapping(self,diary):
         print ("LINKING TO ACCOUNTs")
         for index, accounts in enumerate(tqdm(diary["converted_data"])):
@@ -95,9 +95,16 @@ class CoverageWorker(object):
                     sfdc_company_data = self.generateCompanyData(query, query_variation,[])
                     if sfdc_company_data:
                         map(lambda d: self.mapAccounts(d.get('SFAccounts_Id',''),diary,query,query_variation) ,sfdc_company_data)
+                    else:
+                        diary["Non_SFAccounts"].append({
+                            "account_id" : "",
+                            "account_name":query,
+                            "stripped_name":query_variation,
+                            "search_term":query_variation
+                        })
             except Exception:
                 print traceback.format_exc()
-                
+
     def format_timestamp(self,timestamp):
         timestamp = str(timestamp)[:10]
         if "." in timestamp:
@@ -168,13 +175,25 @@ class CoverageWorker(object):
                         "companies_list": [each_instant],
                         "query": each_instant["SFAccounts_Name"]
                     }
-                    data_to_send["unique_id"] = diary["unique_id"] + "__" + str(index)
+                    data_to_send["unique_id"] = diary["unique_id"] + "__" + str(index) + "__" + str(int(time.time()*100))
                     self.gm_client.submit_job("tata_search_list_provider", json.dumps(data_to_send), background= True)
                     self.dynamicSleep()
                 else:
                     print ("STATUS ALREADY EXISTS")
             except Exception:
                 print traceback.format_exc()
+        self.storeData({
+            "operation" : "setAsmiRequestData",
+            "collection_name" : "asmi_user_request_collection",
+            "request_type" : "update_data",
+            "user_id" : diary["user_id"],
+            "unique_id" : diary["unique_id"],
+            "update_data" : {
+                "client_coverage_v2" : {
+                    "completed" : True,
+                    "timestamp" : int(time.time()*1000),
+                }
+                }})
 
     def dynamicSleep(self):
         time.sleep(3)
@@ -186,30 +205,24 @@ class CoverageWorker(object):
             pending_jobs = self.get_pending_jobs(True)
 
     def get_pending_jobs(self,log=False):
-        job_threshold = 15
+        job_threshold = 30
         #'tata_ict','tata_finance','tata_overview','swot_strategy','tata_recent_development', 'tata_geographic',
         ignore_jobs = ['propensity_marketing_view','excel_email_responder','emailer_worker','client_coverage','asmi_data_request','tatacomm_initial_msg_worker','lsi_wmd_worker_sharepoint','tata_heatmap_accumulator','tata_ppt','refill_tabs','tata_login_request', "tata_research_tab_reciever","save_raw_data_discover", "tata_product_accumulator"]
         status_response = filter(lambda x: x['task'] not in ignore_jobs and x['queued'], list(self.gearman_admin_client.get_status()))
         sel_status_response = filter(lambda x: x['task'] in ["kable_login"] and x['queued'], list(self.gearman_admin_client.get_status()))
         count = sum(map(lambda x:x['queued'],status_response))
         sel_count = sum(map(lambda x:x['queued'],sel_status_response))
-        if count<=job_threshold and not (sel_status_response and sel_count > 2):  count = 0
+        if count<=job_threshold and not (sel_status_response and sel_count > 4):  count = 0
         if log:
-            pprint(map(lambda x:(x['task'],x['queued']),status_response))
+            if status_response:
+                pprint(map(lambda x:(x['task'],x['queued']),status_response))
+            elif sel_status_response:
+                pprint(map(lambda x:(x['task'],x['queued']),sel_status_response))
             print "\tFINALE COUNT :",count
         return count
 
     def mapping_interface(self,instant,diary):
         try:
-            self.storeData({
-                "operation" : "setAsmiRequestData",
-                "collection_name" : "asmi_user_request_collection",
-                "request_type" : "update_data",
-                "user_id" : diary["user_id"],
-                "unique_id" : diary["unique_id"],
-                "update_data" : {
-                    "task_status" : "Initialized"
-                    }})
             self.asmiMapping(diary)
             self.storeData({
                 "operation" : "setAsmiRequestData",
@@ -221,7 +234,11 @@ class CoverageWorker(object):
                     "ASMIAccounts" : diary["ASMIAccounts"],
                     "SFAccounts": diary["SFAccounts"],
                     "Non_SFAccounts": diary["Non_SFAccounts"],
-                    "task_status" : "InProgress"
+                    "task_status" : "InProgress",
+                    "client_coverage_v2" : {
+                        "completed" : False,
+                        "timestamp" : int(time.time()*1000)
+                    }
                     }})
             self.gm_client.submit_job('asmi_data_request',json.dumps({
                 "username": diary["username"],
@@ -260,7 +277,11 @@ class CoverageWorker(object):
             "request_type" : "get_data",
             "collection_name":"asmi_user_request_collection"})
         self.receptionist(instant,diary,mongo_data)
-        self.mapping_interface(instant,diary)
+        if instant.get("issue",False):
+            diary["SFAccounts"] = filter( lambda d : d["SFAccounts_Id"] not in mongo_data["ICP_Fitment_accounts"], mongo_data["SFAccounts"])
+            diary["ASMIAccounts"] = filter( lambda d : d["SFAccounts_Id"] not in mongo_data["ICP_Fitment_accounts"], mongo_data["ASMIAccounts"])
+        else :
+            self.mapping_interface(instant,diary)
         self.nrreceiver_interface(instant,diary)
         print ("DONE WITH THE JOB")
         return ""

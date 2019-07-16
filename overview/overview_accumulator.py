@@ -65,10 +65,10 @@ class OverviewAccumulator(object):
         rule_overview_all = bool(len(list(set(instant["sources"])-set(redis_data['crawler_call']))) == 0)
         print "waiting for:: ", set(instant["sources"])-set(redis_data['crawler_call'])
         if rule_primary:
-                crawled_all_data_flag = {}                           
+                crawled_all_data_flag = {}
                 for unique_id,queued_instant in response_to.items():
                     rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"].get(unique_id,[]))))
-                    crawled_all_data_flag[str(queued_instant['socket_id'])] = deepcopy({k:v for k,v in queued_instant.items() if k not in ['redis_data','module_data','stored_data','ict']})           
+                    crawled_all_data_flag[str(queued_instant['unique_id'])] = deepcopy({k:v for k,v in queued_instant.items() if k not in ['redis_data','module_data','stored_data','ict']})           
                     if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
                     if rule_ping and rule_overview_all: endmost = True
                 if endmost:

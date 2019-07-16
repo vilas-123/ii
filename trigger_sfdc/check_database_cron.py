@@ -58,6 +58,12 @@ class SFDCMongo(object):
         with open("trigger_sfdc/lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "w") as dump:
             json.dump(last_record, dump, indent = 4)
 
+    def syncSFCampaign(self):
+        print ("Exporting Campaign Collection...")
+        os.system('mongoexport --host 52.170.90.238 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection SFCampaigns --out trigger_sfdc/newDocumentsData/SFCampaigns.json')
+        print ("Importing Campaign Collection...")
+        os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c SFCampaigns -d tata_sfdc_data --mode upsert --file trigger_sfdc/newDocumentsData/SFCampaigns.json')
+        print ("SFCampaign synced")
 
     # def batch(self,iterable, n=1):
     #     l = len(iterable)
@@ -130,10 +136,11 @@ class SFDCMongo(object):
         data = self.getByCollection()
         for collection, record in data.iteritems():
             self.saveData(record, collection)
+        self.syncSFCampaign()
         print "done"
 
 
 if __name__ == '__main__':
     obj = SFDCMongo()
     obj.main()
-    # obj.pushApi()
+    # obj.syncSFCampaign()

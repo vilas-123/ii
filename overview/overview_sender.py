@@ -56,7 +56,7 @@ class OverviewSender(object):
         acmlr_endmost_call = instant.get("endmost", False)
         company_data = instant["company_data"]
         socket_id = instant.get("socket_id")
-        grouped_socket_id = instant.get('grouped_socket_id',{socket_id:instant})
+        grouped_socket_id = instant.get('grouped_socket_id',{instant.get("unique_id","unique_id"):instant})
         relevancy_checked = instant["relevancy_checked"]
         #socket_id = instant["socket_id"]
         company_name, company_id = "", ""
@@ -68,7 +68,7 @@ class OverviewSender(object):
         if company_data:
             company_name = company_data[0]["company_name"]
             company_id = company_data[0]["id"]
-
+            print "company_id :: ",company_id
         try:
             if not instant["redis_data"]:
                 try:
@@ -142,8 +142,8 @@ class OverviewSender(object):
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
 
         if (acmlr_endmost_call or bypass_crawler):
-            for each_socket_id,socket_data in grouped_socket_id.items():
-                if instant["channel"] in ["ui"]:
+            for unique_id,socket_data in grouped_socket_id.items():
+                if socket_data["channel"] in ["ui"]:
                     new_instant = {
                         "company_data": overview_json,
                         "replica": {"company_data": replica_json,
@@ -151,32 +151,32 @@ class OverviewSender(object):
                         "company_name": company_name,
                         "crawled_timestamp": socket_data["timestamp"],
                         "source_name": "kable",
-                        "sId": each_socket_id,
+                        "sId": socket_data["socket_id"],
                         "company_id": company_id
                         }
                     print "call sent on platform ........"
                     socketIO.emit('tata_overview', new_instant)
 
                     heatmap_dict = {
-                        "timestamp": instant["timestamp"],
-                        "socket_id": each_socket_id,
-                        "query": instant["query"],
+                        "timestamp": socket_data["timestamp"],
+                        "socket_id": socket_data["socket_id"],
+                        "query": socket_data["query"],
                         "data": overview_json,
                         "company_id": company_id,
-                        "unique_id": instant["socket_id"]+"_"+str(instant["timestamp"]),
+                        "unique_id": socket_data["socket_id"]+"_"+str(socket_data["timestamp"]),
                         "tab_name": "overview",
                         "crawler_name": "overview",
-                        "company_data": instant["company_data"],
+                        "company_data": socket_data["company_data"],
                         "channel": socket_data["channel"],
                         "query_details": socket_data.get("query_details", {}),
-                        "company_coverage" : instant.get('company_coverage',False),
-                        'source_file_name' : instant.get("source_file_name","")
+                        "company_coverage" : socket_data.get('company_coverage',False),
+                        'source_file_name' : socket_data.get("source_file_name","")
                         }
                     self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
                     print 'data sent to heatmap'
 
-                if instant["channel"] in ["icp_prediction"]:
-                    instant_ = dict(instant)
+                if socket_data["channel"] in ["icp_prediction"]:
+                    instant_ = dict(socket_data)
                     try:
                         headquarters,region_name = self.getHeadquarterByCountryAndCity(overview_json)
                         overview_dict = {
@@ -195,33 +195,26 @@ class OverviewSender(object):
                         print 'icp_prediction_accumulator'
                     except Exception:
                         print traceback.format_exc()
-            
-            if instant["channel"] in ["ui","excel_interface"]:
-                if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):
-                    data_status = True
-                coverage_data = {
-                    'query': instant.get('query', ''),
-                    'company_id': company_id,
-                    "company_name": company_name,
-                    'tab': 'overview',
-                    'data_status': data_status,
-                    'channel': instant["channel"],
-                    'source_file_name': instant.get("source_file_name", ""),
-                    'sfdc_id':instant['company_data'][0].get('SFAccounts_Id', ''),
-                    'sfdc_name':instant['company_data'][0].get('SFAccounts_Name', ''),
-                    'user_id': instant.get('user_id', ''),
-                    'email_id': instant.get('email_id', ''),
-                    'coverage_unique_id':instant.get('coverage_unique_id', '')
-                    }
-                print json.dumps(coverage_data,indent=4)
-                # if instant.get('company_coverage', False):
-                #     coverage_data['channel'] = 'coverage'
-                #     coverage_data['source_file_name'] = instant.get("source_file_name", "")
-                self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
 
-
+                if socket_data["channel"] in ["ui","excel_interface"]:
+                    if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):
+                        data_status = True
+                    coverage_data = {
+                        'query': socket_data.get('query', ''),
+                        'company_id': company_id,
+                        "company_name": company_name,
+                        'tab': 'overview',
+                        'data_status': data_status,
+                        'channel': socket_data["channel"],
+                        'source_file_name': socket_data.get("source_file_name", ""),
+                        'sfdc_id':instant['company_data'][0].get('SFAccounts_Id', ''),
+                        'sfdc_name':instant['company_data'][0].get('SFAccounts_Name', ''),
+                        'user_id': socket_data.get('user_id', ''),
+                        'email_id': socket_data.get('email_id', ''),
+                        'coverage_unique_id':socket_data.get('coverage_unique_id', '')
+                        }
+                    print "COVERGAE CALL SENT"
             if source_crawled_status and not instant.get("receiver_to_accumulator",False) : self.storeBlankInMongo(instant, source_crawled_status)
-
         return json.dumps({})
 
     def getCrawledTimestamp(self, overview_dict, crawled_timestamp_dict):

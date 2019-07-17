@@ -22,7 +22,13 @@ class Helper(object):
         for each_account in account["accounts"]:
             # print ">>",account["group_level_account_name"]," ::: ",each_account["sfdc_name"]
             diary["marketing_dependence_raw"][account["group_level_account_name"]]["sf_deals_products"][each_account["sfdc_id"]] = list(self.sfdc_db["SFDeals"].aggregate([
-                {"$match":{"AccountId":each_account["sfdc_id"],"LastModifiedDate":{"$gt": "2017-04-01T16:55:04.000+0000"} ,"Products_Services__r":{"$ne":None}}},
+                {"$match":{
+                    "AccountId":each_account["sfdc_id"],
+                    "CreatedDate":{"$gt": "2017-04-01T16:55:04.000+0000"},
+                    "Products_Services__r":{"$ne":None},
+                    "Opportunity_Type_Category__c":{"$in": ["New Order"]}
+                    }
+                },
                 {"$unwind":"$Products_Services__r.records"},
                 {
                   "$group":{
@@ -483,7 +489,7 @@ class MarketingDependence(Helper):
                     temp['tooltip']['Account Name'] = record['group_level_account_name']
                     temp['tooltip']['No of 4\'s'] = record.get('company_data',{}).get('no_of_4',0)
                     temp['tooltip']['Marketing Dependency Index'] = round(record.get('company_data',{}).get('final_score',0.0),4)
-                    temp["tooltip"]["Projection Score"] = record.get('company_data',{}).get('radius',0.0)
+                    temp["tooltip"]["Projection Score"] = round(record.get('company_data',{}).get('radius',0.0),4)
                     final_list.append(temp)
         except Exception:
             print traceback.format_exc()
@@ -491,7 +497,6 @@ class MarketingDependence(Helper):
         for i , each  in enumerate(final_list):
             if i >= 10:
                 each["label"] = ""
-        print json.dumps(final_list)
         self.fmtEmits(instant,final_list,"get_marketing_dependence_data")
         return ""
 
@@ -505,4 +510,4 @@ class MarketingDependence(Helper):
 
 if __name__ == "__main__":
     MarketingDependence().gm_worker.work()
-    # MarketingDependence().backendInterface({"unique_id":"TJEht_r_9ge-K10rAABd__4__1562078844142"})
+    #MarketingDependence().backendInterface({"unique_id":"0tLKSDmUl5-sGNABAAAV__397__1562743144499"})

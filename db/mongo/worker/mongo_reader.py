@@ -232,6 +232,8 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return resp
+    
+    
 
     def getICPData(self,parameter_dict):
         try:
@@ -327,7 +329,7 @@ class MongoReader(object):
                         "LastModifiedDate":{"$ne": None}},
                         {"_id":0})
                 current_date = datetime.utcnow()
-                sfleals_data = list(filter(lambda x: (current_date - datetime.strptime(x["LastModifiedDate"],"%Y-%m-%dT%H:%M:%S.%f%z").replace(tzinfo=None)).days <=365, sfleals_data))
+                sfleals_data = list(filter(lambda x: (current_date - datetime.strptime(x["LastModifiedDate"][:-5],"%Y-%m-%dT%H:%M:%S.%f").replace(tzinfo=None)).days <=365, sfleals_data))
                 if sfleals_data:
                     response["leads"] = sfleals_data
                 if maroon_data and maroon_data[0].get("product_list",[]):
@@ -340,7 +342,9 @@ class MongoReader(object):
         response = []
         try:
             source_collection = self.sfdc_db[parameter_dict["collection_name"]]
-            if parameter_dict["sheet_name"]:
+            if parameter_dict.get("method","") == 'distinct':
+                response = list(source_collection.distinct('account_id'))
+            elif parameter_dict["sheet_name"]:
                 response = list(source_collection.find({"sheet_name":parameter_dict["sheet_name"]},{"_id":0}))
             else:
                 response = list(source_collection.find({},{"_id":0}))
@@ -432,7 +436,7 @@ class MongoReader(object):
             if req_obj["request_type"] == "status":
                 if req_obj["user_specific"]:
                     data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({"user_id": req_obj["user_id"]},{"_id":0}))
-                elif req_obj["user_specific"]:
+                else:
                     data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({},{"_id":0}))
                 data_to_return["mongo_data"] = sorted(data_to_return["mongo_data"] ,key = lambda x: x["timestamp"],reverse=True)
 

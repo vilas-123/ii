@@ -2,7 +2,6 @@ import re
 import os
 import json
 import redis
-import logging
 import itertools
 import traceback
 import pandas as pd
@@ -14,20 +13,18 @@ from pymongo import MongoClient
 from unidecode import unidecode
 from gearman import GearmanWorker
 from socketIO_client import SocketIO
+from common.logger_config import init_logger
 from collections import OrderedDict, defaultdict
 from opportunity.opportunity_worker import Opportunity
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
-logging.getLogger('socketIO-client').setLevel(logging.ERROR)
-logging.basicConfig(level=logging.DEBUG,format='\n%(asctime)s - %(levelname)s - %(message)s', datefmt='%d-%b-%Y %I:%M:%S %p')
 
 class MarketingWorker(object):
     def __init__(self):
+        self.logger = init_logger()
         self.opportunity_obj = Opportunity()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
-        self.prefix_name, self.redis_ttl = "campaign_intelligence_builder", 86400
-        self.directory = "./web/docs/campaign_intelligence_builder/"
-        with open("./propensity/top_100.json") as f:
-            self.top_100_account_ids = json.load(f)
+        self.prefix_name, self.redis_ttl = "campaign_intelligence_center", 86400
+        self.directory = "./web/docs/campaign_intelligence_center/"
         # with open("./propensity/data/sfdc_icp_aop_product_name_mapping.json") as product_name:
         #     self.product_name = dict(map(lambda x:(x["sfdc_product_name"], x["icp_product_name"]),json.load(product_name)))
         with open("./propensity/data/sfdc_products_mapped_to_icp_5_july.json", "r") as f:
@@ -39,9 +36,14 @@ class MarketingWorker(object):
         self.icp_fitment_collection = self.sfdc_db['icp_fitment_backend']
         self.sfaccounts_collection = self.sfdc_db['SFAccounts']
         self.sfdeals_collection = self.sfdc_db['SFDeals']
+        self.sfcampaigns_collection = self.sfdc_db['SFCampaigns']
         self.billing_info_collection = self.sfdc_db['billing_info']
         self.svc_data_collection = self.sfdc_db['svc_data']
         self.contacts_collection = self.sfdc_db['contacts_collection']
+        self.marketing_touch_collection = self.sfdc_db['MarketingTouch']
+        self.top_100_account_ids = self.sfdc_db['Top_accounts'].distinct("sfdc_id",{"Top100":"Yes"})
+        self.top_800_account_ids = self.sfdc_db['Top_accounts'].distinct("sfdc_id",{"Top800":"Yes"})
+
         self.stage_mapping = self.get_stage_mapping()
         self.am_region_mapping = {k.strip().lower(): v for k,v in self.opportunity_obj.region_mapping.items()}
         self.gm_worker = GearmanWorker(["localhost:4730"])
@@ -71,7 +73,7 @@ class MarketingWorker(object):
             if updated_stage:
                 final_stage_mapping.setdefault(updated_stage.replace("_", " "),[]).append(each)
             else:
-                logging.info("Stage Not Mapped ===>" + each)
+                self.logger.info("Stage Not Mapped ===>" + each)
         return final_stage_mapping
 
     def getIcpFitment(self):
@@ -129,12 +131,12 @@ class MarketingWorker(object):
                 each["hq_country"] = each["hq_country"].strip().title()
                 each["hq_region"] = each["hq_region"].strip().title() if each["hq_region"].strip().lower() not in ["apac","mecaa"] else each["hq_region"].strip().upper()
         except Exception as e:
-            logging.error("Error in getIcpFitment: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in getIcpFitment: {0}\n{1}".format(traceback.format_exc(),e))
         return fitment_data
 
     def getSFDeals(self, accountIds):
         try:
-            logging.info("Getting SFDeals data..")
+            self.logger.info("Getting SFDeals data..")
             sfdeals = list(self.sfdeals_collection.aggregate([
                 {"$match":{"AccountId":{"$in":accountIds}, "Opportunity_Type_Category__c":"New Order"}},
                 {"$unwind":"$Products_Services__r.records"},
@@ -169,7 +171,7 @@ class MarketingWorker(object):
                    }}
                 ],allowDiskUse=True))
         except Exception as e:
-            logging.error("Error in getSFDeals: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in getSFDeals: {0}\n{1}".format(traceback.format_exc(),e))
         return sfdeals
 
     def process_deals_data(self, sfdeals, account_segment_mapping):
@@ -184,7 +186,7 @@ class MarketingWorker(object):
                     d['product_name'] = updated_product_name
                     if not updated_product_name: temp.append(sfdeals_product_name)
 
-            logging.info("No Mapping on product_name: {}".format(set(temp)))
+            if temp: self.logger.warning("No Mapping on product_name: {}".format(list(set(temp))))
 
             for x,y in itertools.groupby(sorted(sfdeals,key=lambda x: (x['sfdc_id'],x['product_name'])),lambda x: (x['sfdc_id'],x['product_name'])):
                 if x[1]:
@@ -193,13 +195,13 @@ class MarketingWorker(object):
                     temp["product_name"], temp["sfdc_id"], temp["sfdeals"] = x[1],x[0], grouped_list
                     grouped_sfdeals.append(temp)
         except Exception as e:
-            logging.error("Error in process_deals_data: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in process_deals_data: {0}\n{1}".format(traceback.format_exc(),e))
         return grouped_sfdeals
 
     def add_mapped_segment(self,icp_fitment_data):
         new_icp_fitment_data = []
         account_segment_mapping = {}
-        for icp_account in tqdm(icp_fitment_data, desc="Adding mapped segment:", ncols=100):
+        for icp_account in icp_fitment_data:
             account_id = icp_account["sfdc_id"]
             segment = ""
             if icp_account["segment"].lower() in ["enterprise","gvs","next - gen"]:
@@ -217,7 +219,8 @@ class MarketingWorker(object):
                 new_icp_fitment_data.append(icp_account)
 
         filtered_out_count = str(len(icp_fitment_data) - len(new_icp_fitment_data))
-        logging.info("Filtered out wrong segment accounts: " + filtered_out_count)
+        if filtered_out_count.isdigit() and bool(int(filtered_out_count)):
+            self.logger.warning("Filtered out wrong segment accounts: " + filtered_out_count)
         return new_icp_fitment_data, account_segment_mapping
 
     def getMongoData(self):
@@ -227,11 +230,11 @@ class MarketingWorker(object):
             icp_fitment_data, account_segment_mapping = self.add_mapped_segment(icp_fitment_data)
 
             account_ids = list(set(map(lambda x:x["sfdc_id"], icp_fitment_data)))
-            logging.info("Total ICP accounts: " + str(len(account_ids)))
+            self.logger.info("Total ICP accounts: " + str(len(account_ids)))
 
             sfdeals_data = self.getSFDeals(account_ids)
             sfdeals_data = self.process_deals_data(sfdeals_data, account_segment_mapping)
-            logging.info("Total Deals: " + str(len(sfdeals_data)))
+            self.logger.info("Total Deals: " + str(len(sfdeals_data)))
 
             merged_data = icp_fitment_data + sfdeals_data
             merged_data = [{k: v for d in list(y) for k, v in d.items()} for x,y in itertools.groupby(sorted(merged_data,key=lambda x: (x['sfdc_id'],x['product_name'])),lambda x: (x['sfdc_id'],x['product_name']))]
@@ -246,7 +249,7 @@ class MarketingWorker(object):
 
             final_data = self.add_sfdc_fields(final_data)
         except Exception as e:
-            logging.error("Error in getMongoData: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in getMongoData: {0}\n{1}".format(traceback.format_exc(),e))
         return final_data
 
     def add_account_ids(self, data_list, account_id__c_mapping):
@@ -255,7 +258,7 @@ class MarketingWorker(object):
         return data_list
 
     def add_sfdc_fields(self, final_data):
-        logging.info("Adding Account owner names and RTM")
+        self.logger.info("Adding SFDC fields")
         try:
             account_ids = list(set(map(lambda x:x["sfdc_id"],final_data)))
             sfaccounts_doc = list(self.sfaccounts_collection.aggregate([
@@ -312,7 +315,7 @@ class MarketingWorker(object):
 
 
             svc_doc = self.add_account_ids(svc_doc, account_id__c_mapping)
-            merged_dict = self.merge_dict_lists(sfaccounts_doc, sfdeals_doc, svc_doc)
+            merged_dict = self.merge_dict_lists(["account_id"], sfaccounts_doc, sfdeals_doc, svc_doc)
             for each in final_data:
                 account_data = merged_dict.get(each.get("sfdc_id",""),{})
                 sfdc_data = {
@@ -324,26 +327,29 @@ class MarketingWorker(object):
                     "touched_in_fy18": account_data.get("touched_in_fy18","no").strip().lower(),
                     "reached_frequency": account_data.get("reached_frequency","none"),
                     "touched_frequency": account_data.get("touched_frequency","none"),
-                    "top_100": "yes" if each['sfdc_id'] in self.top_100_account_ids else "no"
+                    "top_100": "yes" if each['sfdc_id'] in self.top_100_account_ids else "no",
+                    "top_800": "yes" if each['sfdc_id'] in self.top_800_account_ids else "no",
                     }
                 each.update(sfdc_data)
         except Exception as e:
-            logging.error("Error in add_sfdc_fields: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in add_sfdc_fields: {0}\n{1}".format(traceback.format_exc(),e))
         return final_data
 
-    def merge_dict_lists(self, l1, l2, l3):
+    def merge_dict_lists(self, keys, *args):
         merged_dict = defaultdict(dict)
-        for l in (l1, l2, l3):
+        all_lists = args
+        for l in all_lists:
             for elem in l:
-                merged_dict[elem['account_id']].update(elem)
+                common_key = "_".join(map(lambda x: str(unidecode(elem[x])).strip().lower(), keys))
+                merged_dict[common_key].update(elem)
         return merged_dict
 
     def storeData(self, data, redis_key):
         try:
             self.redis_obj.setex(redis_key, self.redis_ttl, json.dumps(data))
         except Exception as e:
-            logging.error("Error in storeData: {0}\n{1}".format(traceback.format_exc(),e))
-        logging.info("Saved data in redis: " + redis_key)
+            self.logger.error("Error in storeData: {0}\n{1}".format(traceback.format_exc(),e))
+        self.logger.info("Saved data in redis: " + redis_key)
 
     def getRedisData(self,redis_key):
         redis_data = []
@@ -351,24 +357,25 @@ class MarketingWorker(object):
             if self.redis_obj.exists(redis_key):
                 redis_data = json.loads(self.redis_obj.get(redis_key))
         except Exception as e:
-            logging.error("Error in getRedisData: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in getRedisData: {0}\n{1}".format(traceback.format_exc(),e))
         return redis_data
 
     def check_data(self, init_call=False):
         data_exists = bool(self.marketing_view_collection.count())
         recent_saved_date = self.marketing_view_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if data_exists else ""
         if not data_exists:
-            logging.warning("Data not exists in collection: " + self.prefix_name)
+            self.logger.warning("Data not exists in collection: " + self.prefix_name)
             accounts_list = self.getMongoData()
             self.marketing_view_collection.insert_many(accounts_list)
+            self.logger.info("Data saved in " + self.prefix_name + " collection")
         elif recent_saved_date and (datetime.now() - recent_saved_date).days >=1:
-            logging.warning("Old data found in collection: " + self.prefix_name + " | " + str(recent_saved_date))
+            self.logger.warning("Old data found in collection: " + self.prefix_name + " | " + str(recent_saved_date))
             self.marketing_view_collection.drop()
             accounts_list = self.getMongoData()
             self.marketing_view_collection.insert_many(accounts_list)
-            logging.info("Data saved in" + self.prefix_name + "collection")
+            self.logger.info("Data saved in " + self.prefix_name + " collection")
         elif init_call:
-            logging.info("Data already exists in " + self.prefix_name + " collection" + " | " + str(recent_saved_date))
+            self.logger.info("Data already exists in " + self.prefix_name + " collection" + " | " + str(recent_saved_date))
 
     def accountsView(self, redis_key, rating_combinations):
         data = []
@@ -382,11 +389,11 @@ class MarketingWorker(object):
                         data.append(each)
             data = sum(map(lambda x:x.get("accounts"), data),[])
             data = sorted(data, key=lambda x:x.get("sfdc_name"))
-            logging.info("Total Count: " + str(len(data)))
+            self.logger.info("Total Count: " + str(len(data)))
             ordered_columns = ["sfdc_id", "sfdc_name", "segment", "industry", "hq_country", "hq_region", "account_owner", "am_region", "opp_owner_region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status", "reached_frequency", "touched_frequency"]
             data = map(lambda x:OrderedDict(map(lambda k:(self.excel_field_name_map.get(k,k.title()), x[k]),ordered_columns)), data)
         except Exception as e:
-            logging.error("Error in accountsView: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in accountsView: {0}\n{1}".format(traceback.format_exc(),e))
         return data
 
     def sampling(self, data_list, limit, offset):
@@ -413,11 +420,11 @@ class MarketingWorker(object):
                 col_widths = [max([len(str(s)) for s in df[col].values] + [len(col)]) + 2 for col in df.columns]
                 for i, width in enumerate(col_widths):
                     worksheet.set_column(i, i, width)
-                logging.info("Excel File genrated Succesfully..")
+                self.logger.info("Excel File genrated Succesfully..")
                 excel_writer.save()
                 excel_name = "../../" + directory_path.lstrip("./web/") + excel_name
         except Exception as e:
-            logging.error("Error in export_excel: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in export_excel: {0}\n{1}".format(traceback.format_exc(),e))
         return excel_name
 
     def update_account_filters(self, match_condition):
@@ -453,13 +460,15 @@ class MarketingWorker(object):
         input_filters = dict(default_yes_no_filters, **json_data.get("filters",{}))
         input_filters = dict(filter(lambda x:x[1], input_filters.items()))
         multiselect_filters = dict(filter(lambda x:x[0] not in default_yes_no_filters.keys(), input_filters.items()))
-        logging.info("Multi select: {}".format(multiselect_filters))
+        self.logger.info("Multi select: {}".format(multiselect_filters))
         return input_filters, multiselect_filters
 
-    def main(self, gjob, gdata):
-        logging.info("Call received..!!")
-        json_data = json.loads(gdata.data)
+    # def main(self, gjob, gdata):
+    #     self.logger.info("Call received..!!")
+    #     json_data = json.loads(gdata.data)
+    def main(self, json_data):
         marketing_view_data = {}
+        print json.dumps(json_data)
         socket_id = json_data["uId"]
         data_to_send = {
             "marketing_view_data":{},
@@ -477,10 +486,11 @@ class MarketingWorker(object):
 
             section = json_data["section"]
             if json_data["section"] == "accounts":
-                logging.info("in Account section")
+                self.logger.info("in Account section")
                 if not box_values:
                     default_yes_no_filters = {
                         "top_100":"",
+                        "top_800":"",
                         "reached_in_fy18": "",
                         "touched_in_fy18": "",
                         "past_success_in_the_product?": "",
@@ -519,8 +529,11 @@ class MarketingWorker(object):
                         "accounts": len(unique_account_ids),
                         "contacts": self.get_contacts_count(unique_account_ids)
                         }
+                    marketing_view_data["filter_section"] = [{"heading":"Do you want to shortlist the accounts for the campaign?","filter_keys":["Segment","Product Name","RTM","Industry"]},{"heading":"Would you like to select target Region?","filter_keys":["HQ Country","HQ Region","AM Region","Opportunity Owner Region"]},{"heading":"Would you like to select any of these segments for the campaing?","filter_keys":["Reached Frequency","Touched Frequency","top_100","related_qualified_lead_from_marketing?","related_opportunity_in_the_pipeline?","reached_in_fy18","touched_in_fy18","past_success_in_the_product?"]}]
+
+                    # self.tactict_section(box_values, key_to_save)
                 else:
-                    logging.info("Call for Accounts View: {}".format(json_data))
+                    self.logger.info("Call for Accounts View: {}".format(box_values))
                     accounts_data = self.accountsView(key_to_save, box_values)
                     if json_data.get("export", False):
                         marketing_view_data["excel_path"] = self.export_excel(socket_id, accounts_data, section)
@@ -533,6 +546,7 @@ class MarketingWorker(object):
                             "accounts": len(unique_account_ids),
                             "contacts": self.get_contacts_count(unique_account_ids)
                             }
+                        # self.tactict_section(box_values, key_to_save)
                     else:
                         view_limit = 10
                         offset = json_data.get("offset",0)
@@ -543,7 +557,7 @@ class MarketingWorker(object):
                             }
 
             elif section == "contacts":
-                logging.info("in Contact section")
+                self.logger.info("in Contact section")
                 unique_account_ids = self.get_account_ids_contacts(box_values, key_to_save)
                 if not unique_account_ids:
                     unique_account_ids = self.marketing_view_collection.distinct("sfdc_id")
@@ -556,7 +570,10 @@ class MarketingWorker(object):
                 match_condition = self.get_match_query(input_filters, multiselect_filters, section)
                 match_condition.update({"AccountID":{"$in":unique_account_ids}})
 
-                contacts_data = list(self.contacts_collection.find(match_condition,{"_id":0}))
+                contacts_data = list(self.contacts_collection.aggregate([
+                    {"$match": match_condition},
+                    {"$project":{"_id":0}}
+                    ], allowDiskUse=True))
                 contacts_data = self.order_contact_keynames(contacts_data)
 
                 marketing_view_data["filters"] = self.update_contact_filters(match_condition)
@@ -578,12 +595,65 @@ class MarketingWorker(object):
                     marketing_view_data["excel_path"] = self.export_excel(socket_id, contacts_data, section)
 
         except Exception as e:
-            logging.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
         data_to_send["marketing_view_data"] = self.change_filter_keynames(marketing_view_data)
         socketIO.emit("marketing_view_data", data_to_send)
-        logging.info("Data send to ui")
+        self.logger.info("Data send to ui")
         print "----"*30
         return json.dumps({})
+
+    def tactict_section(self, box_values, key_to_save):
+        #########  tactic section ########## NEED TO MOVE THIS SECTION FROM HERE
+        if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
+        accounts_data = self.accountsView(key_to_save, box_values)
+        account_mapping_dict = {x["Account ID"]: x["Account Name"] for x in accounts_data}
+        campaign_docs = list(self.sfdeals_collection.aggregate([
+            {"$match":{
+                "Campaign.records.Id":{"$exists":True},
+                "AccountId":{"$in":account_mapping_dict.keys()}}},
+            {"$unwind":"$Campaign.records"},
+            {"$group":{
+                "_id":"$AccountId",
+                "campaign_list":{"$addToSet":{
+                    "campaign_id":"$Campaign.records.Id",
+                    "campaign_name":"$Campaign.records.Name",
+                    "account_id":"$AccountId",
+                    }
+                    }
+                }},
+            {"$unwind":"$campaign_list"},
+            {"$replaceRoot":{"newRoot":"$campaign_list"}},
+            {"$lookup":{
+                "from": "SFCampaigns",
+                "localField": "campaign_id",
+                "foreignField": "Id",
+                "as": "camapaign_doc"
+                }},
+            {"$addFields":{"category":{"$arrayElemAt":["$camapaign_doc.Campain_Category__c",0]}}},
+            {"$match":{"category":{"$ne":None}}},
+            {"$project":{"camapaign_doc":0}}
+            ], allowDiskUse=True))
+        campaign_docs = [dict(item, account_name=account_mapping_dict[item["account_id"]]) for item in campaign_docs]
+        campaign_names, account_names = zip(*map(lambda x:(x["campaign_name"],x["account_name"]), campaign_docs))
+        campaign_names, account_names = set(campaign_names), set(account_names)
+        status_docs = list(self.marketing_touch_collection.aggregate([
+            {"$match":{
+                "Campaign Name":{"$in":list(campaign_names)},
+                "Account Name":{"$in":list(account_names)}
+                }},
+            {"$project":{
+                "_id":0,
+                "campaign_name": "$Campaign Name",
+                "account_name": "$Account Name",
+                "status":"$Status"
+                }}
+            ]))
+        campaign_data = self.merge_dict_lists(["campaign_name","account_name"], campaign_docs, status_docs).values()
+        campaign_data = filter(lambda x: all(map(lambda y:y in x, ["account_id","campaign_id","status","category"])),campaign_data)
+
+        tactic_dict = {}
+        for each in campaign_data:
+            tactic_dict.setdefault(each["category"],[]).append(each)
 
     def order_contact_keynames(self, contacts_data):
         ordered_all_fields = ["Designation", "Function", "Country", "Region", "CompanyName", "EmailID", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo", "MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
@@ -607,7 +677,7 @@ class MarketingWorker(object):
         acc_id_key = key_to_save + "_" + "account_ids"
         unique_account_ids = self.getRedisData(acc_id_key)
         if not unique_account_ids:
-            logging.info("Unique account ids not exists in redis")
+            self.logger.info("Unique account ids not exists in redis")
             if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
             accounts_data = self.accountsView(key_to_save, box_values)
             unique_account_ids = list(set(map(lambda x:x["Account ID"], accounts_data)))
@@ -622,7 +692,7 @@ class MarketingWorker(object):
             if all_dims:
                 matrix_dim = all_dims[max(all_dims)]
         except Exception as e:
-            logging.error("Error in get_matrix_dim: {0}\n{1}".format(traceback.format_exc(),e))
+            self.logger.error("Error in get_matrix_dim: {0}\n{1}".format(traceback.format_exc(),e))
         return matrix_dim
 
     def change_icp_values(self, data):
@@ -633,13 +703,13 @@ class MarketingWorker(object):
             other_segments = all_segments - to_change_segments
             req_segments = all_segments.intersection(to_change_segments)
             if other_segments and req_segments:
-                logging.info("Changing ICP values from 1 to 3 for {}".format(req_segments))
-                logging.info("Current Segments: {}".format(all_segments))
+                self.logger.info("Changing ICP values from 1 to 3 for {}".format(req_segments))
+                self.logger.info("Current Segments: {}".format(all_segments))
                 for each in data:
                     if each["mapped_segment"] in to_change_segments and each["icp_rating"] == '1':
                         each["icp_rating"] = '3'
         except Exception as e:
-            logging.error("Error in change_icp_values\n" + traceback.format_exc() + e)
+            self.logger.error("Error in change_icp_values\n" + traceback.format_exc() + e)
         return data
 
     def change_filter_keynames(self, data_dict, map_reverse=False):
@@ -654,17 +724,7 @@ class MarketingWorker(object):
 
 if __name__ == '__main__':
     obj = MarketingWorker()
-    logging.info("Waiting for call...")
-    # json_data = {
-    #     'username': u'sanjeev',
-    #     'userId': 4,
-    #     'uId': u'LpcmsO23VVQCu-PAAABQ',
-    #     'filters': {
-    #         'have_email':"yes",
-    #         "Region": ["India"]
-    #         },
-    #     'email': u'sanjeev.nair2@tatacommunications.com',
-    #     "section": "contacts"
-    #     }
-    # obj.main(json_data)
-    obj.gm_worker.work()
+    obj.logger.info("Waiting for call...")
+    json_data = {"username": "sanjeev", "uId": "dCa_4hViE4GVWN9FAAAL", "section": "accounts", "userId": 4, "filters": {}, "email": "sanjeev.nair2@tatacommunications.com"}
+    obj.main(json_data)
+    # obj.gm_worker.work()

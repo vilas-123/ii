@@ -362,7 +362,8 @@ class MongoReader(object):
                 deals_data = list(sfdeals_collection.aggregate([
                     {"$match":{
                         "AccountId": sfdc_id,
-                        "Products_Services__r.records.Product_Type__c":{"$in":product_names}}},
+                        "Products_Services__r.records.Product_Type__c":{"$in":product_names},
+                        "Opportunity_Type_Category__c": "New Order"}},
                     {"$unwind":"$Products_Services__r.records"},
                     {"$project":{
                         "_id":0,

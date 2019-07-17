@@ -435,7 +435,7 @@ class MongoReader(object):
             if req_obj["request_type"] == "status":
                 if req_obj["user_specific"]:
                     data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({"user_id": req_obj["user_id"]},{"_id":0}))
-                elif req_obj["user_specific"]:
+                else:
                     data_to_return["mongo_data"] = list(self.coverage_db[str(collection_name)].find({},{"_id":0}))
                 data_to_return["mongo_data"] = sorted(data_to_return["mongo_data"] ,key = lambda x: x["timestamp"],reverse=True)
 

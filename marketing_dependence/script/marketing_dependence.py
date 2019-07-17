@@ -489,7 +489,7 @@ class MarketingDependence(Helper):
                     temp['tooltip']['Account Name'] = record['group_level_account_name']
                     temp['tooltip']['No of 4\'s'] = record.get('company_data',{}).get('no_of_4',0)
                     temp['tooltip']['Marketing Dependency Index'] = round(record.get('company_data',{}).get('final_score',0.0),4)
-                    temp["tooltip"]["Projection Score"] = record.get('company_data',{}).get('radius',0.0)
+                    temp["tooltip"]["Projection Score"] = round(record.get('company_data',{}).get('radius',0.0),4)
                     final_list.append(temp)
         except Exception:
             print traceback.format_exc()

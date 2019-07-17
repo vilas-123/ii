@@ -30,6 +30,8 @@ class MarketingWorker(object):
         with open("./propensity/data/sfdc_products_mapped_to_icp_5_july.json", "r") as f:
             product_mapping = json.load(f)
             self.sfdc_to_icp_products_mapping = {i["SFDC Product Name"]:i for i in product_mapping}
+        with open("./campaign_builder/filter_data.json", "r") as f:
+            self.filter_data = json.load(f)
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = mongo_conn["tata_sfdc_data"]
         self.marketing_view_collection = self.sfdc_db[self.prefix_name]
@@ -388,12 +390,18 @@ class MarketingWorker(object):
                     if each['engagment_rating'] == str(e_rating) and each['icp_rating'] == str(icp_rating):
                         data.append(each)
             data = sum(map(lambda x:x.get("accounts"), data),[])
-            data = sorted(data, key=lambda x:x.get("sfdc_name"))
-            self.logger.info("Total Count: " + str(len(data)))
-            ordered_columns = ["sfdc_id", "sfdc_name", "segment", "industry", "hq_country", "hq_region", "account_owner", "am_region", "opp_owner_region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status", "reached_frequency", "touched_frequency"]
-            data = map(lambda x:OrderedDict(map(lambda k:(self.excel_field_name_map.get(k,k.title()), x[k]),ordered_columns)), data)
+            data = self.sort_accounts_data(data)
         except Exception as e:
             self.logger.error("Error in accountsView: {0}\n{1}".format(traceback.format_exc(),e))
+        return data
+
+    def sort_accounts_data(self, data):
+        data = sorted(data, key=lambda x:x.get("sfdc_name"))
+        return data
+
+    def process_accounts_data(self, data):
+        ordered_columns = ["sfdc_id", "sfdc_name", "segment", "industry", "hq_country", "hq_region", "account_owner", "am_region", "opp_owner_region", "rtm", "product_name", "icp_rating", "engagment_rating", "intent_status", "reached_frequency", "touched_frequency"]
+        data = map(lambda x:OrderedDict(map(lambda k:(self.excel_field_name_map.get(k,k.title()), x[k]),ordered_columns)), data)
         return data
 
     def sampling(self, data_list, limit, offset):
@@ -463,12 +471,10 @@ class MarketingWorker(object):
         self.logger.info("Multi select: {}".format(multiselect_filters))
         return input_filters, multiselect_filters
 
-    # def main(self, gjob, gdata):
-    #     self.logger.info("Call received..!!")
-    #     json_data = json.loads(gdata.data)
-    def main(self, json_data):
+    def main(self, gjob, gdata):
+        self.logger.info("Call received..!!")
+        json_data = json.loads(gdata.data)
         marketing_view_data = {}
-        print json.dumps(json_data)
         socket_id = json_data["uId"]
         data_to_send = {
             "marketing_view_data":{},
@@ -479,24 +485,17 @@ class MarketingWorker(object):
             box_values = json_data.get("accounts_view", {})
             if not json_data.get("section",""): json_data["section"] = "accounts"
             ###########################################
-
             self.check_data()
             json_data = self.change_filter_keynames(json_data, True)
             key_to_save = self.prefix_name + "_" + socket_id
 
             section = json_data["section"]
-            if json_data["section"] == "accounts":
+            if section == "accounts":
                 self.logger.info("in Account section")
+                accounts_data = []
                 if not box_values:
-                    default_yes_no_filters = {
-                        "top_100":"",
-                        "top_800":"",
-                        "reached_in_fy18": "",
-                        "touched_in_fy18": "",
-                        "past_success_in_the_product?": "",
-                        "related_qualified_lead_from_marketing?": "",
-                        "related_opportunity_in_the_pipeline?": ""
-                        }
+                    self.logger.info("Account filter call")
+                    default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
                     input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                     match_condition = self.get_match_query(input_filters, multiselect_filters, section)
 
@@ -519,42 +518,35 @@ class MarketingWorker(object):
                             }
                         all_account_ids.extend(distinct_accounts)
                         section_wise_info.append(section_data)
+                        accounts_data.extend(section_accounts)
 
                     self.storeData(section_wise_info, key_to_save)
                     marketing_view_data["account_counts"] = map(lambda secdata:dict(filter(lambda x:x[0] not in ["accounts"],secdata.items())), section_wise_info)
                     marketing_view_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
                     marketing_view_data["propensity_grid_matrix"] = self.get_matrix_dim(section_wise_info)
-                    unique_account_ids = list(set(all_account_ids))
-                    marketing_view_data["count_dist"] = {
-                        "accounts": len(unique_account_ids),
-                        "contacts": self.get_contacts_count(unique_account_ids)
-                        }
-                    marketing_view_data["filter_section"] = [{"heading":"Do you want to shortlist the accounts for the campaign?","filter_keys":["Segment","Product Name","RTM","Industry"]},{"heading":"Would you like to select target Region?","filter_keys":["HQ Country","HQ Region","AM Region","Opportunity Owner Region"]},{"heading":"Would you like to select any of these segments for the campaing?","filter_keys":["Reached Frequency","Touched Frequency","top_100","related_qualified_lead_from_marketing?","related_opportunity_in_the_pipeline?","reached_in_fy18","touched_in_fy18","past_success_in_the_product?"]}]
+                    marketing_view_data["filter_section"] = self.filter_data[section]["filter_section"]
 
-                    # self.tactict_section(box_values, key_to_save)
-                else:
-                    self.logger.info("Call for Accounts View: {}".format(box_values))
+                if not accounts_data:
+                    box_values = self.get_all_box_values(key_to_save) if not box_values else box_values
                     accounts_data = self.accountsView(key_to_save, box_values)
-                    if json_data.get("export", False):
-                        marketing_view_data["excel_path"] = self.export_excel(socket_id, accounts_data, section)
-                    elif json_data.get("count_dist", False):
-                        if not box_values:
-                            box_values = self.get_all_box_values(key_to_save)
-                            accounts_data = self.accountsView(key_to_save, box_values)
-                        unique_account_ids = list(set(map(lambda x:x["Account ID"], accounts_data)))
-                        marketing_view_data["count_dist"] = {
-                            "accounts": len(unique_account_ids),
-                            "contacts": self.get_contacts_count(unique_account_ids)
-                            }
-                        # self.tactict_section(box_values, key_to_save)
-                    else:
-                        view_limit = 10
-                        offset = json_data.get("offset",0)
-                        marketing_view_data["accounts_view"] = {
-                            "accounts": self.sampling(accounts_data, view_limit, offset),
-                            "total_count": len(accounts_data),
-                            "limit": view_limit
-                            }
+                else:
+                    accounts_data = self.sort_accounts_data(accounts_data)
+
+                unique_account_ids = list(set(map(lambda x:x["sfdc_id"], accounts_data)))
+                marketing_view_data["count_dist"] = {
+                    "accounts": len(unique_account_ids),
+                    "contacts": self.get_contacts_count(unique_account_ids)
+                    }
+                view_limit = 10
+                offset = json_data.get("offset",0)
+                marketing_view_data["accounts_view"] = {
+                    "accounts": self.process_accounts_data(self.sampling(accounts_data, view_limit, offset)),
+                    "total_count": len(accounts_data),
+                    "limit": view_limit
+                    }
+                if json_data.get("export", False):
+                    accounts_data = self.process_accounts_data(accounts_data)
+                    marketing_view_data["excel_path"] = self.export_excel(socket_id, accounts_data, section)
 
             elif section == "contacts":
                 self.logger.info("in Contact section")
@@ -562,10 +554,7 @@ class MarketingWorker(object):
                 if not unique_account_ids:
                     unique_account_ids = self.marketing_view_collection.distinct("sfdc_id")
 
-                default_yes_no_filters = {
-                    "have_phone":"",
-                    "have_email": ""
-                    }
+                default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
                 input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                 match_condition = self.get_match_query(input_filters, multiselect_filters, section)
                 match_condition.update({"AccountID":{"$in":unique_account_ids}})
@@ -578,6 +567,7 @@ class MarketingWorker(object):
 
                 marketing_view_data["filters"] = self.update_contact_filters(match_condition)
                 marketing_view_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
+                marketing_view_data["filter_section"] = self.filter_data[section]["filter_section"]
 
                 view_limit = 10
                 offset = int(json_data.get("offset",0) / 10)  # need to correct this from UI side
@@ -680,7 +670,7 @@ class MarketingWorker(object):
             self.logger.info("Unique account ids not exists in redis")
             if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
             accounts_data = self.accountsView(key_to_save, box_values)
-            unique_account_ids = list(set(map(lambda x:x["Account ID"], accounts_data)))
+            unique_account_ids = list(set(map(lambda x:x["sfdc_id"], accounts_data)))
             self.storeData(unique_account_ids, acc_id_key)
         return unique_account_ids
 
@@ -725,6 +715,6 @@ class MarketingWorker(object):
 if __name__ == '__main__':
     obj = MarketingWorker()
     obj.logger.info("Waiting for call...")
-    json_data = {"username": "sanjeev", "uId": "dCa_4hViE4GVWN9FAAAL", "section": "accounts", "userId": 4, "filters": {}, "email": "sanjeev.nair2@tatacommunications.com"}
-    obj.main(json_data)
-    # obj.gm_worker.work()
+    # json_data = {"username": "sanjeev", "uId": "dCa_4hViE4GVWN9FAAAL", "section": "accounts", "userId": 4, "filters": {}, "email": "sanjeev.nair2@tatacommunications.com"}
+    # obj.main(json_data)
+    obj.gm_worker.work()

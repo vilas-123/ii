@@ -449,7 +449,7 @@ class MarketingWorker(object):
             yes_no_filters = {k:v for k,v in input_filters.items() if k not in multiselect_filters}
             # match_condition = {"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k]) for k,v in yes_no_filters.items()}
             inner_cond = [dict({"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k])}) for k,v in yes_no_filters.items()]
-            match_condition = {"$and": inner_cond}
+            match_condition = {"$and": inner_cond} if inner_cond else {}
         match_condition.update(multiselect_query)
         return match_condition
 
@@ -554,16 +554,14 @@ class MarketingWorker(object):
                     {"$project":{"_id":0}}
                     ], allowDiskUse=True))
 
-                contacts_data = self.process_contacts_data(contacts_data)
-
                 marketing_view_data["filters"] = self.update_contact_filters(match_condition)
                 marketing_view_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
                 marketing_view_data["filter_section"] = self.filter_data[section]["filter_section"]
 
                 view_limit = 10
-                offset = int(json_data.get("offset",0) / 10)  # need to correct this from UI side
+                offset = json_data.get("offset",0)
                 marketing_view_data["contacts_view"] = {
-                    "contacts": self.sampling(contacts_data, view_limit, offset),
+                    "contacts": self.process_contacts_data(self.sampling(contacts_data, view_limit, offset)),
                     "total_count": len(contacts_data),
                     "limit": view_limit
                     }
@@ -573,6 +571,7 @@ class MarketingWorker(object):
                     }
 
                 if json_data.get("export", False):
+                    contacts_data = self.process_contacts_data(contacts_data)
                     marketing_view_data["excel_path"] = self.export_excel(socket_id, contacts_data, section)
 
         except Exception as e:

@@ -1,0 +1,86 @@
+{
+  "field_names_mapping": {
+    "sfdc_id": "Account ID",
+    "sfdc_name": "Account Name",
+    "icp_rating": "ICP Rating",
+    "rtm": "RTM",
+    "hq_region": "HQ Region",
+    "industry": "Industry",
+    "hq_country": "HQ Country",
+    "segment": "Segment",
+    "am_region": "AM Region",
+    "opp_owner_region": "Opportunity Owner Region",
+    "reached_frequency": "Reached Frequency",
+    "touched_frequency": "Touched Frequency",
+    "product_name": "Product Name"
+  },
+  "accounts": {
+    "default_yes_no_filters": {
+      "top_100": "",
+      "top_800": "",
+      "reached_in_fy18": "",
+      "touched_in_fy18": "",
+      "past_success_in_the_product?": "",
+      "related_qualified_lead_from_marketing?": "",
+      "related_opportunity_in_the_pipeline?": ""
+    },
+    "filter_section": [
+      {
+        "heading": "Do you want to shortlist the accounts for the campaign?",
+        "filter_keys": [
+          "Segment",
+          "RTM",
+          "Industry",
+          "Product Name"
+        ]
+      },
+      {
+        "heading": "Would you like to select target Region?",
+        "filter_keys": [
+          "HQ Country",
+          "HQ Region",
+          "AM Region",
+          "Opportunity Owner Region"
+        ]
+      },
+      {
+        "heading": "Would you like to select any of these segments for the campaign?",
+        "filter_keys": [
+          "top_100",
+          "top_800",
+          "reached_in_fy18",
+          "touched_in_fy18",
+          "Reached Frequency",
+          "Touched Frequency",
+          "past_success_in_the_product?",
+          "related_qualified_lead_from_marketing?",
+          "related_opportunity_in_the_pipeline?"
+        ]
+      }
+    ]
+  },
+  "contacts": {
+    "default_yes_no_filters": {
+      "have_phone": "",
+      "have_email": ""
+    },
+    "filter_section": [
+      {
+        "heading": "Do you want to filter your contacts based on designation and region?",
+        "filter_keys": [
+          "Designation",
+          "Function",
+          "Region",
+          "CompanyName"
+        ]
+      },
+      {
+        "heading": "Would you like to further shortlist contacts?",
+        "filter_keys": [
+          "have_phone",
+          "have_email"
+        ]
+      }
+    ]
+  }
+}

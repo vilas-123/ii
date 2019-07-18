@@ -1676,6 +1676,22 @@ socket.on("connected", function(data) {
       }
     }
 
+    // THIS CODE SECTION IS TO DELETE REDIS KEYS AND FILES AFTER DISCONNECTING
+    var redis_del_obj = redis.createClient({db:5});
+    redis_del_obj.keys("*" + socket.id + "*",function(err, delkeys){
+        for (var i = 0; i < delkeys.length; i++) {
+            var key = delkeys[i]
+            redis_del_obj.del(key, function(err, reply) {
+                if (reply == 1) {
+                    console.log("\tDeleted Successfully!", key)
+                } else{
+                    console.log("\tCannot delete", key)
+                }
+            });
+        }
+    })
+    redis_del_obj.quit()
+    // DISCONNECTING SECTION ENDS
 
   });
 

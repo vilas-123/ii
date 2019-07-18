@@ -140,7 +140,7 @@
             <span class="icp_rating" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">ICP Fit Rating</span>
             <div class="chat-tr relative" *ngFor="let item of yAxis;index as i">
                 <div class="absolute row-num" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">{{yAxis[i]}}</div>
-                <div class="chat-td" *ngFor="let item1 of xAxis;index as j" (click)="sendFilterData($event, yAxis[i], j)">
+                <div class="chat-td" *ngFor="let item1 of xAxis;index as j">
                     <div class="table-inner-text" id="id{{xAxis[i]}}{{3-item1}}"
                         [class]="(chartFlag == 'propensity_grid') ? 'text-left' : 'count-text'" *ngIf="matrixData[yAxis[i]]">
                         <!-- {{yAxis[i]}}{{j}} -->

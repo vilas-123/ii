@@ -32,7 +32,7 @@ export class MarketingViewComponent implements OnInit {
   chartData: any;
   all_product_names = [];
   showChart = true;
-  showAccountsTable = false;
+  showAccountsTable = true;
   accountsData: any = [];
   totalAccounts = 0;
   headings: any=[];
@@ -40,6 +40,7 @@ export class MarketingViewComponent implements OnInit {
   buttons = <any>[];
   buttonStyleArr: any = {};
   selectedButtons: any={};
+  oldSelectedButtons: any={};
   disableDownload = true;
   showClearFilter = false;
   filtericon:string;
@@ -52,6 +53,22 @@ export class MarketingViewComponent implements OnInit {
   totalContactAccounts = 0;
   totalContacts = 0;
   showCount = true;
+  isOpen = [];
+  filterSection = [];
+  checkedButton: any={};
+  openIndex = -1;
+
+  //classes & data for pagination
+  activeClassForPagination = "item active";
+  classForPagination = "item";
+  paginationArray = [];
+  showNumbers = 4;
+  pageNumber = 1;
+  checkPaginationFlag: String = "";
+  disableNextArrow = false;
+  disablePrevArrow = false;
+  recordCount = 0;
+  recordOffset = 0;
 
   constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router) { }
 
@@ -88,7 +105,7 @@ export class MarketingViewComponent implements OnInit {
   getMarketingData(filters= <any>{}){
     this.setSelectedFilters();
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
-    this.marketingService.sendInit({"filters": newSelectedFilets, "section": "accounts"});
+    this.marketingService.sendInit({"filters": newSelectedFilets, "section": "accounts", "offset": this.recordOffset});
     console.log("selected filters", newSelectedFilets);
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();
@@ -98,6 +115,7 @@ export class MarketingViewComponent implements OnInit {
         (msg: any)  => {
           console.log("msg111====>", msg);
           this.showMarketingLoader = false;
+          this.showAccountsTable = true;
           if(!this.common.isEmpty(msg)){
             this.marketingData = msg;//get data
             this.showCount = false;
@@ -124,6 +142,21 @@ export class MarketingViewComponent implements OnInit {
               this.totalContacts = (msg.marketing_view_data.count_dist.contacts) ? msg.marketing_view_data.count_dist.contacts : 0;
             }
 
+            if(msg && msg.marketing_view_data && msg.marketing_view_data.filter_section){
+              this.filterSection = Object.assign([], this.marketingData.marketing_view_data.filter_section);
+            }
+
+            //data for accounts table
+            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.accounts_view) && !this.common.isEmpty(msg.marketing_view_data.accounts_view.accounts)){
+              this.showTableLoader = false;
+              this.headings = Object.keys(this.marketingData.marketing_view_data.accounts_view.accounts[0]);
+              this.accountsData = this.marketingData.marketing_view_data.accounts_view.accounts;
+              this.recordCount = this.marketingData.marketing_view_data.accounts_view.total_count;
+              this.recordLimit = this.marketingData.marketing_view_data.accounts_view.limit;
+              this.createPagination();
+            } else {
+              this.showAccountsTable = false;
+            }
           }
         });
 
@@ -139,45 +172,51 @@ export class MarketingViewComponent implements OnInit {
       for(let key in data){
         if(typeof data[key] == "string"){
           this.buttons.push(key);
+
+          if(!this.checkedButton.hasOwnProperty(key)){
+            this.checkedButton[key] = {};
+          }
+
+          this.checkedButton[key]['yes'] = (data[key] == "yes") ? true : false;
+          this.checkedButton[key]['no'] = (data[key] == "no") ? true : false;
+
           this.buttonStyleArr[i] = (data[key] == "yes") ? {'background-color': ''} : {'background-color': 'transparent'};
           this.selectedButtons[key] = data[key];
           i++;
         }
       }
     }
+
+    this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
+
   }
 
   //change main value of filters
   changedButtonValue(value, filterValue, i) {
     this.buttonValueList[i]= value;
 
-    this.buttonAction(i, value);
+    // this.buttonAction(i, value);
   }
 
   //button click
-  buttonAction(i, value){
+  buttonAction(){
     this.showMarketingLoader = true;
     this.showChart = true;
-    this.showAccountsTable = false;
 
     //for disable exxport excel link
     this.ratingArr = [];
     this.disableDownload = true;
 
-    let selectedButton = Object.keys(this.selectedButtons)[i];
-    // if(this.buttonStyleArr[i]['background-color'] != 'transparent'){
-    //   this.buttonStyleArr[i]['background-color'] = 'transparent';
-    //   this.selectedButtons[selectedButton] = "no";
+    // let selectedButton = Object.keys(this.selectedButtons)[i];
+    //
+    // if(value && value != 'all'){
+    //   this.selectedButtons[selectedButton] = value;
     // } else {
-    //   this.buttonStyleArr[i]['background-color'] = '';
-    //   this.selectedButtons[selectedButton] = "yes";
+    //   this.selectedButtons[selectedButton] = "";
     // }
 
-    if(value && value != 'all'){
-      this.selectedButtons[selectedButton] = value;
-    } else {
-      this.selectedButtons[selectedButton] = "";
-    }
+    //set buttons
+    this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
 
     this.showHideClearFilters();
 
@@ -215,15 +254,19 @@ export class MarketingViewComponent implements OnInit {
 
     }
 
+    if(!this.common.isEmpty(this.filterSection)){
+      this.filterSection.forEach((element, i)=>{
+        this.isOpen[i] = (i == this.openIndex) ? true : false;
+      })
+    }
 
+    this.openIndex = -1;
 
     this.filterList = Object.assign([], filters);
 
-    // this.filterValueList = Object.assign([], filters);
     this.fitersObj = data;
 
     if(!this.common.isEmpty(this.selectedFilters)){
-      // console.log("not empty filters", this.selectedFilters);
       for(let subrow in this.selectedFilters) {
           let value = this.selectedFilters[subrow];
           let index = this.filterList.indexOf(subrow);
@@ -272,7 +315,7 @@ export class MarketingViewComponent implements OnInit {
     this.buttonsObj = Object.assign({},data);
 
     for(let subrow in data) {
-      this.buttonsObj[subrow] = ['all','yes','no'];
+      this.buttonsObj[subrow] = ['yes','no'];
     }
 
     if(!this.common.isEmpty(this.selectedButtons)){
@@ -316,8 +359,8 @@ export class MarketingViewComponent implements OnInit {
   }
 
   //when filter value changed
-  changedMainValue(value, filterValue, i) {
-
+  changedMainValue(value, filterValue, i, parentIndex) {
+    this.openIndex = parentIndex;
     //for disable exxport excel link
     this.ratingArr = [];
     this.disableDownload = true;
@@ -327,7 +370,6 @@ export class MarketingViewComponent implements OnInit {
     this.showMarketingLoader = true;
     this.setFilterValues();
     this.showChart = true;
-    this.showAccountsTable = false;
 
 
     // console.log("selected filters", this.selectedFilters);
@@ -426,8 +468,7 @@ export class MarketingViewComponent implements OnInit {
 
   //download excel
   downloadExcel(e){
-    console.log("rating arr1", this.ratingArr);
-    this.showMarketingLoader = true;
+    this.showTableLoader = true;
     this.exportLoaderText = "Generating Excel.....";
     if(!this.common.isEmpty(this.ratingArr)){
       this.marketingService.sendInit({"accounts_view": this.ratingArr, "export": true, "section": "accounts"});
@@ -456,7 +497,6 @@ export class MarketingViewComponent implements OnInit {
   showChartData(event){
     event.preventDefault();
     this.showChart = true;
-    this.showAccountsTable = false;
 
     //for disable exxport excel link
     this.ratingArr = [];
@@ -479,13 +519,14 @@ export class MarketingViewComponent implements OnInit {
     this.disableDownload = true;
 
     this.showChart = true;
-    this.showAccountsTable = false;
 
     let i = 0;
     for(let key in this.selectedButtons){
       this.selectedButtons[key] = "";
       i++;
     }
+
+    this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
 
 
     //get filter keys
@@ -546,4 +587,146 @@ export class MarketingViewComponent implements OnInit {
     // this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": {}, "section": "contacts"});
     this.router.navigate(['/export-contacts'])
   }
+
+  checkOpen(e, parentIndex){
+    this.isOpen[parentIndex] = e;
+  }
+
+  checkedRadio(e, button, val, parentIndex){
+    // if(val == this.oldSelectedButtons[button]){
+    //   this.selectedButtons[button] = "";
+    // } else {
+    //   this.selectedButtons[button] = val;
+    // }
+    // this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
+    // console.log("dfdfd", this.selectedButtons)
+
+    this.openIndex = parentIndex;
+    this.showMarketingLoader = true;
+    if(val == this.selectedButtons[button]){
+      this.selectedButtons[button] = "";
+      this.checkedButton[button][val] = false;
+
+    } else {
+      for(let key in this.checkedButton[button]){
+        this.checkedButton[button][key] = (key == val) ? true : false;
+      }
+
+      this.selectedButtons[button] = val;
+    }
+    this.buttonAction();
+  }
+
+  //pagination
+  resetPagination(){
+    this.recordOffset = 0;
+    this.pageNumber = 1;
+    this.paginationArray = [];
+  }
+
+  createPagination(){
+    let last_item = this.setPaginationSpan();
+    this.paginationArray = [];
+    // this.checkPaginationFlag = "";
+
+    if(this.recordCount){
+      let j=last_item;
+      for(let i=0; ((i< Math.ceil(this.recordCount/this.recordLimit)) && j <= Math.ceil(this.recordCount/this.recordLimit)); i++){
+        if(i == 0 || (i% this.showNumbers != 0) ){
+          let obj = {"name": j};
+          if(j == this.pageNumber && (this.checkPaginationFlag == "" || this.checkPaginationFlag == "next")){
+            obj['class'] = this.activeClassForPagination;
+          } else {
+            obj['class'] = this.classForPagination;
+          }
+
+          this.paginationArray.push(obj);
+          j++;
+        } else {
+          break;
+        }
+
+      }
+
+      //add active for last page when click on prev button
+      if(this.checkPaginationFlag == "prev"){
+        this.paginationArray[this.paginationArray.length - 1].class = this.activeClassForPagination;
+      }
+
+      //disable next arrow key
+      if(j > Math.ceil(this.recordCount/this.recordLimit)){
+        this.disableNextArrow = true;
+      } else {
+        this.disableNextArrow = false;
+      }
+
+      //disable previous arrow key
+      if(j <= (this.showNumbers + 1)){
+        this.disablePrevArrow = true;
+      } else {
+        this.disablePrevArrow = false;
+      }
+    }
+    this.checkPaginationFlag = "";
+  }
+
+  //change page number
+  changePage(item,index ){
+    this.showTableLoader = true;
+    index=parseInt(index);
+    if(!this.common.isEmpty(this.paginationArray)){
+      for(let i=0; i< this.paginationArray.length; i++){
+        if(i == index){
+          this.paginationArray[i]['class'] = this.activeClassForPagination;
+        } else {
+          this.paginationArray[i]['class'] = this.classForPagination;
+        }
+      }
+    }
+
+    this.pageNumber = item.name;
+
+    this.recordOffset = (this.pageNumber == 1) ? 0 : this.pageNumber -1;
+    this.getMarketingData();
+  }
+
+  //set previous next
+  setPagination(flag){
+    this.showTableLoader = true;
+    this.checkPaginationFlag = flag;
+    this.pageNumber = this.setPaginationSpan();
+
+    if(flag == "prev"){
+      this.recordOffset = (this.paginationArray[0].name - 2);
+    } else {
+      this.recordOffset = (this.pageNumber == 1) ? 0 : (this.pageNumber -1 );
+    }
+
+    this.getMarketingData();
+  }
+
+  setPaginationSpan(){
+
+    let last_item = 1;
+    if(this.checkPaginationFlag != "prev" && this.checkPaginationFlag != "next"){
+      return this.paginationArray[0] ? this.paginationArray[0].name : 1;
+    }
+
+    if(!this.common.isEmpty(this.paginationArray)){
+      if(this.checkPaginationFlag == "next"){
+        last_item = this.paginationArray[this.paginationArray.length - 1].name + 1;
+
+      } else{
+        last_item = this.paginationArray[0].name;
+
+        if(last_item > this.showNumbers){
+           last_item = last_item - this.showNumbers;
+        } else {
+
+        }
+      }
+    }
+    return last_item;
+  }
+
 }

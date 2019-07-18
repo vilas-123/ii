@@ -51,21 +51,7 @@ class MarketingWorker(object):
         self.am_region_mapping = {k.strip().lower(): v for k,v in self.opportunity_obj.region_mapping.items()}
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("propensity_marketing_view", self.main)
-        self.excel_field_name_map = {
-            "sfdc_id": "Account ID",
-            "sfdc_name": "Account Name",
-            "icp_rating": "ICP Rating",
-            "rtm": "RTM",
-            "hq_region": "HQ Region",
-            "industry": "Industry",
-            "hq_country": "HQ Country",
-            "segment": "Segment",
-            "am_region": "AM Region",
-            "opp_owner_region": "Opportunity Owner Region",
-            "reached_frequency": "Reached Frequency",
-            "touched_frequency": "Touched Frequency",
-            "product_name": "Product Name"
-            }
+        self.excel_field_name_map = self.filter_data["field_names_mapping"]
         self.check_data(True)
 
     def get_stage_mapping(self):
@@ -528,7 +514,8 @@ class MarketingWorker(object):
 
                     self.storeData(section_wise_info, key_to_save)
                     marketing_view_data["account_counts"] = map(lambda secdata:dict(filter(lambda x:x[0] not in ["accounts"],secdata.items())), section_wise_info)
-                    marketing_view_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
+                    selected_filters = dict(default_yes_no_filters, **input_filters)
+                    marketing_view_data["selected_filters"] = OrderedDict(filter(lambda val:val[1] is not None,map(lambda k:(k, selected_filters.get(k)), self.filter_data[section]["filter_section"][2]["filter_keys"])))
                     marketing_view_data["propensity_grid_matrix"] = self.get_matrix_dim(section_wise_info)
                     marketing_view_data["filter_section"] = self.filter_data[section]["filter_section"]
 

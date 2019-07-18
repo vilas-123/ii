@@ -1,6 +1,7 @@
 import re
 import os
 import json
+import time
 import redis
 import itertools
 import traceback
@@ -34,7 +35,7 @@ class MarketingWorker(object):
             self.filter_data = json.load(f)
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = mongo_conn["tata_sfdc_data"]
-        self.marketing_view_collection = self.sfdc_db[self.prefix_name]
+        self.campaign_builder_collection = self.sfdc_db[self.prefix_name]
         self.icp_fitment_collection = self.sfdc_db['icp_fitment_backend']
         self.sfaccounts_collection = self.sfdc_db['SFAccounts']
         self.sfdeals_collection = self.sfdc_db['SFDeals']
@@ -342,7 +343,7 @@ class MarketingWorker(object):
         all_lists = args
         for l in all_lists:
             for elem in l:
-                common_key = "_".join(map(lambda x: str(unidecode(elem[x])).strip().lower(), keys))
+                common_key = "_".join(map(lambda x: str(unidecode(elem[x])), keys))
                 merged_dict[common_key].update(elem)
         return merged_dict
 
@@ -363,18 +364,18 @@ class MarketingWorker(object):
         return redis_data
 
     def check_data(self, init_call=False):
-        data_exists = bool(self.marketing_view_collection.count())
-        recent_saved_date = self.marketing_view_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if data_exists else ""
+        data_exists = bool(self.campaign_builder_collection.count())
+        recent_saved_date = self.campaign_builder_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if data_exists else ""
         if not data_exists:
             self.logger.warning("Data not exists in collection: " + self.prefix_name)
             accounts_list = self.getMongoData()
-            self.marketing_view_collection.insert_many(accounts_list)
+            self.campaign_builder_collection.insert_many(accounts_list)
             self.logger.info("Data saved in " + self.prefix_name + " collection")
         elif recent_saved_date and (datetime.now() - recent_saved_date).days >=1:
             self.logger.warning("Old data found in collection: " + self.prefix_name + " | " + str(recent_saved_date))
-            self.marketing_view_collection.drop()
+            self.campaign_builder_collection.drop()
             accounts_list = self.getMongoData()
-            self.marketing_view_collection.insert_many(accounts_list)
+            self.campaign_builder_collection.insert_many(accounts_list)
             self.logger.info("Data saved in " + self.prefix_name + " collection")
         elif init_call:
             self.logger.info("Data already exists in " + self.prefix_name + " collection" + " | " + str(recent_saved_date))
@@ -439,7 +440,7 @@ class MarketingWorker(object):
         filters_dict = OrderedDict({})
         filter_keys = ["segment", "product_name", "rtm", "industry", "hq_country", "hq_region", "am_region", "opp_owner_region", "reached_frequency", "touched_frequency"]
         for each_key in filter_keys:
-            filters_dict[each_key] = sorted(filter(None,self.marketing_view_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
+            filters_dict[each_key] = sorted(filter(None,self.campaign_builder_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
         return filters_dict
 
     def update_contact_filters(self, match_condition):
@@ -460,7 +461,9 @@ class MarketingWorker(object):
             phone_keys = ["MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
             yes_no_mapping = {"have_phone": phone_keys, "have_email": ["EmailID"]}
             yes_no_filters = {k:v for k,v in input_filters.items() if k not in multiselect_filters}
-            match_condition = {"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k]) for k,v in yes_no_filters.items()}
+            # match_condition = {"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k]) for k,v in yes_no_filters.items()}
+            inner_cond = [dict({"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k])}) for k,v in yes_no_filters.items()]
+            match_condition = {"$and": inner_cond}
         match_condition.update(multiselect_query)
         return match_condition
 
@@ -472,6 +475,7 @@ class MarketingWorker(object):
         return input_filters, multiselect_filters
 
     def main(self, gjob, gdata):
+        start_time = time.time()
         self.logger.info("Call received..!!")
         json_data = json.loads(gdata.data)
         marketing_view_data = {}
@@ -483,7 +487,9 @@ class MarketingWorker(object):
         try:
             ############# prerequisite ################
             box_values = json_data.get("accounts_view", {})
-            if not json_data.get("section",""): json_data["section"] = "accounts"
+            if "section" not in json_data:
+                self.logger.warning("section is missing in json_data")
+                json_data["section"] = "accounts"
             ###########################################
             self.check_data()
             json_data = self.change_filter_keynames(json_data, True)
@@ -499,7 +505,7 @@ class MarketingWorker(object):
                     input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                     match_condition = self.get_match_query(input_filters, multiselect_filters, section)
 
-                    filtered_results = list(self.marketing_view_collection.aggregate([
+                    filtered_results = list(self.campaign_builder_collection.aggregate([
                         {"$match": match_condition},
                         {"$project":{"_id":0}}
                         ], allowDiskUse=True))
@@ -551,9 +557,6 @@ class MarketingWorker(object):
             elif section == "contacts":
                 self.logger.info("in Contact section")
                 unique_account_ids = self.get_account_ids_contacts(box_values, key_to_save)
-                if not unique_account_ids:
-                    unique_account_ids = self.marketing_view_collection.distinct("sfdc_id")
-
                 default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
                 input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                 match_condition = self.get_match_query(input_filters, multiselect_filters, section)
@@ -563,7 +566,8 @@ class MarketingWorker(object):
                     {"$match": match_condition},
                     {"$project":{"_id":0}}
                     ], allowDiskUse=True))
-                contacts_data = self.order_contact_keynames(contacts_data)
+
+                contacts_data = self.process_contacts_data(contacts_data)
 
                 marketing_view_data["filters"] = self.update_contact_filters(match_condition)
                 marketing_view_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
@@ -589,6 +593,7 @@ class MarketingWorker(object):
         data_to_send["marketing_view_data"] = self.change_filter_keynames(marketing_view_data)
         socketIO.emit("marketing_view_data", data_to_send)
         self.logger.info("Data send to ui")
+        self.logger.info("Total Time: " + str(time.time() - start_time) + " seconds")
         print "----"*30
         return json.dumps({})
 
@@ -645,7 +650,7 @@ class MarketingWorker(object):
         for each in campaign_data:
             tactic_dict.setdefault(each["category"],[]).append(each)
 
-    def order_contact_keynames(self, contacts_data):
+    def process_contacts_data(self, contacts_data):
         ordered_all_fields = ["Designation", "Function", "Country", "Region", "CompanyName", "EmailID", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo", "MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
         person_name_keys = ["PrefixDesc", "FirstName", "MiddleName", "LastName"]
         ordered_all_fields.insert(0, "Name")
@@ -668,10 +673,14 @@ class MarketingWorker(object):
         unique_account_ids = self.getRedisData(acc_id_key)
         if not unique_account_ids:
             self.logger.info("Unique account ids not exists in redis")
-            if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
+            if not box_values: box_values = self.get_all_box_values(key_to_save)
             accounts_data = self.accountsView(key_to_save, box_values)
             unique_account_ids = list(set(map(lambda x:x["sfdc_id"], accounts_data)))
             self.storeData(unique_account_ids, acc_id_key)
+
+        # need to remove this
+        if not unique_account_ids:
+            unique_account_ids = self.campaign_builder_collection.distinct("sfdc_id")
         return unique_account_ids
 
     def get_matrix_dim(self, data):

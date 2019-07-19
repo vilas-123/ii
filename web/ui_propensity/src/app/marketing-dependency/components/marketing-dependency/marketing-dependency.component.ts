@@ -25,10 +25,22 @@ export class MarketingDependencyComponent implements OnInit {
   getChartDataSubscription : Subscription;
   showLoader = true;
 
+  filterList: any = [];
+  filtersData = {};
+  fitersObj: any = {};
+  selectedFilters = {};
+  filterValueList: any = [];
+  showClearFilter = false;
+  filtericon:string;
+  xAxisMin = 0;
+  xAxisMax = 0;
+  yAxisMin = 0;
+  yAxisMax = 0;
+
   constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router) { }
 
   ngOnInit() {
-
+    this.filtericon = 'assets/images/filter-icon.svg';
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -44,164 +56,49 @@ export class MarketingDependencyComponent implements OnInit {
 
     this.sendTrackStatus();
 
-    this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data"});
+    this.getChartData();
 
-    if(this.getChartDataSubscription){
-      this.getChartDataSubscription.unsubscribe();
+  }
+
+  //create filters
+  createFilters(data){
+    let filters = [];
+    let cnt = 0;
+
+    for(let subrow in data) {
+      filters.push(subrow);
     }
 
-    this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(
-      (msg: any)  => {
+    this.filterList = Object.assign([], filters);
 
-        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data)){
-          this.legendsArr = [];
-          this.datasets = [];
-          // to generate color & legends array
-          for(let i=0;i < msg.dependency_data.length; i++){
-            if(i < 10){
-              this.legendsArr.push(msg.dependency_data[i]['label']);
+    this.fitersObj = data;
+    if(!this.common.isEmpty(this.selectedFilters)){
+      for(let subrow in this.selectedFilters) {
+          let value = this.selectedFilters[subrow];
+          let index = this.filterList.indexOf(subrow);
+          if(index !== -1 && !this.common.isEmpty(value)){
+            this.filterValueList[index] = value;
+          } else {
+            //if no one selected filter for dropdown then push by default 'all'
+            if(data[this.filterList[index]]) {
+              if(this.common.isEmpty(this.filterValueList[index])){
+                this.filterValueList[index] = [];
+              }
+
             }
-            this.generateColorsArr();
           }
+      }
+    } else {
 
-
-          // this.datasets = msg.dependency_data;
-          for(let i=0; i<msg.dependency_data.length; i++){
-            let obj = {};
-            obj['label'] = msg.dependency_data[i]['label'];
-            obj['data'] = [];
-
-            let dataObj = {};
-            dataObj['x'] = msg.dependency_data[i]['x'];
-            dataObj['y'] = msg.dependency_data[i]['y'];
-            dataObj['r'] = msg.dependency_data[i]['r'];
-            obj['data'].push(dataObj);
-
-            obj['backgroundColor'] = this.dynamicColosrArr[i];
-            obj['hoverBackgroundColor'] = this.dynamicColosrArr[i];
-            obj['tooltipData'] = msg.dependency_data[i]['tooltip'];
-
-            obj['legendsArr'] = [];
-            obj['legendsArr'] = Object.assign([],this.legendsArr);
-
-            this.datasets.push(obj);
+      //set all for filters
+      if(!this.common.isEmpty(data)){
+        for(let i=0; i< this.filterList.length; i++){
+          if(this.common.isEmpty(this.filterValueList[i])){
+            this.filterValueList[i] = [];
           }
-
-          let chartData = {
-            datasets: this.datasets
-          };
-
-          this.chartinIt(chartData);
-
         }
-      });
-
-
-    let chartData = {
-        // datasets: [
-        //   {
-        //     label: 'John',
-        //     data: [
-        //       {
-        //         x: 3,
-        //         y: 8,
-        //         r: 10
-        //       }
-        //     ],
-        //     backgroundColor:this.dynamicColosrArr[0],
-        //     hoverBackgroundColor: this.dynamicColosrArr[0]
-        //   },
-        //   {
-        //     label: 'Paul',
-        //       data: [
-        //         {
-        //           x: 6,
-        //           y: 2,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[1],
-        //       hoverBackgroundColor: this.dynamicColosrArr[1]
-        //   },
-        //   {
-        //     label: 'George',
-        //       data: [
-        //         {
-        //           x: 2,
-        //           y: 6,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[2],
-        //       hoverBackgroundColor: this.dynamicColosrArr[2]
-        //   },
-        //   {
-        //     label: 'Ringo',
-        //       data: [
-        //         {
-        //           x: 5,
-        //           y: 3,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[3],
-        //       hoverBackgroundColor: this.dynamicColosrArr[3]
-        //   },
-        //   {
-        //     label: 'John',
-        //       data: [
-        //         {
-        //           x: 2,
-        //           y: 1,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[4],
-        //       hoverBackgroundColor: this.dynamicColosrArr[4]
-        //   },
-        //   {
-        //     label: 'George',
-        //       data: [
-        //         {
-        //           x: 1,
-        //           y: 3,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[5],
-        //       hoverBackgroundColor: this.dynamicColosrArr[5]
-        //   },
-        //   {
-        //     label: 'Ringo',
-        //       data: [
-        //         {
-        //           x: 1,
-        //           y: 1,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[6],
-        //       hoverBackgroundColor: this.dynamicColosrArr[6]
-        //   },
-        //   {
-        //     label: 'George',
-        //       data: [
-        //         {
-        //           x: 1,
-        //           y: 2,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[7],
-        //       hoverBackgroundColor: this.dynamicColosrArr[7]
-        //   }
-        // ]
-
-        datasets: this.datasets
+      }
     }
-
-    // this.chartinIt(chartData)
-
   }
 
   //send track status
@@ -418,20 +315,25 @@ export class MarketingDependencyComponent implements OnInit {
               labelString: 'Marketing Dependence Index'
             },
             ticks: {
-              max: 4,
+              max: this.yAxisMax,
+              min: this.yAxisMin,
             },
           }],
           xAxes: [{
             scaleLabel: {
               display: true,
               labelString: 'Count of “Not Attempted” Opportunities'
-            }
+            },
+            ticks: {
+              max: this.xAxisMax,
+              min: this.xAxisMin,
+            },
           }]
         }
       },
       data: data
     };
-console.log(chartOptions)
+
     var ctx = el.getContext('2d');
     ctx.clip();
     chartObject = new Chart(ctx, chartOptions);
@@ -461,5 +363,144 @@ console.log(chartOptions)
   //redirect to home
   closeChart(){
     this.router.navigate(['/']);
+  }
+
+  //when filter value changed
+  changedMainValue(value, filterValue, i) {
+
+    this.filterValueList[i]= value;
+    this.showLoader = true;
+    this.setFilterValues();
+
+    this.showHideClearFilters();
+
+    this.getChartData();
+  }
+
+  //set filters
+  setFilterValues(){
+    this.selectedFilters = {};
+    if(!this.common.isEmpty(this.filtersData)) {
+      let allFilters = this.filtersData;
+      let index = 0;
+      for(let key in allFilters){
+        if(!this.common.isEmpty(this.filterValueList[index])){
+          this.filterValueList[index].forEach(variable => {
+              if(this.common.isEmpty(this.selectedFilters[key])){
+                this.selectedFilters[key] = [];
+              }
+
+
+              this.selectedFilters[key].push(variable);
+
+          });
+        } else {
+          //pushed all by default for filter value
+          if(this.common.isEmpty(this.filterValueList[index])){
+            this.filterValueList[index] = [];
+          }
+        }
+        index++;
+      }
+    }
+  }
+
+  //get chartData
+  getChartData(){
+    this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters});
+
+    if(this.getChartDataSubscription){
+      this.getChartDataSubscription.unsubscribe();
+    }
+
+    this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(
+      (msg: any)  => {
+
+        //set min/max for x/y axis
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.axis_values)){
+          let data = msg.dependency_data.axis_values;
+          this.xAxisMin = (data.x_axis.min) ? data.x_axis.min : 0;
+          this.xAxisMax = (data.x_axis.max) ? data.x_axis.max : 0;
+          this.yAxisMin = (data.y_axis.min) ? data.y_axis.min : 0;
+          this.yAxisMax = (data.y_axis.max) ? data.y_axis.max : 0;
+        }
+
+        //create filters
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.filters)){
+          this.filtersData = Object.assign({}, msg.dependency_data.filters);
+          this.createFilters(msg.dependency_data.filters);
+        }
+
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.top_accounts)){
+          this.legendsArr = [];
+          this.datasets = [];
+          // to generate color & legends array
+          for(let i=0;i < msg.dependency_data.top_accounts.length; i++){
+            if(i < 10){
+              this.legendsArr.push(msg.dependency_data.top_accounts[i]['label']);
+            }
+            this.generateColorsArr();
+          }
+
+          for(let i=0; i<msg.dependency_data.top_accounts.length; i++){
+            let obj = {};
+            obj['label'] = msg.dependency_data.top_accounts[i]['label'];
+            obj['data'] = [];
+
+            let dataObj = {};
+            dataObj['x'] = msg.dependency_data.top_accounts[i]['x'];
+            dataObj['y'] = msg.dependency_data.top_accounts[i]['y'];
+            dataObj['r'] = msg.dependency_data.top_accounts[i]['r'];
+            obj['data'].push(dataObj);
+
+            obj['backgroundColor'] = this.dynamicColosrArr[i];
+            obj['hoverBackgroundColor'] = this.dynamicColosrArr[i];
+            obj['tooltipData'] = msg.dependency_data.top_accounts[i]['tooltip'];
+
+            obj['legendsArr'] = [];
+            obj['legendsArr'] = Object.assign([],this.legendsArr);
+
+            this.datasets.push(obj);
+          }
+
+          let chartData = {
+            datasets: this.datasets
+          };
+
+          this.chartinIt(chartData);
+
+        }
+      });
+
+
+    let chartData = {
+        datasets: this.datasets
+    }
+  }
+
+  //show or hide clear filters button
+  showHideClearFilters(){
+      let totalFilters = 0;
+
+      this.filterValueList.forEach(element=>{
+          if(!this.common.isEmpty(element) && element.length){
+            totalFilters++;
+          }
+      });
+
+      this.showClearFilter = (totalFilters) ? true : false;
+  }
+
+  //clear filters
+  clearFilters(){
+    //get filter keys
+    let keys = Object.keys(this.selectedFilters);
+
+    this.selectedFilters = {};
+    this.filterValueList = [];
+
+    this.showLoader = true;
+    this.getChartData();
+    this.showClearFilter = false;
   }
 }

@@ -1,6 +1,35 @@
 <div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace" style="margin-top: 50px;position: relative;" id="marketing-d">
   <div class="ui doubling stackable grid container"  id="container">
 
+    <!-------------------------Div for filters---------------------------------------->
+
+    <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd">
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in" style="padding-top: 0px !important;">
+
+        <div class="pull-left" [ngClass]="{'disable-filters': showLoader}">
+            <div class="chart-select pull-left relative select-box-section"  style="margin-right: 12px;" *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}">
+              <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
+                [virtualScroll]="true"
+                [(ngModel)]="filterValueList[i]"
+                [multiple]=true
+                [hideSelected]=true
+                placeholder="{{filters}}"
+                (change)="changedMainValue($event, filters, i)" style="cursor: pointer">
+                <!---tooltip------->
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>
+
+          </div>
+          <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+            <img class="filtericon" [src]="filtericon" alt="">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-------------------------Div for chart---------------------------------------->
     <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
     id="custom-padd" style="height:540px;">
       <div class="ui in segment h-100 white-bg full-bg"  style="overflow:scroll;position: relative;" id="canvas_div" [ngClass]="{loading: showLoader}">

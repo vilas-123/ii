@@ -145,13 +145,65 @@ export class MarketingDependencyComponent implements OnInit {
           position: 'right',
           display: true,
           onClick: function(event, legendItem) {},//disable click on legend
-          labels: {
-                boxWidth: 10,
-                filter: function(item, chart) {
-                // Logic to remove a particular legend item goes here
-                return (item.text != "");
+          // labels: {
+          //       boxWidth: 10,
+          //       filter: function(item, chart) {
+          //       // Logic to remove a particular legend item goes here
+          //       return (item.text != "");
+          //     }
+          //   }
+
+          labels : {
+              boxWidth: 10,
+              filter: function(item, chart) {
+                    // Logic to remove a particular legend item goes here
+                    return (item.text != "");
+              },
+            	generateLabels: function(chart){
+                var data = chart.data;
+                var legends = [];
+                if(Array.isArray(data.datasets)){
+                  for(var i=0; i < data.datasets.length; i++){
+                    if(data.datasets[i].label){
+                      var obj = {'text': data.datasets[i].label, 'fillStyle': (!Array.isArray(data.datasets[i].backgroundColor) ? data.datasets[i].backgroundColor : data.datasets[i].backgroundColor[0]), 'hidden': !chart.isDatasetVisible(i), 'lineCap': data.datasets[i].borderCapStyle, 'lineJoin': data.datasets[i].borderJoinStyle, 'lineWidth': data.datasets[i].borderWidth, 'strokeStyle': data.datasets[i].borderColor, 'pointStyle': data.datasets[i].pointStyle};
+                      legends.push(obj);
+                    }
+                  }
+                }
+
+                // var legends = Array.isArray(data.datasets) ? data.datasets.map(function(dataset, i) {
+                //   if(dataset.label){
+                //     return {
+                //       text: dataset.label,
+                //       fillStyle: (!Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor : dataset.backgroundColor[0]),
+                //       hidden: !chart.isDatasetVisible(i),
+                //       lineCap: dataset.borderCapStyle,
+                //       lineDash: dataset.borderDash,
+                //       lineDashOffset: dataset.borderDashOffset,
+                //       lineJoin: dataset.borderJoinStyle,
+                //       lineWidth: dataset.borderWidth,
+                //       strokeStyle: dataset.borderColor,
+                //       pointStyle: dataset.pointStyle,
+                //
+                //       // Below is extra data used for toggling the datasets
+                //       datasetIndex: i
+                //     };
+                //   } else {
+                //     return {};
+                //   }
+                // }, this) : [];
+                var title = {
+                    text: 'Account Names',
+                    strokeStyle: 'transparent',
+                    fillStyle: 'transparent',
+                    lineWidth: 0,
+                    fontSize: 12,
+                  };
+                legends.unshift(title);
+                return legends;
               }
             }
+
         },
         tooltips: {
           // Disable the on-canvas tooltip
@@ -445,6 +497,7 @@ export class MarketingDependencyComponent implements OnInit {
           for(let i=0; i<msg.dependency_data.top_accounts.length; i++){
             let obj = {};
             obj['label'] = msg.dependency_data.top_accounts[i]['label'];
+            obj['type'] = 'bubble';
             obj['data'] = [];
 
             let dataObj = {};
@@ -461,6 +514,48 @@ export class MarketingDependencyComponent implements OnInit {
             obj['legendsArr'] = Object.assign([],this.legendsArr);
 
             this.datasets.push(obj);
+          }
+
+          //create line Chart
+          if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.coordinate_values)){
+            let lineColors = [];
+
+            let y_axis = (!this.common.isEmpty(msg.dependency_data.coordinate_values.y_axis)) ? msg.dependency_data.coordinate_values.y_axis : [];
+
+            let x_axis = (!this.common.isEmpty(msg.dependency_data.coordinate_values.x_axis)) ? msg.dependency_data.coordinate_values.x_axis : [];
+
+
+            y_axis.forEach((element, i)=>{
+              let obj1 = {};
+              obj1['type'] = 'line';
+              obj1['fill'] = false;
+              obj1['backgroundColor'] = "#82848a";
+              obj1['borderColor'] = "#82848a";
+              obj1['borderDash'] = [20,5];//show dashed line
+              obj1['pointRadius'] = 0.2;//hide end points of line
+              obj1['borderWidth'] = 1;
+              obj1['data'] = [];
+              obj1['data'].push({x: this.xAxisMin, y: element});
+              obj1['data'].push({x: this.xAxisMax, y: element});
+              this.datasets.push(obj1);
+            })
+
+
+            x_axis.forEach((element, i)=>{
+              let obj2 = {};
+              obj2['type'] = 'line';
+              obj2['fill'] = false;
+              obj2['backgroundColor'] = "#82848a";
+              obj2['borderColor'] = "#82848a";
+              obj2['borderDash'] = [20,5]; //show dashed line
+              obj2['pointRadius'] = 0.2;//hide end points of line
+              obj2['borderWidth'] = 1;
+              obj2['data'] = [];
+              obj2['data'].push({x: element, y: this.yAxisMin});
+              obj2['data'].push({x: element, y: this.yAxisMax});
+              this.datasets.push(obj2);
+            })
+
           }
 
           let chartData = {

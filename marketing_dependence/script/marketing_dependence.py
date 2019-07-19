@@ -1,10 +1,10 @@
 import json
 import gearman
+import numpy as np
 import pandas as pd
 from pymongo import MongoClient
 from unidecode import unidecode
 from collections import OrderedDict
-from gearman import GearmanWorker
 from socketIO_client import SocketIO
 from tqdm import tqdm
 import traceback
@@ -475,9 +475,13 @@ class MarketingDependence(Helper):
         print "DONE WITH THE JOB"
 
     def getMarketingDependenceData(self,instant):
+        data_dict = {}
         final_list = []
+        match_condition = {}
         try:
-            mongo_data = self.sfdc_db["marketing_dependence"].find({},{"_id":0})
+            if instant.get("filters",{}).get("Account Name",[]):
+                match_condition = {"group_level_account_name":{"$in": instant["filters"]["Account Name"]}}
+            mongo_data = self.sfdc_db["marketing_dependence"].find(match_condition,{"_id":0})
             if mongo_data:
                 for record in mongo_data:
                     temp = {}
@@ -494,10 +498,26 @@ class MarketingDependence(Helper):
         except Exception:
             print traceback.format_exc()
         final_list = sorted(final_list, key=lambda x: x.get("x",0) + x.get("y",0), reverse=True)
-        for i , each  in enumerate(final_list):
+        data_dict["top_accounts"] = final_list
+        data_dict["filters"] = {
+            "Account Name": sorted(self.sfdc_db["marketing_dependence"].distinct("group_level_account_name"))
+            }
+
+        data_dict["axis_values"] = {
+            "x_axis": {"min":0,"max": max(self.sfdc_db["marketing_dependence"].distinct("company_data.no_of_4"))},
+            "y_axis": {"min":0,"max":4}
+            }
+
+        # x_vals, y_vals = zip(*list(map(lambda acc:(acc["x"],acc["y"]), final_list)))
+        # data_dict["coordinate_values"] = {
+        #     "x_axis": [np.percentile(x_vals,20), np.percentile(x_vals,80)],
+        #     "y_axis": [np.percentile(y_vals,20), np.percentile(y_vals,80)]
+        #     }
+        print final_list[:2]
+        for i, each in enumerate(final_list):
             if i >= 10:
                 each["label"] = ""
-        self.fmtEmits(instant,final_list,"get_marketing_dependence_data")
+        self.fmtEmits(instant,data_dict,"get_marketing_dependence_data")
         return ""
 
     def mainInterface(self,_,gd):

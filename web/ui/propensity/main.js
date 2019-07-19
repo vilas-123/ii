@@ -60,8 +60,6 @@ var map = {
 	"./dv.js": "./node_modules/moment/locale/dv.js",
 	"./el": "./node_modules/moment/locale/el.js",
 	"./el.js": "./node_modules/moment/locale/el.js",
-	"./en-SG": "./node_modules/moment/locale/en-SG.js",
-	"./en-SG.js": "./node_modules/moment/locale/en-SG.js",
 	"./en-au": "./node_modules/moment/locale/en-au.js",
 	"./en-au.js": "./node_modules/moment/locale/en-au.js",
 	"./en-ca": "./node_modules/moment/locale/en-ca.js",
@@ -100,8 +98,6 @@ var map = {
 	"./fr.js": "./node_modules/moment/locale/fr.js",
 	"./fy": "./node_modules/moment/locale/fy.js",
 	"./fy.js": "./node_modules/moment/locale/fy.js",
-	"./ga": "./node_modules/moment/locale/ga.js",
-	"./ga.js": "./node_modules/moment/locale/ga.js",
 	"./gd": "./node_modules/moment/locale/gd.js",
 	"./gd.js": "./node_modules/moment/locale/gd.js",
 	"./gl": "./node_modules/moment/locale/gl.js",
@@ -125,8 +121,6 @@ var map = {
 	"./is": "./node_modules/moment/locale/is.js",
 	"./is.js": "./node_modules/moment/locale/is.js",
 	"./it": "./node_modules/moment/locale/it.js",
-	"./it-ch": "./node_modules/moment/locale/it-ch.js",
-	"./it-ch.js": "./node_modules/moment/locale/it-ch.js",
 	"./it.js": "./node_modules/moment/locale/it.js",
 	"./ja": "./node_modules/moment/locale/ja.js",
 	"./ja.js": "./node_modules/moment/locale/ja.js",
@@ -142,8 +136,6 @@ var map = {
 	"./kn.js": "./node_modules/moment/locale/kn.js",
 	"./ko": "./node_modules/moment/locale/ko.js",
 	"./ko.js": "./node_modules/moment/locale/ko.js",
-	"./ku": "./node_modules/moment/locale/ku.js",
-	"./ku.js": "./node_modules/moment/locale/ku.js",
 	"./ky": "./node_modules/moment/locale/ky.js",
 	"./ky.js": "./node_modules/moment/locale/ky.js",
 	"./lb": "./node_modules/moment/locale/lb.js",
@@ -2472,7 +2464,7 @@ module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doublin
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "WeeklyChartComponent", function() { return WeeklyChartComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
@@ -6500,7 +6492,7 @@ var HomeModule = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "\n"
+module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n"
 
 /***/ }),
 
@@ -6511,7 +6503,7 @@ module.exports = "\n"
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\" style=\"margin-top: 50px;position: relative;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:540px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:scroll;position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"closeChart();\">&times;</div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;text-align: right;padding-right: 115px !important;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important; font-size: 16px !important;\"><span class=\"color-light-red\">Account Names</span></div></div>\n        <div style=\"height: 80%; width: 100%; text-align: center;\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\"></canvas>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\" style=\"margin-top: 50px;position: relative;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\" style=\"padding-top: 0px !important;\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showLoader}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-right: 12px;\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [multiple]=true\n                [hideSelected]=true\n                placeholder=\"{{filters}}\"\n                (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!-------------------------Div for chart---------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:540px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:scroll;position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"closeChart();\">&times;</div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;text-align: right;padding-right: 115px !important;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important; font-size: 16px !important;\"><span class=\"color-light-red\">Account Names</span></div></div>\n        <div style=\"height: 80%; width: 100%; text-align: center;\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\"></canvas>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -6526,7 +6518,7 @@ module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MarketingDependencyComponent", function() { return MarketingDependencyComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/marketing-dependency.service */ "./src/app/marketing-dependency/services/marketing-dependency.service.ts");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
@@ -6557,9 +6549,19 @@ var MarketingDependencyComponent = /** @class */ (function () {
         this.datasets = [];
         this.legendsArr = [];
         this.showLoader = true;
+        this.filterList = [];
+        this.filtersData = {};
+        this.fitersObj = {};
+        this.selectedFilters = {};
+        this.filterValueList = [];
+        this.showClearFilter = false;
+        this.xAxisMin = 0;
+        this.xAxisMax = 0;
+        this.yAxisMin = 0;
+        this.yAxisMax = 0;
     }
     MarketingDependencyComponent.prototype.ngOnInit = function () {
-        var _this = this;
+        this.filtericon = 'assets/images/filter-icon.svg';
         this.winHT = window.innerHeight;
         this.winWT = window.innerWidth;
         this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -6573,146 +6575,44 @@ var MarketingDependencyComponent = /** @class */ (function () {
         this.dynamicColosrArr = []; //reset colors arr
         this.legendsArr = []; //reset legends arr
         this.sendTrackStatus();
-        this.marketingDependencyService.sendDataRequest({ "request_type": "get_marketing_dependence_data" });
-        if (this.getChartDataSubscription) {
-            this.getChartDataSubscription.unsubscribe();
+        this.getChartData();
+    };
+    //create filters
+    MarketingDependencyComponent.prototype.createFilters = function (data) {
+        var filters = [];
+        var cnt = 0;
+        for (var subrow in data) {
+            filters.push(subrow);
         }
-        this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(function (msg) {
-            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data)) {
-                _this.legendsArr = [];
-                _this.datasets = [];
-                // to generate color & legends array
-                for (var i = 0; i < msg.dependency_data.length; i++) {
-                    if (i < 10) {
-                        _this.legendsArr.push(msg.dependency_data[i]['label']);
+        this.filterList = Object.assign([], filters);
+        this.fitersObj = data;
+        if (!this.common.isEmpty(this.selectedFilters)) {
+            for (var subrow in this.selectedFilters) {
+                var value = this.selectedFilters[subrow];
+                var index = this.filterList.indexOf(subrow);
+                if (index !== -1 && !this.common.isEmpty(value)) {
+                    this.filterValueList[index] = value;
+                }
+                else {
+                    //if no one selected filter for dropdown then push by default 'all'
+                    if (data[this.filterList[index]]) {
+                        if (this.common.isEmpty(this.filterValueList[index])) {
+                            this.filterValueList[index] = [];
+                        }
                     }
-                    _this.generateColorsArr();
                 }
-                // this.datasets = msg.dependency_data;
-                for (var i = 0; i < msg.dependency_data.length; i++) {
-                    var obj = {};
-                    obj['label'] = msg.dependency_data[i]['label'];
-                    obj['data'] = [];
-                    var dataObj = {};
-                    dataObj['x'] = msg.dependency_data[i]['x'];
-                    dataObj['y'] = msg.dependency_data[i]['y'];
-                    dataObj['r'] = msg.dependency_data[i]['r'];
-                    obj['data'].push(dataObj);
-                    obj['backgroundColor'] = _this.dynamicColosrArr[i];
-                    obj['hoverBackgroundColor'] = _this.dynamicColosrArr[i];
-                    obj['tooltipData'] = msg.dependency_data[i]['tooltip'];
-                    obj['legendsArr'] = [];
-                    obj['legendsArr'] = Object.assign([], _this.legendsArr);
-                    _this.datasets.push(obj);
-                }
-                var chartData_1 = {
-                    datasets: _this.datasets
-                };
-                _this.chartinIt(chartData_1);
             }
-        });
-        var chartData = {
-            // datasets: [
-            //   {
-            //     label: 'John',
-            //     data: [
-            //       {
-            //         x: 3,
-            //         y: 8,
-            //         r: 10
-            //       }
-            //     ],
-            //     backgroundColor:this.dynamicColosrArr[0],
-            //     hoverBackgroundColor: this.dynamicColosrArr[0]
-            //   },
-            //   {
-            //     label: 'Paul',
-            //       data: [
-            //         {
-            //           x: 6,
-            //           y: 2,
-            //           r: 10
-            //         }
-            //       ],
-            //       backgroundColor:this.dynamicColosrArr[1],
-            //       hoverBackgroundColor: this.dynamicColosrArr[1]
-            //   },
-            //   {
-            //     label: 'George',
-            //       data: [
-            //         {
-            //           x: 2,
-            //           y: 6,
-            //           r: 10
-            //         }
-            //       ],
-            //       backgroundColor:this.dynamicColosrArr[2],
-            //       hoverBackgroundColor: this.dynamicColosrArr[2]
-            //   },
-            //   {
-            //     label: 'Ringo',
-            //       data: [
-            //         {
-            //           x: 5,
-            //           y: 3,
-            //           r: 10
-            //         }
-            //       ],
-            //       backgroundColor:this.dynamicColosrArr[3],
-            //       hoverBackgroundColor: this.dynamicColosrArr[3]
-            //   },
-            //   {
-            //     label: 'John',
-            //       data: [
-            //         {
-            //           x: 2,
-            //           y: 1,
-            //           r: 10
-            //         }
-            //       ],
-            //       backgroundColor:this.dynamicColosrArr[4],
-            //       hoverBackgroundColor: this.dynamicColosrArr[4]
-            //   },
-            //   {
-            //     label: 'George',
-            //       data: [
-            //         {
-            //           x: 1,
-            //           y: 3,
-            //           r: 10
-            //         }
-            //       ],
-            //       backgroundColor:this.dynamicColosrArr[5],
-            //       hoverBackgroundColor: this.dynamicColosrArr[5]
-            //   },
-            //   {
-            //     label: 'Ringo',
-            //       data: [
-            //         {
-            //           x: 1,
-            //           y: 1,
-            //           r: 10
-            //         }
-            //       ],
-            //       backgroundColor:this.dynamicColosrArr[6],
-            //       hoverBackgroundColor: this.dynamicColosrArr[6]
-            //   },
-            //   {
-            //     label: 'George',
-            //       data: [
-            //         {
-            //           x: 1,
-            //           y: 2,
-            //           r: 10
-            //         }
-            //       ],
-            //       backgroundColor:this.dynamicColosrArr[7],
-            //       hoverBackgroundColor: this.dynamicColosrArr[7]
-            //   }
-            // ]
-            datasets: this.datasets
-        };
-        // this.chartinIt(chartData)
+        }
+        else {
+            //set all for filters
+            if (!this.common.isEmpty(data)) {
+                for (var i = 0; i < this.filterList.length; i++) {
+                    if (this.common.isEmpty(this.filterValueList[i])) {
+                        this.filterValueList[i] = [];
+                    }
+                }
+            }
+        }
     };
     //send track status
     MarketingDependencyComponent.prototype.sendTrackStatus = function () {
@@ -6894,20 +6794,24 @@ var MarketingDependencyComponent = /** @class */ (function () {
                                 labelString: 'Marketing Dependence Index'
                             },
                             ticks: {
-                                max: 4,
+                                max: this.yAxisMax,
+                                min: this.yAxisMin,
                             },
                         }],
                     xAxes: [{
                             scaleLabel: {
                                 display: true,
                                 labelString: 'Count of “Not Attempted” Opportunities'
-                            }
+                            },
+                            ticks: {
+                                max: this.xAxisMax,
+                                min: this.xAxisMin,
+                            },
                         }]
                 }
             },
             data: data
         };
-        console.log(chartOptions);
         var ctx = el.getContext('2d');
         ctx.clip();
         chartObject = new chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"](ctx, chartOptions);
@@ -6936,6 +6840,122 @@ var MarketingDependencyComponent = /** @class */ (function () {
     //redirect to home
     MarketingDependencyComponent.prototype.closeChart = function () {
         this.router.navigate(['/']);
+    };
+    //when filter value changed
+    MarketingDependencyComponent.prototype.changedMainValue = function (value, filterValue, i) {
+        this.filterValueList[i] = value;
+        this.showLoader = true;
+        this.setFilterValues();
+        this.showHideClearFilters();
+        this.getChartData();
+    };
+    //set filters
+    MarketingDependencyComponent.prototype.setFilterValues = function () {
+        var _this = this;
+        this.selectedFilters = {};
+        if (!this.common.isEmpty(this.filtersData)) {
+            var allFilters = this.filtersData;
+            var index = 0;
+            var _loop_1 = function (key) {
+                if (!this_1.common.isEmpty(this_1.filterValueList[index])) {
+                    this_1.filterValueList[index].forEach(function (variable) {
+                        if (_this.common.isEmpty(_this.selectedFilters[key])) {
+                            _this.selectedFilters[key] = [];
+                        }
+                        _this.selectedFilters[key].push(variable);
+                    });
+                }
+                else {
+                    //pushed all by default for filter value
+                    if (this_1.common.isEmpty(this_1.filterValueList[index])) {
+                        this_1.filterValueList[index] = [];
+                    }
+                }
+                index++;
+            };
+            var this_1 = this;
+            for (var key in allFilters) {
+                _loop_1(key);
+            }
+        }
+    };
+    //get chartData
+    MarketingDependencyComponent.prototype.getChartData = function () {
+        var _this = this;
+        this.marketingDependencyService.sendDataRequest({ "request_type": "get_marketing_dependence_data", "filters": this.selectedFilters });
+        if (this.getChartDataSubscription) {
+            this.getChartDataSubscription.unsubscribe();
+        }
+        this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(function (msg) {
+            //set min/max for x/y axis
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.axis_values)) {
+                var data = msg.dependency_data.axis_values;
+                _this.xAxisMin = (data.x_axis.min) ? data.x_axis.min : 0;
+                _this.xAxisMax = (data.x_axis.max) ? data.x_axis.max : 0;
+                _this.yAxisMin = (data.y_axis.min) ? data.y_axis.min : 0;
+                _this.yAxisMax = (data.y_axis.max) ? data.y_axis.max : 0;
+            }
+            //create filters
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.filters)) {
+                _this.filtersData = Object.assign({}, msg.dependency_data.filters);
+                _this.createFilters(msg.dependency_data.filters);
+            }
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.top_accounts)) {
+                _this.legendsArr = [];
+                _this.datasets = [];
+                // to generate color & legends array
+                for (var i = 0; i < msg.dependency_data.top_accounts.length; i++) {
+                    if (i < 10) {
+                        _this.legendsArr.push(msg.dependency_data.top_accounts[i]['label']);
+                    }
+                    _this.generateColorsArr();
+                }
+                for (var i = 0; i < msg.dependency_data.top_accounts.length; i++) {
+                    var obj = {};
+                    obj['label'] = msg.dependency_data.top_accounts[i]['label'];
+                    obj['data'] = [];
+                    var dataObj = {};
+                    dataObj['x'] = msg.dependency_data.top_accounts[i]['x'];
+                    dataObj['y'] = msg.dependency_data.top_accounts[i]['y'];
+                    dataObj['r'] = msg.dependency_data.top_accounts[i]['r'];
+                    obj['data'].push(dataObj);
+                    obj['backgroundColor'] = _this.dynamicColosrArr[i];
+                    obj['hoverBackgroundColor'] = _this.dynamicColosrArr[i];
+                    obj['tooltipData'] = msg.dependency_data.top_accounts[i]['tooltip'];
+                    obj['legendsArr'] = [];
+                    obj['legendsArr'] = Object.assign([], _this.legendsArr);
+                    _this.datasets.push(obj);
+                }
+                var chartData_1 = {
+                    datasets: _this.datasets
+                };
+                _this.chartinIt(chartData_1);
+            }
+        });
+        var chartData = {
+            datasets: this.datasets
+        };
+    };
+    //show or hide clear filters button
+    MarketingDependencyComponent.prototype.showHideClearFilters = function () {
+        var _this = this;
+        var totalFilters = 0;
+        this.filterValueList.forEach(function (element) {
+            if (!_this.common.isEmpty(element) && element.length) {
+                totalFilters++;
+            }
+        });
+        this.showClearFilter = (totalFilters) ? true : false;
+    };
+    //clear filters
+    MarketingDependencyComponent.prototype.clearFilters = function () {
+        //get filter keys
+        var keys = Object.keys(this.selectedFilters);
+        this.selectedFilters = {};
+        this.filterValueList = [];
+        this.showLoader = true;
+        this.getChartData();
+        this.showClearFilter = false;
     };
     MarketingDependencyComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
@@ -7015,12 +7035,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
 /* harmony import */ var _marketing_dependency_routing_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./marketing-dependency-routing.module */ "./src/app/marketing-dependency/marketing-dependency-routing.module.ts");
 /* harmony import */ var _components_marketing_dependency_marketing_dependency_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/marketing-dependency/marketing-dependency.component */ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.ts");
+/* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
+/* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+
+
+
 
 
 
@@ -7032,7 +7058,10 @@ var MarketingDependencyModule = /** @class */ (function () {
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
             imports: [
                 _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
-                _marketing_dependency_routing_module__WEBPACK_IMPORTED_MODULE_2__["MarketingDependencyRoutingModule"]
+                _marketing_dependency_routing_module__WEBPACK_IMPORTED_MODULE_2__["MarketingDependencyRoutingModule"],
+                _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_4__["NgSelectModule"],
+                ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_5__["SuiModule"],
+                _angular_forms__WEBPACK_IMPORTED_MODULE_6__["FormsModule"]
             ],
             declarations: [_components_marketing_dependency_marketing_dependency_component__WEBPACK_IMPORTED_MODULE_3__["MarketingDependencyComponent"]]
         })
@@ -10225,7 +10254,7 @@ var ProductPropensityGridService = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "table.account-enriched {\n  border-collapse: collapse;\n  width: 100%;\n  border: 1px solid #ccc;\n}\n\ntable.account-enriched tr:last-child {\n  border-bottom: 1px solid #dddddd;\n}\n\ntable.account-enriched tbody tr td .dot{\n  width: 10px;\n  height: 10px;\n  background-color: #96a7db;\n  border-radius: 50%;\n  display: inline-block;\n}\n\ntable.account-enriched tbody tr td a{\n  color: #000;\n}\n\ntable.account-enriched tbody tr td:first-child{\n  width: 20px;\n  text-align: center;\n}\n\ntable.account-enriched tbody tr:nth-child(2) td{\n  padding-bottom: 10px;\n}\n\ntable.account-enriched tbody tr td.gray-title{\n  font-weight: 600;\n  color: #828282;\n}\n\ntable.account-enriched tbody tr td a:hover{\n  color:#3562d8;\n}\n\n.ui.bottom.right.popup{\n  right: 4% !important;\n}\n\n.headCustomBtn{\n  width: 130px !important;\n  font-size: 12px !important;\n}\n\n.user-detail{\n  width: 25%;\n  /* top: 15px; */\n}\n\n.menu-item{\n  padding: 8px 11px !important;\n  font-size: 20px !important;\n  margin-top: 10px !important;\n  color: rgba(255, 255, 255, 0.72) !important;\n  margin-right: 15px;\n}\n"
+module.exports = "table.account-enriched {\n  border-collapse: collapse;\n  width: 100%;\n  border: 1px solid #ccc;\n}\n\ntable.account-enriched tr:last-child {\n  border-bottom: 1px solid #dddddd;\n}\n\ntable.account-enriched tbody tr td .dot{\n  width: 10px;\n  height: 10px;\n  background-color: #96a7db;\n  border-radius: 50%;\n  display: inline-block;\n}\n\ntable.account-enriched tbody tr td a{\n  color: #000;\n}\n\ntable.account-enriched tbody tr td:first-child{\n  width: 20px;\n  text-align: center;\n}\n\ntable.account-enriched tbody tr:nth-child(2) td{\n  padding-bottom: 10px;\n}\n\ntable.account-enriched tbody tr td.gray-title{\n  font-weight: 600;\n  color: #828282;\n}\n\ntable.account-enriched tbody tr td a:hover{\n  color:#3562d8;\n}\n\n.ui.bottom.right.popup{\n  right: 4% !important;\n}\n\n.headCustomBtn{\n  width: 130px !important;\n  font-size: 12px !important;\n}\n\n.user-detail{\n  width: 25%;\n}\n"
 
 /***/ }),
 
@@ -13010,7 +13039,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var ngx_typeahead__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ngx-typeahead */ "./node_modules/ngx-typeahead/esm5/ngx-typeahead.js");
 /* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
 /* harmony import */ var _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./components/pdfviewer/pdf-viewer.component */ "./src/app/shared/components/pdfviewer/pdf-viewer.component.ts");
-/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/fesm5/ng2-pdf-viewer.js");
+/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/ng2-pdf-viewer.es5.js");
 /* harmony import */ var _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../company-details/components/ict/ict.component */ "./src/app/company-details/components/ict/ict.component.ts");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ng2-charts/ng2-charts */ "./node_modules/ng2-charts/ng2-charts.js");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22___default = /*#__PURE__*/__webpack_require__.n(ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__);
@@ -13904,11 +13933,11 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    // ws_url: "https://asmiuat.com" // asmiuat path
+    ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
-    // ws_url: "https://tatastaging.lightinfosys.com" // staging path
-    ws_url: "http://192.168.1.186:8054" // shashank path
-    // ws_url: "http://192.168.1.147:8054" // vir path
+    // ws_url: "http://13.235.84.107:8054" // staging path
+    // ws_url: "http://192.168.1.186:8054" // shashank path
+    // ws_url: "http://192.168.1.147:8054" // vir path 
     // ws_url: "http://localhost:8054"
 };
 /*
@@ -13955,7 +13984,7 @@ Object(_angular_platform_browser_dynamic__WEBPACK_IMPORTED_MODULE_1__["platformB
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/light1/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
+module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
 
 
 /***/ }),

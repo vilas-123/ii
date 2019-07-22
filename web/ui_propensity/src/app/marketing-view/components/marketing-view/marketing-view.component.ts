@@ -56,7 +56,7 @@ export class MarketingViewComponent implements OnInit {
   isOpen = [];
   filterSection = [];
   checkedButton: any={};
-  openIndex = -1;
+  openIndex = [];
 
   //classes & data for pagination
   activeClassForPagination = "item active";
@@ -256,11 +256,11 @@ export class MarketingViewComponent implements OnInit {
 
     if(!this.common.isEmpty(this.filterSection)){
       this.filterSection.forEach((element, i)=>{
-        this.isOpen[i] = (i == this.openIndex) ? true : false;
+        this.isOpen[i] = (this.openIndex.indexOf(i) != -1) ? true : false;
       })
     }
 
-    this.openIndex = -1;
+    // this.openIndex = [];
 
     this.filterList = Object.assign([], filters);
 
@@ -360,7 +360,10 @@ export class MarketingViewComponent implements OnInit {
 
   //when filter value changed
   changedMainValue(value, filterValue, i, parentIndex) {
-    this.openIndex = parentIndex;
+    // this.openIndex = parentIndex;
+    if(this.openIndex.indexOf(parentIndex) == -1){
+      this.openIndex.push(parentIndex);
+    }
     //for disable exxport excel link
     this.ratingArr = [];
     this.disableDownload = true;
@@ -456,7 +459,9 @@ export class MarketingViewComponent implements OnInit {
     }
 
     //call for display account count
-    this.marketingService.sendInit({"accounts_view": this.ratingArr, "count_dist": true, "section": "accounts"});
+    this.setSelectedFilters();
+    let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+    this.marketingService.sendInit({"filters": newSelectedFilets, "accounts_view": this.ratingArr, "count_dist": true, "section": "accounts"});
 
     this.showCount = true;
 
@@ -471,7 +476,9 @@ export class MarketingViewComponent implements OnInit {
     this.showTableLoader = true;
     this.exportLoaderText = "Generating Excel.....";
     if(!this.common.isEmpty(this.ratingArr)){
-      this.marketingService.sendInit({"accounts_view": this.ratingArr, "export": true, "section": "accounts"});
+      this.setSelectedFilters();
+      let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+      this.marketingService.sendInit({"filters": newSelectedFilets, "accounts_view": this.ratingArr, "export": true, "section": "accounts"});
     }
 
     if(this.getExcelSubscription){
@@ -557,7 +564,9 @@ export class MarketingViewComponent implements OnInit {
       if((this.totalCount - (this.offset * this.recordLimit) > 0) && this.accountsData.length < this.totalCount && !this.showTableLoader){
         this.showTableLoader = true;
         console.log("hhhhhh", this.accountsData.length);
-        this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset, "section": "accounts"});
+        this.setSelectedFilters();
+        let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+        this.marketingService.sendInit({"filters": newSelectedFilets,"accounts_view": this.ratingArr, "offset": this.offset, "section": "accounts"});
         this.offset++;
 
       } else {
@@ -589,6 +598,9 @@ export class MarketingViewComponent implements OnInit {
   }
 
   checkOpen(e, parentIndex){
+    if(!e && this.openIndex.indexOf(parentIndex) != -1){
+      this.openIndex.splice(parentIndex, 1);
+    }
     this.isOpen[parentIndex] = e;
   }
 
@@ -601,7 +613,9 @@ export class MarketingViewComponent implements OnInit {
     // this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
     // console.log("dfdfd", this.selectedButtons)
 
-    this.openIndex = parentIndex;
+    if(this.openIndex.indexOf(parentIndex) == -1){
+      this.openIndex.push(parentIndex);
+    }
     this.showMarketingLoader = true;
     if(val == this.selectedButtons[button]){
       this.selectedButtons[button] = "";

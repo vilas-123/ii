@@ -1104,7 +1104,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 
-// for normal
+// for normal 
 // const routes: Routes = [
 //   {path:"company-details/:id", component: CompanyinfoComponent, canActivate: [AuthGuard]}
 // ];
@@ -4639,7 +4639,7 @@ var HomeComponent = /** @class */ (function () {
     };
     HomeComponent.prototype.navigateToUrl = function (id) {
         // changes the route without moving from the current view or
-        // triggering a navigation event
+        // triggering a navigation event 
         this.router.navigate([], {
             relativeTo: this.route,
             queryParams: {
@@ -6390,7 +6390,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 };
 
 
-// for normal
+// for normal 
 // const routes: Routes = [
 //   {path:"test", component: HomeComponent, canActivate: [AuthGuardHome]},
 //   {path:"home", component: HomeComponent, canActivate: [AuthGuard]},
@@ -7322,7 +7322,7 @@ var MarketingViewComponent = /** @class */ (function () {
                 _this.marketingData = msg; //get data
                 _this.showCount = false;
                 if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.filters)) {
-                    _this.createFilters(_this.marketingData.marketing_view_data.filters);
+                    _this.createFilters(_this.marketingData.marketing_view_data.filters, _this.marketingData.marketing_view_data.selected_filters);
                     _this.createButtonList(_this.marketingData.marketing_view_data.selected_filters);
                     //create yes/no buttons
                     _this.createButtons(_this.marketingData.marketing_view_data.selected_filters);
@@ -7420,8 +7420,9 @@ var MarketingViewComponent = /** @class */ (function () {
         this.showClearFilter = (totalFilters) ? true : false;
     };
     //create filters
-    MarketingViewComponent.prototype.createFilters = function (data) {
+    MarketingViewComponent.prototype.createFilters = function (data, selectedF) {
         var _this = this;
+        console.log("gggg", selectedF);
         var filters = [];
         var cnt = 0;
         for (var subrow in data) {
@@ -7437,9 +7438,9 @@ var MarketingViewComponent = /** @class */ (function () {
         // this.openIndex = [];
         this.filterList = Object.assign([], filters);
         this.fitersObj = data;
-        if (!this.common.isEmpty(this.selectedFilters)) {
-            for (var subrow in this.selectedFilters) {
-                var value = this.selectedFilters[subrow];
+        if (!this.common.isEmpty(selectedF)) {
+            for (var subrow in selectedF) {
+                var value = selectedF[subrow];
                 var index = this.filterList.indexOf(subrow);
                 if (index !== -1 && !this.common.isEmpty(value)) {
                     this.filterValueList[index] = value;
@@ -7466,6 +7467,7 @@ var MarketingViewComponent = /** @class */ (function () {
                 }
             }
         }
+        console.log("helpoooo", this.filterList);
     };
     //create filters
     MarketingViewComponent.prototype.createButtonList = function (data) {
@@ -7625,11 +7627,11 @@ var MarketingViewComponent = /** @class */ (function () {
         var _this = this;
         this.showTableLoader = true;
         this.exportLoaderText = "Generating Excel.....";
-        if (!this.common.isEmpty(this.ratingArr)) {
-            this.setSelectedFilters();
-            var newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
-            this.marketingService.sendInit({ "filters": newSelectedFilets, "accounts_view": this.ratingArr, "export": true, "section": "accounts" });
-        }
+        // if(!this.common.isEmpty(this.ratingArr)){
+        this.setSelectedFilters();
+        var newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+        this.marketingService.sendInit({ "filters": newSelectedFilets, "accounts_view": this.ratingArr, "export": true, "section": "accounts" });
+        // }
         if (this.getExcelSubscription) {
             this.getExcelSubscription.unsubscribe();
         }
@@ -14010,11 +14012,11 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    // ws_url: "https://asmiuat.com" // asmiuat path
+    ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
-    ws_url: "https://tatastaging.lightinfosys.com" // staging path
+    // ws_url: "http://13.235.84.107:8054" // staging path
     // ws_url: "http://192.168.1.186:8054" // shashank path
-    // ws_url: "http://192.168.1.147:8054" // vir path
+    // ws_url: "http://192.168.1.147:8054" // vir path 
     // ws_url: "http://localhost:8054"
 };
 /*

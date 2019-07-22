@@ -45,8 +45,7 @@ class CompetitionClassifier():
 
                 for each in ["lob","objective","primary_theme","secondary_theme"]:
                     text_obj.setdefault("classification_results",{}).setdefault(each,{})
-                    # if text_obj.get("classification_results",{}) and each not in text_obj["classification_results"]:
-                    #     text_obj["classification_results"][each] = {}
+
             else:
                 input_text = text_obj["text"]
                 data_to_save = {
@@ -58,6 +57,9 @@ class CompetitionClassifier():
                     data_to_save["classification_results"] = result_dict
                     text_obj["classification_results"] = result_dict
                     self.blogs_classification_collection.update({"para_id": data_to_save["para_id"]}, data_to_save, upsert=True)
+
+                for each in ["lob","objective","primary_theme","secondary_theme"]:
+                    text_obj.setdefault("classification_results",{}).setdefault(each,{})
         except Exception as e:
             print "Error in tweets_classification:\n", traceback.format_exc(), e
         return text_obj

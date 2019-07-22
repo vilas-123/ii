@@ -40,14 +40,15 @@ class ParaExtractor(object):
                     "timestamp": int(time.time() * 1000)
                     }
                 try:
-                    response = requests.get(link, proxies=self.proxy_dict, timeout=10)
+                    response = requests.get(link, proxies=self.proxy_dict, timeout=10, verify=False)
                     if response.status_code == 200:
                         new_soup = BeautifulSoup(response.text, "lxml")
                         para_list = list(filter(None,[unicode(each.text.strip().encode('ascii','ignore'),"utf-8") if each.text else None for each in new_soup.findAll('p')]))
                         para_list = filter(lambda x:len(x.split()) > 10, para_list)
                 except requests.exceptions.ConnectionError as e:
                     print "Error in GETRequests",e
-                data_to_save["para_list"] = self.generate_id(para_list, link)
+                para_list = self.generate_id(para_list, link)
+                data_to_save["para_list"] = para_list
                 self.blogs_collection.update({"link":link}, data_to_save, upsert=True)
         except Exception as e:
             print "Error in extractDataFromLinks:", traceback.format_exc, e

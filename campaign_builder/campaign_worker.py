@@ -515,10 +515,9 @@ class MarketingWorker(object):
                     self.storeData(section_wise_info, key_to_save)
                     marketing_view_data["account_counts"] = map(lambda secdata:dict(filter(lambda x:x[0] not in ["accounts"],secdata.items())), section_wise_info)
                     selected_filters = dict(default_yes_no_filters, **input_filters)
-                    marketing_view_data["selected_filters"] = OrderedDict(filter(lambda val:val[1] is not None,map(lambda k:(k, selected_filters.get(k)), self.filter_data[section]["filter_section"][2]["filter_keys"])))
+                    marketing_view_data["selected_filters"] = self.modify_selected_filters(selected_filters, marketing_view_data["filters"], section)
                     marketing_view_data["propensity_grid_matrix"] = self.get_matrix_dim(section_wise_info)
                     marketing_view_data["filter_section"] = self.filter_data[section]["filter_section"]
-
                 if not accounts_data:
                     box_values = self.get_all_box_values(key_to_save) if not box_values else box_values
                     accounts_data = self.accountsView(key_to_save, box_values)
@@ -587,33 +586,8 @@ class MarketingWorker(object):
         #########  tactic section ########## NEED TO MOVE THIS SECTION FROM HERE
         if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
         accounts_data = self.accountsView(key_to_save, box_values)
-        account_mapping_dict = {x["Account ID"]: x["Account Name"] for x in accounts_data}
-        campaign_docs = list(self.sfdeals_collection.aggregate([
-            {"$match":{
-                "Campaign.records.Id":{"$exists":True},
-                "AccountId":{"$in":account_mapping_dict.keys()}}},
-            {"$unwind":"$Campaign.records"},
-            {"$group":{
-                "_id":"$AccountId",
-                "campaign_list":{"$addToSet":{
-                    "campaign_id":"$Campaign.records.Id",
-                    "campaign_name":"$Campaign.records.Name",
-                    "account_id":"$AccountId",
-                    }
-                    }
-                }},
-            {"$unwind":"$campaign_list"},
-            {"$replaceRoot":{"newRoot":"$campaign_list"}},
-            {"$lookup":{
-                "from": "SFCampaigns",
-                "localField": "campaign_id",
-                "foreignField": "Id",
-                "as": "camapaign_doc"
-                }},
-            {"$addFields":{"category":{"$arrayElemAt":["$camapaign_doc.Campain_Category__c",0]}}},
-            {"$match":{"category":{"$ne":None}}},
-            {"$project":{"camapaign_doc":0}}
-            ], allowDiskUse=True))
+        account_mapping_dict = {x["sfdc_id"]: x["sfdc_name"] for x in accounts_data}
+
         campaign_docs = [dict(item, account_name=account_mapping_dict[item["account_id"]]) for item in campaign_docs]
         campaign_names, account_names = zip(*map(lambda x:(x["campaign_name"],x["account_name"]), campaign_docs))
         campaign_names, account_names = set(campaign_names), set(account_names)
@@ -635,6 +609,17 @@ class MarketingWorker(object):
         tactic_dict = {}
         for each in campaign_data:
             tactic_dict.setdefault(each["category"],[]).append(each)
+
+    def modify_selected_filters(self, selected_filters, filter_options, section):
+        # ordered_keys = sum(map(lambda x:x["filter_keys"], self.filter_data[section]["filter_section"]),[])
+        # selected_filters = OrderedDict(filter(lambda val:val[1] is not None,map(lambda k:(k, selected_filters.get(k)), ordered_keys)))
+        for k,v in filter_options.items():
+            if isinstance(v,list) and len(v) == 1:
+                print k,v
+                selected_filters[k] = v
+
+        selected_filters = OrderedDict(map(lambda x:(self.excel_field_name_map.get(x[0],x[0]),x[1]), selected_filters.items()))
+        return selected_filters
 
     def process_contacts_data(self, contacts_data):
         ordered_all_fields = ["Designation", "Function", "Country", "Region", "CompanyName", "EmailID", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo", "MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]

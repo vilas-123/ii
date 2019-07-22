@@ -63,6 +63,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
   tableData: any = [];
   uniqueId = "";
   accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com','mitali.juneja@contractor.tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'sanjeev.nair2@contractor.tatacommunications.com'];
+  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com'];
+
+  showTopAccounts = false;
 
   showLearningDashboard = false;
 
@@ -128,6 +131,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
         if(!this.common.isEmpty(userData)) {
 
             this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+            this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
 
             if(userData.usertype){
               this.userType = userData.usertype;

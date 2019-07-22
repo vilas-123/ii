@@ -131,7 +131,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
         if(!this.common.isEmpty(userData)) {
 
             this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
-            this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+            this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email) != -1) ? true : false;
 
             if(userData.usertype){
               this.userType = userData.usertype;

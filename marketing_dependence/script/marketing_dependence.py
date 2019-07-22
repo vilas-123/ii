@@ -508,12 +508,19 @@ class MarketingDependence(Helper):
             "y_axis": {"min":0,"max":4}
             }
 
-        # x_vals, y_vals = zip(*list(map(lambda acc:(acc["x"],acc["y"]), final_list)))
-        # data_dict["coordinate_values"] = {
-        #     "x_axis": [np.percentile(x_vals,20), np.percentile(x_vals,80)],
-        #     "y_axis": [np.percentile(y_vals,20), np.percentile(y_vals,80)]
-        #     }
-        print final_list[:2]
+        mongo_doc = list(self.sfdc_db["marketing_dependence"].aggregate([
+            {"$group":{
+                "_id":None,
+                "x_vals":{"$push":"$company_data.no_of_4"},
+                "y_vals":{"$push":"$company_data.final_score"}
+                }}
+            ]))
+        x_vals = mongo_doc[0]["x_vals"]
+        y_vals = mongo_doc[0]["y_vals"]
+        data_dict["coordinate_values"] = {
+            "x_axis": [np.percentile(x_vals,20), np.percentile(x_vals,80)],
+            "y_axis": [np.percentile(y_vals,20), np.percentile(y_vals,80)]
+            }
         for i, each in enumerate(final_list):
             if i >= 10:
                 each["label"] = ""

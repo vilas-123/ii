@@ -6503,7 +6503,7 @@ module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disab
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\" style=\"margin-top: 50px;position: relative;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\" style=\"padding-top: 0px !important;\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showLoader}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-right: 12px;\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [multiple]=true\n                [hideSelected]=true\n                placeholder=\"{{filters}}\"\n                (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!-------------------------Div for chart---------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:540px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:scroll;position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"closeChart();\">&times;</div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;text-align: right;padding-right: 115px !important;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important; font-size: 16px !important;\"><span class=\"color-light-red\">Account Names</span></div></div>\n        <div style=\"height: 80%; width: 100%; text-align: center;\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\"></canvas>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\" style=\"margin-top: 50px;position: relative;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\" style=\"padding-top: 0px !important;\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showLoader}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-right: 12px;\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [multiple]=true\n                [hideSelected]=true\n                placeholder=\"{{filters}}\"\n                (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!-------------------------Div for chart---------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:540px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:scroll;position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"closeChart();\">&times;</div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n        <!-- <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;text-align: right;padding-right: 115px !important;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important; font-size: 16px !important;\"><span class=\"color-light-red\">Account Names</span></div></div> -->\n        <div style=\"height: 80%; width: 100%; text-align: center;\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\"></canvas>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -6653,11 +6653,60 @@ var MarketingDependencyComponent = /** @class */ (function () {
                     position: 'right',
                     display: true,
                     onClick: function (event, legendItem) { },
+                    // labels: {
+                    //       boxWidth: 10,
+                    //       filter: function(item, chart) {
+                    //       // Logic to remove a particular legend item goes here
+                    //       return (item.text != "");
+                    //     }
+                    //   }
                     labels: {
                         boxWidth: 10,
                         filter: function (item, chart) {
                             // Logic to remove a particular legend item goes here
                             return (item.text != "");
+                        },
+                        generateLabels: function (chart) {
+                            var data = chart.data;
+                            var legends = [];
+                            if (Array.isArray(data.datasets)) {
+                                for (var i = 0; i < data.datasets.length; i++) {
+                                    if (data.datasets[i].label) {
+                                        var obj = { 'text': data.datasets[i].label, 'fillStyle': (!Array.isArray(data.datasets[i].backgroundColor) ? data.datasets[i].backgroundColor : data.datasets[i].backgroundColor[0]), 'hidden': !chart.isDatasetVisible(i), 'lineCap': data.datasets[i].borderCapStyle, 'lineJoin': data.datasets[i].borderJoinStyle, 'lineWidth': data.datasets[i].borderWidth, 'strokeStyle': data.datasets[i].borderColor, 'pointStyle': data.datasets[i].pointStyle };
+                                        legends.push(obj);
+                                    }
+                                }
+                            }
+                            // var legends = Array.isArray(data.datasets) ? data.datasets.map(function(dataset, i) {
+                            //   if(dataset.label){
+                            //     return {
+                            //       text: dataset.label,
+                            //       fillStyle: (!Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor : dataset.backgroundColor[0]),
+                            //       hidden: !chart.isDatasetVisible(i),
+                            //       lineCap: dataset.borderCapStyle,
+                            //       lineDash: dataset.borderDash,
+                            //       lineDashOffset: dataset.borderDashOffset,
+                            //       lineJoin: dataset.borderJoinStyle,
+                            //       lineWidth: dataset.borderWidth,
+                            //       strokeStyle: dataset.borderColor,
+                            //       pointStyle: dataset.pointStyle,
+                            //
+                            //       // Below is extra data used for toggling the datasets
+                            //       datasetIndex: i
+                            //     };
+                            //   } else {
+                            //     return {};
+                            //   }
+                            // }, this) : [];
+                            var title = {
+                                text: 'Account Names',
+                                strokeStyle: 'transparent',
+                                fillStyle: 'transparent',
+                                lineWidth: 0,
+                                fontSize: 12,
+                            };
+                            legends.unshift(title);
+                            return legends;
                         }
                     }
                 },
@@ -6913,6 +6962,7 @@ var MarketingDependencyComponent = /** @class */ (function () {
                 for (var i = 0; i < msg.dependency_data.top_accounts.length; i++) {
                     var obj = {};
                     obj['label'] = msg.dependency_data.top_accounts[i]['label'];
+                    obj['type'] = 'bubble';
                     obj['data'] = [];
                     var dataObj = {};
                     dataObj['x'] = msg.dependency_data.top_accounts[i]['x'];
@@ -6925,6 +6975,40 @@ var MarketingDependencyComponent = /** @class */ (function () {
                     obj['legendsArr'] = [];
                     obj['legendsArr'] = Object.assign([], _this.legendsArr);
                     _this.datasets.push(obj);
+                }
+                //create line Chart
+                if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.coordinate_values)) {
+                    var lineColors = [];
+                    var y_axis = (!_this.common.isEmpty(msg.dependency_data.coordinate_values.y_axis)) ? msg.dependency_data.coordinate_values.y_axis : [];
+                    var x_axis = (!_this.common.isEmpty(msg.dependency_data.coordinate_values.x_axis)) ? msg.dependency_data.coordinate_values.x_axis : [];
+                    y_axis.forEach(function (element, i) {
+                        var obj1 = {};
+                        obj1['type'] = 'line';
+                        obj1['fill'] = false;
+                        obj1['backgroundColor'] = "#82848a";
+                        obj1['borderColor'] = "#82848a";
+                        obj1['borderDash'] = [20, 5]; //show dashed line
+                        obj1['pointRadius'] = 0.2; //hide end points of line
+                        obj1['borderWidth'] = 1;
+                        obj1['data'] = [];
+                        obj1['data'].push({ x: _this.xAxisMin, y: element });
+                        obj1['data'].push({ x: _this.xAxisMax, y: element });
+                        _this.datasets.push(obj1);
+                    });
+                    x_axis.forEach(function (element, i) {
+                        var obj2 = {};
+                        obj2['type'] = 'line';
+                        obj2['fill'] = false;
+                        obj2['backgroundColor'] = "#82848a";
+                        obj2['borderColor'] = "#82848a";
+                        obj2['borderDash'] = [20, 5]; //show dashed line
+                        obj2['pointRadius'] = 0.2; //hide end points of line
+                        obj2['borderWidth'] = 1;
+                        obj2['data'] = [];
+                        obj2['data'].push({ x: element, y: _this.yAxisMin });
+                        obj2['data'].push({ x: element, y: _this.yAxisMax });
+                        _this.datasets.push(obj2);
+                    });
                 }
                 var chartData_1 = {
                     datasets: _this.datasets

@@ -121,7 +121,7 @@ export class MarketingViewComponent implements OnInit {
             this.showCount = false;
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.filters)){
-              this.createFilters(this.marketingData.marketing_view_data.filters);
+              this.createFilters(this.marketingData.marketing_view_data.filters, this.marketingData.marketing_view_data.selected_filters);
               this.createButtonList(this.marketingData.marketing_view_data.selected_filters);
 
               //create yes/no buttons
@@ -242,7 +242,8 @@ export class MarketingViewComponent implements OnInit {
   }
 
   //create filters
-  createFilters(data){
+  createFilters(data, selectedF){
+    console.log("gggg", selectedF)
     let filters = [];
     let cnt = 0;
 
@@ -266,9 +267,9 @@ export class MarketingViewComponent implements OnInit {
 
     this.fitersObj = data;
 
-    if(!this.common.isEmpty(this.selectedFilters)){
-      for(let subrow in this.selectedFilters) {
-          let value = this.selectedFilters[subrow];
+    if(!this.common.isEmpty(selectedF)){
+      for(let subrow in selectedF) {
+          let value = selectedF[subrow];
           let index = this.filterList.indexOf(subrow);
           if(index !== -1 && !this.common.isEmpty(value)){
             this.filterValueList[index] = value;
@@ -294,6 +295,8 @@ export class MarketingViewComponent implements OnInit {
         }
       }
     }
+
+    console.log("helpoooo", this.filterList)
 
   }
 
@@ -475,11 +478,11 @@ export class MarketingViewComponent implements OnInit {
   downloadExcel(e){
     this.showTableLoader = true;
     this.exportLoaderText = "Generating Excel.....";
-    if(!this.common.isEmpty(this.ratingArr)){
+    // if(!this.common.isEmpty(this.ratingArr)){
       this.setSelectedFilters();
       let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
       this.marketingService.sendInit({"filters": newSelectedFilets, "accounts_view": this.ratingArr, "export": true, "section": "accounts"});
-    }
+    // }
 
     if(this.getExcelSubscription){
       this.getExcelSubscription.unsubscribe();

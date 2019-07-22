@@ -4732,6 +4732,10 @@ modal .modal-background {
   overflow: hidden;
 }
 
+.marketing-view-select.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value{
+  z-index: 9;
+}
+
 /****** Excel File Upload Design CODE ******/
 
 .file-upload{display:block;text-align:center;font-family: Helvetica, Arial, sans-serif;font-size: 12px;}

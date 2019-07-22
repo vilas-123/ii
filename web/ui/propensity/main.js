@@ -6492,7 +6492,7 @@ var HomeModule = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n"
+module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n\n.ui.modal{\n  margin-top: 20% !important;\n  margin-left: 13% !important;\n}\n\nmodal .modal{\n  top: 25% !important;\n  left: 30% !important;\n  background-color: #fff;\n  width: 500px;\n  height: 400px;\n  overflow: auto;\n}\n"
 
 /***/ }),
 
@@ -6503,7 +6503,7 @@ module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disab
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\" style=\"margin-top: 50px;position: relative;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\" style=\"padding-top: 0px !important;\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showLoader}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-right: 12px;\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [multiple]=true\n                [hideSelected]=true\n                placeholder=\"{{filters}}\"\n                (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!-------------------------Div for chart---------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:540px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"overflow:scroll;position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"closeChart();\">&times;</div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n        <!-- <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;text-align: right;padding-right: 115px !important;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important; font-size: 16px !important;\"><span class=\"color-light-red\">Account Names</span></div></div> -->\n        <div style=\"height: 80%; width: 100%; text-align: center;\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\"></canvas>\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\" style=\"margin-top: 50px;position: relative;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\" style=\"padding-top: 0px !important;\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showLoader}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-right: 12px;\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [multiple]=true\n                [hideSelected]=true\n                placeholder=\"{{filters}}\"\n                (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!-------------------------Div for chart---------------------------------------->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:450px;\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n          <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"closeChart();\">&times;</div>\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n\n        <div style=\"height: 100%; width: 70%;\" class=\"pull-left\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\" (click)=\"bubbleClick($event);\"></canvas>\n        </div>\n\n        <div style=\"height: 100%; width: 30%;margin-top: 20px;\" class=\"pull-left\">\n          <table class=\"ui celled table\">\n            <tbody>\n              <tr *ngFor=\"let item of tooltipData | keyvalue\">\n                <td *ngIf=\"item.key != 'account_details'\"><h5>{{item.key | titlecase}}</h5></td>\n                <td *ngIf=\"item.key != 'account_details'\">{{item.value}}</td>\n              </tr>\n            </tbody>\n          </table>\n\n          <div *ngIf=\"showLinkMsg\">\n            <h5 *ngIf=\"url || showPopup\" (click)=\"openLink()\" style=\"cursor: pointer;color: #f13770;\">{{heading}}</h5>\n          </div>\n\n        </div>\n      </div>\n    </div>\n\n    <modal id=\"custom-modal-1\">\n        <div class=\"modal\" style=\"background-color: #fff;\">\n            <div class=\"comanyinfo-section w-100\">\n              <div class=\"doubling stackable container\"  id=\"container\">\n                <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;\" (click)=\"closeModal();\">&times;</div>\n                  <div class=\"w-100 pull-left\" id=\"custom-padd\"><div class=\"card-header color-black head-common-padd\"><span class=\"color-light-red\">Accounts</span></div></div>\n                  <ul *ngFor=\"let urlItem of urlArr\">\n                    <li (click)=\"openLink(urlItem.link)\" style=\"cursor: pointer;\">{{urlItem.sfdc_name}}</li>\n                  </ul>\n\n              </div>\n            </div>\n\n        </div>\n        <div class=\"modal-background\"></div>\n    </modal>\n\n  </div>\n\n</div>\n"
 
 /***/ }),
 
@@ -6524,6 +6524,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
 /* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
 /* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+/* harmony import */ var _shared_services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../shared/services/modal-service/modal.service */ "./src/app/shared/services/modal-service/modal.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -6539,12 +6540,14 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var MarketingDependencyComponent = /** @class */ (function () {
-    function MarketingDependencyComponent(marketingDependencyService, common, opService, router) {
+    function MarketingDependencyComponent(marketingDependencyService, common, opService, router, modalService) {
         this.marketingDependencyService = marketingDependencyService;
         this.common = common;
         this.opService = opService;
         this.router = router;
+        this.modalService = modalService;
         this.dynamicColosrArr = [];
         this.datasets = [];
         this.legendsArr = [];
@@ -6559,6 +6562,12 @@ var MarketingDependencyComponent = /** @class */ (function () {
         this.xAxisMax = 0;
         this.yAxisMin = 0;
         this.yAxisMax = 0;
+        this.tooltipData = {};
+        this.showLinkMsg = false;
+        this.heading = "";
+        this.url = "";
+        this.urlArr = [];
+        this.showPopup = false;
     }
     MarketingDependencyComponent.prototype.ngOnInit = function () {
         this.filtericon = 'assets/images/filter-icon.svg';
@@ -6651,7 +6660,7 @@ var MarketingDependencyComponent = /** @class */ (function () {
                 },
                 legend: {
                     position: 'right',
-                    display: true,
+                    display: false,
                     onClick: function (event, legendItem) { },
                     // labels: {
                     //       boxWidth: 10,
@@ -6712,128 +6721,16 @@ var MarketingDependencyComponent = /** @class */ (function () {
                 },
                 tooltips: {
                     // Disable the on-canvas tooltip
-                    enabled: false,
-                    yAlign: 'bottom',
-                    custom: function (tooltipModel) {
-                        var canvas = this._chart.canvas;
-                        var orgData = Object.assign([], this._data['datasets']);
-                        // Tooltip Element
-                        var tooltipEl = document.getElementById('chartjs-tooltip');
-                        // Create element on first render
-                        if (!tooltipEl) {
-                            tooltipEl = document.createElement('div');
-                            tooltipEl.id = 'chartjs-tooltip';
-                            tooltipEl.innerHTML = '<table class="tooltip-table"></table>';
-                            // document.body.appendChild(tooltipEl);
-                            this._chart.canvas.parentNode.appendChild(tooltipEl);
+                    enabled: true,
+                    callbacks: {
+                        label: function (tooltipItem, data) {
+                            var label = data.datasets[tooltipItem.datasetIndex].label || '';
+                            // if (label) {
+                            //     label += ': ';
+                            // }
+                            // label += Math.round(tooltipItem.yLabel * 100) / 100;
+                            return label;
                         }
-                        // Hide if no tooltip
-                        if (tooltipModel.opacity === 0) {
-                            tooltipEl.style.opacity = 0;
-                            return;
-                        }
-                        // Set caret Position
-                        tooltipEl.classList.remove('above', 'below', 'no-transform');
-                        if (tooltipModel.yAlign) {
-                            tooltipEl.classList.add(tooltipModel.yAlign);
-                        }
-                        else {
-                            tooltipEl.classList.add('no-transform');
-                        }
-                        tooltipEl.classList.add(tooltipModel.xAlign);
-                        function getBody(bodyItem) {
-                            return bodyItem.lines;
-                        }
-                        // Set Text
-                        if (tooltipModel.body) {
-                            var titleLines = tooltipModel.title || [];
-                            var bodyLines = tooltipModel.body.map(getBody);
-                            var innerHtml = '<thead>';
-                            titleLines.forEach(function (title) {
-                                innerHtml += '<tr><th>' + title + '</th></tr>';
-                            });
-                            innerHtml += '</thead><tbody>';
-                            bodyLines.forEach(function (body, i) {
-                                // var label = body[0].split(":")[0];
-                                var arr = body[0].split(":")[1].replace('(', '').replace(')', '').split(","); //get x, y & z value
-                                // var tooltipData = this.findData(label, orgData);
-                                var tooltipData = {};
-                                var dataPresent = false;
-                                //find tooltip Data
-                                orgData.forEach(function (element) {
-                                    if (element.data[0].x == arr[0].trim() && element.data[0].y == arr[1].trim() && element.data[0].r == arr[2].trim() && !dataPresent) {
-                                        tooltipData = element.tooltipData;
-                                        dataPresent = true;
-                                    }
-                                });
-                                var colors = tooltipModel.labelColors[i];
-                                var style = 'background:' + colors.backgroundColor;
-                                style += '; border-color:' + colors.borderColor;
-                                style += '; border-width: 2px';
-                                style += '; border-radius: 50%';
-                                style += '; height: 15px';
-                                style += '; width: 15px';
-                                style += '; margin-top: 4px';
-                                style += '; margin-right: 7px';
-                                style += '; float: left';
-                                var div = '<div style="' + style + '"></div>';
-                                // innerHtml += '<tr style="word-break: normal;"><td>' + div + '<div class="tooltip-label">'+body[0].split(":")[0] + '</div></td></tr>';
-                                for (var key in tooltipData) {
-                                    innerHtml += '<tr><td class="tooltip-key-label">' + key + '</td><td class="tooltip-key-value">' + tooltipData[key] + '</td></tr>';
-                                }
-                            });
-                            innerHtml += '</tbody>';
-                            var tableRoot = tooltipEl.querySelector('table');
-                            tableRoot.innerHTML = innerHtml;
-                        }
-                        // `this` will be the overall tooltip
-                        var position = this._chart.canvas.getBoundingClientRect();
-                        // Find Y Location on page
-                        var top;
-                        if (tooltipModel.yAlign == 'above') {
-                            top = tooltipModel.y - tooltipModel.caretHeight - tooltipModel.caretPadding;
-                        }
-                        else {
-                            top = tooltipModel.y + tooltipModel.caretHeight + tooltipModel.caretPadding;
-                        }
-                        // Display, position, and set styles for font
-                        tooltipEl.style.opacity = 1;
-                        tooltipEl.style.position = 'absolute';
-                        // tooltipEl.style.left = position.left + window.pageXOffset + tooltipModel.caretX + 'px';
-                        // tooltipEl.style.top = position.top + window.pageYOffset + tooltipModel.caretY + 'px';
-                        tooltipEl.style.left = this._chart.canvas.offsetLeft + tooltipModel.caretX + 'px';
-                        tooltipEl.style.top = this._chart.canvas.offsetTop + tooltipModel.caretY + 'px';
-                        tooltipEl.style.fontFamily = tooltipModel._bodyFontFamily;
-                        tooltipEl.style.fontSize = tooltipModel.bodyFontSize + 'px';
-                        tooltipEl.style.fontStyle = tooltipModel._bodyFontStyle;
-                        tooltipEl.style.padding = tooltipModel.yPadding + 'px ' + tooltipModel.xPadding + 'px';
-                        tooltipEl.style.pointerEvents = 'none';
-                        tooltipEl.style.width = '20%';
-                        tooltipEl.style.boxShadow = "3px 5px 8px #888888";
-                        tooltipEl.style.backgroundColor = "#fff";
-                        //set style for table
-                        var tableRoot = tooltipEl.querySelector('table');
-                        tableRoot.style.width = '100%';
-                        tableRoot.style.borderCollapse = 'collapse';
-                        tableRoot.style.wordBreak = 'break-word';
-                        //set border bottom for table
-                        var tableRow = Array.from(tooltipEl.querySelectorAll('tr'));
-                        tableRow.forEach(function (element, i) {
-                            tableRow[i].style.borderBottom = "1px solid #d0c9c9";
-                        });
-                        //set style for tooltip label
-                        // var tableHeader = tooltipEl.querySelectorAll('.tooltip-label') as HTMLCollectionOf<HTMLElement>;
-                        // tableHeader[0].style.fontSize = "16px";
-                        //set style for tooltip value
-                        var tooltipValue = Array.from(tooltipEl.querySelectorAll('.tooltip-key-value'));
-                        tooltipValue.forEach(function (element, i) {
-                            tooltipValue[i].style.color = "#b3acac";
-                        });
-                        //set style for tooltip key label
-                        var tooltipKey = Array.from(tooltipEl.querySelectorAll('.tooltip-key-label'));
-                        tooltipKey.forEach(function (element, i) {
-                            tooltipKey[i].style.paddingRight = "10px";
-                        });
                     }
                 },
                 scales: {
@@ -6931,6 +6828,12 @@ var MarketingDependencyComponent = /** @class */ (function () {
     //get chartData
     MarketingDependencyComponent.prototype.getChartData = function () {
         var _this = this;
+        this.tooltipData = {};
+        this.showLinkMsg = false;
+        this.heading = "";
+        this.url = "";
+        this.urlArr = [];
+        this.showPopup = false;
         this.marketingDependencyService.sendDataRequest({ "request_type": "get_marketing_dependence_data", "filters": this.selectedFilters });
         if (this.getChartDataSubscription) {
             this.getChartDataSubscription.unsubscribe();
@@ -6960,6 +6863,21 @@ var MarketingDependencyComponent = /** @class */ (function () {
                     _this.generateColorsArr();
                 }
                 for (var i = 0; i < msg.dependency_data.top_accounts.length; i++) {
+                    if (_this.common.isEmpty(_this.tooltipData)) {
+                        _this.tooltipData = Object.assign({}, msg.dependency_data.top_accounts[i]['tooltip']);
+                    }
+                    if (_this.tooltipData.hasOwnProperty('account_details')) {
+                        _this.showLinkMsg = true;
+                        _this.heading = _this.tooltipData['account_details'].heading;
+                        if (_this.tooltipData['account_details'].accounts.length == 1) {
+                            _this.showPopup = false;
+                            _this.url = _this.tooltipData['account_details'].accounts[0]['link'];
+                        }
+                        else {
+                            _this.showPopup = true;
+                            _this.urlArr = _this.tooltipData['account_details'].accounts;
+                        }
+                    }
                     var obj = {};
                     obj['label'] = msg.dependency_data.top_accounts[i]['label'];
                     obj['type'] = 'bubble';
@@ -7041,13 +6959,54 @@ var MarketingDependencyComponent = /** @class */ (function () {
         this.getChartData();
         this.showClearFilter = false;
     };
+    //click on bubble
+    MarketingDependencyComponent.prototype.bubbleClick = function (e) {
+        var activePoints = this.chart.getElementAtEvent(e);
+        if (activePoints[0]) {
+            var chartData = activePoints[0]['_chart'].config.data;
+            var idx = activePoints[0]['_datasetIndex'];
+            var label = chartData.datasets[idx].label;
+            var value = chartData.datasets[idx].data[0];
+            this.tooltipData = Object.assign({}, chartData.datasets[idx]['tooltipData']);
+            if (this.tooltipData.hasOwnProperty('account_details')) {
+                this.showLinkMsg = true;
+                this.heading = this.tooltipData['account_details'].heading;
+                if (this.tooltipData['account_details'].accounts.length == 1) {
+                    this.showPopup = false;
+                    this.url = this.tooltipData['account_details'].accounts[0]['link'];
+                }
+                else if (this.tooltipData['account_details'].accounts.length > 1) {
+                    this.showPopup = true;
+                    this.urlArr = this.tooltipData['account_details'].accounts;
+                }
+            }
+        }
+    };
+    MarketingDependencyComponent.prototype.openLink = function (link) {
+        if (link === void 0) { link = ""; }
+        if (this.showPopup && !link) {
+            this.openModal('custom-modal-1');
+        }
+        else if (link) {
+            window.open(link, '_blank');
+        }
+        else {
+            window.open(this.url, '_blank');
+        }
+    };
+    MarketingDependencyComponent.prototype.openModal = function (id) {
+        this.modalService.open(id);
+    };
+    MarketingDependencyComponent.prototype.closeModal = function () {
+        this.modalService.close('custom-modal-1');
+    };
     MarketingDependencyComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-marketing-dependency',
             template: __webpack_require__(/*! ./marketing-dependency.component.html */ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.html"),
             styles: [__webpack_require__(/*! ./marketing-dependency.component.css */ "./src/app/marketing-dependency/components/marketing-dependency/marketing-dependency.component.css")]
         }),
-        __metadata("design:paramtypes", [_services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__["MarketingDependencyService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__["OpportunitiesService"], _angular_router__WEBPACK_IMPORTED_MODULE_5__["Router"]])
+        __metadata("design:paramtypes", [_services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__["MarketingDependencyService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__["OpportunitiesService"], _angular_router__WEBPACK_IMPORTED_MODULE_5__["Router"], _shared_services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_6__["ModalService"]])
     ], MarketingDependencyComponent);
     return MarketingDependencyComponent;
 }());
@@ -7122,12 +7081,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
 /* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
 /* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
+/* harmony import */ var _shared_shared_module__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../shared/shared.module */ "./src/app/shared/shared.module.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+
 
 
 
@@ -7145,7 +7106,8 @@ var MarketingDependencyModule = /** @class */ (function () {
                 _marketing_dependency_routing_module__WEBPACK_IMPORTED_MODULE_2__["MarketingDependencyRoutingModule"],
                 _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_4__["NgSelectModule"],
                 ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_5__["SuiModule"],
-                _angular_forms__WEBPACK_IMPORTED_MODULE_6__["FormsModule"]
+                _angular_forms__WEBPACK_IMPORTED_MODULE_6__["FormsModule"],
+                _shared_shared_module__WEBPACK_IMPORTED_MODULE_7__["SharedModule"]
             ],
             declarations: [_components_marketing_dependency_marketing_dependency_component__WEBPACK_IMPORTED_MODULE_3__["MarketingDependencyComponent"]]
         })
@@ -13205,7 +13167,7 @@ var SharedModule = /** @class */ (function () {
                 _angular_material_button__WEBPACK_IMPORTED_MODULE_32__["MatButtonModule"]
             ],
             declarations: [_components_header_header_component__WEBPACK_IMPORTED_MODULE_2__["HeaderComponent"], _components_opportunities_opportunities_component__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesComponent"], _company_details_components_weekly_chart_weekly_chart_component__WEBPACK_IMPORTED_MODULE_4__["WeeklyChartComponent"], _components_news_news_component__WEBPACK_IMPORTED_MODULE_5__["NewsComponent"], _components_map_map_component__WEBPACK_IMPORTED_MODULE_8__["MapComponent"], _pipes_removenderscore_pipe__WEBPACK_IMPORTED_MODULE_9__["RemoveUnderscorePipe"], _components_mailer_mailer_component__WEBPACK_IMPORTED_MODULE_10__["MailerComponent"], _components_recommendation_recommendation_component__WEBPACK_IMPORTED_MODULE_12__["RecommendationComponent"], _home_components_account_name_account_name_component__WEBPACK_IMPORTED_MODULE_23__["AccountNameComponent"], _components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"], _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__["PdfViewerComponent"], _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__["IctComponent"], _propensity_components_propensity_chart_propensity_chart_component__WEBPACK_IMPORTED_MODULE_24__["PropensityChartComponent"], _components_notfound_notfound_component__WEBPACK_IMPORTED_MODULE_25__["NotfoundComponent"], _company_details_components_swotanalysi_swotanalysi_component__WEBPACK_IMPORTED_MODULE_26__["SWOTAnalysiComponent"], _company_details_components_overview_overview_component__WEBPACK_IMPORTED_MODULE_27__["OverviewComponent"], _components_upload_excel_upload_excel_component__WEBPACK_IMPORTED_MODULE_28__["UploadExcelComponent"], _components_modal_modal_component__WEBPACK_IMPORTED_MODULE_29__["ModalComponent"]],
-            exports: [_components_header_header_component__WEBPACK_IMPORTED_MODULE_2__["HeaderComponent"], _components_opportunities_opportunities_component__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesComponent"], _company_details_components_weekly_chart_weekly_chart_component__WEBPACK_IMPORTED_MODULE_4__["WeeklyChartComponent"], _components_news_news_component__WEBPACK_IMPORTED_MODULE_5__["NewsComponent"], _components_map_map_component__WEBPACK_IMPORTED_MODULE_8__["MapComponent"], _pipes_removenderscore_pipe__WEBPACK_IMPORTED_MODULE_9__["RemoveUnderscorePipe"], _components_recommendation_recommendation_component__WEBPACK_IMPORTED_MODULE_12__["RecommendationComponent"], _components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"], _home_components_account_name_account_name_component__WEBPACK_IMPORTED_MODULE_23__["AccountNameComponent"], _components_mailer_mailer_component__WEBPACK_IMPORTED_MODULE_10__["MailerComponent"], _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__["PdfViewerComponent"], _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__["IctComponent"], _propensity_components_propensity_chart_propensity_chart_component__WEBPACK_IMPORTED_MODULE_24__["PropensityChartComponent"], _company_details_components_swotanalysi_swotanalysi_component__WEBPACK_IMPORTED_MODULE_26__["SWOTAnalysiComponent"], _company_details_components_overview_overview_component__WEBPACK_IMPORTED_MODULE_27__["OverviewComponent"], _components_upload_excel_upload_excel_component__WEBPACK_IMPORTED_MODULE_28__["UploadExcelComponent"], _angular_material_chips__WEBPACK_IMPORTED_MODULE_14__["MatChipsModule"]],
+            exports: [_components_header_header_component__WEBPACK_IMPORTED_MODULE_2__["HeaderComponent"], _components_opportunities_opportunities_component__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesComponent"], _company_details_components_weekly_chart_weekly_chart_component__WEBPACK_IMPORTED_MODULE_4__["WeeklyChartComponent"], _components_news_news_component__WEBPACK_IMPORTED_MODULE_5__["NewsComponent"], _components_map_map_component__WEBPACK_IMPORTED_MODULE_8__["MapComponent"], _pipes_removenderscore_pipe__WEBPACK_IMPORTED_MODULE_9__["RemoveUnderscorePipe"], _components_recommendation_recommendation_component__WEBPACK_IMPORTED_MODULE_12__["RecommendationComponent"], _components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"], _home_components_account_name_account_name_component__WEBPACK_IMPORTED_MODULE_23__["AccountNameComponent"], _components_mailer_mailer_component__WEBPACK_IMPORTED_MODULE_10__["MailerComponent"], _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__["PdfViewerComponent"], _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__["IctComponent"], _propensity_components_propensity_chart_propensity_chart_component__WEBPACK_IMPORTED_MODULE_24__["PropensityChartComponent"], _company_details_components_swotanalysi_swotanalysi_component__WEBPACK_IMPORTED_MODULE_26__["SWOTAnalysiComponent"], _company_details_components_overview_overview_component__WEBPACK_IMPORTED_MODULE_27__["OverviewComponent"], _components_upload_excel_upload_excel_component__WEBPACK_IMPORTED_MODULE_28__["UploadExcelComponent"], _angular_material_chips__WEBPACK_IMPORTED_MODULE_14__["MatChipsModule"], _components_modal_modal_component__WEBPACK_IMPORTED_MODULE_29__["ModalComponent"]],
             entryComponents: [_components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"]],
             providers: [
                 _services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_30__["ModalService"]

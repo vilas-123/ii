@@ -55,6 +55,9 @@ export class TwitterComponent implements OnInit {
   editLobChip = {};
   enableSubmit = [];
 
+  //set section
+  currentSection = "twitter";
+
 
   ngOnInit() {
     this.editChip['primary_theme'] = [];
@@ -81,7 +84,7 @@ export class TwitterComponent implements OnInit {
     this.options = [];
     if(e.target.value.trim() && e.target.value.trim().length > 3){
       let data = {};
-      data['section'] = "twitter";
+      data['section'] = this.currentSection;
       data['autocomplete_flag'] = true;
       data['screen_name'] = e.target.value.trim();
       this.twitterService.sendOptionRequest(data);
@@ -102,11 +105,12 @@ export class TwitterComponent implements OnInit {
 
   //show extracted result for twitter
   extractResult(){
+    this.currentSection = "twitter";
     this.recent_tweets = [];
     this.resultDropdownValues = {};
     this.selectedFilters = {};
     let data = {};
-    data['section'] = "twitter";
+    data['section'] = this.currentSection;
     data['screen_name'] = this.twitterHandler;
     data['start_date'] = moment(this.fromDate).format("DD/MM/YYYY");
     data['end_date'] = moment(this.toDate).format("DD/MM/YYYY");
@@ -119,12 +123,13 @@ export class TwitterComponent implements OnInit {
 
   //show extracted result for blog
   extractBlogResult(){
+    this.currentSection = "blog";
     this.recent_tweets = [];
     this.resultDropdownValues = {};
     this.selectedFilters = {};
     let data = {};
-    data['section'] = "blog";
-    data['screen_name'] = this.blogUrl;
+    data['section'] = this.currentSection;
+    data['link'] = this.blogUrl;
     this.twitterService.sendOptionRequest(data);
     this.showTweets = true;
     this.showTweetsLoader = true;
@@ -292,7 +297,7 @@ export class TwitterComponent implements OnInit {
 
   createSelectedFilters(){
     for(let i=0; i<this.recent_tweets.length; i++){
-      let objKey = this.recent_tweets[i]['id_str'];
+      let objKey = (this.recent_tweets[i].hasOwnProperty('id_str')) ? this.recent_tweets[i]['id_str'] : this.recent_tweets[i]['id'];
       let results = Object.assign({}, this.recent_tweets[i]['classification_results']);
       this.selectedFilters[objKey] = {};
 
@@ -310,9 +315,15 @@ export class TwitterComponent implements OnInit {
 
     this.showResultDropdown[index] = false;
     let data = {};
-    data['section'] = "twitter";
+    data['section'] = this.currentSection;
     data['correction_data'] = {};
-    data['correction_data']["id_str"] = id;
+
+    if(this.currentSection == "blog"){
+      data['correction_data']["id"] = id;
+    } else if(this.currentSection == "twitter"){
+      data['correction_data']["id_str"] = id;
+    }
+
     data['correction_data']['results'] = Object.assign({}, this.selectedFilters[id]);
     this.twitterService.sendOptionRequest(data);
 
@@ -334,7 +345,7 @@ export class TwitterComponent implements OnInit {
         // this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset});
 
         let data = {};
-        data['section'] = "twitter";
+        data['section'] = this.currentSection;
         data['screen_name'] = this.twitterHandler;
         data['start_date'] = moment(this.fromDate).format("DD/MM/YYYY");
         data['end_date'] = moment(this.toDate).format("DD/MM/YYYY");
@@ -369,13 +380,18 @@ export class TwitterComponent implements OnInit {
       this.showTweetsLoader = true;
       for(let key in this.recent_tweets_checkboxes){
         let index = parseInt(key);
-        deleteArr.push(this.recent_tweets[index].id_str);
+        if(this.recent_tweets[index].id_str){
+          deleteArr.push(this.recent_tweets[index].id_str);
+        } else if(this.recent_tweets[index].id){
+          deleteArr.push(this.recent_tweets[index].id);
+        }
+
         this.recent_tweets.splice(index, 1);
       }
 
       //call delete
       let data= {};
-      data['section'] = "twitter";
+      data['section'] = this.currentSection;
       data['correction_data'] = {};
       data['correction_data']['id_list'] = deleteArr;
       data['correction_data']['delete'] = true;

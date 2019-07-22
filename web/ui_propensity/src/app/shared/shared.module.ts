@@ -54,7 +54,7 @@ import {MatButtonModule} from '@angular/material/button';
     MatButtonModule
   ],
   declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent],
   entryComponents: [ModalPopupComponent],
   providers: [
         ModalService

@@ -5,6 +5,7 @@ import { MarketingDependencyService } from '../../services/marketing-dependency.
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 import { Router } from '@angular/router';
+import { ModalService } from '../../../shared/services/modal-service/modal.service';
 
 @Component({
   selector: 'app-marketing-dependency',
@@ -36,8 +37,14 @@ export class MarketingDependencyComponent implements OnInit {
   xAxisMax = 0;
   yAxisMin = 0;
   yAxisMax = 0;
+  tooltipData = {};
+  showLinkMsg = false;
+  heading = "";
+  url = "";
+  urlArr = [];
+  showPopup = false;
 
-  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router) { }
+  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router, private modalService: ModalService) { }
 
   ngOnInit() {
     this.filtericon = 'assets/images/filter-icon.svg';
@@ -143,7 +150,7 @@ export class MarketingDependencyComponent implements OnInit {
         },
         legend: {
           position: 'right',
-          display: true,
+          display: false,
           onClick: function(event, legendItem) {},//disable click on legend
           // labels: {
           //       boxWidth: 10,
@@ -207,158 +214,18 @@ export class MarketingDependencyComponent implements OnInit {
         },
         tooltips: {
           // Disable the on-canvas tooltip
-            enabled: false,
+            enabled: true,
+            callbacks: {
+                label: function(tooltipItem, data) {
+                    var label = data.datasets[tooltipItem.datasetIndex].label || '';
 
-            yAlign: 'bottom',
-
-            custom: function(tooltipModel) {
-
-                var canvas = this._chart.canvas;
-                let orgData = Object.assign([], this._data['datasets']);
-
-                // Tooltip Element
-                let tooltipEl = document.getElementById('chartjs-tooltip');
-
-                // Create element on first render
-                if (!tooltipEl) {
-                    tooltipEl = document.createElement('div');
-                    tooltipEl.id = 'chartjs-tooltip';
-                    tooltipEl.innerHTML = '<table class="tooltip-table"></table>';
-                    // document.body.appendChild(tooltipEl);
-                    this._chart.canvas.parentNode.appendChild(tooltipEl);
+                    // if (label) {
+                    //     label += ': ';
+                    // }
+                    // label += Math.round(tooltipItem.yLabel * 100) / 100;
+                    return label;
                 }
-
-                // Hide if no tooltip
-                if (tooltipModel.opacity === 0) {
-                    tooltipEl.style.opacity = <any>0;
-                    return;
-                }
-
-                // Set caret Position
-                tooltipEl.classList.remove('above', 'below', 'no-transform');
-                if (tooltipModel.yAlign) {
-                    tooltipEl.classList.add(tooltipModel.yAlign);
-                } else {
-                    tooltipEl.classList.add('no-transform');
-                }
-
-                tooltipEl.classList.add(tooltipModel.xAlign);
-
-                function getBody(bodyItem) {
-                    return bodyItem.lines;
-                }
-
-                // Set Text
-                if (tooltipModel.body) {
-                    var titleLines = tooltipModel.title || [];
-                    var bodyLines = tooltipModel.body.map(getBody);
-
-
-
-                    var innerHtml = '<thead>';
-
-                    titleLines.forEach(function(title) {
-                        innerHtml += '<tr><th>' + title + '</th></tr>';
-                    });
-                    innerHtml += '</thead><tbody>';
-
-                    bodyLines.forEach(function(body, i) {
-                        // var label = body[0].split(":")[0];
-
-                        var arr = body[0].split(":")[1].replace('(','').replace(')', '').split(","); //get x, y & z value
-
-                        // var tooltipData = this.findData(label, orgData);
-                        var tooltipData = {};
-                        var dataPresent = false;
-
-                        //find tooltip Data
-                        orgData.forEach((element)=>{
-                          if(element.data[0].x == arr[0].trim() && element.data[0].y == arr[1].trim() && element.data[0].r == arr[2].trim() && !dataPresent){
-                            tooltipData = element.tooltipData;
-                            dataPresent = true;
-                          }
-                        })
-
-                        var colors = tooltipModel.labelColors[i];
-                        var style = 'background:' + colors.backgroundColor;
-                        style += '; border-color:' + colors.borderColor;
-                        style += '; border-width: 2px';
-                        style += '; border-radius: 50%';
-                        style += '; height: 15px';
-                        style += '; width: 15px';
-                        style += '; margin-top: 4px';
-                        style += '; margin-right: 7px';
-                        style += '; float: left';
-                        var div = '<div style="' + style + '"></div>';
-                        // innerHtml += '<tr style="word-break: normal;"><td>' + div + '<div class="tooltip-label">'+body[0].split(":")[0] + '</div></td></tr>';
-
-                        for(let key in tooltipData){
-                          innerHtml += '<tr><td class="tooltip-key-label">'+key+'</td><td class="tooltip-key-value">'+tooltipData[key]+'</td></tr>';
-                        }
-                    });
-
-                    innerHtml += '</tbody>';
-
-                    var tableRoot = tooltipEl.querySelector('table');
-                    tableRoot.innerHTML = innerHtml;
-                }
-
-                // `this` will be the overall tooltip
-                var position = this._chart.canvas.getBoundingClientRect();
-
-                // Find Y Location on page
-                var top;
-                if (tooltipModel.yAlign == 'above') {
-                  top = tooltipModel.y - tooltipModel.caretHeight - tooltipModel.caretPadding;
-                } else {
-                  top = tooltipModel.y + tooltipModel.caretHeight + tooltipModel.caretPadding;
-                }
-
-                // Display, position, and set styles for font
-                tooltipEl.style.opacity = <any>1;
-                tooltipEl.style.position = 'absolute';
-                // tooltipEl.style.left = position.left + window.pageXOffset + tooltipModel.caretX + 'px';
-                // tooltipEl.style.top = position.top + window.pageYOffset + tooltipModel.caretY + 'px';
-                tooltipEl.style.left = this._chart.canvas.offsetLeft + tooltipModel.caretX + 'px';
-			          tooltipEl.style.top = this._chart.canvas.offsetTop + tooltipModel.caretY + 'px';
-                tooltipEl.style.fontFamily = tooltipModel._bodyFontFamily;
-                tooltipEl.style.fontSize = tooltipModel.bodyFontSize + 'px';
-                tooltipEl.style.fontStyle = tooltipModel._bodyFontStyle;
-                tooltipEl.style.padding = tooltipModel.yPadding + 'px ' + tooltipModel.xPadding + 'px';
-                tooltipEl.style.pointerEvents = 'none';
-                tooltipEl.style.width = '20%';
-                tooltipEl.style.boxShadow = "3px 5px 8px #888888";
-                tooltipEl.style.backgroundColor = "#fff";
-
-                //set style for table
-                var tableRoot = tooltipEl.querySelector('table');
-                tableRoot.style.width = '100%';
-                tableRoot.style.borderCollapse = 'collapse';
-                tableRoot.style.wordBreak = 'break-word';
-
-                //set border bottom for table
-                var tableRow = Array.from(tooltipEl.querySelectorAll('tr'));
-                tableRow.forEach((element, i)=>{
-                  tableRow[i].style.borderBottom = "1px solid #d0c9c9";
-                })
-
-                //set style for tooltip label
-                // var tableHeader = tooltipEl.querySelectorAll('.tooltip-label') as HTMLCollectionOf<HTMLElement>;
-                // tableHeader[0].style.fontSize = "16px";
-
-                //set style for tooltip value
-                var tooltipValue = Array.from(tooltipEl.querySelectorAll('.tooltip-key-value') as HTMLCollectionOf<HTMLElement>);
-                tooltipValue.forEach((element, i)=>{
-                  tooltipValue[i].style.color = "#b3acac";
-                })
-
-                //set style for tooltip key label
-                var tooltipKey = Array.from(tooltipEl.querySelectorAll('.tooltip-key-label') as HTMLCollectionOf<HTMLElement>);
-                tooltipKey.forEach((element, i)=>{
-                  tooltipKey[i].style.paddingRight = "10px";
-                })
-            }
-
+              }
         },
         scales: {
           yAxes: [{
@@ -459,6 +326,12 @@ export class MarketingDependencyComponent implements OnInit {
 
   //get chartData
   getChartData(){
+    this.tooltipData = {};
+    this.showLinkMsg = false;
+    this.heading = "";
+    this.url = "";
+    this.urlArr = [];
+    this.showPopup = false;
     this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters});
 
     if(this.getChartDataSubscription){
@@ -467,7 +340,6 @@ export class MarketingDependencyComponent implements OnInit {
 
     this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(
       (msg: any)  => {
-
         //set min/max for x/y axis
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.axis_values)){
           let data = msg.dependency_data.axis_values;
@@ -495,6 +367,24 @@ export class MarketingDependencyComponent implements OnInit {
           }
 
           for(let i=0; i<msg.dependency_data.top_accounts.length; i++){
+            if(this.common.isEmpty(this.tooltipData)){
+              this.tooltipData = Object.assign({}, msg.dependency_data.top_accounts[i]['tooltip']);
+            }
+
+            if(this.tooltipData.hasOwnProperty('account_details')){
+              this.showLinkMsg = true;
+              this.heading = this.tooltipData['account_details'].heading;
+
+              if(this.tooltipData['account_details'].accounts.length == 1){
+                this.showPopup = false;
+                this.url = this.tooltipData['account_details'].accounts[0]['link'];
+              } else {
+                this.showPopup = true;
+                this.urlArr = this.tooltipData['account_details'].accounts;
+              }
+
+            }
+
             let obj = {};
             obj['label'] = msg.dependency_data.top_accounts[i]['label'];
             obj['type'] = 'bubble';
@@ -597,5 +487,51 @@ export class MarketingDependencyComponent implements OnInit {
     this.showLoader = true;
     this.getChartData();
     this.showClearFilter = false;
+  }
+
+  //click on bubble
+  bubbleClick(e){
+    let activePoints = this.chart.getElementAtEvent(e);
+    if (activePoints[0]) {
+      let chartData = activePoints[0]['_chart'].config.data;
+      let idx = activePoints[0]['_datasetIndex'];
+
+      let label = chartData.datasets[idx].label;
+      let value = chartData.datasets[idx].data[0];
+
+      this.tooltipData = Object.assign({}, chartData.datasets[idx]['tooltipData']);
+
+      if(this.tooltipData.hasOwnProperty('account_details')){
+        this.showLinkMsg = true;
+        this.heading = this.tooltipData['account_details'].heading;
+
+        if(this.tooltipData['account_details'].accounts.length == 1){
+          this.showPopup = false;
+          this.url = this.tooltipData['account_details'].accounts[0]['link'];
+        } else if(this.tooltipData['account_details'].accounts.length > 1){
+            this.showPopup = true;
+            this.urlArr = this.tooltipData['account_details'].accounts;
+        }
+      }
+    }
+  }
+
+  openLink(link = ""){
+    if(this.showPopup && !link){
+      this.openModal('custom-modal-1');
+    } else if(link){
+      window.open(link, '_blank');
+    } else {
+      window.open(this.url, '_blank');
+    }
+
+  }
+
+  openModal(id: string) {
+      this.modalService.open(id);
+  }
+
+  closeModal(){
+    this.modalService.close('custom-modal-1');
   }
 }

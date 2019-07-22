@@ -4,3 +4,17 @@
   /* for "disabled" effect */
   opacity: 0.5;
 }
+
+.ui.modal{
+  margin-top: 20% !important;
+  margin-left: 13% !important;
+}
+
+modal .modal{
+  top: 25% !important;
+  left: 30% !important;
+  background-color: #fff;
+  width: 500px;
+  height: 400px;
+  overflow: auto;
+}

@@ -129,7 +129,7 @@ class CompetitionViewCorrection():
                 view_limit = 10
                 offset = json_data.get("offset",0)
                 filtered_paras = self.sampling(para_list, view_limit, offset)
-                data_dict["blog_texts"] = self.classify_data_list(filtered_paras, json_data)
+                data_dict["recent_tweets"] = self.classify_data_list(filtered_paras, json_data)
                 data_dict["total_count"] = len(filtered_paras)
                 data_dict["limit"] = view_limit
                 data_dict["classification_values"] = {
@@ -228,6 +228,7 @@ class CompetitionViewCorrection():
         print "Call received.."
         try:
             json_data = json.loads(gdata.data)
+            print json_data
             data_to_send = {"socket_id":json_data["socket_id"]}
             data_dict = {}
             if json_data["section"] == "twitter":
@@ -236,6 +237,7 @@ class CompetitionViewCorrection():
                 else:
                     data_dict = self.get_twitter_data(json_data)
             else:
+
                 print "Need to handle Blogs section"
                 if json_data.get("correction_data",{}):
                     pass
@@ -243,6 +245,7 @@ class CompetitionViewCorrection():
                     data_dict = self.get_blog_data(json_data)
 
             data_to_send.update(data_dict)
+            print json.dumps(data_to_send, indent=4)
             socketIO.emit(self.emit_event_name, data_to_send)
             print "Emitted to UI"
             print "-------"*15
@@ -255,3 +258,5 @@ if __name__ == '__main__':
     obj = CompetitionViewCorrection()
     print "Waiting for call..!!"
     obj.gm_worker.work()
+    # json_data = {u'username': u'sanjeev', u'link': u'https://www.vodafone.com/business/news-and-insights/company-news/meet-the-organisations-using-tech-to-end-world-hunger', u'socket_id': u'28ym2ckeqiMVAt4fAAAn', u'section': u'blog', u'userId': 4, u'email': u'sanjeev.nair2@tatacommunications.com'}
+    # obj.main(json_data)

@@ -1104,7 +1104,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 
-// for normal 
+// for normal
 // const routes: Routes = [
 //   {path:"company-details/:id", component: CompanyinfoComponent, canActivate: [AuthGuard]}
 // ];
@@ -4639,7 +4639,7 @@ var HomeComponent = /** @class */ (function () {
     };
     HomeComponent.prototype.navigateToUrl = function (id) {
         // changes the route without moving from the current view or
-        // triggering a navigation event 
+        // triggering a navigation event
         this.router.navigate([], {
             relativeTo: this.route,
             queryParams: {
@@ -6390,7 +6390,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 };
 
 
-// for normal 
+// for normal
 // const routes: Routes = [
 //   {path:"test", component: HomeComponent, canActivate: [AuthGuardHome]},
 //   {path:"home", component: HomeComponent, canActivate: [AuthGuard]},
@@ -7262,7 +7262,7 @@ var MarketingViewComponent = /** @class */ (function () {
         this.isOpen = [];
         this.filterSection = [];
         this.checkedButton = {};
-        this.openIndex = -1;
+        this.openIndex = [];
         //classes & data for pagination
         this.activeClassForPagination = "item active";
         this.classForPagination = "item";
@@ -7431,10 +7431,10 @@ var MarketingViewComponent = /** @class */ (function () {
         }
         if (!this.common.isEmpty(this.filterSection)) {
             this.filterSection.forEach(function (element, i) {
-                _this.isOpen[i] = (i == _this.openIndex) ? true : false;
+                _this.isOpen[i] = (_this.openIndex.indexOf(i) != -1) ? true : false;
             });
         }
-        this.openIndex = -1;
+        // this.openIndex = [];
         this.filterList = Object.assign([], filters);
         this.fitersObj = data;
         if (!this.common.isEmpty(this.selectedFilters)) {
@@ -7522,7 +7522,10 @@ var MarketingViewComponent = /** @class */ (function () {
     };
     //when filter value changed
     MarketingViewComponent.prototype.changedMainValue = function (value, filterValue, i, parentIndex) {
-        this.openIndex = parentIndex;
+        // this.openIndex = parentIndex;
+        if (this.openIndex.indexOf(parentIndex) == -1) {
+            this.openIndex.push(parentIndex);
+        }
         //for disable exxport excel link
         this.ratingArr = [];
         this.disableDownload = true;
@@ -7608,7 +7611,9 @@ var MarketingViewComponent = /** @class */ (function () {
             this.ratingArr = [];
         }
         //call for display account count
-        this.marketingService.sendInit({ "accounts_view": this.ratingArr, "count_dist": true, "section": "accounts" });
+        this.setSelectedFilters();
+        var newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+        this.marketingService.sendInit({ "filters": newSelectedFilets, "accounts_view": this.ratingArr, "count_dist": true, "section": "accounts" });
         this.showCount = true;
         // if(!this.common.isEmpty(data)){
         //   this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
@@ -7621,7 +7626,9 @@ var MarketingViewComponent = /** @class */ (function () {
         this.showTableLoader = true;
         this.exportLoaderText = "Generating Excel.....";
         if (!this.common.isEmpty(this.ratingArr)) {
-            this.marketingService.sendInit({ "accounts_view": this.ratingArr, "export": true, "section": "accounts" });
+            this.setSelectedFilters();
+            var newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+            this.marketingService.sendInit({ "filters": newSelectedFilets, "accounts_view": this.ratingArr, "export": true, "section": "accounts" });
         }
         if (this.getExcelSubscription) {
             this.getExcelSubscription.unsubscribe();
@@ -7687,7 +7694,9 @@ var MarketingViewComponent = /** @class */ (function () {
             if ((this.totalCount - (this.offset * this.recordLimit) > 0) && this.accountsData.length < this.totalCount && !this.showTableLoader) {
                 this.showTableLoader = true;
                 console.log("hhhhhh", this.accountsData.length);
-                this.marketingService.sendInit({ "accounts_view": this.ratingArr, "offset": this.offset, "section": "accounts" });
+                this.setSelectedFilters();
+                var newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+                this.marketingService.sendInit({ "filters": newSelectedFilets, "accounts_view": this.ratingArr, "offset": this.offset, "section": "accounts" });
                 this.offset++;
             }
             else {
@@ -7714,6 +7723,9 @@ var MarketingViewComponent = /** @class */ (function () {
         this.router.navigate(['/export-contacts']);
     };
     MarketingViewComponent.prototype.checkOpen = function (e, parentIndex) {
+        if (!e && this.openIndex.indexOf(parentIndex) != -1) {
+            this.openIndex.splice(parentIndex, 1);
+        }
         this.isOpen[parentIndex] = e;
     };
     MarketingViewComponent.prototype.checkedRadio = function (e, button, val, parentIndex) {
@@ -7724,7 +7736,9 @@ var MarketingViewComponent = /** @class */ (function () {
         // }
         // this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
         // console.log("dfdfd", this.selectedButtons)
-        this.openIndex = parentIndex;
+        if (this.openIndex.indexOf(parentIndex) == -1) {
+            this.openIndex.push(parentIndex);
+        }
         this.showMarketingLoader = true;
         if (val == this.selectedButtons[button]) {
             this.selectedButtons[button] = "";
@@ -13996,11 +14010,11 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    ws_url: "https://asmiuat.com" // asmiuat path
+    // ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
-    // ws_url: "http://13.235.84.107:8054" // staging path
+    ws_url: "https://tatastaging.lightinfosys.com" // staging path
     // ws_url: "http://192.168.1.186:8054" // shashank path
-    // ws_url: "http://192.168.1.147:8054" // vir path 
+    // ws_url: "http://192.168.1.147:8054" // vir path
     // ws_url: "http://localhost:8054"
 };
 /*

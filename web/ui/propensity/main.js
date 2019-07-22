@@ -10473,7 +10473,7 @@ var HeaderComponent = /** @class */ (function () {
             console.log("events11", userData);
             if (!_this.common.isEmpty(userData)) {
                 _this.showLearningDashboard = (_this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
-                _this.showTopAccounts = (_this.topAccountsViewArr.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+                _this.showTopAccounts = (_this.topAccountsViewArr.indexOf(userData.email) != -1) ? true : false;
                 if (userData.usertype) {
                     _this.userType = userData.usertype;
                     // call for email data

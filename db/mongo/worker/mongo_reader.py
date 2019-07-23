@@ -343,7 +343,7 @@ class MongoReader(object):
         try:
             source_collection = self.sfdc_db[parameter_dict["collection_name"]]
             if parameter_dict.get("method","") == 'distinct':
-                response = list(source_collection.distinct('account_id'))
+                response = list(source_collection.distinct(parameter_dict["path"]))
             elif parameter_dict["sheet_name"]:
                 response = list(source_collection.find({"sheet_name":parameter_dict["sheet_name"]},{"_id":0}))
             else:

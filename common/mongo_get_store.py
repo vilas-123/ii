@@ -515,7 +515,7 @@ class MongoGetStore(object):
         try:
             collection = self.source_db["tata_company_search_sfdc"]
             matched_dict = collection.find_one({"SFAccounts_Id":sfdc_id},{"_id":0})
-            same_name_dict = collection.find_one({"SFAccounts_Name":sfdc_name},{"_id":0})
+            same_name_dict = collection.find_one({"SFAccounts_Name":sfdc_name},{"_id":0}) if sfdc_name else {}
             # if matched_dict and matched_dict.get("timestamp") #some condition related to timestamp
             if matched_dict:
                 company_dict = matched_dict

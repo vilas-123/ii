@@ -170,12 +170,12 @@ class CoverageWorker(object):
                         "channel": "excel_interface",
                         "uId": instant["socket_id"],
                         "email_id": diary["user_email"],
-                        "timestamp": diary["timestamp"],
+                        "timestamp": str(int(time.time()*1000)),
                         "coverage_unique_id": diary["unique_id"],
                         "companies_list": [each_instant],
                         "query": each_instant["SFAccounts_Name"]
                     }
-                    data_to_send["unique_id"] = diary["unique_id"] + "__" + str(index) + "__" + str(int(time.time()*100))
+                    data_to_send["unique_id"] = diary["unique_id"] + "__" + str(index) + "__" + str(int(time.time()*1000))
                     self.gm_client.submit_job("tata_search_list_provider", json.dumps(data_to_send), background= True)
                     self.dynamicSleep()
                 else:

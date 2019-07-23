@@ -29,7 +29,7 @@ class SearchListProvider(object):
         print "JOB INITIALISE"
         json_data = json.loads(gdata.data)
         unique_id = json_data["uId"] + "_" + str(json_data["timestamp"])
-        json_data["unique_id"] = unique_id
+        json_data["unique_id"] = json_data["unique_id"] if "unique_id" in json_data else unique_id
         company_id = ""
         print "QUERY: ", json_data.get("query","")
         if "req_objects" in json_data: del json_data["req_objects"]

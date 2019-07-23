@@ -201,6 +201,7 @@ class ICP_BACKEND():
             print (traceback.format_exc())
 
     def get_pending_jobs(self,blended_intent):
+        count = 0
         try:
             if blended_intent:
                 consider_jobs = ["get_blended_intent"]
@@ -279,7 +280,6 @@ class ICP_BACKEND():
         while_condition = True
         while_loop = 0
         while while_condition:
-            while_loop += 1
             while_expection = False
             try:
                 if RAW:
@@ -305,11 +305,14 @@ class ICP_BACKEND():
                     # print ("InvalidClientState :: ", json.dumps(acc,indent=4))
                 else :
                     print ("********SKIPPED InvalidClientState :********: ", json.dumps(acc,indent=4))
+                while_loop += 1
+            except InvalidAdminClientState:
+                print ("InvalidAdminClientState :: ", json.dumps(acc,indent=4))
+                time.sleep(3)
             except Exception:
                 print ("assembleData Exception :: ", json.dumps(acc,indent =4))
                 print (traceback.format_exc())
-            if not while_expection:
-                while_condition = False
+            if not while_expection: while_condition = False
 
     def interface(self):
         '''
@@ -332,6 +335,7 @@ class ICP_BACKEND():
                 "operation":"getICPALLData",
                 "collection_name" : "icp_fitment_data_assemble",
                 "method" : "distinct",
+                "path" : "account_id",
                 "sheet_name" : ""
                 }),background = False).result)
             actual_count = len(mongo_data)

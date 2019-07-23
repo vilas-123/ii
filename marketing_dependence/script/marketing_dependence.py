@@ -64,8 +64,6 @@ class Helper(object):
                 ]))
             diary["marketing_dependence_raw"][account["group_level_account_name"]]["icp_fitment_data"][each_account["sfdc_id"]] = self.get_icp_fitment_data(each_account["sfdc_id"])
 
-            # print "SEGMENT :",diary["marketing_dependence_raw"][account["group_level_account_name"]]["icp_fitment_data"][each_account["sfdc_id"]].get("segment")
-
     def preoperation_on_sfdc_products(self, account,diary):
         """
         This function is for mapping owner region with given 5 categories,
@@ -229,17 +227,23 @@ class Helper(object):
                     prod_dict = self.get_product_dict({"correct_projection_name":prod["product"]},account,diary,projection_products)
                     if prod_dict["projection_score"]:
                         region_product_dict["products"].append(prod_dict)
-                new_products.append(region_product_dict)
+                if region_product_dict["products"]: new_products.append(region_product_dict)
         return new_products
 
-    def get_totalFY(self,list_dicts):
-       total_fy = 0.0
-       try:
-           total_fy_values = [d['total_fy20'] for d in list_dicts]
-           total_fy = sum(total_fy_values)
-       except Exception:
-           print traceback.format_exc()
-       return total_fy
+    def get_totalFY(self,list_dicts,instant = {}):
+        region_filters = [d.strip().lower() for d in instant.get("filters",{}).get("Region",[])]
+        product_filters = [d.strip().lower() for d in instant.get("filters",{}).get("Product",[])]
+        total_fy = 0.0
+        try:
+             if region_filters:
+               list_dicts =  [d for d in list_dicts if d['sales_region'].strip().lower() in region_filters]
+             if product_filters:
+               list_dicts =  [d for d in list_dicts if d['product'].strip().lower() in product_filters]
+             total_fy_values = [d['total_fy20'] for d in list_dicts]
+             total_fy = sum(total_fy_values)
+        except Exception:
+            print traceback.format_exc()
+        return total_fy
 
     def merge_products_on_correct_projection_name(self, company_products_list):
         df_groups = pd.DataFrame(company_products_list).groupby("correct_projection_name")
@@ -303,7 +307,7 @@ class Helper(object):
             if missed_products:
                 # print account["group_level_account_name"]," :: ",region_product_dict["opp_owner_region"]," ::: PRODUCTS NOT PRESENTS IN REGION"
                 region_product_dict["products"].extend(missed_products)
-            diary["marketing_dependence"][account["group_level_account_name"]]["company_data"]["data"].append(region_product_dict)
+            if region_product_dict["products"]: diary["marketing_dependence"][account["group_level_account_name"]]["company_data"]["data"].append(region_product_dict)
         missed_region_products = self.get_projections_region_not_present_in_sfdc(account,mapped_projections_regions,diary)
         if missed_region_products:
             # print account["group_level_account_name"]," :: ","REGION NOT PRESENTS"
@@ -312,7 +316,7 @@ class Helper(object):
 
     def storeMarketingDependence(self,resp_obj):
         dump_status = False
-        source_collection = self.sfdc_db["marketing_dependence"]
+        source_collection = self.sfdc_db["marketing_dependence_TEMP"]
         for group_level_account_name,market_dict in resp_obj['marketing_dependence'].items():
              try:
                  query_dict = {"group_level_account_name":group_level_account_name}
@@ -325,25 +329,26 @@ class Helper(object):
         return dump_status
 
     def get_final_score_calculations(self,company_data):
-        all_region_products = []
-        sum_icp_fit_and_sfdc = 0
-        sum_icp_fit_and_projection = 0
-        no_of_4 = 0
-        for region_dict in company_data["data"]:
-            all_region_products.extend(region_dict["products"])
-        for each_product in all_region_products:
-            sum_icp_fit_and_sfdc += each_product["icp_fit_and_sfdc_score"]
-            sum_icp_fit_and_projection += each_product["icp_fit_and_projection"]
-            if each_product["sfdc_score"] == 4:
-                no_of_4 += 1
-        company_data["sum_icp_fitment_and_sdfc_score"] = sum_icp_fit_and_sfdc
-        company_data["products_with_icp_and_projection"] = sum_icp_fit_and_projection
-        company_data["no_of_4"] = no_of_4
-        if sum_icp_fit_and_projection == 0:
-            company_data["final_score"] = 0
-        else:
-            company_data["final_score"] = sum_icp_fit_and_sfdc/float(sum_icp_fit_and_projection)
-        return company_data
+       region_name,product_name = [],[]
+       all_region_products = []
+       sum_icp_fit_and_sfdc = 0
+       sum_icp_fit_and_projection = 0
+       no_of_4 = 0
+       for region_dict in company_data["data"]:
+           all_region_products.extend(region_dict["products"])
+           region_name.append(region_dict['opp_owner_region'])
+       for each_product in all_region_products:
+           product_name.append(each_product['correct_projection_name'])  
+           sum_icp_fit_and_sfdc += each_product["icp_fit_and_sfdc_score"]
+           sum_icp_fit_and_projection += each_product["icp_fit_and_projection"]
+           if each_product["sfdc_score"] == 4: no_of_4 += 1
+       company_data["final_score"] = sum_icp_fit_and_sfdc/float(sum_icp_fit_and_projection) if float(sum_icp_fit_and_projection)  else 0
+       company_data["sum_icp_fitment_and_sfdc_score"] = sum_icp_fit_and_sfdc
+       company_data["products_with_icp_and_projection"] = sum_icp_fit_and_projection
+       company_data["no_of_4"] = no_of_4
+       company_data["region_name"] = list(set(region_name))
+       company_data["product_name"] = list(set(product_name))
+       return company_data
 
     def get_icp_fitment_score(self,sfdc_product_name_list,correct_projection_name,account,diary):
         sfdc_product_name_dicts = []
@@ -416,6 +421,154 @@ class Helper(object):
         # print json.dumps(data_to_send,indent =4)
         print "USER DATA EMITTED"
 
+    def mongoQuery(self,filters,distinct,marketing_dependency_data):
+        mongo_data = []
+        try:
+            aggregate = []
+            if filters.get("Account Name",[]):
+                aggregate.append({"$match":{"group_level_account_name" : {"$in":filters.get("Account Name",[])}}})
+            region_condition = {"$and":[{ "$ne": ["$$region_data.products", []]}]}
+            if filters.get("Region",[]):
+                region_condition["$and"].append({"$setIsSubset": [ ["$$region_data.opp_owner_region"],filters.get("Region",)]})
+            product_condition = { "$setIsSubset": [ ["$$products_data.correct_projection_name"],filters.get("Product",[])]} if filters.get("Product",[]) else True
+            aggregate.extend([
+                {
+                    "$addFields": { 
+                        "sorting_score": { "$add": [ "$company_data.no_of_4","$company_data.final_score"] } 
+                    }
+                },
+                {
+                    "$project": {
+                        "sorting_score" : 1,
+                        "group_level_account_name" : 1,
+                        'company_data.products_with_icp_and_projection': "$company_data.products_with_icp_and_projection",
+                        'company_data.final_score' : "$company_data.final_score",
+                        'company_data.sum_icp_fitment_and_sfdc_score':"$company_data.sum_icp_fitment_and_sfdc_score",
+                        'company_data.radius':"$company_data.radius",
+                        'company_data.no_of_4':"$company_data.no_of_4",
+                        'company_data.accounts':"$company_data.accounts",
+                        'company_data.region_name':"$company_data.region_name",
+                        'company_data.product_name':"$company_data.product_name",
+                        'company_data' : {
+                             "data" :{
+                                "$filter": {
+                                    "input": { 
+                                        '$map': { 
+                                            'input': "$company_data.data", 
+                                            'as': 'raw_region_data', 
+                                            'in':  {
+                                                "group_account_name": "$$raw_region_data.group_account_name",
+                                                "opp_owner_region" : "$$raw_region_data.opp_owner_region",
+                                                "products" : {
+                                                    "$filter" : {
+                                                        "input": "$$raw_region_data.products",
+                                                        "as" : "products_data",
+                                                        "cond": product_condition   
+                                                    }
+                                                }
+                                           }
+                                        }
+                                    },
+                                    "as": "region_data",
+                                    "cond": region_condition
+                                }
+                            }
+                        }
+                    }
+                },
+                { "$match": { "company_data.data" : {"$exists" : True,"$ne":[]}}},
+                { "$sort" : { "sorting_score": -1 } }
+            ])
+            if distinct:
+                aggregate.extend([
+                    {"$unwind": "$company_data.data"},
+                    {"$unwind": "$company_data.data.products"},
+                    {
+                        '$group': {
+                            '_id': 'null',
+                            'distinctValues':{
+                                '$addToSet': "$group_level_account_name" if "Account Name" in distinct else "$company_data.data.opp_owner_region" if "Region" in distinct else "$company_data.data.products.correct_projection_name"
+                            }
+                        }
+                    },
+                    {'$project' : {"_id":0,"distinctValues":1}}
+                ])
+            mongo_data = list(self.sfdc_db["marketing_dependence"].aggregate(aggregate))
+            if not distinct:
+                marketing_dependency_data["axis_values"] = {
+                    "x_axis": {"min":0,"max": max(self.sfdc_db["marketing_dependence"].distinct("company_data.no_of_4"))},
+                    "y_axis": {"min":0,"max":4}
+                } 
+                mongo_doc = list(self.sfdc_db["marketing_dependence"].aggregate([            {
+                    "$group":{
+                        "_id":None,
+                        "x_vals":{"$push":"$company_data.no_of_4"},
+                        "y_vals":{"$push":"$company_data.final_score"}
+                    }
+                }]))
+                x_vals = mongo_doc[0]["x_vals"]
+                y_vals = mongo_doc[0]["y_vals"]
+                marketing_dependency_data["coordinate_values"] = {
+                    "x_axis": [np.percentile(x_vals,20), np.percentile(x_vals,80)],
+                    "y_axis": [np.percentile(y_vals,20), np.percentile(y_vals,80)]
+                }
+        except Exception:
+            print traceback.format_exc()
+        return mongo_data
+
+    def response_generator(self,instant, mongo_data,marketing_dependency_data):
+        final_list = []
+        try:
+            for record in mongo_data:
+                if instant.get("filters",{}).get("Region",[]) or instant.get("filters",{}).get("Product",[]):
+                    record["company_data"] = self.get_final_score_calculations(record["company_data"])
+                    record["company_data"]["radius"] = self.get_totalFY(list(self.sfdc_db["marketing_dependence_projection"].find({"account_name" : record['group_level_account_name']},{"_id":0})),instant)
+                temp = {}
+                temp['tooltip'] = OrderedDict()
+                temp['label'] = record['group_level_account_name']
+                temp['x'] = record["company_data"]['no_of_4']
+                temp['y'] = round(record["company_data"]['final_score'], 4)
+                temp['r'] = round((record["company_data"]['radius'] if record["company_data"]['radius'] and record["company_data"]['radius'] > 1.5 else 1.5) * 2, 4)
+                temp['tooltip']['Account Name'] = record['group_level_account_name']
+                temp['tooltip']['No of 4\'s'] = record["company_data"]['no_of_4']
+                temp['tooltip']['Marketing Dependency Index'] = round(record["company_data"]['final_score'], 4)
+                temp["tooltip"]["Projection Score"] = round(record["company_data"]['radius']*2, 4)
+                # temp["tooltip"]["Regions"] = record["company_data"]["region_name"]
+                # temp["tooltip"]["Products"] = record["company_data"]["product_name"]
+                temp["tooltip"]["account_details"] = {
+                    "heading": "Do you want to know more?",
+                    "accounts": [dict(account, link="/ui/propensity/#/company-info/" + account["sfdc_id"]) for account in record['company_data']["accounts"]]
+                    }
+                final_list.append(temp)
+        except Exception:
+            print traceback.format_exc()
+        marketing_dependency_data["top_accounts"] = final_list
+    
+    def set_filter(self,instant,marketing_dependency_data):
+        account_name,region_name,product_name = [],[],[]
+        marketing_dependency_data["filters"] = OrderedDict()
+        try:
+            account_name = self.mongoQuery({
+                "Region": instant.get("filters",{}).get("Region",[]),
+                "Product": instant.get("filters",{}).get("Product",[])
+            },["Account Name"],{})
+            region_name = self.mongoQuery({
+                "Account Name": instant.get("filters",{}).get("Account Name",[]),
+                "Product": instant.get("filters",{}).get("Product",[])
+            },["Region"],{})
+            product_name = self.mongoQuery({
+                "Region": instant.get("filters",{}).get("Region",[]),
+                "Account Name": instant.get("filters",{}).get("Account Name",[])
+            },["Product"],{})
+        except Exception:
+            print traceback.format_exc()
+        if account_name and "distinctValues" in account_name[0]:
+            marketing_dependency_data["filters"]["Account Name"] = sorted(list(account_name[0]["distinctValues"]))
+        if region_name and "distinctValues" in region_name[0]:
+            marketing_dependency_data["filters"]["Region"] = sorted(list(region_name[0]["distinctValues"]))
+        if product_name and "distinctValues" in product_name[0]:
+            marketing_dependency_data["filters"]["Product"] = sorted(list(product_name[0]["distinctValues"])) 
+
 class MarketingDependence(Helper):
     def __init__(self):
         super(MarketingDependence,self).__init__()
@@ -475,56 +628,13 @@ class MarketingDependence(Helper):
         print "DONE WITH THE JOB"
 
     def getMarketingDependenceData(self,instant):
-        data_dict = {}
-        final_list = []
+        marketing_dependency_data = {}
         match_condition = {}
-        try:
-            if instant.get("filters",{}).get("Account Name",[]):
-                match_condition = {"group_level_account_name":{"$in": instant["filters"]["Account Name"]}}
-            mongo_data = self.sfdc_db["marketing_dependence"].find(match_condition,{"_id":0})
-            if mongo_data:
-                for record in mongo_data:
-                    temp = {}
-                    temp["label"] = record['group_level_account_name']
-                    temp["x"] = record.get('company_data',{}).get('no_of_4',0)
-                    temp["y"] = round(record.get('company_data',{}).get('final_score',0.0),4)
-                    temp["r"] = round(record.get('company_data',{}).get('radius',0.0) * 2,4)
-                    temp['tooltip'] = OrderedDict()
-                    temp['tooltip']['Account Name'] = record['group_level_account_name']
-                    temp['tooltip']['No of 4\'s'] = record.get('company_data',{}).get('no_of_4',0)
-                    temp['tooltip']['Marketing Dependency Index'] = round(record.get('company_data',{}).get('final_score',0.0),4)
-                    temp["tooltip"]["Projection Score"] = round(record.get('company_data',{}).get('radius',0.0),4)
-                    final_list.append(temp)
-        except Exception:
-            print traceback.format_exc()
-        final_list = sorted(final_list, key=lambda x: x.get("x",0) + x.get("y",0), reverse=True)
-        data_dict["top_accounts"] = final_list
-        data_dict["filters"] = {
-            "Account Name": sorted(self.sfdc_db["marketing_dependence"].distinct("group_level_account_name"))
-            }
-
-        data_dict["axis_values"] = {
-            "x_axis": {"min":0,"max": max(self.sfdc_db["marketing_dependence"].distinct("company_data.no_of_4"))},
-            "y_axis": {"min":0,"max":4}
-            }
-
-        mongo_doc = list(self.sfdc_db["marketing_dependence"].aggregate([
-            {"$group":{
-                "_id":None,
-                "x_vals":{"$push":"$company_data.no_of_4"},
-                "y_vals":{"$push":"$company_data.final_score"}
-                }}
-            ]))
-        x_vals = mongo_doc[0]["x_vals"]
-        y_vals = mongo_doc[0]["y_vals"]
-        data_dict["coordinate_values"] = {
-            "x_axis": [np.percentile(x_vals,20), np.percentile(x_vals,80)],
-            "y_axis": [np.percentile(y_vals,20), np.percentile(y_vals,80)]
-            }
-        for i, each in enumerate(final_list):
-            if i >= 10:
-                each["label"] = ""
-        self.fmtEmits(instant,data_dict,"get_marketing_dependence_data")
+        # print json.dumps(instant,indent =4)
+        mongo_data = self.mongoQuery(instant.get("filters",{}),{},marketing_dependency_data)
+        self.response_generator(instant, mongo_data, marketing_dependency_data)
+        self.set_filter(instant,marketing_dependency_data)
+        self.fmtEmits(instant,marketing_dependency_data,"get_marketing_dependence_data")
         return ""
 
     def mainInterface(self,_,gd):
@@ -537,4 +647,4 @@ class MarketingDependence(Helper):
 
 if __name__ == "__main__":
     MarketingDependence().gm_worker.work()
-    #MarketingDependence().backendInterface({"unique_id":"0tLKSDmUl5-sGNABAAAV__397__1562743144499"})
+    MarketingDependence().backendInterface({"unique_id":"0tLKSDmUl5-sGNABAAAV__397__1562743144499"})

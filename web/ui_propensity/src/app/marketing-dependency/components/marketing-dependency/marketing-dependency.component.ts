@@ -43,6 +43,7 @@ export class MarketingDependencyComponent implements OnInit {
   url = "";
   urlArr = [];
   showPopup = false;
+  exportLoaderText = "";
 
   constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router, private modalService: ModalService) { }
 
@@ -332,6 +333,7 @@ export class MarketingDependencyComponent implements OnInit {
     this.url = "";
     this.urlArr = [];
     this.showPopup = false;
+    this.exportLoaderText = "";
     this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters});
 
     if(this.getChartDataSubscription){
@@ -538,5 +540,30 @@ export class MarketingDependencyComponent implements OnInit {
 
   closeModal(){
     this.modalService.close('custom-modal-1');
+  }
+
+  //download excel
+  downloadExcel(e){
+    this.showLoader = true;
+    this.exportLoaderText = "Generating Excel.....";
+
+    this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters, "generate_sheet": true});
+
+    if(this.getChartDataSubscription){
+      this.getChartDataSubscription.unsubscribe();
+    }
+
+    this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(
+        (msg: any)  => {
+          if(!this.common.isEmpty(msg)){
+            this.showLoader = false;
+            this.exportLoaderText = "";
+            if(msg && msg.dependency_data && msg.dependency_data.sheet_path){
+
+              window.open( msg.dependency_data.sheet_path, '_blank');
+            }
+
+          }
+        });
   }
 }

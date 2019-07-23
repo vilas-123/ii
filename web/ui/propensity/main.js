@@ -6754,7 +6754,7 @@ var MarketingDependencyComponent = /** @class */ (function () {
                                 min: this.xAxisMin,
                             },
                         }]
-                }
+                },
             },
             data: data
         };
@@ -6862,6 +6862,11 @@ var MarketingDependencyComponent = /** @class */ (function () {
                     }
                     _this.generateColorsArr();
                 }
+                msg.dependency_data.top_accounts = msg.dependency_data.top_accounts.sort(function (a, b) {
+                    var x = a['r'];
+                    var y = b['r'];
+                    return ((x < y) ? -1 : ((x > y) ? 1 : 0));
+                });
                 for (var i = 0; i < msg.dependency_data.top_accounts.length; i++) {
                     if (_this.common.isEmpty(_this.tooltipData)) {
                         _this.tooltipData = Object.assign({}, msg.dependency_data.top_accounts[i]['tooltip']);

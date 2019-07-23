@@ -949,7 +949,7 @@ app.get('/ui/propensity', function(req,res){
          }
         } else  {
             console.log("manual entry............")
-            req.session.email = "sanjeev.nair2@tatacommunications.com"
+            req.session.email = "sanjeev.nair2@contractor.tatacommunications.com"
             req.session.username = 'sanjeev';
             req.session.type = "analyst"
             req.session.user_id = 4;

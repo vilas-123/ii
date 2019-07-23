@@ -404,7 +404,8 @@ export class TwitterComponent implements OnInit {
   }
 
   //add result for classified results
-  add(event: MatChipInputEvent,id, key, parentKey, options, index): void {
+  add(event: MatChipInputEvent,tweet, key, parentKey, options, index): void {
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
     if(!this.matAutocomplete.isOpen)
     {
         const input = event.input;
@@ -432,7 +433,8 @@ export class TwitterComponent implements OnInit {
   }
 
   //if result selected from autocomplete for classified results
-  selected(event: MatAutocompleteSelectedEvent,id, key, parentKey, index): void {
+  selected(event: MatAutocompleteSelectedEvent,tweet, key, parentKey, index): void {
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
       if(!this.recent_tweets[index]['classification_results'][parentKey].hasOwnProperty(key)){
         this.recent_tweets[index]['classification_results'][parentKey][key] = [];
       }
@@ -441,7 +443,8 @@ export class TwitterComponent implements OnInit {
 
   }
   //remove chip from classified results
-  remove(val,id, key, parentKey, index): void {
+  remove(val,tweet, key, parentKey, index): void {
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
     //if key from lob
     // if(isLob){
     if(val){
@@ -474,7 +477,8 @@ export class TwitterComponent implements OnInit {
     this.deleteTweetPopup = false;
   }
 
-  changedObjectiveValue(val,id,i, key, oldKey){
+  changedObjectiveValue(val,tweet,i, key, oldKey){
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
     // console.log("hhh1",this.recent_tweets[i])
     // if(key == "objective"){
     //   this.recent_tweets[i]['classification_results'][key] = {};
@@ -491,7 +495,8 @@ export class TwitterComponent implements OnInit {
   }
 
   // after change lob filter key
-  changedLobValue(val,id,i, key){
+  changedLobValue(val,tweet,i, key){
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
     this.editLobChip['lob'][i][key] = false;
     delete this.recent_tweets[i]['classification_results']['lob'][key];
     this.recent_tweets[i]['classification_results']['lob'][val] = [];

@@ -591,14 +591,14 @@ class Helper(object):
     def generate_marketing_dependency_sheet(self, instant,marketing_dependency_data):
         marketing_dependency_data["sheet_path"] = ""
         try:
-            sheet_path = "web/marketing_dependence/output/" + str(instant["socket_id"]) + "_" + str(instant["userId"]) + "_" +str(time.time()*1000) + ".xlsx" 
+            sheet_path = "marketing_dependence/output/" + str(instant["socket_id"]) + "_" + str(instant["userId"]) + "_" +str(int(time.time()*1000)) + ".xlsx" 
             marketing_dependency_index,account_mapping = self.generate_dependency_index_and_account_mapping_data(marketing_dependency_data["top_accounts"])
             applied_filters = instant["filters"]
-            with pd.ExcelWriter(sheet_path) as writer:
+            with pd.ExcelWriter("web/" + sheet_path) as writer:
                if marketing_dependency_index : pd.DataFrame(marketing_dependency_index).fillna("").to_excel(writer,sheet_name = "Top Accounts Data",index = False)
                if account_mapping : pd.DataFrame(account_mapping).fillna("").to_excel(writer,sheet_name = "Account Mapping",index = False)
                if applied_filters : pd.DataFrame.from_dict(applied_filters, orient='index').transpose().fillna("").to_excel(writer,sheet_name = "Applied Filters",index = False)
-            marketing_dependency_data["sheet_path"] = sheet_path
+            marketing_dependency_data["sheet_path"] = "../../" + sheet_path  ##VERY IMPORTANT
         except Exception:
             print traceback.format_exc()
 
@@ -663,7 +663,7 @@ class MarketingDependence(Helper):
     def getMarketingDependenceData(self,instant):
         marketing_dependency_data = {}
         match_condition = {}
-        print json.dumps(instant,indent =4)
+        # print json.dumps(instant,indent =4)
         mongo_data = self.mongoQuery(instant.get("filters",{}),{},marketing_dependency_data)
         self.response_generator(instant, mongo_data, marketing_dependency_data)
         self.set_filter(instant,marketing_dependency_data)

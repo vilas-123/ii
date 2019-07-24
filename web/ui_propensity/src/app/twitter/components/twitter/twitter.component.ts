@@ -386,6 +386,11 @@ export class TwitterComponent implements OnInit {
           deleteArr.push(this.recent_tweets[index].id);
         }
 
+      }
+
+      //remove from recent tweets
+      for(let key in this.recent_tweets_checkboxes){
+        let index = parseInt(key);
         this.recent_tweets.splice(index, 1);
       }
 

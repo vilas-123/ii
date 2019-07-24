@@ -13655,11 +13655,18 @@ var TwitterComponent = /** @class */ (function () {
                 this.showTableLoader = true;
                 // this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset});
                 var data = {};
-                data['section'] = this.currentSection;
-                data['screen_name'] = this.twitterHandler;
-                data['start_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.fromDate).format("DD/MM/YYYY");
-                data['end_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.toDate).format("DD/MM/YYYY");
-                data['offset'] = this.offset;
+                if (this.currentSection == "twitter") {
+                    data['section'] = this.currentSection;
+                    data['screen_name'] = this.twitterHandler;
+                    data['start_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.fromDate).format("DD/MM/YYYY");
+                    data['end_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.toDate).format("DD/MM/YYYY");
+                    data['offset'] = this.offset;
+                }
+                else if (this.currentSection == "blog") {
+                    data['section'] = this.currentSection;
+                    data['link'] = this.blogUrl;
+                    data['offset'] = this.offset;
+                }
                 this.twitterService.sendOptionRequest(data);
                 this.offset++;
                 //
@@ -13668,7 +13675,7 @@ var TwitterComponent = /** @class */ (function () {
                 this.showTableLoader = false;
             }
             //
-            // this.getTweets(true);
+            this.getTweets(true);
             this.showTableLoader = false;
             // console.log("on end")
         }

@@ -73,7 +73,7 @@
                 <li class="tweet-name" *ngIf="tweet.name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
                 <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a></li>
                 <li class="tweet-text" *ngIf="tweet.tweet_text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
-                <li class="tweet-text" *ngIf="tweet.text"><a href="https://twitter.com/statuses/{{tweet.id}}" target="_blank">{{tweet.text}}</a></li>
+                <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
                 <li class="tweet-screen-name">{{tweet.tweet_date}}</li>
                 <!------------------------show objective-------------------->
                 <li *ngIf="!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.objective)">

@@ -1,4 +1,6 @@
 import time
+import uuid
+import hashlib
 import requests
 import traceback
 from base64 import b64encode
@@ -33,6 +35,8 @@ class ParaExtractor(object):
                     "classification_results":"$classify_doc.classification_results"
                     }}
                 ]))
+            deleted_para_ids = self.sfdc_db["competition_blogs_corrections"].distinct("para_id",{"delete_para":True})
+            para_list = list(filter(lambda x: x["id"] not in deleted_para_ids, para_list))
             if not para_list:
                 data_to_save = {
                     "link":link,
@@ -56,7 +60,7 @@ class ParaExtractor(object):
 
     def generate_id(self, para_list, blog_link):
         modified_para_list = []
-        prefix = b64encode(blog_link)
+        prefix = str(uuid.UUID(bytes=hashlib.md5(blog_link).digest()))
         for index, para_text in enumerate(para_list):
             para_dict = {
                 "id":prefix + "_" + str(index),

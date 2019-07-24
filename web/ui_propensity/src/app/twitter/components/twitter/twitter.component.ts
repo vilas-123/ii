@@ -109,6 +109,7 @@ export class TwitterComponent implements OnInit {
     this.recent_tweets = [];
     this.resultDropdownValues = {};
     this.selectedFilters = {};
+    this.offset = 1;
     let data = {};
     data['section'] = this.currentSection;
     data['screen_name'] = this.twitterHandler;
@@ -127,6 +128,7 @@ export class TwitterComponent implements OnInit {
     this.recent_tweets = [];
     this.resultDropdownValues = {};
     this.selectedFilters = {};
+    this.offset = 1;
     let data = {};
     data['section'] = this.currentSection;
     data['link'] = this.blogUrl;

@@ -1,4 +1,5 @@
 import traceback
+from copy import deepcopy
 from pymongo import MongoClient
 from unidecode import unidecode
 from light_nlu.model import Interpreter
@@ -37,7 +38,7 @@ class CompetitionClassifier():
                     "tweet_id": text_obj["id"],
                     "tweet_text": input_text
                     }
-                result_dict = self.get_results(input_text, old_results)
+                result_dict = self.get_results(input_text, old_results) if not text_obj.get("corrected_by",{}) else old_results
                 if result_dict:
                     data_to_save["classification_results"] = result_dict
                     text_obj["classification_results"] = result_dict
@@ -52,7 +53,7 @@ class CompetitionClassifier():
                     "para_id": text_obj["id"],
                     "para_text": input_text
                     }
-                result_dict = self.get_results(input_text, old_results)
+                result_dict = self.get_results(input_text, old_results) if not text_obj.get("corrected_by",{}) else old_results
                 if result_dict:
                     data_to_save["classification_results"] = result_dict
                     text_obj["classification_results"] = result_dict
@@ -65,7 +66,7 @@ class CompetitionClassifier():
         return text_obj
 
     def get_results(self, input_text, old_results):
-        result_dict = {}
+        result_dict = deepcopy(old_results)
         try:
             if not old_results.get("lob",{}):
                 lob_resp = self.keyword_classifier.keywordClassification(input_text)

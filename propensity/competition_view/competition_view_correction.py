@@ -51,6 +51,7 @@ class CompetitionViewCorrection():
                     "tweet_text":1,
                     "id_str":1,
                     "id":1,
+                    "corrected_by":"$classify_doc.corrected_by",
                     "classification_results":"$classify_doc.classification_results",
                     "verified":"$user.verified",
                     "name":"$user.name",
@@ -217,6 +218,7 @@ class CompetitionViewCorrection():
                 else:
                     updated_results = dict(filter(lambda x:x[1],correction_data["results"].items()))
                     data_to_save["classification_results"] = updated_results
+                    data_to_save["corrected_by"] = user_details
                     self.classifier_obj.tweets_classification_collection.update({"tweet_id_str": tweet_id_str}, data_to_save, upsert=True)
 
                 data_to_save.update({"corrected_by":user_details})
@@ -252,6 +254,7 @@ class CompetitionViewCorrection():
                 else:
                     updated_results = dict(filter(lambda x:x[1],correction_data["results"].items()))
                     data_to_save["classification_results"] = updated_results
+                    data_to_save["corrected_by"] = user_details
                     self.classifier_obj.blogs_classification_collection.update({"para_id": para_id}, data_to_save, upsert=True)
 
                 data_to_save.update({"corrected_by":user_details})

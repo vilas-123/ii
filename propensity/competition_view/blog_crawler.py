@@ -32,6 +32,7 @@ class ParaExtractor(object):
                     "_id":0,
                     "text":"$para_list.text",
                     "id":"$para_list.id",
+                    "corrected_by":"$classify_doc.corrected_by",
                     "classification_results":"$classify_doc.classification_results"
                     }}
                 ]))

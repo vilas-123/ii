@@ -368,15 +368,15 @@ export class MarketingDependencyComponent implements OnInit {
             this.generateColorsArr();
           }
 
+          this.tooltipData = Object.assign({}, msg.dependency_data.top_accounts[0]['tooltip']);
+
+          //sorting data
           msg.dependency_data.top_accounts = msg.dependency_data.top_accounts.sort(function(a, b) {
           var x = a['r']; var y = b['r'];
           return ((x < y) ? -1 : ((x > y) ? 1 : 0));
       });
 
           for(let i=0; i<msg.dependency_data.top_accounts.length; i++){
-            if(this.common.isEmpty(this.tooltipData)){
-              this.tooltipData = Object.assign({}, msg.dependency_data.top_accounts[i]['tooltip']);
-            }
 
             if(this.tooltipData.hasOwnProperty('account_details')){
               this.showLinkMsg = true;

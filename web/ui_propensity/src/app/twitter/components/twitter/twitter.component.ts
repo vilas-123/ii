@@ -388,10 +388,17 @@ export class TwitterComponent implements OnInit {
 
       }
 
-      //remove from recent tweets
-      for(let key in this.recent_tweets_checkboxes){
-        let index = parseInt(key);
-        this.recent_tweets.splice(index, 1);
+      //remove deleted tweets
+      let keysArr = Object.keys(this.recent_tweets_checkboxes)
+      let tweets = Object.assign([],this.recent_tweets);
+      this.recent_tweets = [];
+      if(!this.common.isEmpty(tweets)){
+        tweets.forEach((element, i) => {
+          if(keysArr.indexOf(i.toString()) == -1){
+            this.recent_tweets.push(element);
+          }
+
+        })
       }
 
       //call delete

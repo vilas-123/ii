@@ -7,6 +7,7 @@ from unidecode import unidecode
 from collections import OrderedDict
 from socketIO_client import SocketIO
 from tqdm import tqdm
+import time
 import traceback
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -567,7 +568,39 @@ class Helper(object):
         if region_name and "distinctValues" in region_name[0]:
             marketing_dependency_data["filters"]["Region"] = sorted(list(region_name[0]["distinctValues"]))
         if product_name and "distinctValues" in product_name[0]:
-            marketing_dependency_data["filters"]["Product"] = sorted(list(product_name[0]["distinctValues"])) 
+            marketing_dependency_data["filters"]["Product"] = sorted(list(product_name[0]["distinctValues"]))
+
+    def generate_dependency_index_and_account_mapping_data(self,top_accounts_data):
+        marketing_dependency_index = []
+        account_mapping = []
+        for e_md_data in top_accounts_data:
+            temp_mdi_data = OrderedDict()
+            temp_mdi_data["Account Name"] = e_md_data['tooltip']["Account Name"]
+            temp_mdi_data["No of 4's"] = e_md_data['tooltip']["No of 4's"]
+            temp_mdi_data["Projection Score"] = e_md_data['tooltip']["Projection Score"]
+            temp_mdi_data["Marketing Dependency Index"] = e_md_data['tooltip']["Marketing Dependency Index"]
+            for each_account in e_md_data["tooltip"]["account_details"]["accounts"]:
+                temp_am = OrderedDict()
+                temp_am['Group Level Account Name'] = e_md_data['tooltip']["Account Name"]
+                temp_am['Account Id'] = each_account['sfdc_id']
+                temp_am['Account Name'] = each_account['sfdc_name']
+                account_mapping.append(temp_am)
+            marketing_dependency_index.append(temp_mdi_data)
+        return marketing_dependency_index,account_mapping
+
+    def generate_marketing_dependency_sheet(self, instant,marketing_dependency_data):
+        marketing_dependency_data["sheet_path"] = ""
+        try:
+            sheet_path = "marketing_dependence/output/" + str(instant["socket_id"]) + "_" + str(instant["userId"]) + "_" +str(int(time.time()*1000)) + ".xlsx" 
+            marketing_dependency_index,account_mapping = self.generate_dependency_index_and_account_mapping_data(marketing_dependency_data["top_accounts"])
+            applied_filters = instant["filters"]
+            with pd.ExcelWriter("web/" + sheet_path) as writer:
+               if marketing_dependency_index : pd.DataFrame(marketing_dependency_index).fillna("").to_excel(writer,sheet_name = "Top Accounts Data",index = False)
+               if account_mapping : pd.DataFrame(account_mapping).fillna("").to_excel(writer,sheet_name = "Account Mapping",index = False)
+               if applied_filters : pd.DataFrame.from_dict(applied_filters, orient='index').transpose().fillna("").to_excel(writer,sheet_name = "Applied Filters",index = False)
+            marketing_dependency_data["sheet_path"] = "../../" + sheet_path  ##VERY IMPORTANT
+        except Exception:
+            print traceback.format_exc()
 
 class MarketingDependence(Helper):
     def __init__(self):
@@ -634,6 +667,7 @@ class MarketingDependence(Helper):
         mongo_data = self.mongoQuery(instant.get("filters",{}),{},marketing_dependency_data)
         self.response_generator(instant, mongo_data, marketing_dependency_data)
         self.set_filter(instant,marketing_dependency_data)
+        if instant.get("generate_sheet",False): self.generate_marketing_dependency_sheet(instant,marketing_dependency_data)
         self.fmtEmits(instant,marketing_dependency_data,"get_marketing_dependence_data")
         return ""
 

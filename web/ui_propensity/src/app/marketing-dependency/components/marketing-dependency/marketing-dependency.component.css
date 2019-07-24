@@ -18,3 +18,7 @@ modal .modal{
   height: 400px;
   overflow: auto;
 }
+
+.Download-file{
+  margin-top: -3px !important;
+}

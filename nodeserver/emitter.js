@@ -349,7 +349,6 @@ io.sockets.on("connection", function(socket) {
      socket.on('competition_view_correction', function(data){
          var socket_id = data.socket_id;
          delete data.socket_id;
-         console.log("competition_view_correction_to_ui:", data, socket_id);
          io_redis.to(socket_id).emit("competition_view_correction_to_ui", data);
      });
 
@@ -357,7 +356,6 @@ io.sockets.on("connection", function(socket) {
      socket.on('marketing_dependency_call', function(data){
          var socket_id = data.socket_id;
          delete data.socket_id;
-         console.log("marketinf dependency call:", socket_id)
          io_redis.to(socket_id).emit("marketing_dependency_data_to_ui", data);
      });
 
@@ -408,7 +406,6 @@ io.sockets.on("connection", function(socket) {
          socket_id = data.sId;
          delete data.sId;
          io_redis.to(socket_id).emit("tata_profile_socket_to_ui", data);
-         console.log("got socket call to download person ppt..");
          if (data && data.profile_data && data.profile_data.name) {
              // console.log(data.profile_data);
              //MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {

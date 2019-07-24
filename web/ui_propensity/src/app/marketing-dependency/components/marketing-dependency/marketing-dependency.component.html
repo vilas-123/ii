@@ -31,13 +31,13 @@
 
     <!-------------------------Div for chart---------------------------------------->
     <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-    id="custom-padd" style="height:450px;">
+    id="custom-padd" style="height:420px;">
       <div class="ui in segment h-100 white-bg full-bg"  style="position: relative;" id="canvas_div" [ngClass]="{loading: showLoader}">
 
         <a class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank" (click)="downloadExcel($event)">
           <i class="download icon"></i>
         </a>
-        
+
         <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;" (click)="closeChart();">&times;</div>
 
         <div class="w-100 pull-left" id="custom-padd" style="width: 50%;"><div class="card-header color-black head-common-padd" style="padding-bottom:0px !important"><span class="color-light-red">Top Account View</span></div></div>

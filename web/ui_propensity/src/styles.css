@@ -4633,7 +4633,7 @@ input[type=radio]:checked.rarioInput + label {
 html,
 body {
     height: 100%;
-    /* overflow: hidden; */
+    overflow: auto;
 }
 
 /* body { margin: 0; font-family: 'Roboto', sans-serif; } */
@@ -4734,6 +4734,10 @@ modal .modal-background {
 
 .marketing-view-select.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value{
   z-index: 9;
+}
+
+.container{
+  height: auto;
 }
 
 /****** Excel File Upload Design CODE ******/

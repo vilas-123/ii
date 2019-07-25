@@ -6,7 +6,6 @@ import redis
 import itertools
 import traceback
 import pandas as pd
-from tqdm import tqdm
 from copy import deepcopy
 from itertools import islice
 from datetime import datetime
@@ -14,14 +13,14 @@ from pymongo import MongoClient
 from unidecode import unidecode
 from gearman import GearmanWorker
 from socketIO_client import SocketIO
-from common.logger_config import init_logger
+from common.logger import Logger
 from collections import OrderedDict, defaultdict
 from opportunity.opportunity_worker import Opportunity
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class MarketingWorker(object):
     def __init__(self):
-        self.logger = init_logger()
+        self.logger = Logger.init_logger(self.__class__.__name__)
         self.opportunity_obj = Opportunity()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         self.prefix_name, self.redis_ttl = "campaign_intelligence_center", 86400
@@ -30,7 +29,7 @@ class MarketingWorker(object):
         #     self.product_name = dict(map(lambda x:(x["sfdc_product_name"], x["icp_product_name"]),json.load(product_name)))
         with open("./propensity/data/sfdc_products_mapped_to_icp_5_july.json", "r") as f:
             product_mapping = json.load(f)
-            self.sfdc_to_icp_products_mapping = {i["SFDC Product Name"]:i for i in product_mapping}
+            self.sfdc_to_icp_products_mapping = {i["SFDC Product Name"].strip().lower():i for i in product_mapping}
         with open("./campaign_builder/filter_data.json", "r") as f:
             self.filter_data = json.load(f)
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
@@ -134,30 +133,52 @@ class MarketingWorker(object):
                         "account_id":"$AccountId",
                         "product_name":"$Products_Services__r.records.Product_Type__c"
                         },
-                    "deals": {"$push":"$$ROOT"}
-                    }
-                },
+                    "deals": {"$push":"$$ROOT"},
+                    "deals_ids":{"$addToSet":"$$ROOT.Id"}
+                    }},
                 {"$addFields":{
-                    "past_success_in_the_product?": {
+                    "closed_won": {
                         "$filter": {
                             "input": "$deals",
                             "as": "deals",
                             "cond": {"$in": ["$$deals.StageName", self.stage_mapping['closed won']]}
                             }},
-                    "related_opportunity_in_the_pipeline?": {
+                    "opportunity_in_the_pipeline": {
                         "$filter": {
                             "input": "$deals",
                             "as": "deals",
                             "cond": {"$in": ["$$deals.StageName", self.stage_mapping['opportunities in pipelines']]}
-                            }}}
-                },
+                            }},
+                    "closed_dropped": {
+                        "$filter": {
+                            "input": "$deals",
+                            "as": "deals",
+                            "cond": {"$in": ["$$deals.StageName", self.stage_mapping['closed dropped']]}
+                            }},
+                    "closed_duplicate": {
+                        "$filter": {
+                            "input": "$deals",
+                            "as": "deals",
+                            "cond": {"$in": ["$$deals.StageName", self.stage_mapping['closed duplicate']]}
+                            }}
+                    }},
+                {"$addFields":{
+                    "deals_info":{
+                        "all":"$deals_ids",
+                        "closed_won":{"$ifNull":["$closed_won.Id",[]]},
+                        "opportunity_in_the_pipeline":{"$ifNull":["$opportunity_in_the_pipeline.Id",[]]},
+                        "closed_dropped":{"$ifNull":["$closed_dropped.Id",[]]},
+                        "closed_duplicate":{"$ifNull":["$closed_duplicate.Id",[]]}
+                        }
+                    }},
                 {"$project":{
                     "_id":0,
+                    "deals_info":1,
                     "sfdc_id": "$_id.account_id",
                     "product_name": "$_id.product_name",
-                    "past_success_in_the_product?":{"$cond":{'if':{"$gte": [{"$size":"$past_success_in_the_product?"}, 1]}, 'then':"yes", "else": "no"}},
-                    "related_opportunity_in_the_pipeline?":{"$cond":{"if":{"$gte": [{"$size":"$related_opportunity_in_the_pipeline?"}, 1]}, "then":"yes", "else": "no"}},
-                   }}
+                    "past_success_in_the_product?":{"$cond":{'if':{"$gte": [{"$size":"$closed_won"}, 1]}, 'then':"yes", "else": "no"}},
+                    "related_opportunity_in_the_pipeline?":{"$cond":{"if":{"$gte": [{"$size":"$opportunity_in_the_pipeline"}, 1]}, "then":"yes", "else": "no"}},
+                    }}
                 ],allowDiskUse=True))
         except Exception as e:
             self.logger.error("Error in getSFDeals: {0}\n{1}".format(traceback.format_exc(),e))
@@ -170,7 +191,7 @@ class MarketingWorker(object):
                 if d['product_name']:
                     sfdeals_product_name = d['product_name']
                     segment = account_segment_mapping[d["sfdc_id"]]
-                    updated_product_name = self.sfdc_to_icp_products_mapping.get(sfdeals_product_name,{}).get(segment,"")
+                    updated_product_name = self.sfdc_to_icp_products_mapping.get(sfdeals_product_name.strip().lower(),{}).get(segment,"")
                     d['sfdeals_product_name'] = sfdeals_product_name
                     d['product_name'] = updated_product_name
                     if not updated_product_name: temp.append(sfdeals_product_name)
@@ -181,11 +202,22 @@ class MarketingWorker(object):
                 if x[1]:
                     grouped_list = list(y)
                     temp = {k:"yes" if any([True if each[k].lower() == 'yes' else False for each in grouped_list]) else "no" for k in ["past_success_in_the_product?","related_opportunity_in_the_pipeline?"]}
+
+                    sfdc_product_names, deals_info_list = zip(*map(lambda x:(x["sfdeals_product_name"], x["deals_info"]), grouped_list))
+                    temp["sfdc_product_names"] = list(set(sfdc_product_names))
+                    temp["deals_info"] = self.add_deals_info(deals_info_list)
                     temp["product_name"], temp["sfdc_id"], temp["sfdeals"] = x[1],x[0], grouped_list
                     grouped_sfdeals.append(temp)
         except Exception as e:
             self.logger.error("Error in process_deals_data: {0}\n{1}".format(traceback.format_exc(),e))
         return grouped_sfdeals
+
+    def add_deals_info(self, data_list):
+        deals_info = {}
+        for each in data_list:
+            for k,v in each.items(): deals_info.setdefault(k,[]).extend(v)
+        deals_info = {k:list(set(v)) for k,v in deals_info.items()}
+        return deals_info
 
     def add_mapped_segment(self,icp_fitment_data):
         new_icp_fitment_data = []
@@ -234,6 +266,8 @@ class MarketingWorker(object):
                 elif set(["icp_rating"]) <= set(i.keys()):
                     i["past_success_in_the_product?"] = "no"
                     i["related_opportunity_in_the_pipeline?"] = "no"
+                    i["sfdc_product_names"] = []
+                    i["deals_info"] = {}
                     final_data.append(i)
 
             final_data = self.add_sfdc_fields(final_data)
@@ -540,6 +574,9 @@ class MarketingWorker(object):
                     accounts_data = self.process_accounts_data(accounts_data)
                     marketing_view_data["excel_path"] = self.export_excel(socket_id, accounts_data, section)
 
+                # self.get_product_insights(accounts_data, box_values)
+                # self.tactict_section(box_values, key_to_save)
+
             elif section == "contacts":
                 self.logger.info("in Contact section")
                 unique_account_ids = self.get_account_ids_contacts(box_values, key_to_save)
@@ -582,33 +619,79 @@ class MarketingWorker(object):
         print "----"*30
         return json.dumps({})
 
+    def get_product_insights(self, accounts_data, box_values):
+        highest_ratings = sorted(box_values, key=lambda x:(x["icp_rating"], x["engagment_rating"]), reverse=True)[0]
+        max_icp, max_engagement = str(highest_ratings["icp_rating"]), str(highest_ratings["engagment_rating"])
+        accounts_data = filter(lambda x:x["deals_info"] and x["icp_rating"] == max_icp and x["engagment_rating"] == max_engagement, accounts_data)
+        insights_dict = {}
+        top_accounts = {}
+        for each in accounts_data:
+            top_accounts.setdefault(each["industry"],[]).append(each)
+
+        for product_name, info in top_accounts.items():
+            data_list = list(info)
+            deals_info = {}
+            total_count = 0
+
+            opp_types = ["closed_won","closed_duplicate","closed_dropped","opportunity_in_the_pipeline"]
+            for each in data_list:
+                total_count += len(each["deals_info"].get("all",[]))
+                for k in opp_types:
+                    deals_info.setdefault(k,0)
+                    deals_info[k] += len(each["deals_info"].get(k,[]))
+            for k in opp_types:
+                deals_info[k] = round((deals_info[k] / float(total_count)) * 100, 2)
+            deals_info["total_count"] = total_count
+            insights_dict[product_name] = deals_info
+        pprint(insights_dict)
+        products_list = map(lambda x:x[0],sorted(insights_dict.items(), key=lambda x:(x[1]["opportunity_in_the_pipeline"], -x[1]["total_count"], -x[1]["closed_won"])))
+        print "###===>", ", ".join(products_list[:2]) + " are some highligheted products"
+
     def tactict_section(self, box_values, key_to_save):
-        #########  tactic section ########## NEED TO MOVE THIS SECTION FROM HERE
         if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
         accounts_data = self.accountsView(key_to_save, box_values)
         account_mapping_dict = {x["sfdc_id"]: x["sfdc_name"] for x in accounts_data}
-
-        campaign_docs = [dict(item, account_name=account_mapping_dict[item["account_id"]]) for item in campaign_docs]
-        campaign_names, account_names = zip(*map(lambda x:(x["campaign_name"],x["account_name"]), campaign_docs))
-        campaign_names, account_names = set(campaign_names), set(account_names)
-        status_docs = list(self.marketing_touch_collection.aggregate([
-            {"$match":{
-                "Campaign Name":{"$in":list(campaign_names)},
-                "Account Name":{"$in":list(account_names)}
+        mongo_docs = list(self.sfdc_db["reached_touched"].aggregate([
+            {"$match":{"Account Name":{"$in":account_mapping_dict.values()}}},
+            {"$group":{
+                "_id":"$Tactic Type",
+                "campaigns":{"$push":"$$ROOT"}
+                }},
+            {"$addFields":{
+                "reached":{
+                    "$filter": {
+                        "input": "$campaigns",
+                        "as": "campaigns",
+                        "cond": {"$eq": ["$$campaigns.Reached/Touched", "Reached"]}
+                        }},
+                "touched":{
+                    "$filter": {
+                        "input": "$campaigns",
+                        "as": "campaigns",
+                        "cond": {"$eq": ["$$campaigns.Reached/Touched", "Touched"]}
+                        }}
                 }},
             {"$project":{
                 "_id":0,
-                "campaign_name": "$Campaign Name",
-                "account_name": "$Account Name",
-                "status":"$Status"
-                }}
+                "tactic":"$_id",
+                "reached_count":{"$size":"$reached"},
+                "touched_count":{"$size":"$touched"}
+                }},
+            {"$sort":{"tactic":1}}
             ]))
-        campaign_data = self.merge_dict_lists(["campaign_name","account_name"], campaign_docs, status_docs).values()
-        campaign_data = filter(lambda x: all(map(lambda y:y in x, ["account_id","campaign_id","status","category"])),campaign_data)
-
-        tactic_dict = {}
-        for each in campaign_data:
-            tactic_dict.setdefault(each["category"],[]).append(each)
+        tactic_dist = {}
+        for each in mongo_docs:
+            total_count = float(each["reached_count"] + each["touched_count"])
+            tactic_dist[each["tactic"]] = {
+                "total_count": int(total_count),
+                "reached_count": each["reached_count"],
+                "touched_count": each["touched_count"],
+                "reached_percent": round((each["reached_count"] / total_count) * 100),
+                "touched_percent": round((each["touched_count"] / total_count) * 100)
+                }
+        best_tactic = sorted(tactic_dist.items(), key=lambda x:(x[1]["reached_percent"],x[1]["total_count"]), reverse=True)[0][0]
+        insight = "{} has worked best for the accounts you have selected".format(best_tactic)
+        print "--"
 
     def modify_selected_filters(self, selected_filters, filter_options, section):
         # ordered_keys = sum(map(lambda x:x["filter_keys"], self.filter_data[section]["filter_section"]),[])
@@ -695,6 +778,4 @@ class MarketingWorker(object):
 if __name__ == '__main__':
     obj = MarketingWorker()
     obj.logger.info("Waiting for call...")
-    # json_data = {"username": "sanjeev", "uId": "dCa_4hViE4GVWN9FAAAL", "section": "accounts", "userId": 4, "filters": {}, "email": "sanjeev.nair2@tatacommunications.com"}
-    # obj.main(json_data)
     obj.gm_worker.work()

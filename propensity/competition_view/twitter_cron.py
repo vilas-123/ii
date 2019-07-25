@@ -3,13 +3,14 @@ import json
 import tweepy
 import traceback
 from pytz import UTC
-from tqdm import tqdm
+from common.logger import Logger
 from pymongo import MongoClient, ASCENDING, DESCENDING
 from dateutil.parser import parse
 
 class TwitterCron():
 
     def __init__(self):
+        self.logger = Logger.init_logger(self.__class__.__name__)
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = mongo_conn["tata_sfdc_data"]
         self.twitter_collection = self.sfdc_db["competition_tweets"]
@@ -26,14 +27,14 @@ class TwitterCron():
     def main(self):
         tracking_handles = sum(self.twitter_handles.values(),[])
         try:
-            for screen_name in tqdm(tracking_handles, ncols=90, desc="Tracking Accounts: "):
+            for screen_name in tracking_handles:
                 self.extract_tweets(screen_name)
         except Exception as e:
-            print "Error in main:\n", traceback.format_exc(), e
+            self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
 
     def extract_tweets(self, screen_name, thres_date=""):
         try:
-            print "\nExtracting Tweets: ", screen_name
+            self.logger.info("Extracting Tweets: " + screen_name)
             user_info = self.get_user_info(screen_name)
             if user_info:
                 args_dict = dict(screen_name=screen_name, tweet_mode="extended")
@@ -41,21 +42,21 @@ class TwitterCron():
                 if recent_tweets:
                     args_dict["since_id"] = int(recent_tweets[0]["id"])
 
-                print "    Recent Tweets: ", self.get_user_timeline(screen_name, args_dict, thres_date)
+                self.logger.info("Recent Tweets: " + str(self.get_user_timeline(screen_name, args_dict, thres_date)))
 
                 oldest_tweets = list(self.twitter_collection.find({"user.id_str": user_info["id_str"]}).sort([("tweet_date", ASCENDING)]).limit(1))
                 if oldest_tweets:
                     args_dict["max_id"] = int(oldest_tweets[0]["id"])
                     if "since_id" in args_dict: del args_dict["since_id"]
 
-                print "    Older Tweets: ", self.get_user_timeline(screen_name, args_dict, thres_date)
-            print "------"*15
+                self.logger.info("Older Tweets: " + str(self.get_user_timeline(screen_name, args_dict, thres_date)))
+            self.logger.info("------"*15)
         except Exception as e:
-            print "Error in extract_tweets:\n", traceback.format_exc(), e
+            self.logger.error("Error in extract_tweets:{0}\n{1}".format(traceback.format_exc(),e))
 
     def get_user_timeline(self, screen_name, args_dict, thres_date):
         count = 0
-        for status in tqdm(tweepy.Cursor(self.api.user_timeline, **args_dict).items(), ncols=80):
+        for status in tweepy.Cursor(self.api.user_timeline, **args_dict).items():
             status_data = self.process_status(status)
             self.twitter_collection.update({"id":status_data["id"]}, status_data, upsert=True)
             count +=1
@@ -69,7 +70,7 @@ class TwitterCron():
             response = self.api.get_user(screen_name)
             user_info = response._json
         except Exception as e:
-            print "Handled Error: ", e, screen_name
+            self.logger.warning("Handled Error: {0} :{1}".format(e,screen_name))
         return user_info
 
     def process_status(self, status):

@@ -193,7 +193,7 @@ class Helper(object):
         prod_dict["stages"] = each_correct_proj.get("stages",[])
         prod_dict["selected_stage"],prod_dict["sfdc_score"] = self.get_stage_and_rating(each_correct_proj.get("stages",[]))
         prod_dict["projection_score"], prod_dict["projection_fy_20"] = self.get_projection_score(each_correct_proj["correct_projection_name"],projection_products)
-        prod_dict["icp_fitment"] = self.get_icp_fitment_score(each_correct_proj.get("sfdc_product_name",[]),each_correct_proj["correct_projection_name"],account,diary)
+        prod_dict["icp_fitment"],prod_dict['intent_status'] = self.get_icp_fitment_score(each_correct_proj.get("sfdc_product_name",[]),each_correct_proj["correct_projection_name"],account,diary)
         prod_dict["icp_fit_and_sfdc_score"] = prod_dict["icp_fitment"] * prod_dict["sfdc_score"]
         prod_dict["icp_fit_and_projection"] = prod_dict["icp_fitment"] * prod_dict["projection_score"]
         return prod_dict
@@ -328,28 +328,51 @@ class Helper(object):
                 print traceback.format_exc()
         dump_status = True
         return dump_status
+    
+    def sort_intent_status(self,intent_status_list):
+        intent_status = 'Unestablished'
+        re_priority_intent= [
+                'Unestablished',
+                'Researching (Low)',
+                'Researching (High)',
+                'Qualifying (Low)',
+                'Qualifying (High)',
+                'Engaging (Low)',
+                'Engaging (High)',
+                'Focusing (Low)',
+                'Focusing (High)'
+            ]
+        try:
+            intent_status_ = []
+            if intent_status_list : intent_status_ = sorted(intent_status_list,key=lambda x: (re_priority_intent.index(x)), reverse=True)
+            if intent_status_: intent_status =  intent_status_[0]
+        except Exception as e:
+            print traceback.format_exc(),e
+        return intent_status
 
     def get_final_score_calculations(self,company_data):
-       region_name,product_name = [],[]
-       all_region_products = []
-       sum_icp_fit_and_sfdc = 0
-       sum_icp_fit_and_projection = 0
-       no_of_4 = 0
-       for region_dict in company_data["data"]:
-           all_region_products.extend(region_dict["products"])
-           region_name.append(region_dict['opp_owner_region'])
-       for each_product in all_region_products:
-           product_name.append(each_product['correct_projection_name'])  
-           sum_icp_fit_and_sfdc += each_product["icp_fit_and_sfdc_score"]
-           sum_icp_fit_and_projection += each_product["icp_fit_and_projection"]
-           if each_product["sfdc_score"] == 4: no_of_4 += 1
-       company_data["final_score"] = sum_icp_fit_and_sfdc/float(sum_icp_fit_and_projection) if float(sum_icp_fit_and_projection)  else 0
-       company_data["sum_icp_fitment_and_sfdc_score"] = sum_icp_fit_and_sfdc
-       company_data["products_with_icp_and_projection"] = sum_icp_fit_and_projection
-       company_data["no_of_4"] = no_of_4
-       company_data["region_name"] = list(set(region_name))
-       company_data["product_name"] = list(set(product_name))
-       return company_data
+        region_name,product_name = [],[]
+        all_region_products,intent_status = [],[]
+        sum_icp_fit_and_sfdc = 0
+        sum_icp_fit_and_projection = 0
+        no_of_4 = 0
+        for region_dict in company_data["data"]:
+            all_region_products.extend(region_dict["products"])
+            region_name.append(region_dict['opp_owner_region'])
+        for each_product in all_region_products:
+            product_name.append(each_product['correct_projection_name'])  
+            sum_icp_fit_and_sfdc += each_product["icp_fit_and_sfdc_score"]
+            sum_icp_fit_and_projection += each_product["icp_fit_and_projection"]
+            intent_status.append(each_product["intent_status"])
+            if each_product["sfdc_score"] == 4: no_of_4 += 1
+        company_data["final_score"] = sum_icp_fit_and_sfdc/float(sum_icp_fit_and_projection) if float(sum_icp_fit_and_projection)  else 0
+        company_data["sum_icp_fitment_and_sfdc_score"] = sum_icp_fit_and_sfdc
+        company_data["products_with_icp_and_projection"] = sum_icp_fit_and_projection
+        company_data["no_of_4"] = no_of_4
+        company_data["region_name"] = list(set(region_name))
+        company_data["product_name"] = list(set(product_name))
+        company_data['intent_status'] = self.sort_intent_status(intent_status)
+        return company_data
 
     def get_icp_fitment_score(self,sfdc_product_name_list,correct_projection_name,account,diary):
         sfdc_product_name_dicts = []
@@ -376,6 +399,7 @@ class Helper(object):
         prior_product_name_list = []
         prior_product_name_list_icp_accounts = []
         non_icp_mapped_sfdc_products = []
+        product_intent_status = []
         for prior_product in sfdc_product_name_dicts:
             try:
                 for icp_account in diary["marketing_dependence_raw"][group_level_account_name]["icp_fitment_data"].values():
@@ -397,6 +421,7 @@ class Helper(object):
                                     icp_rating = 1 if product_dict["color"] == "green" else 0
                                 elif segment_to_pick in ['SP- Non Telco','Enterprise']:
                                     icp_rating = 1 if product_dict["icp_rating"] > 1 else 0
+                                product_intent_status.append(icp_account["score_sheet"][product].get('intent_status','Unestablished'))
                                 break
                         product_rating_list.append(icp_rating)
                     else:
@@ -406,7 +431,8 @@ class Helper(object):
                 print "Error in fitmentFromProjection",traceback.format_exc()
         if not prior_product_name_list: product_rating_list.append(1)
         if product_rating_list:final_icp_rating = max(product_rating_list)
-        return final_icp_rating
+        intent_status = self.sort_intent_status(product_intent_status)
+        return final_icp_rating,intent_status
 
     def fmtEmits(self,instant, response, job_type):
         data_to_send = {
@@ -450,6 +476,7 @@ class Helper(object):
                         'company_data.accounts':"$company_data.accounts",
                         'company_data.region_name':"$company_data.region_name",
                         'company_data.product_name':"$company_data.product_name",
+                        'company_data.intent_status':"$company_data.intent_status",
                         'company_data' : {
                              "data" :{
                                 "$filter": {
@@ -531,9 +558,11 @@ class Helper(object):
                 temp['y'] = round(record["company_data"]['final_score'], 4)
                 temp['r'] = round((record["company_data"]['radius'] if record["company_data"]['radius'] and record["company_data"]['radius'] > 1.5 else 1.5) * 2, 4)
                 temp['tooltip']['Account Name'] = record['group_level_account_name']
-                temp['tooltip']['No of 4\'s'] = record["company_data"]['no_of_4']
+                temp['tooltip']['No of "Not-Attempted" Opportunities'] = record["company_data"]['no_of_4']
                 temp['tooltip']['Marketing Dependency Index'] = round(record["company_data"]['final_score'], 4)
-                temp["tooltip"]["Projection Score"] = round(record["company_data"]['radius']*2, 4)
+                temp["tooltip"]["Projection Value ($M)"] = round(record["company_data"]['radius']*2, 4)
+                temp["tooltip"]["Intent Focus"] = record["company_data"]['intent_status']
+                # temp["tooltip"]["Health of the Account"] = self.get_account_health(record)
                 # temp["tooltip"]["Regions"] = record["company_data"]["region_name"]
                 # temp["tooltip"]["Products"] = record["company_data"]["product_name"]
                 temp["tooltip"]["account_details"] = {
@@ -601,6 +630,17 @@ class Helper(object):
             marketing_dependency_data["sheet_path"] = "../../" + sheet_path  ##VERY IMPORTANT
         except Exception:
             print traceback.format_exc()
+            
+    def get_account_health(self, account_data):
+        account_health_data = []
+        for each_data in account_data["company_data"]["data"]:
+            for product in each_data["products"]:
+                temp_dict = OrderedDict()
+                temp_dict["Region"] = each_data["opp_owner_region"]
+                temp_dict["Projection Name"] = product["correct_projection_name"]
+                temp_dict["Opportunity Stage"] = product["selected_stage"] if product["selected_stage"] != "Ignore" else "Not Attempted"
+                account_health_data.append(temp_dict)
+        return account_health_data
 
 class MarketingDependence(Helper):
     def __init__(self):

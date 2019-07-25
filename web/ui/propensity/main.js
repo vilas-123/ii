@@ -13458,6 +13458,7 @@ var TwitterComponent = /** @class */ (function () {
         this.recent_tweets = [];
         this.resultDropdownValues = {};
         this.selectedFilters = {};
+        this.offset = 1;
         var data = {};
         data['section'] = this.currentSection;
         data['screen_name'] = this.twitterHandler;
@@ -13474,6 +13475,7 @@ var TwitterComponent = /** @class */ (function () {
         this.recent_tweets = [];
         this.resultDropdownValues = {};
         this.selectedFilters = {};
+        this.offset = 1;
         var data = {};
         data['section'] = this.currentSection;
         data['link'] = this.blogUrl;
@@ -13655,11 +13657,18 @@ var TwitterComponent = /** @class */ (function () {
                 this.showTableLoader = true;
                 // this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset});
                 var data = {};
-                data['section'] = this.currentSection;
-                data['screen_name'] = this.twitterHandler;
-                data['start_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.fromDate).format("DD/MM/YYYY");
-                data['end_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.toDate).format("DD/MM/YYYY");
-                data['offset'] = this.offset;
+                if (this.currentSection == "twitter") {
+                    data['section'] = this.currentSection;
+                    data['screen_name'] = this.twitterHandler;
+                    data['start_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.fromDate).format("DD/MM/YYYY");
+                    data['end_date'] = moment__WEBPACK_IMPORTED_MODULE_3__(this.toDate).format("DD/MM/YYYY");
+                    data['offset'] = this.offset;
+                }
+                else if (this.currentSection == "blog") {
+                    data['section'] = this.currentSection;
+                    data['link'] = this.blogUrl;
+                    data['offset'] = this.offset;
+                }
                 this.twitterService.sendOptionRequest(data);
                 this.offset++;
                 //
@@ -13668,7 +13677,7 @@ var TwitterComponent = /** @class */ (function () {
                 this.showTableLoader = false;
             }
             //
-            // this.getTweets(true);
+            this.getTweets(true);
             this.showTableLoader = false;
             // console.log("on end")
         }
@@ -13682,6 +13691,7 @@ var TwitterComponent = /** @class */ (function () {
     };
     //delete tweets after confirm
     TwitterComponent.prototype.confirmDelete = function () {
+        var _this = this;
         this.deleteTweetPopup = false;
         var deleteArr = [];
         if (!this.common.isEmpty(this.recent_tweets_checkboxes)) {
@@ -13695,10 +13705,16 @@ var TwitterComponent = /** @class */ (function () {
                     deleteArr.push(this.recent_tweets[index].id);
                 }
             }
-            //remove from recent tweets
-            for (var key in this.recent_tweets_checkboxes) {
-                var index = parseInt(key);
-                this.recent_tweets.splice(index, 1);
+            //remove deleted tweets
+            var keysArr_1 = Object.keys(this.recent_tweets_checkboxes);
+            var tweets = Object.assign([], this.recent_tweets);
+            this.recent_tweets = [];
+            if (!this.common.isEmpty(tweets)) {
+                tweets.forEach(function (element, i) {
+                    if (keysArr_1.indexOf(i.toString()) == -1) {
+                        _this.recent_tweets.push(element);
+                    }
+                });
             }
             //call delete
             var data = {};
@@ -14046,9 +14062,9 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    ws_url: "https://asmiuat.com" // asmiuat path
+    // ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
-    // ws_url: "http://13.235.84.107:8054" // staging path
+    ws_url: "https://tatastaging.lightinfosys.com" // staging path
     // ws_url: "http://192.168.1.186:8054" // shashank path
     // ws_url: "http://192.168.1.147:8054" // vir path 
     // ws_url: "http://localhost:8054"

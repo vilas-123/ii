@@ -109,6 +109,7 @@ export class TwitterComponent implements OnInit {
     this.recent_tweets = [];
     this.resultDropdownValues = {};
     this.selectedFilters = {};
+    this.offset = 1;
     let data = {};
     data['section'] = this.currentSection;
     data['screen_name'] = this.twitterHandler;
@@ -127,6 +128,7 @@ export class TwitterComponent implements OnInit {
     this.recent_tweets = [];
     this.resultDropdownValues = {};
     this.selectedFilters = {};
+    this.offset = 1;
     let data = {};
     data['section'] = this.currentSection;
     data['link'] = this.blogUrl;
@@ -159,7 +161,6 @@ export class TwitterComponent implements OnInit {
               })
             }
           }
-
           this.totalCount = msg.total_count;
         }
 
@@ -345,11 +346,18 @@ export class TwitterComponent implements OnInit {
         // this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset});
 
         let data = {};
-        data['section'] = this.currentSection;
-        data['screen_name'] = this.twitterHandler;
-        data['start_date'] = moment(this.fromDate).format("DD/MM/YYYY");
-        data['end_date'] = moment(this.toDate).format("DD/MM/YYYY");
-        data['offset'] = this.offset;
+        if(this.currentSection == "twitter"){
+          data['section'] = this.currentSection;
+          data['screen_name'] = this.twitterHandler;
+          data['start_date'] = moment(this.fromDate).format("DD/MM/YYYY");
+          data['end_date'] = moment(this.toDate).format("DD/MM/YYYY");
+          data['offset'] = this.offset;
+        } else if(this.currentSection == "blog"){
+          data['section'] = this.currentSection;
+          data['link'] = this.blogUrl;
+          data['offset'] = this.offset;
+        }
+
         this.twitterService.sendOptionRequest(data);
 
         this.offset++;
@@ -358,7 +366,7 @@ export class TwitterComponent implements OnInit {
         this.showTableLoader = false;
       }
       //
-      // this.getTweets(true);
+      this.getTweets(true);
       this.showTableLoader = false;
       // console.log("on end")
 
@@ -388,10 +396,17 @@ export class TwitterComponent implements OnInit {
 
       }
 
-      //remove from recent tweets
-      for(let key in this.recent_tweets_checkboxes){
-        let index = parseInt(key);
-        this.recent_tweets.splice(index, 1);
+      //remove deleted tweets
+      let keysArr = Object.keys(this.recent_tweets_checkboxes)
+      let tweets = Object.assign([],this.recent_tweets);
+      this.recent_tweets = [];
+      if(!this.common.isEmpty(tweets)){
+        tweets.forEach((element, i) => {
+          if(keysArr.indexOf(i.toString()) == -1){
+            this.recent_tweets.push(element);
+          }
+
+        })
       }
 
       //call delete

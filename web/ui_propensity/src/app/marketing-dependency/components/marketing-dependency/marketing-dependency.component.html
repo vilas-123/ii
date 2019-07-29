@@ -49,8 +49,8 @@
         <div style="height: 90%; width: 30%;margin-top: 20px;" class="pull-left">
           <table class="ui celled table">
             <tbody>
-              <tr *ngFor="let item of tooltipData | keyvalue">
-                <td *ngIf="item.key != 'account_details'"><h5>{{item.key | titlecase}}</h5></td>
+              <tr *ngFor="let item of tooltipData | keyvalue : returnZero">
+                <td *ngIf="item.key != 'account_details'"><h5>{{item.key}}</h5></td>
                 <td *ngIf="item.key != 'account_details'">{{item.value}}</td>
               </tr>
             </tbody>

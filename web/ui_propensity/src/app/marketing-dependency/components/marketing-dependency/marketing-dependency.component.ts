@@ -566,4 +566,8 @@ export class MarketingDependencyComponent implements OnInit {
           }
         });
   }
+
+  returnZero(){
+    return 0;
+  }
 }

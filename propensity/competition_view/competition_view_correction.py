@@ -131,7 +131,7 @@ class CompetitionViewCorrection():
                 offset = json_data.get("offset",0)
                 filtered_paras = self.sampling(para_list, view_limit, offset)
                 data_dict["recent_tweets"] = self.classify_data_list(filtered_paras, json_data)
-                data_dict["total_count"] = len(filtered_paras)
+                data_dict["total_count"] = len(para_list)
                 data_dict["limit"] = view_limit
                 data_dict["classification_values"] = {
                     "primary_theme": ["testimony","business","technology"],

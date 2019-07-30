@@ -88,3 +88,7 @@
 .filter-buttons{
   margin-right: 10px;
 }
+
+.count-number{
+  cursor: pointer;
+}

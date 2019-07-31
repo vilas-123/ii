@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 import { Router } from '@angular/router';
+import { ModalService } from '../../../shared/services/modal-service/modal.service';
 
 @Component({
   selector: 'app-marketing-view',
@@ -32,9 +33,8 @@ export class MarketingViewComponent implements OnInit {
   chartData: any;
   all_product_names = [];
   showChart = true;
-  showAccountsTable = true;
+  showAccountsTable = false;
   accountsData: any = [];
-  totalAccounts = 0;
   headings: any=[];
   file_link = "";
   buttons = <any>[];
@@ -69,15 +69,26 @@ export class MarketingViewComponent implements OnInit {
   disablePrevArrow = false;
   recordCount = 0;
   recordOffset = 0;
+  stepCount = 0;
+  sendBack = false;
 
-  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router) { }
+  //variables for steps
+  stepArr: any = [];
+  stepClassArr: any = [];
+  stepClassObj: any = {};
+  section = "accounts";
+
+
+  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService) { }
 
   ngOnInit() {
+    this.stepCount = 0;
     this.totalContactAccounts = 0;
     this.totalContacts = 0;
     this.showCount = true;
     this.filtericon = 'assets/images/filter-icon.svg';
     this.sendTrackStatus();
+    this.resetSteps()
     this.getMarketingData(this.selectedFilters);
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -101,12 +112,52 @@ export class MarketingViewComponent implements OnInit {
     this.opService.saveTrcking(data);
   }
 
+  //get accounts data for modal
+  getAccountsData(){
+    this.common.accountsTableLoader = true;
+    this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": this.selectedFilters, "section": "accounts", "offset": this.recordOffset, "table_view": true});
+    // this.router.navigate(['/export-contacts'])
+
+    if(this.getMarketingSubscription){
+      this.getMarketingSubscription.unsubscribe();
+    }
+    // console.log("rrrrr1", this.checkRatingArr);
+    this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
+      (msg: any)  => {
+        if(!this.common.isEmpty(msg)){
+          msg['is_multiple'] = false;
+          msg['show_accounts'] = true;
+          this.common.accountsTableLoader = false;
+          this.displayAccountsData(msg, true);
+        }
+      });
+  }
+
   //get marketing data
-  getMarketingData(filters= <any>{}){
+  getMarketingData(filters= <any>{}, clearFlag = false){
     this.setSelectedFilters();
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
-    this.marketingService.sendInit({"filters": newSelectedFilets, "section": "accounts", "offset": this.recordOffset});
-    console.log("selected filters", newSelectedFilets);
+
+    let sendData = {};
+    sendData['accounts_view'] = this.ratingArr;
+    sendData['filters'] = newSelectedFilets;
+    sendData['offset'] = this.recordOffset;
+    sendData['section'] = this.section;
+
+    if(this.stepCount <= 3){
+      sendData['step'] = this.stepCount;
+    }
+
+    if(clearFlag){
+      sendData['clear'] = true;
+    }
+
+
+    if(this.sendBack){
+      sendData['back'] = true;
+    }
+
+    this.marketingService.sendInit(sendData);
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();
     }
@@ -115,7 +166,7 @@ export class MarketingViewComponent implements OnInit {
         (msg: any)  => {
           console.log("msg111====>", msg);
           this.showMarketingLoader = false;
-          this.showAccountsTable = true;
+
           if(!this.common.isEmpty(msg)){
             this.marketingData = msg;//get data
             this.showCount = false;
@@ -146,7 +197,7 @@ export class MarketingViewComponent implements OnInit {
               this.filterSection = Object.assign([], this.marketingData.marketing_view_data.filter_section);
             }
 
-            //data for accounts table
+            //data for accounts table for modal
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.accounts_view) && !this.common.isEmpty(msg.marketing_view_data.accounts_view.accounts)){
               this.showTableLoader = false;
               this.headings = Object.keys(this.marketingData.marketing_view_data.accounts_view.accounts[0]);
@@ -156,6 +207,36 @@ export class MarketingViewComponent implements OnInit {
               this.createPagination();
             } else {
               this.showAccountsTable = false;
+            }
+
+            //data for top contacts
+            if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.contacts_view) && !this.common.isEmpty(this.marketingData.marketing_view_data.contacts_view.contacts)){
+              this.showChart = false;
+              this.showAccountsTable = true;
+
+              // if(this.pageNumber == 1){
+                this.showTableLoader = false;
+                // this.offset = 1;
+                this.accountsData = [];
+                this.accountsData = this.marketingData.marketing_view_data.contacts_view.contacts;
+                this.headings = Object.keys(this.accountsData[0]);
+
+                //create pagination
+                this.recordCount = this.marketingData.marketing_view_data.contacts_view.total_count;
+                this.recordLimit = this.marketingData.marketing_view_data.contacts_view.limit;
+                this.createPagination();
+
+              // } else {
+              //
+              //   let accounts = this.marketingData.marketing_view_data.contacts_view.contacts
+              //   if(!this.common.isEmpty(accounts)){
+              //     accounts.forEach(element => {
+              //       this.accountsData.push(element);
+              //     })
+              //   }
+              //
+              // }
+
             }
           }
         });
@@ -243,7 +324,6 @@ export class MarketingViewComponent implements OnInit {
 
   //create filters
   createFilters(data, selectedF){
-    console.log("gggg", selectedF)
     let filters = [];
     let cnt = 0;
 
@@ -295,8 +375,6 @@ export class MarketingViewComponent implements OnInit {
         }
       }
     }
-
-    console.log("helpoooo", this.filterList)
 
   }
 
@@ -413,17 +491,23 @@ export class MarketingViewComponent implements OnInit {
     }
   }
 
-  //show accounts table div
+  //show accounts table in modal div
   displayAccountsData(data, flag=true){
+
     // console.log("dataaaaaaaaaa", data);
     this.file_link = "";
     if(!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)){
-
       if(flag){
         this.showTableLoader = false;
         this.offset = 1;
         this.accountsData = [];
         this.accountsData = data.marketing_view_data.accounts_view.accounts;
+
+        //create pagination
+        this.recordCount = data.marketing_view_data.accounts_view.total_count;
+        this.recordLimit = data.marketing_view_data.accounts_view.limit;
+        this.createPagination();
+
       } else {
 
         let accounts = data.marketing_view_data.accounts_view.accounts
@@ -437,12 +521,12 @@ export class MarketingViewComponent implements OnInit {
 
       this.file_link = data.marketing_view_data.accounts_view.excel_path;
 
-      this.totalAccounts =  this.accountsData.length;
       this.headings = Object.keys(this.accountsData[0]);
 
       if(data.show_accounts){
-        this.showChart = false;
+        // this.showChart = false;
         this.showAccountsTable = true;
+        this.openModal('custom-modal-1');
       }
 
     }
@@ -461,22 +545,11 @@ export class MarketingViewComponent implements OnInit {
       this.ratingArr = [];
     }
 
-    //call for display account count
-    this.setSelectedFilters();
-    let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
-    this.marketingService.sendInit({"filters": newSelectedFilets, "accounts_view": this.ratingArr, "count_dist": true, "section": "accounts"});
-
-    this.showCount = true;
-
-    // if(!this.common.isEmpty(data)){
-    //   this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
-    // }
-    // console.log("ggggg", this.disableDownload, data.is_multiple);
   }
 
   //download excel
   downloadExcel(e){
-    this.showTableLoader = true;
+    this.common.accountsTableLoader = true;
     this.exportLoaderText = "Generating Excel.....";
     // if(!this.common.isEmpty(this.ratingArr)){
       this.setSelectedFilters();
@@ -491,7 +564,7 @@ export class MarketingViewComponent implements OnInit {
     this.getExcelSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
           if(!this.common.isEmpty(msg)){
-            this.showMarketingLoader = false;
+            this.common.accountsTableLoader = false;
             this.exportLoaderText = "";
             if(msg && msg.marketing_view_data && msg.marketing_view_data.excel_path){
               this.file_link = msg.marketing_view_data.excel_path;
@@ -505,6 +578,7 @@ export class MarketingViewComponent implements OnInit {
 
   //show chart div
   showChartData(event){
+    this.closeModal();
     event.preventDefault();
     this.showChart = true;
 
@@ -512,7 +586,6 @@ export class MarketingViewComponent implements OnInit {
     this.ratingArr = [];
     this.disableDownload = true;
 
-    console.log("rating arr", this.ratingArr);
   }
 
   //disable download
@@ -554,9 +627,8 @@ export class MarketingViewComponent implements OnInit {
     }
 
     this.showMarketingLoader = true;
-    this.getMarketingData(this.selectedFilters);
-
     this.showClearFilter = false;
+    this.getMarketingData(this.selectedFilters, true);
 
   }
 
@@ -595,9 +667,10 @@ export class MarketingViewComponent implements OnInit {
 
   //click on export contacts
   exportContacts(){
+
     this.common.selectedMatrixValue = this.ratingArr;
-    // this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": {}, "section": "contacts"});
-    this.router.navigate(['/export-contacts'])
+    this.getAccountsData();
+
   }
 
   checkOpen(e, parentIndex){
@@ -688,7 +761,7 @@ export class MarketingViewComponent implements OnInit {
   }
 
   //change page number
-  changePage(item,index ){
+  changePage(item,index){
     this.showTableLoader = true;
     index=parseInt(index);
     if(!this.common.isEmpty(this.paginationArray)){
@@ -704,7 +777,12 @@ export class MarketingViewComponent implements OnInit {
     this.pageNumber = item.name;
 
     this.recordOffset = (this.pageNumber == 1) ? 0 : this.pageNumber -1;
-    this.getMarketingData();
+    if(this.section == "accounts"){
+      this.getAccountsData();
+    } else if(this.section == "contacts"){
+      this.getMarketingData();
+    }
+
   }
 
   //set previous next
@@ -718,8 +796,12 @@ export class MarketingViewComponent implements OnInit {
     } else {
       this.recordOffset = (this.pageNumber == 1) ? 0 : (this.pageNumber -1 );
     }
-
-    this.getMarketingData();
+    // this.getAccountsData();
+    if(this.section == "accounts"){
+      this.getAccountsData();
+    } else if(this.section == "contacts"){
+      this.getMarketingData();
+    }
   }
 
   setPaginationSpan(){
@@ -744,6 +826,71 @@ export class MarketingViewComponent implements OnInit {
       }
     }
     return last_item;
+  }
+
+  //click on next button
+  goNext(){
+    this.showMarketingLoader = true;
+    this.sendBack = false;
+
+    if(this.stepCount < 3){
+      this.section = "accounts";
+    } else if(this.stepCount == 3){
+      this.section = "contacts";
+      this.resetPagination();
+      this.accountsData = [];
+      this.headings = [];
+    }
+    this.stepCount += 1;
+    this.getMarketingData();
+  }
+
+  //click on next button
+  goBack(){
+  this.showMarketingLoader = true;
+  this.sendBack = true;
+  this.stepCount -= 1;
+  this.getMarketingData();
+  }
+
+  //create steps
+  resetSteps(){
+    this.stepArr = ['1', '2', '3', '4'];
+    this.stepClassArr = ['steps', 'steps-1', 'relative', 'Unidentied-step'];
+    this.stepClassObj = {};
+    this.setDefaultClasses();
+  }
+
+  setDefaultClasses() {
+    let cnt = 0;
+    for (const step of this.stepArr) {
+      this.stepClassObj[cnt] = ['steps', 'relative', 'Unidentied-step'];
+      cnt++;
+    }
+  }
+
+  //open modal
+  openModal(id: string) {
+    this.modalService.open(id);
+  }
+
+  //close modal
+  closeModal(){
+
+    if(this.section == "contacts"){
+      this.showChart = false;
+      this.showAccountsTable = true;
+    } else if(this.section == "accounts"){
+      this.showChart = true;
+      this.showAccountsTable = false;
+    }
+
+    this.modalService.close('custom-modal-1');
+  }
+
+  //click on expand
+  expandView(){
+    this.openModal('custom-modal-1');
   }
 
 }

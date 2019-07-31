@@ -507,12 +507,6 @@ class MarketingWorker(object):
         match_condition.update(multiselect_query)
         return match_condition
 
-    def add_icp_engagement_cond(self, match_condition, box_values):
-        if box_values:
-            icp_engage_vals = map(lambda comb: dict(map(lambda x:(x[0],str(x[1])), comb.items())), box_values)
-            match_condition.update({"$or": icp_engage_vals})
-        return match_condition
-
     def handle_filters(self, json_data, default_yes_no_filters):
         input_filters = dict(default_yes_no_filters, **json_data.get("filters",{}))
         input_filters = dict(filter(lambda x:x[1], input_filters.items()))
@@ -534,7 +528,6 @@ class MarketingWorker(object):
         print json.dumps(json_data, indent=4)
         try:
             ############# prerequisite ################
-
             if "section" not in json_data:
                 self.logger.warning("section is missing in json_data")
                 json_data["section"] = "accounts"
@@ -547,17 +540,16 @@ class MarketingWorker(object):
             json_data = self.change_filter_keynames(json_data, True)
             json_data = self.get_stepwise_filters(json_data, key_to_save, section, step)
             box_values = json_data.get("accounts_view", {})
-            # section = "accounts"
+
             if section == "accounts":
                 self.logger.info("in Account section")
                 accounts_data = []
                 table_view = json_data.get("table_view", False)
                 if not table_view and not json_data.get("export", False):
                     self.logger.info("Account filter call")
-                    default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
+                    default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"] if step == 3 else {}
                     input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                     match_condition = self.get_match_query(input_filters, multiselect_filters, section)
-                    match_condition = self.add_icp_engagement_cond(match_condition, box_values)
 
                     filtered_results = list(self.campaign_builder_collection.aggregate([
                         {"$match": match_condition},
@@ -567,7 +559,7 @@ class MarketingWorker(object):
                     marketing_view_data["filters"] = self.update_account_filters(match_condition)
                     section_wise_info = []
                     all_account_ids = []
-                    filtered_results = self.change_icp_values(filtered_results)
+                    filtered_results = self.handle_grid_section(filtered_results, box_values)
                     for x,y in itertools.groupby(sorted(filtered_results,key=lambda x: (x['icp_rating'],x['engagment_rating'])),lambda x: (x['icp_rating'],x['engagment_rating'])):
                         section_accounts = list(y)
                         distinct_accounts = list(set(map(lambda x:x['sfdc_id'], section_accounts)))
@@ -583,10 +575,9 @@ class MarketingWorker(object):
 
                     self.storeData(section_wise_info, key_to_save)
                     marketing_view_data["account_counts"] = map(lambda secdata:dict(filter(lambda x:x[0] not in ["accounts"],secdata.items())), section_wise_info)
-                    selected_filters = dict(default_yes_no_filters, **input_filters)
-                    marketing_view_data["selected_filters"] = self.modify_selected_filters(selected_filters, marketing_view_data["filters"], section)
-                    marketing_view_data["propensity_grid_matrix"] = self.get_matrix_dim(section_wise_info)
                     marketing_view_data["filter_section"] = self.get_filter_section_keys(section, step)
+                    marketing_view_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, step)
+                    marketing_view_data["propensity_grid_matrix"] = self.get_matrix_dim(section_wise_info)
                     marketing_view_data["insights"] = self.get_prod_ind_insights(accounts_data, step)
                     marketing_view_data["count_dist"] = self.get_count_dist(accounts_data)
 
@@ -606,10 +597,35 @@ class MarketingWorker(object):
                         accounts_data = self.process_accounts_data(accounts_data)
                         marketing_view_data["excel_path"] = self.export_excel(socket_id, accounts_data, section)
 
-
             elif section == "tactics":
                 marketing_view_data = self.tactict_section(box_values, key_to_save)
-                print json.dumps(marketing_view_data, indent=4)
+
+            elif section == "campaigns":
+                campaign_type = "Digital Campaign"
+                if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
+                accounts_data = list(self.accountsView(key_to_save, box_values))
+
+                campaign_data = list(self.sfcampaigns_collection.aggregate([
+                    {"$match":{"Campain_Category__c":campaign_type, "CampaignMembers.records":{"$exists":True}}},
+                    {"$project":{
+                        "_id":0,
+                        "Name":1,
+                        "Product Portfolio":"$Product_Portfolio__c",
+                        "Audience Type":"$Audience__c",
+                        "No of Members":"$CampaignMembers.totalSize"
+                        }},
+                    {"$sort":{"No of Members":-1}}
+                    ]))
+                view_limit = 10
+                offset = json_data.get("offset",0)
+                marketing_view_data["campaigns_view"] = {
+                    "campaigns": self.sampling(campaign_data, view_limit, offset),
+                    "total_count": len(campaign_data),
+                    "limit": view_limit
+                    }
+                unique_account_ids = self.get_account_ids_contacts(box_values, key_to_save)
+                marketing_view_data["count_dist"] = self.get_count_dist(accounts_data)
+                marketing_view_data["selected_filters"] = self.filter_data[section]["default_yes_no_filters"]
 
             elif section == "contacts":
                 self.logger.info("in Contact section")
@@ -693,13 +709,17 @@ class MarketingWorker(object):
         tactic_dist = {}
         insight = ""
         try:
-            # if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
-            # accounts_data = self.accountsView(key_to_save, box_values)
-            accounts_data = list(self.campaign_builder_collection.find({}))
+            if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
+            accounts_data = self.accountsView(key_to_save, box_values)
 
+            campaign_categories = self.sfcampaigns_collection.distinct("Campain_Category__c")
             account_mapping_dict = {x["sfdc_id"]: x["sfdc_name"] for x in accounts_data}
+            match_condition = {
+                "Account Name":{"$in":account_mapping_dict.values()},
+                "Tactic Type":{"$in": campaign_categories}
+                }
             mongo_docs = list(self.sfdc_db["reached_touched"].aggregate([
-                {"$match":{"Account Name":{"$in":account_mapping_dict.values()}}},
+                {"$match": match_condition},
                 {"$group":{
                     "_id":"$Tactic Type",
                     "campaigns":{"$push":"$$ROOT"}
@@ -743,19 +763,15 @@ class MarketingWorker(object):
             tactic_data["filter_section"] = self.get_filter_section_keys("tactics", 0)
             tactic_data["tactics_view"] = tactic_dist
             tactic_data["count_dist"] = self.get_count_dist(accounts_data)
-            tactic_data["filters"] = {"tactic": self.sfdc_db["reached_touched"].distinct("Tactic Type")}
+            tactic_data["filters"] = {"tactic":filter(None,campaign_categories)}
         except Exception as e:
             self.logger.error("Error in tactict_section: {0}\n{1}".format(traceback.format_exc(), e))
         return tactic_data
 
-    def modify_selected_filters(self, selected_filters, filter_options, section):
-        # ordered_keys = sum(map(lambda x:x["filter_keys"], self.filter_data[section]["filter_section"]),[])
-        # selected_filters = OrderedDict(filter(lambda val:val[1] is not None,map(lambda k:(k, selected_filters.get(k)), ordered_keys)))
-        # for k,v in filter_options.items():
-        #     if isinstance(v,list) and len(v) == 1:
-        #         print k,v
-        #         selected_filters[k] = v
-
+    def modify_selected_filters(self, default_yes_no_filters, input_filters, section, step):
+        selected_filters = dict(default_yes_no_filters, **input_filters)
+        valid_keys = sum(map(lambda x:x["filter_keys"], self.filter_data[section]["filter_section"][step]),[]) + default_yes_no_filters.keys()
+        selected_filters = dict(filter(lambda x:x[0] in valid_keys, selected_filters.items()))
         selected_filters = OrderedDict(map(lambda x:(self.excel_field_name_map.get(x[0],x[0]),x[1]), selected_filters.items()))
         return selected_filters
 
@@ -803,7 +819,7 @@ class MarketingWorker(object):
             self.logger.error("Error in get_matrix_dim: {0}\n{1}".format(traceback.format_exc(),e))
         return matrix_dim
 
-    def change_icp_values(self, data):
+    def handle_grid_section(self, data, box_values):
         try:
             all_segments = set(map(lambda x:x["mapped_segment"], data))
             to_change_segments = set(["SP -Telco","MES"])
@@ -816,63 +832,65 @@ class MarketingWorker(object):
                 for each in data:
                     if each["mapped_segment"] in to_change_segments and each["icp_rating"] == '1':
                         each["icp_rating"] = '3'
+
+            if box_values:
+                data = filter(lambda x:dict(icp_rating=int(x["icp_rating"]), engagment_rating=int(x["engagment_rating"])) in box_values, data)
         except Exception as e:
-            self.logger.error("Error in change_icp_values\n" + traceback.format_exc() + e)
+            self.logger.error("Error in handle_grid_section\n" + traceback.format_exc() + e)
         return data
 
     def get_stepwise_filters(self, json_data, key_to_save, section, step):
         try:
-            step_filters = {}
-            selected_filters = {}
-            mongo_query = {
-                "email": json_data["email"],
-                "socket_id": json_data["uId"]
-                }
+            if section == "accounts":
+                box_values = json_data.get("accounts_view", {})
+                if section != "accounts": step = 0
 
-            section_steps = [("accounts",3),("tactics",1),("campaigns",1),("contacts",1)]
-            previous_sections = section_steps[:zip(*section_steps)[0].index(section)]
-            if previous_sections:
-                step = step + sum(zip(*previous_sections)[1]) + 1
-
-            mongo_filters = self.campaign_builder_filters.find_one(mongo_query)
-            mongo_filters = mongo_filters.get("filters",{}) if mongo_filters else {}
-            if mongo_filters and mongo_filters.get(str(step),{}):
-                step_filters = mongo_filters[str(step)]
-
-            if json_data.get("clear", False):
+                step_grids = []
                 step_filters = {}
+                step_filters = {}
+                selected_filters = {}
+                mongo_query = {
+                    "email": json_data["email"],
+                    "socket_id": json_data["uId"]
+                    }
 
-            if json_data.get("filters",{}):
-                step_filters = json_data["filters"]
+                section_steps = [("accounts",3),("tactics",1),("campaigns",1),("contacts",1)]
+                previous_sections = section_steps[:zip(*section_steps)[0].index(section)]
+                if previous_sections:
+                    step = step + sum(zip(*previous_sections)[1]) + 1
 
+                mongo_doc = self.campaign_builder_filters.find_one(mongo_query)
+                mongo_filters = mongo_doc.get("filters",{}) if mongo_doc else {}
+                mongo_grids = mongo_doc.get("grid_sections",{}) if mongo_doc else {}
 
-            # filters_key = key_to_save + "_" + "filters"
-            # if filters_key in self.redis_obj.keys():
-            #     selected_filters = self.getRedisData(filters_key)
+                if mongo_filters and mongo_filters.get(str(step),{}):
+                    step_filters = mongo_filters[str(step)]
+                if mongo_grids and mongo_grids.get(str(step),{}):
+                    step_grids = mongo_grids[str(step)]
 
-            # if json_data.get("clear", False) and section in selected_filters:
-            #     above_steps = filter(lambda st:st >= step, range(4))
-            #     remove_keys = sum(map(lambda x: sum(map(lambda sub: sub["filter_keys"], self.filter_data[section]["filter_section"][x]), []), above_steps),[])
-            #     selected_filters[section] = dict(filter(lambda x:x[0] not in remove_keys and x[1], selected_filters[section].items()))
-            #
-            # if json_data.get("filters",{}):
-            #     selected_filters.setdefault(section,{}).update(json_data["filters"])
-            #
-            # if json_data.get("back") and section in selected_filters:
-            #     below_steps = filter(lambda st:st <= step, range(4))
-            #     valid_filter_keys = sum(map(lambda x: sum(map(lambda sub: sub["filter_keys"], self.filter_data[section]["filter_section"][x]), []), below_steps),[])
-            #     selected_filters[section] = dict(filter(lambda x: x[0] in valid_filter_keys, selected_filters[section].items()))
+                if json_data.get("clear", False):
+                    step_filters = {}
 
-            # self.storeData(selected_filters, filters_key)
-            invalid_keys = sum(map(lambda y:y.keys(),dict(filter(lambda x:int(x[0]) != step, mongo_filters.items())).values()),[])
-            step_filters = dict(filter(lambda x:x[1] and x[0] not in invalid_keys, step_filters.items()))
-            previous_step_filters = dict(filter(lambda x:int(x[0]) < step, mongo_filters.items())).values()
-            for each in previous_step_filters:
-                selected_filters.update(each)
-            selected_filters.update(step_filters)
-            self.campaign_builder_filters.update(mongo_query,{"$set":{"filters.{}".format(step): step_filters}}, upsert=True)
-            json_data["filters"] = selected_filters
-            print "=====SELETE===>", selected_filters
+                if json_data.get("filters",{}) and not json_data.get("back", False):
+                    step_filters = json_data["filters"]
+
+                if not json_data.get("back", False) and not json_data.get("table_view", False):
+                    step_grids = box_values
+
+                invalid_keys = sum(map(lambda y:y.keys(),dict(filter(lambda x:int(x[0]) != step, mongo_filters.items())).values()),[])
+                step_filters = dict(filter(lambda x:x[1] and x[0] not in invalid_keys, step_filters.items()))
+                previous_step_filters = dict(filter(lambda x:int(x[0]) < step, mongo_filters.items())).values()
+                for each in previous_step_filters:
+                    selected_filters.update(each)
+                selected_filters.update(step_filters)
+
+                self.campaign_builder_filters.update(mongo_query,{"$set":{"filters.{}".format(step): step_filters}}, upsert=True)
+                self.campaign_builder_filters.update(mongo_query,{"$set":{"grid_sections.{}".format(step): step_grids}}, upsert=True)
+
+                json_data["filters"] = selected_filters
+                json_data["accounts_view"] = step_grids
+                print "=====SELETE===>", selected_filters
+                print "=====S--GRID ==>", step_grids
         except Exception as e:
             self.logger.error("Error in get_previous_filters: {0}\n{1}".format(traceback.format_exc(),e))
         return json_data

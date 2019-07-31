@@ -117,5 +117,13 @@
         }
       ]
     ]
+  },
+  "campaigns": {
+    "default_yes_no_filters": {
+      "Would you like to include or exclude contacts from ongoing or previous campaigns?": ""
+    },
+    "filter_section": [
+
+    ]
   }
 }

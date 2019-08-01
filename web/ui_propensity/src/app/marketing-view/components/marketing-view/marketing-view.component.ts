@@ -1000,18 +1000,17 @@ export class MarketingViewComponent implements OnInit {
     this.ratingArr = [];
 
     //change checked to uncheck checkbox
-    if(this.section == "accounts"){
-
-      this.showMarketingLoader = true;
-      this.chartData = {};
-
-      setTimeout (() => {
-        this.chartData = this.marketingData.marketing_view_data.account_counts;
-        this.chartData['flag'] = 'marketing_view';
-        this.showMarketingLoader = false;
-      }, 60);
-
-    }
+    // if(this.section == "accounts"){
+    //
+    //   this.showMarketingLoader = true;
+    //   this.chartData = {};
+    //   setTimeout (() => {
+    //     this.chartData = this.marketingData.marketing_view_data.account_counts;
+    //     this.chartData['flag'] = 'marketing_view';
+    //     this.showMarketingLoader = false;
+    //   }, 60);
+    //
+    // }
 
     this.modalService.close('custom-modal-1');
   }

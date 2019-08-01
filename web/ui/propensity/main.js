@@ -8156,19 +8156,20 @@ var MarketingViewComponent = /** @class */ (function () {
     };
     //close modal
     MarketingViewComponent.prototype.closeModal = function () {
-        var _this = this;
         this.showData();
         this.ratingArr = [];
         //change checked to uncheck checkbox
-        if (this.section == "accounts") {
-            this.showMarketingLoader = true;
-            this.chartData = {};
-            setTimeout(function () {
-                _this.chartData = _this.marketingData.marketing_view_data.account_counts;
-                _this.chartData['flag'] = 'marketing_view';
-                _this.showMarketingLoader = false;
-            }, 60);
-        }
+        // if(this.section == "accounts"){
+        //
+        //   this.showMarketingLoader = true;
+        //   this.chartData = {};
+        //   setTimeout (() => {
+        //     this.chartData = this.marketingData.marketing_view_data.account_counts;
+        //     this.chartData['flag'] = 'marketing_view';
+        //     this.showMarketingLoader = false;
+        //   }, 60);
+        //
+        // }
         this.modalService.close('custom-modal-1');
     };
     //close recommendation modal

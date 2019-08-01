@@ -25,38 +25,56 @@
       "related_opportunity_in_the_pipeline?": ""
     },
     "filter_section": [
-      {
-        "heading": "Do you want to shortlist the accounts for the campaign?",
-        "filter_keys": [
-          "Segment",
-          "RTM",
-          "Industry",
-          "Product Name"
-        ]
-      },
-      {
-        "heading": "Would you like to select target Region?",
-        "filter_keys": [
-          "HQ Country",
-          "HQ Region",
-          "AM Region",
-          "Opportunity Owner Region"
-        ]
-      },
-      {
-        "heading": "Would you like to select any of these segments for the campaign?",
-        "filter_keys": [
-          "top_100",
-          "top_800",
-          "reached_in_fy18",
-          "touched_in_fy18",
-          "Reached Frequency",
-          "Touched Frequency",
-          "past_success_in_the_product?",
-          "related_qualified_lead_from_marketing?",
-          "related_opportunity_in_the_pipeline?"
-        ]
-      }
+      [
+        {
+          "heading": "Do you want to shortlist the accounts for the campaign?",
+          "filter_keys": [
+            "segment",
+            "rtm"
+          ]
+        },
+        {
+          "heading": "Would you like to select target Region?",
+          "filter_keys": [
+            "hq_country",
+            "hq_region",
+            "am_region",
+            "opp_owner_region"
+          ]
+        }
+      ],
+      [
+        {
+          "heading": "Please select a Product you want to run a Campaign?",
+          "filter_keys": [
+            "product_name"
+          ]
+        }
+      ],
+      [
+        {
+          "heading": "Please select the Industry for your Campaign?",
+          "filter_keys": [
+            "industry"
+          ]
+        }
+      ],
+      [
+        {
+          "heading": "Would you like to select any of these segments for the campaign?",
+          "filter_keys": [
+            "top_100",
+            "top_800",
+            "reached_in_fy18",
+            "touched_in_fy18",
+            "reached_frequency",
+            "touched_frequency",
+            "past_success_in_the_product?",
+            "related_qualified_lead_from_marketing?",
+            "related_opportunity_in_the_pipeline?"
+          ]
+        }
+      ]
     ]
   },
   "contacts": {
@@ -65,22 +83,54 @@
       "have_email": ""
     },
     "filter_section": [
-      {
-        "heading": "Do you want to filter your contacts based on designation and region?",
-        "filter_keys": [
-          "Designation",
-          "Function",
-          "Region",
-          "CompanyName"
-        ]
-      },
-      {
-        "heading": "Would you like to further shortlist contacts?",
-        "filter_keys": [
-          "have_phone",
-          "have_email"
-        ]
-      }
+      [
+        {
+          "heading": "Do you want to filter your contacts based on designation and region?",
+          "filter_keys": [
+            "Designation",
+            "Function",
+            "Region",
+            "CompanyName"
+          ]
+        },
+        {
+          "heading": "Would you like to further shortlist contacts?",
+          "filter_keys": [
+            "have_phone",
+            "have_email"
+          ]
+        }
+      ]
+    ]
+  },
+  "tactics": {
+    "default_yes_no_filters": {
+
+    },
+    "filter_section": [
+      [
+        {
+          "heading": "Please select the tactic you would like to go with",
+          "filter_keys": [
+            "tactic"
+          ]
+        }
+      ]
+    ]
+  },
+  "campaigns": {
+    "default_yes_no_filters": {
+      "previous_campaign_contacts": ""
+    },
+    "filter_section": [
+      [
+        {
+          "heading": "Would you like to include or exclude contacts from ongoing or previous campaigns?",
+          "filter_keys": [
+            "previous_campaign_contacts"
+          ]
+        }
+      ]
     ]
   }
 }

@@ -1680,19 +1680,19 @@ socket.on("connected", function(data) {
     var redis_del_obj = redis.createClient({db:5});
     redis_del_obj.keys("*" + socket.id + "*",function(err, delkeys){
         for (var i = 0; i < delkeys.length; i++) {
-            var key = delkeys[i]
-            redis_del_obj.del(key, function(err, reply) {
-                if (reply == 1) {
-                    console.log("\tDeleted Successfully!", key)
-                } else{
-                    console.log("\tCannot delete", key)
-                }
-            });
+            redis_del_obj.del(delkeys[i])
+            // var delkey = delkeys[i]
+            // redis_del_obj.del(delkey, function(err, reply) {
+            //     if (reply == 1) {
+            //         console.log("\tDeleted Successfully!", delkey)
+            //     } else{
+            //         console.log("\tCannot delete", delkey)
+            //     }
+            // });
         }
     })
-    redis_del_obj.quit()
+    // redis_del_obj.quit()
     // DISCONNECTING SECTION ENDS
-
   });
 
   // io.to(socket.id).emit('server_connected', {"stats": {status:true}, "conId": socket.id});

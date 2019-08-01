@@ -521,7 +521,7 @@ class MarketingWorker(object):
         self.logger.info("Multi select: {}".format(multiselect_filters))
         return input_filters, multiselect_filters
 
-    @do_profile()
+    # @do_profile()
     def main(self, gjob, gdata):
         start_time = time.time()
         self.logger.info("Call received..!!")
@@ -900,7 +900,7 @@ class MarketingWorker(object):
             self.logger.error("Error in get_tactics: {0}\n{1}".format(traceback.format_exc(), e))
         return tactic_data
 
-    @do_profile()
+    # @do_profile()
     def get_campaigns(self, json_data, box_values, key_to_save):
         section = "campaigns"
         self.logger.info("inside section: " + section)

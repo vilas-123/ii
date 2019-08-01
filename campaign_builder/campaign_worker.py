@@ -601,8 +601,6 @@ class MarketingWorker(object):
                     func=valid_func
                     )
                 insight_statements.append(statement)
-            print json.dumps(insight_statements, indent=4)
-
         except Exception as e:
             self.logger.error("Error in get_contact_insights: {0}\n{1}".format(traceback.format_exc(),e))
         return insight_statements
@@ -675,6 +673,7 @@ class MarketingWorker(object):
         ordered_all_fields.insert(0, "Name")
         for contact in contacts_list:
             contact["Name"] = " ".join(filter(None,map(lambda x:unidecode(contact.get(x,"")), person_name_keys))).strip()
+            if "Reached" in contact: del contact["Reached"]
         contacts_list = map(lambda x:OrderedDict(filter(lambda val:val[1], map(lambda k:(k, x.get(k)),ordered_all_fields))), contacts_list)
         return contacts_list
 
@@ -995,7 +994,7 @@ class MarketingWorker(object):
                 "contacts": self.get_contacts_count(accounts_dict.keys())
                 }
 
-            campaign_redis_key = key_to_save + "_" + campaign_type + "_" + "_".join(map(lambda x:str(x), campaigns_data["count_dist"].values()))
+            campaign_redis_key = key_to_save + "_" + "_".join(campaign_type.split() + map(lambda x:str(x), campaigns_data["count_dist"].values()))
 
             campaigns_list = self.getRedisData(campaign_redis_key)
             if not campaigns_list:

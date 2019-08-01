@@ -120,14 +120,14 @@
   },
   "campaigns": {
     "default_yes_no_filters": {
-      "Would you like to include or exclude contacts from ongoing or previous campaigns?": ""
+      "previous_campaign_contacts": ""
     },
     "filter_section": [
       [
         {
           "heading": "Would you like to include or exclude contacts from ongoing or previous campaigns?",
           "filter_keys": [
-            "Would you like to include or exclude contacts from ongoing or previous campaigns?"
+            "previous_campaign_contacts"
           ]
         }
       ]

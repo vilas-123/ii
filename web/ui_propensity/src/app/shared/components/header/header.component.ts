@@ -409,7 +409,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //redirect to marketing page
     showMarketingData(){
-      this.router.navigate(['/campaign-intelligence-builder']);
+      this.router.navigate(['/campaign-intelligence-center']);
     }
 
     //redirect to competitor analysis

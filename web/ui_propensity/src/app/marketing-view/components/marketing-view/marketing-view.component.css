@@ -219,6 +219,8 @@ a.disabled {
 
 .propensity-chart-section{
   padding-left: 15px;
+  text-align: center;
+  color: #fff;
 }
 
 .marketing-view-div{
@@ -285,8 +287,8 @@ a.disabled {
 }
 
 modal .modal{
-  top: 18% !important;
-  left: 5% !important;
+  top: 18%;
+  left: 5%;
   background-color: #fff;
   width: 1200px;
   height: 80%;
@@ -388,4 +390,76 @@ modal .modal{
   -webkit-transform: rotate(40deg);
   transform: rotate(40deg);
   cursor: pointer;
+}
+
+.ui.progress{
+  background-color: #b2d8e0;
+}
+
+.legend-label{
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-touched-legend{
+  width: 10px;
+  height: 10px;
+  background-color: #535bad;
+  border-radius: 50%;
+  float: left;
+  margin-right: 10px;
+}
+
+.account-reached-legend{
+  width: 10px;
+  height: 10px;
+  background-color: #b2d8e0;
+  border-radius: 50%;
+  float: left;
+  margin-right: 10px;
+}
+
+.recommendation-modal-div{
+  top: 25% !important;
+  left: 30% !important;
+  background-color: #fff;
+  width: 650px !important;
+  max-height: 40%;
+  overflow: auto !important;
+  border-radius: 10px;
+  padding-top: 15px;
+  height: auto !important;
+  font-size: 13px;
+}
+/***************************************************track form css***************************************/
+
+.twitter-form-input{
+  border: 0!important;
+  border-bottom: 1px solid #c7c7c7 !important;
+  width: 40%;
+  background-color: transparent;
+  padding-bottom: 8px;
+  color: #fff;
+}
+
+.twitter-form-input::placeholder{
+  color: #aba7b6;
+}
+
+mat-datepicker-toggle.mat-datepicker-toggle{
+  width: 5%;
+  float: left;
+  margin-top: -11px;
+  margin-left: -28px;
+  color: #ffffff82 !important;
+}
+
+button.mat-icon-button{
+  color: #ffffff82 !important;
+  top: -13px !important;
+  left: -28px !important;
+}
+
+.track-form-title{
+  margin-bottom: 30px;
 }

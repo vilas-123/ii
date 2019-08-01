@@ -6,6 +6,9 @@ import { FormsModule } from '@angular/forms';
 import {SuiModule} from 'ng2-semantic-ui';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedModule } from '../shared/shared.module';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import {DateAdapter} from '@angular/material';
+import { DateFormat } from './components/marketing-view/date-format';
 
 @NgModule({
   imports: [
@@ -15,7 +18,15 @@ import { SharedModule } from '../shared/shared.module';
     SuiModule,
     NgSelectModule,
     SharedModule,
+    MatDatepickerModule,
   ],
-  declarations: [MarketingViewComponent]
+  declarations: [MarketingViewComponent],
+  providers: [
+    { provide: DateAdapter, useClass: DateFormat },
+  ]
 })
-export class MarketingViewModule { }
+export class MarketingViewModule {
+  constructor(private dateAdapter:DateAdapter<Date>) {
+		dateAdapter.setLocale('en-in'); // DD/MM/YYYY
+	}
+}

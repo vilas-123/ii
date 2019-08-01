@@ -4740,6 +4740,18 @@ modal .modal-background {
   height: auto;
 }
 
+.tactic-bar .progress{
+  opacity: 1 !important;
+}
+
+.ui.blue.progress .bar{
+  background-color: #5159ac !important;
+}
+
+.ui.inactive.progress .bar{
+  background-color: #b2d8e0 !important;
+}
+
 /****** Excel File Upload Design CODE ******/
 
 .file-upload{display:block;text-align:center;font-family: Helvetica, Arial, sans-serif;font-size: 12px;}

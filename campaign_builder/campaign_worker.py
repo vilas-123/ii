@@ -626,6 +626,8 @@ class MarketingWorker(object):
                 unique_account_ids = self.get_account_ids_contacts(box_values, key_to_save)
                 marketing_view_data["count_dist"] = self.get_count_dist(accounts_data)
                 marketing_view_data["selected_filters"] = self.filter_data[section]["default_yes_no_filters"]
+                marketing_view_data["filter_section"] = self.get_filter_section_keys(section, 0)
+                marketing_view_data["filters"] = {}
 
             elif section == "contacts":
                 self.logger.info("in Contact section")
@@ -865,8 +867,12 @@ class MarketingWorker(object):
 
                 if mongo_filters and mongo_filters.get(str(step),{}):
                     step_filters = mongo_filters[str(step)]
-                if mongo_grids and mongo_grids.get(str(step),{}):
+
+                step_grids = box_values
+                if not step_grids and mongo_grids and mongo_grids.get(str(step),{}):
                     step_grids = mongo_grids[str(step)]
+                elif not step_grids and mongo_grids and mongo_grids.get(str(step - 1),{}):
+                    step_grids = mongo_grids[str(step - 1)]
 
                 if json_data.get("clear", False):
                     step_filters = {}
@@ -874,8 +880,8 @@ class MarketingWorker(object):
                 if json_data.get("filters",{}) and not json_data.get("back", False):
                     step_filters = json_data["filters"]
 
-                if not json_data.get("back", False) and not json_data.get("table_view", False):
-                    step_grids = box_values
+                # if not json_data.get("back", False): #and not json_data.get("table_view", False):
+                #     step_grids = box_values
 
                 invalid_keys = sum(map(lambda y:y.keys(),dict(filter(lambda x:int(x[0]) != step, mongo_filters.items())).values()),[])
                 step_filters = dict(filter(lambda x:x[1] and x[0] not in invalid_keys, step_filters.items()))
@@ -885,7 +891,9 @@ class MarketingWorker(object):
                 selected_filters.update(step_filters)
 
                 self.campaign_builder_filters.update(mongo_query,{"$set":{"filters.{}".format(step): step_filters}}, upsert=True)
-                self.campaign_builder_filters.update(mongo_query,{"$set":{"grid_sections.{}".format(step): step_grids}}, upsert=True)
+
+                if not json_data.get("table_view", False):
+                    self.campaign_builder_filters.update(mongo_query,{"$set":{"grid_sections.{}".format(step): step_grids}}, upsert=True)
 
                 json_data["filters"] = selected_filters
                 json_data["accounts_view"] = step_grids

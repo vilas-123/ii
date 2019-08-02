@@ -32,6 +32,7 @@ export class MarketingViewComponent implements OnInit {
   selectedFilters = {};
   matrixOf: any = { y: 3, x: 3 };
   chartData: any;
+  oldChartData: any;
   all_product_names = [];
   showChart = true;
   showAccountsTable = false;
@@ -136,6 +137,7 @@ export class MarketingViewComponent implements OnInit {
 
   //get accounts data for modal
   getAccountsData(){
+    let newArr = Object.assign([],this.ratingArr);
     this.common.accountsTableLoader = true;
     this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": this.selectedFilters, "section": "accounts", "offset": this.recordOffset, "table_view": true});
     // this.router.navigate(['/export-contacts'])
@@ -149,7 +151,7 @@ export class MarketingViewComponent implements OnInit {
         if(!this.common.isEmpty(msg)){
           msg['is_multiple'] = false;
           msg['show_accounts'] = true;
-          msg['checkRatingArr'] = this.ratingArr;
+          msg['checkRatingArr'] = newArr;
           this.common.accountsTableLoader = false;
           this.displayAccountsData(msg, true);
         }
@@ -224,6 +226,7 @@ export class MarketingViewComponent implements OnInit {
               this.showAccountsTable = false;
 
               this.chartData = this.marketingData.marketing_view_data.account_counts;
+              this.oldChartData = this.marketingData.marketing_view_data.account_counts;
               this.chartData['flag'] = 'marketing_view';
               this.tableHeader = "Focus Account List";
             }
@@ -539,34 +542,35 @@ export class MarketingViewComponent implements OnInit {
 
   //when filter value changed
   changedMainValue(value, filterValue, i, parentIndex) {
-    // this.openIndex = parentIndex;
-    if(this.openIndex.indexOf(parentIndex) == -1){
-      this.openIndex.push(parentIndex);
+  if(this.section != "campaigns"){
+      // this.openIndex = parentIndex;
+      if(this.openIndex.indexOf(parentIndex) == -1){
+        this.openIndex.push(parentIndex);
+      }
+      //for disable exxport excel link
+      this.ratingArr = [];
+      this.disableDownload = true;
+
+      // console.log("changed value", value, filterValue, i, this.filterValueList);
+      this.filterValueList[i]= value;
+
+      this.setFilterValues();
+      // this.showChart = true;
+      this.showData();
+
+      this.showHideClearFilters();
+
+      if(this.section != "tactics"){
+        this.showMarketingLoader = true;
+
+        this.showTableLoader = true;
+        this.showTacticLoader = true;
+
+        this.getMarketingData(this.selectedFilters);
+      } else {
+        this.showTacticLoader = false;
+      }
     }
-    //for disable exxport excel link
-    this.ratingArr = [];
-    this.disableDownload = true;
-
-    // console.log("changed value", value, filterValue, i, this.filterValueList);
-    this.filterValueList[i]= value;
-
-    this.setFilterValues();
-    // this.showChart = true;
-    this.showData();
-
-    this.showHideClearFilters();
-
-    if(this.section != "tactics"){
-      this.showMarketingLoader = true;
-
-      this.showTableLoader = true;
-      this.showTacticLoader = true;
-
-      this.getMarketingData(this.selectedFilters);
-    } else {
-      this.showTacticLoader = false;
-    }
-
   }
 
   setFilterValues(){
@@ -661,8 +665,8 @@ export class MarketingViewComponent implements OnInit {
 
   //download excel
   downloadExcel(e){
-
-    this.common.accountsTableLoader = true;
+    this.showTableLoader = true;
+    // this.common.accountsTableLoader = true;
     this.exportLoaderText = "Generating Excel.....";
     // if(!this.common.isEmpty(this.ratingArr)){
       this.setSelectedFilters();
@@ -878,10 +882,10 @@ export class MarketingViewComponent implements OnInit {
 
     //clear all filters
     if(["tactics", "campaigns"].indexOf(this.section) == -1){
-      this.filterSection = [];
-      this.selectedButtons={};
-      this.selectedFilters={};
-      this.filterValueList = [];
+      // this.filterSection = [];
+      // this.selectedButtons={};
+      // this.selectedFilters={};
+      // this.filterValueList = [];
     }
 
     index=parseInt(index);
@@ -997,20 +1001,23 @@ export class MarketingViewComponent implements OnInit {
   //close modal
   closeModal(){
     this.showData();
-    this.ratingArr = [];
+    // this.ratingArr = [];
+    this.recordOffset = 0;
+    this.pageNumber = 1;
 
-    //change checked to uncheck checkbox
-    // if(this.section == "accounts"){
-    //
-    //   this.showMarketingLoader = true;
-    //   this.chartData = {};
-    //   setTimeout (() => {
-    //     this.chartData = this.marketingData.marketing_view_data.account_counts;
-    //     this.chartData['flag'] = 'marketing_view';
-    //     this.showMarketingLoader = false;
-    //   }, 60);
-    //
-    // }
+    // change checked to uncheck checkbox
+    if(this.section == "accounts"){
+
+      this.showMarketingLoader = true;
+      this.chartData = {};
+      this.chartData['flag'] = 'marketing_view';
+      setTimeout (() => {
+        this.chartData = Object.assign({}, this.oldChartData);
+        this.chartData['flag'] = 'marketing_view';
+        this.showMarketingLoader = false;
+      }, 60);
+
+    }
 
     this.modalService.close('custom-modal-1');
   }

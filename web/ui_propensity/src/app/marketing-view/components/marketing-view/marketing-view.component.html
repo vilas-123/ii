@@ -17,6 +17,35 @@
     <!-------------------------Div for filters---------------------------------------->
 
     <div class="six wide computer six wide tablet sixteen wide mobile column">
+
+      <!-----------------------------------------start div for steper--------------------------------->
+      <!-- <mat-horizontal-stepper labelPosition="bottom" #stepper>
+        <mat-step>
+          <ng-template matStepLabel>Fill out your name</ng-template>
+          <div>
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-button matStepperNext>Next</button>
+          </div>
+        </mat-step>
+        <mat-step>
+          <ng-template matStepLabel>Fill out your address</ng-template>
+          <div>
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-button matStepperNext>Next</button>
+          </div>
+        </mat-step>
+        <mat-step>
+          <ng-template matStepLabel>Done</ng-template>
+          <div>
+            <button mat-button matStepperPrevious>Back</button>
+            <button mat-button (click)="stepper.reset()">Reset</button>
+        </div>
+        </mat-step>
+    </mat-horizontal-stepper> -->
+
+
+      <!-----------------------------------------end div for steper--------------------------------->
+
       <!----------------------------filter div starts for other sections------------------------------>
       <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" style="overflow: hidden;" [ngClass]="{'loading': showMarketingLoader}" *ngIf="section != 'track'">
 
@@ -362,10 +391,10 @@
             <div class="header">
               <img [src]="starpath"  alt="">
               Recommendations
-              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="closeRecommendationModal($event);" style="right: 20px !important;top: 10px !important;">&times;</div>
+              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="closeRecommendationModal($event);" style="right: 20px !important;top: 10px !important;padding: 7px;">&times;</div>
             </div>
             <ul class="list">
-              <li *ngFor="let item of insights; let pointIndex=index;" style="margin-bottom: 5px !important;">{{insights}}</li>
+              <li *ngFor="let item of insights; let pointIndex=index;" style="margin-bottom: 5px !important;">{{item}}</li>
             </ul>
             <button class="ui button" (click)="closeRecommendationModal($event);">
               Okay

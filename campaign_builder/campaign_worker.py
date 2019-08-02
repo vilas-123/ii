@@ -578,6 +578,7 @@ class MarketingWorker(object):
         try:
             designation_data = {}
             function_data = {}
+            invalid_funcs = ["No Desig","Not Specified", "Others"]
             reached_touched_contacts = filter(lambda x:x["Reached"], contacts_list)
             for contact in reached_touched_contacts:
                 desg = contact.get("Designation","")
@@ -586,13 +587,15 @@ class MarketingWorker(object):
                     if each["Reached/Touched"] == "Reached":
                         designation_data.setdefault(desg,{}).setdefault("reached",0)
                         designation_data[desg]["reached"] += 1
-                        function_data.setdefault(func,{}).setdefault("reached",0)
-                        function_data[func]["reached"] += 1
+                        if func not in invalid_funcs:
+                            function_data.setdefault(func,{}).setdefault("reached",0)
+                            function_data[func]["reached"] += 1
                     else:
                         designation_data.setdefault(desg,{}).setdefault("touched",0)
                         designation_data[desg]["touched"] += 1
-                        function_data.setdefault(func,{}).setdefault("touched",0)
-                        function_data[func]["touched"] += 1
+                        if func not in invalid_funcs:
+                            function_data.setdefault(func,{}).setdefault("touched",0)
+                            function_data[func]["touched"] += 1
 
             for ins_dict in [designation_data, function_data]:
                 for k,v in ins_dict.items():
@@ -603,13 +606,13 @@ class MarketingWorker(object):
 
             if designation_data:
                 valid_desg = sorted(designation_data.items(), key=lambda x:x[1].get("success_rate",0), reverse=True)[0][0]
-                statement = "Contacts having {desg} designation has highest touched/reached ratio for the selected contacts".format(
+                statement = "Contacts having {desg} as designation has highest touched/reached ratio for the selected contacts".format(
                     desg=valid_desg
                     )
                 insight_statements.append(statement)
             if function_data:
                 valid_func = sorted(function_data.items(), key=lambda x:x[1].get("touched",0), reverse=True)[0][0]
-                statement = "{func} has highest touched/reached ratio for the selected contacts".format(
+                statement = "Contacts with {func} as job function has highest touched/reached ratio for the selected contacts".format(
                     func=valid_func
                     )
                 insight_statements.append(statement)
@@ -974,9 +977,13 @@ class MarketingWorker(object):
                     "touched_percent": round((each["touched_count"] / total_count) * 100)
                     }
             if tactic_dist:
-                best_tactic = sorted(tactic_dist.items(), key=lambda x:(x[1]["reached_percent"],x[1]["total_count"]), reverse=True)[0][0]
-                insight = "{} has worked best for the accounts you have selected".format(best_tactic)
-                tactic_data["insights"] = [insight]
+                touched_tactics = sorted(filter(lambda x:x[1]["touched_percent"],tactic_dist.items()), key=lambda x:(x[1]["touched_percent"],x[1]["total_count"]), reverse=True)
+                if touched_tactics:
+                    insight = "{tactic_name} has worked best for the accounts you have selected with {percent}% of touched success rate.".format(
+                        tactic_name=touched_tactics[0][0],
+                        percent=touched_tactics[0][1]["touched_percent"]
+                        )
+                    tactic_data.setdefault("insights",[]).append(insight)
             tactic_data["filter_section"] = self.get_filter_section_keys(section, 0)
             tactic_data["tactics_view"] = tactic_dist
             tactic_data["count_dist"] = self.get_count_dist(accounts_list)
@@ -997,11 +1004,11 @@ class MarketingWorker(object):
         campaigns_list = []
         try:
             previous_section = self.get_previous_section(section)
-            if json_data.get("back",False):
-                campaign_type = self.campaigns_metadata.find_one(identifier_dict)["selected_values"][previous_section]["tactic"]
-            else:
-                campaign_type = json_data["filters"]["tactic"]
+            campaign_type = json_data["filters"].get("tactic","")
+            if campaign_type:
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): json_data["filters"]}}, upsert=True)
+            else:
+                campaign_type = self.campaigns_metadata.find_one(identifier_dict)["selected_values"][previous_section]["tactic"]
 
             mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
             accounts_dict = mongo_doc.get("accounts",{}) if mongo_doc else {}
@@ -1115,16 +1122,28 @@ class MarketingWorker(object):
 
     def track_campaigns(self, json_data, box_values, key_to_save, identifier_dict):
         tracking_data = {}
-        contacts_list = self.getRedisData(key_to_save + "_contacts")
-        tracking_data["tracking_view"] = {
-            "heading": "Would you like to download a combined report for the accounts you have selected?",
-            "excel_path": "test.xlsx"
-            }
-        tracking_data["count_dist"] = {
-            "accounts": len(set(map(lambda x:x["AccountID"], contacts_list))),
-            "contacts": len(contacts_list)
-            }
-        print json.dumps(tracking_data, indent=4)
+        try:
+            contacts_list = self.getRedisData(key_to_save + "_contacts")
+            tracking_data["tracking_view"] = {
+                "heading": "Would you like to download a combined report for the accounts you have selected?",
+                "excel_path": "test.xlsx"
+                }
+            tracking_data["count_dist"] = {
+                "accounts": len(set(map(lambda x:x["AccountID"], contacts_list))),
+                "contacts": len(contacts_list)
+                }
+            if json_data.get("tracking_status",{}):
+                track_details = json_data["tracking_status"]
+                if track_details.get("tracking",""):
+                    tracking_val = True if track_details["tracking"].strip().lower() == "yes" else False
+                    self.campaigns_metadata.update(identifier_dict,{"$set":{"tracking": tracking_val}}, upsert=True)
+                track_details = dict(filter(lambda x:x[0] != "tracking" and x[1] and x[1].strip().lower() != "invalid date", track_details.items()))
+                campaign_data = self.campaigns_metadata.find_one(identifier_dict)
+                if campaign_data:
+                    campaign_data.update(track_details)
+                    self.campaigns_metadata.update(identifier_dict, campaign_data, upsert=True)
+        except Exception as e:
+            self.logger.error("Error in track_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return tracking_data
 
 if __name__ == '__main__':

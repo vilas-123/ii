@@ -1,0 +1,7 @@
+default:
+  log_level : DEBUG
+  file : False
+
+TwitterCron:
+    log_level : DEBUG
+    file : True

@@ -1,7 +1,9 @@
 import os
 import json
 import time
+import uuid
 import redis
+import hashlib
 import itertools
 import traceback
 import pandas as pd
@@ -551,13 +553,15 @@ class MarketingWorker(object):
                 json_data["section"] = "accounts"
             ###########################################
             section = json_data["section"]
+            email = json_data["email"]
             key_to_save = self.prefix_name + "_" + socket_id
 
-            json_data = self.change_filter_keynames(json_data, True)
-            json_data = self.get_stepwise_filters(json_data, key_to_save, section)
-            box_values = json_data.get("accounts_view", {})
-            identifier_dict = {"email": json_data["email"],"socket_id": json_data["uId"]}
+            asmi_campaign_id = self.get_asmi_campaign_id(email, socket_id)
+            identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
 
+            json_data = self.change_filter_keynames(json_data, True)
+            json_data = self.get_stepwise_filters(json_data, key_to_save, section, identifier_dict)
+            box_values = json_data.get("accounts_view", {})
             marketing_view_data = self.section_mapping[section](json_data, box_values, key_to_save, identifier_dict)
 
         except Exception as e:
@@ -747,13 +751,13 @@ class MarketingWorker(object):
                     if each["mapped_segment"] in to_change_segments and each["icp_rating"] == '1':
                         each["icp_rating"] = '3'
 
-            if box_values:
-                data = filter(lambda x:dict(icp_rating=int(x["icp_rating"]), engagment_rating=int(x["engagment_rating"])) in box_values, data)
+            # if box_values:
+            #     data = filter(lambda x:dict(icp_rating=int(x["icp_rating"]), engagment_rating=int(x["engagment_rating"])) in box_values, data)
         except Exception as e:
             self.logger.error("Error in handle_grid_section\n" + traceback.format_exc() + e)
         return data
 
-    def get_stepwise_filters(self, json_data, key_to_save, section):
+    def get_stepwise_filters(self, json_data, key_to_save, section, identifier_dict):
         try:
             step = json_data.get("step",0)
             if section == "accounts":
@@ -764,15 +768,11 @@ class MarketingWorker(object):
                 step_filters = {}
                 step_filters = {}
                 selected_filters = {}
-                mongo_query = {
-                    "email": json_data["email"],
-                    "socket_id": json_data["uId"]
-                    }
                 previous_sections = self.section_steps[:zip(*self.section_steps)[0].index(section)]
                 if previous_sections:
                     step = step + sum(zip(*previous_sections)[1]) + 1
 
-                mongo_doc = self.campaigns_metadata.find_one(mongo_query)
+                mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
                 mongo_filters = mongo_doc.get("filters",{}) if mongo_doc else {}
                 mongo_grids = mongo_doc.get("grid_sections",{}) if mongo_doc else {}
 
@@ -801,12 +801,12 @@ class MarketingWorker(object):
                     selected_filters.update(each)
                 selected_filters.update(step_filters)
 
-                self.campaigns_metadata.update(mongo_query,{"$set":{"filters.{}".format(step): step_filters}}, upsert=True)
+                self.campaigns_metadata.update(identifier_dict,{"$set":{"filters.{}".format(step): step_filters}}, upsert=True)
 
                 if not json_data.get("table_view", False):
-                    self.campaigns_metadata.update(mongo_query,{"$set":{"grid_sections.{}".format(step): step_grids}}, upsert=True)
+                    self.campaigns_metadata.update(identifier_dict,{"$set":{"grid_sections.{}".format(step): step_grids}}, upsert=True)
 
-                self.campaigns_metadata.update(mongo_query,{"$set":{"selected_values.{}".format(section): selected_filters}}, upsert=True)
+                self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(section): selected_filters}}, upsert=True)
                 json_data["filters"] = selected_filters
                 json_data["accounts_view"] = step_grids
                 print "=====SELETE===>", selected_filters
@@ -849,6 +849,11 @@ class MarketingWorker(object):
         if pre_index in range(len(ordered_sections)):
             pre_section = ordered_sections[pre_index]
         return pre_section
+
+    def get_asmi_campaign_id(self, socket_id, email):
+        unique_str = email + socket_id
+        asmi_campaign_id = str(uuid.UUID(bytes=hashlib.md5(unique_str).digest()))
+        return asmi_campaign_id
 
     ########################### sections ###########################
     def get_accounts(self, json_data, box_values, key_to_save, identifier_dict):
@@ -1064,7 +1069,7 @@ class MarketingWorker(object):
             if not previous_campaign_contacts:
                 previous_campaign_contacts = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{}).get("previous_campaign_contacts")
 
-            if previous_campaign_contacts and previous_campaign_contacts == "Include":
+            if previous_campaign_contacts and previous_campaign_contacts.strip().lower() == "include":
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): {"previous_campaign_contacts": previous_campaign_contacts}}}, upsert=True)
                 mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
                 campaign_contacts = filter(None,sum(map(lambda x:x.get("current_account_contacts",[]),mongo_doc.get("campaigns_list",[])),[])) if mongo_doc else []

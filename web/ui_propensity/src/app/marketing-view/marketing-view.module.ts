@@ -9,6 +9,7 @@ import { SharedModule } from '../shared/shared.module';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {DateAdapter} from '@angular/material';
 import { DateFormat } from './components/marketing-view/date-format';
+import {MatStepperModule} from '@angular/material/stepper';
 
 @NgModule({
   imports: [
@@ -19,6 +20,7 @@ import { DateFormat } from './components/marketing-view/date-format';
     NgSelectModule,
     SharedModule,
     MatDatepickerModule,
+    MatStepperModule,
   ],
   declarations: [MarketingViewComponent],
   providers: [

@@ -17,6 +17,7 @@ from socketIO_client import SocketIO
 from common.logger import Logger
 from collections import OrderedDict, defaultdict, Counter
 from opportunity.opportunity_worker import Opportunity
+from campaign_builder.pyexcelerate_export import PyExcelerate
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 from line_profiler import LineProfiler
@@ -43,6 +44,7 @@ class MarketingWorker(object):
     def __init__(self):
         self.logger = Logger.init_logger(self.__class__.__name__)
         self.opportunity_obj = Opportunity()
+        self.pyexcelerate_obj = PyExcelerate()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         self.prefix_name, self.redis_ttl = "campaign_intelligence_center", 1200 #86400
         self.directory = "./web/docs/campaign_intelligence_center/"
@@ -459,12 +461,12 @@ class MarketingWorker(object):
         offset = offset * limit
         return list(islice(islice(data_list, offset, None), limit))
 
-    def export_excel(self, json_data, data, section, campaign_contacts=[]):
+    def export_excel(self, json_data, data, section, identifier_dict, campaign_contacts=[]):
         excel_name = ""
         try:
             email = json_data["email"]
-            socket_id = json_data["uId"]
-            directory_path = self.directory + email + "/" + socket_id + "/"
+            asmi_campaign_id = identifier_dict["asmi_campaign_id"]
+            directory_path = self.directory + email + "/" + asmi_campaign_id + "/"
             valid_column_names = self.excel_field_name_map.values()
             excel_name = self.prefix_name + ("_contacts" if section == "contacts" else "") + ".xlsx"
             if data:
@@ -475,20 +477,25 @@ class MarketingWorker(object):
                     df = df.rename(columns={str(each):str(each if each in valid_column_names else each.replace("_"," ").title()) for each in df.columns})
 
                 if not os.path.exists(directory_path):os.makedirs(directory_path)
-                excel_writer = pd.ExcelWriter(directory_path + excel_name, engine='xlsxwriter')
-                df.to_excel(excel_writer, index=False, sheet_name=section)
+                # excel_writer = pd.ExcelWriter(directory_path + excel_name, engine='xlsxwriter')
+                # df.to_excel(excel_writer, index=False, sheet_name=section)
+                pyexecel_wb = self.pyexcelerate_obj.workbook
+                self.pyexcelerate_obj.convert_to_excel(pyexecel_wb, df, sheet_name=section)
                 if campaign_contacts:
                     ordered_columns = ["FirstName", "LastName", "Title", "Type", "CompanyOrAccount", "LeadSource"]
                     campaign_contacts = map(lambda x:OrderedDict(filter(lambda val:val[1], map(lambda k:(k, x.get(k)), ordered_columns))), campaign_contacts)
                     cmp_df = pd.DataFrame(campaign_contacts)
                     cmp_df = cmp_df.fillna('')
-                    cmp_df.to_excel(excel_writer, index=False, sheet_name="Previous Campaign Contacts")
-                worksheet_names = excel_writer.sheets.values()
-                for worksheet in worksheet_names:
-                    col_widths = [max([len(str(s)) for s in df[col].values] + [len(col)]) + 2 for col in df.columns]
-                    for i, width in enumerate(col_widths):
-                        worksheet.set_column(i, i, width)
-                excel_writer.save()
+                    # cmp_df.to_excel(excel_writer, index=False, sheet_name="Previous Campaign Contacts")
+                    self.pyexcelerate_obj.convert_to_excel(pyexecel_wb, cmp_df, sheet_name="Previous Campaign Contacts")
+                # worksheet_names = excel_writer.sheets.values()
+                # for worksheet in worksheet_names:
+                #     col_widths = [max([len(str(s)) for s in df[col].values] + [len(col)]) + 2 for col in df.columns]
+                #     for i, width in enumerate(col_widths):
+                #         worksheet.set_column(i, i, width)
+                # excel_writer.save()
+                pyexecel_wb.save(directory_path + excel_name)
+                print "=======>", directory_path + excel_name
                 excel_name = "../../" + directory_path.lstrip("./web/") + excel_name
                 self.logger.info("Excel File genrated Succesfully..")
         except Exception as e:
@@ -546,23 +553,36 @@ class MarketingWorker(object):
             }
         print json.dumps(json_data, indent=4)
         try:
-            self.check_data()
-            ############# prerequisite ################
-            if "section" not in json_data:
-                self.logger.warning("section is missing in json_data")
-                json_data["section"] = "accounts"
-            ###########################################
-            section = json_data["section"]
-            email = json_data["email"]
-            key_to_save = self.prefix_name + "_" + socket_id
+            if json_data.get("get_flow_questions", False):
+                marketing_view_data["flow_questions"] = [
+                    {
+                    "question": "Would you like to build a Campaign?",
+                    "flow_key": "campaign_builder"
+                    },
+                    {
+                    "question": "Do you want to see Campaign history?",
+                    "flow_key": "campaign_history"
+                    }
+                ]
+            else:
+                self.check_data()
+                ############# prerequisite ################
+                if "section" not in json_data:
+                    self.logger.warning("section is missing in json_data")
+                    json_data["section"] = "accounts"
+                ###########################################
+                section = json_data["section"]
+                email = json_data["email"]
+                key_to_save = self.prefix_name + "_" + socket_id
 
-            asmi_campaign_id = self.get_asmi_campaign_id(email, socket_id)
-            identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
+                asmi_campaign_id = self.get_asmi_campaign_id(email, socket_id)
+                identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
+                self.logger.info("Campaign identifier: {}".format(identifier_dict))
 
-            json_data = self.change_filter_keynames(json_data, True)
-            json_data = self.get_stepwise_filters(json_data, key_to_save, section, identifier_dict)
-            box_values = json_data.get("accounts_view", {})
-            marketing_view_data = self.section_mapping[section](json_data, box_values, key_to_save, identifier_dict)
+                json_data = self.change_filter_keynames(json_data, True)
+                json_data = self.get_stepwise_filters(json_data, key_to_save, section, identifier_dict)
+                box_values = json_data.get("accounts_view", {})
+                marketing_view_data = self.section_mapping[section](json_data, box_values, key_to_save, identifier_dict)
 
         except Exception as e:
             self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
@@ -818,6 +838,16 @@ class MarketingWorker(object):
             self.logger.error("Error in get_previous_filters: {0}\n{1}".format(traceback.format_exc(),e))
         return json_data
 
+    def get_campaign_names(self, campaigns_list, current_display_campaigns):
+        campaign_names = []
+        try:
+            for each in (current_display_campaigns + campaigns_list):
+                if each.get("Name") not in campaign_names:
+                    campaign_names.append(each["Name"])
+        except Exception as e:
+            self.logger.error("Error in get_campaign_names: {0}\n{1}".format_exc(traceback.format_exc(), e))
+        return campaign_names
+
     def get_count_dist(self, accounts_list):
         unique_account_ids = list(set(map(lambda x:x["sfdc_id"], accounts_list)))
         count_dist = {
@@ -917,7 +947,7 @@ class MarketingWorker(object):
 
                 if json_data.get("export", False):
                     accounts_list = self.process_accounts_list(accounts_list)
-                    accounts_data["excel_path"] = self.export_excel(json_data, accounts_list, section)
+                    accounts_data["excel_path"] = self.export_excel(json_data, accounts_list, section, identifier_dict)
         except Exception as e:
             self.logger.error("Error in get_accounts: {0}\n{1}".format(traceback.format_exc(), e))
         return accounts_data
@@ -1056,7 +1086,7 @@ class MarketingWorker(object):
 
             campaigns_data["selected_filters"] = self.filter_data[section]["default_yes_no_filters"]
             campaigns_data["filter_section"] = self.get_filter_section_keys(section, 0)
-            campaigns_data["filters"] = {}
+            campaigns_data["filters"] = {"campaign_names": self.get_campaign_names(campaigns_list, campaigns_data["campaigns_view"]["campaigns"])}
 
             self.campaigns_metadata.update(identifier_dict,{"$set":{"campaigns_list": campaigns_list}}, upsert=True)
         except Exception as e:
@@ -1072,16 +1102,20 @@ class MarketingWorker(object):
             previous_section = self.get_previous_section(section)
             mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
             unique_account_ids = mongo_doc.get("accounts",{}).keys() if mongo_doc else []
-            previous_campaign_contacts = json_data["filters"].get("previous_campaign_contacts")
-            if not previous_campaign_contacts:
-                previous_campaign_contacts = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{}).get("previous_campaign_contacts")
 
-            if previous_campaign_contacts and previous_campaign_contacts.strip().lower() == "include":
-                self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): {"previous_campaign_contacts": previous_campaign_contacts}}}, upsert=True)
+            include_exclude_keys = ["previous_campaign_contacts", "campaign_names"]
+            include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
+            if not include_exclude_data:
+                include_exclude_data = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{})
+
+            if include_exclude_data and include_exclude_data["previous_campaign_contacts"].strip().lower() == "include":
+                self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
                 mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
-                campaign_contacts = filter(None,sum(map(lambda x:x.get("current_account_contacts",[]),mongo_doc.get("campaigns_list",[])),[])) if mongo_doc else []
+                campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
+                campaign_contacts = filter(lambda x:x.get("Name","") in include_exclude_data.get("campaign_names",[]), campaign_contacts)
+                campaign_contacts = filter(None,sum(map(lambda x:x.get("current_account_contacts",[]), campaign_contacts),[]))
 
-            json_data["filters"] = dict(filter(lambda x:x[0] not in ["previous_campaign_contacts"] and x[1], json_data.get("filters",{}).items()))
+            json_data["filters"] = dict(filter(lambda x:x[0] not in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
 
             default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
             input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
@@ -1112,7 +1146,7 @@ class MarketingWorker(object):
 
             if json_data.get("export", False):
                 contacts_list = self.process_contacts_list(contacts_list)
-                contacts_data["excel_path"] = self.export_excel(json_data, contacts_list, section, campaign_contacts)
+                contacts_data["excel_path"] = self.export_excel(json_data, contacts_list, section, identifier_dict, campaign_contacts)
 
             self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(section): json_data["filters"]}}, upsert=True)
             self.storeData(contacts_list, key_to_save + "_" + section)

@@ -12,7 +12,10 @@
     "opp_owner_region": "Opportunity Owner Region",
     "reached_frequency": "Reached Frequency",
     "touched_frequency": "Touched Frequency",
-    "product_name": "Product Name"
+    "product_name": "Product Name",
+    "Desig_Level": "Designation Level",
+    "FunctionName": "Function Name",
+    "engagement":"Engagement"
   },
   "accounts": {
     "default_yes_no_filters": {
@@ -87,10 +90,11 @@
         {
           "heading": "Do you want to filter your contacts based on designation and region?",
           "filter_keys": [
-            "Designation",
-            "Function",
+            "Desig_Level",
+            "FunctionName",
+            "engagement",
             "Region",
-            "CompanyName"
+            "Company Name"
           ]
         },
         {

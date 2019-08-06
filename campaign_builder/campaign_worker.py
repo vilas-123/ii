@@ -6,6 +6,7 @@ import redis
 import hashlib
 import itertools
 import traceback
+import numpy as np
 import pandas as pd
 from copy import deepcopy
 from itertools import islice
@@ -65,15 +66,16 @@ class MarketingWorker(object):
         self.sfcampaigns_collection = self.sfdc_db['SFCampaigns']
         self.billing_info_collection = self.sfdc_db['billing_info']
         self.svc_data_collection = self.sfdc_db['svc_data']
-        self.contacts_collection = self.sfdc_db['contacts_collection']
+        self.contacts_collection = self.sfdc_db['ContactsMasterData']
         self.marketing_touch_collection = self.sfdc_db['MarketingTouch']
+        self.camapigns_reached_touched_collection = self.sfdc_db['campaigns_reached_touched']
         self.top_100_account_ids = self.sfdc_db['Top_accounts'].distinct("sfdc_id",{"Top100":"Yes"})
         self.top_800_account_ids = self.sfdc_db['Top_accounts'].distinct("sfdc_id",{"Top800":"Yes"})
 
         self.stage_mapping = self.get_stage_mapping()
         self.am_region_mapping = {k.strip().lower(): v for k,v in self.opportunity_obj.region_mapping.items()}
         self.gm_worker = GearmanWorker(["localhost:4730"])
-        self.gm_worker.register_task("propensity_marketing_view", self.main)
+        self.gm_worker.register_task("campaign_builder_call", self.main)
         self.excel_field_name_map = self.filter_data["field_names_mapping"]
         self.check_data(True)
         self.section_steps = [("accounts",3),("tactics",1),("campaigns",1),("contacts",1)]
@@ -509,11 +511,15 @@ class MarketingWorker(object):
             filters_dict[each_key] = sorted(filter(None,self.campaign_builder_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
         return filters_dict
 
-    def update_contact_filters(self, match_condition):
+    def update_contact_filters(self, match_condition, contacts_list):
         filters_dict = OrderedDict({})
-        filter_keys = ["Designation", "Function", "Region", "CompanyName"]
-        for each_key in filter_keys:
-            filters_dict[each_key] = sorted(filter(None,self.contacts_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
+        try:
+            filter_keys = ["Desig_Level", "FunctionName", "Region", "Company Name"]
+            for each_key in filter_keys:
+                filters_dict[each_key] = sorted(filter(None,self.contacts_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
+            filters_dict["engagement"] = list(set(map(lambda x:x["engagement"], contacts_list)))
+        except Exception as e:
+            self.logger.error("Error in update_contact_filters: {0}\n{1}".format(traceback.format_exc(),e))
         return filters_dict
 
     def filter_keys(self, key_name, filters_inputs):
@@ -525,7 +531,7 @@ class MarketingWorker(object):
             match_condition = deepcopy(input_filters)
         else:
             phone_keys = ["MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
-            yes_no_mapping = {"have_phone": phone_keys, "have_email": ["EmailID"]}
+            yes_no_mapping = {"have_phone": phone_keys, "have_email": ["Email ID"]}
             yes_no_filters = {k:v for k,v in input_filters.items() if k not in multiselect_filters}
             # match_condition = {"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k]) for k,v in yes_no_filters.items()}
             inner_cond = [dict({"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k])}) for k,v in yes_no_filters.items()]
@@ -553,36 +559,24 @@ class MarketingWorker(object):
             }
         print json.dumps(json_data, indent=4)
         try:
-            if json_data.get("get_flow_questions", False):
-                marketing_view_data["flow_questions"] = [
-                    {
-                    "question": "Would you like to build a Campaign?",
-                    "flow_key": "campaign_builder"
-                    },
-                    {
-                    "question": "Do you want to see Campaign history?",
-                    "flow_key": "campaign_history"
-                    }
-                ]
-            else:
-                self.check_data()
-                ############# prerequisite ################
-                if "section" not in json_data:
-                    self.logger.warning("section is missing in json_data")
-                    json_data["section"] = "accounts"
-                ###########################################
-                section = json_data["section"]
-                email = json_data["email"]
-                key_to_save = self.prefix_name + "_" + socket_id
+            self.check_data()
+            ############# prerequisite ################
+            if "section" not in json_data:
+                self.logger.warning("section is missing in json_data")
+                json_data["section"] = "accounts"
+            ###########################################
+            section = json_data["section"]
+            email = json_data["email"]
+            key_to_save = self.prefix_name + "_" + socket_id
 
-                asmi_campaign_id = self.get_asmi_campaign_id(email, socket_id)
-                identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
-                self.logger.info("Campaign identifier: {}".format(identifier_dict))
+            asmi_campaign_id = self.get_asmi_campaign_id(email, socket_id)
+            identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
+            self.logger.info("Campaign identifier: {}".format(identifier_dict))
 
-                json_data = self.change_filter_keynames(json_data, True)
-                json_data = self.get_stepwise_filters(json_data, key_to_save, section, identifier_dict)
-                box_values = json_data.get("accounts_view", {})
-                marketing_view_data = self.section_mapping[section](json_data, box_values, key_to_save, identifier_dict)
+            json_data = self.change_filter_keynames(json_data, True)
+            json_data = self.get_stepwise_filters(json_data, key_to_save, section, identifier_dict)
+            box_values = json_data.get("accounts_view", {})
+            marketing_view_data = self.section_mapping[section](json_data, box_values, key_to_save, identifier_dict)
 
         except Exception as e:
             self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
@@ -599,7 +593,7 @@ class MarketingWorker(object):
             designation_data = {}
             function_data = {}
             invalid_funcs = ["No Desig","Not Specified", "Others"]
-            reached_touched_contacts = filter(lambda x:x["Reached"], contacts_list)
+            reached_touched_contacts = filter(lambda x:x.get("previously_reached_touched"), contacts_list)
             for contact in reached_touched_contacts:
                 desg = contact.get("Designation","")
                 func = contact.get("Function","")
@@ -706,7 +700,7 @@ class MarketingWorker(object):
         return selected_filters
 
     def process_contacts_list(self, contacts_list):
-        ordered_all_fields = ["Designation", "Function", "Country", "Region", "CompanyName", "EmailID", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo", "MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
+        ordered_all_fields = ["Desig_Level","Designation","FunctionName","Country","Region","Segments","Company Name","SFDC Account Name","Email ID","Website","BuildingNo","BuildingName","StreetNo","StreetName","Locality","CityDesc","StateDesc","PINCode","STDAccessNo","OfficeDirectTelNo","MobileNo","Tel1","Tel2","Tel3","Tel4","Tel5","Tel6"]
         person_name_keys = ["PrefixDesc", "FirstName", "MiddleName", "LastName"]
         ordered_all_fields.insert(0, "Name")
         for contact in contacts_list:
@@ -725,9 +719,81 @@ class MarketingWorker(object):
         modified_list = map(lambda x:OrderedDict(filter(lambda val:val[1], map(lambda k:(k, x.get(k)),ordered_all_fields))), modified_list)
         return modified_list
 
-    def get_contacts_count(self, account_ids):
-        count = self.contacts_collection.find({"AccountID":{"$in": account_ids}}).count()
+    def get_contacts_count(self, sfdc_account_names):
+        count = 0
+        try:
+            # currently 12 accounts are missing out of 12889 due to special characters. E.g. O?Connor?s Engineering Sdn Bhd
+            sfdc_account_names = filter(None, sfdc_account_names)
+            count = self.contacts_collection.find(
+                {"$or":[
+                    {"SFDC Account Name":{"$in": sfdc_account_names}},
+                    {"Company Name":{"$in": sfdc_account_names}}
+                    ]}
+                ).count()
+        except Exception as e:
+            self.logger.error("Error in get_contacts_count: {0}\n{1}".format(traceback.format_exc(), e))
         return count
+
+    def add_reached_touched_info(self, contacts_list, account_mapping_dict):
+        try:
+            previously_reached_touched = {}
+            match_condition = {"sfdc_id":{"$in": account_mapping_dict.keys()}}
+            marketing_touch_data = list(self.marketing_touch_collection.aggregate([
+                {"$match": match_condition},
+                {"$addFields":{"collection_name": self.marketing_touch_collection.name, "date":"$Touch Date"}},
+                {"$project": {"_id":0,"Touch Date":0, "Account ID":0}}]))
+            reached_touch_data = list(self.camapigns_reached_touched_collection.aggregate([
+                {"$match": match_condition},
+                {"$addFields":{"collection_name": self.camapigns_reached_touched_collection.name, "date":"$Date"}},
+                {"$project": {"_id":0,"Date":0, "AccountID":0}}]))
+
+            matched_fiels = ["First Name", "Last Name", "Account Name"]
+            for each in (marketing_touch_data + reached_touch_data):
+                key = "_".join(map(lambda x:each.get(x,"_").strip().lower(), matched_fiels))
+                previously_reached_touched.setdefault(key,[])
+                if each not in previously_reached_touched[key]:
+                    previously_reached_touched[key].append(each)
+
+            if previously_reached_touched:
+                for each in contacts_list:
+                    key = "_".join(map(lambda x:each.get(x,"_").strip().lower(), ["FirstName", "LastName", "SFDC Account Name"]))
+                    if previously_reached_touched.get(key,[]):
+                        each["previously_reached_touched"] = previously_reached_touched[key]
+
+            contacts_list = sorted(contacts_list, key=lambda x: len(x.get("previously_reached_touched",[])), reverse=True)
+        except Exception as e:
+            self.logger.error("Error in add_reached_touched_info: {0}\n{1}".format(traceback.format_exc(), e))
+        return contacts_list
+
+    def add_contact_engagement(self, contacts_list):
+        try:
+            touched_percent_vals = []
+            for each in contacts_list:
+                touched_percent = None
+                if each.get("previously_reached_touched",[]):
+                    touched_campaigns = filter(lambda x:x["Reached/Touched"] == "Touched", each["previously_reached_touched"])
+                    touched_percent = round((len(touched_campaigns) / float(len(each["previously_reached_touched"]))) * 100, 2)
+                    del each["previously_reached_touched"]
+                touched_percent_vals.append(touched_percent)
+                each["touched_percent"] = touched_percent
+
+            lower_limit = np.percentile(filter(None, touched_percent_vals),20)
+            higher_limit = np.percentile(filter(None, touched_percent_vals),80)
+
+            for each in contacts_list:
+                if each["touched_percent"] is None:
+                    each["engagement"] = "No Engagement"
+                elif higher_limit <= each["touched_percent"]:
+                    each["engagement"] = "High"
+                elif lower_limit < each["touched_percent"] < higher_limit:
+                    each["engagement"] = "Medium"
+                else:
+                    each["engagement"] = "Low"
+                del each["touched_percent"]
+
+        except Exception as e:
+            self.logger.error("Error in add_contact_rating: {0}\n{1}".format(traceback.format_exc(), e))
+        return contacts_list
 
     def get_all_box_values(self, key_to_save):
         redis_data = self.getRedisData(key_to_save)
@@ -845,16 +911,24 @@ class MarketingWorker(object):
                 if each.get("Name") not in campaign_names:
                     campaign_names.append(each["Name"])
         except Exception as e:
-            self.logger.error("Error in get_campaign_names: {0}\n{1}".format_exc(traceback.format_exc(), e))
+            self.logger.error("Error in get_campaign_names: {0}\n{1}".format(traceback.format_exc(), e))
         return campaign_names
 
     def get_count_dist(self, accounts_list):
-        unique_account_ids = list(set(map(lambda x:x["sfdc_id"], accounts_list)))
+        account_mapping_dict = self.get_account_mapping_dict(accounts_list)
         count_dist = {
-            "accounts": len(unique_account_ids),
-            "contacts": self.get_contacts_count(unique_account_ids)
+            "accounts": len(account_mapping_dict.keys()),
+            "contacts": self.get_contacts_count(account_mapping_dict.values())
             }
         return count_dist
+
+    def get_account_mapping_dict(self, accounts_list):
+        id_to_name_mapping = {}
+        try:
+            id_to_name_mapping = {x["sfdc_id"]: x["sfdc_name"] for x in accounts_list}
+        except Exception as e:
+            self.logger.error("Error in get_account_mapping_dict: {0}\n{1}".format(traceback.format_exc(), e))
+        return id_to_name_mapping
 
     def get_filter_section_keys(self, section, step):
         data = deepcopy(self.filter_data[section]["filter_section"][step])
@@ -963,12 +1037,15 @@ class MarketingWorker(object):
             accounts_list = self.accountsView(key_to_save, box_values)
 
             campaign_categories = self.sfcampaigns_collection.distinct("Campain_Category__c")
-            account_mapping_dict = {x["sfdc_id"]: x["sfdc_name"] for x in accounts_list}
+            account_mapping_dict = self.get_account_mapping_dict(accounts_list)
             match_condition = {
-                "Account Name":{"$in":account_mapping_dict.values()},
+                "$or":[
+                    {"Account Name":{"$in":account_mapping_dict.values()}},
+                    {"sfdc_id": {"$in":account_mapping_dict.keys()}}
+                    ],
                 "Tactic Type":{"$in": campaign_categories}
                 }
-            mongo_docs = list(self.sfdc_db["reached_touched"].aggregate([
+            mongo_docs = list(self.camapigns_reached_touched_collection.aggregate([
                 {"$match": match_condition},
                 {"$group":{
                     "_id":"$Tactic Type",
@@ -1046,7 +1123,7 @@ class MarketingWorker(object):
 
             campaigns_data["count_dist"] = {
                 "accounts": len(accounts_dict.keys()),
-                "contacts": self.get_contacts_count(accounts_dict.keys())
+                "contacts": self.get_contacts_count(accounts_dict.values())
                 }
 
             campaign_redis_key = key_to_save + "_" + "_".join(campaign_type.split() + map(lambda x:str(x), campaigns_data["count_dist"].values()))
@@ -1101,7 +1178,7 @@ class MarketingWorker(object):
         try:
             previous_section = self.get_previous_section(section)
             mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
-            unique_account_ids = mongo_doc.get("accounts",{}).keys() if mongo_doc else []
+            account_mapping_dict = mongo_doc.get("accounts",{}) if mongo_doc else {}
 
             include_exclude_keys = ["previous_campaign_contacts", "campaign_names"]
             include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
@@ -1120,15 +1197,17 @@ class MarketingWorker(object):
             default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
             input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
             match_condition = self.get_match_query(input_filters, multiselect_filters, section)
-            match_condition.update({"AccountID":{"$in":unique_account_ids}})
+            match_condition.update({"SFDC Account Name":{"$in":account_mapping_dict.values()}})
 
             contacts_list = list(self.contacts_collection.aggregate([
                 {"$match": match_condition},
                 {"$project":{"_id":0}}
                 ], allowDiskUse=True))
 
-            contacts_data["filters"] = self.update_contact_filters(match_condition)
-            contacts_data["selected_filters"] = dict(default_yes_no_filters, **input_filters)
+            contacts_list = self.add_reached_touched_info(contacts_list, account_mapping_dict)
+            contacts_list = self.add_contact_engagement(contacts_list)
+            contacts_data["filters"] = self.update_contact_filters(match_condition, contacts_list)
+            contacts_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
             contacts_data["filter_section"] = self.get_filter_section_keys(section, 0)
             contacts_data["insights"] = self.get_contact_insights(contacts_list)
 
@@ -1140,7 +1219,7 @@ class MarketingWorker(object):
                 "limit": view_limit
                 }
             contacts_data["count_dist"] = {
-                "accounts": len(unique_account_ids),
+                "accounts": len(account_mapping_dict.keys()),
                 "contacts": len(contacts_list) + len(campaign_contacts)
                 }
 

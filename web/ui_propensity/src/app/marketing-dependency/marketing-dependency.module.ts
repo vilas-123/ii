@@ -6,6 +6,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import {SuiModule} from 'ng2-semantic-ui';
 import { FormsModule } from '@angular/forms';
 import { SharedModule } from '../shared/shared.module';
+import { Ng5SliderModule } from 'ng5-slider';
 
 @NgModule({
   imports: [
@@ -14,7 +15,8 @@ import { SharedModule } from '../shared/shared.module';
     NgSelectModule,
     SuiModule,
     FormsModule,
-    SharedModule
+    SharedModule,
+    Ng5SliderModule,
   ],
   declarations: [MarketingDependencyComponent]
 })

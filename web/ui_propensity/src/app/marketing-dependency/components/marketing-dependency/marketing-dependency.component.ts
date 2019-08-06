@@ -6,6 +6,8 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 import { Router } from '@angular/router';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
+import { Options, LabelType } from 'ng5-slider';
+import * as moment from 'moment';
 
 @Component({
   selector: 'app-marketing-dependency',
@@ -44,6 +46,61 @@ export class MarketingDependencyComponent implements OnInit {
   urlArr = [];
   showPopup = false;
   exportLoaderText = "";
+
+  newMinValue = "";
+  newMaxValue = "";
+  dateRange: Date[] = this.createDateRange();
+  // minValue: number = this.dateRange[0].getTime();
+  // maxValue: number = this.dateRange[2].getTime();
+
+  minValue: number;
+  maxValue: number;
+
+  options: Options = {
+    stepsArray: this.dateRange.map((date: Date) => {
+      return { value: date.getTime() };
+    }),
+    translate: (value: number, label: LabelType): string => {
+      return moment(new Date(value)).format('Do MMMM YYYY');
+    },
+    // showTicks: true,
+    // ticksTooltip: (v: number): string => {
+    //   return moment(new Date(v)).format('Do MMMM YYYY');
+    // }
+  };
+
+  // createDateRange(): Date[] {
+  //   const dates: Date[] = [];
+  //   for (let i: number = 1; i <= 31; i++) {
+  //     dates.push(new Date(2018, 5, i));
+  //   }
+  //   return dates;
+  // }
+
+  createDateRange(data = []): Date[] {
+    const dates: Date[] = [];
+    if(data.length){
+        let start = new Date(data[0]);
+        let end = new Date(data[1]);
+
+          console.log("start", start,"----------------", end)
+        // const dates: Date[] = [];
+        let dt = new Date(start);
+      while (dt <= end) {
+        dates.push(new Date(dt));
+        dt.setDate(dt.getDate() + 1);
+      }
+    } else {
+      for (let i: number = 1; i <= 31; i++) {
+        dates.push(new Date(2018, 5, i));
+      }
+    }
+
+
+  return dates;
+
+
+  }
 
   constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router, private modalService: ModalService) { }
 
@@ -334,7 +391,18 @@ export class MarketingDependencyComponent implements OnInit {
     this.urlArr = [];
     this.showPopup = false;
     this.exportLoaderText = "";
-    this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters});
+    if(this.newMinValue && this.newMaxValue){
+
+      let dateArr = [];
+      dateArr[0] = this.newMinValue;
+      dateArr[1] = this.newMaxValue;
+
+      this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters, 'Date': dateArr});
+
+    } else {
+      this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters});
+    }
+
 
     if(this.getChartDataSubscription){
       this.getChartDataSubscription.unsubscribe();
@@ -356,6 +424,28 @@ export class MarketingDependencyComponent implements OnInit {
           this.filtersData = Object.assign({}, msg.dependency_data.filters);
           this.createFilters(msg.dependency_data.filters);
         }
+
+        //create date range filter
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.Date) && this.newMinValue == "" && this.newMaxValue == ""){
+          this.dateRange = this.createDateRange(msg.dependency_data.Date);
+          this.minValue = new Date(msg.dependency_data.Date[0]).getTime();
+          this.maxValue = new Date(msg.dependency_data.Date[1]).getTime();
+
+          this.options = {
+            stepsArray: this.dateRange.map((date: Date) => {
+              return { value: date.getTime() };
+            }),
+            translate: (value: number, label: LabelType): string => {
+              return moment(new Date(value)).format('Do MMMM YYYY');
+            },
+            // showTicks: true,
+            // ticksTooltip: (v: number): string => {
+            //   return moment(new Date(v)).format('Do MMMM YYYY');
+            // }
+          };
+
+        }
+
 
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.top_accounts)){
           this.legendsArr = [];
@@ -569,5 +659,13 @@ export class MarketingDependencyComponent implements OnInit {
 
   returnZero(){
     return 0;
+  }
+
+  onUserChangeStart(){
+    // console.log("minValue", new Date(this.minValue), new Date(this.maxValue))
+    this.newMinValue = moment(new Date(this.minValue)).format('YYYY-MM-DD');
+    this.newMaxValue = moment(new Date(this.maxValue)).format('YYYY-MM-DD');
+
+    this.getChartData();
   }
 }

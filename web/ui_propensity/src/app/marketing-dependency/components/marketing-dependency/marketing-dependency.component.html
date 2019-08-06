@@ -42,6 +42,14 @@
 
         <div class="w-100 pull-left" id="custom-padd" style="width: 50%;"><div class="card-header color-black head-common-padd" style="padding-bottom:0px !important"><span class="color-light-red">Top Account View</span></div></div>
 
+        <div class="custom-slider" *ngIf="minValue && maxValue">
+          <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="options" (userChange)="onUserChangeStart($event)">
+            <!-- <ng-template #tooltipTemplate let-tooltip="tooltip" let-placement="placement" let-content="content">
+              <div class="h-100">{{content}}</div>
+            </ng-template> -->
+          </ng5-slider>
+        </div>
+
         <div style="height: 100%; width: 70%;" class="pull-left">
           <canvas id="chartJSContainer" width="100" height="100" (click)="bubbleClick($event);"></canvas>
         </div>

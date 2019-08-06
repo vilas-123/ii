@@ -4771,3 +4771,77 @@ modal .modal-background {
 .example-chip-list .mat-input-underline {
     display: none;
 }
+
+/****************************css for custom date slider in top account view********************/
+.custom-slider .ng5-slider .ng5-slider-selection {
+    background: #36a748;
+  }
+
+.custom-slider .ng5-slider .ng5-slider-model-high, .custom-slider .ng5-slider .ng5-slider-model-value{
+  /* display: none; */
+  background: #291f5c;
+  color: #fff;
+  border-radius: 5px;
+  padding: 5px;
+  margin-bottom: 3px;
+}
+
+/* .custom-slider .ng5-slider .ng5-slider-model-high:after, .custom-slider .ng5-slider .ng5-slider-model-high:before, .custom-slider .ng5-slider .ng5-slider-model-value:before, .custom-slider .ng5-slider .ng5-slider-model-value:after {
+	top: 100%;
+	left: 50%;
+	border: solid transparent;
+	content: " ";
+	height: 0;
+	width: 0;
+	position: absolute;
+	pointer-events: none;
+}
+
+.custom-slider .ng5-slider .ng5-slider-model-high:after, .custom-slider .ng5-slider .ng5-slider-model-value:after {
+	border-color: rgba(136, 183, 213, 0);
+	border-top-color: #291f5c;
+	border-width: 5px;
+	margin-left: -5px;
+}
+.custom-slider .ng5-slider .ng5-slider-model-high:before {
+	border-color: rgba(194, 225, 245, 0);
+	border-top-color: #291f5c;
+	border-width: 5px;
+	margin-left: -5px;
+} */
+
+
+
+.custom-slider .ng5-slider .ng5-slider-limit.ng5-slider-floor{
+  display: inline-block !important;
+  opacity: 1 !important;
+}
+
+.custom-slider .ng5-slider .ng5-slider-bubble{
+  font-size: 10px;
+}
+
+.custom-slider .ng5-slider .ng5-slider-pointer:hover:after {
+    background-color: #1f1f1f;
+}
+
+.custom-slider .ng5-slider .ng5-slider-pointer:after{
+  content: '';
+  width: 9px;
+  height: 9px;
+  top: 6px;
+  left: 5px;
+  border-radius: 6px;
+  background: #1f1f1f;
+}
+
+.custom-slider .ng5-slider .ng5-slider-pointer {
+    width: 20px;
+    height: 20px;
+    top: -10px;
+    background-color: #313131;
+}
+
+.custom-slider .ng5-slider .ng5-slider-pointer.ng5-slider-active:after{
+  background-color: #1f1f1f;
+}

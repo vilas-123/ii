@@ -10,6 +10,7 @@ export class MarketingService {
   constructor(private socket: Socket) { }
 
   sendInit(query){
+    query['flow_key'] = "campaign_builder";
     this.socket.emit("get_marketing_view_data", query);
   }
 

@@ -8,7 +8,7 @@ import { Params } from '@angular/router';
 import { map, filter,} from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { OnDestroy } from '@angular/core';
-import { IPopup } from 'ng2-semantic-ui';
+import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 
 import { ConfirmModal } from '../modal-popup/modal-popup.component';
 import { ViewChild } from '@angular/core';
@@ -37,6 +37,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   opListSubscription : Subscription;
   opPrSubscription : Subscription;
   Subscription : Subscription;
+  campaignListSubscription : Subscription;
   uploadeExcelPopup:boolean = false;
   userType: string = "";
   emailerData: any = [];
@@ -68,6 +69,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showTopAccounts = false;
 
   showLearningDashboard = false;
+  campaignsMenu = [];
 
   constructor(
     private  router: Router,
@@ -77,13 +79,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private opService : OpportunitiesService,
     private route: ActivatedRoute,
     public modalService:SuiModalService,
-    private recommendationService: RecommendationService
-
+    private recommendationService: RecommendationService,
+    private globalConfig:SuiPopupConfig
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
       this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
-
+      console.log("ghhhhhhhhhhhhh", globalConfig);
     }
 
     ngOnDestroy(): void {
@@ -409,7 +411,19 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //redirect to marketing page
     showMarketingData(){
-      this.router.navigate(['/campaign-intelligence-center']);
+      // this.router.navigate(['/campaign-intelligence-center']);
+
+      this.opService.requestForCampaignMenu({'get_flow_questions': true});
+
+      //get campaign builder menu list
+      if(this.campaignListSubscription) {
+        this.campaignListSubscription.unsubscribe();
+      }
+      this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
+          if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.flow_questions)){
+            this.campaignsMenu = msg.marketing_view_data.flow_questions;
+          }
+      });
     }
 
     //redirect to competitor analysis
@@ -425,5 +439,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //show account view
     showAccountView(){
       this.router.navigate(['/top-account-view']);
+    }
+
+    //redirect to url
+    redirectToUrl(popup:IPopup, val){
+      if(val == 'campaign_builder'){
+        this.router.navigate(['/campaign-intelligence-center']).then(() => window.location.reload());
+      }
+      // popup.close();
     }
 }

@@ -119,7 +119,13 @@
 
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
 
-              <a class="ui button headCustomBtn" (click)="showMarketingData()" *ngIf="showMarketingViewButton && userType == 'analyst'">Campaign Intelligence Center</a>
+              <a class="ui button headCustomBtn" (click)="showMarketingData()" *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" popupTrigger="outsideClick">Campaign Intelligence Center</a>
+
+              <ng-template let-popup #menuTemplate class="aaaaa">
+                <div class="content">
+                  <div class="item menu-item" *ngFor="let item of campaignsMenu; let parentIndex = index;" (click)="redirectToUrl(popup, item.flow_key)">{{item.question}}</div>
+                </div>
+              </ng-template>
 
               <a class="ui button headCustomBtn" (click)="showAnalysisData()" *ngIf="showLearningDashboard">Learning Dashboard</a>
 

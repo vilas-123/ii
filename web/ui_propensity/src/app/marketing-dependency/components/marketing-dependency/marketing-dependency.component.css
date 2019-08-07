@@ -19,6 +19,16 @@ modal .modal{
   overflow: auto;
 }
 
+modal .health-modal{
+  overflow: hidden !important;
+}
+
 .Download-file{
   margin-top: -3px !important;
+}
+
+.health-table{
+  overflow: auto;
+  height: 80%;
+  width: 100%;
 }

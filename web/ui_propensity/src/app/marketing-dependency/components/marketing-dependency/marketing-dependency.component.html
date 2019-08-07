@@ -61,14 +61,20 @@
           <table class="ui celled table">
             <tbody>
               <tr *ngFor="let item of tooltipData | keyvalue : returnZero">
-                <td *ngIf="item.key != 'account_details'"><h5>{{item.key}}</h5></td>
-                <td *ngIf="item.key != 'account_details'">{{item.value}}</td>
+                <td *ngIf="item.key != 'account_details' && item.key != 'Health of the Account'"><h5>{{item.key}}</h5></td>
+                <td *ngIf="item.key != 'account_details' && item.key != 'Health of the Account'">{{item.value}}</td>
               </tr>
             </tbody>
           </table>
 
+          <!------------show url modal------------->
           <div *ngIf="showLinkMsg">
             <h5 *ngIf="url || showPopup" (click)="openLink()" style="cursor: pointer;color: #f13770;">{{heading}}</h5>
+          </div>
+
+          <!------------show health modal------------->
+          <div *ngIf="showHealthMsg" style="margin-top: 10px;">
+            <h5 (click)="openHealthPopup()" style="cursor: pointer;color: #f13770;">{{healthHeading}}</h5>
           </div>
 
         </div>
@@ -79,11 +85,52 @@
         <div class="modal" style="background-color: #fff;">
             <div class="comanyinfo-section w-100">
               <div class="doubling stackable container"  id="container">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;" (click)="closeModal();">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;" (click)="closeModal('custom-modal-1');">&times;</div>
                   <div class="w-100 pull-left" id="custom-padd"><div class="card-header color-black head-common-padd"><span class="color-light-red">Accounts</span></div></div>
                   <ul *ngFor="let urlItem of urlArr">
                     <li (click)="openLink(urlItem.link)" style="cursor: pointer;">{{urlItem.sfdc_name}}</li>
                   </ul>
+
+              </div>
+            </div>
+
+        </div>
+        <div class="modal-background"></div>
+    </modal>
+
+    <modal id="custom-modal-2">
+        <div class="modal health-modal" style="background-color: #fff;width: 86%;left: 7% !important;border-radius: 5px;height: 75%;top: 20% !important;">
+            <div class="comanyinfo-section w-100" style="height: 100%;">
+              <div class="doubling stackable container"  id="container" style="height: 100%;">
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;" (click)="closeModal('custom-modal-2');">&times;</div>
+                  <div class="w-100 pull-left" id="custom-padd"><div class="card-header color-black head-common-padd"><span class="color-light-red">Health of Account</span></div></div>
+                  <div class="health-table">
+                    <table class="ui celled table">
+                      <thead>
+                        <tr>
+                          <th>
+                              <h5 style="color:#7f7f7f !important;font-family: regular-font !important;">Opportunity Stage</h5>
+                          </th>
+                          <th>
+                              <h5 style="color:#7f7f7f !important;font-family: regular-font !important;">Products</h5>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let item of healthData| keyvalue">
+                          <td style="vertical-align: top;font-weight: 600;">
+                            {{item.key}}
+                          </td>
+                          <td>
+                              <button class="default-btn unactive ui button" *ngFor="let productName of item.value" style="margin-bottom:10px !important">
+                                {{productName}}
+
+                              </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
 
               </div>
             </div>

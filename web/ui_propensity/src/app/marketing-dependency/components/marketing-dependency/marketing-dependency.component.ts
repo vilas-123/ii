@@ -41,11 +41,17 @@ export class MarketingDependencyComponent implements OnInit {
   yAxisMax = 0;
   tooltipData = {};
   showLinkMsg = false;
+  showHealthMsg = false;
   heading = "";
+  healthHeading = "";
   url = "";
   urlArr = [];
   showPopup = false;
+  showHealthPopup = false;
   exportLoaderText = "";
+
+  healthDataHeadings = [];
+  healthData = {};
 
   newMinValue = "";
   newMaxValue = "";
@@ -383,11 +389,16 @@ export class MarketingDependencyComponent implements OnInit {
   //get chartData
   getChartData(){
     this.tooltipData = {};
+    this.healthDataHeadings = [];
+    this.healthData = {};
     this.showLinkMsg = false;
+    this.showHealthMsg = false;
     this.heading = "";
+    this.healthHeading = "";
     this.url = "";
     this.urlArr = [];
     this.showPopup = false;
+    this.showHealthPopup = false;
     this.exportLoaderText = "";
     if(this.newMinValue && this.newMaxValue){
 
@@ -465,18 +476,16 @@ export class MarketingDependencyComponent implements OnInit {
       });
 
           for(let i=0; i<msg.dependency_data.top_accounts.length; i++){
-
+            // account data
             if(this.tooltipData.hasOwnProperty('account_details')){
               this.showLinkMsg = true;
-              this.heading = this.tooltipData['account_details'].heading;
+              this.createAccountDetails(this.tooltipData['account_details']);
+            }
 
-              if(this.tooltipData['account_details'].accounts.length == 1){
-                this.showPopup = false;
-                this.url = this.tooltipData['account_details'].accounts[0]['link'];
-              } else {
-                this.showPopup = true;
-                this.urlArr = this.tooltipData['account_details'].accounts;
-              }
+            //health data
+            if(this.tooltipData.hasOwnProperty('Health of the Account')){
+              this.showHealthMsg = true;
+              this.createHealthData(this.tooltipData['Health of the Account'])
 
             }
 
@@ -596,18 +605,25 @@ export class MarketingDependencyComponent implements OnInit {
 
       this.tooltipData = Object.assign({}, chartData.datasets[idx]['tooltipData']);
 
+      //show account details
       if(this.tooltipData.hasOwnProperty('account_details')){
         this.showLinkMsg = true;
-        this.heading = this.tooltipData['account_details'].heading;
-
-        if(this.tooltipData['account_details'].accounts.length == 1){
-          this.showPopup = false;
-          this.url = this.tooltipData['account_details'].accounts[0]['link'];
-        } else if(this.tooltipData['account_details'].accounts.length > 1){
-            this.showPopup = true;
-            this.urlArr = this.tooltipData['account_details'].accounts;
-        }
+        this.createAccountDetails(this.tooltipData['account_details'])
       }
+
+      //show health details
+      // if(this.tooltipData.hasOwnProperty('Health of the Account')){
+      //   this.showHealthMsg = true;
+      //   this.healthHeading = this.tooltipData['Health of the Account'].heading;
+      //   this.showHealthPopup = true;
+      // }
+
+      //health data
+      if(this.tooltipData.hasOwnProperty('Health of the Account')){
+        this.showHealthMsg = true;
+        this.createHealthData(this.tooltipData['Health of the Account'])
+      }
+
     }
   }
 
@@ -622,12 +638,16 @@ export class MarketingDependencyComponent implements OnInit {
 
   }
 
+  openHealthPopup(){
+    this.openModal('custom-modal-2');
+  }
+
   openModal(id: string) {
       this.modalService.open(id);
   }
 
-  closeModal(){
-    this.modalService.close('custom-modal-1');
+  closeModal(id){
+    this.modalService.close(id);
   }
 
   //download excel
@@ -666,5 +686,43 @@ export class MarketingDependencyComponent implements OnInit {
     this.newMaxValue = moment(new Date(this.maxValue)).format('YYYY-MM-DD');
 
     this.getChartData();
+  }
+
+  //create account details
+  createAccountDetails(data){
+    this.heading = data.heading;
+
+    if(data.accounts.length == 1){
+      this.showPopup = false;
+      this.url = data.accounts[0]['link'];
+    } else if(data.accounts.length > 1){
+        this.showPopup = true;
+        this.urlArr = data.accounts;
+    }
+  }
+
+  createHealthData(data){
+    this.healthData = {};
+    this.healthDataHeadings = [];
+    this.healthHeading = data.heading;
+
+    this.showHealthPopup = true;
+    this.healthDataHeadings = Object.keys(data['health_data'][0]);
+
+    data['health_data'].forEach(element => {
+      data['health_data'].forEach(element=>{
+        let key = element['Opportunity Stage'];
+        let value = element['Projection Name'];
+        if(this.common.isEmpty(this.healthData[key])){
+          this.healthData[key] = [];
+        }
+
+        if(this.healthData[key].indexOf(value) == -1){
+          this.healthData[key].push(value);
+        }
+
+      });
+
+    });
   }
 }

@@ -37,7 +37,7 @@ class KableSourceLogin(object):
             "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8"
         }
         self.form_data = {
-            "Email": "sanjeev.nair2@tatacommunications.com",
+            "EmailAddress": "sanjeev.nair2@tatacommunications.com",
             "Password": "LightKable@123",
             "RememberMe": "false"
         }

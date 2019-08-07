@@ -699,14 +699,21 @@ class MarketingWorker(object):
         selected_filters = OrderedDict(map(lambda x:(self.excel_field_name_map.get(x[0],x[0]),x[1]), selected_filters.items()))
         return selected_filters
 
-    def process_contacts_list(self, contacts_list):
-        ordered_all_fields = ["Desig_Level","Designation","FunctionName","Country","Region","Segments","Company Name","SFDC Account Name","Email ID","Website","BuildingNo","BuildingName","StreetNo","StreetName","Locality","CityDesc","StateDesc","PINCode","STDAccessNo","OfficeDirectTelNo","MobileNo","Tel1","Tel2","Tel3","Tel4","Tel5","Tel6"]
+    def process_contacts_list(self, contacts_list, export=False):
+        ordered_all_fields = ["Desig_Level","Designation", "engagement", "FunctionName","Region","Company Name","Email ID", "OfficeDirectTelNo", "MobileNo"," Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
         person_name_keys = ["PrefixDesc", "FirstName", "MiddleName", "LastName"]
         ordered_all_fields.insert(0, "Name")
+
+        additional_fields = ["Country", "Segments", "SFDC Account Name", "Website", "BuildingNo", "BuildingName", "StreetNo", "StreetName", "Locality", "CityDesc", "StateDesc", "PINCode", "STDAccessNo"]
+        if export:
+            ordered_all_fields = ordered_all_fields + additional_fields
+
         for contact in contacts_list:
             contact["Name"] = " ".join(filter(None,map(lambda x:unidecode(contact.get(x,"")), person_name_keys))).strip()
-            if "Reached" in contact: del contact["Reached"]
-        contacts_list = map(lambda x:OrderedDict(filter(lambda val:val[1], map(lambda k:(k, x.get(k)),ordered_all_fields))), contacts_list)
+            if "previously_reached_touched" in contact: del contact["previously_reached_touched"]
+            if "touched_percent" in contact: del contact["touched_percent"]
+
+        contacts_list = map(lambda x:OrderedDict(filter(lambda val:val[1], map(lambda k:(self.excel_field_name_map.get(k,k.title()), x.get(k)),ordered_all_fields))), contacts_list)
         return contacts_list
 
     def process_campaigns_list(self, campaigns_list):
@@ -767,6 +774,7 @@ class MarketingWorker(object):
 
     def add_contact_engagement(self, contacts_list):
         try:
+            contact_sort_order = {"High":3, "Medium":2, "Low":1, "No Engagement":0}
             touched_percent_vals = []
             for each in contacts_list:
                 touched_percent = None
@@ -774,6 +782,7 @@ class MarketingWorker(object):
                     touched_campaigns = filter(lambda x:x["Reached/Touched"] == "Touched", each["previously_reached_touched"])
                     touched_percent = round((len(touched_campaigns) / float(len(each["previously_reached_touched"]))) * 100, 2)
                     del each["previously_reached_touched"]
+
                 touched_percent_vals.append(touched_percent)
                 each["touched_percent"] = touched_percent
 
@@ -791,8 +800,14 @@ class MarketingWorker(object):
                     each["engagement"] = "Low"
                 del each["touched_percent"]
 
+            contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
         except Exception as e:
             self.logger.error("Error in add_contact_rating: {0}\n{1}".format(traceback.format_exc(), e))
+        return contacts_list
+
+    def match_contact_engagement(self, contact_engagement_filter_vals, contacts_list):
+        if contact_engagement_filter_vals:
+            contacts_list = filter(lambda x:x["engagement"] in contact_engagement_filter_vals, contacts_list)
         return contacts_list
 
     def get_all_box_values(self, key_to_save):
@@ -1197,16 +1212,21 @@ class MarketingWorker(object):
             default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
             input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
             match_condition = self.get_match_query(input_filters, multiselect_filters, section)
+
             match_condition.update({"SFDC Account Name":{"$in":account_mapping_dict.values()}})
+            contact_engagement_filter_vals = match_condition.get("engagement",{}).get("$in",[])
+            if "engagement" in match_condition: del match_condition["engagement"]
 
             contacts_list = list(self.contacts_collection.aggregate([
                 {"$match": match_condition},
                 {"$project":{"_id":0}}
                 ], allowDiskUse=True))
 
+            # NOTE: Order of execution is important
             contacts_list = self.add_reached_touched_info(contacts_list, account_mapping_dict)
             contacts_list = self.add_contact_engagement(contacts_list)
             contacts_data["filters"] = self.update_contact_filters(match_condition, contacts_list)
+            contacts_list = self.match_contact_engagement(contact_engagement_filter_vals, contacts_list)
             contacts_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
             contacts_data["filter_section"] = self.get_filter_section_keys(section, 0)
             contacts_data["insights"] = self.get_contact_insights(contacts_list)
@@ -1224,7 +1244,7 @@ class MarketingWorker(object):
                 }
 
             if json_data.get("export", False):
-                contacts_list = self.process_contacts_list(contacts_list)
+                contacts_list = self.process_contacts_list(contacts_list, True)
                 contacts_data["excel_path"] = self.export_excel(json_data, contacts_list, section, identifier_dict, campaign_contacts)
 
             self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(section): json_data["filters"]}}, upsert=True)

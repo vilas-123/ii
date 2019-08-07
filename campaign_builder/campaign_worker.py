@@ -1009,6 +1009,11 @@ class MarketingWorker(object):
                 accounts_data["propensity_grid_matrix"] = self.get_matrix_dim(section_wise_info)
                 accounts_data["insights"] = self.get_prod_ind_insights(accounts_list, step)
                 accounts_data["count_dist"] = self.get_count_dist(accounts_list)
+                self.campaigns_metadata.update(
+                    identifier_dict, {
+                        "$set": {"count_dist": accounts_data["count_dist"]},
+                        "$setOnInsert": {"insert_date": datetime.today()},
+                        }, upsert=True)
 
             else:
                 box_values = self.get_all_box_values(key_to_save) if not box_values else box_values
@@ -1099,7 +1104,12 @@ class MarketingWorker(object):
             tactic_data["count_dist"] = self.get_count_dist(accounts_list)
             tactic_data["filters"] = {"tactic":filter(None,campaign_categories)}
 
-            self.campaigns_metadata.update(identifier_dict, {"$set":{"accounts": account_mapping_dict}}, upsert=True)
+            self.campaigns_metadata.update(
+                identifier_dict,
+                {"$set":{
+                    "accounts": account_mapping_dict,
+                    "count_dist": tactic_data["count_dist"]
+                    }}, upsert=True)
 
             # if json_data.get("back", False):
             #     tactic_data["selected_filters"] = {"tactic":self.campaigns_metadata.find_one(identifier_dict)["selected_values"][section]["tactic"]}
@@ -1168,7 +1178,13 @@ class MarketingWorker(object):
             campaigns_data["filter_section"] = self.get_filter_section_keys(section, 0)
             campaigns_data["filters"] = {"campaign_names": self.get_campaign_names(campaigns_list, campaigns_data["campaigns_view"]["campaigns"])}
 
-            self.campaigns_metadata.update(identifier_dict,{"$set":{"campaigns_list": campaigns_list}}, upsert=True)
+            self.campaigns_metadata.update(
+                identifier_dict,
+                {"$set":{
+                    "campaigns_list": campaigns_list,
+                    "tactic": campaign_type,
+                    "count_dist": campaigns_data["count_dist"]
+                    }}, upsert=True)
         except Exception as e:
             self.logger.error("Error in get_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return campaigns_data
@@ -1235,7 +1251,13 @@ class MarketingWorker(object):
                 contacts_list = self.process_contacts_list(contacts_list, True)
                 contacts_data["excel_path"] = self.export_excel(json_data, contacts_list, section, identifier_dict, campaign_contacts)
 
-            self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(section): json_data["filters"]}}, upsert=True)
+            self.campaigns_metadata.update(
+                identifier_dict,
+                {"$set":{
+                    "selected_values.{}".format(section): json_data["filters"],
+                    "count_dist": contacts_data["count_dist"]
+                    }}, upsert=True)
+
             self.storeData(contacts_list, key_to_save + "_" + section)
         except Exception as e:
             self.logger.error("Error in get_contacts: {0}\n{1}".format(traceback.format_exc(), e))
@@ -1244,25 +1266,39 @@ class MarketingWorker(object):
     def track_campaigns(self, json_data, box_values, key_to_save, identifier_dict):
         tracking_data = {}
         try:
-            contacts_list = self.getRedisData(key_to_save + "_contacts")
+            campaign_data = self.campaigns_metadata.find_one(identifier_dict)
+            # contacts_list = self.getRedisData(key_to_save + "_contacts")
             tracking_data["tracking_view"] = {
                 "heading": "Would you like to download a combined report for the accounts you have selected?",
                 "excel_path": "test.xlsx"
                 }
-            tracking_data["count_dist"] = {
-                "accounts": len(set(map(lambda x:x["AccountID"], contacts_list))),
-                "contacts": len(contacts_list)
-                }
+            tracking_data["count_dist"] = campaign_data.get("count_dist",{})
+
             if json_data.get("tracking_status",{}):
                 track_details = json_data["tracking_status"]
                 if track_details.get("tracking",""):
                     tracking_val = True if track_details["tracking"].strip().lower() == "yes" else False
                     self.campaigns_metadata.update(identifier_dict,{"$set":{"tracking": tracking_val}}, upsert=True)
                 track_details = dict(filter(lambda x:x[0] != "tracking" and x[1] and x[1].strip().lower() != "invalid date", track_details.items()))
-                campaign_data = self.campaigns_metadata.find_one(identifier_dict)
                 if campaign_data:
                     campaign_data.update(track_details)
                     self.campaigns_metadata.update(identifier_dict, campaign_data, upsert=True)
+            # db.getCollection('campaigns_metadata').aggregate([
+            # {"$project":{
+            #     "_id":0,
+            #     "campaign_name":{"$ifNull":["$campaign_name","-"]},
+            #     "tactic": {"$ifNull":["$tactic","-"]},
+            #     "created_date": "$insert_date",
+            #     "tracking_status":{"$switch": {
+            #           "branches": [
+            #              { case: {"$eq":["$tracking",true]}, then: "in progress" },
+            #              { case: {"$eq":["$tracking",false]}, then: "not tracking" }
+            #           ],
+            #           default: "track"
+            #        }
+            #     }
+            #     }}
+            # ])
         except Exception as e:
             self.logger.error("Error in track_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return tracking_data

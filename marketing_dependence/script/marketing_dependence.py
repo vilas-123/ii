@@ -559,7 +559,10 @@ class Helper(object):
                 temp['tooltip']['Marketing Dependency Index'] = round(record['marketing_dependence_index'], 4)
                 temp["tooltip"]["Projection Value ($M)"] = round(record['radius']*2, 4)
                 temp["tooltip"]["Intent Focus"] = record['intent_status']
-                # temp["tooltip"]["Health of the Account"] = self.get_account_health(record)
+                temp["tooltip"]["Health of the Account"] = {
+                    "heading": "View Health of the Account",
+                    "health_data": self.get_account_health(record)
+                    }
                 temp["tooltip"]["account_details"] = {
                     "heading": "Do you want to know more?",
                     "accounts": [dict(account, link="/ui/propensity/#/company-info/" + account["sfdc_id"]) for account in record["accounts"]]
@@ -595,6 +598,9 @@ class Helper(object):
         if product_name and "distinctValues" in product_name[0]:
             marketing_dependency_data["filters"]["Product"] = sorted(list(product_name[0]["distinctValues"]))
         marketing_dependency_data["Date"] = [self.getDate(date_range[0],True,True),self.getDate(date_range[1],True,True)]
+        marketing_dependency_data["DateRange"] = [self.getDate(self.starting_data,True,True),self.getDate("",True,True)]
+        print "DATE :",json.dumps(marketing_dependency_data["Date"],indent =4)
+        print "DATE Range:",json.dumps(marketing_dependency_data["DateRange"],indent =4)
 
     def generate_dependency_index_and_account_mapping_data(self,top_accounts_data):
         marketing_dependency_index = []
@@ -715,7 +721,7 @@ class Helper(object):
     def getDate(self,date_,starting_time,to_ui=False):
         return_date = ""
         if to_ui:
-            year, month, day = date_.split("T")[0].split("-") if date_ else datetime.datetime.utcfromtimestamp(int(time.time())).strftime('%d/%m/%Y').split("/")
+            year, month, day = date_.split("T")[0].split("-") if date_ else datetime.datetime.utcfromtimestamp(int(time.time())).strftime('%Y/%m/%d').split("/")
             #return_date = day + "/" + month + "/" + year  #FORMAT GETTING FROM UI
             return_date = year + "-" + month + "-" + day  #FORMAT GETTING FROM UI
         else:
@@ -767,10 +773,10 @@ class MarketingDependence(Helper):
         super(MarketingDependence,self).__init__()
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("marketing_dependency_call", self.mainInterface)
-        self.asmi_data_request_id = "cyWoZzu8X6oeb7W5AAAU__397__1563963077037"
+        self.asmi_data_request_id = "9tFppU8jfu2mJoD4AAGY__397__1563977787844"
         self.timestamp_of_data_creation = "1564396880000"
         self.starting_data = "2017-04-01T00:00:00.000+0000"
-        self.marketing_dependency_collection = "marketing_dependence_TEMP"
+        self.marketing_dependency_collection = "marketing_dependence"
         self.readFiles()
         self.request_type = {
             "get_marketing_dependence_data" : self.getMarketingDependenceData,

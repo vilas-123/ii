@@ -82,8 +82,6 @@ export class MarketingDependencyComponent implements OnInit {
     if(data.length){
         let start = new Date(data[0]);
         let end = new Date(data[1]);
-
-          console.log("start", start,"----------------", end)
         // const dates: Date[] = [];
         let dt = new Date(start);
       while (dt <= end) {
@@ -427,7 +425,7 @@ export class MarketingDependencyComponent implements OnInit {
 
         //create date range filter
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.Date) && this.newMinValue == "" && this.newMaxValue == ""){
-          this.dateRange = this.createDateRange(msg.dependency_data.Date);
+          this.dateRange = this.createDateRange(msg.dependency_data.DateRange);
           this.minValue = new Date(msg.dependency_data.Date[0]).getTime();
           this.maxValue = new Date(msg.dependency_data.Date[1]).getTime();
 
@@ -663,6 +661,7 @@ export class MarketingDependencyComponent implements OnInit {
 
   onUserChangeStart(){
     // console.log("minValue", new Date(this.minValue), new Date(this.maxValue))
+    this.showLoader = true;
     this.newMinValue = moment(new Date(this.minValue)).format('YYYY-MM-DD');
     this.newMaxValue = moment(new Date(this.maxValue)).format('YYYY-MM-DD');
 

@@ -30,8 +30,10 @@
     </div>
 
     <!-------------------------Div for chart---------------------------------------->
+    <!-- <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+    id="custom-padd" style="height:450px;"> -->
     <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-    id="custom-padd" style="height:450px;">
+    id="custom-padd">
       <div class="ui in segment h-100 white-bg full-bg"  style="position: relative;" id="canvas_div" [ngClass]="{loading: showLoader}">
 
         <a class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank" (click)="downloadExcel($event)">
@@ -48,7 +50,7 @@
               <div class="h-100">{{content}}</div>
             </ng-template> -->
           </ng5-slider>
-          <button class="ui button headCustomBtn" style="padding: 8px 17px !important;float: right;color: #291f5c !important;border: 1px solid#291f5c !important;" (click)="onUserChangeStart($event)">Submit</button>
+          <button class="ui button headCustomBtn" style="padding: 8px 17px !important;float: right;color: #291f5c !important;border: 1px solid#291f5c !important;margin-top: 20px !important;margin-right: 35px !important;" (click)="onUserChangeStart($event)">Submit</button>
         </div>
 
         <div style="height: 80%; width: 70%;" class="pull-left">

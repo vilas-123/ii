@@ -497,7 +497,6 @@ class MarketingWorker(object):
                 #         worksheet.set_column(i, i, width)
                 # excel_writer.save()
                 pyexecel_wb.save(directory_path + excel_name)
-                print "=======>", directory_path + excel_name
                 excel_name = "../../" + directory_path.lstrip("./web/") + excel_name
                 self.logger.info("Excel File genrated Succesfully..")
         except Exception as e:
@@ -592,43 +591,33 @@ class MarketingWorker(object):
         try:
             designation_data = {}
             function_data = {}
-            invalid_funcs = ["No Desig","Not Specified", "Others"]
-            reached_touched_contacts = filter(lambda x:x.get("previously_reached_touched"), contacts_list)
-            for contact in reached_touched_contacts:
-                desg = contact.get("Designation","")
-                func = contact.get("Function","")
-                for each in contact["Reached"]:
-                    if each["Reached/Touched"] == "Reached":
-                        designation_data.setdefault(desg,{}).setdefault("reached",0)
-                        designation_data[desg]["reached"] += 1
-                        if func not in invalid_funcs:
-                            function_data.setdefault(func,{}).setdefault("reached",0)
-                            function_data[func]["reached"] += 1
-                    else:
-                        designation_data.setdefault(desg,{}).setdefault("touched",0)
-                        designation_data[desg]["touched"] += 1
-                        if func not in invalid_funcs:
-                            function_data.setdefault(func,{}).setdefault("touched",0)
-                            function_data[func]["touched"] += 1
+            invalid_funcs = ["No Desig","Others"]
+            invalid_desg_level = ["No Desig", "Others"]
+            function_data = {}
+            designation_data = {}
+            for each in contacts_list:
+                percent_val = each.get("touched_percent")
+                engage_val = each.get("engagement")
+                if percent_val and each["FunctionName"] not in invalid_funcs:
+                    function_data.setdefault(each['FunctionName'],[]).append(percent_val)
+                    del each["touched_percent"]
+                if engage_val:
+                    designation_data.setdefault(engage_val, []).append(each['Desig_Level'])
 
-            for ins_dict in [designation_data, function_data]:
-                for k,v in ins_dict.items():
-                    if v.get("reached") and v.get("touched"):
-                        v["success_rate"] = round((v["touched"] / float(v["reached"])) * 100, 2)
-            designation_data = dict(filter(lambda x:x[0] and x[1].get("success_rate"), designation_data.items()))
-            function_data = dict(filter(lambda x:x[0] and x[1].get("success_rate"), function_data.items()))
+            if designation_data.get("High",[]):
+                desg_level_counts = Counter(designation_data["High"]).most_common()
+                if len(desg_level_counts) > 1 and desg_level_counts[0][0] not in invalid_desg_level:
+                    insight_statements.append("Contacts having {desg_level} level designations has high engagement for the selected contacts".format(desg_level=desg_level_counts[0][0]))
 
-            if designation_data:
-                valid_desg = sorted(designation_data.items(), key=lambda x:x[1].get("success_rate",0), reverse=True)[0][0]
-                statement = "Contacts having {desg} as designation has highest touched/reached ratio for the selected contacts".format(
-                    desg=valid_desg
+            if function_data and len(function_data) > 1:
+                function_data = dict(map(lambda x:(x[0],np.mean(x[1])), function_data.items()))
+                function_data = OrderedDict(sorted(function_data.items(), key=lambda x:x[1], reverse=True))
+                statement = "Contacts with {func} as job function has highest ".format(
+                    func=", ".join(function_data.keys()[:2])
                     )
-                insight_statements.append(statement)
-            if function_data:
-                valid_func = sorted(function_data.items(), key=lambda x:x[1].get("touched",0), reverse=True)[0][0]
-                statement = "Contacts with {func} as job function has highest touched/reached ratio for the selected contacts".format(
-                    func=valid_func
-                    )
+                if max(function_data.values()) - min(function_data.values()) >= 40:
+                    statement += "while {func} contacts has lowest ".format(func=function_data.keys()[-1])
+                statement += "touched ratio for the selected contacts"
                 insight_statements.append(statement)
         except Exception as e:
             self.logger.error("Error in get_contact_insights: {0}\n{1}".format(traceback.format_exc(),e))
@@ -687,7 +676,6 @@ class MarketingWorker(object):
                         success_rate=insights_dict[0][1]["success_rate"]
                         )
                     insight_statements.append(statement)
-            print "INSIGHTS ==>", json.dumps(insight_statements, indent=4)
         except Exception as e:
             self.logger.error("Error in get_prod_ind_insights: {0}\n{1}".format(traceback.format_exc(), e))
         return insight_statements
@@ -786,19 +774,19 @@ class MarketingWorker(object):
                 touched_percent_vals.append(touched_percent)
                 each["touched_percent"] = touched_percent
 
-            lower_limit = np.percentile(filter(None, touched_percent_vals),20)
-            higher_limit = np.percentile(filter(None, touched_percent_vals),80)
+            not_none_vals = list(set(filter(lambda x: x is not None, touched_percent_vals)))
+            lower_limit = np.percentile(not_none_vals, 20)
+            upper_limit = np.percentile(not_none_vals, 80)
 
             for each in contacts_list:
-                if each["touched_percent"] is None:
-                    each["engagement"] = "No Engagement"
-                elif higher_limit <= each["touched_percent"]:
+                each["engagement"] = "No Engagement"
+                if upper_limit <= each["touched_percent"]:
                     each["engagement"] = "High"
-                elif lower_limit < each["touched_percent"] < higher_limit:
+                elif lower_limit < each["touched_percent"] < upper_limit:
                     each["engagement"] = "Medium"
-                else:
+                elif each["touched_percent"]:
                     each["engagement"] = "Low"
-                del each["touched_percent"]
+                # del each["touched_percent"]
 
             contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
         except Exception as e:

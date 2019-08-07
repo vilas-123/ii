@@ -31,7 +31,7 @@
 
     <!-------------------------Div for chart---------------------------------------->
     <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-    id="custom-padd" style="height:420px;">
+    id="custom-padd" style="height:450px;">
       <div class="ui in segment h-100 white-bg full-bg"  style="position: relative;" id="canvas_div" [ngClass]="{loading: showLoader}">
 
         <a class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank" (click)="downloadExcel($event)">
@@ -42,15 +42,16 @@
 
         <div class="w-100 pull-left" id="custom-padd" style="width: 50%;"><div class="card-header color-black head-common-padd" style="padding-bottom:0px !important"><span class="color-light-red">Top Account View</span></div></div>
 
-        <div class="custom-slider" *ngIf="minValue && maxValue">
-          <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="options" (userChange)="onUserChangeStart($event)">
+        <div class="custom-slider" *ngIf="minValue && maxValue" style="padding-left: 7%;padding-bottom: 2%;padding-right: 5%;">
+          <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="options" style="width: 81%;">
             <!-- <ng-template #tooltipTemplate let-tooltip="tooltip" let-placement="placement" let-content="content">
               <div class="h-100">{{content}}</div>
             </ng-template> -->
           </ng5-slider>
+          <button class="ui button headCustomBtn" style="padding: 8px 17px !important;float: right;color: #291f5c !important;border: 1px solid#291f5c !important;" (click)="onUserChangeStart($event)">Submit</button>
         </div>
 
-        <div style="height: 100%; width: 70%;" class="pull-left">
+        <div style="height: 80%; width: 70%;" class="pull-left">
           <canvas id="chartJSContainer" width="100" height="100" (click)="bubbleClick($event);"></canvas>
         </div>
 

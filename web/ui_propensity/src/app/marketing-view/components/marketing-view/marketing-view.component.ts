@@ -387,6 +387,7 @@ export class MarketingViewComponent implements OnInit {
   buttonAction(){
     if(this.section != 'campaigns'){
       this.showMarketingLoader = true;
+      this.showTableLoader = true;
     }
     // this.showChart = true;
     this.showData();
@@ -641,7 +642,7 @@ export class MarketingViewComponent implements OnInit {
 
       if(data.show_accounts){
         // this.showChart = false;
-        this.showAccountsTable = true;
+        // this.showAccountsTable = true;
         this.openModal('custom-modal-1');
       }
 

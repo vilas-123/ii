@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Chart } from 'chart.js';
 import { Subscription } from 'rxjs';
 import { MarketingDependencyService } from '../../services/marketing-dependency.service';
@@ -14,7 +14,7 @@ import * as moment from 'moment';
   templateUrl: './marketing-dependency.component.html',
   styleUrls: ['./marketing-dependency.component.css']
 })
-export class MarketingDependencyComponent implements OnInit {
+export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
   headSpace: number;
   headerHt: number;
@@ -127,6 +127,12 @@ export class MarketingDependencyComponent implements OnInit {
 
     this.getChartData();
 
+  }
+
+  ngOnDestroy(){
+    if(this.chart){
+      this.chart.destroy();
+    }
   }
 
   //create filters
@@ -343,11 +349,17 @@ export class MarketingDependencyComponent implements OnInit {
 
   //redirect to home
   closeChart(){
+    if(this.chart){
+      // this.chart.destroy();
+    }
     this.router.navigate(['/']);
   }
 
   //when filter value changed
   changedMainValue(value, filterValue, i) {
+    if(this.chart){
+      this.chart.destroy();
+    }
 
     this.filterValueList[i]= value;
     this.showLoader = true;
@@ -387,7 +399,8 @@ export class MarketingDependencyComponent implements OnInit {
   }
 
   //get chartData
-  getChartData(){
+  getChartData(flag = true){
+
     this.tooltipData = {};
     this.healthDataHeadings = [];
     this.healthData = {};
@@ -416,6 +429,7 @@ export class MarketingDependencyComponent implements OnInit {
     if(this.getChartDataSubscription){
       this.getChartDataSubscription.unsubscribe();
     }
+
 
     this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(
       (msg: any)  => {
@@ -555,16 +569,18 @@ export class MarketingDependencyComponent implements OnInit {
           let chartData = {
             datasets: this.datasets
           };
+          setTimeout(()=>{
+            this.chartinIt(chartData);
+          }, 1000)
 
-          this.chartinIt(chartData);
 
         }
       });
 
 
-    let chartData = {
-        datasets: this.datasets
-    }
+    // let chartData = {
+    //     datasets: this.datasets
+    // }
   }
 
   //show or hide clear filters button

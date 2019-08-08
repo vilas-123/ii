@@ -121,7 +121,7 @@
 
               <a class="ui button headCustomBtn" (click)="showMarketingData()" *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" popupTrigger="outsideClick">Campaign Intelligence Center</a>
 
-              <ng-template let-popup #menuTemplate class="aaaaa">
+              <ng-template let-popup #menuTemplate>
                 <div class="content">
                   <div class="item menu-item" *ngFor="let item of campaignsMenu; let parentIndex = index;" (click)="redirectToUrl(popup, item.flow_key)">{{item.question}}</div>
                 </div>

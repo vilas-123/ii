@@ -287,8 +287,9 @@ a.disabled {
 }
 
 modal .modal{
-  top: 18%;
-  left: 5%;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   background-color: #fff;
   width: 1200px;
   height: 80%;

@@ -44,5 +44,30 @@ table.account-enriched tbody tr td a:hover{
 }
 
 .user-detail{
-  width: 25%;
+  width: 45%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.menu-item{
+  cursor: pointer;
+  padding-bottom: 10px;
+}
+
+.menu-item:hover{
+  font-weight: 700;
+  color: #343081;
+}
+
+.ui.popup{
+  background: #2c53ba !important;
+  color: #fff !important;
+}
+
+.arrow{
+  background: #2c53ba !important;
+}
+
+.fixht{
+  overflow-x: hidden;
 }

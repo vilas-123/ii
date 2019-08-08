@@ -71,3 +71,7 @@ table.account-enriched tbody tr td a:hover{
 .fixht{
   overflow-x: hidden;
 }
+
+.close{
+  padding: 9px; 
+}

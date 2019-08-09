@@ -637,13 +637,19 @@ class Helper(object):
 
     def get_account_health(self, account_data):
         account_health_data = []
+        temp_account_health_data = []
         for each_data in account_data["data"]:
             for product in each_data["products"]:
                 temp_dict = OrderedDict()
                 # temp_dict["Region"] = each_data["opp_owner_region"]
                 temp_dict["Projection Name"] = product["correct_projection_name"]
                 temp_dict["Opportunity Stage"] = product["selected_stage"] if product["selected_stage"] != "Ignore" else "Not Attempted"
-                account_health_data.append(temp_dict)
+                temp_dict["rating"] = product["sfdc_score"]
+                temp_account_health_data.append(temp_dict)
+        df_group = pd.DataFrame(temp_account_health_data).fillna("").groupby(["Projection Name"])
+        for each_data in [sorted(group.to_dict(orient = "records"),key = lambda x:x["rating"])[0] for name,group in df_group]:
+            del each_data["rating"]
+            account_health_data.append(each_data)
         return account_health_data
 
     def gen_chucks(self,data,size):

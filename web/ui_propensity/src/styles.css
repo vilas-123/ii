@@ -347,7 +347,7 @@ html {
 }
 
 .custom-search-box {
-    width: 60%;
+    width: 40%;
     margin: 0 auto;
 }
 
@@ -4777,7 +4777,7 @@ modal .modal-background {
     background: #36a748;
   }
 
-.custom-slider .ng5-slider .ng5-slider-model-high, .custom-slider .ng5-slider .ng5-slider-model-value{
+.custom-slider .ng5-slider .ng5-slider-model-high, .custom-slider .ng5-slider .ng5-slider-model-value, .custom-slider .ng5-slider .ng5-slider-combined{
   /* display: none; */
   background: #291f5c;
   color: #fff;
@@ -4818,11 +4818,11 @@ modal .modal-background {
 }
 
 .custom-slider .ng5-slider .ng5-slider-limit.ng5-slider-floor{
-  left: -30px !important;
+  /* left: -30px !important; */
 }
 
 .custom-slider .ng5-slider .ng5-slider-limit.ng5-slider-ceil{
-  left: 790px !important;
+  /* left: 790px !important; */
 }
 
 .custom-slider .ng5-slider .ng5-slider-bubble{

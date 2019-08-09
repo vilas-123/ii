@@ -63,7 +63,7 @@ class Helper(object):
                 {"$project":{"opp_owner_region":"$_id", "product_list":1,"sfdc_product_stages":1,"_id":0}}
                 ]))
             account_data["marketing_dependence_raw"]["icp_fitment_data"][each_account["sfdc_id"]] = self.get_icp_fitment_data(each_account["sfdc_id"],client)
-            
+
     def get_icp_fitment_data(self, sfdc_id,client):
         icp_fitment_data = {}
         icp_fitment = client["tata_sfdc_data"]["icp_fitment"].find_one({"sfdc_id":sfdc_id},{"_id":0})
@@ -315,7 +315,7 @@ class Helper(object):
             region_name.append(region_dict['opp_owner_region'])
         for each_product in all_region_products:
             intent_status.append(each_product["intent_status"])
-            product_name.append(each_product['correct_projection_name'])  
+            product_name.append(each_product['correct_projection_name'])
             sum_icp_fit_and_sfdc += each_product["icp_fit_and_sfdc_score"]
             sum_icp_fit_and_projection += each_product["icp_fit_and_projection"]
             if each_product["sfdc_score"] == 4: no_of_4 += 1
@@ -459,7 +459,7 @@ class Helper(object):
                                         'in':  {
                                             "radius" : "$$md.radius",
                                             "no_of_4" : "$$md.no_of_4",
-                                            "accounts" : "$$md.accounts", 
+                                            "accounts" : "$$md.accounts",
                                             "region_name" : "$$md.region_name",
                                             "product_name" : "$$md.product_name",
                                             "intent_status" : "$$md.intent_status",
@@ -469,10 +469,10 @@ class Helper(object):
                                             "sum_icp_fitment_and_sfdc_score" : "$$md.sum_icp_fitment_and_sfdc_score",
                                             "data" :{
                                                 "$filter": {
-                                                    "input": { 
-                                                        '$map': { 
-                                                            'input': "$$md.data", 
-                                                            'as': 'raw_region_data', 
+                                                    "input": {
+                                                        '$map': {
+                                                            'input': "$$md.data",
+                                                            'as': 'raw_region_data',
                                                             'in':  {
                                                                 "group_account_name": "$$raw_region_data.group_account_name",
                                                                 "opp_owner_region" : "$$raw_region_data.opp_owner_region",
@@ -496,7 +496,7 @@ class Helper(object):
                                 "as": "account_data",
                                 "cond": { "$anyElementTrue": "$$account_data.data" }
                             }
-                        }      
+                        }
                     }
                 }
             ])
@@ -524,7 +524,7 @@ class Helper(object):
         md_data["axis_values"] = {
             "x_axis": {"min":0,"max": max(client["tata_sfdc_data"][self.marketing_dependency_collection].distinct("marketing_dependence.no_of_4",{"user_id" : str(instant["userId"])}))},
             "y_axis": {"min":0,"max":4}
-        } 
+        }
         mongo_doc = list(client["tata_sfdc_data"][self.marketing_dependency_collection].aggregate([
             {"$match":{"user_id" : str(instant["userId"])}},
             {
@@ -568,6 +568,7 @@ class Helper(object):
                     "accounts": [dict(account, link="/ui/propensity/#/company-info/" + account["sfdc_id"]) for account in record["accounts"]]
                     }
                 marketing_dependency_data["top_accounts"].append(temp)
+            marketing_dependency_data["top_accounts"] = sorted(marketing_dependency_data["top_accounts"],key = lambda x: x['x']+x['y'],reverse=True)
         except Exception:
             print traceback.format_exc()
 
@@ -608,8 +609,8 @@ class Helper(object):
         for e_md_data in top_accounts_data:
             temp_mdi_data = OrderedDict()
             temp_mdi_data["Account Name"] = e_md_data['tooltip']["Account Name"]
-            temp_mdi_data["No of 4's"] = e_md_data['tooltip']["No of 4's"]
-            temp_mdi_data["Projection Score"] = e_md_data['tooltip']["Projection Score"]
+            temp_mdi_data['No of "Not-Attempted" Opportunities'] = e_md_data['tooltip']['No of "Not-Attempted" Opportunities']
+            temp_mdi_data["Projection Value ($M)"] = e_md_data['tooltip']["Projection Value ($M)"]
             temp_mdi_data["Marketing Dependency Index"] = e_md_data['tooltip']["Marketing Dependency Index"]
             for each_account in e_md_data["tooltip"]["account_details"]["accounts"]:
                 temp_am = OrderedDict()
@@ -623,7 +624,7 @@ class Helper(object):
     def generate_marketing_dependency_sheet(self, instant,marketing_dependency_data):
         marketing_dependency_data["sheet_path"] = ""
         try:
-            sheet_path = "marketing_dependence/output/" + str(instant["socket_id"]) + "_" + str(instant["userId"]) + "_" +str(int(time.time()*1000)) + ".xlsx" 
+            sheet_path = "marketing_dependence/output/" + str(instant["socket_id"]) + "_" + str(instant["userId"]) + "_" +str(int(time.time()*1000)) + ".xlsx"
             marketing_dependency_index,account_mapping = self.generate_dependency_index_and_account_mapping_data(marketing_dependency_data["top_accounts"])
             applied_filters = instant["filters"]
             with pd.ExcelWriter("web/" + sheet_path) as writer:
@@ -636,13 +637,19 @@ class Helper(object):
 
     def get_account_health(self, account_data):
         account_health_data = []
+        temp_account_health_data = []
         for each_data in account_data["data"]:
             for product in each_data["products"]:
                 temp_dict = OrderedDict()
-                temp_dict["Region"] = each_data["opp_owner_region"]
+                # temp_dict["Region"] = each_data["opp_owner_region"]
                 temp_dict["Projection Name"] = product["correct_projection_name"]
                 temp_dict["Opportunity Stage"] = product["selected_stage"] if product["selected_stage"] != "Ignore" else "Not Attempted"
-                account_health_data.append(temp_dict)
+                temp_dict["rating"] = product["sfdc_score"]
+                temp_account_health_data.append(temp_dict)
+        df_group = pd.DataFrame(temp_account_health_data).fillna("").groupby(["Projection Name"])
+        for each_data in [sorted(group.to_dict(orient = "records"),key = lambda x:x["rating"])[0] for name,group in df_group]:
+            del each_data["rating"]
+            account_health_data.append(each_data)
         return account_health_data
 
     def gen_chucks(self,data,size):
@@ -729,7 +736,7 @@ class Helper(object):
             year,month,day = date_.split("-") if date_ else datetime.datetime.utcfromtimestamp(int(time.time())).strftime('%Y/%m/%d').split("/")
             return_date = year+"-"+month+"-"+day+time_obj  #FORMAT USING AT BACKEND
         return return_date
- 
+
     def check_user_specific_marketing_data(self,instant,client):
         data_present = False
         try:
@@ -840,6 +847,8 @@ class MarketingDependence(Helper):
                 "marketing_dependence": self.multiprocessing_interface(instant,top_accounts,"calculate_marketing_dependence")
             }
             self.storeMarketingDependence(instant,top_accounts_data,client)
+            if instant.get("filters",{}):
+                top_accounts_data = self.mongoQuery(instant,instant.get("filters",{}),{},md_data,client)[0]
         else:
             top_accounts_data = self.mongoQuery(instant,instant.get("filters",{}),{},md_data,client)[0]
         self.set_top_accounts_data(instant, top_accounts_data, md_data,client)

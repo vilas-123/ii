@@ -73,5 +73,40 @@ table.account-enriched tbody tr td a:hover{
 }
 
 .close{
-  padding: 9px; 
+  padding: 9px;
+}
+
+.green{
+  color: #76bd80;
+}
+
+.blue{
+  color: #7ca9eb;
+}
+
+.red{
+  color: red;
+}
+
+.track-button{
+  width: 80px !important;
+  background: #34a647 !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+
+.list-button{
+  width: 70px !important;
+  cursor: pointer;
+  color: rgba(0,0,0,.6) !important;
+  border: 1px solid rgba(0,0,0,.6) !important;
+}
+
+.disable-list-button{
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.cell-click{
+  cursor: pointer;
 }

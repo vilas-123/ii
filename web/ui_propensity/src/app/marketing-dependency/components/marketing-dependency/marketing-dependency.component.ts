@@ -421,6 +421,9 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
       this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters, 'Date': dateArr});
 
+      this.newMinValue = "";
+      this.newMaxValue = "";
+
     } else {
       this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters});
     }

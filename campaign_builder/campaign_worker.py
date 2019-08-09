@@ -481,7 +481,7 @@ class MarketingWorker(object):
                 if not os.path.exists(directory_path):os.makedirs(directory_path)
                 # excel_writer = pd.ExcelWriter(directory_path + excel_name, engine='xlsxwriter')
                 # df.to_excel(excel_writer, index=False, sheet_name=section)
-                pyexecel_wb = self.pyexcelerate_obj.workbook
+                pyexecel_wb = self.pyexcelerate_obj.get_workbook()
                 self.pyexcelerate_obj.convert_to_excel(pyexecel_wb, df, sheet_name=section)
                 if campaign_contacts:
                     ordered_columns = ["FirstName", "LastName", "Title", "Type", "CompanyOrAccount", "LeadSource"]
@@ -576,7 +576,7 @@ class MarketingWorker(object):
             json_data = self.get_stepwise_filters(json_data, key_to_save, section, identifier_dict)
             box_values = json_data.get("accounts_view", {})
             marketing_view_data = self.section_mapping[section](json_data, box_values, key_to_save, identifier_dict)
-
+            marketing_view_data["asmi_campaign_id"] = asmi_campaign_id
         except Exception as e:
             self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
         data_to_send["marketing_view_data"] = self.change_filter_keynames(marketing_view_data)
@@ -893,7 +893,10 @@ class MarketingWorker(object):
                     selected_filters.update(each)
                 selected_filters.update(step_filters)
 
-                self.campaigns_metadata.update(identifier_dict,{"$set":{"filters.{}".format(step): step_filters}}, upsert=True)
+                self.campaigns_metadata.update(identifier_dict, {
+                    "$set":{"filters.{}".format(step): step_filters},
+                    "$setOnInsert": {"insert_date": datetime.today()}
+                    }, upsert=True)
 
                 if not json_data.get("table_view", False):
                     self.campaigns_metadata.update(identifier_dict,{"$set":{"grid_sections.{}".format(step): step_grids}}, upsert=True)
@@ -1280,25 +1283,9 @@ class MarketingWorker(object):
                     tracking_val = True if track_details["tracking"].strip().lower() == "yes" else False
                     self.campaigns_metadata.update(identifier_dict,{"$set":{"tracking": tracking_val}}, upsert=True)
                 track_details = dict(filter(lambda x:x[0] != "tracking" and x[1] and x[1].strip().lower() != "invalid date", track_details.items()))
-                if campaign_data:
+                if campaign_data and track_details:
                     campaign_data.update(track_details)
                     self.campaigns_metadata.update(identifier_dict, campaign_data, upsert=True)
-            # db.getCollection('campaigns_metadata').aggregate([
-            # {"$project":{
-            #     "_id":0,
-            #     "campaign_name":{"$ifNull":["$campaign_name","-"]},
-            #     "tactic": {"$ifNull":["$tactic","-"]},
-            #     "created_date": "$insert_date",
-            #     "tracking_status":{"$switch": {
-            #           "branches": [
-            #              { case: {"$eq":["$tracking",true]}, then: "in progress" },
-            #              { case: {"$eq":["$tracking",false]}, then: "not tracking" }
-            #           ],
-            #           default: "track"
-            #        }
-            #     }
-            #     }}
-            # ])
         except Exception as e:
             self.logger.error("Error in track_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return tracking_data

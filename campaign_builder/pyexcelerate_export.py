@@ -6,7 +6,9 @@ class PyExcelerate():
 
     def __init__(self):
         self.logger = Logger.init_logger(self.__class__.__name__)
-        self.workbook = Workbook()
+
+    def get_workbook(self):
+        return Workbook()
 
     def convert_to_excel(self, workbook_or_filename, df, sheet_name='Sheet1', origin=(1,1), columns=True, index=False):
         """Write DataFrame to excel file using pyexelerate library."""

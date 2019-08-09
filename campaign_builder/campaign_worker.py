@@ -41,7 +41,7 @@ def do_profile(follow=None):
         return profiled_func
     return inner
 
-class MarketingWorker(object):
+class CampaignBuilder(object):
     def __init__(self):
         self.logger = Logger.init_logger(self.__class__.__name__)
         self.opportunity_obj = Opportunity()
@@ -568,12 +568,15 @@ class MarketingWorker(object):
             email = json_data["email"]
             key_to_save = self.prefix_name + "_" + socket_id
 
-            asmi_campaign_id = self.get_asmi_campaign_id(email, socket_id)
+            asmi_campaign_id = json_data.get("asmi_campaign_id","")
+            if not asmi_campaign_id:
+                asmi_campaign_id = self.get_asmi_campaign_id(email, socket_id)
+
             identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
             self.logger.info("Campaign identifier: {}".format(identifier_dict))
 
             json_data = self.change_filter_keynames(json_data, True)
-            json_data = self.get_stepwise_filters(json_data, key_to_save, section, identifier_dict)
+            json_data = self.get_stepwise_filters(json_data, section, identifier_dict)
             box_values = json_data.get("accounts_view", {})
             marketing_view_data = self.section_mapping[section](json_data, box_values, key_to_save, identifier_dict)
             marketing_view_data["asmi_campaign_id"] = asmi_campaign_id
@@ -762,33 +765,34 @@ class MarketingWorker(object):
 
     def add_contact_engagement(self, contacts_list):
         try:
-            contact_sort_order = {"High":3, "Medium":2, "Low":1, "No Engagement":0}
-            touched_percent_vals = []
-            for each in contacts_list:
-                touched_percent = None
-                if each.get("previously_reached_touched",[]):
-                    touched_campaigns = filter(lambda x:x["Reached/Touched"] == "Touched", each["previously_reached_touched"])
-                    touched_percent = round((len(touched_campaigns) / float(len(each["previously_reached_touched"]))) * 100, 2)
-                    del each["previously_reached_touched"]
+            if contacts_list:
+                contact_sort_order = {"High":3, "Medium":2, "Low":1, "No Engagement":0}
+                touched_percent_vals = []
+                for each in contacts_list:
+                    touched_percent = None
+                    if each.get("previously_reached_touched",[]):
+                        touched_campaigns = filter(lambda x:x["Reached/Touched"] == "Touched", each["previously_reached_touched"])
+                        touched_percent = round((len(touched_campaigns) / float(len(each["previously_reached_touched"]))) * 100, 2)
+                        del each["previously_reached_touched"]
 
-                touched_percent_vals.append(touched_percent)
-                each["touched_percent"] = touched_percent
+                    touched_percent_vals.append(touched_percent)
+                    each["touched_percent"] = touched_percent
 
-            not_none_vals = list(set(filter(lambda x: x is not None, touched_percent_vals)))
-            lower_limit = np.percentile(not_none_vals, 20)
-            upper_limit = np.percentile(not_none_vals, 80)
+                not_none_vals = list(set(filter(lambda x: x is not None, touched_percent_vals)))
+                lower_limit = np.percentile(not_none_vals, 20)
+                upper_limit = np.percentile(not_none_vals, 80)
 
-            for each in contacts_list:
-                each["engagement"] = "No Engagement"
-                if upper_limit <= each["touched_percent"]:
-                    each["engagement"] = "High"
-                elif lower_limit < each["touched_percent"] < upper_limit:
-                    each["engagement"] = "Medium"
-                elif each["touched_percent"]:
-                    each["engagement"] = "Low"
-                # del each["touched_percent"]
+                for each in contacts_list:
+                    each["engagement"] = "No Engagement"
+                    if upper_limit <= each["touched_percent"]:
+                        each["engagement"] = "High"
+                    elif lower_limit < each["touched_percent"] < upper_limit:
+                        each["engagement"] = "Medium"
+                    elif each["touched_percent"]:
+                        each["engagement"] = "Low"
+                    # del each["touched_percent"]
 
-            contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
+                contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
         except Exception as e:
             self.logger.error("Error in add_contact_rating: {0}\n{1}".format(traceback.format_exc(), e))
         return contacts_list
@@ -849,7 +853,7 @@ class MarketingWorker(object):
             self.logger.error("Error in handle_grid_section\n" + traceback.format_exc() + e)
         return data
 
-    def get_stepwise_filters(self, json_data, key_to_save, section, identifier_dict):
+    def get_stepwise_filters(self, json_data, section, identifier_dict):
         try:
             step = json_data.get("step",0)
             if section == "accounts":
@@ -978,7 +982,6 @@ class MarketingWorker(object):
             step = json_data.get("step",0)
             table_view = json_data.get("table_view", False)
             if not table_view and not json_data.get("export", False):
-                self.logger.info("Account filter call")
                 default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"] if step == 3 else {}
                 input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                 match_condition = self.get_match_query(input_filters, multiselect_filters, section)
@@ -1291,6 +1294,6 @@ class MarketingWorker(object):
         return tracking_data
 
 if __name__ == '__main__':
-    obj = MarketingWorker()
+    obj = CampaignBuilder()
     obj.logger.info("Waiting for call...")
     obj.gm_worker.work()

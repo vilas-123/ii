@@ -1,4 +1,6 @@
+import os
 import json
+import shutil
 import traceback
 from datetime import datetime
 from common.logger import Logger
@@ -26,6 +28,8 @@ class CampaignHistory():
         marketing_view_data = {}
         if action == "export_excel":
             marketing_view_data["excel_path"] = self.download_excel(json_data)
+        elif action == "delete":
+            self.delete_campaign_data(json_data)
         else:
             marketing_view_data["campaign_history"] = self.get_campaign_history(email_id)
 
@@ -35,6 +39,7 @@ class CampaignHistory():
             }
         socketIO.emit("marketing_view_data", data_to_send)
         self.logger.info("Data send to ui")
+        print "----"*30
         return json.dumps({})
 
     def get_campaign_history(self, email_id):
@@ -51,14 +56,30 @@ class CampaignHistory():
                 "tracking_status":{"$switch": {
                     "branches": [
                         {"case": {"$ifNull":["$campaign_name",False]}, "then": "in progress"},
-                        {"case": {"$ifNull":["$tracking",True]}, "then": "incomplete"},
+                        {"case": {"$or":[{"$eq":["$tracking",True]}, {"$eq":["$tracking",False]}]}, "then": "track"}
                         ],
-                    "default": "track"
+                    "default": "incomplete"
                     }}
-                }}]))
+                }},
+            {"$sort":{"created_date":-1}}
+            ]))
         for each in campaign_history:
-            each["created_date"] = datetime.strftime(each["created_date"], "%d-%b-%Y")
+            each["created_date"] = datetime.strftime(each["created_date"], "%d-%b-%Y %I:%M %p")
         return campaign_history
+
+    def delete_campaign_data(self, json_data):
+        email = json_data.get("email","")
+        asmi_campaign_id = json_data.get("asmi_campaign_id","")
+        identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
+        try:
+            self.campaign_builder_obj.campaigns_metadata.delete_one(identifier_dict)
+            excel_dir_path = self.campaign_builder_obj.directory + email + "/" + asmi_campaign_id + "/"
+            if os.path.exists(excel_dir_path):
+                shutil.rmtree(excel_dir_path)
+            self.logger.info("Deleted all campaign data of {}".format(asmi_campaign_id))
+        except Exception as e:
+            self.logger.error("Error in delete_campaign_data: {0}\n{1}".format(traceback.format_exc(), e))
+
 
     def download_excel(self, json_data):
         excel_path = ""

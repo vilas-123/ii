@@ -47,7 +47,7 @@
       <!-----------------------------------------end div for steper--------------------------------->
 
       <!----------------------------filter div starts for other sections------------------------------>
-      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" style="overflow: hidden;" [ngClass]="{'loading': showMarketingLoader}" *ngIf="section != 'track'">
+      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" [ngClass]="{'loading': showMarketingLoader}" *ngIf="section != 'track'">
 
         <div class="filter-div">
           <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()" [ngClass]="{'disable-back': (stepCount == 0)}">Back</div>

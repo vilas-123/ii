@@ -3,7 +3,7 @@ import { MarketingService } from '../../services/marketingService/marketing.serv
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute, Params } from '@angular/router';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
 import * as moment from 'moment';
 
@@ -94,22 +94,42 @@ export class MarketingViewComponent implements OnInit {
   insights = [];
   trackCampain = [];
   campaignId="";
+  trackCampaignId = "";
   campaignName="";
   startDate = "";
   endDate = "";
 
 
-  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService) { }
+  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
 
   ngOnInit() {
-    this.trackCampain['yes']= false;
-    this.trackCampain['no'] = false;
     this.starpath = 'assets/images/star-icon.png';
-    this.stepCount = 0;
-    this.totalContactAccounts = 0;
-    this.totalContacts = 0;
-    this.showCount = true;
     this.filtericon = 'assets/images/filter-icon.svg';
+
+    //get track key from localstorage
+    if(localStorage.getItem("campaign_section")){
+      this.section = localStorage.getItem('campaign_section');
+      localStorage.removeItem("campaign_section");
+    }
+
+    this.route.params.subscribe((params: Params) => {
+      this.campaignId = (params['id']) ? params['id'] : '';
+      this.resetAllValues();
+      this.selectedFilters = {};
+      this.filterValueList = [];
+      if(this.section == 'track'){
+        //clear all filters
+        this.filterSection = [];
+        this.selectedButtons={};
+        this.selectedFilters={};
+        this.filterValueList = [];
+        this.stepCount = 7;
+        this.updateSection('back');
+      }
+
+    });
+
+    this.resetAllValues();
     this.sendTrackStatus();
     this.resetSteps()
     this.getMarketingData(this.selectedFilters);
@@ -121,6 +141,18 @@ export class MarketingViewComponent implements OnInit {
     } else {
       this.headSpace = this.headerHt;
     }
+  }
+
+  resetAllValues(){
+    this.trackCampain['yes']= false;
+    this.trackCampain['no'] = false;
+
+    this.stepCount = 0;
+    this.totalContactAccounts = 0;
+    this.totalContacts = 0;
+    this.showCount = true;
+
+    this.showMarketingLoader = true;
   }
 
   //send track status
@@ -167,6 +199,7 @@ export class MarketingViewComponent implements OnInit {
     sendData['accounts_view'] = this.ratingArr;
     sendData['filters'] = newSelectedFilets;
     sendData['offset'] = this.recordOffset;
+    sendData['asmi_campaign_id'] = this.campaignId;
     // this.section = "track";
     sendData['section'] = this.section;
 
@@ -207,6 +240,8 @@ export class MarketingViewComponent implements OnInit {
           if(!this.common.isEmpty(msg)){
             this.marketingData = msg;//get data
             this.showCount = false;
+
+            this.campaignId = ((!this.common.isEmpty(this.marketingData.marketing_view_data)) && (this.marketingData.marketing_view_data.asmi_campaign_id)) ? this.marketingData.marketing_view_data.asmi_campaign_id : '';
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.filters)){
               this.createFilters(this.marketingData.marketing_view_data.filters, this.marketingData.marketing_view_data.selected_filters);

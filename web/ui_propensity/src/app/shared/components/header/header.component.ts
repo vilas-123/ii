@@ -70,6 +70,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   showLearningDashboard = false;
   campaignsMenu = [];
+  historyData = [{'name' : 'aaaa aaaa', 'tactic': 'Insights', 'created_date': '02/04/2019', 'download': 'sssssss', 'tracking_status': 'Track'}]
+
+  showHistoryLoader = false;
 
   constructor(
     private  router: Router,
@@ -423,6 +426,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.flow_questions)){
             this.campaignsMenu = msg.marketing_view_data.flow_questions;
           }
+          // let menuobj1 = {'flow_key': 'campaign_builder', 'question': 'History'};
+          // this.campaignsMenu.push(menuobj1);
+          let menuobj2 = {'flow_key': 'campaign_builder', 'question': 'Account Enrichment'};
+          this.campaignsMenu.push(menuobj2);
       });
     }
 
@@ -447,5 +454,55 @@ export class HeaderComponent implements OnInit, OnDestroy{
         this.router.navigate(['/campaign-intelligence-center']).then(() => window.location.reload());
       }
       // popup.close();
+    }
+
+    //load history
+    loadHistory(){
+      this.showHistoryLoader = true;
+      this.opService.requestForCampaignMenu({'flow_key': 'campaign_history'});
+
+      //get history data
+      if(this.campaignListSubscription) {
+        this.campaignListSubscription.unsubscribe();
+      }
+      this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
+          this.showHistoryLoader = false;
+          if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.campaign_history)){
+            this.historyData = msg.marketing_view_data.campaign_history;
+          }
+      });
+    }
+
+    //track campaign
+    trackCampaign(popup:IPopup,id, type){
+      this.showHistoryLoader = true;
+      if(type != 'default'){
+        this.opService.requestForCampaignMenu({"section":"track","flow_key":"campaign_builder", "asmi_campaign_id": id});
+        localStorage.setItem('campaign_section', 'track');
+      } else {
+        this.opService.requestForCampaignMenu({"flow_key":"campaign_builder", "asmi_campaign_id": id});
+        localStorage.setItem('campaign_section', 'accounts');
+      }
+
+      popup.close();
+      this.router.navigate(['/campaign-intelligence-center/'+id]);
+    }
+
+    //download excel
+    downloadExcel(type, id){
+      this.showHistoryLoader = true;
+      this.opService.requestForCampaignMenu({"flow_key":"campaign_history", "asmi_campaign_id": id, "section": type, "action": "export_excel"});
+
+      //download excel
+      if(this.campaignListSubscription) {
+        this.campaignListSubscription.unsubscribe();
+      }
+      this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
+          this.showHistoryLoader = false;
+          if(msg && msg.marketing_view_data && msg.marketing_view_data.excel_path){
+            window.open(msg.marketing_view_data.excel_path, '_blank');
+          }
+      });
+
     }
 }

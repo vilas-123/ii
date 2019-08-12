@@ -421,8 +421,8 @@ modal .modal{
 }
 
 .recommendation-modal-div{
-  top: 25% !important;
-  left: 30% !important;
+  /* top: 25% !important;
+  left: 30% !important; */
   background-color: #fff;
   width: 650px !important;
   max-height: 40%;
@@ -463,4 +463,15 @@ button.mat-icon-button{
 
 .track-form-title{
   margin-bottom: 30px;
+}
+
+/**********************track form css******************/
+.track-form-div{
+  overflow: hidden;
+  width: 100%;
+}
+
+.disable-track-form, .disable-submit{
+  opacity: 0.5;
+  pointer-events: none;
 }

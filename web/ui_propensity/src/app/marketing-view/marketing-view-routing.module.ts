@@ -5,7 +5,8 @@ import { AuthGuardHome, AuthGuard } from '../home/auth.gaurd';
 import { MarketingViewComponent } from './components/marketing-view/marketing-view.component';
 
 const routes: Routes = [
-  {path:"campaign-intelligence-center", component: MarketingViewComponent,canActivate: [AuthGuard]}
+  {path:"campaign-intelligence-center", component: MarketingViewComponent,canActivate: [AuthGuard]},
+  {path:"campaign-intelligence-center/:id", component: MarketingViewComponent,canActivate: [AuthGuard]}
 ];
 
 @NgModule({

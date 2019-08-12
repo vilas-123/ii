@@ -89,7 +89,7 @@ table.account-enriched tbody tr td a:hover{
 }
 
 .track-button{
-  width: 80px !important;
+  width: 60px !important;
   background: #34a647 !important;
   font-weight: 600 !important;
   cursor: pointer;
@@ -110,3 +110,40 @@ table.account-enriched tbody tr td a:hover{
 .cell-click{
   cursor: pointer;
 }
+
+.add-trash-padding{
+  margin: 0px;
+  padding-top: 10px;
+}
+
+.trash{
+  cursor: pointer;
+  color: #7e7f8c;
+  padding-left: 15px;
+}
+
+/************ MODAL STYLE START ********/
+.modalPopUp {z-index: 999999;
+    width: 350px;
+    background: #fff;
+    box-shadow: 0px 1px 7px 3px rgba(0, 0, 0, 0.37);
+    top: 50%;
+    left: 35%;
+    position: fixed;
+    border-radius: 6px;
+
+}
+.mat-dialog-container {border-radius: 6px!important; padding: 25px 10px!important; position: relative; height: 700px !important;}
+.mat-dialog-content {padding: 0px 15px!important; margin: 0px!important;}
+.mat-dialog-container .btn {margin-top: 8px;}
+.modal_heading {font-size: 20px; padding: 0px 15px 10px 15px;}
+.close_modal {position: absolute; top: 15px; right: 15px; color:var(--font-color-dark); z-index: 9; cursor: pointer;}
+.close_modal .material-icons {font-size: 24px;}
+.close_modal:focus {outline: none;}
+.modal_body {width: 100%; padding: 25px 10px;}
+.modal_body h3{margin: 0px; font-weight: 300; font-size: 20px;}
+.modal_footer {width: 100%; border-top: 1px solid #E9E9E9; padding: 15px; display: flex; direction: rtl;}
+.modal-subheading {padding: 0 15px 15px 15px;}
+.noSubheading {margin-bottom: 10px;}
+.button-parent {margin-top: 20px;}
+/************  MODAL STYLE END ********/

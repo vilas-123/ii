@@ -73,6 +73,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   historyData = [{'name' : 'aaaa aaaa', 'tactic': 'Insights', 'created_date': '02/04/2019', 'download': 'sssssss', 'tracking_status': 'Track'}]
 
   showHistoryLoader = false;
+  showDeleteHistoryPopup = false;
+  deleteCampaignId = "";
 
   constructor(
     private  router: Router,
@@ -485,7 +487,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
 
       popup.close();
-      this.router.navigate(['/campaign-intelligence-center/'+id]);
+      this.router.navigate(['/campaign-intelligence-center/'+id]).then(() => window.location.reload());;
     }
 
     //download excel
@@ -504,5 +506,37 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }
       });
 
+    }
+
+    //open confirm dialog click on delete history
+    openDeleteDialog(id){
+      this.showDeleteHistoryPopup = true;
+      this.deleteCampaignId = id;
+    }
+
+    //confirm delete record from history
+    confirmDelete(){
+      this.showDeleteHistoryPopup = false;
+      this.showHistoryLoader = true;
+
+      this.opService.requestForCampaignMenu({"flow_key":"campaign_history", "asmi_campaign_id": this.deleteCampaignId, "action": "delete"});
+
+      let newHistoryData = Object.assign([], this.historyData);
+      this.historyData = [];
+      newHistoryData.forEach((element)=>{
+        if(element.asmi_campaign_id != this.deleteCampaignId){
+          this.historyData.push(element);
+        }
+      });
+
+      this.deleteCampaignId = "";
+      this.showHistoryLoader = false;
+
+    }
+
+    //click on cancel in delete history dialog
+    hideDeletePopup(){
+      this.deleteCampaignId = "";
+      this.showDeleteHistoryPopup = false;
     }
 }

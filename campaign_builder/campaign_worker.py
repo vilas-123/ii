@@ -1208,6 +1208,7 @@ class CampaignBuilder(object):
             previous_section = self.get_previous_section(section)
             mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
             account_mapping_dict = mongo_doc.get("accounts",{}) if mongo_doc else {}
+            campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
 
             include_exclude_keys = ["previous_campaign_contacts", "campaign_names", "tactic"]
             include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
@@ -1216,8 +1217,8 @@ class CampaignBuilder(object):
 
             if include_exclude_data.get("previous_campaign_contacts","").strip().lower() == "include":
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
-                mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
-                campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
+                # mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
+                # campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
                 campaign_contacts = filter(lambda x:x.get("Name","") in include_exclude_data.get("campaign_names",[]), campaign_contacts)
                 campaign_contacts = filter(None,sum(map(lambda x:x.get("current_account_contacts",[]), campaign_contacts),[]))
 
@@ -1244,6 +1245,7 @@ class CampaignBuilder(object):
             contacts_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
             contacts_data["filter_section"] = self.get_filter_section_keys(section, 0)
             contacts_data["insights"] = self.get_contact_insights(contacts_list)
+            contacts_data["campaign_data"] = True if campaign_contacts else False
 
             view_limit = 10
             offset = json_data.get("offset",0)
@@ -1274,6 +1276,8 @@ class CampaignBuilder(object):
         return contacts_data
 
     def track_campaigns(self, json_data, box_values, key_to_save, identifier_dict):
+        section = "contacts"
+        self.logger.info("inside section: " + section)
         tracking_data = {}
         tracking_val = True
         tracking_keys = ["campaign_name","campaign_id","start_date","end_date"]

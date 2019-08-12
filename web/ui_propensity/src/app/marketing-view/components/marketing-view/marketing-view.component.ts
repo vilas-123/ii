@@ -115,8 +115,14 @@ export class MarketingViewComponent implements OnInit {
     this.route.params.subscribe((params: Params) => {
       this.campaignId = (params['id']) ? params['id'] : '';
       this.resetAllValues();
-
+      this.selectedFilters = {};
+      this.filterValueList = [];
       if(this.section == 'track'){
+        //clear all filters
+        this.filterSection = [];
+        this.selectedButtons={};
+        this.selectedFilters={};
+        this.filterValueList = [];
         this.stepCount = 7;
         this.updateSection('back');
       }
@@ -193,7 +199,7 @@ export class MarketingViewComponent implements OnInit {
     sendData['accounts_view'] = this.ratingArr;
     sendData['filters'] = newSelectedFilets;
     sendData['offset'] = this.recordOffset;
-    sendData['asmi_campaign_id'] = this.trackCampaignId;
+    sendData['asmi_campaign_id'] = this.campaignId;
     // this.section = "track";
     sendData['section'] = this.section;
 

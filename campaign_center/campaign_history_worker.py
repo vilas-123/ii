@@ -6,7 +6,7 @@ from datetime import datetime
 from common.logger import Logger
 from socketIO_client import SocketIO
 from gearman import GearmanWorker, GearmanClient
-from campaign_builder.campaign_worker import CampaignBuilder
+from campaign_center.campaign_builder_worker import CampaignBuilder
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class CampaignHistory():

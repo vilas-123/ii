@@ -18,28 +18,8 @@ from socketIO_client import SocketIO
 from common.logger import Logger
 from collections import OrderedDict, defaultdict, Counter
 from opportunity.opportunity_worker import Opportunity
-from campaign_builder.pyexcelerate_export import PyExcelerate
+from campaign_center.pyexcelerate_export import PyExcelerate
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
-
-from line_profiler import LineProfiler
-
-def do_profile(follow=None):
-    if not follow:
-        follow = []
-
-    def inner(func):
-        def profiled_func(*args, **kwargs):
-            try:
-                profiler = LineProfiler()
-                profiler.add_function(func)
-                for f in follow:
-                    profiler.add_function(f)
-                profiler.enable_by_count()
-                return func(*args, **kwargs)
-            finally:
-                profiler.print_stats()
-        return profiled_func
-    return inner
 
 class CampaignBuilder(object):
     def __init__(self):
@@ -54,7 +34,7 @@ class CampaignBuilder(object):
         with open("./propensity/data/sfdc_products_mapped_to_icp_5_july.json", "r") as f:
             product_mapping = json.load(f)
             self.sfdc_to_icp_products_mapping = {i["SFDC Product Name"].strip().lower():i for i in product_mapping}
-        with open("./campaign_builder/filter_data.json", "r") as f:
+        with open("./campaign_center/filter_data.json", "r") as f:
             self.filter_data = json.load(f)
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = mongo_conn["tata_sfdc_data"]
@@ -765,34 +745,33 @@ class CampaignBuilder(object):
 
     def add_contact_engagement(self, contacts_list):
         try:
-            if contacts_list:
-                contact_sort_order = {"High":3, "Medium":2, "Low":1, "No Engagement":0}
-                touched_percent_vals = []
-                for each in contacts_list:
-                    touched_percent = None
-                    if each.get("previously_reached_touched",[]):
-                        touched_campaigns = filter(lambda x:x["Reached/Touched"] == "Touched", each["previously_reached_touched"])
-                        touched_percent = round((len(touched_campaigns) / float(len(each["previously_reached_touched"]))) * 100, 2)
-                        del each["previously_reached_touched"]
+            contact_sort_order = {"High":3, "Medium":2, "Low":1, "No Engagement":0}
+            touched_percent_vals = []
+            for each in contacts_list:
+                touched_percent = None
+                if each.get("previously_reached_touched",[]):
+                    touched_campaigns = filter(lambda x:x["Reached/Touched"] == "Touched", each["previously_reached_touched"])
+                    touched_percent = round((len(touched_campaigns) / float(len(each["previously_reached_touched"]))) * 100, 2)
+                    del each["previously_reached_touched"]
 
-                    touched_percent_vals.append(touched_percent)
-                    each["touched_percent"] = touched_percent
+                touched_percent_vals.append(touched_percent)
+                each["touched_percent"] = touched_percent
 
-                not_none_vals = list(set(filter(lambda x: x is not None, touched_percent_vals)))
-                lower_limit = np.percentile(not_none_vals, 20)
-                upper_limit = np.percentile(not_none_vals, 80)
+            not_none_vals = list(set(filter(lambda x: x is not None, touched_percent_vals)))
+            lower_limit = np.percentile(not_none_vals, 20) if not_none_vals else None
+            upper_limit = np.percentile(not_none_vals, 80) if not_none_vals else None
 
-                for each in contacts_list:
-                    each["engagement"] = "No Engagement"
-                    if upper_limit <= each["touched_percent"]:
-                        each["engagement"] = "High"
-                    elif lower_limit < each["touched_percent"] < upper_limit:
-                        each["engagement"] = "Medium"
-                    elif each["touched_percent"]:
-                        each["engagement"] = "Low"
-                    # del each["touched_percent"]
+            for each in contacts_list:
+                each["engagement"] = "No Engagement"
+                if upper_limit and upper_limit <= each["touched_percent"]:
+                    each["engagement"] = "High"
+                elif lower_limit and lower_limit < each["touched_percent"] < upper_limit:
+                    each["engagement"] = "Medium"
+                elif each["touched_percent"]:
+                    each["engagement"] = "Low"
+                # del each["touched_percent"]
 
-                contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
+            contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
         except Exception as e:
             self.logger.error("Error in add_contact_rating: {0}\n{1}".format(traceback.format_exc(), e))
         return contacts_list
@@ -1173,6 +1152,7 @@ class CampaignBuilder(object):
                     ], allowDiskUse=True))
                 self.storeData(campaigns_list, campaign_redis_key)
 
+            campaigns_list = []
             if campaigns_list:
                 view_limit = 10
                 offset = json_data.get("offset",0)
@@ -1238,6 +1218,7 @@ class CampaignBuilder(object):
                 ], allowDiskUse=True))
 
             # NOTE: Order of execution is important
+
             contacts_list = self.add_reached_touched_info(contacts_list, account_mapping_dict)
             contacts_list = self.add_contact_engagement(contacts_list)
             contacts_data["filters"] = self.update_contact_filters(match_condition, contacts_list)
@@ -1273,6 +1254,7 @@ class CampaignBuilder(object):
             self.storeData(contacts_list, key_to_save + "_" + section)
         except Exception as e:
             self.logger.error("Error in get_contacts: {0}\n{1}".format(traceback.format_exc(), e))
+        # print "\t\t\tCAMPAIGNS -->", contacts_data["campaign_data"]
         return contacts_data
 
     def track_campaigns(self, json_data, box_values, key_to_save, identifier_dict):

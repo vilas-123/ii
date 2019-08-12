@@ -231,7 +231,8 @@ export class PropensityChartComponent implements OnInit {
           if(!this.common.isEmpty(msg)){
             msg['is_multiple'] = false;
             msg['show_accounts'] = true;
-            msg['checkRatingArr'] = [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}];
+            // msg['checkRatingArr'] = [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}];
+            msg['checkRatingArr'] = [];
             this.common.accountsTableLoader = false;
             this.accountsData.emit(msg);
           }
@@ -244,6 +245,7 @@ export class PropensityChartComponent implements OnInit {
     // this.checkedBoxArr.push(icp_rating, engagement_rating);
     event.preventDefault();
     if((event.target.className != "count-text" && event.target.className != "count-number")){
+
         // this.disableExcelDownloadLink.emit("true");
         let obj = <any>{};
         obj = { "icp_rating":icp_rating, "engagment_rating":engagement_rating};

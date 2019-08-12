@@ -487,7 +487,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
 
       popup.close();
-      this.router.navigate(['/campaign-intelligence-center/'+id]).then(() => window.location.reload());;
+      this.router.navigate(['/campaign-intelligence-center/'+id]);
     }
 
     //download excel

@@ -201,6 +201,7 @@ export class MarketingViewComponent implements OnInit {
 
   //get marketing data
   getMarketingData(filters= <any>{}, clearFlag = false){
+
     this.setSelectedFilters();
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
 
@@ -250,7 +251,7 @@ export class MarketingViewComponent implements OnInit {
             this.marketingData = msg;//get data
             this.showCount = false;
 
-            this.isCampaignDataPresent = (this.marketingData.marketing_view_data.campaign_data) ? this.marketingData.marketing_view_data.campaign_data : false;
+            this.isCampaignDataPresent = (this.marketingData.marketing_view_data.campaign_data) ? this.marketingData.marketing_view_data.campaign_data : true;
 
             this.campaignId = ((!this.common.isEmpty(this.marketingData.marketing_view_data)) && (this.marketingData.marketing_view_data.asmi_campaign_id)) ? this.marketingData.marketing_view_data.asmi_campaign_id : '';
 
@@ -344,6 +345,11 @@ export class MarketingViewComponent implements OnInit {
               //   this.activePercentage[element] = this.tacticsData[element]['touched_percent']
               // });
 
+            } else if(this.marketingData.marketing_view_data.hasOwnProperty('tactics_view')){
+              this.showChart = false;
+              this.showTactic = false;
+              this.showAccountsTable = false;
+              this.showTacticLoader = false;
             }
 
             //data for campaign
@@ -1007,8 +1013,8 @@ export class MarketingViewComponent implements OnInit {
     this.showTableLoader = true;
     this.sendBack = false;
 
-    if(this.section == "contacts" && !this.isCampaignDataPresent){
-      this.stepCount += 1;
+    if(!this.isCampaignDataPresent){
+      this.stepCount += 2;
     } else {
       this.stepCount += 1;
     }
@@ -1026,7 +1032,7 @@ export class MarketingViewComponent implements OnInit {
   this.showTacticLoader = true;
   this.showTableLoader = true;
 
-  if(this.section == "contacts" && !this.isCampaignDataPresent){
+  if(!this.isCampaignDataPresent){
     this.stepCount -= 2;
   } else {
     this.stepCount -= 1;
@@ -1061,7 +1067,7 @@ export class MarketingViewComponent implements OnInit {
   //close modal
   closeModal(){
     this.showData();
-    // this.ratingArr = [];
+    this.ratingArr = [];
     this.recordOffset = 0;
     this.pageNumber = 1;
 
@@ -1101,7 +1107,7 @@ export class MarketingViewComponent implements OnInit {
       this.showChart = true;
       this.showTactic = false;
       this.showAccountsTable = false;
-    } else if(this.section == "tactics"){
+    } else if(this.section == "tactics" && !this.common.isEmpty(this.tacticsData)){
       this.showChart = false;
       this.showTactic = true;
       this.showAccountsTable = false;

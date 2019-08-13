@@ -16,6 +16,7 @@ import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
 import { RecommendationService } from '../../services/recommendation/recommendation.service';
+import { MarketingViewComponent } from '../../../marketing-view/components/marketing-view/marketing-view.component';
 
 declare function require(path: string);
 @Component({
@@ -27,6 +28,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   @ViewChild(MailerComponent)
   private mailComp : MailerComponent;
+  private marketingComp : MarketingViewComponent;
   logo_path:string;
   userName:string;
   location:string;
@@ -90,7 +92,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
     {
       this.common.currentType.subscribe(type => this.type = type)
       this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
-      console.log("ghhhhhhhhhhhhh", globalConfig);
     }
 
     ngOnDestroy(): void {
@@ -103,6 +104,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if (this.opPrSubscription) {
           this.opPrSubscription.unsubscribe();
       }
+
     }
 
 
@@ -453,7 +455,22 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //redirect to url
     redirectToUrl(popup:IPopup, val){
       if(val == 'campaign_builder'){
-        this.router.navigate(['/campaign-intelligence-center']).then(() => window.location.reload());
+
+        //get history data
+        if(this.campaignListSubscription) {
+          this.campaignListSubscription.unsubscribe();
+        }
+
+        // this.common.dispose();
+        if(this.marketingComp){
+          this.marketingComp.ngOnDestroy();
+        }
+        this.common.accountsTableLoader = true;
+
+        localStorage.setItem('isHeaderAction','true');
+
+        // this.router.navigate(['/campaign-intelligence-center']).then(() => window.location.reload());
+        this.router.navigate(['/campaign-intelligence-center']);
       }
       // popup.close();
     }

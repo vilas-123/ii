@@ -183,10 +183,10 @@
     </div>
 
     <!-----------------------------Div for chart--------------------------------------->
-    <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;">
+    <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;" *ngIf="section != 'track'">
 
       <!-----------------------------Start Div for count--------------------------------------->
-      <div class="ui segment in dark-blue-bg" style="width: 50%;" [ngClass]="{'loading': (showCount || showMarketingLoader)}" *ngIf="section != 'track'">
+      <div class="ui segment in dark-blue-bg" style="width: 50%;" [ngClass]="{'loading': (showCount || showMarketingLoader)}">
         <div class="ui two column grid m-0 stat-padd">
 
           <div class="column p-0 h-100">

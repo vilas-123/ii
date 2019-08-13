@@ -6,13 +6,14 @@ import { OpportunitiesService } from '../../../shared/services/opportunities-ser
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
 import * as moment from 'moment';
+import { OnDestroy } from '@angular/core';
 
 @Component({
   selector: 'app-marketing-view',
   templateUrl: './marketing-view.component.html',
   styleUrls: ['./marketing-view.component.css']
 })
-export class MarketingViewComponent implements OnInit {
+export class MarketingViewComponent implements OnInit, OnDestroy {
   selectedCityIds: string[];
   getMarketingSubscription : Subscription;
   getExcelSubscription : Subscription;
@@ -115,6 +116,10 @@ export class MarketingViewComponent implements OnInit {
 
     });
 
+    if(this.campaignId == "" && this.route.snapshot.queryParamMap.get("id")){
+      this.campaignId = this.route.snapshot.queryParamMap.get("id");
+    }
+
     this.resetAllValues(false);
 
     this.trackCampain['yes']= false;
@@ -131,6 +136,35 @@ export class MarketingViewComponent implements OnInit {
     } else {
       this.headSpace = this.headerHt;
     }
+  }
+
+  ngOnDestroy(){
+    if(this.getMarketingSubscription){
+      this.getMarketingSubscription.unsubscribe();
+    }
+  }
+
+  ngDoCheck(){
+    if(localStorage.getItem('isHeaderAction')){
+      this.campaignId = "";
+      localStorage.removeItem('isHeaderAction');
+      this.insights = [];
+      this.stepCount = 0;
+      this.showMarketingLoader = true;
+
+      //clear all filters
+      this.filterSection = [];
+      this.selectedButtons={};
+      this.selectedFilters={};
+      this.filterValueList = [];
+
+      this.section = "accounts";
+
+      this.getMarketingData();
+      // this.ngOnInit();
+      console.log("in destroy");
+    }
+
   }
 
   resetAllValues(resetStep = true){
@@ -186,6 +220,11 @@ export class MarketingViewComponent implements OnInit {
   //get marketing data
   getMarketingData(filters= <any>{}, clearFlag = false){
 
+    //get track key from localstorage
+    if(localStorage.getItem("campaign_section")){
+      this.section = localStorage.getItem('campaign_section');
+    }
+
     this.setSelectedFilters();
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
 
@@ -194,7 +233,6 @@ export class MarketingViewComponent implements OnInit {
     sendData['filters'] = newSelectedFilets;
     sendData['offset'] = this.recordOffset;
     sendData['asmi_campaign_id'] = this.campaignId;
-    // this.section = "track";
     sendData['section'] = this.section;
 
     if(this.stepCount <= 3){
@@ -211,7 +249,12 @@ export class MarketingViewComponent implements OnInit {
       this.sendBack = false;
     }
 
-    this.marketingService.sendInit(sendData);
+    if(this.section != 'track'){
+      this.marketingService.sendInit(sendData);
+    } else {
+      this.showMarketingLoader = false;
+    }
+
 
     //clear all filters
     this.filterSection = [];
@@ -226,7 +269,6 @@ export class MarketingViewComponent implements OnInit {
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
-          console.log("msg111====>", msg);
 
           //get track key from localstorage
           if(localStorage.getItem("campaign_section")){
@@ -234,15 +276,7 @@ export class MarketingViewComponent implements OnInit {
             localStorage.removeItem("campaign_section");
           }
 
-          // if(this.section == 'track'){
-          //   //clear all filters
-          //   this.filterSection = [];
-          //   this.selectedButtons={};
-          //   this.selectedFilters={};
-          //   this.filterValueList = [];
-          //   this.stepCount = 7;
-          //   this.updateSection('back');
-          // }
+          console.log("msg111====>", msg, this.section);
 
           if(this.section == 'track'){
             this.showChart = false;
@@ -250,6 +284,7 @@ export class MarketingViewComponent implements OnInit {
           }
 
           this.showMarketingLoader = false;
+          this.common.accountsTableLoader = false;
           this.showTacticLoader = false;
           this.showTableLoader = false;
 
@@ -269,6 +304,10 @@ export class MarketingViewComponent implements OnInit {
             }
 
             this.campaignId = ((!this.common.isEmpty(this.marketingData.marketing_view_data)) && (this.marketingData.marketing_view_data.asmi_campaign_id)) ? this.marketingData.marketing_view_data.asmi_campaign_id : '';
+
+            if(this.campaignId){
+              this.setParamInUrl();
+            }
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.filters)){
               this.createFilters(this.marketingData.marketing_view_data.filters, this.marketingData.marketing_view_data.selected_filters);
@@ -411,6 +450,13 @@ export class MarketingViewComponent implements OnInit {
           }
         });
 
+        this.common.subscriptions.push(this.getMarketingSubscription);
+  }
+
+  //set params in url
+  setParamInUrl(){
+    let orgUrl = this.router.routerState.snapshot.url;
+          this.router.navigate([], { queryParams: { id: this.campaignId }, queryParamsHandling: 'merge' });
   }
 
   //create yes/no buttons
@@ -875,10 +921,6 @@ export class MarketingViewComponent implements OnInit {
       this.openIndex.push(parentIndex);
     }
 
-    // if(this.section != 'campaigns'){
-    //   this.showMarketingLoader = true;
-    // }
-
     if(val == this.selectedButtons[button]){
       this.selectedButtons[button] = "";
       this.checkedButton[button][val] = false;
@@ -949,14 +991,6 @@ export class MarketingViewComponent implements OnInit {
   //change page number
   changePage(item,index){
     this.showTableLoader = true;
-
-    //clear all filters
-    if(["tactics", "campaigns"].indexOf(this.section) == -1){
-      // this.filterSection = [];
-      // this.selectedButtons={};
-      // this.selectedFilters={};
-      // this.filterValueList = [];
-    }
 
     index=parseInt(index);
     if(!this.common.isEmpty(this.paginationArray)){
@@ -1044,15 +1078,17 @@ export class MarketingViewComponent implements OnInit {
 
   //click on next button
   goBack(){
+  if(this.section == "track"){
+    this.stepCount = 7;
+  }
 
   this.showMarketingLoader = true;
   this.showTacticLoader = true;
   this.showTableLoader = true;
 
-  console.log("ghhhhhhhhhhhhhhhhh", this.isCampaignDataPresent)
-
   if(!this.isCampaignDataPresent){
     this.stepCount -= 2;
+    this.isCampaignDataPresent = true;
   } else {
     this.stepCount -= 1;
   }

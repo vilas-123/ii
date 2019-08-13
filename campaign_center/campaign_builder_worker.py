@@ -652,13 +652,14 @@ class CampaignBuilder(object):
                             pipeline_percent=insights_dict[0][1]["opportunity_in_the_pipeline_percent"]
                             )
                         insight_statements.append(statement)
-                elif step == 2 and insights_dict:
+                elif step == 2:
                     insights_dict = sorted(filter(lambda x:x[1]["success_rate"],insights_dict.items()), key=lambda x:(x[1]["success_rate"],x[1]["total_count"]), reverse=True)
-                    statement = "{ind_name} has the highest success rate of {success_rate}% for the selected accounts".format(
-                        ind_name=insights_dict[0][0],
-                        success_rate=insights_dict[0][1]["success_rate"]
-                        )
-                    insight_statements.append(statement)
+                    if insights_dict:
+                        statement = "{ind_name} has the highest success rate of {success_rate}% for the selected accounts".format(
+                            ind_name=insights_dict[0][0],
+                            success_rate=insights_dict[0][1]["success_rate"]
+                            )
+                        insight_statements.append(statement)
         except Exception as e:
             self.logger.error("Error in get_prod_ind_insights: {0}\n{1}".format(traceback.format_exc(), e))
         return insight_statements
@@ -671,7 +672,7 @@ class CampaignBuilder(object):
         return selected_filters
 
     def process_contacts_list(self, contacts_list, export=False):
-        ordered_all_fields = ["Desig_Level","Designation", "engagement", "FunctionName","Region","Company Name","Email ID", "OfficeDirectTelNo", "MobileNo"," Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
+        ordered_all_fields = ["Desig_Level","Designation", "engagement", "FunctionName","Region","Company Name","Email ID", "OfficeDirectTelNo", "MobileNo","Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
         person_name_keys = ["PrefixDesc", "FirstName", "MiddleName", "LastName"]
         ordered_all_fields.insert(0, "Name")
 
@@ -826,8 +827,8 @@ class CampaignBuilder(object):
                     if each["mapped_segment"] in to_change_segments and each["icp_rating"] == '1':
                         each["icp_rating"] = '3'
 
-            # if box_values:
-            #     data = filter(lambda x:dict(icp_rating=int(x["icp_rating"]), engagment_rating=int(x["engagment_rating"])) in box_values, data)
+            if box_values:
+                data = filter(lambda x:dict(icp_rating=int(x["icp_rating"]), engagment_rating=int(x["engagment_rating"])) in box_values, data)
         except Exception as e:
             self.logger.error("Error in handle_grid_section\n" + traceback.format_exc() + e)
         return data
@@ -836,7 +837,7 @@ class CampaignBuilder(object):
         try:
             step = json_data.get("step",0)
             if section == "accounts":
-                box_values = json_data.get("accounts_view", {})
+                box_values = json_data.get("accounts_view", {}) if not json_data.get("back", False) else {}
                 if section != "accounts": step = 0
 
                 step_grids = []
@@ -882,7 +883,9 @@ class CampaignBuilder(object):
                     }, upsert=True)
 
                 if not json_data.get("table_view", False):
-                    self.campaigns_metadata.update(identifier_dict,{"$set":{"grid_sections.{}".format(step): step_grids}}, upsert=True)
+                    mongo_grids[str(step)] = step_grids
+                    mongo_grids = dict(filter(lambda x:int(x[0]) <= step, mongo_grids.items()))
+                    self.campaigns_metadata.update(identifier_dict,{"$set":{"grid_sections": mongo_grids}}, upsert=True)
 
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(section): selected_filters}}, upsert=True)
                 json_data["filters"] = selected_filters
@@ -1076,6 +1079,7 @@ class CampaignBuilder(object):
                     "reached_percent": round((each["reached_count"] / total_count) * 100),
                     "touched_percent": round((each["touched_count"] / total_count) * 100)
                     }
+            tactic_dist = dict(filter(lambda x:x[1].get("touched_percent"), tactic_dist.items()))
             if tactic_dist:
                 touched_tactics = sorted(filter(lambda x:x[1]["touched_percent"],tactic_dist.items()), key=lambda x:(x[1]["touched_percent"],x[1]["total_count"]), reverse=True)
                 if touched_tactics:

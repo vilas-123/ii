@@ -875,9 +875,6 @@ class CampaignBuilder(object):
                 if json_data.get("filters",{}) and not json_data.get("back", False):
                     step_filters = json_data["filters"]
 
-                # if not json_data.get("back", False): #and not json_data.get("table_view", False):
-                #     step_grids = box_values
-
                 invalid_keys = sum(map(lambda y:y.keys(),dict(filter(lambda x:int(x[0]) != step, mongo_filters.items())).values()),[])
                 step_filters = dict(filter(lambda x:x[1] and x[0] not in invalid_keys, step_filters.items()))
                 previous_step_filters = dict(filter(lambda x:int(x[0]) < step, mongo_filters.items())).values()
@@ -898,8 +895,8 @@ class CampaignBuilder(object):
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(section): selected_filters}}, upsert=True)
                 json_data["filters"] = selected_filters
                 json_data["accounts_view"] = step_grids
-                print "=====SELETE===>", selected_filters
-                print "=====S--GRID ==>", step_grids
+                # print "=====SELETE===>", selected_filters
+                # print "=====S--GRID ==>", step_gridss
         except Exception as e:
             self.logger.error("Error in get_previous_filters: {0}\n{1}".format(traceback.format_exc(),e))
         return json_data

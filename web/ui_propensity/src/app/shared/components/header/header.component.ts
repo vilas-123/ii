@@ -495,9 +495,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
     trackCampaign(popup:IPopup,id, type){
       this.showHistoryLoader = true;
       if(type != 'default'){
+        this.common.accountsTableLoader = false;
         this.opService.requestForCampaignMenu({"section":"track","flow_key":"campaign_builder", "asmi_campaign_id": id});
         localStorage.setItem('campaign_section', 'track');
       } else {
+        this.common.accountsTableLoader = true;
         this.opService.requestForCampaignMenu({"flow_key":"campaign_builder", "asmi_campaign_id": id});
         localStorage.setItem('campaign_section', 'accounts');
       }

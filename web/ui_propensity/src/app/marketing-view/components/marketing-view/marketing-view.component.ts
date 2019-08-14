@@ -1236,7 +1236,8 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     sendData['filters'] = Object.assign(this.selectedFilters, this.selectedButtons);
     sendData['offset'] = this.recordOffset;
     sendData['section'] = this.section;
-    sendData['tracking_status'] = {'tracking': status, 'campaign_id': this.campaignId, 'campaign_name': this.campaignName, 'start_date': moment(this.startDate).format("DD/MM/YYYY"), 'end_date': moment(this.endDate).format("DD/MM/YYYY")}
+    sendData['asmi_campaign_id'] = this.campaignId;
+    sendData['tracking_status'] = {'tracking': status, 'campaign_id': this.trackCampaignId, 'campaign_name': this.campaignName, 'start_date': moment(this.startDate).format("DD/MM/YYYY"), 'end_date': moment(this.endDate).format("DD/MM/YYYY")}
 
     this.marketingService.sendInit(sendData);
   }

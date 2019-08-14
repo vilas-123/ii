@@ -1102,6 +1102,10 @@ class CampaignBuilder(object):
             tactic_data["count_dist"] = self.get_count_dist(accounts_list)
             tactic_data["filters"] = {"tactic":filter(None,campaign_categories)}
 
+            mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
+            selected_tactic_val = mongo_doc.get("selected_values",{}).get("tactics",{}).get("tactic","") if mongo_doc else ""
+            tactic_data["selected_filters"] = {"tactic": [selected_tactic_val]} if selected_tactic_val else {}
+
             self.campaigns_metadata.update(
                 identifier_dict,
                 {"$set":{
@@ -1109,8 +1113,6 @@ class CampaignBuilder(object):
                     "count_dist": tactic_data["count_dist"]
                     }}, upsert=True)
 
-            # if json_data.get("back", False):
-            #     tactic_data["selected_filters"] = {"tactic":self.campaigns_metadata.find_one(identifier_dict)["selected_values"][section]["tactic"]}
         except Exception as e:
             self.logger.error("Error in get_tactics: {0}\n{1}".format(traceback.format_exc(), e))
         return tactic_data
@@ -1174,20 +1176,23 @@ class CampaignBuilder(object):
                     "limit": view_limit
                     }
 
-                campaigns_data["selected_filters"] = self.filter_data[section]["default_yes_no_filters"]
+                default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
+                input_filters = mongo_doc.get("selected_values",{}).get(section,{}) if mongo_doc and not json_data.get("clear", False) else {}
+
+                campaigns_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
                 campaigns_data["filter_section"] = self.get_filter_section_keys(section, 0)
                 campaigns_data["filters"] = {"campaign_names": self.get_campaign_names(campaigns_list, campaigns_data["campaigns_view"]["campaigns"])}
 
                 self.campaigns_metadata.update(
                     identifier_dict,
                     {"$set":{
+                        "selected_values.{}".format(section): input_filters,
                         "campaigns_list": campaigns_list,
                         "tactic": campaign_type,
                         "count_dist": campaigns_data["count_dist"]
                         }}, upsert=True)
             else:
                 campaigns_data = self.get_contacts(json_data, box_values, key_to_save, identifier_dict)
-            self.campaigns_metadata.update(identifier_dict, {"$set":{"selected_values.{}".format(section):{}}}, upsert=True)
         except Exception as e:
             self.logger.error("Error in get_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return campaigns_data
@@ -1204,12 +1209,12 @@ class CampaignBuilder(object):
 
             include_exclude_keys = ["previous_campaign_contacts", "campaign_names", "tactic"]
             include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
+            self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
 
             if not include_exclude_data:
                 include_exclude_data = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{})
 
             if include_exclude_data.get("previous_campaign_contacts","").strip().lower() == "include":
-                self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
                 campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
                 campaign_contacts = filter(lambda x:x.get("Name","") in include_exclude_data.get("campaign_names",[]), campaign_contacts)
                 campaign_contacts = filter(None,sum(map(lambda x:x.get("current_account_contacts",[]), campaign_contacts),[]))
@@ -1238,7 +1243,7 @@ class CampaignBuilder(object):
             contacts_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
             contacts_data["filter_section"] = self.get_filter_section_keys(section, 0)
             contacts_data["insights"] = self.get_contact_insights(contacts_list)
-            contacts_data["campaign_data"] = True if campaign_contacts else False
+            contacts_data["campaign_data"] = bool(mongo_doc.get("campaigns_list",[]) if mongo_doc else [])
 
             view_limit = 10
             offset = json_data.get("offset",0)
@@ -1266,18 +1271,18 @@ class CampaignBuilder(object):
             self.storeData(contacts_list, key_to_save + "_" + section)
         except Exception as e:
             self.logger.error("Error in get_contacts: {0}\n{1}".format(traceback.format_exc(), e))
-        # print "\t\t\tCAMPAIGNS -->", contacts_data["campaign_data"]
         return contacts_data
 
     def track_campaigns(self, json_data, box_values, key_to_save, identifier_dict):
-        section = "contacts"
+        section = "track"
         self.logger.info("inside section: " + section)
         tracking_data = {}
+
         tracking_val = True
         tracking_keys = ["campaign_name","campaign_id","start_date","end_date"]
         try:
             campaign_data = self.campaigns_metadata.find_one(identifier_dict)
-            tracking_data["count_dist"] = campaign_data.get("count_dist",{})
+
             if json_data.get("tracking_status",{}):
                 track_details = json_data["tracking_status"]
                 if track_details.get("tracking",""):
@@ -1290,6 +1295,17 @@ class CampaignBuilder(object):
                 if tracking_val and campaign_data and track_details.get("campaign_name",""):
                     campaign_data.update(track_details)
                 self.campaigns_metadata.update(identifier_dict, campaign_data, upsert=True)
+            else:
+                form_data = {}
+                track_performance = ""
+                if "tracking" in campaign_data:
+                    track_performance = "yes" if campaign_data["tracking"] else "no"
+                    if campaign_data["tracking"]:
+                        form_data = dict(filter(lambda x:x[0] in tracking_keys, campaign_data.items()))
+
+                tracking_data["count_dist"] = campaign_data.get("count_dist",{})
+                tracking_data["tracking_status"] = form_data
+                tracking_data["track_performance"] = track_performance
         except Exception as e:
             self.logger.error("Error in track_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return tracking_data

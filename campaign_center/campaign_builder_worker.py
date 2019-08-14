@@ -1165,7 +1165,6 @@ class CampaignBuilder(object):
                     ], allowDiskUse=True))
                 self.storeData(campaigns_list, campaign_redis_key)
 
-            # campaigns_list = []
             if campaigns_list:
                 view_limit = 10
                 offset = json_data.get("offset",0)
@@ -1188,6 +1187,7 @@ class CampaignBuilder(object):
                         }}, upsert=True)
             else:
                 campaigns_data = self.get_contacts(json_data, box_values, key_to_save, identifier_dict)
+            self.campaigns_metadata.update(identifier_dict, {"$set":{"selected_values.{}".format(section):{}}}, upsert=True)
         except Exception as e:
             self.logger.error("Error in get_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return campaigns_data
@@ -1201,17 +1201,16 @@ class CampaignBuilder(object):
             previous_section = self.get_previous_section(section)
             mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
             account_mapping_dict = mongo_doc.get("accounts",{}) if mongo_doc else {}
-            campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
 
             include_exclude_keys = ["previous_campaign_contacts", "campaign_names", "tactic"]
             include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
+
             if not include_exclude_data:
                 include_exclude_data = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{})
 
             if include_exclude_data.get("previous_campaign_contacts","").strip().lower() == "include":
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
-                # mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
-                # campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
+                campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
                 campaign_contacts = filter(lambda x:x.get("Name","") in include_exclude_data.get("campaign_names",[]), campaign_contacts)
                 campaign_contacts = filter(None,sum(map(lambda x:x.get("current_account_contacts",[]), campaign_contacts),[]))
 

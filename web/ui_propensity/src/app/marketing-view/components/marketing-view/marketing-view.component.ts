@@ -129,6 +129,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.sendTrackStatus();
     this.resetSteps()
+
     this.getMarketingData(this.selectedFilters);
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -162,7 +163,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
       this.section = "accounts";
 
-      this.getMarketingData();
+      this.getMarketingData(this.selectedFilters);
       // this.ngOnInit();
     }
 
@@ -229,6 +230,11 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.sendInitCall = true;
     }
 
+    if(this.section == 'track'){
+      this.stepCount = 7;
+      this.showMarketingLoader = false;
+    }
+
     this.setSelectedFilters();
 
     this.selectedFilters['tactic'] = (this.isArray(this.selectedFilters['tactic'])) ? this.selectedFilters['tactic'][0] : this.selectedFilters['tactic'];
@@ -256,11 +262,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.sendBack = false;
     }
 
-    if(this.section != 'track' || this.sendInitCall){
+    // if(this.section != 'track' || this.sendInitCall){
       this.marketingService.sendInit(sendData);
-    } else {
-      this.showMarketingLoader = false;
-    }
+
+    // } else {
+    //   this.showMarketingLoader = false;
+    // }
 
 
     //clear all filters
@@ -276,7 +283,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
-
           //get track key from localstorage
           if(localStorage.getItem("campaign_section")){
             this.section = localStorage.getItem('campaign_section');
@@ -285,6 +291,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
           } else {
             this.sendInitCall = true;
           }
+
 
           console.log("msg111====>", msg, this.section);
 
@@ -308,19 +315,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
             // this.isCampaignDataPresent = (this.marketingData.marketing_view_data.hasOwnProperty('campaign_data')) ? this.marketingData.marketing_view_data.campaign_data : true;
 
-            //get track performance yes/no value
-            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.track_performance)){
-              if(this.marketingData.marketing_view_data.track_performance == "yes"){
-                this.trackCampain['yes'] = true;
-                this.trackCampain['no'] = false;
-              } else if(this.marketingData.marketing_view_data.track_performance == "no"){
-                this.trackCampain['no'] = true;
-                this.trackCampain['yes'] = false;
-              } else {
-                this.trackCampain['yes'] = false;
-                this.trackCampain['no'] = false;
-              }
-            }
 
             //set tracking form values
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.tracking_status)){
@@ -368,6 +362,20 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
               //create yes/no buttons
               this.createButtons(this.marketingData.marketing_view_data.selected_filters);
+            }
+
+            //get track performance yes/no value
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.track_performance)){
+              if(this.marketingData.marketing_view_data.track_performance == "yes"){
+                this.trackCampain['yes'] = true;
+                this.trackCampain['no'] = false;
+              } else if(this.marketingData.marketing_view_data.track_performance == "no"){
+                this.trackCampain['no'] = true;
+                this.trackCampain['yes'] = false;
+              } else {
+                this.trackCampain['yes'] = false;
+                this.trackCampain['no'] = false;
+              }
             }
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('account_counts')){

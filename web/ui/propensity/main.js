@@ -7571,7 +7571,6 @@ var MarketingViewComponent = /** @class */ (function () {
             this.section = "accounts";
             this.getMarketingData();
             // this.ngOnInit();
-            console.log("in destroy");
         }
     };
     MarketingViewComponent.prototype.resetAllValues = function (resetStep) {
@@ -7624,7 +7623,7 @@ var MarketingViewComponent = /** @class */ (function () {
         if (filters === void 0) { filters = {}; }
         if (clearFlag === void 0) { clearFlag = false; }
         //get track key from localstorage
-        if (localStorage.getItem("campaign_section")) {
+        if (localStorage.getItem("campaign_section") && !this.sendBack) {
             this.section = localStorage.getItem('campaign_section');
         }
         this.setSelectedFilters();
@@ -11391,7 +11390,6 @@ var HeaderComponent = /** @class */ (function () {
             if (this.campaignListSubscription) {
                 this.campaignListSubscription.unsubscribe();
             }
-            // this.common.dispose();
             if (this.marketingComp) {
                 this.marketingComp.ngOnDestroy();
             }
@@ -13561,9 +13559,6 @@ var CommonServiceService = /** @class */ (function () {
     };
     CommonServiceService.prototype.getAccesReqData = function () {
         return this.AccReqData;
-    };
-    CommonServiceService.prototype.dispose = function () {
-        this.subscriptions.forEach(function (subscription) { return subscription.unsubscribe(); });
     };
     CommonServiceService = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Injectable"])({

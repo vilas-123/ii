@@ -461,7 +461,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
           this.campaignListSubscription.unsubscribe();
         }
 
-        // this.common.dispose();
         if(this.marketingComp){
           this.marketingComp.ngOnDestroy();
         }

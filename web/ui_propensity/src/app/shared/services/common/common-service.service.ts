@@ -119,8 +119,8 @@ export class CommonServiceService {
     return this.AccReqData;
   }
 
-  dispose(){
-    this.subscriptions.forEach(subscription =>subscription.unsubscribe());
-  }
+  // dispose(){
+  //   this.subscriptions.forEach(subscription =>subscription.unsubscribe());
+  // }
 
 }

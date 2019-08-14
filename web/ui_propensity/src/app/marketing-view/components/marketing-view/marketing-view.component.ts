@@ -162,7 +162,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
       this.getMarketingData();
       // this.ngOnInit();
-      console.log("in destroy");
     }
 
   }
@@ -221,7 +220,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   getMarketingData(filters= <any>{}, clearFlag = false){
 
     //get track key from localstorage
-    if(localStorage.getItem("campaign_section")){
+    if(localStorage.getItem("campaign_section") && !this.sendBack){
       this.section = localStorage.getItem('campaign_section');
     }
 
@@ -1095,6 +1094,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
   this.updateSection('back');
   this.sendBack = true;
+
   this.getMarketingData(this.selectedFilters);
   }
 

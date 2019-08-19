@@ -43,27 +43,96 @@
         </mat-step>
     </mat-horizontal-stepper> -->
 
+    <!-- <div class="stepper">
+      <ul class="nav nav-tabs" role="tablist">
+        <li role="presentation" class="active">
+          <a class="persistant-disabled" href="#stepper-step-1" data-toggle="tab" aria-controls="stepper-step-1" role="tab" title="Step 1">
+            <span class="round-tab">1</span>
+          </a>
+        </li>
+        <li role="presentation" class="disabled">
+          <a class="persistant-disabled" href="#stepper-step-2" data-toggle="tab" aria-controls="stepper-step-2" role="tab" title="Step 2">
+            <span class="round-tab">2</span>
+          </a>
+        </li>
+        <li role="presentation" class="disabled">
+          <a class="persistant-disabled" href="#stepper-step-3" data-toggle="tab" aria-controls="stepper-step-3" role="tab" title="Step 3">
+            <span class="round-tab">3</span>
+          </a>
+        </li>
+        <li role="presentation" class="disabled">
+          <a class="persistant-disabled" href="#stepper-step-4" data-toggle="tab" aria-controls="stepper-step-4" role="tab" title="Complete">
+            <span class="round-tab">4</span>
+          </a>
+        </li>
+      </ul>
+      <form role="form">
+        <div class="tab-content">
+          <div class="tab-pane fade in active" role="tabpanel" id="stepper-step-1">
+            <h3 class="h2">1. Select Payment Type</h3>
+            <p>This is step 1</p>
+            <ul class="list-inline pull-right">
+              <li>
+                <a class="btn btn-primary next-step">Next</a>
+              </li>
+            </ul>
+          </div>
+          <div class="tab-pane fade" role="tabpanel" id="stepper-step-2">
+            <h3 class="h2">2. Enter Payment Information</h3>
+            <p>This is step 2</p>
+            <ul class="list-inline pull-right">
+              <li>
+                <a class="btn btn-default prev-step">Back</a>
+              </li>
+              <li>
+                <a class="btn btn-primary next-step">Next</a>
+              </li>
+            </ul>
+          </div>
+          <div class="tab-pane fade" role="tabpanel" id="stepper-step-3">
+            <h3 class="hs">3. Review and Submit Payment</h3>
+            <p>This is step 3</p>
+            <ul class="list-inline pull-right">
+              <li>
+                <a class="btn btn-default prev-step">Back</a>
+              </li>
+              <li>
+                <a class="btn btn-default cancel-stepper">Cancel Payment</a>
+              </li>
+              <li>
+                <a class="btn btn-primary next-step">Submit Payment</a>
+              </li>
+            </ul>
+          </div>
+          <div class="tab-pane fade" role="tabpanel" id="stepper-step-4">
+            <h3>4. All done!</h3>
+            <p>You have successfully completed all steps.</p>
+          </div>
+        </div>
+      </form>
+    </div> -->
+
 
       <!-----------------------------------------end div for steper--------------------------------->
 
       <!----------------------------filter div starts for other sections------------------------------>
-      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" style="overflow: hidden;" [ngClass]="{'loading': showMarketingLoader}" *ngIf="section != 'track'">
+      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" [ngClass]="{'loading': showMarketingLoader || common.accountsTableLoader}" *ngIf="section != 'track'">
 
         <div class="filter-div">
           <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()" [ngClass]="{'disable-back': (stepCount == 0)}">Back</div>
-          <div class="ui button headCustomBtn pull-left back-button" (click)="goNext()" [ngClass]="{'disable-back':((section == 'tactics' && !filterValueList[0]) || !totalContacts)}">Next</div>
+          <div class="ui button headCustomBtn pull-left back-button" (click)="goNext()" [ngClass]="{'disable-back':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}">Next</div>
         </div>
 
         <div class="pull-left filter-div" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}" *ngFor="let sectionItem of filterSection; let parentIndex = index;">
 
           <div class="filter-title">{{sectionItem.heading}}</div>
 
-          <div *ngFor="let filters of filterList; let i = index;">
+          <div *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': disableFilters}">
             <div class="chart-select pull-left relative select-box-section" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}" *ngIf="sectionItem.filter_keys.indexOf(filters) != -1">
 
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
                   [virtualScroll]="true"
-                  [(ngModel)]="filterValueList[i]"
+                  [(ngModel)]="(section == 'tactics' && isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]"
                   [multiple]="(section == 'tactics') ? false : true"
                   [hideSelected]=true
                   placeholder="{{filters | removeUnderscore  }}"
@@ -101,7 +170,7 @@
 
     <!----------------------------filter div starts for track section------------------------------>
 
-    <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" style="overflow: hidden;" [ngClass]="{'loading': showMarketingLoader}" *ngIf="section == 'track'">
+    <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" style="overflow: hidden;" [ngClass]="{'loading': showMarketingLoader || common.accountsTableLoader}" *ngIf="section == 'track'">
 
       <div class="filter-div">
         <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()">Back</div>
@@ -183,10 +252,10 @@
     </div>
 
     <!-----------------------------Div for chart--------------------------------------->
-    <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;">
+    <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;" *ngIf="section != 'track'">
 
       <!-----------------------------Start Div for count--------------------------------------->
-      <div class="ui segment in dark-blue-bg" style="width: 50%;" [ngClass]="{'loading': (showCount || showMarketingLoader)}" *ngIf="section != 'track'">
+      <div class="ui segment in dark-blue-bg" style="width: 50%;" [ngClass]="{'loading': (showCount || showMarketingLoader || common.accountsTableLoader)}">
         <div class="ui two column grid m-0 stat-padd">
 
           <div class="column p-0 h-100">

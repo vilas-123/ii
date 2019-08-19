@@ -699,6 +699,10 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
   }
 
   onUserChangeStart(){
+    if(this.chart){
+      this.chart.destroy();
+    }
+
     // console.log("minValue", new Date(this.minValue), new Date(this.maxValue))
     this.showLoader = true;
     this.newMinValue = moment(new Date(this.minValue)).format('YYYY-MM-DD');

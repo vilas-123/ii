@@ -1,5 +1,4 @@
 import os
-import json
 import time
 import uuid
 import redis
@@ -9,6 +8,7 @@ import traceback
 import numpy as np
 import pandas as pd
 from copy import deepcopy
+import simplejson as json
 from itertools import islice
 from datetime import datetime
 from pymongo import MongoClient
@@ -18,28 +18,8 @@ from socketIO_client import SocketIO
 from common.logger import Logger
 from collections import OrderedDict, defaultdict, Counter
 from opportunity.opportunity_worker import Opportunity
-from campaign_builder.pyexcelerate_export import PyExcelerate
+from campaign_center.pyexcelerate_export import PyExcelerate
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
-
-from line_profiler import LineProfiler
-
-def do_profile(follow=None):
-    if not follow:
-        follow = []
-
-    def inner(func):
-        def profiled_func(*args, **kwargs):
-            try:
-                profiler = LineProfiler()
-                profiler.add_function(func)
-                for f in follow:
-                    profiler.add_function(f)
-                profiler.enable_by_count()
-                return func(*args, **kwargs)
-            finally:
-                profiler.print_stats()
-        return profiled_func
-    return inner
 
 class CampaignBuilder(object):
     def __init__(self):
@@ -54,7 +34,7 @@ class CampaignBuilder(object):
         with open("./propensity/data/sfdc_products_mapped_to_icp_5_july.json", "r") as f:
             product_mapping = json.load(f)
             self.sfdc_to_icp_products_mapping = {i["SFDC Product Name"].strip().lower():i for i in product_mapping}
-        with open("./campaign_builder/filter_data.json", "r") as f:
+        with open("./campaign_center/filter_data.json", "r") as f:
             self.filter_data = json.load(f)
         mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = mongo_conn["tata_sfdc_data"]
@@ -403,7 +383,8 @@ class CampaignBuilder(object):
 
     def storeData(self, data, redis_key):
         try:
-            self.redis_obj.setex(redis_key, self.redis_ttl, json.dumps(data))
+            data_to_save = json.dumps(data)
+            self.redis_obj.setex(redis_key, self.redis_ttl, data_to_save)
         except Exception as e:
             self.logger.error("Error in storeData: {0}\n{1}".format(traceback.format_exc(),e))
         self.logger.info("Saved data in redis: " + redis_key)
@@ -412,7 +393,8 @@ class CampaignBuilder(object):
         redis_data = []
         try:
             if self.redis_obj.exists(redis_key):
-                redis_data = json.loads(self.redis_obj.get(redis_key))
+                redis_data = self.redis_obj.get(redis_key)
+                redis_data = json.loads(redis_data)
         except Exception as e:
             self.logger.error("Error in getRedisData: {0}\n{1}".format(traceback.format_exc(),e))
         return redis_data
@@ -434,16 +416,23 @@ class CampaignBuilder(object):
         elif init_call:
             self.logger.info("Data already exists in " + self.prefix_name + " collection" + " | " + str(recent_saved_date))
 
+        if self.prefix_name not in self.redis_obj.keys():
+            all_account_records = list(self.campaign_builder_collection.find({},{"_id":0}))
+            self.storeData(all_account_records, self.prefix_name)
+
     def accountsView(self, redis_key, rating_combinations):
         data = []
         try:
             redis_data = self.getRedisData(redis_key)
-            for r_dict in rating_combinations:
-                e_rating = r_dict.get("engagment_rating","")
-                icp_rating = r_dict.get("icp_rating","")
-                for each in redis_data:
-                    if each['engagment_rating'] == str(e_rating) and each['icp_rating'] == str(icp_rating):
-                        data.append(each)
+            if rating_combinations:
+                for r_dict in rating_combinations:
+                    e_rating = r_dict.get("engagment_rating","")
+                    icp_rating = r_dict.get("icp_rating","")
+                    for each in redis_data:
+                        if each['engagment_rating'] == str(e_rating) and each['icp_rating'] == str(icp_rating):
+                            data.append(each)
+            else:
+                data = redis_data
             data = sum(map(lambda x:x.get("accounts"), data),[])
             data = self.sort_accounts_list(data)
         except Exception as e:
@@ -545,7 +534,6 @@ class CampaignBuilder(object):
         self.logger.info("Multi select: {}".format(multiselect_filters))
         return input_filters, multiselect_filters
 
-    # @do_profile()
     def main(self, gjob, gdata):
         start_time = time.time()
         self.logger.info("Call received..!!")
@@ -672,13 +660,14 @@ class CampaignBuilder(object):
                             pipeline_percent=insights_dict[0][1]["opportunity_in_the_pipeline_percent"]
                             )
                         insight_statements.append(statement)
-                elif step == 2 and insights_dict:
+                elif step == 2:
                     insights_dict = sorted(filter(lambda x:x[1]["success_rate"],insights_dict.items()), key=lambda x:(x[1]["success_rate"],x[1]["total_count"]), reverse=True)
-                    statement = "{ind_name} has the highest success rate of {success_rate}% for the selected accounts".format(
-                        ind_name=insights_dict[0][0],
-                        success_rate=insights_dict[0][1]["success_rate"]
-                        )
-                    insight_statements.append(statement)
+                    if insights_dict:
+                        statement = "{ind_name} has the highest success rate of {success_rate}% for the selected accounts".format(
+                            ind_name=insights_dict[0][0],
+                            success_rate=insights_dict[0][1]["success_rate"]
+                            )
+                        insight_statements.append(statement)
         except Exception as e:
             self.logger.error("Error in get_prod_ind_insights: {0}\n{1}".format(traceback.format_exc(), e))
         return insight_statements
@@ -691,7 +680,7 @@ class CampaignBuilder(object):
         return selected_filters
 
     def process_contacts_list(self, contacts_list, export=False):
-        ordered_all_fields = ["Desig_Level","Designation", "engagement", "FunctionName","Region","Company Name","Email ID", "OfficeDirectTelNo", "MobileNo"," Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
+        ordered_all_fields = ["Desig_Level","Designation", "engagement", "FunctionName","Region","Company Name","Email ID", "OfficeDirectTelNo", "MobileNo","Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
         person_name_keys = ["PrefixDesc", "FirstName", "MiddleName", "LastName"]
         ordered_all_fields.insert(0, "Name")
 
@@ -765,34 +754,33 @@ class CampaignBuilder(object):
 
     def add_contact_engagement(self, contacts_list):
         try:
-            if contacts_list:
-                contact_sort_order = {"High":3, "Medium":2, "Low":1, "No Engagement":0}
-                touched_percent_vals = []
-                for each in contacts_list:
-                    touched_percent = None
-                    if each.get("previously_reached_touched",[]):
-                        touched_campaigns = filter(lambda x:x["Reached/Touched"] == "Touched", each["previously_reached_touched"])
-                        touched_percent = round((len(touched_campaigns) / float(len(each["previously_reached_touched"]))) * 100, 2)
-                        del each["previously_reached_touched"]
+            contact_sort_order = {"High":3, "Medium":2, "Low":1, "No Engagement":0}
+            touched_percent_vals = []
+            for each in contacts_list:
+                touched_percent = None
+                if each.get("previously_reached_touched",[]):
+                    touched_campaigns = filter(lambda x:x["Reached/Touched"] == "Touched", each["previously_reached_touched"])
+                    touched_percent = round((len(touched_campaigns) / float(len(each["previously_reached_touched"]))) * 100, 2)
+                    del each["previously_reached_touched"]
 
-                    touched_percent_vals.append(touched_percent)
-                    each["touched_percent"] = touched_percent
+                touched_percent_vals.append(touched_percent)
+                each["touched_percent"] = touched_percent
 
-                not_none_vals = list(set(filter(lambda x: x is not None, touched_percent_vals)))
-                lower_limit = np.percentile(not_none_vals, 20)
-                upper_limit = np.percentile(not_none_vals, 80)
+            not_none_vals = list(set(filter(lambda x: x is not None, touched_percent_vals)))
+            lower_limit = np.percentile(not_none_vals, 20) if not_none_vals else None
+            upper_limit = np.percentile(not_none_vals, 80) if not_none_vals else None
 
-                for each in contacts_list:
-                    each["engagement"] = "No Engagement"
-                    if upper_limit <= each["touched_percent"]:
-                        each["engagement"] = "High"
-                    elif lower_limit < each["touched_percent"] < upper_limit:
-                        each["engagement"] = "Medium"
-                    elif each["touched_percent"]:
-                        each["engagement"] = "Low"
-                    # del each["touched_percent"]
+            for each in contacts_list:
+                each["engagement"] = "No Engagement"
+                if upper_limit and upper_limit <= each["touched_percent"]:
+                    each["engagement"] = "High"
+                elif lower_limit and lower_limit < each["touched_percent"] < upper_limit:
+                    each["engagement"] = "Medium"
+                elif each["touched_percent"]:
+                    each["engagement"] = "Low"
+                # del each["touched_percent"]
 
-                contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
+            contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
         except Exception as e:
             self.logger.error("Error in add_contact_rating: {0}\n{1}".format(traceback.format_exc(), e))
         return contacts_list
@@ -812,7 +800,7 @@ class CampaignBuilder(object):
         unique_account_ids = self.getRedisData(acc_id_key)
         if not unique_account_ids:
             self.logger.info("Unique account ids not exists in redis")
-            if not box_values: box_values = self.get_all_box_values(key_to_save)
+            # if not box_values: box_values = self.get_all_box_values(key_to_save)
             accounts_list = self.accountsView(key_to_save, box_values)
             unique_account_ids = list(set(map(lambda x:x["sfdc_id"], accounts_list)))
             self.storeData(unique_account_ids, acc_id_key)
@@ -847,8 +835,8 @@ class CampaignBuilder(object):
                     if each["mapped_segment"] in to_change_segments and each["icp_rating"] == '1':
                         each["icp_rating"] = '3'
 
-            # if box_values:
-            #     data = filter(lambda x:dict(icp_rating=int(x["icp_rating"]), engagment_rating=int(x["engagment_rating"])) in box_values, data)
+            if box_values:
+                data = filter(lambda x:dict(icp_rating=int(x["icp_rating"]), engagment_rating=int(x["engagment_rating"])) in box_values, data)
         except Exception as e:
             self.logger.error("Error in handle_grid_section\n" + traceback.format_exc() + e)
         return data
@@ -857,7 +845,7 @@ class CampaignBuilder(object):
         try:
             step = json_data.get("step",0)
             if section == "accounts":
-                box_values = json_data.get("accounts_view", {})
+                box_values = json_data.get("accounts_view", {}) if not json_data.get("back", False) else {}
                 if section != "accounts": step = 0
 
                 step_grids = []
@@ -887,9 +875,6 @@ class CampaignBuilder(object):
                 if json_data.get("filters",{}) and not json_data.get("back", False):
                     step_filters = json_data["filters"]
 
-                # if not json_data.get("back", False): #and not json_data.get("table_view", False):
-                #     step_grids = box_values
-
                 invalid_keys = sum(map(lambda y:y.keys(),dict(filter(lambda x:int(x[0]) != step, mongo_filters.items())).values()),[])
                 step_filters = dict(filter(lambda x:x[1] and x[0] not in invalid_keys, step_filters.items()))
                 previous_step_filters = dict(filter(lambda x:int(x[0]) < step, mongo_filters.items())).values()
@@ -903,13 +888,15 @@ class CampaignBuilder(object):
                     }, upsert=True)
 
                 if not json_data.get("table_view", False):
-                    self.campaigns_metadata.update(identifier_dict,{"$set":{"grid_sections.{}".format(step): step_grids}}, upsert=True)
+                    mongo_grids[str(step)] = step_grids
+                    mongo_grids = dict(filter(lambda x:int(x[0]) <= step, mongo_grids.items()))
+                    self.campaigns_metadata.update(identifier_dict,{"$set":{"grid_sections": mongo_grids}}, upsert=True)
 
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(section): selected_filters}}, upsert=True)
                 json_data["filters"] = selected_filters
                 json_data["accounts_view"] = step_grids
-                print "=====SELETE===>", selected_filters
-                print "=====S--GRID ==>", step_grids
+                # print "=====SELETE===>", selected_filters
+                # print "=====S--GRID ==>", step_gridss
         except Exception as e:
             self.logger.error("Error in get_previous_filters: {0}\n{1}".format(traceback.format_exc(),e))
         return json_data
@@ -978,6 +965,7 @@ class CampaignBuilder(object):
         self.logger.info("inside section: " + section)
         accounts_data = {}
         accounts_list = []
+        filtered_results = []
         try:
             step = json_data.get("step",0)
             table_view = json_data.get("table_view", False)
@@ -986,10 +974,13 @@ class CampaignBuilder(object):
                 input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                 match_condition = self.get_match_query(input_filters, multiselect_filters, section)
 
-                filtered_results = list(self.campaign_builder_collection.aggregate([
-                    {"$match": match_condition},
-                    {"$project":{"_id":0}}
-                    ], allowDiskUse=True))
+                if not match_condition:
+                    filtered_results = self.getRedisData(self.prefix_name)
+                if not filtered_results:
+                    filtered_results = list(self.campaign_builder_collection.aggregate([
+                        {"$match": match_condition},
+                        {"$project":{"_id":0}}
+                        ], allowDiskUse=True))
 
                 accounts_data["filters"] = self.update_account_filters(match_condition)
                 section_wise_info = []
@@ -1022,7 +1013,7 @@ class CampaignBuilder(object):
                         }, upsert=True)
 
             else:
-                box_values = self.get_all_box_values(key_to_save) if not box_values else box_values
+                # box_values = self.get_all_box_values(key_to_save) if not box_values else box_values
                 accounts_list = self.accountsView(key_to_save, box_values)
 
                 view_limit = 10
@@ -1047,7 +1038,7 @@ class CampaignBuilder(object):
         tactic_dist = {}
         insight = ""
         try:
-            if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
+            # if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
             accounts_list = self.accountsView(key_to_save, box_values)
 
             campaign_categories = self.sfcampaigns_collection.distinct("Campain_Category__c")
@@ -1097,6 +1088,7 @@ class CampaignBuilder(object):
                     "reached_percent": round((each["reached_count"] / total_count) * 100),
                     "touched_percent": round((each["touched_count"] / total_count) * 100)
                     }
+            tactic_dist = dict(filter(lambda x:x[1].get("touched_percent"), tactic_dist.items()))
             if tactic_dist:
                 touched_tactics = sorted(filter(lambda x:x[1]["touched_percent"],tactic_dist.items()), key=lambda x:(x[1]["touched_percent"],x[1]["total_count"]), reverse=True)
                 if touched_tactics:
@@ -1110,6 +1102,10 @@ class CampaignBuilder(object):
             tactic_data["count_dist"] = self.get_count_dist(accounts_list)
             tactic_data["filters"] = {"tactic":filter(None,campaign_categories)}
 
+            mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
+            selected_tactic_val = mongo_doc.get("selected_values",{}).get("tactics",{}).get("tactic","") if mongo_doc else ""
+            tactic_data["selected_filters"] = {"tactic": [selected_tactic_val]} if selected_tactic_val else {}
+
             self.campaigns_metadata.update(
                 identifier_dict,
                 {"$set":{
@@ -1117,8 +1113,6 @@ class CampaignBuilder(object):
                     "count_dist": tactic_data["count_dist"]
                     }}, upsert=True)
 
-            # if json_data.get("back", False):
-            #     tactic_data["selected_filters"] = {"tactic":self.campaigns_metadata.find_one(identifier_dict)["selected_values"][section]["tactic"]}
         except Exception as e:
             self.logger.error("Error in get_tactics: {0}\n{1}".format(traceback.format_exc(), e))
         return tactic_data
@@ -1182,13 +1176,17 @@ class CampaignBuilder(object):
                     "limit": view_limit
                     }
 
-                campaigns_data["selected_filters"] = self.filter_data[section]["default_yes_no_filters"]
+                default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
+                input_filters = mongo_doc.get("selected_values",{}).get(section,{}) if mongo_doc and not json_data.get("clear", False) else {}
+
+                campaigns_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
                 campaigns_data["filter_section"] = self.get_filter_section_keys(section, 0)
                 campaigns_data["filters"] = {"campaign_names": self.get_campaign_names(campaigns_list, campaigns_data["campaigns_view"]["campaigns"])}
 
                 self.campaigns_metadata.update(
                     identifier_dict,
                     {"$set":{
+                        "selected_values.{}".format(section): input_filters,
                         "campaigns_list": campaigns_list,
                         "tactic": campaign_type,
                         "count_dist": campaigns_data["count_dist"]
@@ -1208,17 +1206,16 @@ class CampaignBuilder(object):
             previous_section = self.get_previous_section(section)
             mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
             account_mapping_dict = mongo_doc.get("accounts",{}) if mongo_doc else {}
-            campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
 
             include_exclude_keys = ["previous_campaign_contacts", "campaign_names", "tactic"]
             include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
+            self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
+
             if not include_exclude_data:
                 include_exclude_data = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{})
 
             if include_exclude_data.get("previous_campaign_contacts","").strip().lower() == "include":
-                self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
-                # mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
-                # campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
+                campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
                 campaign_contacts = filter(lambda x:x.get("Name","") in include_exclude_data.get("campaign_names",[]), campaign_contacts)
                 campaign_contacts = filter(None,sum(map(lambda x:x.get("current_account_contacts",[]), campaign_contacts),[]))
 
@@ -1238,6 +1235,7 @@ class CampaignBuilder(object):
                 ], allowDiskUse=True))
 
             # NOTE: Order of execution is important
+
             contacts_list = self.add_reached_touched_info(contacts_list, account_mapping_dict)
             contacts_list = self.add_contact_engagement(contacts_list)
             contacts_data["filters"] = self.update_contact_filters(match_condition, contacts_list)
@@ -1245,7 +1243,7 @@ class CampaignBuilder(object):
             contacts_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
             contacts_data["filter_section"] = self.get_filter_section_keys(section, 0)
             contacts_data["insights"] = self.get_contact_insights(contacts_list)
-            contacts_data["campaign_data"] = True if campaign_contacts else False
+            contacts_data["campaign_data"] = bool(mongo_doc.get("campaigns_list",[]) if mongo_doc else [])
 
             view_limit = 10
             offset = json_data.get("offset",0)
@@ -1276,14 +1274,15 @@ class CampaignBuilder(object):
         return contacts_data
 
     def track_campaigns(self, json_data, box_values, key_to_save, identifier_dict):
-        section = "contacts"
+        section = "track"
         self.logger.info("inside section: " + section)
         tracking_data = {}
+
         tracking_val = True
         tracking_keys = ["campaign_name","campaign_id","start_date","end_date"]
         try:
             campaign_data = self.campaigns_metadata.find_one(identifier_dict)
-            tracking_data["count_dist"] = campaign_data.get("count_dist",{})
+
             if json_data.get("tracking_status",{}):
                 track_details = json_data["tracking_status"]
                 if track_details.get("tracking",""):
@@ -1296,6 +1295,17 @@ class CampaignBuilder(object):
                 if tracking_val and campaign_data and track_details.get("campaign_name",""):
                     campaign_data.update(track_details)
                 self.campaigns_metadata.update(identifier_dict, campaign_data, upsert=True)
+            else:
+                form_data = {}
+                track_performance = ""
+                if "tracking" in campaign_data:
+                    track_performance = "yes" if campaign_data["tracking"] else "no"
+                    if campaign_data["tracking"]:
+                        form_data = dict(filter(lambda x:x[0] in tracking_keys, campaign_data.items()))
+
+                tracking_data["count_dist"] = campaign_data.get("count_dist",{})
+                tracking_data["tracking_status"] = form_data
+                tracking_data["track_performance"] = track_performance
         except Exception as e:
             self.logger.error("Error in track_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return tracking_data

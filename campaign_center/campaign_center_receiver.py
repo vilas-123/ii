@@ -36,14 +36,14 @@ class CampaignReceiver():
             if json_data.get("get_flow_questions", False):
                 marketing_view_data["flow_questions"] = [
                     {
-                        "question": "Would you like to build a Campaign?",
+                        "question": "Build campaign TML from scratch",
                         "flow_key": "campaign_builder"
                         }
                     ]
                 if self.campaigns_metadata.find_one({"email": json_data["email"]}):
                     marketing_view_data["flow_questions"].append(
                         {
-                            "question": "Do you want to see Campaign history?",
+                            "question": "Analyze performance of past campaigns",
                             "flow_key": "campaign_history"
                         })
 

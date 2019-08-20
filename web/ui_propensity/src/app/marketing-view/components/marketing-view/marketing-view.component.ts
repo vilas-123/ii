@@ -7,8 +7,7 @@ import { Router, ActivatedRoute, Params } from '@angular/router';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
 import * as moment from 'moment';
 import { OnDestroy } from '@angular/core';
-import { Chart } from 'chart.js';
-import * as ChartDataLabels from 'chartjs-plugin-datalabels';
+import {Chart} from 'chart.js';
 
 @Component({
   selector: 'app-marketing-view',
@@ -257,7 +256,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
         'labels': labels,
         'datasets': data
       },
-      plugins: [ChartDataLabels],
       options: this.barChartOptions
     }
 

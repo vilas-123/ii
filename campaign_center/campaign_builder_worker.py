@@ -11,11 +11,11 @@ from copy import deepcopy
 import simplejson as json
 from itertools import islice
 from datetime import datetime
-from pymongo import MongoClient
 from unidecode import unidecode
+from common.logger import Logger
 from gearman import GearmanWorker
 from socketIO_client import SocketIO
-from common.logger import Logger
+from pymongo import MongoClient, ASCENDING
 from collections import OrderedDict, defaultdict, Counter
 from opportunity.opportunity_worker import Opportunity
 from campaign_center.pyexcelerate_export import PyExcelerate
@@ -420,25 +420,30 @@ class CampaignBuilder(object):
         return redis_data
 
     def check_data(self, init_call=False):
-        data_exists = bool(self.campaign_builder_collection.count())
-        recent_saved_date = self.campaign_builder_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if data_exists else ""
-        if not data_exists:
-            self.logger.warning("Data not exists in collection: " + self.prefix_name)
-            accounts_list = self.getMongoData()
-            self.campaign_builder_collection.insert_many(accounts_list)
-            self.logger.info("Data saved in " + self.prefix_name + " collection")
-        elif recent_saved_date and (datetime.now() - recent_saved_date).days >=1:
-            self.logger.warning("Old data found in collection: " + self.prefix_name + " | " + str(recent_saved_date))
-            self.campaign_builder_collection.drop()
-            accounts_list = self.getMongoData()
-            self.campaign_builder_collection.insert_many(accounts_list)
-            self.logger.info("Data saved in " + self.prefix_name + " collection")
-        elif init_call:
-            self.logger.info("Data already exists in " + self.prefix_name + " collection" + " | " + str(recent_saved_date))
+        try:
+            data_exists = bool(self.campaign_builder_collection.count())
+            recent_saved_date = self.campaign_builder_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if data_exists else ""
+            if not data_exists:
+                self.logger.warning("Data not exists in collection: " + self.prefix_name)
+                accounts_list = self.getMongoData()
+                self.campaign_builder_collection.insert_many(accounts_list)
+                self.campaign_builder_collection.create_index([("product_name", ASCENDING), ("sfdc_id", ASCENDING)], name="unique_product_account_index", unique=True)
+                self.logger.info("Data saved in " + self.prefix_name + " collection")
+            elif recent_saved_date and (datetime.now() - recent_saved_date).days >=1:
+                self.logger.warning("Old data found in collection: " + self.prefix_name + " | " + str(recent_saved_date))
+                self.campaign_builder_collection.drop()
+                accounts_list = self.getMongoData()
+                self.campaign_builder_collection.insert_many(accounts_list)
+                self.campaign_builder_collection.create_index([("product_name", ASCENDING), ("sfdc_id", ASCENDING)], name="unique_product_account_index", unique=True)
+                self.logger.info("Data saved in " + self.prefix_name + " collection")
+            elif init_call:
+                self.logger.info("Data already exists in " + self.prefix_name + " collection" + " | " + str(recent_saved_date))
 
-        if self.prefix_name not in self.redis_obj.keys():
-            all_account_records = list(self.campaign_builder_collection.find({},{"_id":0}))
-            self.storeData(all_account_records, self.prefix_name)
+            if self.prefix_name not in self.redis_obj.keys():
+                all_account_records = list(self.campaign_builder_collection.find({},{"_id":0}))
+                self.storeData(all_account_records, self.prefix_name)
+        except Exception as e:
+            self.logger.critical("Error in check_data: {}".format(e), exc_info=True)
 
     def accountsView(self, redis_key, rating_combinations):
         data = []
@@ -659,23 +664,24 @@ class CampaignBuilder(object):
             for each in valid_graph_accounts:
                 ins_val = each[ins_key]
                 if ins_val in top_graph_keys:
-                    graph_data.setdefault(ins_val,{"past_success":0,"in_pipeline":0,"untapped":0})
+                    graph_data.setdefault(ins_val,{"past_success":0,"in_pipeline":0,"untapped":0, "closed_dropped":0, "total":0})
+
+                    graph_data[ins_val]["total"] += 1
+                    num_added = False
                     if each["deals_info"].get("closed_won",[]):
-                        graph_data[ins_val]["past_success"] += len(each["deals_info"]["closed_won"])
+                        graph_data[ins_val]["past_success"] += 1
+                        num_added = True
                     elif each["deals_info"].get("opportunity_in_the_pipeline",[]):
-                        graph_data[ins_val]["in_pipeline"] += len(each["deals_info"]["opportunity_in_the_pipeline"])
+                        graph_data[ins_val]["in_pipeline"] += 1
+                        num_added = True
                     elif int(each["icp_rating"]) >= 2:
                         graph_data[ins_val]["untapped"] += 1
 
+                    if not num_added and each["deals_info"].get("closed_dropped",[]):
+                        graph_data[ins_val]["closed_dropped"] += 1
+
             if graph_data:
-                highest_val = sorted(graph_data.items(), key=lambda x:x[1]["untapped"], reverse=True)[0]
-                insights_data.setdefault("hot_tips",[]).append(
-                    "{ins_val} has high fitment and engagement for {total_accounts} accounts out of which there are {untapped_accounts} accounts that have still not had a success in {ins_val}".format(
-                        ins_val=highest_val[0],
-                        total_accounts=sum(highest_val[1].values()),
-                        untapped_accounts=highest_val[1]["untapped"]
-                        )
-                    )
+                insights_data["hot_tips"], graph_data = self.get_hot_tips(graph_data, ins_key)
                 insights_data["insights_graph"] = {
                     "heading": "{ins_type} level insights basis fit, engagement and past success".format(ins_type=("Product" if step == 1 else "Industry")),
                     "label_info": {
@@ -688,6 +694,45 @@ class CampaignBuilder(object):
         except Exception as e:
             self.logger.error("Error in get_prod_ind_insights: {0}\n{1}".format(traceback.format_exc(), e))
         return insights_data
+
+    def get_hot_tips(self, graph_data, ins_key):
+        hot_tips = []
+        valid_keys = ["past_success", "in_pipeline", "untapped"]
+        try:
+            if ins_key == "product_name":
+                highest_val = sorted(graph_data.items(), key=lambda x:x[1]["untapped"], reverse=True)[0]
+                statement = "{ins_val} has high fitment and engagement for {total_accounts} accounts out of which there are {untapped_accounts} accounts that have still not had a success in {ins_val}".format(
+                    ins_val=highest_val[0],
+                    total_accounts=sum(highest_val[1].values()),
+                    untapped_accounts=highest_val[1]["untapped"]
+                    )
+                hot_tips.append(statement)
+            else:
+                industry_rate_info = {}
+                for ins_val, data in graph_data.items():
+                    closed_won_accounts = data["past_success"]
+                    closed_won_dropped_accounts = data["past_success"] + data["closed_dropped"]
+                    total_accounts = data["total"]
+                    success_rate = round(((closed_won_accounts / float(closed_won_dropped_accounts)) * 100), 2) if closed_won_dropped_accounts else 0
+                    penetration_rate = round(((closed_won_accounts / float(total_accounts)) * 100), 2) if total_accounts else 0
+                    industry_rate_info.setdefault(ins_val,{}).setdefault("success_rate", success_rate)
+                    industry_rate_info.setdefault(ins_val,{}).setdefault("penetration_rate", penetration_rate)
+
+                industry_rate_info = sorted(industry_rate_info.items(), key=lambda x:x[1]["success_rate"], reverse=True)
+                for ins_val, data in industry_rate_info:
+                    if data["success_rate"] >= 30 and data["penetration_rate"] <= 30:
+                        statement = "{ins_val} is the most preferred industry as it has success rate of {success_rate}% and penetration rate of {penetration_rate}%".format(
+                            ins_val=ins_val,
+                            success_rate=data["success_rate"],
+                            penetration_rate=data["penetration_rate"]
+                            )
+                        hot_tips.append(statement)
+                        break
+                hot_tips.append("TEST")
+        except Exception as e:
+            self.logger.error("Error in get_hot_tips: {}".format(e), exc_info=True)
+        graph_data = dict(map(lambda x:(x[0], dict(filter(lambda y:y[0] in valid_keys, x[1].items()))), graph_data.items()))
+        return hot_tips, graph_data
 
     def get_top_prod_ind_data(self, accounts_data, ins_key):
         top_prod_ind_data = []
@@ -702,83 +747,30 @@ class CampaignBuilder(object):
             for k_name, metadata in top_items_metadata.items():
                 top_items = []
                 other_k_name = [i for i in top_items_metadata.keys() if i != k_name][0]
-                max_accounts_data = deepcopy(sorted(filter(lambda x: x[k_name] == top_items_metadata[k_name]["value"], accounts_data), key=lambda x:int(x[other_k_name]), reverse=True))
+                max_accounts_data = sorted(filter(lambda x: x[k_name] == top_items_metadata[k_name]["value"], accounts_data), key=lambda x:int(x[other_k_name]), reverse=True)
                 for each in max_accounts_data:
                     if each[ins_key] not in top_items:
                         top_items.append(each[ins_key])
                     if len(top_items) >= 5:
                         break
 
-                if len(top_items) >= 1:
-                    top_prod_ind_data.append({
-                        "heading": "Top {list_len} {list_type} with the highest {insights_type}.".format(
+                if top_items:
+                    if len(top_items) == 1:
+                        prefix = "Product" if ins_key == "product_name" else "Industry"
+                    else:
+                        prefix = "Top {list_len} {list_type}".format(
                             list_len=len(top_items),
-                            list_type=("products" if ins_key == "product_name" else "industries"),
-                            insights_type=top_items_metadata[k_name]["text"]
-                            ),
+                            list_type=("products" if ins_key == "product_name" else "industries")
+                            )
+
+                    statement = prefix + " with the highest {insights_type}.".format(insights_type=top_items_metadata[k_name]["text"])
+                    top_prod_ind_data.append({
+                        "heading": statement,
                         "values": deepcopy(top_items)
                         })
         except Exception as e:
             self.logger.error("Error in get_top_prod_ind_data: {0}\n{1}".format(traceback.format_exc(), e))
         return top_prod_ind_data
-
-    def get_prod_ind_insights_1(self, accounts_data, step):
-        insight_statements = []
-        try:
-            if step in [1,2]:
-                ins_key = "product_name" if step == 1 else "industry"
-                icp, engagment = zip(*map(lambda x:(x["icp_rating"], x["engagment_rating"]), accounts_data))
-                max_icp, max_engagement = sorted(icp, reverse=True)[0], sorted(engagment, reverse=True)[0]
-                max_accounts_data = filter(lambda x:x["deals_info"] and x["icp_rating"] == max_icp and x["engagment_rating"] == max_engagement, accounts_data)
-
-                insights_dict = {}
-                top_accounts = {}
-                for each in max_accounts_data:
-                    top_accounts.setdefault(each[ins_key],[]).append(each)
-
-                for ins_name, info in top_accounts.items():
-                    data_list = list(info)
-                    deals_info = {}
-                    total_count = 0
-
-                    opp_types = ["closed_won","closed_duplicate","closed_dropped","opportunity_in_the_pipeline"]
-                    for each in data_list:
-                        total_count += len(each["deals_info"].get("all",[]))
-                        for k in opp_types:
-                            deals_info.setdefault(k,0)
-                            deals_info[k] += len(each["deals_info"].get(k,[]))
-                    for k in opp_types:
-                        deals_info[k + "_percent"] = round((deals_info[k] / float(total_count)) * 100, 2)
-                    deals_info["total_count"] = total_count
-                    deals_info["success_rate"] = round((deals_info["closed_won"] / float(total_count)) * 100, 2)
-                    insights_dict[ins_name] = deals_info
-
-                if step == 1:
-                    hot_products_count = Counter(map(lambda x:x[ins_key], filter(lambda x: x["icp_rating"] == max_icp and x["engagment_rating"] == max_engagement, accounts_data)))
-                    if hot_products_count:
-                        hot_products = map(lambda x:x[0],sorted(hot_products_count.items(), key=lambda x:x[1], reverse=True)[:3])
-                        statement = "{prod_name} are the products having highest ICP and Engagement rating for the selected accounts".format(
-                            prod_name=", ".join(hot_products)
-                            )
-                        insight_statements.append(statement)
-                    insights_dict = sorted(filter(lambda x:x[1]["opportunity_in_the_pipeline_percent"],insights_dict.items()), key=lambda x:(x[1]["opportunity_in_the_pipeline_percent"], -x[1]["total_count"], -x[1]["closed_won_percent"]))
-                    if insights_dict:
-                        statement = "{prod_name} is the best suitable product for the selected accounts in your campaign with only {pipeline_percent}% of opportunities in pipeline".format(
-                            prod_name=insights_dict[0][0],
-                            pipeline_percent=insights_dict[0][1]["opportunity_in_the_pipeline_percent"]
-                            )
-                        insight_statements.append(statement)
-                elif step == 2:
-                    insights_dict = sorted(filter(lambda x:x[1]["success_rate"],insights_dict.items()), key=lambda x:(x[1]["success_rate"],x[1]["total_count"]), reverse=True)
-                    if insights_dict:
-                        statement = "{ind_name} has the highest success rate of {success_rate}% for the selected accounts".format(
-                            ind_name=insights_dict[0][0],
-                            success_rate=insights_dict[0][1]["success_rate"]
-                            )
-                        insight_statements.append(statement)
-        except Exception as e:
-            self.logger.error("Error in get_prod_ind_insights: {0}\n{1}".format(traceback.format_exc(), e))
-        return insight_statements
 
     def modify_selected_filters(self, default_yes_no_filters, input_filters, section, step):
         selected_filters = dict(default_yes_no_filters, **input_filters)
@@ -926,8 +918,6 @@ class CampaignBuilder(object):
             else:
                 contacts_list = filter(lambda cnt:all(map(lambda x: x["date"] < current_fy_start_date or x["Reached/Touched"] == "Reached", cnt.get("previously_reached_touched",[]))), contacts_list)
 
-        # from pprint import pprint
-        # pprint(contacts_list)
         for each in contacts_list:
             if "previously_reached_touched" in each: del each["previously_reached_touched"]
         return contacts_list
@@ -1169,7 +1159,7 @@ class CampaignBuilder(object):
 
                     if step in [1,2]:
                         accounts_data["account_insights"] = self.get_prod_ind_insights(filtered_results, step)
-                    if step == 3:
+                    else:
                         section_wise_info = self.get_section_wise_info(filtered_results)
                         self.storeData(section_wise_info, key_to_save)
                         accounts_data["account_counts"] = map(lambda secdata:dict(filter(lambda x:x[0] not in ["accounts"],secdata.items())), section_wise_info)

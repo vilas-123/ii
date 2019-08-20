@@ -471,7 +471,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
         // this.router.navigate(['/campaign-intelligence-center']).then(() => window.location.reload());
         this.router.navigate(['/campaign-intelligence-center']);
       }
-      // popup.close();
+      popup.close();
     }
 
     //load history

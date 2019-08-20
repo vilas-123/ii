@@ -476,6 +476,38 @@ button.mat-icon-button{
   pointer-events: none;
 }
 
+.bar-chart-heading{
+  text-align: center;
+}
+
+.count-div{
+  width: 48%;
+  float: left;
+  margin-right: 25px;
+}
+
+.read-more-label{
+  color:#fff;
+  font-size:13px;
+}
+
+.hottip-list{
+  /* padding: 6px; */
+}
+
+.main-hottip-list li{
+  /* padding-left: 20px; */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hottip-list-div{
+  width: 48%;
+  float: left;
+  margin-top: 0px;
+}
+
 /******************css for stepper****************************/
 
 .nav-tabs {
@@ -493,20 +525,20 @@ button.mat-icon-button{
   position: absolute;
   background: #f1f1f1;
   display: block;
-  width: 100%;
-  height: 5px;
+  width: 75%;
+  height: 2px;
   top: 11px;
   left: 25%;
   z-index: 1;
 }
 .nav-tabs > li.completed::after {
-  background: #34bc9b;
+  background: #35a647;
 }
 .nav-tabs > li:last-child::after {
   background: transparent;
 }
 .nav-tabs > li.active:last-child.round-tab {
-    background: #34bc9b;
+    background: #35a647;
 }
 
 .nav-tabs > li.active:last-child.round-tab::after {
@@ -533,7 +565,7 @@ button.mat-icon-button{
     border: none;
 }
 .nav-tabs > .active > [data-toggle='tab'], .nav-tabs > .active > [data-toggle='tab']:hover, .nav-tabs > .active > [data-toggle='tab']:focus {
-    color: #34bc9b;
+    color: #35a647;
     cursor: default;
     border: none;
 }
@@ -548,16 +580,17 @@ button.mat-icon-button{
   display: inline-block;
   border-radius: 25px;
   background: #fff;
-  border: 2px solid #34bc9b;
-  color: #34bc9b;
+  border: 2px solid #35a647;
+  color: #35a647;
   z-index: 2;
   position: absolute;
   left: 0;
   text-align: center;
   font-size: 14px;
+  pointer-events: none;
 }
 .completed .round-tab{
-	background: #34bc9b;
+	background: #35a647;
 	&::after {
 		content: '✔';
 		color: #fff;
@@ -570,19 +603,20 @@ button.mat-icon-button{
     }
 }
 .active .round-tab {
-    background: #fff;
-    border: 2px solid #34bc9b;
+    background: #35a647;
+    border: 2px solid #35a647;
+    color: #fff;
 }
 .active .round-tab:hover {
-    background: #fff;
-    border: 2px solid #34bc9b;
+    background: #35a647;
+    border: 2px solid #35a647;
 }
 .active .round-tab::after {
   display: none;
 }
 
 .disabled .round-tab {
-    background: #fff;
+    background: transparent;
     color: #f1f1f1;
     border-color: #f1f1f1;
 }

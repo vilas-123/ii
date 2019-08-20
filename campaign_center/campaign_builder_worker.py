@@ -783,7 +783,8 @@ class CampaignBuilder(object):
     def modify_selected_filters(self, default_yes_no_filters, input_filters, section, step):
         selected_filters = dict(default_yes_no_filters, **input_filters)
         valid_keys = sum(map(lambda x:x["filter_keys"], self.filter_data[section]["filter_section"][step]),[]) + default_yes_no_filters.keys()
-        selected_filters = dict(filter(lambda x:x[0] in valid_keys, selected_filters.items()))
+        selected_filters = OrderedDict(map(lambda x:(x,selected_filters[x]), filter(lambda k:k in selected_filters, valid_keys)))
+        # selected_filters = dict(filter(lambda x:x[0] in valid_keys, selected_filters.items()))
         selected_filters = OrderedDict(map(lambda x:(self.excel_field_name_map.get(x[0],x[0]),x[1]), selected_filters.items()))
         return selected_filters
 
@@ -884,7 +885,7 @@ class CampaignBuilder(object):
                     each["engagement"] = "High"
                 elif lower_limit and lower_limit < each["touched_percent"] < upper_limit:
                     each["engagement"] = "Medium"
-                elif each["touched_percent"]:
+                elif each["touched_percent"] is not None:
                     each["engagement"] = "Low"
 
             contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
@@ -907,7 +908,6 @@ class CampaignBuilder(object):
         return match_condition, additional_filters
 
     def get_additional_filtered_contacts(self, additional_filters, contacts_list):
-        print additional_filters
         if additional_filters.get("engagement",[]):
             contacts_list = filter(lambda x:x["engagement"] in additional_filters["engagement"], contacts_list)
 
@@ -915,9 +915,9 @@ class CampaignBuilder(object):
         if additional_filters.get("reached_in_this_fy"):
             value = additional_filters["reached_in_this_fy"]
             if value == "yes":
-                contacts_list = filter(lambda cnt:any(map(lambda x: x["date"] >= current_fy_start_date and x["Reached/Touched"] == "Reached", cnt.get("previously_reached_touched",[]))), contacts_list)
+                contacts_list = filter(lambda cnt:any(map(lambda x: x["date"] >= current_fy_start_date, cnt.get("previously_reached_touched",[]))), contacts_list)
             else:
-                contacts_list = filter(lambda cnt:all(map(lambda x: x["date"] < current_fy_start_date or x["Reached/Touched"] == "Touched", cnt.get("previously_reached_touched",[]))), contacts_list)
+                contacts_list = filter(lambda cnt:all(map(lambda x: x["date"] < current_fy_start_date, cnt.get("previously_reached_touched",[]))), contacts_list)
 
         if additional_filters.get("touched_in_this_fy"):
             value = additional_filters["touched_in_this_fy"]
@@ -926,6 +926,8 @@ class CampaignBuilder(object):
             else:
                 contacts_list = filter(lambda cnt:all(map(lambda x: x["date"] < current_fy_start_date or x["Reached/Touched"] == "Reached", cnt.get("previously_reached_touched",[]))), contacts_list)
 
+        # from pprint import pprint
+        # pprint(contacts_list)
         for each in contacts_list:
             if "previously_reached_touched" in each: del each["previously_reached_touched"]
         return contacts_list
@@ -969,6 +971,21 @@ class CampaignBuilder(object):
         except Exception as e:
             self.logger.error("Error in get_matrix_dim: {0}\n{1}".format(traceback.format_exc(),e))
         return matrix_dim
+
+    def get_filtered_accounts(self, mongo_match_cond, box_values):
+        filtered_results = []
+        try:
+            if not mongo_match_cond:
+                filtered_results = self.getRedisData(self.prefix_name)
+            if not filtered_results:
+                filtered_results = list(self.campaign_builder_collection.aggregate([
+                    {"$match": mongo_match_cond},
+                    {"$project":{"_id":0}}
+                    ], allowDiskUse=True))
+            filtered_results = self.handle_grid_section(filtered_results, box_values)
+        except Exception as e:
+            self.logger.error("Error in get_filtered_accounts: {0}\n{1}".format(traceback.format_exc(),e))
+        return filtered_results
 
     def handle_grid_section(self, data, box_values):
         try:
@@ -1143,14 +1160,12 @@ class CampaignBuilder(object):
                 accounts_data["filters"] = self.update_account_filters(match_condition, step)
 
                 if step:
-                    if not match_condition:
-                        filtered_results = self.getRedisData(self.prefix_name)
-                    if not filtered_results:
-                        filtered_results = list(self.campaign_builder_collection.aggregate([
-                            {"$match": match_condition},
-                            {"$project":{"_id":0}}
-                            ], allowDiskUse=True))
-                    filtered_results = self.handle_grid_section(filtered_results, box_values)
+                    mongo_match_cond = deepcopy(match_condition)
+                    if step in [1,2]:
+                        key_to_ignore = "product_name" if step == 1 else "industry"
+                        if key_to_ignore in mongo_match_cond: del mongo_match_cond[key_to_ignore]
+
+                    filtered_results = self.get_filtered_accounts(mongo_match_cond, box_values)
 
                     if step in [1,2]:
                         accounts_data["account_insights"] = self.get_prod_ind_insights(filtered_results, step)
@@ -1358,7 +1373,6 @@ class CampaignBuilder(object):
             self.logger.error("Error in get_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return campaigns_data
 
-    @do_profile()
     def get_contacts(self, json_data, box_values, key_to_save, identifier_dict):
         section = "contacts"
         self.logger.info("inside section: " + section)
@@ -1387,7 +1401,6 @@ class CampaignBuilder(object):
             input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
             match_condition = self.get_match_query(input_filters, multiselect_filters, section)
             match_condition, additional_filters = self.handle_special_contact_filters(match_condition, account_mapping_dict)
-            print additional_filters
             contacts_list = list(self.contacts_collection.aggregate([
                 {"$match": match_condition},
                 {"$project":{"_id":0}}

@@ -7,6 +7,7 @@ import { Router, ActivatedRoute, Params } from '@angular/router';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
 import * as moment from 'moment';
 import { OnDestroy } from '@angular/core';
+import {Chart} from 'chart.js';
 
 @Component({
   selector: 'app-marketing-view',
@@ -35,7 +36,8 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   chartData: any;
   oldChartData: any;
   all_product_names = [];
-  showChart = true;
+  showChart = false;
+  showBarChart = false;
   showAccountsTable = false;
   accountsData: any = [];
   headings: any=[];
@@ -103,6 +105,38 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   disableFilters = false;
   disableNext = false;
   sendInitCall = true;
+  barChart: Chart ; // This will hold our chart info
+  barChartOptions: any = {
+    scales: {
+        xAxes: [{
+            stacked: true,
+        }],
+        yAxes: [{
+            stacked: true
+        }]
+    },
+    legend:{
+      position: 'bottom',
+      labels: {
+        boxWidth: 10,
+      }
+    },
+    plugins: {
+          // Change options for ALL labels of THIS CHART
+          datalabels: {
+              display: false
+          },
+          labels: false
+      },
+  };
+
+  barColorsArr = ['#4472c4', '#ed7d31', '#a5a5a5'];//colors for stacked bar chart
+
+  hotTipsArr = [];
+  topListArr = [];
+
+  showHottip = false;
+  graphHeading = "";
 
   constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
 
@@ -129,6 +163,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.sendTrackStatus();
     this.resetSteps()
+
     this.getMarketingData(this.selectedFilters);
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -162,9 +197,71 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
       this.section = "accounts";
 
-      this.getMarketingData();
+      this.getMarketingData(this.selectedFilters);
       // this.ngOnInit();
     }
+
+  }
+
+  //create bar chart
+  createBarChartData(data, label_info){
+    let graph_data =  data;
+
+   let labels = Object.assign([], Object.keys(graph_data));
+   let legendLabels = [];
+
+   let datasets = [];
+   let subLabels = Object.assign([], Object.keys(graph_data[labels[0]]));
+   subLabels.forEach((element) => {
+     legendLabels.push(label_info[element])
+   });
+
+   //create dataset
+   for(let i=0;i<3;i++){
+     let obj = {};
+     let key = subLabels[i];
+     obj['data'] = [];
+     obj['backgroundColor'] = this.barColorsArr[i];
+     obj['label'] = legendLabels[i];
+     obj['dataLabels'] = {};
+     obj['dataLabels']['display'] = false;
+     labels.forEach((element)=> {
+       obj['data'].push(graph_data[element][key]);
+     });
+
+     datasets.push(obj);
+   }
+
+   this.drawBarChart(datasets, labels);
+  }
+
+  drawBarChart(data, labels){
+
+    let divId = "Chart1";
+    let chartObject: Chart;
+
+    if(this.barChart) {
+         this.barChart.destroy();
+    }
+
+    Chart.defaults.global.defaultFontFamily = 'semibold-font';
+    Chart.defaults.global.defaultFontSize = 10;
+    Chart.defaults.global.pointHitDetectionRadius = 1;
+
+    const el = <HTMLCanvasElement> document.getElementById(divId);
+
+    var chartOptions = {
+      type: 'bar',
+      data: {
+        'labels': labels,
+        'datasets': data
+      },
+      options: this.barChartOptions
+    }
+
+    var ctx = el.getContext('2d');
+    // ctx.clip();
+    chartObject = new Chart(ctx, chartOptions);
 
   }
 
@@ -229,6 +326,11 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.sendInitCall = true;
     }
 
+    if(this.section == 'track'){
+      this.stepCount = 7;
+      this.showMarketingLoader = false;
+    }
+
     this.setSelectedFilters();
 
     this.selectedFilters['tactic'] = (this.isArray(this.selectedFilters['tactic'])) ? this.selectedFilters['tactic'][0] : this.selectedFilters['tactic'];
@@ -256,11 +358,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.sendBack = false;
     }
 
-    if(this.section != 'track' || this.sendInitCall){
+    // if(this.section != 'track' || this.sendInitCall){
       this.marketingService.sendInit(sendData);
-    } else {
-      this.showMarketingLoader = false;
-    }
+
+    // } else {
+    //   this.showMarketingLoader = false;
+    // }
 
 
     //clear all filters
@@ -269,6 +372,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     this.selectedFilters={};
     this.filterValueList = [];
 
+    this.hotTipsArr = [];
+    this.topListArr = [];
+    this.graphHeading = "";
+
+    this.marketingData = {};
+
 
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();
@@ -276,7 +385,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
-
           //get track key from localstorage
           if(localStorage.getItem("campaign_section")){
             this.section = localStorage.getItem('campaign_section');
@@ -294,6 +402,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
           if(this.section == 'track'){
             this.showChart = false;
+            this.showBarChart = false;
             this.showAccountsTable = false;
           }
 
@@ -301,6 +410,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
           this.common.accountsTableLoader = false;
           this.showTacticLoader = false;
           this.showTableLoader = false;
+          this.showBarChart = false;
 
           if(!this.common.isEmpty(msg)){
             this.marketingData = msg;//get data
@@ -308,19 +418,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
             // this.isCampaignDataPresent = (this.marketingData.marketing_view_data.hasOwnProperty('campaign_data')) ? this.marketingData.marketing_view_data.campaign_data : true;
 
-            //get track performance yes/no value
-            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.track_performance)){
-              if(this.marketingData.marketing_view_data.track_performance == "yes"){
-                this.trackCampain['yes'] = true;
-                this.trackCampain['no'] = false;
-              } else if(this.marketingData.marketing_view_data.track_performance == "no"){
-                this.trackCampain['no'] = true;
-                this.trackCampain['yes'] = false;
-              } else {
-                this.trackCampain['yes'] = false;
-                this.trackCampain['no'] = false;
-              }
-            }
 
             //set tracking form values
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.tracking_status)){
@@ -370,8 +467,23 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
               this.createButtons(this.marketingData.marketing_view_data.selected_filters);
             }
 
+            //get track performance yes/no value
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.track_performance)){
+              if(this.marketingData.marketing_view_data.track_performance == "yes"){
+                this.trackCampain['yes'] = true;
+                this.trackCampain['no'] = false;
+              } else if(this.marketingData.marketing_view_data.track_performance == "no"){
+                this.trackCampain['no'] = true;
+                this.trackCampain['yes'] = false;
+              } else {
+                this.trackCampain['yes'] = false;
+                this.trackCampain['no'] = false;
+              }
+            }
+
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('account_counts')){
               this.showChart = true;
+              this.showBarChart = false;
               this.showTactic = false;
               this.showAccountsTable = false;
 
@@ -379,6 +491,8 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
               this.oldChartData = this.marketingData.marketing_view_data.account_counts;
               this.chartData['flag'] = 'marketing_view';
               this.tableHeader = "Focus Account List";
+            } else {
+              this.showChart = false;
             }
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('propensity_grid_matrix')){
@@ -392,6 +506,34 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
             if(msg && msg.marketing_view_data && msg.marketing_view_data.filter_section){
               this.filterSection = Object.assign([], this.marketingData.marketing_view_data.filter_section);
+            }
+
+            //get data for bar chart
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data)&& !this.common.isEmpty(this.marketingData.marketing_view_data.account_insights)&& !this.common.isEmpty(this.marketingData.marketing_view_data.account_insights.insights_graph)){
+
+              this.graphHeading = this.marketingData.marketing_view_data.account_insights.insights_graph.heading;
+
+              //create graph
+              if(!this.common.isEmpty(this.marketingData.marketing_view_data.account_insights.insights_graph.graph_data)){
+
+                this.showChart = false;
+                this.showBarChart = true;
+                this.showTactic = false;
+                this.showAccountsTable = false;
+                setTimeout(()=>{
+                  this.createBarChartData(this.marketingData.marketing_view_data.account_insights.insights_graph.graph_data, this.marketingData.marketing_view_data.account_insights.insights_graph.label_info);
+                }, 100);
+              }
+
+              //create hottips array
+              if(!this.common.isEmpty(this.marketingData.marketing_view_data.account_insights.hot_tips)){
+                this.hotTipsArr = Object.assign([],this.marketingData.marketing_view_data.account_insights.hot_tips);
+              }
+
+              //create toplist array
+              if(!this.common.isEmpty(this.marketingData.marketing_view_data.account_insights.top_list)){
+                this.topListArr = Object.assign([],this.marketingData.marketing_view_data.account_insights.top_list);
+              }
             }
 
             //data for accounts table for modal
@@ -415,6 +557,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
               this.showChart = false;
               this.showTactic = false;
+              this.showBarChart = false;
               this.showAccountsTable = true;
 
               this.showTableLoader = false;
@@ -435,6 +578,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
               this.showChart = false;
               this.showTactic = true;
               this.showAccountsTable = false;
+              this.showBarChart = false;
 
               this.showTacticLoader = false;
 
@@ -453,6 +597,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
               this.showTactic = false;
               this.showAccountsTable = false;
               this.showTacticLoader = false;
+              this.showBarChart = false;
             }
 
             //data for campaign
@@ -464,6 +609,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
               this.showChart = false;
               this.showTactic = false;
+              this.showBarChart = false;
               this.showAccountsTable = true;
 
               this.showTableLoader = false;
@@ -486,7 +632,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
               this.showChart = false;
               this.showTactic = false;
               this.showAccountsTable = false;
-
+              this.showBarChart = false;
             }
 
             //insights data
@@ -717,7 +863,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
   //when filter value changed
   changedMainValue(value, filterValue, i, parentIndex) {
-
   if(this.section != "campaigns" || (this.section == "campaigns" && !this.common.isEmpty(value))){
     this.disableNext = false;
   } else if(this.section == "campaigns" && this.common.isEmpty(value)){
@@ -725,7 +870,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   }
 
   if(this.section != "campaigns"){
-      // this.openIndex = parentIndex;
+
       if(this.openIndex.indexOf(parentIndex) == -1){
         this.openIndex.push(parentIndex);
       }
@@ -738,12 +883,21 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
       this.setFilterValues();
       // this.showChart = true;
-      this.showData();
+      if(!this.marketingData.marketing_view_data.hasOwnProperty('insights_graph')){
+        this.showData();
+      }
 
       this.showHideClearFilters();
 
       if(this.section != "tactics"){
-        this.showMarketingLoader = true;
+
+        //hide loader for bar chart
+        if(this.marketingData.marketing_view_data.hasOwnProperty('insights_graph') && !this.common.isEmpty(this.marketingData.marketing_view_data.insights_graph.graph_data)){
+          this.showMarketingLoader = false;
+        } else {
+          this.showMarketingLoader = true;
+        }
+
 
         this.showTableLoader = true;
         this.showTacticLoader = true;
@@ -1152,12 +1306,15 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.updateSection('next');
 
+    this.showData();
+
     this.getMarketingData(this.selectedFilters);
     this.showClearFilter = false;
   }
 
   //click on next button
   goBack(){
+  this.ratingArr = [];
   if(this.section == "track"){
     this.stepCount = 7;
   }
@@ -1176,6 +1333,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   }
 
   this.updateSection('back');
+  this.showData();
   this.sendBack = true;
 
   this.getMarketingData(this.selectedFilters);
@@ -1241,19 +1399,37 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.showChart = false;
       this.showTactic = false;
       this.showAccountsTable = true;
+      this.showBarChart = false;
     } else if(this.section == "accounts"){
-      this.showChart = true;
+      if(this.marketingData.marketing_view_data.hasOwnProperty('insights_graph') && !this.common.isEmpty(this.marketingData.marketing_view_data.insights_graph.graph_data)){
+        this.showChart = false;
+        this.showBarChart = true;
+      } else {
+        this.showChart = true;
+        this.showBarChart = false;
+      }
+
       this.showTactic = false;
       this.showAccountsTable = false;
     } else if(this.section == "tactics" && !this.common.isEmpty(this.tacticsData)){
       this.showChart = false;
       this.showTactic = true;
       this.showAccountsTable = false;
+      this.showBarChart = false;
+    }
+
+    //hide chart for first page
+    if(!this.stepCount){
+      this.showChart = false;
     }
   }
 
   updateSection(type){
     this.insights = [];
+    this.hotTipsArr = [];
+    this.topListArr = [];
+    this.tableHeader = "";
+    this.showHottip = false;
     //clear all filters
     if(["tactics", "campaigns"].indexOf(this.section) == -1 || type == 'back'){
       this.filterSection = [];
@@ -1334,4 +1510,13 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     return (['object', 'array'].indexOf(typeof arr) != -1);
   }
 
+  //to hide hottip div
+  hideHottipDiv(){
+    this.showHottip = false;
+  }
+
+  //show hottip div
+  showHottipDiv(){
+    this.showHottip = true;
+  }
 }

@@ -1,14 +1,15 @@
 import json
 import time
 import MySQLdb
-import traceback
 from copy import deepcopy
 import pathos.pools as pool
 from itertools import islice
 from datetime import datetime
 from collections import Counter
+from common.logger import Logger
 from socketIO_client import SocketIO
 from gearman import GearmanClient, GearmanWorker
+from dateutil.relativedelta import relativedelta
 from common.mongo_get_store import MongoGetStore
 from helper.company_logo_crawler import LogoCrawler
 from opportunity.opportunity_worker import Opportunity
@@ -17,6 +18,7 @@ socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 class InitialPlatform(object):
 
     def __init__(self):
+        self.logger = Logger.init_logger(self.__class__.__name__)
         with open("web/config.json","r") as f:
             self.config = json.load(f)
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
@@ -40,23 +42,24 @@ class InitialPlatform(object):
         self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
-        self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("landing_page_data",self.get_insights)
 
     def get_insights(self, gjob, gdata):
-        print "call received", datetime.now().isoformat()
+        self.logger.info("Call received")
         json_data = json.loads(gdata.data)
         person_email = json_data["email_id"]
         insights_data = {}
         try:
-            print "Email: ", person_email
-            print "Type: ", json_data["user_type"]
+            self.logger.info("Email: " + person_email)
+            self.logger.info("Type: " + json_data["user_type"])
+
             if json_data["user_type"] == "analyst" and not json_data.get("page","") == "propensity_page":
                 filters = json_data.get("filters",{})
                 self.get_analyst_page(json_data, filters)
             else:
                 if json_data.get("page","") == "propensity_page":
-                    print "propensity_page call"
+                    self.logger.info("propensity_page call")
                     insights_data = self.get_propensity_companies(json_data)
                 else:
                     insights_data = self.get_opp_owner_page(json_data, person_email)
@@ -68,11 +71,10 @@ class InitialPlatform(object):
 
                 insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""), "home_page":True})
                 socketIO.emit('landing_page_data', insights_data)
-                # print json.dumps(insights_data, indent=4)
-                print "Landing page data emitted..!!"
+                self.logger.info("Landing page data emitted..!!")
                 print "-------"*10
         except Exception as e:
-            print "Exception in get_insights:\n", traceback.format_exc(),e
+            self.logger.error("Error in get_insights: {}".format(e), exc_info=True)
         return json.dumps({})
 
     def get_propensity_companies(self, json_data):
@@ -144,14 +146,12 @@ class InitialPlatform(object):
                     # companies_data = self.mongo_obj.handle_account_access(json_data, companies_data)
                     #####################################################################################
 
-            print "Time 1: ", time.time()-a, len(companies_data)
             p = pool.ThreadPool(4)
             companies_data = p.map(self.get_logo, companies_data)
             insights_data["companies"] = companies_data
             insights_data["heading"] = heading
-            print "Time 2: ", time.time()-a
         except Exception as e:
-            print "Error in get_propensity_companies:\n", traceback.format_exc(), e
+            self.logger.error("Error in get_propensity_companies: {}".format(e), exc_info=True)
         return insights_data
 
     def get_acc_manager_condition(self, json_data, related_email_ids):
@@ -183,11 +183,11 @@ class InitialPlatform(object):
                 child_ids = mongo_doc[0]["hierarchy_doc"]["childs"]
                 designation_list = self.sfdc_hierarchy_level_ranking.distinct("role",{"id":{"$in":child_ids}})
                 related_email_ids = self.sfdc_user_roles.distinct("username",{"role":{"$in": designation_list}})
-                print "\tChild ids (length):", len(child_ids)
-                print "\tRelated Desg (length):", len(designation_list)
-                print "\tRelated Emails (length):", len(related_email_ids)
+                self.logger.info("\tChild ids (length): {}".format(len(child_ids)))
+                self.logger.info("\tRelated Desg (length): {}".format(len(designation_list)))
+                self.logger.info("\tRelated Emails (length): {}".format(len(related_email_ids)))
         except Exception as e:
-            print "Error in get_related_emails:\n", traceback.format_exc(), e
+            self.logger.error("Error in get_related_emails: {}".format(e), exc_info=True)
         related_email_ids.append(person_email)
         return related_email_ids
 
@@ -222,7 +222,7 @@ class InitialPlatform(object):
                     }}
                 ]))
         except Exception as e:
-            print "Error in get_most_search_companies:\n", traceback.format_exc(), e
+            self.logger.error("Error in get_most_search_companies: {}".format(e), exc_info=True)
         return trending_companies, heading
 
     def filter_access_requests(self, access_requests):
@@ -236,7 +236,7 @@ class InitialPlatform(object):
             if filtered_requests:
                 access_requests = deepcopy(filtered_requests)
         except Exception as e:
-            print "Error in filter_access_requests:\n", traceback.format_exc(), e
+            self.logger.error("Error in filter_access_requests: {}".format(e), exc_info=True)
         return access_requests
 
     def get_sql_results(self, sql_query):
@@ -305,7 +305,7 @@ class InitialPlatform(object):
                             del company["opportunity_details"]
             self.save_missing_comp_dicts(insights_data, json_data)
         except Exception as e:
-            print "Error in get_opp_owner_page:\n", traceback.format_exc(), e
+            self.logger.error("Error in get_opp_owner_page: {}".format(e), exc_info=True)
         return insights_data
 
     def get_company_stats(self, opportunity_info, person_email):
@@ -337,7 +337,7 @@ class InitialPlatform(object):
                 company_specific_stats.append(opp)
             # company_specific_stats = sorted(company_specific_stats, key=lambda x:(x["opportunity_stats"]["opportunities_in_pipelines"],x["opportunity_stats"]["total_opportunities_mrc"],x["opportunity_stats"]["closed_won"]), reverse=True)
         except Exception as e:
-            print "Error in get_statistics:\n", traceback.format_exc(), e
+            self.logger.error("Error in get_statistics: {}".format(e), exc_info=True)
         return company_specific_stats
 
     def get_user_stats(self,data, email_id):
@@ -365,7 +365,7 @@ class InitialPlatform(object):
             map(lambda x:x[1].setdefault('mrc',0),user_specific_stats.items())
             user_specific_stats = self.convert_to_million(user_specific_stats)
         except Exception as e:
-            print "Error in get_user_stats:\n", traceback.format_exc(),e
+            self.logger.error("Error in get_user_stats: {}".format(e), exc_info=True)
         return user_specific_stats
 
     def convert_to_million(self, data_dict):
@@ -421,7 +421,7 @@ class InitialPlatform(object):
                     self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
                 print "\tbackground call to generate company dict for ", len(missing_compdict_docs), " accounts"
         except Exception as e:
-            print "Error in save_missing_comp_dicts:\n", traceback.format_exc(), e
+            self.logger.error("Error in save_missing_comp_dicts: {}".format(e), exc_info=True)
 
     ############################################  ANALYST PAGE SECTION STARTS ############################################################################
     def get_analyst_page(self, data, filter_inputs):
@@ -440,12 +440,12 @@ class InitialPlatform(object):
                 else:
                     analyst_page_data[trigger_type] = self.get_trigger_data(mongo_query, filter_inputs)
         except Exception as e:
-            print "Error in get_analyst_page:\n", traceback.format_exc(), e
+            self.logger.error("Error in get_analyst_page: {}".format(e), exc_info=True)
 
-        print json.dumps({k:v.get("count","") for k,v in analyst_page_data.items()}, indent=4)
+        self.logger.info(json.dumps({k:v.get("count","") for k,v in analyst_page_data.items()}, indent=4))
         analyst_page_data.update({"sId":data["uId"]})
         socketIO.emit("analyst_landing_page_data", analyst_page_data)
-        print "Analyst landing page data emitted"
+        self.logger.info("Analyst landing page data emitted")
         print "-----"*15
         return analyst_page_data
 
@@ -470,12 +470,16 @@ class InitialPlatform(object):
                         "data_requests": {"$size":{"$ifNull":[{"$arrayElemAt":["$user_inputs.data_requests",0]},[]]}}
                         }}})
 
+            threshold_date = (datetime.today() - relativedelta(months=3)).replace(hour=0, minute=0, second=0, microsecond=0)
+            threshold_date = threshold_date.isoformat() + ".000+0000"
+            filter_match_condition.update({"LastModifiedDate":{"$gte": threshold_date}})
             mongo_docs = list(self.triggers_collection.aggregate([
                 {"$match":filter_match_condition},
                 {"$lookup":{"from":"opportunity_user_inputs","localField":"Id","foreignField":"opportunity_id","as":"user_inputs"}},
                 {"$group":group_condition},
                 {"$project":{"_id":0}}
-                ]))
+                ], allowDiskUse=True))
+
             if mongo_docs:
                 return_data = mongo_docs[0]
                 if return_data.get("opportunities_list"):
@@ -496,9 +500,8 @@ class InitialPlatform(object):
                         "account_names": self.triggers_collection.distinct("sfdc_name", self.add_dicts(match_condition, account_name_condition)),
                         "product_names": self.triggers_collection.distinct("product_type", self.add_dicts(match_condition, product_condition))
                         }
-                    # print "Filter ----> ", json.dumps({k:len(v) for k,v in return_data["filters"].items()}, indent=4)
         except Exception as e:
-            print "Error in get_trigger_data:\n", traceback.format_exc(), e
+            self.logger.error("Error in get_trigger_data: {}".format(e), exc_info=True)
         return return_data
 
     def get_filter_query(self, filter_inputs):
@@ -508,7 +511,7 @@ class InitialPlatform(object):
                 if key in self.filters_mapping and value:
                     query[self.filters_mapping[key]] = value
         except Exception as e:
-            print "Error in get_filter_query:\n", traceback.format_exc(), e
+            self.logger.error("Error in get_filter_query: {}".format(e), exc_info=True)
         return query
 
     def filter_keys(self, key_name):
@@ -526,6 +529,5 @@ class InitialPlatform(object):
 
 if __name__ == '__main__':
     obj = InitialPlatform()
-    print "Waiting for call.."
+    obj.logger.info("Waiting for call..")
     obj.gm_worker.work()
-    # obj.get_analyst_page({})

@@ -11,15 +11,35 @@ from copy import deepcopy
 import simplejson as json
 from itertools import islice
 from datetime import datetime
-from pymongo import MongoClient
 from unidecode import unidecode
+from common.logger import Logger
 from gearman import GearmanWorker
 from socketIO_client import SocketIO
-from common.logger import Logger
+from pymongo import MongoClient, ASCENDING
 from collections import OrderedDict, defaultdict, Counter
 from opportunity.opportunity_worker import Opportunity
 from campaign_center.pyexcelerate_export import PyExcelerate
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
+
+from line_profiler import LineProfiler
+
+def do_profile(follow=None):
+    if not follow:
+        follow = []
+
+    def inner(func):
+        def profiled_func(*args, **kwargs):
+            try:
+                profiler = LineProfiler()
+                profiler.add_function(func)
+                for f in follow:
+                    profiler.add_function(f)
+                profiler.enable_by_count()
+                return func(*args, **kwargs)
+            finally:
+                profiler.print_stats()
+        return profiled_func
+    return inner
 
 class CampaignBuilder(object):
     def __init__(self):
@@ -27,7 +47,7 @@ class CampaignBuilder(object):
         self.opportunity_obj = Opportunity()
         self.pyexcelerate_obj = PyExcelerate()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
-        self.prefix_name, self.redis_ttl = "campaign_intelligence_center", 1200 #86400
+        self.prefix_name, self.redis_ttl = "campaign_intelligence_center", 86400
         self.directory = "./web/docs/campaign_intelligence_center/"
         # with open("./propensity/data/sfdc_icp_aop_product_name_mapping.json") as product_name:
         #     self.product_name = dict(map(lambda x:(x["sfdc_product_name"], x["icp_product_name"]),json.load(product_name)))
@@ -400,25 +420,30 @@ class CampaignBuilder(object):
         return redis_data
 
     def check_data(self, init_call=False):
-        data_exists = bool(self.campaign_builder_collection.count())
-        recent_saved_date = self.campaign_builder_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if data_exists else ""
-        if not data_exists:
-            self.logger.warning("Data not exists in collection: " + self.prefix_name)
-            accounts_list = self.getMongoData()
-            self.campaign_builder_collection.insert_many(accounts_list)
-            self.logger.info("Data saved in " + self.prefix_name + " collection")
-        elif recent_saved_date and (datetime.now() - recent_saved_date).days >=1:
-            self.logger.warning("Old data found in collection: " + self.prefix_name + " | " + str(recent_saved_date))
-            self.campaign_builder_collection.drop()
-            accounts_list = self.getMongoData()
-            self.campaign_builder_collection.insert_many(accounts_list)
-            self.logger.info("Data saved in " + self.prefix_name + " collection")
-        elif init_call:
-            self.logger.info("Data already exists in " + self.prefix_name + " collection" + " | " + str(recent_saved_date))
+        try:
+            data_exists = bool(self.campaign_builder_collection.count())
+            recent_saved_date = self.campaign_builder_collection.find_one()["_id"].generation_time.replace(tzinfo=None) if data_exists else ""
+            if not data_exists:
+                self.logger.warning("Data not exists in collection: " + self.prefix_name)
+                accounts_list = self.getMongoData()
+                self.campaign_builder_collection.insert_many(accounts_list)
+                self.campaign_builder_collection.create_index([("product_name", ASCENDING), ("sfdc_id", ASCENDING)], name="unique_product_account_index", unique=True)
+                self.logger.info("Data saved in " + self.prefix_name + " collection")
+            elif recent_saved_date and (datetime.now() - recent_saved_date).days >=1:
+                self.logger.warning("Old data found in collection: " + self.prefix_name + " | " + str(recent_saved_date))
+                self.campaign_builder_collection.drop()
+                accounts_list = self.getMongoData()
+                self.campaign_builder_collection.insert_many(accounts_list)
+                self.campaign_builder_collection.create_index([("product_name", ASCENDING), ("sfdc_id", ASCENDING)], name="unique_product_account_index", unique=True)
+                self.logger.info("Data saved in " + self.prefix_name + " collection")
+            elif init_call:
+                self.logger.info("Data already exists in " + self.prefix_name + " collection" + " | " + str(recent_saved_date))
 
-        if self.prefix_name not in self.redis_obj.keys():
-            all_account_records = list(self.campaign_builder_collection.find({},{"_id":0}))
-            self.storeData(all_account_records, self.prefix_name)
+            if self.prefix_name not in self.redis_obj.keys():
+                all_account_records = list(self.campaign_builder_collection.find({},{"_id":0}))
+                self.storeData(all_account_records, self.prefix_name)
+        except Exception as e:
+            self.logger.critical("Error in check_data: {}".format(e), exc_info=True)
 
     def accountsView(self, redis_key, rating_combinations):
         data = []
@@ -492,11 +517,13 @@ class CampaignBuilder(object):
             self.logger.error("Error in export_excel: {0}\n{1}".format(traceback.format_exc(),e))
         return excel_name
 
-    def update_account_filters(self, match_condition):
+    def update_account_filters(self, match_condition, step):
         filters_dict = OrderedDict({})
+        current_step_keys = sum(map(lambda x:x["filter_keys"], self.filter_data["accounts"]["filter_section"][step]),[])
         filter_keys = ["segment", "product_name", "rtm", "industry", "hq_country", "hq_region", "am_region", "opp_owner_region", "reached_frequency", "touched_frequency"]
         for each_key in filter_keys:
-            filters_dict[each_key] = sorted(filter(None,self.campaign_builder_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
+            if each_key in current_step_keys:
+                filters_dict[each_key] = sorted(filter(None,self.campaign_builder_collection.distinct(each_key, self.filter_keys(each_key, match_condition))))
         return filters_dict
 
     def update_contact_filters(self, match_condition, contacts_list):
@@ -520,10 +547,11 @@ class CampaignBuilder(object):
         else:
             phone_keys = ["MobileNo", "OfficeDirectTelNo", "Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
             yes_no_mapping = {"have_phone": phone_keys, "have_email": ["Email ID"]}
-            yes_no_filters = {k:v for k,v in input_filters.items() if k not in multiselect_filters}
-            # match_condition = {"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k]) for k,v in yes_no_filters.items()}
+            yes_no_filters = {k:v for k,v in input_filters.items() if k not in multiselect_filters and k in yes_no_mapping}
+            exceptional_yes_no = {k:v for k,v in input_filters.items() if k not in multiselect_filters and k not in yes_no_mapping}
             inner_cond = [dict({"$or" if v == "yes" else "$and":map(lambda x:{x:{"$exists": True if v == "yes" else False}}, yes_no_mapping[k])}) for k,v in yes_no_filters.items()]
             match_condition = {"$and": inner_cond} if inner_cond else {}
+            match_condition.update(exceptional_yes_no)
         match_condition.update(multiselect_query)
         return match_condition
 
@@ -615,67 +643,140 @@ class CampaignBuilder(object):
         return insight_statements
 
     def get_prod_ind_insights(self, accounts_data, step):
-        insight_statements = []
+        insights_data = {}
         try:
-            if step in [1,2]:
-                ins_key = "product_name" if step == 1 else "industry"
-                icp, engagment = zip(*map(lambda x:(x["icp_rating"], x["engagment_rating"]), accounts_data))
-                max_icp, max_engagement = sorted(icp, reverse=True)[0], sorted(engagment, reverse=True)[0]
-                max_accounts_data = filter(lambda x:x["deals_info"] and x["icp_rating"] == max_icp and x["engagment_rating"] == max_engagement, accounts_data)
+            ins_key = "product_name" if step == 1 else "industry"
+            insights_data["top_list"] = self.get_top_prod_ind_data(accounts_data, ins_key)
+            top_graph_data = {}
+            valid_graph_accounts = filter(lambda x:x.get("deals_info"), accounts_data)
+            for each in valid_graph_accounts:
+                top_graph_data.setdefault(each[ins_key],{}).setdefault("icp_rating",[]).append(int(each["icp_rating"]))
+                top_graph_data.setdefault(each[ins_key],{}).setdefault("engagment_rating",[]).append(int(each["engagment_rating"]))
 
-                insights_dict = {}
-                top_accounts = {}
-                for each in max_accounts_data:
-                    top_accounts.setdefault(each[ins_key],[]).append(each)
+            for ins_val, data in top_graph_data.items():
+                avg_icp = np.mean(data["icp_rating"])
+                avg_engagement = np.mean(data["engagment_rating"])
+                top_graph_data[ins_val] = avg_icp * avg_engagement
 
-                for ins_name, info in top_accounts.items():
-                    data_list = list(info)
-                    deals_info = {}
-                    total_count = 0
+            top_graph_keys = dict(sorted(top_graph_data.items(), key=lambda x:x[1], reverse=True)[:5]).keys()
 
-                    opp_types = ["closed_won","closed_duplicate","closed_dropped","opportunity_in_the_pipeline"]
-                    for each in data_list:
-                        total_count += len(each["deals_info"].get("all",[]))
-                        for k in opp_types:
-                            deals_info.setdefault(k,0)
-                            deals_info[k] += len(each["deals_info"].get(k,[]))
-                    for k in opp_types:
-                        deals_info[k + "_percent"] = round((deals_info[k] / float(total_count)) * 100, 2)
-                    deals_info["total_count"] = total_count
-                    deals_info["success_rate"] = round((deals_info["closed_won"] / float(total_count)) * 100, 2)
-                    insights_dict[ins_name] = deals_info
+            graph_data = {}
+            for each in valid_graph_accounts:
+                ins_val = each[ins_key]
+                if ins_val in top_graph_keys:
+                    graph_data.setdefault(ins_val,{"past_success":0,"in_pipeline":0,"untapped":0, "closed_dropped":0, "total":0})
 
-                if step == 1:
-                    hot_products_count = Counter(map(lambda x:x[ins_key], filter(lambda x: x["icp_rating"] == max_icp and x["engagment_rating"] == max_engagement, accounts_data)))
-                    if hot_products_count:
-                        hot_products = map(lambda x:x[0],sorted(hot_products_count.items(), key=lambda x:x[1], reverse=True)[:3])
-                        statement = "{prod_name} are the products having highest ICP and Engagement rating for the selected accounts".format(
-                            prod_name=", ".join(hot_products)
-                            )
-                        insight_statements.append(statement)
-                    insights_dict = sorted(filter(lambda x:x[1]["opportunity_in_the_pipeline_percent"],insights_dict.items()), key=lambda x:(x[1]["opportunity_in_the_pipeline_percent"], -x[1]["total_count"], -x[1]["closed_won_percent"]))
-                    if insights_dict:
-                        statement = "{prod_name} is the best suitable product for the selected accounts in your campaign with only {pipeline_percent}% of opportunities in pipeline".format(
-                            prod_name=insights_dict[0][0],
-                            pipeline_percent=insights_dict[0][1]["opportunity_in_the_pipeline_percent"]
-                            )
-                        insight_statements.append(statement)
-                elif step == 2:
-                    insights_dict = sorted(filter(lambda x:x[1]["success_rate"],insights_dict.items()), key=lambda x:(x[1]["success_rate"],x[1]["total_count"]), reverse=True)
-                    if insights_dict:
-                        statement = "{ind_name} has the highest success rate of {success_rate}% for the selected accounts".format(
-                            ind_name=insights_dict[0][0],
-                            success_rate=insights_dict[0][1]["success_rate"]
-                            )
-                        insight_statements.append(statement)
+                    graph_data[ins_val]["total"] += 1
+                    num_added = False
+                    if each["deals_info"].get("closed_won",[]):
+                        graph_data[ins_val]["past_success"] += 1
+                        num_added = True
+                    elif each["deals_info"].get("opportunity_in_the_pipeline",[]):
+                        graph_data[ins_val]["in_pipeline"] += 1
+                        num_added = True
+                    elif int(each["icp_rating"]) >= 2:
+                        graph_data[ins_val]["untapped"] += 1
+
+                    if not num_added and each["deals_info"].get("closed_dropped",[]):
+                        graph_data[ins_val]["closed_dropped"] += 1
+
+            if graph_data:
+                insights_data["hot_tips"], graph_data = self.get_hot_tips(graph_data, ins_key)
+                insights_data["insights_graph"] = {
+                    "heading": "{ins_type} level insights basis fit, engagement and past success".format(ins_type=("Product" if step == 1 else "Industry")),
+                    "label_info": {
+                        "past_success": "Accounts with past success",
+                        "in_pipeline": "In Pipeline",
+                        "untapped": "Untapped Accounts"
+                        },
+                    "graph_data": graph_data
+                    }
         except Exception as e:
             self.logger.error("Error in get_prod_ind_insights: {0}\n{1}".format(traceback.format_exc(), e))
-        return insight_statements
+        return insights_data
+
+    def get_hot_tips(self, graph_data, ins_key):
+        hot_tips = []
+        valid_keys = ["past_success", "in_pipeline", "untapped"]
+        try:
+            if ins_key == "product_name":
+                highest_val = sorted(graph_data.items(), key=lambda x:x[1]["untapped"], reverse=True)[0]
+                statement = "{ins_val} has high fitment and engagement for {total_accounts} accounts out of which there are {untapped_accounts} accounts that have still not had a success in {ins_val}".format(
+                    ins_val=highest_val[0],
+                    total_accounts=sum(highest_val[1].values()),
+                    untapped_accounts=highest_val[1]["untapped"]
+                    )
+                hot_tips.append(statement)
+            else:
+                industry_rate_info = {}
+                for ins_val, data in graph_data.items():
+                    closed_won_accounts = data["past_success"]
+                    closed_won_dropped_accounts = data["past_success"] + data["closed_dropped"]
+                    total_accounts = data["total"]
+                    success_rate = round(((closed_won_accounts / float(closed_won_dropped_accounts)) * 100), 2) if closed_won_dropped_accounts else 0
+                    penetration_rate = round(((closed_won_accounts / float(total_accounts)) * 100), 2) if total_accounts else 0
+                    industry_rate_info.setdefault(ins_val,{}).setdefault("success_rate", success_rate)
+                    industry_rate_info.setdefault(ins_val,{}).setdefault("penetration_rate", penetration_rate)
+
+                industry_rate_info = sorted(industry_rate_info.items(), key=lambda x:x[1]["success_rate"], reverse=True)
+                for ins_val, data in industry_rate_info:
+                    if data["success_rate"] >= 30 and data["penetration_rate"] <= 30:
+                        statement = "{ins_val} is the most preferred industry as it has success rate of {success_rate}% and penetration rate of {penetration_rate}%".format(
+                            ins_val=ins_val,
+                            success_rate=data["success_rate"],
+                            penetration_rate=data["penetration_rate"]
+                            )
+                        hot_tips.append(statement)
+                        break
+                hot_tips.append("TEST")
+        except Exception as e:
+            self.logger.error("Error in get_hot_tips: {}".format(e), exc_info=True)
+        graph_data = dict(map(lambda x:(x[0], dict(filter(lambda y:y[0] in valid_keys, x[1].items()))), graph_data.items()))
+        return hot_tips, graph_data
+
+    def get_top_prod_ind_data(self, accounts_data, ins_key):
+        top_prod_ind_data = []
+        try:
+            icp, engagment = zip(*map(lambda x:(x["icp_rating"], x["engagment_rating"]), accounts_data))
+            max_icp, max_engagement = sorted(icp, reverse=True)[0], sorted(engagment, reverse=True)[0]
+            top_items_metadata = {
+                "icp_rating": {"value": max_icp, "text": "ICP Fitment rating"},
+                "engagment_rating": {"value": max_engagement, "text": "Engagement rating"}
+                }
+
+            for k_name, metadata in top_items_metadata.items():
+                top_items = []
+                other_k_name = [i for i in top_items_metadata.keys() if i != k_name][0]
+                max_accounts_data = sorted(filter(lambda x: x[k_name] == top_items_metadata[k_name]["value"], accounts_data), key=lambda x:int(x[other_k_name]), reverse=True)
+                for each in max_accounts_data:
+                    if each[ins_key] not in top_items:
+                        top_items.append(each[ins_key])
+                    if len(top_items) >= 5:
+                        break
+
+                if top_items:
+                    if len(top_items) == 1:
+                        prefix = "Product" if ins_key == "product_name" else "Industry"
+                    else:
+                        prefix = "Top {list_len} {list_type}".format(
+                            list_len=len(top_items),
+                            list_type=("products" if ins_key == "product_name" else "industries")
+                            )
+
+                    statement = prefix + " with the highest {insights_type}.".format(insights_type=top_items_metadata[k_name]["text"])
+                    top_prod_ind_data.append({
+                        "heading": statement,
+                        "values": deepcopy(top_items)
+                        })
+        except Exception as e:
+            self.logger.error("Error in get_top_prod_ind_data: {0}\n{1}".format(traceback.format_exc(), e))
+        return top_prod_ind_data
 
     def modify_selected_filters(self, default_yes_no_filters, input_filters, section, step):
         selected_filters = dict(default_yes_no_filters, **input_filters)
         valid_keys = sum(map(lambda x:x["filter_keys"], self.filter_data[section]["filter_section"][step]),[]) + default_yes_no_filters.keys()
-        selected_filters = dict(filter(lambda x:x[0] in valid_keys, selected_filters.items()))
+        selected_filters = OrderedDict(map(lambda x:(x,selected_filters[x]), filter(lambda k:k in selected_filters, valid_keys)))
+        # selected_filters = dict(filter(lambda x:x[0] in valid_keys, selected_filters.items()))
         selected_filters = OrderedDict(map(lambda x:(self.excel_field_name_map.get(x[0],x[0]),x[1]), selected_filters.items()))
         return selected_filters
 
@@ -761,7 +862,7 @@ class CampaignBuilder(object):
                 if each.get("previously_reached_touched",[]):
                     touched_campaigns = filter(lambda x:x["Reached/Touched"] == "Touched", each["previously_reached_touched"])
                     touched_percent = round((len(touched_campaigns) / float(len(each["previously_reached_touched"]))) * 100, 2)
-                    del each["previously_reached_touched"]
+                    # del each["previously_reached_touched"]
 
                 touched_percent_vals.append(touched_percent)
                 each["touched_percent"] = touched_percent
@@ -776,19 +877,59 @@ class CampaignBuilder(object):
                     each["engagement"] = "High"
                 elif lower_limit and lower_limit < each["touched_percent"] < upper_limit:
                     each["engagement"] = "Medium"
-                elif each["touched_percent"]:
+                elif each["touched_percent"] is not None:
                     each["engagement"] = "Low"
-                # del each["touched_percent"]
 
             contacts_list = sorted(contacts_list, key=lambda x: contact_sort_order.get(x["engagement"],0), reverse=True)
         except Exception as e:
             self.logger.error("Error in add_contact_rating: {0}\n{1}".format(traceback.format_exc(), e))
         return contacts_list
 
-    def match_contact_engagement(self, contact_engagement_filter_vals, contacts_list):
-        if contact_engagement_filter_vals:
-            contacts_list = filter(lambda x:x["engagement"] in contact_engagement_filter_vals, contacts_list)
+    def handle_special_contact_filters(self, match_condition, account_mapping_dict):
+        match_condition.update({"SFDC Account Name":{"$in":account_mapping_dict.values()}})
+        additional_filters = {}
+        special_filters_keys = ["engagement", "reached_in_this_fy", "touched_in_this_fy"]
+
+        for spl_key in special_filters_keys:
+            if match_condition.get(spl_key):
+                if isinstance(match_condition[spl_key], str):
+                    additional_filters[spl_key] = match_condition[spl_key]
+                else:
+                    additional_filters[spl_key] = match_condition[spl_key].get("$in",[])
+                del match_condition[spl_key]
+        return match_condition, additional_filters
+
+    def get_additional_filtered_contacts(self, additional_filters, contacts_list):
+        if additional_filters.get("engagement",[]):
+            contacts_list = filter(lambda x:x["engagement"] in additional_filters["engagement"], contacts_list)
+
+        current_fy_start_date = self.get_financial_year_start_date()
+        if additional_filters.get("reached_in_this_fy"):
+            value = additional_filters["reached_in_this_fy"]
+            if value == "yes":
+                contacts_list = filter(lambda cnt:any(map(lambda x: x["date"] >= current_fy_start_date, cnt.get("previously_reached_touched",[]))), contacts_list)
+            else:
+                contacts_list = filter(lambda cnt:all(map(lambda x: x["date"] < current_fy_start_date, cnt.get("previously_reached_touched",[]))), contacts_list)
+
+        if additional_filters.get("touched_in_this_fy"):
+            value = additional_filters["touched_in_this_fy"]
+            if value == "yes":
+                contacts_list = filter(lambda cnt:any(map(lambda x: x["date"] >= current_fy_start_date and x["Reached/Touched"] == "Touched", cnt.get("previously_reached_touched",[]))), contacts_list)
+            else:
+                contacts_list = filter(lambda cnt:all(map(lambda x: x["date"] < current_fy_start_date or x["Reached/Touched"] == "Reached", cnt.get("previously_reached_touched",[]))), contacts_list)
+
+        for each in contacts_list:
+            if "previously_reached_touched" in each: del each["previously_reached_touched"]
         return contacts_list
+
+    def get_financial_year_start_date(self):
+        date = datetime.today()
+        year_of_date = date.year
+        financial_year_start_date = datetime.strptime(str(year_of_date) + "-04-01","%Y-%m-%d")
+        if date < financial_year_start_date:
+            return datetime.strptime(str(financial_year_start_date.year - 1) + "-04-01","%Y-%m-%d")
+        else:
+            return datetime.strptime(str(financial_year_start_date.year) + "-04-01","%Y-%m-%d")
 
     def get_all_box_values(self, key_to_save):
         redis_data = self.getRedisData(key_to_save)
@@ -821,6 +962,21 @@ class CampaignBuilder(object):
             self.logger.error("Error in get_matrix_dim: {0}\n{1}".format(traceback.format_exc(),e))
         return matrix_dim
 
+    def get_filtered_accounts(self, mongo_match_cond, box_values):
+        filtered_results = []
+        try:
+            if not mongo_match_cond:
+                filtered_results = self.getRedisData(self.prefix_name)
+            if not filtered_results:
+                filtered_results = list(self.campaign_builder_collection.aggregate([
+                    {"$match": mongo_match_cond},
+                    {"$project":{"_id":0}}
+                    ], allowDiskUse=True))
+            filtered_results = self.handle_grid_section(filtered_results, box_values)
+        except Exception as e:
+            self.logger.error("Error in get_filtered_accounts: {0}\n{1}".format(traceback.format_exc(),e))
+        return filtered_results
+
     def handle_grid_section(self, data, box_values):
         try:
             all_segments = set(map(lambda x:x["mapped_segment"], data))
@@ -840,6 +996,23 @@ class CampaignBuilder(object):
         except Exception as e:
             self.logger.error("Error in handle_grid_section\n" + traceback.format_exc() + e)
         return data
+
+    def get_section_wise_info(self, filtered_results):
+        section_wise_info = []
+        try:
+            for x,y in itertools.groupby(sorted(filtered_results,key=lambda x: (x['icp_rating'],x['engagment_rating'])),lambda x: (x['icp_rating'],x['engagment_rating'])):
+                section_accounts = list(y)
+                distinct_accounts = list(set(map(lambda x:x['sfdc_id'], section_accounts)))
+                section_data = {
+                    "icp_rating":x[0],
+                    "engagment_rating":x[1],
+                    "count":len(distinct_accounts),
+                    "accounts": section_accounts
+                    }
+                section_wise_info.append(section_data)
+        except Exception as e:
+            self.logger.error("Error in get_section_wise_info\n" + traceback.format_exc() + e)
+        return section_wise_info
 
     def get_stepwise_filters(self, json_data, section, identifier_dict):
         try:
@@ -974,38 +1147,31 @@ class CampaignBuilder(object):
                 input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                 match_condition = self.get_match_query(input_filters, multiselect_filters, section)
 
-                if not match_condition:
-                    filtered_results = self.getRedisData(self.prefix_name)
-                if not filtered_results:
-                    filtered_results = list(self.campaign_builder_collection.aggregate([
-                        {"$match": match_condition},
-                        {"$project":{"_id":0}}
-                        ], allowDiskUse=True))
+                accounts_data["filters"] = self.update_account_filters(match_condition, step)
 
-                accounts_data["filters"] = self.update_account_filters(match_condition)
-                section_wise_info = []
-                all_account_ids = []
-                filtered_results = self.handle_grid_section(filtered_results, box_values)
-                for x,y in itertools.groupby(sorted(filtered_results,key=lambda x: (x['icp_rating'],x['engagment_rating'])),lambda x: (x['icp_rating'],x['engagment_rating'])):
-                    section_accounts = list(y)
-                    distinct_accounts = list(set(map(lambda x:x['sfdc_id'], section_accounts)))
-                    section_data = {
-                        "icp_rating":x[0],
-                        "engagment_rating":x[1],
-                        "count":len(distinct_accounts),
-                        "accounts": section_accounts
-                        }
-                    all_account_ids.extend(distinct_accounts)
-                    section_wise_info.append(section_data)
-                    accounts_list.extend(section_accounts)
+                if step:
+                    mongo_match_cond = deepcopy(match_condition)
+                    if step in [1,2]:
+                        key_to_ignore = "product_name" if step == 1 else "industry"
+                        if key_to_ignore in mongo_match_cond: del mongo_match_cond[key_to_ignore]
 
-                self.storeData(section_wise_info, key_to_save)
-                accounts_data["account_counts"] = map(lambda secdata:dict(filter(lambda x:x[0] not in ["accounts"],secdata.items())), section_wise_info)
+                    filtered_results = self.get_filtered_accounts(mongo_match_cond, box_values)
+
+                    if step in [1,2]:
+                        accounts_data["account_insights"] = self.get_prod_ind_insights(filtered_results, step)
+                    else:
+                        section_wise_info = self.get_section_wise_info(filtered_results)
+                        self.storeData(section_wise_info, key_to_save)
+                        accounts_data["account_counts"] = map(lambda secdata:dict(filter(lambda x:x[0] not in ["accounts"],secdata.items())), section_wise_info)
+                        accounts_data["propensity_grid_matrix"] = self.get_matrix_dim(section_wise_info)
+
                 accounts_data["filter_section"] = self.get_filter_section_keys(section, step)
                 accounts_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, step)
-                accounts_data["propensity_grid_matrix"] = self.get_matrix_dim(section_wise_info)
-                accounts_data["insights"] = self.get_prod_ind_insights(accounts_list, step)
-                accounts_data["count_dist"] = self.get_count_dist(accounts_list)
+                distinct_account_names = self.campaign_builder_collection.distinct("sfdc_name", match_condition)
+                accounts_data["count_dist"] = {
+                    "accounts": len(distinct_account_names),
+                    "contacts": self.get_contacts_count(distinct_account_names)
+                    }
                 self.campaigns_metadata.update(
                     identifier_dict, {
                         "$set": {"count_dist": accounts_data["count_dist"]},
@@ -1224,11 +1390,7 @@ class CampaignBuilder(object):
             default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
             input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
             match_condition = self.get_match_query(input_filters, multiselect_filters, section)
-
-            match_condition.update({"SFDC Account Name":{"$in":account_mapping_dict.values()}})
-            contact_engagement_filter_vals = match_condition.get("engagement",{}).get("$in",[])
-            if "engagement" in match_condition: del match_condition["engagement"]
-
+            match_condition, additional_filters = self.handle_special_contact_filters(match_condition, account_mapping_dict)
             contacts_list = list(self.contacts_collection.aggregate([
                 {"$match": match_condition},
                 {"$project":{"_id":0}}
@@ -1239,7 +1401,7 @@ class CampaignBuilder(object):
             contacts_list = self.add_reached_touched_info(contacts_list, account_mapping_dict)
             contacts_list = self.add_contact_engagement(contacts_list)
             contacts_data["filters"] = self.update_contact_filters(match_condition, contacts_list)
-            contacts_list = self.match_contact_engagement(contact_engagement_filter_vals, contacts_list)
+            contacts_list = self.get_additional_filtered_contacts(additional_filters, contacts_list)
             contacts_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
             contacts_data["filter_section"] = self.get_filter_section_keys(section, 0)
             contacts_data["insights"] = self.get_contact_insights(contacts_list)

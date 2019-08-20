@@ -15,7 +15,7 @@
     "product_name": "Product Name",
     "Desig_Level": "Designation Level",
     "FunctionName": "Function",
-    "engagement":"Engagement",
+    "engagement":"Relative Engagement",
     "MobileNo": "Mobile No",
     "OfficeDirectTelNo": "Direct Telphone (Office)"
   },
@@ -32,14 +32,14 @@
     "filter_section": [
       [
         {
-          "heading": "Do you want to shortlist the accounts for the campaign?",
+          "heading": "Do you have a customer segment and RTM you want to target?",
           "filter_keys": [
             "segment",
             "rtm"
           ]
         },
         {
-          "heading": "Would you like to select target Region?",
+          "heading": "Do you have a specific region you want to run the campaign for?",
           "filter_keys": [
             "hq_country",
             "hq_region",
@@ -50,7 +50,7 @@
       ],
       [
         {
-          "heading": "Please select a Product you want to run a Campaign?",
+          "heading": "Which product/s are you focusing on?",
           "filter_keys": [
             "product_name"
           ]
@@ -85,7 +85,9 @@
   "contacts": {
     "default_yes_no_filters": {
       "have_phone": "",
-      "have_email": ""
+      "have_email": "",
+      "reached_in_this_fy": "",
+      "touched_in_this_fy": ""
     },
     "filter_section": [
       [
@@ -103,7 +105,9 @@
           "heading": "Would you like to further shortlist contacts?",
           "filter_keys": [
             "have_phone",
-            "have_email"
+            "have_email",
+            "reached_in_this_fy",
+            "touched_in_this_fy"
           ]
         }
       ]

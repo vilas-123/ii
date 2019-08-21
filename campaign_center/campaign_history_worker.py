@@ -37,7 +37,7 @@ class CampaignHistory():
             "marketing_view_data": marketing_view_data,
             "sId":socket_id
             }
-        socketIO.emit("marketing_view_data", data_to_send)
+        socketIO.emit("campaign_history_data", data_to_send)
         self.logger.info("Data send to ui")
         print "----"*30
         return json.dumps({})

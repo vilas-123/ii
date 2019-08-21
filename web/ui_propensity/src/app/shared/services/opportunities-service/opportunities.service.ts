@@ -121,7 +121,19 @@ export class OpportunitiesService {
 
        getCampaignMenuList() {
             return this.socket
-                .fromEvent("marketing_view_data_to_ui")
+                .fromEvent("campaign_flow_questions_to_ui")
                 .pipe(map( data => { return data; } ));
+       }
+
+       downloadExcelCall(){
+         return this.socket
+             .fromEvent("marketing_view_data_to_ui")
+             .pipe(map( data => { return data; } ));
+       }
+
+       getCampaignHistory(){
+         return this.socket
+             .fromEvent("campaign_history_data_to_ui")
+             .pipe(map( data => { return data; } ));
        }
 }

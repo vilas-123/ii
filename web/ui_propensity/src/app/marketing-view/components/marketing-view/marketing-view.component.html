@@ -1,6 +1,7 @@
 <div class="comanyinfo-section w-100 marketing-view-div"  [style.padding-top.px]="headSpace">
 
-  <div class="ui doubling stackable grid container" id="container" *ngIf="insights.length">
+  <!--------------------------------start old recommendation div--------------------------------------------------->
+  <!-- <div class="ui doubling stackable grid container" id="container" *ngIf="insights.length">
     <div class="six wide computer six wide tablet sixteen wide mobile column" style="margin-bottom: -35px !important;cursor: pointer;" (click)="openRecommendations();">
       <div class="pull-right">
         <div class="fix-step-text">Recommendation</div>
@@ -11,116 +12,54 @@
     </div>
     <div class="ten wide computer ten wide tablet sixteen wide mobile column">
     </div>
-  </div>
+  </div> -->
+  <!--------------------------------end old recommendation div--------------------------------------------------->
 
   <div class="ui doubling stackable grid container"  id="container">
     <!-------------------------Div for filters---------------------------------------->
 
     <div class="six wide computer six wide tablet sixteen wide mobile column">
 
-      <!-----------------------------------------start div for steper--------------------------------->
-      <!-- <mat-horizontal-stepper labelPosition="bottom" #stepper>
-        <mat-step>
-          <ng-template matStepLabel>Fill out your name</ng-template>
-          <div>
-              <button mat-button matStepperPrevious>Back</button>
-              <button mat-button matStepperNext>Next</button>
-          </div>
-        </mat-step>
-        <mat-step>
-          <ng-template matStepLabel>Fill out your address</ng-template>
-          <div>
-              <button mat-button matStepperPrevious>Back</button>
-              <button mat-button matStepperNext>Next</button>
-          </div>
-        </mat-step>
-        <mat-step>
-          <ng-template matStepLabel>Done</ng-template>
-          <div>
-            <button mat-button matStepperPrevious>Back</button>
-            <button mat-button (click)="stepper.reset()">Reset</button>
-        </div>
-        </mat-step>
-    </mat-horizontal-stepper> -->
-
-    <!-- <div class="stepper">
-      <ul class="nav nav-tabs" role="tablist">
-        <li role="presentation" class="active">
-          <a class="persistant-disabled" href="#stepper-step-1" data-toggle="tab" aria-controls="stepper-step-1" role="tab" title="Step 1">
-            <span class="round-tab">1</span>
-          </a>
-        </li>
-        <li role="presentation" class="disabled">
-          <a class="persistant-disabled" href="#stepper-step-2" data-toggle="tab" aria-controls="stepper-step-2" role="tab" title="Step 2">
-            <span class="round-tab">2</span>
-          </a>
-        </li>
-        <li role="presentation" class="disabled">
-          <a class="persistant-disabled" href="#stepper-step-3" data-toggle="tab" aria-controls="stepper-step-3" role="tab" title="Step 3">
-            <span class="round-tab">3</span>
-          </a>
-        </li>
-        <li role="presentation" class="disabled">
-          <a class="persistant-disabled" href="#stepper-step-4" data-toggle="tab" aria-controls="stepper-step-4" role="tab" title="Complete">
-            <span class="round-tab">4</span>
-          </a>
-        </li>
-      </ul>
-      <form role="form">
-        <div class="tab-content">
-          <div class="tab-pane fade in active" role="tabpanel" id="stepper-step-1">
-            <h3 class="h2">1. Select Payment Type</h3>
-            <p>This is step 1</p>
-            <ul class="list-inline pull-right">
-              <li>
-                <a class="btn btn-primary next-step">Next</a>
-              </li>
-            </ul>
-          </div>
-          <div class="tab-pane fade" role="tabpanel" id="stepper-step-2">
-            <h3 class="h2">2. Enter Payment Information</h3>
-            <p>This is step 2</p>
-            <ul class="list-inline pull-right">
-              <li>
-                <a class="btn btn-default prev-step">Back</a>
-              </li>
-              <li>
-                <a class="btn btn-primary next-step">Next</a>
-              </li>
-            </ul>
-          </div>
-          <div class="tab-pane fade" role="tabpanel" id="stepper-step-3">
-            <h3 class="hs">3. Review and Submit Payment</h3>
-            <p>This is step 3</p>
-            <ul class="list-inline pull-right">
-              <li>
-                <a class="btn btn-default prev-step">Back</a>
-              </li>
-              <li>
-                <a class="btn btn-default cancel-stepper">Cancel Payment</a>
-              </li>
-              <li>
-                <a class="btn btn-primary next-step">Submit Payment</a>
-              </li>
-            </ul>
-          </div>
-          <div class="tab-pane fade" role="tabpanel" id="stepper-step-4">
-            <h3>4. All done!</h3>
-            <p>You have successfully completed all steps.</p>
-          </div>
-        </div>
-      </form>
-    </div> -->
-
-
-      <!-----------------------------------------end div for steper--------------------------------->
-
       <!----------------------------filter div starts for other sections------------------------------>
       <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" [ngClass]="{'loading': showMarketingLoader || common.accountsTableLoader}" *ngIf="section != 'track'">
+        <!-----------------------------------------start div for steper--------------------------------->
+        <div class="stepper" style="overflow: hidden; height: 50px;">
+          <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active" [ngClass]="{'completed': stepCount >=  4}">
+              <a class="persistant-disabled" href="#stepper-step-1" data-toggle="tab" aria-controls="stepper-step-1" role="tab" title="Step 1">
+                <span class="round-tab">1</span>
+              </a>
+            </li>
+            <li role="presentation" [ngClass]="{'completed': stepCount >=  5, 'disabled': stepCount < 4, 'active': stepCount >=  4}">
+              <a class="persistant-disabled" href="#stepper-step-2" data-toggle="tab" aria-controls="stepper-step-2" role="tab" title="Step 2">
+                <span class="round-tab">2</span>
+              </a>
+            </li>
+            <li role="presentation" [ngClass]="{'completed': stepCount > 6, 'disabled': stepCount < 5, 'active': stepCount >=  5}">
+              <a class="persistant-disabled" href="#stepper-step-3" data-toggle="tab" aria-controls="stepper-step-3" role="tab" title="Step 3">
+                <span class="round-tab">3</span>
+              </a>
+            </li>
+            <li role="presentation" [ngClass]="{'disabled': stepCount < 7, 'active': stepCount > 6}">
+              <a class="persistant-disabled" href="#stepper-step-4" data-toggle="tab" aria-controls="stepper-step-4" role="tab" title="Complete">
+                <span class="round-tab">4</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <!-----------------------------------------end div for steper--------------------------------->
 
         <div class="filter-div">
-          <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()" [ngClass]="{'disable-back': (stepCount == 0)}">Back</div>
-          <div class="ui button headCustomBtn pull-left back-button" (click)="goNext()" [ngClass]="{'disable-back':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}">Next</div>
+
+          <div [ngClass]="{'disable-back-div':(stepCount == 0)}" style="float: left;margin-right: 10px;">
+            <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()" [ngClass]="{'disable-back': (stepCount == 0)}">Back</div>
+          </div>
+
+          <div [ngClass]="{'disable-back-div':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}">
+            <div class="ui button headCustomBtn pull-left back-button" (click)="goNext()" [ngClass]="{'disable-back':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}">Next</div>
+            <span class="tooltiptext" *ngIf="(!totalContacts)">We don't have any contacts for your selection</span>
+          </div>
+
         </div>
 
         <div class="pull-left filter-div" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}" *ngFor="let sectionItem of filterSection; let parentIndex = index;">
@@ -131,6 +70,7 @@
             <div class="chart-select pull-left relative select-box-section" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}" *ngIf="sectionItem.filter_keys.indexOf(filters) != -1">
 
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
+                  [ngClass]="{'select-design': (section == 'tactics' && isArray(filterValueList[i]) && filterValueList[i][0].length) || (section == 'tactics' && filterValueList[i].length)}"
                   [virtualScroll]="true"
                   [(ngModel)]="(section == 'tactics' && isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]"
                   [multiple]="(section == 'tactics') ? false : true"
@@ -171,6 +111,34 @@
     <!----------------------------filter div starts for track section------------------------------>
 
     <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" style="overflow: hidden;" [ngClass]="{'loading': showMarketingLoader || common.accountsTableLoader}" *ngIf="section == 'track'">
+
+      <!-----------------------------------------start div for stepper for track--------------------------------->
+      <div class="stepper" style="overflow: hidden; height: 50px;">
+        <ul class="nav nav-tabs" role="tablist">
+          <li role="presentation" class="active" [ngClass]="{'completed': stepCount >=  4}">
+            <a class="persistant-disabled" href="#stepper-step-1" data-toggle="tab" aria-controls="stepper-step-1" role="tab" title="Step 1">
+              <span class="round-tab">1</span>
+            </a>
+          </li>
+          <li role="presentation" [ngClass]="{'completed': stepCount >=  5, 'disabled': stepCount < 4, 'active': stepCount >=  4}">
+            <a class="persistant-disabled" href="#stepper-step-2" data-toggle="tab" aria-controls="stepper-step-2" role="tab" title="Step 2">
+              <span class="round-tab">2</span>
+            </a>
+          </li>
+          <li role="presentation" [ngClass]="{'completed': stepCount >= 6, 'disabled': stepCount < 6, 'active': stepCount >= 5}">
+            <a class="persistant-disabled" href="#stepper-step-3" data-toggle="tab" aria-controls="stepper-step-3" role="tab" title="Step 3">
+              <span class="round-tab">3</span>
+            </a>
+          </li>
+          <li role="presentation" [ngClass]="{'disabled': stepCount < 7, 'active': stepCount > 6}">
+            <a class="persistant-disabled" href="#stepper-step-4" data-toggle="tab" aria-controls="stepper-step-4" role="tab" title="Complete">
+              <span class="round-tab">4</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <!-----------------------------------------end div for stepper for track--------------------------------->
+
 
       <div class="filter-div">
         <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()">Back</div>
@@ -253,39 +221,119 @@
 
     <!-----------------------------Div for chart--------------------------------------->
     <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;" *ngIf="section != 'track'">
+      <div style="width: 100%;overflow: hidden;">
+        <!-----------------------------Start Div for count--------------------------------------->
+        <div class="ui segment in dark-blue-bg count-div" [ngClass]="{'loading': (showCount || showMarketingLoader || common.accountsTableLoader)}">
+          <div class="ui two column grid m-0 stat-padd">
 
-      <!-----------------------------Start Div for count--------------------------------------->
-      <div class="ui segment in dark-blue-bg" style="width: 50%;" [ngClass]="{'loading': (showCount || showMarketingLoader || common.accountsTableLoader)}">
-        <div class="ui two column grid m-0 stat-padd">
-
-          <div class="column p-0 h-100">
-            <div class="w-100 d-table h-100">
-              <div class="d-table-cell w-100">
-                <div class="d-table m-auto">
-                  <div class="grading-list-head color-fff">{{totalContacts}}</div>
-                  <div class="grading-list-subhead color-light-blue">Total Contact</div>
+            <div class="column p-0 h-100">
+              <div class="w-100 d-table h-100">
+                <div class="d-table-cell w-100">
+                  <div class="d-table m-auto">
+                    <div class="grading-list-head color-fff">{{totalContacts}}</div>
+                    <div class="grading-list-subhead color-light-blue">Total Contact</div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="column p-0 h-100">
-            <div class="w-100 d-table h-100">
-              <div class="d-table-cell w-100">
-                <div class="d-table m-auto">
-                  <div class="grading-list-head color-fff">{{totalContactAccounts}}</div>
-                  <div class="grading-list-subhead color-light-blue">Total Account</div>
+            <div class="column p-0 h-100">
+              <div class="w-100 d-table h-100">
+                <div class="d-table-cell w-100">
+                  <div class="d-table m-auto">
+                    <div class="grading-list-head color-fff">{{totalContactAccounts}}</div>
+                    <div class="grading-list-subhead color-light-blue">Total Account</div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
+          </div>
         </div>
-      </div>
-      <!-----------------------------End Div for count--------------------------------------->
+        <!-----------------------------End Div for count--------------------------------------->
 
+        <!-----------------------------start Div for hottips--------------------------------------->
+        <div class="ui segment in dark-blue-bg hottip-list-div" *ngIf="(hotTipsArr.length || topListArr.length || insights.length) && !showHottip" style="padding-bottom: 15px !important;padding-top: 14px !important;cursor: pointer;" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" (click)="showHottipDiv();">
+
+          <div class="pull-left w-100">
+            <div class="header color-fff">Insights</div>
+              <div class="w-100 hottip-list main-hottip-list">
+                  <ul class="ui list color-fff list-white-dot" style="overflow-y: auto;height: 25px;margin: 0;">
+                      <li class="read-more-label" *ngIf="hotTipsArr.length">{{hotTipsArr[0]}}</li>
+                      <li class="read-more-label" *ngIf="insights.length">{{insights[0]}}</li>
+                  </ul>
+                  <div class="arrow forexpamd-bottom-left white pointer" style="overflow: hidden;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13" style="float: right;">
+                    <defs>
+                        <style>
+                        .cls-1 {
+                            fill: #4c4c4c;
+                            fill-rule: evenodd;
+                        }
+                        </style>
+                    </defs>
+                    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                    </svg>
+                </div>
+              </div>
+          </div>
+        </div>
+        <!-----------------------------end Div for hottips--------------------------------------->
+
+        <!----------------start div for product list----------------------------------------------->
+        <div class="ui segment in dark-blue-bg hottip-list-div" *ngIf="showHottip" style="width: 100%;" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}">
+          <div class="close pointer color-fff absolute top-right-0" style="right: 15px !important;color: #fff;top: 5px!important;" (click)="hideHottipDiv()">&times;</div>
+
+          <div class="pull-left tip-icon text-center" *ngIf="hotTipsArr.length || insights.length">
+            <img [src]="starpath"  alt="">
+          </div>
+
+          <!-----------------------start div for detail hottip list---------------------------------->
+          <div class="pull-left tip-icon" style="width: calc(100% - 38px);" *ngIf="hotTipsArr.length">
+              <div class="fix-step-text">Hot tip</div>
+              <div class="w-100 hottip-list">
+                  <ul class="ui list custom-tooltiplist">
+                      <li *ngFor="let insight of hotTipsArr" class="read-more-label">{{insight}}</li>
+                  </ul>
+              </div>
+          </div>
+          <!-----------------------end div for detail hottip list---------------------------------->
+
+          <!-----------------------start div for detail recommendation list---------------------------------->
+          <div class="pull-left tip-icon" style="width: calc(100% - 38px);" *ngIf="insights.length">
+              <div class="fix-step-text">Hot tip</div>
+              <div class="w-100 hottip-list">
+                  <ul class="ui list custom-tooltiplist">
+                      <li *ngFor="let insight of insights" class="read-more-label">{{insight}}</li>
+                  </ul>
+              </div>
+          </div>
+          <!-----------------------end div for detail recommendation list---------------------------------->
+
+          <!-----------------------start div for detail product list---------------------------------->
+          <div class="ui doubling stackable grid container" *ngIf="topListArr.length">
+
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column" *ngFor="let item of topListArr">
+              <div class="card-header color-fff" style="padding-bottom: 16px;font-size: 16px !important;font-family: medium-font !important;">
+              {{item.heading}}
+              </div>
+              <div class="sharepoint-list ng-star-inserted">
+              <ol class="ui list color-fff">
+                  <li *ngFor="let product of item.values">
+                    <span>{{product}}</span>
+                  </li>
+              </ol>
+              </div>
+            </div>
+
+          </div>
+          <!-----------------------end div for detail product list---------------------------------->
+        </div>
+        <!-----------------------end div for product list------------------------------------------>
+
+      </div>
       <!-- start div for chart -->
-        <div class="ui segment in dark-blue-bg segment-mt relative segment-min-ht" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" style="z-index: 1;" *ngIf="showChart">
+        <div class="ui segment in dark-blue-bg segment-mt relative segment-min-ht" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" style="z-index: 1;" *ngIf="this.showChart">
 
           <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="showMarketingLoader && exportLoaderText">{{exportLoaderText}}</div>
 
@@ -296,7 +344,7 @@
               </div>
               <div class="propensity-chart-section" [ngClass]="{'disableChart': showCount}">
                   <!----------start div for track----------------->
-                  <div *ngIf="!tableHeader">
+                  <div *ngIf="!tableHeader" style="display: none;">
                     <div>You can download the following export details</div>
                     <div style="overflow: hidden;justify-content: center;display: flex;">
                       <div class="ui button headCustomBtn pull-left">Export Contact</div>
@@ -313,6 +361,21 @@
           </div>
         </div>
       <!-- end div for chart -->
+
+      <!-- start div for barchart -->
+        <div class="ui segment in segment-mt relative segment-min-ht" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" style="z-index: 1;" *ngIf="showBarChart">
+
+          <div class="bar-chart-heading">
+            <span class="color-light-red">{{graphHeading}}</span>
+          </div>
+
+          <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="showMarketingLoader && exportLoaderText">{{exportLoaderText}}</div>
+
+          <div id="slideClick" class=" thumbnailShow h-100">
+            <canvas id="Chart1"></canvas>
+          </div>
+        </div>
+      <!-- end div for barchart -->
 
       <!-- start div for top contacts table table -->
       <div class="ui segment in segment-mt relative segment-min-ht" [ngClass]="{loading: showTableLoader}" style="z-index: 1;" *ngIf="showAccountsTable">
@@ -347,7 +410,10 @@
               <tbody>
                 <tr *ngFor="let item1 of accountsData; let i=index;">
                   <td *ngFor="let heading of headings" >
-                    {{item1[heading]}}
+                    <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'High'" style="color: green;">{{item1[heading]}}</span>
+                    <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'Medium'" style="color: blue;">{{item1[heading]}}</span>
+                    <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'Low'" style="color: red;">{{item1[heading]}}</span>
+                    <span *ngIf="(heading == 'Relative Engagement' && item1[heading] == 'No Engagement') || (heading != 'Relative Engagement')">{{item1[heading]}}</span>
                   </td>
                 </tr>
 
@@ -439,7 +505,11 @@
                     <tbody>
                       <tr *ngFor="let item1 of accountsData; let i=index;">
                         <td *ngFor="let heading of headings" >
-                          {{item1[heading]}}
+                          <!-- {{item1[heading]}} -->
+                          <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'High'" style="color: green;">{{item1[heading]}}</span>
+                          <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'Medium'" style="color: blue;">{{item1[heading]}}</span>
+                          <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'Low'" style="color: red;">{{item1[heading]}}</span>
+                          <span *ngIf="(heading == 'Relative Engagement' && item1[heading] == 'No Engagement') || (heading != 'Relative Engagement')">{{item1[heading]}}</span>
                         </td>
                       </tr>
 

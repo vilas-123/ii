@@ -310,6 +310,23 @@ io.sockets.on("connection", function(socket) {
          io_redis.to(socket_id).emit("propensity_grid_data_to_ui", propensity_grid_data);
      });
 
+     /*
+     * this event added to send campaign_flow_questions data on platform
+     */
+     socket.on('campaign_flow_questions', function(campaign_flow_questions){
+         var socket_id = campaign_flow_questions.sId
+         delete campaign_flow_questions.sId
+         io_redis.to(socket_id).emit("campaign_flow_questions_to_ui", campaign_flow_questions);
+     });
+
+     /*
+     * this event added to send campaign_flow_questions data on platform
+     */
+     socket.on('campaign_history_data', function(campaign_history_data){
+         var socket_id = campaign_history_data.sId
+         delete campaign_history_data.sId
+         io_redis.to(socket_id).emit("campaign_history_data_to_ui", campaign_history_data);
+     });
 
      /*
      * this event added to send MarketingView data on platform

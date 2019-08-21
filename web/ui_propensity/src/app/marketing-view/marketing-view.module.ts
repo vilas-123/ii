@@ -10,6 +10,7 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 import {DateAdapter} from '@angular/material';
 import { DateFormat } from './components/marketing-view/date-format';
 import {MatStepperModule} from '@angular/material/stepper';
+import { CampaignIntelligenceCenterComponent } from './components/campaign-intelligence-center/campaign-intelligence-center.component';
 
 @NgModule({
   imports: [
@@ -22,7 +23,7 @@ import {MatStepperModule} from '@angular/material/stepper';
     MatDatepickerModule,
     MatStepperModule,
   ],
-  declarations: [MarketingViewComponent],
+  declarations: [MarketingViewComponent, CampaignIntelligenceCenterComponent],
   providers: [
     { provide: DateAdapter, useClass: DateFormat },
   ]

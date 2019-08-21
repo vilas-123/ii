@@ -418,7 +418,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //redirect to marketing page
     showMarketingData(){
-      // this.router.navigate(['/campaign-intelligence-center']);
+      // this.router.navigate(['/campaign-builder']);
 
       this.opService.requestForCampaignMenu({'get_flow_questions': true});
 
@@ -432,8 +432,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }
           // let menuobj1 = {'flow_key': 'campaign_builder', 'question': 'History'};
           // this.campaignsMenu.push(menuobj1);
-          let menuobj2 = {'flow_key': 'campaign_builder', 'question': 'Account Enrichment'};
-          this.campaignsMenu.push(menuobj2);
       });
     }
 
@@ -468,10 +466,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
         localStorage.setItem('isHeaderAction','true');
 
-        // this.router.navigate(['/campaign-intelligence-center']).then(() => window.location.reload());
-        this.router.navigate(['/campaign-intelligence-center']);
+        // this.router.navigate(['/campaign-builder']).then(() => window.location.reload());
+        this.router.navigate(['/campaign-builder']);
       }
-      // popup.close();
+      popup.close();
     }
 
     //load history
@@ -483,7 +481,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if(this.campaignListSubscription) {
         this.campaignListSubscription.unsubscribe();
       }
-      this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
+      this.campaignListSubscription = this.opService.getCampaignHistory().subscribe((msg: any)  => {
           this.showHistoryLoader = false;
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.campaign_history)){
             this.historyData = msg.marketing_view_data.campaign_history;
@@ -505,7 +503,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
 
       popup.close();
-      this.router.navigate(['/campaign-intelligence-center/'+id]);
+      this.router.navigate(['/campaign-builder/'+id]);
     }
 
     //download excel
@@ -517,7 +515,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if(this.campaignListSubscription) {
         this.campaignListSubscription.unsubscribe();
       }
-      this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
+      this.campaignListSubscription = this.opService.downloadExcelCall().subscribe((msg: any)  => {
           this.showHistoryLoader = false;
           if(msg && msg.marketing_view_data && msg.marketing_view_data.excel_path){
             window.open(msg.marketing_view_data.excel_path, '_blank');

@@ -60,6 +60,8 @@ var map = {
 	"./dv.js": "./node_modules/moment/locale/dv.js",
 	"./el": "./node_modules/moment/locale/el.js",
 	"./el.js": "./node_modules/moment/locale/el.js",
+	"./en-SG": "./node_modules/moment/locale/en-SG.js",
+	"./en-SG.js": "./node_modules/moment/locale/en-SG.js",
 	"./en-au": "./node_modules/moment/locale/en-au.js",
 	"./en-au.js": "./node_modules/moment/locale/en-au.js",
 	"./en-ca": "./node_modules/moment/locale/en-ca.js",
@@ -98,6 +100,8 @@ var map = {
 	"./fr.js": "./node_modules/moment/locale/fr.js",
 	"./fy": "./node_modules/moment/locale/fy.js",
 	"./fy.js": "./node_modules/moment/locale/fy.js",
+	"./ga": "./node_modules/moment/locale/ga.js",
+	"./ga.js": "./node_modules/moment/locale/ga.js",
 	"./gd": "./node_modules/moment/locale/gd.js",
 	"./gd.js": "./node_modules/moment/locale/gd.js",
 	"./gl": "./node_modules/moment/locale/gl.js",
@@ -121,6 +125,8 @@ var map = {
 	"./is": "./node_modules/moment/locale/is.js",
 	"./is.js": "./node_modules/moment/locale/is.js",
 	"./it": "./node_modules/moment/locale/it.js",
+	"./it-ch": "./node_modules/moment/locale/it-ch.js",
+	"./it-ch.js": "./node_modules/moment/locale/it-ch.js",
 	"./it.js": "./node_modules/moment/locale/it.js",
 	"./ja": "./node_modules/moment/locale/ja.js",
 	"./ja.js": "./node_modules/moment/locale/ja.js",
@@ -136,6 +142,8 @@ var map = {
 	"./kn.js": "./node_modules/moment/locale/kn.js",
 	"./ko": "./node_modules/moment/locale/ko.js",
 	"./ko.js": "./node_modules/moment/locale/ko.js",
+	"./ku": "./node_modules/moment/locale/ku.js",
+	"./ku.js": "./node_modules/moment/locale/ku.js",
 	"./ky": "./node_modules/moment/locale/ky.js",
 	"./ky.js": "./node_modules/moment/locale/ky.js",
 	"./lb": "./node_modules/moment/locale/lb.js",
@@ -1015,12 +1023,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./twitter/twitter.module */ "./src/app/twitter/twitter.module.ts");
 /* harmony import */ var _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./marketing-dependency/marketing-dependency.module */ "./src/app/marketing-dependency/marketing-dependency.module.ts");
 /* harmony import */ var _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./export-contacts/export-contacts.module */ "./src/app/export-contacts/export-contacts.module.ts");
+/* harmony import */ var _track_performance_track_performance_module__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./track-performance/track-performance.module */ "./src/app/track-performance/track-performance.module.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+
 
 
 
@@ -1069,7 +1079,8 @@ var AppModule = /** @class */ (function () {
                 _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__["CompetitorAnalysisModule"],
                 _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__["TwitterModule"],
                 _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__["MarketingDependencyModule"],
-                _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__["ExportContactsModule"]
+                _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__["ExportContactsModule"],
+                _track_performance_track_performance_module__WEBPACK_IMPORTED_MODULE_21__["TrackPerformanceModule"]
             ],
             providers: [],
             bootstrap: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"]]
@@ -2464,7 +2475,7 @@ module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doublin
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "WeeklyChartComponent", function() { return WeeklyChartComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
@@ -3520,7 +3531,7 @@ module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disab
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\">\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showExportLoader}\" style=\"border: 1px solid #676464;border-radius: 5px;width: 100%;padding: 15px; align-items: center;margin-bottom: 15px;\" *ngFor=\"let sectionItem of filterSection; let parentIndex = index;\">\n\n          <sui-accordion [closeOthers]=\"false\">\n            <sui-accordion-panel [isOpen]=\"isOpen[parentIndex]\" (isOpenChange)=\"checkOpen($event, parentIndex)\">\n              <div title style=\"color: #fff;\">\n                  {{sectionItem.heading}}\n                  <i class=\"plus icon pull-right\" *ngIf=\"!isOpen[parentIndex]\"></i>\n                  <i class=\"minus icon pull-right\" *ngIf=\"isOpen[parentIndex]\"></i>\n              </div>\n              <div content>\n                <div *ngFor=\"let filters of filterList; let i = index;\">\n                  <div class=\"chart-select pull-left relative select-box-section\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\" *ngIf=\"sectionItem.filter_keys.indexOf(filters) != -1\">\n\n                      <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                        [virtualScroll]=\"true\"\n                        [(ngModel)]=\"filterValueList[i]\"\n                        [multiple]=true\n                        [hideSelected]=true\n                        placeholder=\"{{filters | removeUnderscore  }}\"\n                        (change)=\"changedMainValue($event, filters, i, parentIndex)\" style=\"cursor: pointer\">\n                        <!---tooltip------->\n                        <ng-template ng-option-tmp let-item=\"item\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n\n                    </div>\n                </div>\n\n                <!-------------------------yes/no filters---------------------------------------------------->\n\n                  <div class=\" pull-left radio-section\" *ngFor=\"let button of buttonList; let buttonIndex = index;\" [ngClass]=\"{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}\">\n\n                      <div class=\"W-100 color-fff-imp marketing-view-select\">\n                        <p>{{button | removeUnderscore | titlecase}}</p>\n                        <label class=\"container1\" *ngFor=\"let buttonVal of buttonsObj[button]\">{{buttonVal}}\n                          <input type=\"checkbox\" [(ngModel)]=\"checkedButton[button][buttonVal]\" (change)=\"checkedRadio($event, button, buttonVal, parentIndex)\">\n                          <span class=\"checkmark\"></span>\n                        </label>\n                      </div>\n\n                  </div>\n\n              </div>\n            </sui-accordion-panel>\n          </sui-accordion>\n\n        </div>\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n\n      </div>\n    </div>\n\n    <!-------------------------------------------Div for yes/no filters----------------------------------->\n    <!-- <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\" style=\"z-index:1;\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showExportLoader}\">\n          <div class=\"chart-select button-select pull-left relative select-box-section\"  style=\"width: 300px;\" *ngFor=\"let button of buttonList; let i = index;\" [ngClass]=\"{'disable-filters': (buttonsObj[button].length == 0)}\">\n\n            <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"buttonsObj[button]\"\n              [virtualScroll]=\"true\"\n              [(ngModel)]=\"buttonValueList[i]\"\n              placeholder=\"{{button | removeUnderscore | titlecase  }}\"\n              (change)=\"changedButtonValue($event, button, i)\" style=\"cursor: pointer;text-transform: capitalize;\">\n\n              <ng-template ng-option-tmp let-item=\"item\">\n                <div title=\"{{item}}\">{{item}}</div>\n              </ng-template>\n            </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div> -->\n\n    <!--------------------------------Div for accounts-------------------------------------->\n    <div class=\"ten wide computer ten wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\" id=\"makefull\" style=\"width: 61% !important;height: 570px;\">\n      <div class=\"ui segment in h-100 dark-blue-bg full-bg in\" [ngClass]=\"{loading: showExportLoader}\" style=\"overflow: hidden;\">\n\n        <div style=\"position:absolute;top: 56%;left: 40%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showExportLoader && loaderText\">{{loaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\" style=\"height: 100%;\">\n          <div class=\"ui one column grid\" style=\"height: 100%;\">\n\n            <div class=\"column\" *ngIf=\"headings\" style=\"height: 100%;\">\n\n              <div class=\"card-header color-black head-common-padd\">\n                <span>Top Contacts</span>\n                <!-- <a class=\"pull-right download-excel\" id=\"hover-eff-id\" target=\"_blank\" (click) = \"downloadExcel($event)\" *ngIf=\"showDownload\">\n                  <img src=\"assets/images/download.png\" style=\"float: left;\" />\n                </a> -->\n\n                <a class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\" (click)=\"downloadExcel($event)\" *ngIf=\"showDownload\" style=\"margin-right: 0px !important;\">\n                  <i class=\"download icon\"></i>\n                </a>\n\n                <div class=\"ui pagination menu pull-right\" *ngIf=\"paginationArray.length\" style=\"margin-right: 50px;\">\n                  <a class=\"item\" (click)=\"setPagination('prev')\" [ngStyle]=\"(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret left icon\" [ngStyle]=\"(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                  <a *ngFor=\"let item of paginationArray; let pointIndex=index\" class=\"{{item.class}}\" (click)=\"changePage(item, pointIndex)\">{{item.name}}</a>\n\n                  <a class=\"item\" (click)=\"setPagination('next')\" [ngStyle]=\"(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret right icon\" [ngStyle]=\"(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                </div>\n\n              </div>\n\n              <div class=\"pull-right download-excel loadingcustom\" [ngClass]=\"{'loading': (showCount && !showExportLoader)}\"><span style=\"float: left; margin: 3px 10px 0 9px;\">Accounts: {{totalContactAccounts}}</span></div>\n\n              <div class=\"pull-right download-excel loadingcustom\" [ngClass]=\"{'loading': (showCount && !showExportLoader)}\"><span style=\"float: left; margin: 3px 10px 0 9px;\">Contacts: {{totalContacts}}</span></div>\n\n              <div class=\"table-div\" *ngIf=\"headings.length\">\n                <table class=\"ui celled table\" style=\"margin-top: 0 !important;\">\n                  <thead>\n                    <tr>\n                      <th *ngFor=\"let heading of headings\">\n                        <h5>{{heading}}</h5>\n                      </th>\n                    </tr>\n                  </thead>\n                  <tbody>\n                    <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                      <td *ngFor=\"let heading of headings\" >\n                        {{item1[heading]}}\n                      </td>\n                    </tr>\n                  </tbody>\n                </table>\n              </div>\n\n              <div *ngIf=\"!headings.length && !showExportLoader\" class=\"data-not-found\">\n                No contacts found!!!\n              </div>\n\n            </div>\n\n          </div>\n\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\">\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showExportLoader}\" style=\"border: 1px solid #676464;border-radius: 5px;width: 100%;padding: 15px; align-items: center;margin-bottom: 15px;\" *ngFor=\"let sectionItem of filterSection; let parentIndex = index;\">\n\n          <sui-accordion [closeOthers]=\"false\">\n            <sui-accordion-panel [isOpen]=\"isOpen[parentIndex]\" (isOpenChange)=\"checkOpen($event, parentIndex)\">\n              <div title style=\"color: #fff;\">\n                  {{sectionItem.heading}}\n                  <i class=\"plus icon pull-right\" *ngIf=\"!isOpen[parentIndex]\"></i>\n                  <i class=\"minus icon pull-right\" *ngIf=\"isOpen[parentIndex]\"></i>\n              </div>\n              <div content>\n                <div *ngFor=\"let filters of filterList; let i = index;\">\n                  <div class=\"chart-select pull-left relative select-box-section\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\" *ngIf=\"sectionItem.filter_keys.indexOf(filters) != -1\">\n\n                      <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                        [virtualScroll]=\"true\"\n                        [(ngModel)]=\"filterValueList[i]\"\n                        [multiple]=true\n                        [hideSelected]=true\n                        placeholder=\"{{filters | removeUnderscore  }}\"\n                        (change)=\"changedMainValue($event, filters, i, parentIndex)\" style=\"cursor: pointer\">\n                        <!---tooltip------->\n                        <ng-template ng-option-tmp let-item=\"item\">\n                          <div title=\"{{item}}\">{{item}}</div>\n                        </ng-template>\n                      </ng-select>\n\n\n                    </div>\n                </div>\n\n                <!-------------------------yes/no filters---------------------------------------------------->\n\n                  <div class=\" pull-left radio-section\" *ngFor=\"let button of buttonList; let buttonIndex = index;\" [ngClass]=\"{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}\">\n\n                      <div class=\"W-100 color-fff-imp marketing-view-select\">\n                        <p>{{button | removeUnderscore | titlecase}}</p>\n                        <label class=\"container1\" *ngFor=\"let buttonVal of buttonsObj[button]\">{{buttonVal}}\n                          <input type=\"checkbox\" [(ngModel)]=\"checkedButton[button][buttonVal]\" (change)=\"checkedRadio($event, button, buttonVal, parentIndex)\">\n                          <span class=\"checkmark\"></span>\n                        </label>\n                      </div>\n\n                  </div>\n\n              </div>\n            </sui-accordion-panel>\n          </sui-accordion>\n\n        </div>\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n\n        <div class=\"pull-right\" [ngClass]=\"{'disable-filters': showMarketingLoader}\">\n          <div class=\"ui button headCustomBtn pull-right export-contacts\" (click)=\"trackPerformance()\">Next</div>\n        </div>\n\n      </div>\n    </div>\n\n    <!--------------------------------Div for accounts-------------------------------------->\n    <div class=\"ten wide computer ten wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\" id=\"makefull\" style=\"width: 61% !important;height: 570px;\">\n      <div class=\"ui segment in h-100 dark-blue-bg full-bg in\" [ngClass]=\"{loading: showExportLoader}\" style=\"overflow: hidden;\">\n\n        <div style=\"position:absolute;top: 56%;left: 40%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showExportLoader && loaderText\">{{loaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\" style=\"height: 100%;\">\n          <div class=\"ui one column grid\" style=\"height: 100%;\">\n\n            <div class=\"column\" *ngIf=\"headings\" style=\"height: 100%;\">\n\n              <div class=\"card-header color-black head-common-padd\">\n                <span>Top Contacts</span>\n\n                <a class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\" (click)=\"downloadExcel($event)\" *ngIf=\"showDownload\" style=\"margin-right: 0px !important;\">\n                  <i class=\"download icon\"></i>\n                </a>\n\n                <div class=\"ui pagination menu pull-right\" *ngIf=\"paginationArray.length\" style=\"margin-right: 50px;\">\n                  <a class=\"item\" (click)=\"setPagination('prev')\" [ngStyle]=\"(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret left icon\" [ngStyle]=\"(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                  <a *ngFor=\"let item of paginationArray; let pointIndex=index\" class=\"{{item.class}}\" (click)=\"changePage(item, pointIndex)\">{{item.name}}</a>\n\n                  <a class=\"item\" (click)=\"setPagination('next')\" [ngStyle]=\"(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret right icon\" [ngStyle]=\"(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                </div>\n\n              </div>\n\n              <div class=\"pull-right download-excel loadingcustom\" [ngClass]=\"{'loading': (showCount && !showExportLoader)}\"><span style=\"float: left; margin: 3px 10px 0 9px;\">Accounts: {{totalContactAccounts}}</span></div>\n\n              <div class=\"pull-right download-excel loadingcustom\" [ngClass]=\"{'loading': (showCount && !showExportLoader)}\"><span style=\"float: left; margin: 3px 10px 0 9px;\">Contacts: {{totalContacts}}</span></div>\n\n              <div class=\"table-div\" *ngIf=\"headings.length\">\n                <table class=\"ui celled table\" style=\"margin-top: 0 !important;\">\n                  <thead>\n                    <tr>\n                      <th *ngFor=\"let heading of headings\">\n                        <h5>{{heading}}</h5>\n                      </th>\n                    </tr>\n                  </thead>\n                  <tbody>\n                    <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                      <td *ngFor=\"let heading of headings\" >\n                        {{item1[heading]}}\n                      </td>\n                    </tr>\n                  </tbody>\n                </table>\n              </div>\n\n              <div *ngIf=\"!headings.length && !showExportLoader\" class=\"data-not-found\">\n                No contacts found!!!\n              </div>\n\n            </div>\n\n          </div>\n\n        </div>\n      </div>\n    </div>\n\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -3537,6 +3548,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var _marketing_view_services_marketingService_marketing_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../marketing-view/services/marketingService/marketing.service */ "./src/app/marketing-view/services/marketingService/marketing.service.ts");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -3549,10 +3561,12 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var ExportContactsComponent = /** @class */ (function () {
-    function ExportContactsComponent(marketingService, common) {
+    function ExportContactsComponent(marketingService, common, router) {
         this.marketingService = marketingService;
         this.common = common;
+        this.router = router;
         this.showExportLoader = true;
         this.filterList = [];
         this.headings = [];
@@ -4016,13 +4030,17 @@ var ExportContactsComponent = /** @class */ (function () {
         }
         this.buttonAction();
     };
+    //click on next
+    ExportContactsComponent.prototype.trackPerformance = function () {
+        this.router.navigate(['/track-performance']);
+    };
     ExportContactsComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-export-contacts',
             template: __webpack_require__(/*! ./export-contacts.component.html */ "./src/app/export-contacts/components/export-contacts/export-contacts.component.html"),
             styles: [__webpack_require__(/*! ./export-contacts.component.css */ "./src/app/export-contacts/components/export-contacts/export-contacts.component.css")]
         }),
-        __metadata("design:paramtypes", [_marketing_view_services_marketingService_marketing_service__WEBPACK_IMPORTED_MODULE_1__["MarketingService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"]])
+        __metadata("design:paramtypes", [_marketing_view_services_marketingService_marketing_service__WEBPACK_IMPORTED_MODULE_1__["MarketingService"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"], _angular_router__WEBPACK_IMPORTED_MODULE_3__["Router"]])
     ], ExportContactsComponent);
     return ExportContactsComponent;
 }());
@@ -6518,7 +6536,7 @@ module.exports = "<div class=\"comanyinfo-section w-100\" style=\"margin-top: 50
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MarketingDependencyComponent", function() { return MarketingDependencyComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/marketing-dependency.service */ "./src/app/marketing-dependency/services/marketing-dependency.service.ts");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
@@ -7336,6 +7354,156 @@ var MarketingDependencyService = /** @class */ (function () {
 
 /***/ }),
 
+/***/ "./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.css":
+/*!*******************************************************************************************************************!*\
+  !*** ./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.css ***!
+  \*******************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = ".disable-card{\n  display: none !important;\n}\n\n/**********************************enrichment table design********************************************/\n\ntable.account-enriched {\n  border-collapse: collapse;\n  width: 100%;\n  border: 1px solid #ccc;\n}\n\ntable.account-enriched tr:last-child {\n  border-bottom: 1px solid #dddddd;\n}\n\ntable.account-enriched tbody tr td .dot{\n  width: 10px;\n  height: 10px;\n  background-color: #96a7db;\n  border-radius: 50%;\n  display: inline-block;\n}\n\ntable.account-enriched tbody tr td a{\n  color: #000;\n}\n\ntable.account-enriched tbody tr td:first-child{\n  width: 20px;\n  text-align: center;\n}\n\ntable.account-enriched tbody tr:nth-child(2) td{\n  padding-bottom: 10px;\n}\n\ntable.account-enriched tbody tr td.gray-title{\n  font-weight: 600;\n  color: #828282;\n}\n\ntable.account-enriched tbody tr td a:hover{\n  color:#3562d8;\n}\n\n.ui.bottom.right.popup{\n  right: 4% !important;\n}\n\n.headCustomBtn{\n  width: 130px !important;\n  font-size: 12px !important;\n}\n\n.user-detail{\n  width: 45%;\n  display: flex;\n  justify-content: flex-end;\n}\n\n.menu-item{\n  cursor: pointer;\n  padding-bottom: 10px;\n}\n\n.menu-item:hover{\n  font-weight: 700;\n  color: #343081;\n}\n\n.ui.popup{\n  background: #2c53ba !important;\n  color: #fff !important;\n}\n\n.arrow{\n  background: #2c53ba !important;\n}\n\n.fixht{\n  overflow-x: hidden;\n}\n\n.close{\n  padding: 9px;\n}\n\n.green{\n  color: #76bd80;\n}\n\n.blue{\n  color: #7ca9eb;\n}\n\n.red{\n  color: red;\n}\n\n.track-button{\n  width: 60px !important;\n  background: #34a647 !important;\n  font-weight: 600 !important;\n  cursor: pointer;\n}\n\n.list-button{\n  width: 70px !important;\n  cursor: pointer;\n  color: rgba(0,0,0,.6) !important;\n  border: 1px solid rgba(0,0,0,.6) !important;\n}\n\n.disable-list-button{\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n.cell-click{\n  cursor: pointer;\n}\n\n.add-trash-padding{\n  margin: 0px;\n  padding-top: 10px;\n}\n\n.trash{\n  cursor: pointer;\n  color: #7e7f8c;\n  padding-left: 15px;\n}\n\n/************ MODAL STYLE START ********/\n\n.modalPopUp {z-index: 999999;\n    width: 350px;\n    background: #fff;\n    box-shadow: 0px 1px 7px 3px rgba(0, 0, 0, 0.37);\n    top: 25%;\n    left: 35%;\n    position: fixed;\n    border-radius: 6px;\n\n}\n\n.mat-dialog-container {border-radius: 6px!important; padding: 25px 10px!important; position: relative; height: 700px !important;}\n\n.mat-dialog-content {padding: 0px 15px!important; margin: 0px!important;}\n\n.mat-dialog-container .btn {margin-top: 8px;}\n\n.modal_heading {font-size: 20px; padding: 0px 15px 10px 15px;}\n\n.close_modal {position: absolute; top: 15px; right: 15px; color:var(--font-color-dark); z-index: 9; cursor: pointer;}\n\n.close_modal .material-icons {font-size: 24px;}\n\n.close_modal:focus {outline: none;}\n\n.modal_body {width: 100%; padding: 25px 10px;}\n\n.modal_body h3{margin: 0px; font-weight: 300; font-size: 20px;}\n\n.modal_footer {width: 100%; border-top: 1px solid #E9E9E9; padding: 15px; display: flex; direction: rtl;}\n\n.modal-subheading {padding: 0 15px 15px 15px;}\n\n.noSubheading {margin-bottom: 10px;}\n\n.button-parent {margin-top: 20px;}\n\n/************  MODAL STYLE END ********/\n"
+
+/***/ }),
+
+/***/ "./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.html":
+/*!********************************************************************************************************************!*\
+  !*** ./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.html ***!
+  \********************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "<div class=\"ui container home-padd\" id=\"container\">\n  <div class=\"search-result-section w-100\" [style.padding-top.px]=\"headSpace\">\n    <div class=\"ui row\" *ngIf=\"campaignsMenu.length\">\n\n      <div class=\"doubling stackable four column ui grid mx-0\" style=\"margin-top: 42px;\">\n        <div class=\"column card-anm\" #columnAnim1 id=\"custom-padd\" *ngFor=\"let item of campaignsMenu;index as i\" [ngClass]=\"{'disable-card': (item.flow_key == 'account_enrichment' && !showEnrichment)}\">\n          <div class=\"search-result-block dark-blue-bg rounded w-100 pull-left\">\n            <div class=\"w-100 pull-left pointer\" (click)=\"showData(item.flow_key);\">\n\n              <div class=\"search-top-section w-100 pull-left search-common-padd\">\n              </div>\n\n              <div class=\"search-middle-section search-common-padd w-100 pull-left\">\n                <div>\n                  <span class=\"account-head-val search-heads-vall\" style=\"width: calc(100% - 40px); color: #fff;\">\n                    <span>{{item.question}}</span>\n                  </span>\n                </div>\n              </div>\n\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n  </div>\n\n  <!-----------------------------------start enrichment section------------------------------------------>\n  <div id=\"makefull\" style=\"margin-top: 20px;\" *ngIf=\"!showEnrichment\">\n    <div class=\"ui segment h-100 dark-blue-bg full-bg in\" style=\"overflow:hidden\">\n      <div id=\"slideSection\" class=\"companyinfo-news slideshow\" style=\"display: block;\">\n        <div class=\"close pointer color-fff absolute top-right\" style=\"top: -10px;\" (click)=\"closeEnrichment()\">&times;</div>\n\n        <div *ngIf=\"uploadeExcelPopup\">\n          <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideUploadExcel($event)'></app-upload-excel>\n        </div>\n\n        <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\" id=\"container\">\n          <button class=\"ui button headCustomBtn addbtn pointer\" (click)=\"addExcel()\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n          <div class=\"w-100\">\n            <div class=\"content fixht\" *ngIf=\"tableData.length > 0\">\n              <div *ngFor=\"let item of tableData; let i=index;\">\n                <table class=\"account-enriched\">\n                  <tr>\n                    <td></td>\n                    <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                    <td></td>\n                    <td></td>\n                  </tr>\n                  <tr>\n                    <td><span class=\"dot\"></span></td>\n                    <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                    <td></td>\n                    <td></td>\n                  </tr>\n                  <tr>\n                    <td></td>\n                    <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                    <td class=\"gray-title\">DATE</td>\n                    <td class=\"gray-title\">STATUS</td>\n                  </tr>\n                  <tr>\n                    <td></td>\n                    <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                    <td>{{item.date}}</td>\n                    <td>{{item.task_status}}</td>\n                  </tr>\n                </table>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n  <!-----------------------------------end enrichment section------------------------------------------>\n\n</div>\n"
+
+/***/ }),
+
+/***/ "./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.ts":
+/*!******************************************************************************************************************!*\
+  !*** ./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.ts ***!
+  \******************************************************************************************************************/
+/*! exports provided: CampaignIntelligenceCenterComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CampaignIntelligenceCenterComponent", function() { return CampaignIntelligenceCenterComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+/* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+
+var CampaignIntelligenceCenterComponent = /** @class */ (function () {
+    function CampaignIntelligenceCenterComponent(common, opService, router) {
+        this.common = common;
+        this.opService = opService;
+        this.router = router;
+        this.campaignsMenu = [];
+        this.showHistory = true;
+        this.showEnrichment = true;
+        this.tableData = [];
+        this.mainLoader = true;
+        this.uniqueId = "";
+        this.uploadeExcelPopup = false;
+    }
+    CampaignIntelligenceCenterComponent.prototype.ngOnInit = function () {
+        var _this = this;
+        this.winHT = window.innerHeight;
+        this.winWT = window.innerWidth;
+        this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
+        this.resultHT = this.winHT - this.headerHt;
+        if (this.winWT <= 768) {
+            this.headSpace = this.headerHt + 30;
+        }
+        else {
+            this.headSpace = this.headerHt;
+        }
+        this.tableData = [];
+        this.opService.requestForCampaignMenu({ 'get_flow_questions': true });
+        //get campaign builder menu list
+        if (this.campaignListSubscription) {
+            this.campaignListSubscription.unsubscribe();
+        }
+        this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe(function (msg) {
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.marketing_view_data) && !_this.common.isEmpty(msg.marketing_view_data.flow_questions)) {
+                _this.campaignsMenu = msg.marketing_view_data.flow_questions;
+            }
+        });
+    };
+    //show widgets data
+    CampaignIntelligenceCenterComponent.prototype.showData = function (key) {
+        if (key == 'campaign_builder') {
+            this.router.navigate(['/campaign-builder']);
+        }
+        else if (key == 'campaign_history') {
+            // this.showHistory = false;
+        }
+        else if (key == 'account_enrichment') {
+            this.showEnrichment = false;
+            this.getUploadExcelCall();
+        }
+    };
+    //close enrichment
+    CampaignIntelligenceCenterComponent.prototype.closeEnrichment = function () {
+        this.showEnrichment = true;
+    };
+    //get list of uploaded excel
+    CampaignIntelligenceCenterComponent.prototype.getUploadExcelCall = function () {
+        var _this = this;
+        this.opService.uploadExcel({ "request_type": "status", "upload_sheet": "", "uploaded_file_name": "", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime() });
+        this.opSubscription = this.opService.getUploadedExcelData().subscribe(function (data) {
+            _this.mainLoader = false;
+            _this.uniqueId = (data.unique_id) ? data.unique_id : "";
+            // this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
+            // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
+            if (!_this.common.isEmpty(data) && data.hasOwnProperty('history') && !_this.common.isEmpty(data.history)) {
+                _this.tableData = data.history;
+            }
+            else if (!_this.common.isEmpty(data) && data.hasOwnProperty('data_status')) {
+                if (data.data_status.toLowerCase() == "valid") {
+                    // this.showErrorMsg = false;
+                    // this.emailText = (data.email_id) ? data.email_id : "";
+                    // this.openModal('custom-modal-1') //open email model
+                }
+                else {
+                    // this.showErrorMsg = true;
+                }
+            }
+        });
+    };
+    // show upload excel div
+    CampaignIntelligenceCenterComponent.prototype.addExcel = function () {
+        this.uploadeExcelPopup = true;
+    };
+    // hide upload excel div
+    CampaignIntelligenceCenterComponent.prototype.hideUploadExcel = function (vall) {
+        this.uploadeExcelPopup = vall;
+    };
+    CampaignIntelligenceCenterComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-campaign-intelligence-center',
+            template: __webpack_require__(/*! ./campaign-intelligence-center.component.html */ "./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.html"),
+            styles: [__webpack_require__(/*! ./campaign-intelligence-center.component.css */ "./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.css")]
+        }),
+        __metadata("design:paramtypes", [_shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_2__["OpportunitiesService"], _angular_router__WEBPACK_IMPORTED_MODULE_3__["Router"]])
+    ], CampaignIntelligenceCenterComponent);
+    return CampaignIntelligenceCenterComponent;
+}());
+
+
+
+/***/ }),
+
 /***/ "./src/app/marketing-view/components/marketing-view/date-format.ts":
 /*!*************************************************************************!*\
   !*** ./src/app/marketing-view/components/marketing-view/date-format.ts ***!
@@ -7391,7 +7559,7 @@ var DateFormat = /** @class */ (function (_super) {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ".account-file-download{\n  margin-right: 15px !important;\n  margin-top: -4px !important;\n}\n\n/* .filter-label{\n  color: #fff;\n  margin-right: 10px;\n} */\n\n/* The filter-label */\n\n.filter-label {\n  /* display: block; */\n  position: relative;\n  padding-left: 27px;\n  padding-right: 20px;\n  /* margin-bottom: 12px; */\n  cursor: pointer;\n  /* font-size: 22px; */\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  color: #fff;\n}\n\n/* Hide the browser's default checkbox */\n\n.filter-label input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  /* height: 0;\n  width: 0; */\n}\n\n/* Create a custom checkbox */\n\n.checkmark {\n  position: absolute;\n  top: 1px;\n  left: 0;\n  height: 17px;\n  width: 17px;\n  background-color: #eee;\n  border: 1px solid #d4d4d5;\n  border-radius: .21428571rem;\n}\n\n/* On mouse-over, add a grey background color */\n\n.filter-label:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n\n/* When the checkbox is checked, add a blue background */\n\n.filter-label input:checked ~ .checkmark {\n  background-color: #32b768;\n}\n\n/* Create the checkmark/indicator (hidden when not checked) */\n\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n\n/* Show the checkmark when checked */\n\n.filter-label input:checked ~ .checkmark:after {\n  display: block;\n}\n\n/* Style the checkmark/indicator */\n\n.filter-label .checkmark:after {\n  left: 5px;\n  top: 1px;\n  width: 5px;\n  height: 10px;\n  border: solid white;\n  border-width: 0 2px 2px 0;\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n}\n\n.filter-buttons{\n  /* border: 1px solid #c0c8dc !important;\n  color: #c0c8dc !important;\n  margin-bottom: 6px;\n  cursor: pointer;\n  display: inline-block !important;\n  min-height: 1em;\n  outline: 0;\n  text-transform: none;\n  text-shadow: none;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  will-change: '';\n  -webkit-tap-highlight-color: transparent;\n  transition: all .3s ease-in-out;\n  padding: 8px 20px !important;\n  font-size: 12px !important;\n  font-weight: 400 !important;\n  border-radius: 4px !important;\n  width: auto; */\n  margin-right: 10px;\n}\n\n.download-excel-icon{\n  float: right;\n  margin-right: 45px;\n  font-size: 21px;\n  cursor: pointer;\n  transform: none !important;\n  -webkit-transform: none !important;\n}\n\n.download-excel{\n  border: none;\n  background-color: transparent !important;\n  margin-right: 8px !important;\n  font-weight: 400;\n  cursor: pointer;\n  font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;\n  line-height: 1em;\n  font-size: 1rem !important;\n  /* margin-top: -6px; */\n  padding: 8px 7px;\n  color: #fff;\n  position: relative;\n}\n\n.disable-download{\n  color: #ffffff7a;\n  cursor: auto;\n  pointer-events: none;\n  border: 1px solid #ffffff7a !important;\n}\n\n.download-excel-button{\n  border-radius: 2px;\n  border: 1px solid rgba(255, 255, 255, 0.69);\n  padding: 8px;\n  margin-top: 0px;\n}\n\na.disabled {\n   pointer-events: none;\n   cursor: default;\n}\n\n.disable-download-img{\n  opacity:0.4;\n}\n\n.disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n\n.download-excel.loading.loadingcustom:before {\n  position: absolute;\n  content: '';\n  top: 0;\n  left: 0;\n  background: rgba(255, 255, 255, 0.43);\n  width: 100%;\n  height: 100%;\n  border-radius: .28571429rem;\n  z-index: 100;\n}\n\n.download-excel.loading.loadingcustom:after {\n    border-color: #9ca0be rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) !important;\n}\n\n.download-excel.no-segmentstyle.loading::before{\n    background: linear-gradient(to left, rgba(38, 45, 125, 0.82), rgba(92, 54, 141, 0.82)) !important;\n}\n\n.download-excel.loading:after{\n  border-color: #fff1f1 rgba(0,0,0,.25) rgba(0,0,0,.25) rgba(0,0,0,.25) !important;\n  position: absolute;\n  content: '';\n  top: 50%;\n  left: 50%;\n  margin: -13px 0 0 -13px;\n  width: 2em;\n  height: 2em;\n  -webkit-animation: segment-spin 0.6s linear;\n          animation: segment-spin 0.6s linear;\n  webkit-animation: segment-spin 0.6s linear;\n  border-radius: 500rem;\n  border-style: solid;\n  border-width: .2em;\n  box-shadow: 0 0 0 1px transparent;\n  visibility: visible;\n  z-index: 101;\n  -webkit-animation-iteration-count: infinite;\n          animation-iteration-count: infinite;\n  webkit-animation-iteration-count: infinite;\n}\n\n.export-contacts{\n  margin-top: 0px !important;\n}\n\n.disableChart{\n  pointer-events: none;\n  cursor: pointer;\n}\n\n.select-box-section{\n  padding-right: 0px !important;\n}\n\n.expandstyle{\n  max-height: 400px;\n  height: auto;\n}\n\n.propensity-chart-section{\n  padding-left: 15px;\n  text-align: center;\n  color: #fff;\n}\n\n.marketing-view-div{\n  margin-top: 60px;\n}\n\n.chart-select{\n  /* width: 45%; */\n  width: 100%;\n  margin-bottom: 10px;\n  /* margin-right: 15px; */\n}\n\n.radio-section{\n  margin-bottom: 0px;\n  width: 50%;\n  height: 100px;\n}\n\n.marketing-view-select>p {\n    height: 30px;\n}\n\n.hideRadio{\n  display: none;\n}\n\n.filter-page-filter{\n  margin-top: 0px !important;\n}\n\n.account-preview-section{\n  width: 96%;\n  overflow-x: scroll;\n  overflow-y: scroll;\n  height: 280px;\n  margin-top: 2%;\n  margin-left: 2%;\n}\n\n.back-button{\n  width: 100px;\n}\n\n.filter-div{\n  width: 100%;\n  padding: 10px;\n}\n\n.filter-title{\n  width: 94%;\n  float:left;\n  font-weight: 600;\n  color: #fff;\n}\n\n.disable-back{\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n.ui.modal{\n  margin-top: 20% !important;\n  margin-left: 13% !important;\n}\n\nmodal .modal{\n  top: 55%;\n  left: 50%;\n  -webkit-transform: translate(-50%, -50%);\n          transform: translate(-50%, -50%);\n  background-color: #fff;\n  width: 1200px;\n  height: 80%;\n  /* overflow: auto; */\n  overflow: hidden;\n  border-radius: 10px;\n}\n\n/********************checkbox********************/\n\n/* Hide the browser's default checkbox */\n\n/* The container */\n\n.container1 {\n  display: inline-block;\n  position: relative;\n  padding: 0 30px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n}\n\n/* Hide the browser's default checkbox */\n\n.container1 input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n\n/* Create a custom checkbox */\n\n.checkmark {\n  position: absolute;\n  top: 6px;\n  left: 0;\n  height: 15px;\n  width: 15px;\n  background-color: #eee;\n  border-radius: 50%;\n}\n\n/* On mouse-over, add a grey background color */\n\n.container1:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n\n/* When the checkbox is checked, add a blue background */\n\n.container1 input:checked ~ .checkmark {\n  background-color: #0e9853;\n}\n\n/* Create the checkmark/indicator (hidden when not checked) */\n\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n\n/* Show the checkmark when checked */\n\n.container1 input:checked ~ .checkmark:after {\n  display: block;\n}\n\n/* Style the checkmark/indicator */\n\n.container1 .checkmark:after {\n  left: 3px;\n  top: 3px;\n  width: 7px;\n  height: 7px;\n  border: solid white;\n  /* border-width: 0 3px 3px 0; */\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n  border-radius: 50%;\n  background-color: #fff;\n}\n\n.close{\n  right: 0px !important;\n  top: -10px !important;\n}\n\n.ui.table{\n  font-size: 10px !important;\n}\n\n.ui.pagination.menu{\n  margin-top: -11px;\n  margin-right: 40px !important;\n  font-size: 12px !important;\n}\n\n.expand-icon{\n  float: right;\n  margin-top: -5px;\n  -webkit-transform: rotate(40deg);\n  transform: rotate(40deg);\n  cursor: pointer;\n}\n\n.ui.progress{\n  background-color: #b2d8e0;\n}\n\n.legend-label{\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.account-touched-legend{\n  width: 10px;\n  height: 10px;\n  background-color: #535bad;\n  border-radius: 50%;\n  float: left;\n  margin-right: 10px;\n}\n\n.account-reached-legend{\n  width: 10px;\n  height: 10px;\n  background-color: #b2d8e0;\n  border-radius: 50%;\n  float: left;\n  margin-right: 10px;\n}\n\n.recommendation-modal-div{\n  /* top: 25% !important;\n  left: 30% !important; */\n  background-color: #fff;\n  width: 650px !important;\n  max-height: 40%;\n  overflow: auto !important;\n  border-radius: 10px;\n  padding-top: 15px;\n  height: auto !important;\n  font-size: 13px;\n}\n\n/***************************************************track form css***************************************/\n\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\n\nmat-datepicker-toggle.mat-datepicker-toggle{\n  width: 5%;\n  float: left;\n  margin-top: -11px;\n  margin-left: -28px;\n  color: #ffffff82 !important;\n}\n\nbutton.mat-icon-button{\n  color: #ffffff82 !important;\n  top: -13px !important;\n  left: -28px !important;\n}\n\n.track-form-title{\n  margin-bottom: 30px;\n}\n\n/**********************track form css******************/\n\n.track-form-div{\n  overflow: hidden;\n  width: 100%;\n}\n\n.disable-track-form, .disable-submit{\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n/******************css for stepper****************************/\n\n.nav-tabs {\n  position: relative;\n}\n\n.nav-tabs > li {\n  width: 25%;\n  position: relative;\n  float: left;\n  margin-bottom: -1px !important;\n  display: block;\n}\n\n.nav-tabs > li::after {\n  content: '';\n  position: absolute;\n  background: #f1f1f1;\n  display: block;\n  width: 100%;\n  height: 5px;\n  top: 11px;\n  left: 25%;\n  z-index: 1;\n}\n\n.nav-tabs > li.completed::after {\n  background: #34bc9b;\n}\n\n.nav-tabs > li:last-child::after {\n  background: transparent;\n}\n\n.nav-tabs > li.active:last-child.round-tab {\n    background: #34bc9b;\n}\n\n.nav-tabs > li.active:last-child.round-tab::after {\n    content: '✔';\n    color: #fff;\n    position: absolute;\n    left: 0;\n    right: 0;\n    margin: 0 auto;\n    top: 0;\n    display: block;\n}\n\n.nav-tabs [data-toggle='tab'] {\n    width: 25px;\n    height: 25px;\n    margin: 20px auto;\n    border-radius: 100%;\n    border: none;\n    padding: 0;\n    color: #f1f1f1;\n}\n\n.nav-tabs [data-toggle='tab']:hover {\n    background: transparent;\n    border: none;\n}\n\n.nav-tabs > .active > [data-toggle='tab'], .nav-tabs > .active > [data-toggle='tab']:hover, .nav-tabs > .active > [data-toggle='tab']:focus {\n    color: #34bc9b;\n    cursor: default;\n    border: none;\n}\n\n.tab-pane {\n    position: relative;\n    padding-top: 50px;\n}\n\n.round-tab {\n  width: 25px;\n  height: 25px;\n  line-height: 22px;\n  display: inline-block;\n  border-radius: 25px;\n  background: #fff;\n  border: 2px solid #34bc9b;\n  color: #34bc9b;\n  z-index: 2;\n  position: absolute;\n  left: 0;\n  text-align: center;\n  font-size: 14px;\n}\n\n.completed .round-tab{\n\tbackground: #34bc9b;\n\t&::after {\n\t\tcontent: '✔';\n\t\tcolor: #fff;\n\t\tposition: absolute;\n\t\tleft: 0;\n\t\tright: 0;\n\t\tmargin: 0 auto;\n\t\ttop: 0;\n\t\tdisplay: block;\n    }\n}\n\n.active .round-tab {\n    background: #fff;\n    border: 2px solid #34bc9b;\n}\n\n.active .round-tab:hover {\n    background: #fff;\n    border: 2px solid #34bc9b;\n}\n\n.active .round-tab::after {\n  display: none;\n}\n\n.disabled .round-tab {\n    background: #fff;\n    color: #f1f1f1;\n    border-color: #f1f1f1;\n}\n\n.disabled .round-tab:hover {\n        color: #4dd3b6;\n        border: 2px solid #a6dfd3;\n    }\n\n.disabled .round-tab::after {\n        display: none;\n    }\n"
+module.exports = ".account-file-download{\n  margin-right: 15px !important;\n  margin-top: -4px !important;\n}\n\n/* .filter-label{\n  color: #fff;\n  margin-right: 10px;\n} */\n\n/* The filter-label */\n\n.filter-label {\n  /* display: block; */\n  position: relative;\n  padding-left: 27px;\n  padding-right: 20px;\n  /* margin-bottom: 12px; */\n  cursor: pointer;\n  /* font-size: 22px; */\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  color: #fff;\n}\n\n/* Hide the browser's default checkbox */\n\n.filter-label input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  /* height: 0;\n  width: 0; */\n}\n\n/* Create a custom checkbox */\n\n.checkmark {\n  position: absolute;\n  top: 1px;\n  left: 0;\n  height: 17px;\n  width: 17px;\n  background-color: #eee;\n  border: 1px solid #d4d4d5;\n  border-radius: .21428571rem;\n}\n\n/* On mouse-over, add a grey background color */\n\n.filter-label:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n\n/* When the checkbox is checked, add a blue background */\n\n.filter-label input:checked ~ .checkmark {\n  background-color: #32b768;\n}\n\n/* Create the checkmark/indicator (hidden when not checked) */\n\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n\n/* Show the checkmark when checked */\n\n.filter-label input:checked ~ .checkmark:after {\n  display: block;\n}\n\n/* Style the checkmark/indicator */\n\n.filter-label .checkmark:after {\n  left: 5px;\n  top: 1px;\n  width: 5px;\n  height: 10px;\n  border: solid white;\n  border-width: 0 2px 2px 0;\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n}\n\n.filter-buttons{\n  /* border: 1px solid #c0c8dc !important;\n  color: #c0c8dc !important;\n  margin-bottom: 6px;\n  cursor: pointer;\n  display: inline-block !important;\n  min-height: 1em;\n  outline: 0;\n  text-transform: none;\n  text-shadow: none;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  will-change: '';\n  -webkit-tap-highlight-color: transparent;\n  transition: all .3s ease-in-out;\n  padding: 8px 20px !important;\n  font-size: 12px !important;\n  font-weight: 400 !important;\n  border-radius: 4px !important;\n  width: auto; */\n  margin-right: 10px;\n}\n\n.download-excel-icon{\n  float: right;\n  margin-right: 45px;\n  font-size: 21px;\n  cursor: pointer;\n  transform: none !important;\n  -webkit-transform: none !important;\n}\n\n.download-excel{\n  border: none;\n  background-color: transparent !important;\n  margin-right: 8px !important;\n  font-weight: 400;\n  cursor: pointer;\n  font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;\n  line-height: 1em;\n  font-size: 1rem !important;\n  /* margin-top: -6px; */\n  padding: 8px 7px;\n  color: #fff;\n  position: relative;\n}\n\n.disable-download{\n  color: #ffffff7a;\n  cursor: auto;\n  pointer-events: none;\n  border: 1px solid #ffffff7a !important;\n}\n\n.download-excel-button{\n  border-radius: 2px;\n  border: 1px solid rgba(255, 255, 255, 0.69);\n  padding: 8px;\n  margin-top: 0px;\n}\n\na.disabled {\n   pointer-events: none;\n   cursor: default;\n}\n\n.disable-download-img{\n  opacity:0.4;\n}\n\n.disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n\n.download-excel.loading.loadingcustom:before {\n  position: absolute;\n  content: '';\n  top: 0;\n  left: 0;\n  background: rgba(255, 255, 255, 0.43);\n  width: 100%;\n  height: 100%;\n  border-radius: .28571429rem;\n  z-index: 100;\n}\n\n.download-excel.loading.loadingcustom:after {\n    border-color: #9ca0be rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) !important;\n}\n\n.download-excel.no-segmentstyle.loading::before{\n    background: linear-gradient(to left, rgba(38, 45, 125, 0.82), rgba(92, 54, 141, 0.82)) !important;\n}\n\n.download-excel.loading:after{\n  border-color: #fff1f1 rgba(0,0,0,.25) rgba(0,0,0,.25) rgba(0,0,0,.25) !important;\n  position: absolute;\n  content: '';\n  top: 50%;\n  left: 50%;\n  margin: -13px 0 0 -13px;\n  width: 2em;\n  height: 2em;\n  -webkit-animation: segment-spin 0.6s linear;\n          animation: segment-spin 0.6s linear;\n  webkit-animation: segment-spin 0.6s linear;\n  border-radius: 500rem;\n  border-style: solid;\n  border-width: .2em;\n  box-shadow: 0 0 0 1px transparent;\n  visibility: visible;\n  z-index: 101;\n  -webkit-animation-iteration-count: infinite;\n          animation-iteration-count: infinite;\n  webkit-animation-iteration-count: infinite;\n}\n\n.export-contacts{\n  margin-top: 0px !important;\n}\n\n.disableChart{\n  pointer-events: none;\n  cursor: pointer;\n}\n\n.select-box-section{\n  padding-right: 0px !important;\n}\n\n.expandstyle{\n  max-height: 400px;\n  height: auto;\n}\n\n.propensity-chart-section{\n  padding-left: 15px;\n  text-align: center;\n  color: #fff;\n}\n\n.marketing-view-div{\n  margin-top: 60px;\n}\n\n.chart-select{\n  /* width: 45%; */\n  width: 100%;\n  margin-bottom: 10px;\n  /* margin-right: 15px; */\n}\n\n.radio-section{\n  margin-bottom: 0px;\n  width: 50%;\n  height: 100px;\n}\n\n.marketing-view-select>p {\n    height: 30px;\n}\n\n.hideRadio{\n  display: none;\n}\n\n.filter-page-filter{\n  margin-top: 0px !important;\n}\n\n.account-preview-section{\n  width: 96%;\n  overflow-x: scroll;\n  overflow-y: scroll;\n  height: 280px;\n  margin-top: 2%;\n  margin-left: 2%;\n}\n\n.back-button{\n  width: 100px;\n}\n\n.filter-div{\n  width: 100%;\n  padding: 10px;\n}\n\n.filter-title{\n  width: 94%;\n  float:left;\n  font-weight: 600;\n  color: #fff;\n}\n\n.disable-back{\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n.disable-back-div{\n  cursor: not-allowed;\n  display: inline-block;\n  position: relative;\n}\n\n/****************************start css for tooltip on hover for next button******************************/\n\n.disable-back-div .tooltiptext {\n  visibility: hidden;\n  width: 320px;\n  background-color: #49494e;\n  color: #fff;\n  text-align: center;\n  border-radius: 6px;\n  padding: 2px;\n\n  /* Position the tooltip */\n  position: absolute;\n  z-index: 1;\n}\n\n.disable-back-div:hover .tooltiptext {\n  visibility: visible;\n}\n\n/****************************end css for tooltip on hover for next button******************************/\n\n.ui.modal{\n  margin-top: 20% !important;\n  margin-left: 13% !important;\n}\n\nmodal .modal{\n  top: 55%;\n  left: 50%;\n  -webkit-transform: translate(-50%, -50%);\n          transform: translate(-50%, -50%);\n  background-color: #fff;\n  width: 1200px;\n  height: 80%;\n  /* overflow: auto; */\n  overflow: hidden;\n  border-radius: 10px;\n}\n\n/********************checkbox********************/\n\n/* Hide the browser's default checkbox */\n\n/* The container */\n\n.container1 {\n  display: inline-block;\n  position: relative;\n  padding: 0 30px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n}\n\n/* Hide the browser's default checkbox */\n\n.container1 input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n\n/* Create a custom checkbox */\n\n.checkmark {\n  position: absolute;\n  top: 6px;\n  left: 0;\n  height: 15px;\n  width: 15px;\n  background-color: #eee;\n  border-radius: 50%;\n}\n\n/* On mouse-over, add a grey background color */\n\n.container1:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n\n/* When the checkbox is checked, add a blue background */\n\n.container1 input:checked ~ .checkmark {\n  background-color: #0e9853;\n}\n\n/* Create the checkmark/indicator (hidden when not checked) */\n\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n\n/* Show the checkmark when checked */\n\n.container1 input:checked ~ .checkmark:after {\n  display: block;\n}\n\n/* Style the checkmark/indicator */\n\n.container1 .checkmark:after {\n  left: 3px;\n  top: 3px;\n  width: 7px;\n  height: 7px;\n  border: solid white;\n  /* border-width: 0 3px 3px 0; */\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n  border-radius: 50%;\n  background-color: #fff;\n}\n\n.close{\n  right: 0px !important;\n  top: -10px !important;\n}\n\n.ui.table{\n  font-size: 10px !important;\n}\n\n.ui.pagination.menu{\n  margin-top: -11px;\n  margin-right: 40px !important;\n  font-size: 12px !important;\n}\n\n.expand-icon{\n  float: right;\n  margin-top: -5px;\n  -webkit-transform: rotate(40deg);\n  transform: rotate(40deg);\n  cursor: pointer;\n}\n\n.ui.progress{\n  background-color: #b2d8e0;\n}\n\n.legend-label{\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.account-touched-legend{\n  width: 10px;\n  height: 10px;\n  background-color: #535bad;\n  border-radius: 50%;\n  float: left;\n  margin-right: 10px;\n}\n\n.account-reached-legend{\n  width: 10px;\n  height: 10px;\n  background-color: #b2d8e0;\n  border-radius: 50%;\n  float: left;\n  margin-right: 10px;\n}\n\n.recommendation-modal-div{\n  /* top: 25% !important;\n  left: 30% !important; */\n  background-color: #fff;\n  width: 650px !important;\n  max-height: 40%;\n  overflow: auto !important;\n  border-radius: 10px;\n  padding-top: 15px;\n  height: auto !important;\n  font-size: 13px;\n}\n\n/***************************************************track form css***************************************/\n\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\n\nmat-datepicker-toggle.mat-datepicker-toggle{\n  width: 5%;\n  float: left;\n  margin-top: -11px;\n  margin-left: -28px;\n  color: #ffffff82 !important;\n}\n\nbutton.mat-icon-button{\n  color: #ffffff82 !important;\n  top: -13px !important;\n  left: -28px !important;\n}\n\n.track-form-title{\n  margin-bottom: 30px;\n}\n\n/**********************track form css******************/\n\n.track-form-div{\n  overflow: hidden;\n  width: 100%;\n}\n\n.disable-track-form, .disable-submit{\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n.bar-chart-heading{\n  text-align: center;\n}\n\n.count-div{\n  width: 48%;\n  float: left;\n  margin-right: 25px;\n}\n\n.read-more-label{\n  color:#fff;\n  font-size:13px;\n}\n\n.hottip-list{\n  /* padding: 6px; */\n}\n\n.main-hottip-list li{\n  /* padding-left: 20px; */\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.hottip-list-div{\n  width: 48%;\n  float: left;\n  margin-top: 0px;\n}\n\n/******************css for stepper****************************/\n\n.nav-tabs {\n  position: relative;\n}\n\n.nav-tabs > li {\n  width: 25%;\n  position: relative;\n  float: left;\n  margin-bottom: -1px !important;\n  display: block;\n}\n\n.nav-tabs > li::after {\n  content: '';\n  position: absolute;\n  background: #f1f1f1;\n  display: block;\n  width: 75%;\n  height: 2px;\n  top: 11px;\n  left: 25%;\n  z-index: 1;\n}\n\n.nav-tabs > li.completed::after {\n  background: #35a647;\n}\n\n.nav-tabs > li:last-child::after {\n  background: transparent;\n}\n\n.nav-tabs > li.active:last-child.round-tab {\n    background: #35a647;\n}\n\n.nav-tabs > li.active:last-child.round-tab::after {\n    content: '✔';\n    color: #fff;\n    position: absolute;\n    left: 0;\n    right: 0;\n    margin: 0 auto;\n    top: 0;\n    display: block;\n}\n\n.nav-tabs [data-toggle='tab'] {\n    width: 25px;\n    height: 25px;\n    margin: 20px auto;\n    border-radius: 100%;\n    border: none;\n    padding: 0;\n    color: #f1f1f1;\n}\n\n.nav-tabs [data-toggle='tab']:hover {\n    background: transparent;\n    border: none;\n}\n\n.nav-tabs > .active > [data-toggle='tab'], .nav-tabs > .active > [data-toggle='tab']:hover, .nav-tabs > .active > [data-toggle='tab']:focus {\n    color: #35a647;\n    cursor: default;\n    border: none;\n}\n\n.tab-pane {\n    position: relative;\n    padding-top: 50px;\n}\n\n.round-tab {\n  width: 25px;\n  height: 25px;\n  line-height: 22px;\n  display: inline-block;\n  border-radius: 25px;\n  background: #fff;\n  border: 2px solid #35a647;\n  color: #35a647;\n  z-index: 2;\n  position: absolute;\n  left: 0;\n  text-align: center;\n  font-size: 14px;\n  pointer-events: none;\n}\n\n.completed .round-tab{\n\tbackground: #35a647;\n\t&::after {\n\t\tcontent: '✔';\n\t\tcolor: #fff;\n\t\tposition: absolute;\n\t\tleft: 0;\n\t\tright: 0;\n\t\tmargin: 0 auto;\n\t\ttop: 0;\n\t\tdisplay: block;\n    }\n}\n\n.active .round-tab {\n    background: #35a647;\n    border: 2px solid #35a647;\n    color: #fff;\n}\n\n.active .round-tab:hover {\n    background: #35a647;\n    border: 2px solid #35a647;\n}\n\n.active .round-tab::after {\n  display: none;\n}\n\n.disabled .round-tab {\n    background: transparent;\n    color: #f1f1f1;\n    border-color: #f1f1f1;\n}\n\n.disabled .round-tab:hover {\n        color: #4dd3b6;\n        border: 2px solid #a6dfd3;\n    }\n\n.disabled .round-tab::after {\n        display: none;\n    }\n"
 
 /***/ }),
 
@@ -7402,7 +7570,7 @@ module.exports = ".account-file-download{\n  margin-right: 15px !important;\n  m
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100 marketing-view-div\"  [style.padding-top.px]=\"headSpace\">\n\n  <div class=\"ui doubling stackable grid container\" id=\"container\" *ngIf=\"insights.length\">\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\" style=\"margin-bottom: -35px !important;cursor: pointer;\" (click)=\"openRecommendations();\">\n      <div class=\"pull-right\">\n        <div class=\"fix-step-text\">Recommendation</div>\n      </div>\n      <div class=\"pull-right text-center\" style=\"width: 32px;padding-top: 3px\">\n        <img [src]=\"starpath\"  alt=\"\">\n      </div>\n    </div>\n    <div class=\"ten wide computer ten wide tablet sixteen wide mobile column\">\n    </div>\n  </div>\n\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\">\n\n      <!-----------------------------------------start div for steper--------------------------------->\n      <!-- <mat-horizontal-stepper labelPosition=\"bottom\" #stepper>\n        <mat-step>\n          <ng-template matStepLabel>Fill out your name</ng-template>\n          <div>\n              <button mat-button matStepperPrevious>Back</button>\n              <button mat-button matStepperNext>Next</button>\n          </div>\n        </mat-step>\n        <mat-step>\n          <ng-template matStepLabel>Fill out your address</ng-template>\n          <div>\n              <button mat-button matStepperPrevious>Back</button>\n              <button mat-button matStepperNext>Next</button>\n          </div>\n        </mat-step>\n        <mat-step>\n          <ng-template matStepLabel>Done</ng-template>\n          <div>\n            <button mat-button matStepperPrevious>Back</button>\n            <button mat-button (click)=\"stepper.reset()\">Reset</button>\n        </div>\n        </mat-step>\n    </mat-horizontal-stepper> -->\n\n    <!-- <div class=\"stepper\">\n      <ul class=\"nav nav-tabs\" role=\"tablist\">\n        <li role=\"presentation\" class=\"active\">\n          <a class=\"persistant-disabled\" href=\"#stepper-step-1\" data-toggle=\"tab\" aria-controls=\"stepper-step-1\" role=\"tab\" title=\"Step 1\">\n            <span class=\"round-tab\">1</span>\n          </a>\n        </li>\n        <li role=\"presentation\" class=\"disabled\">\n          <a class=\"persistant-disabled\" href=\"#stepper-step-2\" data-toggle=\"tab\" aria-controls=\"stepper-step-2\" role=\"tab\" title=\"Step 2\">\n            <span class=\"round-tab\">2</span>\n          </a>\n        </li>\n        <li role=\"presentation\" class=\"disabled\">\n          <a class=\"persistant-disabled\" href=\"#stepper-step-3\" data-toggle=\"tab\" aria-controls=\"stepper-step-3\" role=\"tab\" title=\"Step 3\">\n            <span class=\"round-tab\">3</span>\n          </a>\n        </li>\n        <li role=\"presentation\" class=\"disabled\">\n          <a class=\"persistant-disabled\" href=\"#stepper-step-4\" data-toggle=\"tab\" aria-controls=\"stepper-step-4\" role=\"tab\" title=\"Complete\">\n            <span class=\"round-tab\">4</span>\n          </a>\n        </li>\n      </ul>\n      <form role=\"form\">\n        <div class=\"tab-content\">\n          <div class=\"tab-pane fade in active\" role=\"tabpanel\" id=\"stepper-step-1\">\n            <h3 class=\"h2\">1. Select Payment Type</h3>\n            <p>This is step 1</p>\n            <ul class=\"list-inline pull-right\">\n              <li>\n                <a class=\"btn btn-primary next-step\">Next</a>\n              </li>\n            </ul>\n          </div>\n          <div class=\"tab-pane fade\" role=\"tabpanel\" id=\"stepper-step-2\">\n            <h3 class=\"h2\">2. Enter Payment Information</h3>\n            <p>This is step 2</p>\n            <ul class=\"list-inline pull-right\">\n              <li>\n                <a class=\"btn btn-default prev-step\">Back</a>\n              </li>\n              <li>\n                <a class=\"btn btn-primary next-step\">Next</a>\n              </li>\n            </ul>\n          </div>\n          <div class=\"tab-pane fade\" role=\"tabpanel\" id=\"stepper-step-3\">\n            <h3 class=\"hs\">3. Review and Submit Payment</h3>\n            <p>This is step 3</p>\n            <ul class=\"list-inline pull-right\">\n              <li>\n                <a class=\"btn btn-default prev-step\">Back</a>\n              </li>\n              <li>\n                <a class=\"btn btn-default cancel-stepper\">Cancel Payment</a>\n              </li>\n              <li>\n                <a class=\"btn btn-primary next-step\">Submit Payment</a>\n              </li>\n            </ul>\n          </div>\n          <div class=\"tab-pane fade\" role=\"tabpanel\" id=\"stepper-step-4\">\n            <h3>4. All done!</h3>\n            <p>You have successfully completed all steps.</p>\n          </div>\n        </div>\n      </form>\n    </div> -->\n\n\n      <!-----------------------------------------end div for steper--------------------------------->\n\n      <!----------------------------filter div starts for other sections------------------------------>\n      <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\" [ngClass]=\"{'loading': showMarketingLoader || common.accountsTableLoader}\" *ngIf=\"section != 'track'\">\n\n        <div class=\"filter-div\">\n          <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goBack()\" [ngClass]=\"{'disable-back': (stepCount == 0)}\">Back</div>\n          <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goNext()\" [ngClass]=\"{'disable-back':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}\">Next</div>\n        </div>\n\n        <div class=\"pull-left filter-div\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\" *ngFor=\"let sectionItem of filterSection; let parentIndex = index;\">\n\n          <div class=\"filter-title\">{{sectionItem.heading}}</div>\n\n          <div *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': disableFilters}\">\n            <div class=\"chart-select pull-left relative select-box-section\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\" *ngIf=\"sectionItem.filter_keys.indexOf(filters) != -1\">\n\n                <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                  [virtualScroll]=\"true\"\n                  [(ngModel)]=\"(section == 'tactics' && isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]\"\n                  [multiple]=\"(section == 'tactics') ? false : true\"\n                  [hideSelected]=true\n                  placeholder=\"{{filters | removeUnderscore  }}\"\n                  (change)=\"changedMainValue($event, filters, i, parentIndex)\" style=\"cursor: pointer\">\n                  <!---tooltip------->\n                  <ng-template ng-option-tmp let-item=\"item\">\n                    <div title=\"{{item}}\">{{item}}</div>\n                  </ng-template>\n                </ng-select>\n\n              </div>\n            </div>\n            <!-------------------------yes/no filters---------------------------------------------------->\n\n          <div class=\" pull-left radio-section\" *ngFor=\"let button of buttonList; let buttonIndex = index;\" [ngClass]=\"{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}\">\n              <div class=\"W-100 color-fff-imp marketing-view-select\">\n                <p *ngIf=\"section != 'campaigns'\">{{button | removeUnderscore | titlecase}}</p>\n                <label class=\"container1\" *ngFor=\"let buttonVal of buttonsObj[button]\">{{buttonVal}}\n                  <input type=\"checkbox\" [(ngModel)]=\"checkedButton[button][buttonVal]\" (change)=\"checkedRadio($event, button, buttonVal, parentIndex)\">\n                  <span class=\"checkmark\"></span>\n                </label>\n              </div>\n\n          </div>\n        </div>\n\n    <!-------------------------------------------Div for clear filter----------------------------------->\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    <!----------------------------filter div ends for other sections------------------------------>\n\n    <!----------------------------filter div starts for track section------------------------------>\n\n    <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\" style=\"overflow: hidden;\" [ngClass]=\"{'loading': showMarketingLoader || common.accountsTableLoader}\" *ngIf=\"section == 'track'\">\n\n      <div class=\"filter-div\">\n        <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goBack()\">Back</div>\n        <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goHome()\">Done</div>\n      </div>\n\n      <div class=\"pull-left filter-div\">\n\n        <div class=\"filter-title\">Do you want to track performance of this <br>campaign ?</div>\n\n          <!-------------------------yes/no filters---------------------------------------------------->\n\n        <div class=\" pull-left radio-section\" style=\"height: 60px;\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <label class=\"container1\">Yes\n                <input type=\"checkbox\" [(ngModel)]=\"trackCampain['yes']\" (click)=\"sendTrackingStatus($event, 'yes')\">\n                <span class=\"checkmark\"></span>\n              </label>\n              <label class=\"container1\">No\n                <input type=\"checkbox\" [(ngModel)]=\"trackCampain['no']\" (click)=\"sendTrackingStatus($event, 'no')\">\n                <span class=\"checkmark\"></span>\n              </label>\n            </div>\n\n        </div>\n\n        <!-------------------------------------form----------------------------------------------->\n        <div class=\"track-form-div\" [ngClass]=\"{'disable-track-form': (trackCampain['no'] || !trackCampain['yes'])}\">\n          <div class=\"filter-title track-form-title\">Please fill the details to start tracking</div>\n          <div class=\"pull-left radio-section input-div\" style=\"height: 60px;\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <input matInput placeholder=\"Compaign Name\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" [(ngModel)]=\"campaignName\">\n            </div>\n          </div>\n\n          <div class=\"pull-left radio-section input-div\" style=\"height: 60px;\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <input matInput placeholder=\"Campaign ID\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" [(ngModel)]=\"trackCampaignId\">\n            </div>\n          </div>\n\n          <div class=\"pull-left radio-section input-div\" style=\"height: 60px;\">\n\n              <div class=\"W-100 color-fff-imp marketing-view-select\">\n                <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"Start Date\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" readonly [(ngModel)]=\"startDate\" [max]=\"endDate\">\n                <mat-datepicker-toggle matSuffix [for]=\"fromPicker\"></mat-datepicker-toggle>\n                <mat-datepicker #fromPicker></mat-datepicker>\n              </div>\n\n          </div>\n\n          <div class=\"pull-left radio-section input-div\" style=\"height: 60px;\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <input matInput [matDatepicker]=\"toPicker\" placeholder=\"End Date\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:90%;float:left\" readonly [(ngModel)]=\"endDate\" [min]=\"startDate\">\n              <mat-datepicker-toggle matSuffix [for]=\"toPicker\"></mat-datepicker-toggle>\n              <mat-datepicker #toPicker></mat-datepicker>\n            </div>\n          </div>\n\n          <div class=\"pull-left\">\n            <div class=\"ui button headCustomBtn pull-right export-contacts\" (click)=\"sendTrackingCallRequest()\" [ngClass]=\"{'disable-submit': (campaignName == '' || trackCampaignId == '' || startDate == '' || endDate == '')}\">Track Performance</div>\n          </div>\n        </div>\n        <!------------------------------------------end form----------------------------------------------------------->\n      </div>\n\n  <!-------------------------------------------Div for clear filter----------------------------------->\n      <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n        <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n          <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n        </button>\n      </div>\n    </div>\n\n    <!----------------------------filter div ends for track section------------------------------>\n\n\n\n    </div>\n\n    <!-----------------------------Div for chart--------------------------------------->\n    <div class=\"ten wide computer ten wide tablet sixteen wide mobile column\" style=\"padding-top: 1rem;\" *ngIf=\"section != 'track'\">\n\n      <!-----------------------------Start Div for count--------------------------------------->\n      <div class=\"ui segment in dark-blue-bg\" style=\"width: 50%;\" [ngClass]=\"{'loading': (showCount || showMarketingLoader || common.accountsTableLoader)}\">\n        <div class=\"ui two column grid m-0 stat-padd\">\n\n          <div class=\"column p-0 h-100\">\n            <div class=\"w-100 d-table h-100\">\n              <div class=\"d-table-cell w-100\">\n                <div class=\"d-table m-auto\">\n                  <div class=\"grading-list-head color-fff\">{{totalContacts}}</div>\n                  <div class=\"grading-list-subhead color-light-blue\">Total Contact</div>\n                </div>\n              </div>\n            </div>\n          </div>\n\n          <div class=\"column p-0 h-100\">\n            <div class=\"w-100 d-table h-100\">\n              <div class=\"d-table-cell w-100\">\n                <div class=\"d-table m-auto\">\n                  <div class=\"grading-list-head color-fff\">{{totalContactAccounts}}</div>\n                  <div class=\"grading-list-subhead color-light-blue\">Total Account</div>\n                </div>\n              </div>\n            </div>\n          </div>\n\n        </div>\n      </div>\n      <!-----------------------------End Div for count--------------------------------------->\n\n      <!-- start div for chart -->\n        <div class=\"ui segment in dark-blue-bg segment-mt relative segment-min-ht\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\" style=\"z-index: 1;\" *ngIf=\"showChart\">\n\n          <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showMarketingLoader && exportLoaderText\">{{exportLoaderText}}</div>\n\n          <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n              <div class=\"card-header color-fff head-common-padd\" style=\"padding-bottom: 10px;\">\n                <span>{{tableHeader}}</span>\n                <div class=\"ui button headCustomBtn pull-right export-contacts\" [ngClass]=\"{'disable-download': showCount}\" (click)=\"exportContacts()\" *ngIf=\"tableHeader\">Export Accounts</div>\n              </div>\n              <div class=\"propensity-chart-section\" [ngClass]=\"{'disableChart': showCount}\">\n                  <!----------start div for track----------------->\n                  <div *ngIf=\"!tableHeader\">\n                    <div>You can download the following export details</div>\n                    <div style=\"overflow: hidden;justify-content: center;display: flex;\">\n                      <div class=\"ui button headCustomBtn pull-left\">Export Contact</div>\n                      <div class=\"ui button headCustomBtn pull-left\">Export Account</div>\n                    </div>\n                  </div>\n                  <!----------end div for track----------------->\n\n                  <!----------start div for propensity----------------->\n                  <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\" *ngIf=\"tableHeader\"></app-propensity-chart>\n                  <!----------end div for propensity----------------->\n              </div>\n\n          </div>\n        </div>\n      <!-- end div for chart -->\n\n      <!-- start div for top contacts table table -->\n      <div class=\"ui segment in segment-mt relative segment-min-ht\" [ngClass]=\"{loading: showTableLoader}\" style=\"z-index: 1;\" *ngIf=\"showAccountsTable\">\n\n        <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"exportLoaderText\">{{exportLoaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n          <div class=\"card-header head-common-padd\" style=\"padding-bottom: 10px;\">\n            <span>{{tableHeader}}</span>\n\n            <i suiPopup popupText=\"Expand\" popupPlacement=\"left\" class=\"arrows alternate vertical icon expand-icon\" (click)=\"expandView()\" *ngIf=\"showExpand\"></i>\n\n            <i suiPopup popupText=\"Download\" popupPlacement=\"left\" class=\"arrow alternate circle down outline icon download-excel-icon\" (click)=\"downloadExcel()\" style=\"margin-right: 25px;\" *ngIf=\"showDownload\"></i>\n\n            <div class=\"ui pagination menu pull-right\" *ngIf=\"paginationArray.length\">\n              <a class=\"item\" (click)=\"setPagination('prev')\" [ngStyle]=\"(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret left icon\" [ngStyle]=\"(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n              <a *ngFor=\"let item of paginationArray; let pointIndex=index\" class=\"{{item.class}}\" (click)=\"changePage(item, pointIndex)\">{{item.name}}</a>\n\n              <a class=\"item\" (click)=\"setPagination('next')\" [ngStyle]=\"(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret right icon\" [ngStyle]=\"(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n            </div>\n\n          </div>\n          <div class=\"\" style=\"overflow: auto;height: 400px;\">\n            <table class=\"ui celled table\">\n              <thead>\n                <tr>\n                  <th *ngFor=\"let heading of headings\">\n                    <h5>{{heading | removeUnderscore}}</h5>\n                  </th>\n                </tr>\n              </thead>\n              <tbody>\n                <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                  <td *ngFor=\"let heading of headings\" >\n                    {{item1[heading]}}\n                  </td>\n                </tr>\n\n              </tbody>\n            </table>\n\n          </div>\n\n        </div>\n      </div>\n      <!-- end div for top contacts table table -->\n\n      <!-- start div for tactics -->\n      <div class=\"ui segment in segment-mt relative segment-min-ht\" [ngClass]=\"{loading: showTacticLoader}\" style=\"z-index: 1;\" *ngIf=\"showTactic\">\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n          <div class=\"card-header head-common-padd\" style=\"padding-bottom: 10px;\">\n            <span>Tactic Success Rate</span>\n          </div>\n          <div class=\"ui\" style=\"overflow: auto;max-height: 400px;\">\n            <div *ngFor=\"let item of headings; let pointIndex=index\" style=\"width: 100%; overflow: hidden;\">\n              <div style=\"width: 25%; float: left;font-size: 12px;text-align: right;padding-right: 10px;font-weight: 600;\">{{item}}</div>\n              <sui-progress [value]=\"tacticsData[item]['touched_percent']\" [maximum]=\"100\" style=\"width: 70%; float: left;opacity: 1;margin: 0 0 10px !important;\" class=\"tactic-bar\" [ngClass] = \"(tacticsData[item]['touched_percent'] > 0) ? 'active blue' : 'inactive'\">\n              </sui-progress>\n            </div>\n\n            <!-----------------------------legends start------------------------>\n            <div class=\"ui tiny horizontal list\" style=\"float: right;margin-top: 0px;margin-right: 40px;\">\n\n              <div class=\"item\">\n                <div class=\"content\">\n                  <div class=\"legend-label\">\n                    <div class=\"account-touched-legend\"></div>\n                    Accounts Touched\n                  </div>\n                </div>\n              </div>\n\n              <div class=\"item\">\n                <div class=\"content\">\n                  <div class=\"legend-label\">\n                    <div class=\"account-reached-legend\"></div>\n                    Accounts Reached left to touch\n                  </div>\n                </div>\n              </div>\n\n            </div>\n            <!-----------------------------legends end------------------------>\n\n          </div>\n\n        </div>\n      </div>\n      <!-- end div for tactics -->\n\n      <!-- start div for modal table -->\n        <modal id=\"custom-modal-1\">\n          <div class=\"modal\">\n            <div class=\"ui segment in segment-mt relative segment-min-ht\" [ngClass]=\"{loading: showTableLoader}\" style=\"z-index: 1;height: 100%;width: 100%;padding: 1em 1em;border: none; margin-top: 0px !important;\">\n\n              <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"exportLoaderText\">{{exportLoaderText}}</div>\n\n              <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n                <div class=\"card-header head-common-padd\" style=\"padding-bottom: 10px;\">\n                  <span>Account Preview</span>\n\n                  <i suiPopup popupText=\"Download\" popupPlacement=\"left\" class=\"arrow alternate circle down outline icon download-excel-icon\" (click)=\"downloadExcel()\"></i>\n\n                  <div class=\"ui pagination menu pull-right\" *ngIf=\"paginationArray.length\">\n                    <a class=\"item\" (click)=\"setPagination('prev')\" [ngStyle]=\"(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret left icon\" [ngStyle]=\"(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                    <a *ngFor=\"let item of paginationArray; let pointIndex=index\" class=\"{{item.class}}\" (click)=\"changePage(item, pointIndex)\">{{item.name}}</a>\n\n                    <a class=\"item\" (click)=\"setPagination('next')\" [ngStyle]=\"(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret right icon\" [ngStyle]=\"(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                  </div>\n\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" (click)=\"closeModal($event);\" style=\"right: 18px;\">&times;</div>\n\n                </div>\n                <div class=\"\" style=\"overflow: auto;height: 90%;\">\n                  <table class=\"ui celled table\">\n                    <thead>\n                      <tr>\n                        <th *ngFor=\"let heading of headings\">\n                          <h5>{{heading | removeUnderscore}}</h5>\n                        </th>\n                      </tr>\n                    </thead>\n                    <tbody>\n                      <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                        <td *ngFor=\"let heading of headings\" >\n                          {{item1[heading]}}\n                        </td>\n                      </tr>\n\n                    </tbody>\n                  </table>\n\n                </div>\n\n              </div>\n            </div>\n          </div>\n          <div class=\"modal-background\"></div>\n        </modal>\n      <!-- end div for modal table -->\n\n      <!----start div for recommendation modal----------->\n      <modal id=\"recommendation-modal\">\n        <div class=\"modal recommendation-modal-div\">\n          <div class=\"ui message\" style=\"box-shadow: none; border: none;\">\n            <div class=\"header\">\n              <img [src]=\"starpath\"  alt=\"\">\n              Recommendations\n              <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" (click)=\"closeRecommendationModal($event);\" style=\"right: 20px !important;top: 10px !important;padding: 7px;\">&times;</div>\n            </div>\n            <ul class=\"list\">\n              <li *ngFor=\"let item of insights; let pointIndex=index;\" style=\"margin-bottom: 5px !important;\">{{item}}</li>\n            </ul>\n            <button class=\"ui button\" (click)=\"closeRecommendationModal($event);\">\n              Okay\n            </button>\n          </div>\n        </div>\n        <div class=\"modal-background\"></div>\n      </modal>\n      <!----end div for recommendation modal------------->\n\n    </div>\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100 marketing-view-div\"  [style.padding-top.px]=\"headSpace\">\n\n  <!--------------------------------start old recommendation div--------------------------------------------------->\n  <!-- <div class=\"ui doubling stackable grid container\" id=\"container\" *ngIf=\"insights.length\">\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\" style=\"margin-bottom: -35px !important;cursor: pointer;\" (click)=\"openRecommendations();\">\n      <div class=\"pull-right\">\n        <div class=\"fix-step-text\">Recommendation</div>\n      </div>\n      <div class=\"pull-right text-center\" style=\"width: 32px;padding-top: 3px\">\n        <img [src]=\"starpath\"  alt=\"\">\n      </div>\n    </div>\n    <div class=\"ten wide computer ten wide tablet sixteen wide mobile column\">\n    </div>\n  </div> -->\n  <!--------------------------------end old recommendation div--------------------------------------------------->\n\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\">\n\n      <!----------------------------filter div starts for other sections------------------------------>\n      <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\" [ngClass]=\"{'loading': showMarketingLoader || common.accountsTableLoader}\" *ngIf=\"section != 'track'\">\n        <!-----------------------------------------start div for steper--------------------------------->\n        <div class=\"stepper\" style=\"overflow: hidden; height: 50px;\">\n          <ul class=\"nav nav-tabs\" role=\"tablist\">\n            <li role=\"presentation\" class=\"active\" [ngClass]=\"{'completed': stepCount >=  4}\">\n              <a class=\"persistant-disabled\" href=\"#stepper-step-1\" data-toggle=\"tab\" aria-controls=\"stepper-step-1\" role=\"tab\" title=\"Step 1\">\n                <span class=\"round-tab\">1</span>\n              </a>\n            </li>\n            <li role=\"presentation\" [ngClass]=\"{'completed': stepCount >=  5, 'disabled': stepCount < 4, 'active': stepCount >=  4}\">\n              <a class=\"persistant-disabled\" href=\"#stepper-step-2\" data-toggle=\"tab\" aria-controls=\"stepper-step-2\" role=\"tab\" title=\"Step 2\">\n                <span class=\"round-tab\">2</span>\n              </a>\n            </li>\n            <li role=\"presentation\" [ngClass]=\"{'completed': stepCount > 6, 'disabled': stepCount < 5, 'active': stepCount >=  5}\">\n              <a class=\"persistant-disabled\" href=\"#stepper-step-3\" data-toggle=\"tab\" aria-controls=\"stepper-step-3\" role=\"tab\" title=\"Step 3\">\n                <span class=\"round-tab\">3</span>\n              </a>\n            </li>\n            <li role=\"presentation\" [ngClass]=\"{'disabled': stepCount < 7, 'active': stepCount > 6}\">\n              <a class=\"persistant-disabled\" href=\"#stepper-step-4\" data-toggle=\"tab\" aria-controls=\"stepper-step-4\" role=\"tab\" title=\"Complete\">\n                <span class=\"round-tab\">4</span>\n              </a>\n            </li>\n          </ul>\n        </div>\n        <!-----------------------------------------end div for steper--------------------------------->\n\n        <div class=\"filter-div\">\n\n          <div [ngClass]=\"{'disable-back-div':(stepCount == 0)}\" style=\"float: left;margin-right: 10px;\">\n            <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goBack()\" [ngClass]=\"{'disable-back': (stepCount == 0)}\">Back</div>\n          </div>\n\n          <div [ngClass]=\"{'disable-back-div':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}\">\n            <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goNext()\" [ngClass]=\"{'disable-back':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}\">Next</div>\n            <span class=\"tooltiptext\" *ngIf=\"(!totalContacts)\">We don't have any contacts for your selection</span>\n          </div>\n\n        </div>\n\n        <div class=\"pull-left filter-div\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\" *ngFor=\"let sectionItem of filterSection; let parentIndex = index;\">\n\n          <div class=\"filter-title\">{{sectionItem.heading}}</div>\n\n          <div *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': disableFilters}\">\n            <div class=\"chart-select pull-left relative select-box-section\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\" *ngIf=\"sectionItem.filter_keys.indexOf(filters) != -1\">\n\n                <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                  [ngClass]=\"{'select-design': (section == 'tactics' && isArray(filterValueList[i]) && filterValueList[i][0].length) || (section == 'tactics' && filterValueList[i].length)}\"\n                  [virtualScroll]=\"true\"\n                  [(ngModel)]=\"(section == 'tactics' && isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]\"\n                  [multiple]=\"(section == 'tactics') ? false : true\"\n                  [hideSelected]=true\n                  placeholder=\"{{filters | removeUnderscore  }}\"\n                  (change)=\"changedMainValue($event, filters, i, parentIndex)\" style=\"cursor: pointer\">\n                  <!---tooltip------->\n                  <ng-template ng-option-tmp let-item=\"item\">\n                    <div title=\"{{item}}\">{{item}}</div>\n                  </ng-template>\n                </ng-select>\n\n              </div>\n            </div>\n            <!-------------------------yes/no filters---------------------------------------------------->\n\n          <div class=\" pull-left radio-section\" *ngFor=\"let button of buttonList; let buttonIndex = index;\" [ngClass]=\"{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}\">\n              <div class=\"W-100 color-fff-imp marketing-view-select\">\n                <p *ngIf=\"section != 'campaigns'\">{{button | removeUnderscore | titlecase}}</p>\n                <label class=\"container1\" *ngFor=\"let buttonVal of buttonsObj[button]\">{{buttonVal}}\n                  <input type=\"checkbox\" [(ngModel)]=\"checkedButton[button][buttonVal]\" (change)=\"checkedRadio($event, button, buttonVal, parentIndex)\">\n                  <span class=\"checkmark\"></span>\n                </label>\n              </div>\n\n          </div>\n        </div>\n\n    <!-------------------------------------------Div for clear filter----------------------------------->\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    <!----------------------------filter div ends for other sections------------------------------>\n\n    <!----------------------------filter div starts for track section------------------------------>\n\n    <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\" style=\"overflow: hidden;\" [ngClass]=\"{'loading': showMarketingLoader || common.accountsTableLoader}\" *ngIf=\"section == 'track'\">\n\n      <!-----------------------------------------start div for stepper for track--------------------------------->\n      <div class=\"stepper\" style=\"overflow: hidden; height: 50px;\">\n        <ul class=\"nav nav-tabs\" role=\"tablist\">\n          <li role=\"presentation\" class=\"active\" [ngClass]=\"{'completed': stepCount >=  4}\">\n            <a class=\"persistant-disabled\" href=\"#stepper-step-1\" data-toggle=\"tab\" aria-controls=\"stepper-step-1\" role=\"tab\" title=\"Step 1\">\n              <span class=\"round-tab\">1</span>\n            </a>\n          </li>\n          <li role=\"presentation\" [ngClass]=\"{'completed': stepCount >=  5, 'disabled': stepCount < 4, 'active': stepCount >=  4}\">\n            <a class=\"persistant-disabled\" href=\"#stepper-step-2\" data-toggle=\"tab\" aria-controls=\"stepper-step-2\" role=\"tab\" title=\"Step 2\">\n              <span class=\"round-tab\">2</span>\n            </a>\n          </li>\n          <li role=\"presentation\" [ngClass]=\"{'completed': stepCount >= 6, 'disabled': stepCount < 6, 'active': stepCount >= 5}\">\n            <a class=\"persistant-disabled\" href=\"#stepper-step-3\" data-toggle=\"tab\" aria-controls=\"stepper-step-3\" role=\"tab\" title=\"Step 3\">\n              <span class=\"round-tab\">3</span>\n            </a>\n          </li>\n          <li role=\"presentation\" [ngClass]=\"{'disabled': stepCount < 7, 'active': stepCount > 6}\">\n            <a class=\"persistant-disabled\" href=\"#stepper-step-4\" data-toggle=\"tab\" aria-controls=\"stepper-step-4\" role=\"tab\" title=\"Complete\">\n              <span class=\"round-tab\">4</span>\n            </a>\n          </li>\n        </ul>\n      </div>\n      <!-----------------------------------------end div for stepper for track--------------------------------->\n\n\n      <div class=\"filter-div\">\n        <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goBack()\">Back</div>\n        <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goHome()\">Done</div>\n      </div>\n\n      <div class=\"pull-left filter-div\">\n\n        <div class=\"filter-title\">Do you want to track performance of this <br>campaign ?</div>\n\n          <!-------------------------yes/no filters---------------------------------------------------->\n\n        <div class=\" pull-left radio-section\" style=\"height: 60px;\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <label class=\"container1\">Yes\n                <input type=\"checkbox\" [(ngModel)]=\"trackCampain['yes']\" (click)=\"sendTrackingStatus($event, 'yes')\">\n                <span class=\"checkmark\"></span>\n              </label>\n              <label class=\"container1\">No\n                <input type=\"checkbox\" [(ngModel)]=\"trackCampain['no']\" (click)=\"sendTrackingStatus($event, 'no')\">\n                <span class=\"checkmark\"></span>\n              </label>\n            </div>\n\n        </div>\n\n        <!-------------------------------------form----------------------------------------------->\n        <div class=\"track-form-div\" [ngClass]=\"{'disable-track-form': (trackCampain['no'] || !trackCampain['yes'])}\">\n          <div class=\"filter-title track-form-title\">Please fill the details to start tracking</div>\n          <div class=\"pull-left radio-section input-div\" style=\"height: 60px;\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <input matInput placeholder=\"Compaign Name\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" [(ngModel)]=\"campaignName\">\n            </div>\n          </div>\n\n          <div class=\"pull-left radio-section input-div\" style=\"height: 60px;\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <input matInput placeholder=\"Campaign ID\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" [(ngModel)]=\"trackCampaignId\">\n            </div>\n          </div>\n\n          <div class=\"pull-left radio-section input-div\" style=\"height: 60px;\">\n\n              <div class=\"W-100 color-fff-imp marketing-view-select\">\n                <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"Start Date\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" readonly [(ngModel)]=\"startDate\" [max]=\"endDate\">\n                <mat-datepicker-toggle matSuffix [for]=\"fromPicker\"></mat-datepicker-toggle>\n                <mat-datepicker #fromPicker></mat-datepicker>\n              </div>\n\n          </div>\n\n          <div class=\"pull-left radio-section input-div\" style=\"height: 60px;\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <input matInput [matDatepicker]=\"toPicker\" placeholder=\"End Date\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:90%;float:left\" readonly [(ngModel)]=\"endDate\" [min]=\"startDate\">\n              <mat-datepicker-toggle matSuffix [for]=\"toPicker\"></mat-datepicker-toggle>\n              <mat-datepicker #toPicker></mat-datepicker>\n            </div>\n          </div>\n\n          <div class=\"pull-left\">\n            <div class=\"ui button headCustomBtn pull-right export-contacts\" (click)=\"sendTrackingCallRequest()\" [ngClass]=\"{'disable-submit': (campaignName == '' || trackCampaignId == '' || startDate == '' || endDate == '')}\">Track Performance</div>\n          </div>\n        </div>\n        <!------------------------------------------end form----------------------------------------------------------->\n      </div>\n\n  <!-------------------------------------------Div for clear filter----------------------------------->\n      <div class=\"pull-left\" [ngClass]=\"{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}\">\n        <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n          <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n        </button>\n      </div>\n    </div>\n\n    <!----------------------------filter div ends for track section------------------------------>\n\n\n\n    </div>\n\n    <!-----------------------------Div for chart--------------------------------------->\n    <div class=\"ten wide computer ten wide tablet sixteen wide mobile column\" style=\"padding-top: 1rem;\" *ngIf=\"section != 'track'\">\n      <div style=\"width: 100%;overflow: hidden;\">\n        <!-----------------------------Start Div for count--------------------------------------->\n        <div class=\"ui segment in dark-blue-bg count-div\" [ngClass]=\"{'loading': (showCount || showMarketingLoader || common.accountsTableLoader)}\">\n          <div class=\"ui two column grid m-0 stat-padd\">\n\n            <div class=\"column p-0 h-100\">\n              <div class=\"w-100 d-table h-100\">\n                <div class=\"d-table-cell w-100\">\n                  <div class=\"d-table m-auto\">\n                    <div class=\"grading-list-head color-fff\">{{totalContacts}}</div>\n                    <div class=\"grading-list-subhead color-light-blue\">Total Contact</div>\n                  </div>\n                </div>\n              </div>\n            </div>\n\n            <div class=\"column p-0 h-100\">\n              <div class=\"w-100 d-table h-100\">\n                <div class=\"d-table-cell w-100\">\n                  <div class=\"d-table m-auto\">\n                    <div class=\"grading-list-head color-fff\">{{totalContactAccounts}}</div>\n                    <div class=\"grading-list-subhead color-light-blue\">Total Account</div>\n                  </div>\n                </div>\n              </div>\n            </div>\n\n          </div>\n        </div>\n        <!-----------------------------End Div for count--------------------------------------->\n\n        <!-----------------------------start Div for hottips--------------------------------------->\n        <div class=\"ui segment in dark-blue-bg hottip-list-div\" *ngIf=\"(hotTipsArr.length || topListArr.length || insights.length) && !showHottip\" style=\"padding-bottom: 15px !important;padding-top: 14px !important;cursor: pointer;\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\" (click)=\"showHottipDiv();\">\n\n          <div class=\"pull-left w-100\">\n            <div class=\"header color-fff\">Insights</div>\n              <div class=\"w-100 hottip-list main-hottip-list\">\n                  <ul class=\"ui list color-fff list-white-dot\" style=\"overflow-y: auto;height: 25px;margin: 0;\">\n                      <li class=\"read-more-label\" *ngIf=\"hotTipsArr.length\">{{hotTipsArr[0]}}</li>\n                      <li class=\"read-more-label\" *ngIf=\"insights.length\">{{insights[0]}}</li>\n                  </ul>\n                  <div class=\"arrow forexpamd-bottom-left white pointer\" style=\"overflow: hidden;\">\n                    <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"13\" viewBox=\"0 0 18 13\" style=\"float: right;\">\n                    <defs>\n                        <style>\n                        .cls-1 {\n                            fill: #4c4c4c;\n                            fill-rule: evenodd;\n                        }\n                        </style>\n                    </defs>\n                    <path id=\"Forma_1_copy_15\" data-name=\"Forma 1 copy 15\" class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\" />\n                    </svg>\n                </div>\n              </div>\n          </div>\n        </div>\n        <!-----------------------------end Div for hottips--------------------------------------->\n\n        <!----------------start div for product list----------------------------------------------->\n        <div class=\"ui segment in dark-blue-bg hottip-list-div\" *ngIf=\"showHottip\" style=\"width: 100%;\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\">\n          <div class=\"close pointer color-fff absolute top-right-0\" style=\"right: 15px !important;color: #fff;top: 5px!important;\" (click)=\"hideHottipDiv()\">&times;</div>\n\n          <div class=\"pull-left tip-icon text-center\" *ngIf=\"hotTipsArr.length || insights.length\">\n            <img [src]=\"starpath\"  alt=\"\">\n          </div>\n\n          <!-----------------------start div for detail hottip list---------------------------------->\n          <div class=\"pull-left tip-icon\" style=\"width: calc(100% - 38px);\" *ngIf=\"hotTipsArr.length\">\n              <div class=\"fix-step-text\">Hot tip</div>\n              <div class=\"w-100 hottip-list\">\n                  <ul class=\"ui list custom-tooltiplist\">\n                      <li *ngFor=\"let insight of hotTipsArr\" class=\"read-more-label\">{{insight}}</li>\n                  </ul>\n              </div>\n          </div>\n          <!-----------------------end div for detail hottip list---------------------------------->\n\n          <!-----------------------start div for detail recommendation list---------------------------------->\n          <div class=\"pull-left tip-icon\" style=\"width: calc(100% - 38px);\" *ngIf=\"insights.length\">\n              <div class=\"fix-step-text\">Hot tip</div>\n              <div class=\"w-100 hottip-list\">\n                  <ul class=\"ui list custom-tooltiplist\">\n                      <li *ngFor=\"let insight of insights\" class=\"read-more-label\">{{insight}}</li>\n                  </ul>\n              </div>\n          </div>\n          <!-----------------------end div for detail recommendation list---------------------------------->\n\n          <!-----------------------start div for detail product list---------------------------------->\n          <div class=\"ui doubling stackable grid container\" *ngIf=\"topListArr.length\">\n\n            <div class=\"eight wide computer eight wide tablet sixteen wide mobile column\" *ngFor=\"let item of topListArr\">\n              <div class=\"card-header color-fff\" style=\"padding-bottom: 16px;font-size: 16px !important;font-family: medium-font !important;\">\n              {{item.heading}}\n              </div>\n              <div class=\"sharepoint-list ng-star-inserted\">\n              <ol class=\"ui list color-fff\">\n                  <li *ngFor=\"let product of item.values\">\n                    <span>{{product}}</span>\n                  </li>\n              </ol>\n              </div>\n            </div>\n\n          </div>\n          <!-----------------------end div for detail product list---------------------------------->\n        </div>\n        <!-----------------------end div for product list------------------------------------------>\n\n      </div>\n      <!-- start div for chart -->\n        <div class=\"ui segment in dark-blue-bg segment-mt relative segment-min-ht\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\" style=\"z-index: 1;\" *ngIf=\"this.showChart\">\n\n          <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showMarketingLoader && exportLoaderText\">{{exportLoaderText}}</div>\n\n          <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n              <div class=\"card-header color-fff head-common-padd\" style=\"padding-bottom: 10px;\">\n                <span>{{tableHeader}}</span>\n                <div class=\"ui button headCustomBtn pull-right export-contacts\" [ngClass]=\"{'disable-download': showCount}\" (click)=\"exportContacts()\" *ngIf=\"tableHeader\">Export Accounts</div>\n              </div>\n              <div class=\"propensity-chart-section\" [ngClass]=\"{'disableChart': showCount}\">\n                  <!----------start div for track----------------->\n                  <div *ngIf=\"!tableHeader\" style=\"display: none;\">\n                    <div>You can download the following export details</div>\n                    <div style=\"overflow: hidden;justify-content: center;display: flex;\">\n                      <div class=\"ui button headCustomBtn pull-left\">Export Contact</div>\n                      <div class=\"ui button headCustomBtn pull-left\">Export Account</div>\n                    </div>\n                  </div>\n                  <!----------end div for track----------------->\n\n                  <!----------start div for propensity----------------->\n                  <app-propensity-chart [chartData]='chartData' [matrixOf]=\"matrixOf\" [productArr]=\"all_product_names\" (accountsData) = \"displayAccountsData($event)\" *ngIf=\"tableHeader\"></app-propensity-chart>\n                  <!----------end div for propensity----------------->\n              </div>\n\n          </div>\n        </div>\n      <!-- end div for chart -->\n\n      <!-- start div for barchart -->\n        <div class=\"ui segment in segment-mt relative segment-min-ht\" [ngClass]=\"{loading: (showMarketingLoader || common.accountsTableLoader)}\" style=\"z-index: 1;\" *ngIf=\"showBarChart\">\n\n          <div class=\"bar-chart-heading\">\n            <span class=\"color-light-red\">{{graphHeading}}</span>\n          </div>\n\n          <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"showMarketingLoader && exportLoaderText\">{{exportLoaderText}}</div>\n\n          <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n            <canvas id=\"Chart1\"></canvas>\n          </div>\n        </div>\n      <!-- end div for barchart -->\n\n      <!-- start div for top contacts table table -->\n      <div class=\"ui segment in segment-mt relative segment-min-ht\" [ngClass]=\"{loading: showTableLoader}\" style=\"z-index: 1;\" *ngIf=\"showAccountsTable\">\n\n        <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"exportLoaderText\">{{exportLoaderText}}</div>\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n          <div class=\"card-header head-common-padd\" style=\"padding-bottom: 10px;\">\n            <span>{{tableHeader}}</span>\n\n            <i suiPopup popupText=\"Expand\" popupPlacement=\"left\" class=\"arrows alternate vertical icon expand-icon\" (click)=\"expandView()\" *ngIf=\"showExpand\"></i>\n\n            <i suiPopup popupText=\"Download\" popupPlacement=\"left\" class=\"arrow alternate circle down outline icon download-excel-icon\" (click)=\"downloadExcel()\" style=\"margin-right: 25px;\" *ngIf=\"showDownload\"></i>\n\n            <div class=\"ui pagination menu pull-right\" *ngIf=\"paginationArray.length\">\n              <a class=\"item\" (click)=\"setPagination('prev')\" [ngStyle]=\"(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret left icon\" [ngStyle]=\"(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n              <a *ngFor=\"let item of paginationArray; let pointIndex=index\" class=\"{{item.class}}\" (click)=\"changePage(item, pointIndex)\">{{item.name}}</a>\n\n              <a class=\"item\" (click)=\"setPagination('next')\" [ngStyle]=\"(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret right icon\" [ngStyle]=\"(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n            </div>\n\n          </div>\n          <div class=\"\" style=\"overflow: auto;height: 400px;\">\n            <table class=\"ui celled table\">\n              <thead>\n                <tr>\n                  <th *ngFor=\"let heading of headings\">\n                    <h5>{{heading | removeUnderscore}}</h5>\n                  </th>\n                </tr>\n              </thead>\n              <tbody>\n                <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                  <td *ngFor=\"let heading of headings\" >\n                    <span *ngIf=\"heading == 'Relative Engagement' && item1[heading] == 'High'\" style=\"color: green;\">{{item1[heading]}}</span>\n                    <span *ngIf=\"heading == 'Relative Engagement' && item1[heading] == 'Medium'\" style=\"color: blue;\">{{item1[heading]}}</span>\n                    <span *ngIf=\"heading == 'Relative Engagement' && item1[heading] == 'Low'\" style=\"color: red;\">{{item1[heading]}}</span>\n                    <span *ngIf=\"(heading == 'Relative Engagement' && item1[heading] == 'No Engagement') || (heading != 'Relative Engagement')\">{{item1[heading]}}</span>\n                  </td>\n                </tr>\n\n              </tbody>\n            </table>\n\n          </div>\n\n        </div>\n      </div>\n      <!-- end div for top contacts table table -->\n\n      <!-- start div for tactics -->\n      <div class=\"ui segment in segment-mt relative segment-min-ht\" [ngClass]=\"{loading: showTacticLoader}\" style=\"z-index: 1;\" *ngIf=\"showTactic\">\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n          <div class=\"card-header head-common-padd\" style=\"padding-bottom: 10px;\">\n            <span>Tactic Success Rate</span>\n          </div>\n          <div class=\"ui\" style=\"overflow: auto;max-height: 400px;\">\n            <div *ngFor=\"let item of headings; let pointIndex=index\" style=\"width: 100%; overflow: hidden;\">\n              <div style=\"width: 25%; float: left;font-size: 12px;text-align: right;padding-right: 10px;font-weight: 600;\">{{item}}</div>\n              <sui-progress [value]=\"tacticsData[item]['touched_percent']\" [maximum]=\"100\" style=\"width: 70%; float: left;opacity: 1;margin: 0 0 10px !important;\" class=\"tactic-bar\" [ngClass] = \"(tacticsData[item]['touched_percent'] > 0) ? 'active blue' : 'inactive'\">\n              </sui-progress>\n            </div>\n\n            <!-----------------------------legends start------------------------>\n            <div class=\"ui tiny horizontal list\" style=\"float: right;margin-top: 0px;margin-right: 40px;\">\n\n              <div class=\"item\">\n                <div class=\"content\">\n                  <div class=\"legend-label\">\n                    <div class=\"account-touched-legend\"></div>\n                    Accounts Touched\n                  </div>\n                </div>\n              </div>\n\n              <div class=\"item\">\n                <div class=\"content\">\n                  <div class=\"legend-label\">\n                    <div class=\"account-reached-legend\"></div>\n                    Accounts Reached left to touch\n                  </div>\n                </div>\n              </div>\n\n            </div>\n            <!-----------------------------legends end------------------------>\n\n          </div>\n\n        </div>\n      </div>\n      <!-- end div for tactics -->\n\n      <!-- start div for modal table -->\n        <modal id=\"custom-modal-1\">\n          <div class=\"modal\">\n            <div class=\"ui segment in segment-mt relative segment-min-ht\" [ngClass]=\"{loading: showTableLoader}\" style=\"z-index: 1;height: 100%;width: 100%;padding: 1em 1em;border: none; margin-top: 0px !important;\">\n\n              <div style=\"position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;\" *ngIf=\"exportLoaderText\">{{exportLoaderText}}</div>\n\n              <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n                <div class=\"card-header head-common-padd\" style=\"padding-bottom: 10px;\">\n                  <span>Account Preview</span>\n\n                  <i suiPopup popupText=\"Download\" popupPlacement=\"left\" class=\"arrow alternate circle down outline icon download-excel-icon\" (click)=\"downloadExcel()\"></i>\n\n                  <div class=\"ui pagination menu pull-right\" *ngIf=\"paginationArray.length\">\n                    <a class=\"item\" (click)=\"setPagination('prev')\" [ngStyle]=\"(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret left icon\" [ngStyle]=\"(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                    <a *ngFor=\"let item of paginationArray; let pointIndex=index\" class=\"{{item.class}}\" (click)=\"changePage(item, pointIndex)\">{{item.name}}</a>\n\n                    <a class=\"item\" (click)=\"setPagination('next')\" [ngStyle]=\"(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret right icon\" [ngStyle]=\"(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                  </div>\n\n                  <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" (click)=\"closeModal($event);\" style=\"right: 18px;\">&times;</div>\n\n                </div>\n                <div class=\"\" style=\"overflow: auto;height: 90%;\">\n                  <table class=\"ui celled table\">\n                    <thead>\n                      <tr>\n                        <th *ngFor=\"let heading of headings\">\n                          <h5>{{heading | removeUnderscore}}</h5>\n                        </th>\n                      </tr>\n                    </thead>\n                    <tbody>\n                      <tr *ngFor=\"let item1 of accountsData; let i=index;\">\n                        <td *ngFor=\"let heading of headings\" >\n                          <!-- {{item1[heading]}} -->\n                          <span *ngIf=\"heading == 'Relative Engagement' && item1[heading] == 'High'\" style=\"color: green;\">{{item1[heading]}}</span>\n                          <span *ngIf=\"heading == 'Relative Engagement' && item1[heading] == 'Medium'\" style=\"color: blue;\">{{item1[heading]}}</span>\n                          <span *ngIf=\"heading == 'Relative Engagement' && item1[heading] == 'Low'\" style=\"color: red;\">{{item1[heading]}}</span>\n                          <span *ngIf=\"(heading == 'Relative Engagement' && item1[heading] == 'No Engagement') || (heading != 'Relative Engagement')\">{{item1[heading]}}</span>\n                        </td>\n                      </tr>\n\n                    </tbody>\n                  </table>\n\n                </div>\n\n              </div>\n            </div>\n          </div>\n          <div class=\"modal-background\"></div>\n        </modal>\n      <!-- end div for modal table -->\n\n      <!----start div for recommendation modal----------->\n      <modal id=\"recommendation-modal\">\n        <div class=\"modal recommendation-modal-div\">\n          <div class=\"ui message\" style=\"box-shadow: none; border: none;\">\n            <div class=\"header\">\n              <img [src]=\"starpath\"  alt=\"\">\n              Recommendations\n              <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" (click)=\"closeRecommendationModal($event);\" style=\"right: 20px !important;top: 10px !important;padding: 7px;\">&times;</div>\n            </div>\n            <ul class=\"list\">\n              <li *ngFor=\"let item of insights; let pointIndex=index;\" style=\"margin-bottom: 5px !important;\">{{item}}</li>\n            </ul>\n            <button class=\"ui button\" (click)=\"closeRecommendationModal($event);\">\n              Okay\n            </button>\n          </div>\n        </div>\n        <div class=\"modal-background\"></div>\n      </modal>\n      <!----end div for recommendation modal------------->\n\n    </div>\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -7424,6 +7592,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shared_services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../shared/services/modal-service/modal.service */ "./src/app/shared/services/modal-service/modal.service.ts");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_6__);
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_7__);
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -7433,6 +7603,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 var __metadata = (undefined && undefined.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+
 
 
 
@@ -7460,7 +7631,8 @@ var MarketingViewComponent = /** @class */ (function () {
         this.selectedFilters = {};
         this.matrixOf = { y: 3, x: 3 };
         this.all_product_names = [];
-        this.showChart = true;
+        this.showChart = false;
+        this.showBarChart = false;
         this.showAccountsTable = false;
         this.accountsData = [];
         this.headings = [];
@@ -7522,6 +7694,34 @@ var MarketingViewComponent = /** @class */ (function () {
         this.disableFilters = false;
         this.disableNext = false;
         this.sendInitCall = true;
+        this.barChartOptions = {
+            scales: {
+                xAxes: [{
+                        stacked: true,
+                    }],
+                yAxes: [{
+                        stacked: true
+                    }]
+            },
+            legend: {
+                position: 'bottom',
+                labels: {
+                    boxWidth: 10,
+                }
+            },
+            plugins: {
+                // Change options for ALL labels of THIS CHART
+                datalabels: {
+                    display: false
+                },
+                labels: false
+            },
+        };
+        this.barColorsArr = ['#4472c4', '#ed7d31', '#a5a5a5']; //colors for stacked bar chart
+        this.hotTipsArr = [];
+        this.topListArr = [];
+        this.showHottip = false;
+        this.graphHeading = "";
     }
     MarketingViewComponent.prototype.ngOnInit = function () {
         var _this = this;
@@ -7570,9 +7770,61 @@ var MarketingViewComponent = /** @class */ (function () {
             this.selectedFilters = {};
             this.filterValueList = [];
             this.section = "accounts";
-            this.getMarketingData();
+            this.getMarketingData(this.selectedFilters);
             // this.ngOnInit();
         }
+    };
+    //create bar chart
+    MarketingViewComponent.prototype.createBarChartData = function (data, label_info) {
+        var graph_data = data;
+        var labels = Object.assign([], Object.keys(graph_data));
+        var legendLabels = [];
+        var datasets = [];
+        var subLabels = Object.assign([], Object.keys(graph_data[labels[0]]));
+        subLabels.forEach(function (element) {
+            legendLabels.push(label_info[element]);
+        });
+        var _loop_1 = function (i) {
+            var obj = {};
+            var key = subLabels[i];
+            obj['data'] = [];
+            obj['backgroundColor'] = this_1.barColorsArr[i];
+            obj['label'] = legendLabels[i];
+            obj['dataLabels'] = {};
+            obj['dataLabels']['display'] = false;
+            labels.forEach(function (element) {
+                obj['data'].push(graph_data[element][key]);
+            });
+            datasets.push(obj);
+        };
+        var this_1 = this;
+        //create dataset
+        for (var i = 0; i < 3; i++) {
+            _loop_1(i);
+        }
+        this.drawBarChart(datasets, labels);
+    };
+    MarketingViewComponent.prototype.drawBarChart = function (data, labels) {
+        var divId = "Chart1";
+        var chartObject;
+        if (this.barChart) {
+            this.barChart.destroy();
+        }
+        chart_js__WEBPACK_IMPORTED_MODULE_7__["Chart"].defaults.global.defaultFontFamily = 'semibold-font';
+        chart_js__WEBPACK_IMPORTED_MODULE_7__["Chart"].defaults.global.defaultFontSize = 10;
+        chart_js__WEBPACK_IMPORTED_MODULE_7__["Chart"].defaults.global.pointHitDetectionRadius = 1;
+        var el = document.getElementById(divId);
+        var chartOptions = {
+            type: 'bar',
+            data: {
+                'labels': labels,
+                'datasets': data
+            },
+            options: this.barChartOptions
+        };
+        var ctx = el.getContext('2d');
+        // ctx.clip();
+        chartObject = new chart_js__WEBPACK_IMPORTED_MODULE_7__["Chart"](ctx, chartOptions);
     };
     MarketingViewComponent.prototype.resetAllValues = function (resetStep) {
         if (resetStep === void 0) { resetStep = true; }
@@ -7619,10 +7871,11 @@ var MarketingViewComponent = /** @class */ (function () {
         });
     };
     //get marketing data
-    MarketingViewComponent.prototype.getMarketingData = function (filters, clearFlag) {
+    MarketingViewComponent.prototype.getMarketingData = function (filters, clearFlag, paginationCall) {
         var _this = this;
         if (filters === void 0) { filters = {}; }
         if (clearFlag === void 0) { clearFlag = false; }
+        if (paginationCall === void 0) { paginationCall = false; }
         //get track key from localstorage
         if (localStorage.getItem("campaign_section") && !this.sendBack) {
             this.section = localStorage.getItem('campaign_section');
@@ -7630,6 +7883,10 @@ var MarketingViewComponent = /** @class */ (function () {
         }
         else {
             this.sendInitCall = true;
+        }
+        if (this.section == 'track') {
+            this.stepCount = 7;
+            this.showMarketingLoader = false;
         }
         this.setSelectedFilters();
         this.selectedFilters['tactic'] = (this.isArray(this.selectedFilters['tactic'])) ? this.selectedFilters['tactic'][0] : this.selectedFilters['tactic'];
@@ -7650,17 +7907,22 @@ var MarketingViewComponent = /** @class */ (function () {
             sendData['back'] = true;
             this.sendBack = false;
         }
-        if (this.section != 'track' || this.sendInitCall) {
-            this.marketingService.sendInit(sendData);
-        }
-        else {
-            this.showMarketingLoader = false;
-        }
+        // if(this.section != 'track' || this.sendInitCall){
+        this.marketingService.sendInit(sendData);
+        // } else {
+        //   this.showMarketingLoader = false;
+        // }
         //clear all filters
-        this.filterSection = [];
-        this.selectedButtons = {};
-        this.selectedFilters = {};
-        this.filterValueList = [];
+        if (!paginationCall) {
+            this.filterSection = [];
+            this.selectedButtons = {};
+            this.selectedFilters = {};
+            this.filterValueList = [];
+            this.hotTipsArr = [];
+            this.topListArr = [];
+            this.graphHeading = "";
+            this.marketingData = {};
+        }
         if (this.getMarketingSubscription) {
             this.getMarketingSubscription.unsubscribe();
         }
@@ -7680,31 +7942,19 @@ var MarketingViewComponent = /** @class */ (function () {
             }
             if (_this.section == 'track') {
                 _this.showChart = false;
+                _this.showBarChart = false;
                 _this.showAccountsTable = false;
+                _this.stepCount = 7;
             }
             _this.showMarketingLoader = false;
             _this.common.accountsTableLoader = false;
             _this.showTacticLoader = false;
             _this.showTableLoader = false;
+            _this.showBarChart = false;
             if (!_this.common.isEmpty(msg)) {
                 _this.marketingData = msg; //get data
                 _this.showCount = false;
                 // this.isCampaignDataPresent = (this.marketingData.marketing_view_data.hasOwnProperty('campaign_data')) ? this.marketingData.marketing_view_data.campaign_data : true;
-                //get track performance yes/no value
-                if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.track_performance)) {
-                    if (_this.marketingData.marketing_view_data.track_performance == "yes") {
-                        _this.trackCampain['yes'] = true;
-                        _this.trackCampain['no'] = false;
-                    }
-                    else if (_this.marketingData.marketing_view_data.track_performance == "no") {
-                        _this.trackCampain['no'] = true;
-                        _this.trackCampain['yes'] = false;
-                    }
-                    else {
-                        _this.trackCampain['yes'] = false;
-                        _this.trackCampain['no'] = false;
-                    }
-                }
                 //set tracking form values
                 if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.tracking_status)) {
                     _this.campaignName = (_this.marketingData.marketing_view_data.tracking_status.campaign_name) ? _this.marketingData.marketing_view_data.tracking_status.campaign_name : "";
@@ -7739,14 +7989,33 @@ var MarketingViewComponent = /** @class */ (function () {
                     //create yes/no buttons
                     _this.createButtons(_this.marketingData.marketing_view_data.selected_filters);
                 }
+                //get track performance yes/no value
+                if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.track_performance)) {
+                    if (_this.marketingData.marketing_view_data.track_performance == "yes") {
+                        _this.trackCampain['yes'] = true;
+                        _this.trackCampain['no'] = false;
+                    }
+                    else if (_this.marketingData.marketing_view_data.track_performance == "no") {
+                        _this.trackCampain['no'] = true;
+                        _this.trackCampain['yes'] = false;
+                    }
+                    else {
+                        _this.trackCampain['yes'] = false;
+                        _this.trackCampain['no'] = false;
+                    }
+                }
                 if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && _this.marketingData.marketing_view_data.hasOwnProperty('account_counts')) {
                     _this.showChart = true;
+                    _this.showBarChart = false;
                     _this.showTactic = false;
                     _this.showAccountsTable = false;
                     _this.chartData = _this.marketingData.marketing_view_data.account_counts;
                     _this.oldChartData = _this.marketingData.marketing_view_data.account_counts;
                     _this.chartData['flag'] = 'marketing_view';
                     _this.tableHeader = "Focus Account List";
+                }
+                else {
+                    _this.showChart = false;
                 }
                 if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && _this.marketingData.marketing_view_data.hasOwnProperty('propensity_grid_matrix')) {
                     _this.matrixOf = _this.marketingData.marketing_view_data.propensity_grid_matrix;
@@ -7757,6 +8026,28 @@ var MarketingViewComponent = /** @class */ (function () {
                 }
                 if (msg && msg.marketing_view_data && msg.marketing_view_data.filter_section) {
                     _this.filterSection = Object.assign([], _this.marketingData.marketing_view_data.filter_section);
+                }
+                //get data for bar chart
+                if (!_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.account_insights) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.account_insights.insights_graph)) {
+                    _this.graphHeading = _this.marketingData.marketing_view_data.account_insights.insights_graph.heading;
+                    //create graph
+                    if (!_this.common.isEmpty(_this.marketingData.marketing_view_data.account_insights.insights_graph.graph_data)) {
+                        _this.showChart = false;
+                        _this.showBarChart = true;
+                        _this.showTactic = false;
+                        _this.showAccountsTable = false;
+                        setTimeout(function () {
+                            _this.createBarChartData(_this.marketingData.marketing_view_data.account_insights.insights_graph.graph_data, _this.marketingData.marketing_view_data.account_insights.insights_graph.label_info);
+                        }, 100);
+                    }
+                    //create hottips array
+                    if (!_this.common.isEmpty(_this.marketingData.marketing_view_data.account_insights.hot_tips)) {
+                        _this.hotTipsArr = Object.assign([], _this.marketingData.marketing_view_data.account_insights.hot_tips);
+                    }
+                    //create toplist array
+                    if (!_this.common.isEmpty(_this.marketingData.marketing_view_data.account_insights.top_list)) {
+                        _this.topListArr = Object.assign([], _this.marketingData.marketing_view_data.account_insights.top_list);
+                    }
                 }
                 //data for accounts table for modal
                 if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.marketing_view_data) && !_this.common.isEmpty(msg.marketing_view_data.accounts_view) && !_this.common.isEmpty(msg.marketing_view_data.accounts_view.accounts)) {
@@ -7777,6 +8068,7 @@ var MarketingViewComponent = /** @class */ (function () {
                     _this.showExpand = true;
                     _this.showChart = false;
                     _this.showTactic = false;
+                    _this.showBarChart = false;
                     _this.showAccountsTable = true;
                     _this.showTableLoader = false;
                     _this.accountsData = [];
@@ -7792,6 +8084,7 @@ var MarketingViewComponent = /** @class */ (function () {
                     _this.showChart = false;
                     _this.showTactic = true;
                     _this.showAccountsTable = false;
+                    _this.showBarChart = false;
                     _this.showTacticLoader = false;
                     _this.tacticsData = [];
                     _this.activePercentage = {};
@@ -7807,6 +8100,7 @@ var MarketingViewComponent = /** @class */ (function () {
                     _this.showTactic = false;
                     _this.showAccountsTable = false;
                     _this.showTacticLoader = false;
+                    _this.showBarChart = false;
                 }
                 //data for campaign
                 if (!_this.common.isEmpty(_this.marketingData) && !_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.campaigns_view) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.campaigns_view.campaigns)) {
@@ -7815,6 +8109,7 @@ var MarketingViewComponent = /** @class */ (function () {
                     _this.showExpand = false;
                     _this.showChart = false;
                     _this.showTactic = false;
+                    _this.showBarChart = false;
                     _this.showAccountsTable = true;
                     _this.showTableLoader = false;
                     _this.accountsData = [];
@@ -7831,6 +8126,7 @@ var MarketingViewComponent = /** @class */ (function () {
                     _this.showChart = false;
                     _this.showTactic = false;
                     _this.showAccountsTable = false;
+                    _this.showBarChart = false;
                 }
                 //insights data
                 if (!_this.common.isEmpty(_this.marketingData) && !_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.insights)) {
@@ -8028,7 +8324,6 @@ var MarketingViewComponent = /** @class */ (function () {
             this.disableNext = true;
         }
         if (this.section != "campaigns") {
-            // this.openIndex = parentIndex;
             if (this.openIndex.indexOf(parentIndex) == -1) {
                 this.openIndex.push(parentIndex);
             }
@@ -8039,12 +8334,22 @@ var MarketingViewComponent = /** @class */ (function () {
             this.filterValueList[i] = value;
             this.setFilterValues();
             // this.showChart = true;
-            this.showData();
+            if (!this.marketingData.marketing_view_data.hasOwnProperty('insights_graph')) {
+                this.showData();
+            }
             this.showHideClearFilters();
             if (this.section != "tactics") {
-                this.showMarketingLoader = true;
+                //hide loader for bar chart
+                if (this.marketingData.marketing_view_data.hasOwnProperty('insights_graph') && !this.common.isEmpty(this.marketingData.marketing_view_data.insights_graph.graph_data)) {
+                    this.showMarketingLoader = false;
+                }
+                else {
+                    this.showMarketingLoader = true;
+                }
                 this.showTableLoader = true;
                 this.showTacticLoader = true;
+                //reset offset value
+                this.recordOffset = 0;
                 this.getMarketingData(this.selectedFilters);
             }
             else {
@@ -8058,10 +8363,10 @@ var MarketingViewComponent = /** @class */ (function () {
         if (!this.common.isEmpty(this.marketingData.marketing_view_data.filters)) {
             var allFilters = this.marketingData.marketing_view_data.filters;
             var index = 0;
-            var _loop_1 = function (key) {
-                if (!this_1.common.isEmpty(this_1.filterValueList[index])) {
-                    if ((typeof this_1.filterValueList).toString() == "array") {
-                        this_1.filterValueList[index].forEach(function (variable) {
+            var _loop_2 = function (key) {
+                if (!this_2.common.isEmpty(this_2.filterValueList[index])) {
+                    if ((typeof this_2.filterValueList).toString() == "array") {
+                        this_2.filterValueList[index].forEach(function (variable) {
                             if (_this.common.isEmpty(_this.selectedFilters[key])) {
                                 _this.selectedFilters[key] = [];
                             }
@@ -8069,23 +8374,23 @@ var MarketingViewComponent = /** @class */ (function () {
                         });
                     }
                     else {
-                        if (this_1.common.isEmpty(this_1.selectedFilters[key])) {
-                            this_1.selectedFilters[key] = "";
+                        if (this_2.common.isEmpty(this_2.selectedFilters[key])) {
+                            this_2.selectedFilters[key] = "";
                         }
-                        this_1.selectedFilters[key] = this_1.filterValueList[index];
+                        this_2.selectedFilters[key] = this_2.filterValueList[index];
                     }
                 }
                 else {
                     //pushed all by default for filter value
-                    if (this_1.common.isEmpty(this_1.filterValueList[index])) {
-                        this_1.filterValueList[index] = (this_1.section == "tactics") ? "" : [];
+                    if (this_2.common.isEmpty(this_2.filterValueList[index])) {
+                        this_2.filterValueList[index] = (this_2.section == "tactics") ? "" : [];
                     }
                 }
                 index++;
             };
-            var this_1 = this;
+            var this_2 = this;
             for (var key in allFilters) {
-                _loop_1(key);
+                _loop_2(key);
             }
         }
     };
@@ -8362,8 +8667,8 @@ var MarketingViewComponent = /** @class */ (function () {
         if (this.section == "accounts") {
             this.getAccountsData();
         }
-        else if (["conatcts", "campaigns"].indexOf(this.section) != -1) {
-            this.getMarketingData(this.selectedFilters);
+        else if (["contacts", "campaigns"].indexOf(this.section) != -1) {
+            this.getMarketingData(this.selectedFilters, false, true);
         }
     };
     MarketingViewComponent.prototype.setPaginationSpan = function () {
@@ -8400,11 +8705,13 @@ var MarketingViewComponent = /** @class */ (function () {
             this.stepCount += 1;
         }
         this.updateSection('next');
+        this.showData();
         this.getMarketingData(this.selectedFilters);
         this.showClearFilter = false;
     };
     //click on next button
     MarketingViewComponent.prototype.goBack = function () {
+        this.ratingArr = [];
         if (this.section == "track") {
             this.stepCount = 7;
         }
@@ -8420,6 +8727,7 @@ var MarketingViewComponent = /** @class */ (function () {
             this.stepCount -= 1;
         }
         this.updateSection('back');
+        this.showData();
         this.sendBack = true;
         this.getMarketingData(this.selectedFilters);
     };
@@ -8475,9 +8783,17 @@ var MarketingViewComponent = /** @class */ (function () {
             this.showChart = false;
             this.showTactic = false;
             this.showAccountsTable = true;
+            this.showBarChart = false;
         }
         else if (this.section == "accounts") {
-            this.showChart = true;
+            if (this.marketingData.marketing_view_data.hasOwnProperty('insights_graph') && !this.common.isEmpty(this.marketingData.marketing_view_data.insights_graph.graph_data)) {
+                this.showChart = false;
+                this.showBarChart = true;
+            }
+            else {
+                this.showChart = true;
+                this.showBarChart = false;
+            }
             this.showTactic = false;
             this.showAccountsTable = false;
         }
@@ -8485,10 +8801,19 @@ var MarketingViewComponent = /** @class */ (function () {
             this.showChart = false;
             this.showTactic = true;
             this.showAccountsTable = false;
+            this.showBarChart = false;
+        }
+        //hide chart for first page
+        if (!this.stepCount) {
+            this.showChart = false;
         }
     };
     MarketingViewComponent.prototype.updateSection = function (type) {
         this.insights = [];
+        this.hotTipsArr = [];
+        this.topListArr = [];
+        this.tableHeader = "";
+        this.showHottip = false;
         //clear all filters
         if (["tactics", "campaigns"].indexOf(this.section) == -1 || type == 'back') {
             this.filterSection = [];
@@ -8564,6 +8889,14 @@ var MarketingViewComponent = /** @class */ (function () {
     MarketingViewComponent.prototype.isArray = function (arr) {
         return (['object', 'array'].indexOf(typeof arr) != -1);
     };
+    //to hide hottip div
+    MarketingViewComponent.prototype.hideHottipDiv = function () {
+        this.showHottip = false;
+    };
+    //show hottip div
+    MarketingViewComponent.prototype.showHottipDiv = function () {
+        this.showHottip = true;
+    };
     MarketingViewComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
             selector: 'app-marketing-view',
@@ -8594,6 +8927,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 /* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
 /* harmony import */ var _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/marketing-view/marketing-view.component */ "./src/app/marketing-view/components/marketing-view/marketing-view.component.ts");
+/* harmony import */ var _components_campaign_intelligence_center_campaign_intelligence_center_component__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./components/campaign-intelligence-center/campaign-intelligence-center.component */ "./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -8605,9 +8939,11 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 
+
 var routes = [
-    { path: "campaign-intelligence-center", component: _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_4__["MarketingViewComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] },
-    { path: "campaign-intelligence-center/:id", component: _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_4__["MarketingViewComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
+    { path: "campaign-builder", component: _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_4__["MarketingViewComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] },
+    { path: "campaign-builder/:id", component: _components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_4__["MarketingViewComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] },
+    { path: "campaign-intelligence-center", component: _components_campaign_intelligence_center_campaign_intelligence_center_component__WEBPACK_IMPORTED_MODULE_5__["CampaignIntelligenceCenterComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] },
 ];
 var MarketingViewRoutingModule = /** @class */ (function () {
     function MarketingViewRoutingModule() {
@@ -8651,6 +8987,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_material__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/material */ "./node_modules/@angular/material/esm5/material.es5.js");
 /* harmony import */ var _components_marketing_view_date_format__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./components/marketing-view/date-format */ "./src/app/marketing-view/components/marketing-view/date-format.ts");
 /* harmony import */ var _angular_material_stepper__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @angular/material/stepper */ "./node_modules/@angular/material/esm5/stepper.es5.js");
+/* harmony import */ var _components_campaign_intelligence_center_campaign_intelligence_center_component__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ./components/campaign-intelligence-center/campaign-intelligence-center.component */ "./src/app/marketing-view/components/campaign-intelligence-center/campaign-intelligence-center.component.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -8660,6 +8997,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 var __metadata = (undefined && undefined.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+
 
 
 
@@ -8689,7 +9027,7 @@ var MarketingViewModule = /** @class */ (function () {
                 _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_8__["MatDatepickerModule"],
                 _angular_material_stepper__WEBPACK_IMPORTED_MODULE_11__["MatStepperModule"],
             ],
-            declarations: [_components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_3__["MarketingViewComponent"]],
+            declarations: [_components_marketing_view_marketing_view_component__WEBPACK_IMPORTED_MODULE_3__["MarketingViewComponent"], _components_campaign_intelligence_center_campaign_intelligence_center_component__WEBPACK_IMPORTED_MODULE_12__["CampaignIntelligenceCenterComponent"]],
             providers: [
                 { provide: _angular_material__WEBPACK_IMPORTED_MODULE_9__["DateAdapter"], useClass: _components_marketing_view_date_format__WEBPACK_IMPORTED_MODULE_10__["DateFormat"] },
             ]
@@ -11059,7 +11397,7 @@ module.exports = "table.account-enriched {\n  border-collapse: collapse;\n  widt
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\" suiPopup [popupTemplate]=\"menuTemplate\" popupTrigger=\"outsideClick\">Campaign Intelligence Center</a>\n\n              <ng-template let-popup #menuTemplate>\n                <div class=\"content\">\n                  <div class=\"item menu-item\" *ngFor=\"let item of campaignsMenu; let parentIndex = index;\">\n                    <span (click)=\"redirectToUrl(popup, item.flow_key)\" *ngIf=\"item.flow_key != 'campaign_history' && item.question != 'Account Enrichment'\">{{item.question}}</span>\n\n                    <span *ngIf=\"item.flow_key == 'campaign_history'\" suiPopup #popup=\"suiPopup\" [popupTemplate]=\"historyTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" (click)=\"loadHistory()\">{{item.question}}</span>\n                    <!----------------start popup for history---------------------->\n                    <ng-template let-popup #historyTemplate>\n\n                      <div class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 3px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                      <div class=\"ui segment h-100 full-bg in w-100\" style=\"width: 730px;margin-top: 30px;padding: 0px !important;border: none;\" [ngClass]=\"{'loading': showHistoryLoader}\">\n\n                      <div class=\"content fixht\" *ngIf=\"historyData.length > 0\" >\n                          <div>\n                            <table class=\"ui celled table\" style=\"width: 100%;\">\n                              <thead>\n                                <tr>\n                                  <th style=\"width: 20%;\"><h5>Campaign Name</h5></th>\n                                  <th style=\"width: 20%;\"><h5>Tactic</h5></th>\n                                  <th style=\"width: 25%;\"><h5>Created Date</h5></th>\n                                  <th style=\"width: 30%;\"><h5>Download Excel</h5></th>\n                                  <th style=\"width: 5%;\"><h5>Tracking Status</h5></th>\n                                </tr>\n                              </thead>\n                              <tbody>\n                                <tr *ngFor=\"let item1 of historyData; let i=index;\">\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;\">{{item1.campaign_name}}</td>\n\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;\">{{item1.tactic}}</td>\n\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 25%;\">{{item1.created_date}}</td>\n\n                                  <td style=\"width: 30%;\">\n\n                                    <span>\n                                      <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.accounts_count == 0)}\" (click)=\"downloadExcel('accounts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.accounts_count + ' Accounts'}}\">Accounts</div>\n                                    </span>\n\n                                    <span>\n                                      <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.contacts_count == 0)}\" (click)=\"downloadExcel('contacts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.contacts_count + ' Contacts'}}\">Contacts</div>\n                                    </span>\n\n                                  </td>\n\n                                  <td style=\"text-transform: capitalize;width: 5%;\">\n                                    <span class=\"green\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'completed'\">{{item1.tracking_status}}</span>\n\n                                    <span class=\"blue\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'in progress'\">{{item1.tracking_status}}</span>\n\n                                    <span class=\"red\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'incomplete'\">{{item1.tracking_status}}</span>\n\n                                    <div class=\"ui button headCustomBtn pull-left back-button track-button\" *ngIf=\"item1.tracking_status == 'track'\" (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'track')\">Track</div>\n\n                                    <i class=\"trash icon\" (click)=\"openDeleteDialog(item1.asmi_campaign_id)\" [ngClass]=\"{'add-trash-padding': (item1.tracking_status == 'track')}\"></i>\n                                  </td>\n                                </tr>\n\n                              </tbody>\n                            </table>\n                          </div>\n                      </div>\n                      </div>\n                    </ng-template>\n                    <!---------------end popup for history-------------------------->\n\n                    <span suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst' && item.question == 'Account Enrichment'\">{{item.question}}</span>\n\n                    <!----------------start popup for account enrichment---------------------->\n                    <ng-template let-popup #popupTemplate1>\n\n                      <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                      <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                        <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                      </div>\n\n                      <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                      <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                      <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                          <div *ngFor=\"let item of tableData; let i=index;\">\n                            <table class=\"account-enriched\">\n                              <tr>\n                                <td></td>\n                                <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                                <td></td>\n                                <td></td>\n                              </tr>\n                              <tr>\n                                <td><span class=\"dot\"></span></td>\n                                <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                                <td></td>\n                                <td></td>\n                              </tr>\n                              <tr>\n                                <td></td>\n                                <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                                <td class=\"gray-title\">DATE</td>\n                                <td class=\"gray-title\">STATUS</td>\n                              </tr>\n                              <tr>\n                                <td></td>\n                                <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                                <td>{{item.date}}</td>\n                                <td>{{item.task_status}}</td>\n                              </tr>\n                            </table>\n                          </div>\n                      </div>\n                      </div>\n                    </ng-template>\n                    <!---------------end popup for account enrichment-------------------------->\n\n\n                  </div>\n                </div>\n              </ng-template>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\" *ngIf=\"showLearningDashboard\">Learning Dashboard</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAccountView()\" *ngIf=\"showLearningDashboard || showTopAccounts\">Top Account<br> View</a>\n\n              <!-- <a [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst'\">\n                Account Enrichment\n              </a>\n\n              <ng-template let-popup #popupTemplate1>\n\n                <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                  <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                </div>\n\n                <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                    <div *ngFor=\"let item of tableData; let i=index;\">\n                      <table class=\"account-enriched\">\n                        <tr>\n                          <td></td>\n                          <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                          <td></td>\n                          <td></td>\n                        </tr>\n                        <tr>\n                          <td><span class=\"dot\"></span></td>\n                          <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                          <td></td>\n                          <td></td>\n                        </tr>\n                        <tr>\n                          <td></td>\n                          <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                          <td class=\"gray-title\">DATE</td>\n                          <td class=\"gray-title\">STATUS</td>\n                        </tr>\n                        <tr>\n                          <td></td>\n                          <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                          <td>{{item.date}}</td>\n                          <td>{{item.task_status}}</td>\n                        </tr>\n                      </table>\n                    </div>\n                </div>\n                </div>\n              </ng-template> -->\n\n\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<!-------------------popup for delete tweet------------------------->\n<div class=\"modalPopUp prompt\" *ngIf=\"showDeleteHistoryPopup\">\n    <div class=\"modal_body\" style=\"text-align: center;\">\n      <div class=\"prompt_info pdf\">\n        Are you sure you want to delete it?\n        <br/>\n        <a href=\"javascript:void(0)\" (click)=\"confirmDelete()\" class=\"ui button\">Yes</a>\n        <a href=\"javascript:void(0)\" (click)=\"hideDeletePopup()\" class=\"ui button\">Cancel</a>\n      </div>\n    </div>\n  </div>\n  <!-------------------popup for delete tweet------------------------->\n\n<!-- <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->\n"
+module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\">\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n\n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData()\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\" suiPopup [popupTemplate]=\"menuTemplate\" popupTrigger=\"outsideClick\">Campaign Intelligence Center</a>\n\n              <ng-template let-popup #menuTemplate>\n                <div class=\"content\">\n                  <div class=\"item menu-item\" *ngFor=\"let item of campaignsMenu; let parentIndex = index;\">\n                    <span (click)=\"redirectToUrl(popup, item.flow_key)\" *ngIf=\"item.flow_key != 'campaign_history' && item.flow_key != 'account_enrichment'\">{{item.question}}</span>\n\n                    <span *ngIf=\"item.flow_key == 'campaign_history'\" suiPopup #popup=\"suiPopup\" [popupTemplate]=\"historyTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" (click)=\"loadHistory()\">{{item.question}}</span>\n                    <!----------------start popup for history---------------------->\n                    <ng-template let-popup #historyTemplate>\n\n                      <div class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 3px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                      <div class=\"ui segment h-100 full-bg in w-100\" style=\"width: 730px;margin-top: 30px;padding: 0px !important;border: none;\" [ngClass]=\"{'loading': showHistoryLoader}\">\n\n                      <div class=\"content fixht\" *ngIf=\"historyData.length > 0\" >\n                          <div>\n                            <table class=\"ui celled table\" style=\"width: 100%;\">\n                              <thead>\n                                <tr>\n                                  <th style=\"width: 20%;\"><h5>Campaign Name</h5></th>\n                                  <th style=\"width: 20%;\"><h5>Tactic</h5></th>\n                                  <th style=\"width: 25%;\"><h5>Created Date</h5></th>\n                                  <th style=\"width: 30%;\"><h5>Download Excel</h5></th>\n                                  <th style=\"width: 5%;\"><h5>Tracking Status</h5></th>\n                                </tr>\n                              </thead>\n                              <tbody>\n                                <tr *ngFor=\"let item1 of historyData; let i=index;\">\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;\">{{item1.campaign_name}}</td>\n\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;\">{{item1.tactic}}</td>\n\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 25%;\">{{item1.created_date}}</td>\n\n                                  <td style=\"width: 30%;\">\n\n                                    <span>\n                                      <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.accounts_count == 0)}\" (click)=\"downloadExcel('accounts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.accounts_count + ' Accounts'}}\">Accounts</div>\n                                    </span>\n\n                                    <span>\n                                      <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.contacts_count == 0)}\" (click)=\"downloadExcel('contacts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.contacts_count + ' Contacts'}}\">Contacts</div>\n                                    </span>\n\n                                  </td>\n\n                                  <td style=\"text-transform: capitalize;width: 5%;\">\n                                    <span class=\"green\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'completed'\">{{item1.tracking_status}}</span>\n\n                                    <span class=\"blue\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'in progress'\">{{item1.tracking_status}}</span>\n\n                                    <span class=\"red\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'incomplete'\">{{item1.tracking_status}}</span>\n\n                                    <div class=\"ui button headCustomBtn pull-left back-button track-button\" *ngIf=\"item1.tracking_status == 'track'\" (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'track')\">Track</div>\n\n                                    <i class=\"trash icon\" (click)=\"openDeleteDialog(item1.asmi_campaign_id)\" [ngClass]=\"{'add-trash-padding': (item1.tracking_status == 'track')}\"></i>\n                                  </td>\n                                </tr>\n\n                              </tbody>\n                            </table>\n                          </div>\n                      </div>\n                      </div>\n                    </ng-template>\n                    <!---------------end popup for history-------------------------->\n\n                    <span suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst' && item.flow_key == 'account_enrichment'\">{{item.question}}</span>\n\n                    <!----------------start popup for account enrichment---------------------->\n                    <ng-template let-popup #popupTemplate1>\n\n                      <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                      <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                        <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                      </div>\n\n                      <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                      <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                      <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                          <div *ngFor=\"let item of tableData; let i=index;\">\n                            <table class=\"account-enriched\">\n                              <tr>\n                                <td></td>\n                                <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                                <td></td>\n                                <td></td>\n                              </tr>\n                              <tr>\n                                <td><span class=\"dot\"></span></td>\n                                <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                                <td></td>\n                                <td></td>\n                              </tr>\n                              <tr>\n                                <td></td>\n                                <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                                <td class=\"gray-title\">DATE</td>\n                                <td class=\"gray-title\">STATUS</td>\n                              </tr>\n                              <tr>\n                                <td></td>\n                                <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                                <td>{{item.date}}</td>\n                                <td>{{item.task_status}}</td>\n                              </tr>\n                            </table>\n                          </div>\n                      </div>\n                      </div>\n                    </ng-template>\n                    <!---------------end popup for account enrichment-------------------------->\n\n\n                  </div>\n                </div>\n              </ng-template>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\" *ngIf=\"showLearningDashboard\">Learning Dashboard</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAccountView()\" *ngIf=\"showLearningDashboard || showTopAccounts\">Top Account<br> View</a>\n\n              <!-- <a [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst'\">\n                Account Enrichment\n              </a>\n\n              <ng-template let-popup #popupTemplate1>\n\n                <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                  <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                </div>\n\n                <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                    <div *ngFor=\"let item of tableData; let i=index;\">\n                      <table class=\"account-enriched\">\n                        <tr>\n                          <td></td>\n                          <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                          <td></td>\n                          <td></td>\n                        </tr>\n                        <tr>\n                          <td><span class=\"dot\"></span></td>\n                          <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                          <td></td>\n                          <td></td>\n                        </tr>\n                        <tr>\n                          <td></td>\n                          <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                          <td class=\"gray-title\">DATE</td>\n                          <td class=\"gray-title\">STATUS</td>\n                        </tr>\n                        <tr>\n                          <td></td>\n                          <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                          <td>{{item.date}}</td>\n                          <td>{{item.task_status}}</td>\n                        </tr>\n                      </table>\n                    </div>\n                </div>\n                </div>\n              </ng-template> -->\n\n\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<!-------------------popup for delete tweet------------------------->\n<div class=\"modalPopUp prompt\" *ngIf=\"showDeleteHistoryPopup\">\n    <div class=\"modal_body\" style=\"text-align: center;\">\n      <div class=\"prompt_info pdf\">\n        Are you sure you want to delete it?\n        <br/>\n        <a href=\"javascript:void(0)\" (click)=\"confirmDelete()\" class=\"ui button\">Yes</a>\n        <a href=\"javascript:void(0)\" (click)=\"hideDeletePopup()\" class=\"ui button\">Cancel</a>\n      </div>\n    </div>\n  </div>\n  <!-------------------popup for delete tweet------------------------->\n\n<!-- <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->\n"
 
 /***/ }),
 
@@ -11429,7 +11767,7 @@ var HeaderComponent = /** @class */ (function () {
     };
     //redirect to marketing page
     HeaderComponent.prototype.showMarketingData = function () {
-        // this.router.navigate(['/campaign-intelligence-center']);
+        // this.router.navigate(['/campaign-builder']);
         var _this = this;
         this.opService.requestForCampaignMenu({ 'get_flow_questions': true });
         //get campaign builder menu list
@@ -11442,8 +11780,6 @@ var HeaderComponent = /** @class */ (function () {
             }
             // let menuobj1 = {'flow_key': 'campaign_builder', 'question': 'History'};
             // this.campaignsMenu.push(menuobj1);
-            var menuobj2 = { 'flow_key': 'campaign_builder', 'question': 'Account Enrichment' };
-            _this.campaignsMenu.push(menuobj2);
         });
     };
     //redirect to competitor analysis
@@ -11470,10 +11806,10 @@ var HeaderComponent = /** @class */ (function () {
             }
             this.common.accountsTableLoader = true;
             localStorage.setItem('isHeaderAction', 'true');
-            // this.router.navigate(['/campaign-intelligence-center']).then(() => window.location.reload());
-            this.router.navigate(['/campaign-intelligence-center']);
+            // this.router.navigate(['/campaign-builder']).then(() => window.location.reload());
+            this.router.navigate(['/campaign-builder']);
         }
-        // popup.close();
+        popup.close();
     };
     //load history
     HeaderComponent.prototype.loadHistory = function () {
@@ -11484,7 +11820,7 @@ var HeaderComponent = /** @class */ (function () {
         if (this.campaignListSubscription) {
             this.campaignListSubscription.unsubscribe();
         }
-        this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe(function (msg) {
+        this.campaignListSubscription = this.opService.getCampaignHistory().subscribe(function (msg) {
             _this.showHistoryLoader = false;
             if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.marketing_view_data) && !_this.common.isEmpty(msg.marketing_view_data.campaign_history)) {
                 _this.historyData = msg.marketing_view_data.campaign_history;
@@ -11505,7 +11841,7 @@ var HeaderComponent = /** @class */ (function () {
             localStorage.setItem('campaign_section', 'accounts');
         }
         popup.close();
-        this.router.navigate(['/campaign-intelligence-center/' + id]);
+        this.router.navigate(['/campaign-builder/' + id]);
     };
     //download excel
     HeaderComponent.prototype.downloadExcel = function (type, id) {
@@ -11516,7 +11852,7 @@ var HeaderComponent = /** @class */ (function () {
         if (this.campaignListSubscription) {
             this.campaignListSubscription.unsubscribe();
         }
-        this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe(function (msg) {
+        this.campaignListSubscription = this.opService.downloadExcelCall().subscribe(function (msg) {
             _this.showHistoryLoader = false;
             if (msg && msg.marketing_view_data && msg.marketing_view_data.excel_path) {
                 window.open(msg.marketing_view_data.excel_path, '_blank');
@@ -13862,7 +14198,17 @@ var OpportunitiesService = /** @class */ (function () {
     };
     OpportunitiesService.prototype.getCampaignMenuList = function () {
         return this.socket
+            .fromEvent("campaign_flow_questions_to_ui")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    OpportunitiesService.prototype.downloadExcelCall = function () {
+        return this.socket
             .fromEvent("marketing_view_data_to_ui")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    OpportunitiesService.prototype.getCampaignHistory = function () {
+        return this.socket
+            .fromEvent("campaign_history_data_to_ui")
             .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
     };
     OpportunitiesService = __decorate([
@@ -13959,7 +14305,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var ngx_typeahead__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ngx-typeahead */ "./node_modules/ngx-typeahead/esm5/ngx-typeahead.js");
 /* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
 /* harmony import */ var _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./components/pdfviewer/pdf-viewer.component */ "./src/app/shared/components/pdfviewer/pdf-viewer.component.ts");
-/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/ng2-pdf-viewer.es5.js");
+/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/fesm5/ng2-pdf-viewer.js");
 /* harmony import */ var _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../company-details/components/ict/ict.component */ "./src/app/company-details/components/ict/ict.component.ts");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ng2-charts/ng2-charts */ "./node_modules/ng2-charts/ng2-charts.js");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22___default = /*#__PURE__*/__webpack_require__.n(ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__);
@@ -14046,6 +14392,190 @@ var SharedModule = /** @class */ (function () {
         })
     ], SharedModule);
     return SharedModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/track-performance/components/track-performance/track-performance.component.css":
+/*!************************************************************************************************!*\
+  !*** ./src/app/track-performance/components/track-performance/track-performance.component.css ***!
+  \************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "/* On mouse-over, add a grey background color */\n.filter-label:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n/* When the checkbox is checked, add a blue background */\n.filter-label input:checked ~ .checkmark {\n  background-color: #32b768;\n}\n/* Create the checkmark/indicator (hidden when not checked) */\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n/* Show the checkmark when checked */\n.filter-label input:checked ~ .checkmark:after {\n  display: block;\n}\n/* Style the checkmark/indicator */\n.filter-label .checkmark:after {\n  left: 5px;\n  top: 1px;\n  width: 5px;\n  height: 10px;\n  border: solid white;\n  border-width: 0 2px 2px 0;\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n}\n.export-contacts{\n  margin-top: 0px !important;\n}\n.radio-section{\n  margin-bottom: 0px;\n  width: 50%;\n}\n.marketing-view-select>p {\n    height: 30px;\n}\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\nmat-datepicker-toggle.mat-datepicker-toggle{\n  width: 5%;\n  float: left;\n  margin-top: -11px;\n  margin-left: -28px;\n  color: #ffffff82 !important;\n}\nbutton.mat-icon-button{\n  color: #ffffff82 !important;\n  top: -13px !important;\n  left: -28px !important;\n}\n.input-div{\n  margin-bottom: 30px;\n}\n/********************checkbox********************/\n/* Hide the browser's default checkbox */\n/* The container */\n.container1 {\n  display: inline-block;\n  position: relative;\n  padding: 0 30px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n}\n/* Hide the browser's default checkbox */\n.container1 input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n/* Create a custom checkbox */\n.checkmark {\n  position: absolute;\n  top: 6px;\n  left: 0;\n  height: 15px;\n  width: 15px;\n  background-color: #eee;\n  border-radius: 50%;\n}\n/* On mouse-over, add a grey background color */\n.container1:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n/* When the checkbox is checked, add a blue background */\n.container1 input:checked ~ .checkmark {\n  background-color: #0e9853;\n}\n/* Create the checkmark/indicator (hidden when not checked) */\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n/* Show the checkmark when checked */\n.container1 input:checked ~ .checkmark:after {\n  display: block;\n}\n/* Style the checkmark/indicator */\n.container1 .checkmark:after {\n  left: 4px;\n  top: 4px;\n  width: 7px;\n  height: 7px;\n  border: solid white;\n  /* border-width: 0 3px 3px 0; */\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n  border-radius: 50%;\n  background-color: #fff;\n}\n"
+
+/***/ }),
+
+/***/ "./src/app/track-performance/components/track-performance/track-performance.component.html":
+/*!*************************************************************************************************!*\
+  !*** ./src/app/track-performance/components/track-performance/track-performance.component.html ***!
+  \*************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\" style=\"overflow: hidden;\">\n\n        <!--------------------------------------yes/no div------------------------------------------------------------>\n        <div class=\"pull-left\" style=\"border: 1px solid #676464;border-radius: 5px;width: 100%;padding: 15px; align-items: center;margin-bottom: 15px;\">\n\n          <sui-accordion [closeOthers]=\"false\">\n            <sui-accordion-panel [isOpen]=\"true\">\n              <div title style=\"color: #fff;\">\n                  Do you want to track performance of this compaign ?\n              </div>\n              <div content>\n                <div class=\" pull-left radio-section\">\n\n                    <div class=\"W-100 color-fff-imp marketing-view-select\">\n\n                      <label class=\"container1\">Yes\n                        <input type=\"checkbox\" [(ngModel)]=\"checkedButton['track_performance']['yes']\" (change)=\"checkedRadio($event, 'track_performance', 'yes')\">\n                        <span class=\"checkmark\"></span>\n                      </label>\n\n                      <label class=\"container1\">No\n                        <input type=\"checkbox\" [(ngModel)]=\"checkedButton['track_performance']['no']\" (change)=\"checkedRadio($event, 'track_performance', 'no')\">\n                        <span class=\"checkmark\"></span>\n                      </label>\n                    </div>\n\n                </div>\n\n              </div>\n            </sui-accordion-panel>\n          </sui-accordion>\n        </div>\n        <!--------------------------------------yes/no div------------------------------------------------------------>\n\n        <!--------------------------------------tracking div------------------------------------------------------------>\n        <div class=\"pull-left\" style=\"border: 1px solid #676464;border-radius: 5px;width: 100%;padding: 15px; align-items: center;margin-bottom: 15px;\">\n\n          <sui-accordion [closeOthers]=\"false\">\n            <sui-accordion-panel [isOpen]=\"true\">\n              <div title style=\"color: #fff;\">\n                  Please fill the details to start tracking\n              </div>\n              <div content>\n\n                <div class=\"pull-left radio-section input-div\">\n                  <div class=\"W-100 color-fff-imp marketing-view-select\">\n                    <input matInput placeholder=\"Compaign Name\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" >\n                  </div>\n                </div>\n\n                <div class=\"pull-left radio-section input-div\">\n                  <div class=\"W-100 color-fff-imp marketing-view-select\">\n                    <input matInput placeholder=\"Compaign ID\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" >\n                  </div>\n                </div>\n\n                <div class=\"pull-left radio-section input-div\">\n\n                    <div class=\"W-100 color-fff-imp marketing-view-select\">\n                      <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"Start Date\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" readonly [(ngModel)]=\"fromDate\" [max]=\"toDate\">\n                      <mat-datepicker-toggle matSuffix [for]=\"fromPicker\"></mat-datepicker-toggle>\n                      <mat-datepicker #fromPicker></mat-datepicker>\n                    </div>\n\n                </div>\n\n                <div class=\"pull-left radio-section input-div\">\n                  <div class=\"W-100 color-fff-imp marketing-view-select\">\n                    <input matInput [matDatepicker]=\"toPicker\" placeholder=\"End Date\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:90%;float:left\" readonly [(ngModel)]=\"toDate\" [max]=\"toDateMax\" [min]=\"fromDate\">\n                    <mat-datepicker-toggle matSuffix [for]=\"toPicker\"></mat-datepicker-toggle>\n                    <mat-datepicker #toPicker></mat-datepicker>\n                  </div>\n                </div>\n\n                <div class=\"pull-left\">\n                  <div class=\"ui button headCustomBtn pull-right export-contacts\" (click)=\"trackPerformance()\">Track Performance</div>\n                </div>\n\n              </div>\n            </sui-accordion-panel>\n          </sui-accordion>\n        </div>\n        <!--------------------------------------tracking div------------------------------------------------------------>\n\n\n\n      </div>\n    </div>\n\n  </div>\n</div>\n"
+
+/***/ }),
+
+/***/ "./src/app/track-performance/components/track-performance/track-performance.component.ts":
+/*!***********************************************************************************************!*\
+  !*** ./src/app/track-performance/components/track-performance/track-performance.component.ts ***!
+  \***********************************************************************************************/
+/*! exports provided: TrackPerformanceComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TrackPerformanceComponent", function() { return TrackPerformanceComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+var TrackPerformanceComponent = /** @class */ (function () {
+    function TrackPerformanceComponent() {
+        this.checkedButton = {};
+    }
+    TrackPerformanceComponent.prototype.ngOnInit = function () {
+        this.checkedButton['track_performance'] = [];
+        this.checkedButton['track_performance']['yes'] = false;
+        this.checkedButton['track_performance']['no'] = false;
+        this.winHT = window.innerHeight;
+        this.winWT = window.innerWidth;
+        this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
+        if (this.winWT <= 768) {
+            this.headSpace = this.headerHt + 30;
+        }
+        else {
+            this.headSpace = this.headerHt;
+        }
+    };
+    TrackPerformanceComponent.prototype.checkedRadio = function (e, button, val) {
+        this.checkedButton[button]['yes'] = (val == 'yes') ? true : false;
+        this.checkedButton[button]['no'] = (val == 'no') ? true : false;
+    };
+    TrackPerformanceComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-track-performance',
+            template: __webpack_require__(/*! ./track-performance.component.html */ "./src/app/track-performance/components/track-performance/track-performance.component.html"),
+            styles: [__webpack_require__(/*! ./track-performance.component.css */ "./src/app/track-performance/components/track-performance/track-performance.component.css")]
+        }),
+        __metadata("design:paramtypes", [])
+    ], TrackPerformanceComponent);
+    return TrackPerformanceComponent;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/track-performance/track-performance-routing.module.ts":
+/*!***********************************************************************!*\
+  !*** ./src/app/track-performance/track-performance-routing.module.ts ***!
+  \***********************************************************************/
+/*! exports provided: TrackPerformanceRoutingModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TrackPerformanceRoutingModule", function() { return TrackPerformanceRoutingModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
+/* harmony import */ var _components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/track-performance/track-performance.component */ "./src/app/track-performance/components/track-performance/track-performance.component.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+
+var routes = [
+    { path: "track-performance", component: _components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_4__["TrackPerformanceComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
+];
+var TrackPerformanceRoutingModule = /** @class */ (function () {
+    function TrackPerformanceRoutingModule() {
+    }
+    TrackPerformanceRoutingModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"].forRoot(routes, { useHash: true })
+            ],
+            exports: [_angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"]],
+            declarations: []
+        })
+    ], TrackPerformanceRoutingModule);
+    return TrackPerformanceRoutingModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/track-performance/track-performance.module.ts":
+/*!***************************************************************!*\
+  !*** ./src/app/track-performance/track-performance.module.ts ***!
+  \***************************************************************/
+/*! exports provided: TrackPerformanceModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TrackPerformanceModule", function() { return TrackPerformanceModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _track_performance_routing_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./track-performance-routing.module */ "./src/app/track-performance/track-performance-routing.module.ts");
+/* harmony import */ var _components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/track-performance/track-performance.component */ "./src/app/track-performance/components/track-performance/track-performance.component.ts");
+/* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
+/* harmony import */ var _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/material/datepicker */ "./node_modules/@angular/material/esm5/datepicker.es5.js");
+/* harmony import */ var _angular_material_input__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/input */ "./node_modules/@angular/material/esm5/input.es5.js");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+
+
+
+
+var TrackPerformanceModule = /** @class */ (function () {
+    function TrackPerformanceModule() {
+    }
+    TrackPerformanceModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _track_performance_routing_module__WEBPACK_IMPORTED_MODULE_2__["TrackPerformanceRoutingModule"],
+                ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__["SuiModule"],
+                _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_5__["MatDatepickerModule"],
+                _angular_material_input__WEBPACK_IMPORTED_MODULE_6__["MatInputModule"],
+                _angular_forms__WEBPACK_IMPORTED_MODULE_7__["FormsModule"]
+            ],
+            declarations: [_components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_3__["TrackPerformanceComponent"]]
+        })
+    ], TrackPerformanceModule);
+    return TrackPerformanceModule;
 }());
 
 
@@ -14894,9 +15424,9 @@ var environment = {
     production: false,
     // ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
-    ws_url: "https://tatastaging.lightinfosys.com" // staging path
-    // ws_url: "http://192.168.1.186:8054" // shashank path
-    // ws_url: "http://192.168.1.147:8054" // vir path 
+    // ws_url: "https://tatastaging.lightinfosys.com" // staging path
+    ws_url: "http://192.168.1.186:8054" // shashank path
+    // ws_url: "http://192.168.1.147:8054" // vir path
     // ws_url: "http://localhost:8054"
 };
 /*
@@ -14943,7 +15473,7 @@ Object(_angular_platform_browser_dynamic__WEBPACK_IMPORTED_MODULE_1__["platformB
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
+module.exports = __webpack_require__(/*! /home/light1/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
 
 
 /***/ }),

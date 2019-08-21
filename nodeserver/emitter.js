@@ -320,6 +320,15 @@ io.sockets.on("connection", function(socket) {
      });
 
      /*
+     * this event added to send campaign_flow_questions data on platform
+     */
+     socket.on('campaign_history_data', function(campaign_history_data){
+         var socket_id = campaign_history_data.sId
+         delete campaign_history_data.sId
+         io_redis.to(socket_id).emit("campaign_history_data_to_ui", campaign_history_data);
+     });
+
+     /*
      * this event added to send MarketingView data on platform
      */
      socket.on('marketing_view_data', function(marketing_view_data){

@@ -25,6 +25,7 @@ export class CampaignIntelligenceCenterComponent implements OnInit {
   opSubscription : Subscription;
   mainLoader: boolean = true;
   uniqueId = "";
+  uploadeExcelPopup:boolean = false;
 
   constructor(private common : CommonServiceService, private opService : OpportunitiesService, private router: Router) { }
 
@@ -98,5 +99,15 @@ export class CampaignIntelligenceCenterComponent implements OnInit {
         }
       }
     );
+  }
+
+  // show upload excel div
+  addExcel() {
+    this.uploadeExcelPopup = true;
+  }
+
+  // hide upload excel div
+  hideUploadExcel(vall) {
+    this.uploadeExcelPopup = vall;
   }
 }

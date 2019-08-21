@@ -4,7 +4,7 @@
 
       <div class="doubling stackable four column ui grid mx-0" style="margin-top: 42px;">
         <div class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let item of campaignsMenu;index as i" [ngClass]="{'disable-card': (item.flow_key == 'account_enrichment' && !showEnrichment)}">
-          <div class="search-result-block blue-bg rounded w-100 pull-left">
+          <div class="search-result-block dark-blue-bg rounded w-100 pull-left">
             <div class="w-100 pull-left pointer" (click)="showData(item.flow_key);">
 
               <div class="search-top-section w-100 pull-left search-common-padd">
@@ -32,43 +32,46 @@
       <div id="slideSection" class="companyinfo-news slideshow" style="display: block;">
         <div class="close pointer color-fff absolute top-right" style="top: -10px;" (click)="closeEnrichment()">&times;</div>
 
-        <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+        <div *ngIf="uploadeExcelPopup">
+          <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideUploadExcel($event)'></app-upload-excel>
+        </div>
 
-        <div class="w-100" style="width: 540px">
-        <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
+        <div class="w-100" *ngIf="!uploadeExcelPopup" id="container">
+          <button class="ui button headCustomBtn addbtn pointer" (click)="addExcel()" style="margin-right: 25px !important;">Upload Excel</button>
 
-        <div class="content fixht" *ngIf="tableData.length > 0" >
-            <div *ngFor="let item of tableData; let i=index;">
-              <table class="account-enriched">
-                <tr>
-                  <td></td>
-                  <td class="gray-title">DOWNLOAD REPORT</td>
-                  <td></td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td><span class="dot"></span></td>
-                  <td><a href="{{'../../'+item.download_sheet}}" target="_blank">{{item.generated_file_name}}</a></td>
-                  <td></td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td class="gray-title" style="width:45%;">UPLOADED FILE</td>
-                  <td class="gray-title">DATE</td>
-                  <td class="gray-title">STATUS</td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.uploaded_file_name}}</a></td>
-                  <td>{{item.date}}</td>
-                  <td>{{item.task_status}}</td>
-                </tr>
-              </table>
+          <div class="w-100">
+            <div class="content fixht" *ngIf="tableData.length > 0">
+              <div *ngFor="let item of tableData; let i=index;">
+                <table class="account-enriched">
+                  <tr>
+                    <td></td>
+                    <td class="gray-title">DOWNLOAD REPORT</td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><span class="dot"></span></td>
+                    <td><a href="{{'../../'+item.download_sheet}}" target="_blank">{{item.generated_file_name}}</a></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td class="gray-title" style="width:45%;">UPLOADED FILE</td>
+                    <td class="gray-title">DATE</td>
+                    <td class="gray-title">STATUS</td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.uploaded_file_name}}</a></td>
+                    <td>{{item.date}}</td>
+                    <td>{{item.task_status}}</td>
+                  </tr>
+                </table>
+              </div>
             </div>
+          </div>
         </div>
-        </div>
-
       </div>
     </div>
   </div>

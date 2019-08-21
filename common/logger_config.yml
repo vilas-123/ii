@@ -1,6 +1,10 @@
 default:
-  log_level : DEBUG
-  file : False
+    log_level : DEBUG
+    file : False
+
+WeeklyCron:
+    log_level : DEBUG
+    file : True
 
 TwitterCron:
     log_level : DEBUG

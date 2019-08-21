@@ -1088,7 +1088,7 @@ class CampaignBuilder(object):
         return pre_section
 
     def get_asmi_campaign_id(self, socket_id, email):
-        unique_str = email + socket_id
+        unique_str = email + socket_id + str(int(time.time()))
         asmi_campaign_id = str(uuid.UUID(bytes=hashlib.md5(unique_str).digest()))
         return asmi_campaign_id
 

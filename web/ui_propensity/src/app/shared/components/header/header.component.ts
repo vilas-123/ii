@@ -481,7 +481,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if(this.campaignListSubscription) {
         this.campaignListSubscription.unsubscribe();
       }
-      this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
+      this.campaignListSubscription = this.opService.getCampaignHistory().subscribe((msg: any)  => {
           this.showHistoryLoader = false;
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.campaign_history)){
             this.historyData = msg.marketing_view_data.campaign_history;
@@ -515,7 +515,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if(this.campaignListSubscription) {
         this.campaignListSubscription.unsubscribe();
       }
-      this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
+      this.campaignListSubscription = this.opService.downloadExcelCall().subscribe((msg: any)  => {
           this.showHistoryLoader = false;
           if(msg && msg.marketing_view_data && msg.marketing_view_data.excel_path){
             window.open(msg.marketing_view_data.excel_path, '_blank');

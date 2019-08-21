@@ -316,8 +316,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   }
 
   //get marketing data
-  getMarketingData(filters= <any>{}, clearFlag = false){
-
+  getMarketingData(filters= <any>{}, clearFlag = false, paginationCall= false){
     //get track key from localstorage
     if(localStorage.getItem("campaign_section") && !this.sendBack){
       this.section = localStorage.getItem('campaign_section');
@@ -367,16 +366,19 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
 
     //clear all filters
-    this.filterSection = [];
-    this.selectedButtons={};
-    this.selectedFilters={};
-    this.filterValueList = [];
+    if(!paginationCall){
+      this.filterSection = [];
+      this.selectedButtons={};
+      this.selectedFilters={};
+      this.filterValueList = [];
 
-    this.hotTipsArr = [];
-    this.topListArr = [];
-    this.graphHeading = "";
+      this.hotTipsArr = [];
+      this.topListArr = [];
+      this.graphHeading = "";
 
-    this.marketingData = {};
+      this.marketingData = {};
+
+    }
 
 
     if(this.getMarketingSubscription){
@@ -404,6 +406,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
             this.showChart = false;
             this.showBarChart = false;
             this.showAccountsTable = false;
+            this.stepCount = 7;
           }
 
           this.showMarketingLoader = false;
@@ -902,6 +905,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
         this.showTableLoader = true;
         this.showTacticLoader = true;
 
+        //reset offset value
+        this.recordOffset = 0;
+
         this.getMarketingData(this.selectedFilters);
       } else {
         this.showTacticLoader = false;
@@ -1261,8 +1267,8 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     // this.getAccountsData();
     if(this.section == "accounts"){
       this.getAccountsData();
-    } else if(["conatcts", "campaigns"].indexOf(this.section) != -1){
-      this.getMarketingData(this.selectedFilters);
+    } else if(["contacts", "campaigns"].indexOf(this.section) != -1){
+      this.getMarketingData(this.selectedFilters, false, true);
     }
   }
 

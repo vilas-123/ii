@@ -791,7 +791,7 @@ class MarketingDependence(Helper):
         super(MarketingDependence,self).__init__()
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("marketing_dependency_call", self.mainInterface)
-        self.asmi_data_request_id = "PE79JHEH-pfEsdy3AAAB__397__1565336394575"
+        self.asmi_data_request_id = "0tLKSDmUl5-sGNABAAAV__397__1562743144499"
         self.timestamp_of_data_creation = "1564396880000"
         self.starting_data = "2017-04-01T00:00:00.000+0000"
         self.marketing_dependency_collection = "marketing_dependence"

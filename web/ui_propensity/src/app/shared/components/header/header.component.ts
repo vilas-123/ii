@@ -8,7 +8,7 @@ import { Params } from '@angular/router';
 import { map, filter,} from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { OnDestroy } from '@angular/core';
-import { IPopup } from 'ng2-semantic-ui';
+import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 
 import { ConfirmModal } from '../modal-popup/modal-popup.component';
 import { ViewChild } from '@angular/core';
@@ -16,6 +16,7 @@ import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
 import { RecommendationService } from '../../services/recommendation/recommendation.service';
+import { MarketingViewComponent } from '../../../marketing-view/components/marketing-view/marketing-view.component';
 
 declare function require(path: string);
 @Component({
@@ -27,6 +28,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   @ViewChild(MailerComponent)
   private mailComp : MailerComponent;
+  private marketingComp : MarketingViewComponent;
   logo_path:string;
   userName:string;
   location:string;
@@ -37,6 +39,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   opListSubscription : Subscription;
   opPrSubscription : Subscription;
   Subscription : Subscription;
+  campaignListSubscription : Subscription;
   uploadeExcelPopup:boolean = false;
   userType: string = "";
   emailerData: any = [];
@@ -63,8 +66,17 @@ export class HeaderComponent implements OnInit, OnDestroy{
   tableData: any = [];
   uniqueId = "";
   accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com','mitali.juneja@contractor.tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'sanjeev.nair2@contractor.tatacommunications.com'];
+  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com'];
+
+  showTopAccounts = false;
 
   showLearningDashboard = false;
+  campaignsMenu = [];
+  historyData = [{'name' : 'aaaa aaaa', 'tactic': 'Insights', 'created_date': '02/04/2019', 'download': 'sssssss', 'tracking_status': 'Track'}]
+
+  showHistoryLoader = false;
+  showDeleteHistoryPopup = false;
+  deleteCampaignId = "";
 
   constructor(
     private  router: Router,
@@ -74,13 +86,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private opService : OpportunitiesService,
     private route: ActivatedRoute,
     public modalService:SuiModalService,
-    private recommendationService: RecommendationService
-
+    private recommendationService: RecommendationService,
+    private globalConfig:SuiPopupConfig
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
       this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
-
     }
 
     ngOnDestroy(): void {
@@ -93,6 +104,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if (this.opPrSubscription) {
           this.opPrSubscription.unsubscribe();
       }
+
     }
 
 
@@ -128,6 +140,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
         if(!this.common.isEmpty(userData)) {
 
             this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+            this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email) != -1) ? true : false;
 
             if(userData.usertype){
               this.userType = userData.usertype;
@@ -405,7 +418,21 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //redirect to marketing page
     showMarketingData(){
-      this.router.navigate(['/campaign-intelligence-builder']);
+      // this.router.navigate(['/campaign-builder']);
+
+      this.opService.requestForCampaignMenu({'get_flow_questions': true});
+
+      //get campaign builder menu list
+      if(this.campaignListSubscription) {
+        this.campaignListSubscription.unsubscribe();
+      }
+      this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
+          if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.flow_questions)){
+            this.campaignsMenu = msg.marketing_view_data.flow_questions;
+          }
+          // let menuobj1 = {'flow_key': 'campaign_builder', 'question': 'History'};
+          // this.campaignsMenu.push(menuobj1);
+      });
     }
 
     //redirect to competitor analysis
@@ -421,5 +448,111 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //show account view
     showAccountView(){
       this.router.navigate(['/top-account-view']);
+    }
+
+    //redirect to url
+    redirectToUrl(popup:IPopup, val){
+      if(val == 'campaign_builder'){
+
+        //get history data
+        if(this.campaignListSubscription) {
+          this.campaignListSubscription.unsubscribe();
+        }
+
+        if(this.marketingComp){
+          this.marketingComp.ngOnDestroy();
+        }
+        this.common.accountsTableLoader = true;
+
+        localStorage.setItem('isHeaderAction','true');
+
+        // this.router.navigate(['/campaign-builder']).then(() => window.location.reload());
+        this.router.navigate(['/campaign-builder']);
+      }
+      popup.close();
+    }
+
+    //load history
+    loadHistory(){
+      this.showHistoryLoader = true;
+      this.opService.requestForCampaignMenu({'flow_key': 'campaign_history'});
+
+      //get history data
+      if(this.campaignListSubscription) {
+        this.campaignListSubscription.unsubscribe();
+      }
+      this.campaignListSubscription = this.opService.getCampaignHistory().subscribe((msg: any)  => {
+          this.showHistoryLoader = false;
+          if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.campaign_history)){
+            this.historyData = msg.marketing_view_data.campaign_history;
+          }
+      });
+    }
+
+    //track campaign
+    trackCampaign(popup:IPopup,id, type){
+      this.showHistoryLoader = true;
+      if(type != 'default'){
+        this.common.accountsTableLoader = false;
+        this.opService.requestForCampaignMenu({"section":"track","flow_key":"campaign_builder", "asmi_campaign_id": id});
+        localStorage.setItem('campaign_section', 'track');
+      } else {
+        this.common.accountsTableLoader = true;
+        this.opService.requestForCampaignMenu({"flow_key":"campaign_builder", "asmi_campaign_id": id});
+        localStorage.setItem('campaign_section', 'accounts');
+      }
+
+      popup.close();
+      this.router.navigate(['/campaign-builder/'+id]);
+    }
+
+    //download excel
+    downloadExcel(type, id){
+      this.showHistoryLoader = true;
+      this.opService.requestForCampaignMenu({"flow_key":"campaign_history", "asmi_campaign_id": id, "section": type, "action": "export_excel"});
+
+      //download excel
+      if(this.campaignListSubscription) {
+        this.campaignListSubscription.unsubscribe();
+      }
+      this.campaignListSubscription = this.opService.downloadExcelCall().subscribe((msg: any)  => {
+          this.showHistoryLoader = false;
+          if(msg && msg.marketing_view_data && msg.marketing_view_data.excel_path){
+            window.open(msg.marketing_view_data.excel_path, '_blank');
+          }
+      });
+
+    }
+
+    //open confirm dialog click on delete history
+    openDeleteDialog(id){
+      this.showDeleteHistoryPopup = true;
+      this.deleteCampaignId = id;
+    }
+
+    //confirm delete record from history
+    confirmDelete(){
+      this.showDeleteHistoryPopup = false;
+      this.showHistoryLoader = true;
+
+      this.opService.requestForCampaignMenu({"flow_key":"campaign_history", "asmi_campaign_id": this.deleteCampaignId, "action": "delete"});
+
+      let newHistoryData = Object.assign([], this.historyData);
+      this.historyData = [];
+      newHistoryData.forEach((element)=>{
+        if(element.asmi_campaign_id != this.deleteCampaignId){
+          this.historyData.push(element);
+        }
+      });
+
+      this.deleteCampaignId = "";
+      this.showHistoryLoader = false;
+
+    }
+
+    //click on cancel in delete history dialog
+    hideDeletePopup(){
+      this.deleteCampaignId = "";
+      this.showDeleteHistoryPopup = false;
     }
 }

@@ -310,6 +310,23 @@ io.sockets.on("connection", function(socket) {
          io_redis.to(socket_id).emit("propensity_grid_data_to_ui", propensity_grid_data);
      });
 
+     /*
+     * this event added to send campaign_flow_questions data on platform
+     */
+     socket.on('campaign_flow_questions', function(campaign_flow_questions){
+         var socket_id = campaign_flow_questions.sId
+         delete campaign_flow_questions.sId
+         io_redis.to(socket_id).emit("campaign_flow_questions_to_ui", campaign_flow_questions);
+     });
+
+     /*
+     * this event added to send campaign_flow_questions data on platform
+     */
+     socket.on('campaign_history_data', function(campaign_history_data){
+         var socket_id = campaign_history_data.sId
+         delete campaign_history_data.sId
+         io_redis.to(socket_id).emit("campaign_history_data_to_ui", campaign_history_data);
+     });
 
      /*
      * this event added to send MarketingView data on platform
@@ -349,7 +366,6 @@ io.sockets.on("connection", function(socket) {
      socket.on('competition_view_correction', function(data){
          var socket_id = data.socket_id;
          delete data.socket_id;
-         console.log("competition_view_correction_to_ui:", data, socket_id);
          io_redis.to(socket_id).emit("competition_view_correction_to_ui", data);
      });
 
@@ -357,7 +373,6 @@ io.sockets.on("connection", function(socket) {
      socket.on('marketing_dependency_call', function(data){
          var socket_id = data.socket_id;
          delete data.socket_id;
-         console.log("marketinf dependency call:", socket_id)
          io_redis.to(socket_id).emit("marketing_dependency_data_to_ui", data);
      });
 
@@ -408,7 +423,6 @@ io.sockets.on("connection", function(socket) {
          socket_id = data.sId;
          delete data.sId;
          io_redis.to(socket_id).emit("tata_profile_socket_to_ui", data);
-         console.log("got socket call to download person ppt..");
          if (data && data.profile_data && data.profile_data.name) {
              // console.log(data.profile_data);
              //MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {

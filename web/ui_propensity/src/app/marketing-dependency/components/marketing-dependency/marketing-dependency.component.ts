@@ -1,17 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Chart } from 'chart.js';
 import { Subscription } from 'rxjs';
 import { MarketingDependencyService } from '../../services/marketing-dependency.service';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 import { Router } from '@angular/router';
+import { ModalService } from '../../../shared/services/modal-service/modal.service';
+import { Options, LabelType } from 'ng5-slider';
+import * as moment from 'moment';
 
 @Component({
   selector: 'app-marketing-dependency',
   templateUrl: './marketing-dependency.component.html',
   styleUrls: ['./marketing-dependency.component.css']
 })
-export class MarketingDependencyComponent implements OnInit {
+export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
   headSpace: number;
   headerHt: number;
@@ -25,10 +28,88 @@ export class MarketingDependencyComponent implements OnInit {
   getChartDataSubscription : Subscription;
   showLoader = true;
 
-  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router) { }
+  filterList: any = [];
+  filtersData = {};
+  fitersObj: any = {};
+  selectedFilters = {};
+  filterValueList: any = [];
+  showClearFilter = false;
+  filtericon:string;
+  xAxisMin = 0;
+  xAxisMax = 0;
+  yAxisMin = 0;
+  yAxisMax = 0;
+  tooltipData = {};
+  showLinkMsg = false;
+  showHealthMsg = false;
+  heading = "";
+  healthHeading = "";
+  url = "";
+  urlArr = [];
+  showPopup = false;
+  showHealthPopup = false;
+  exportLoaderText = "";
+
+  healthDataHeadings = [];
+  healthData = {};
+
+  newMinValue = "";
+  newMaxValue = "";
+  dateRange: Date[] = this.createDateRange();
+  // minValue: number = this.dateRange[0].getTime();
+  // maxValue: number = this.dateRange[2].getTime();
+
+  minValue: number;
+  maxValue: number;
+
+  options: Options = {
+    stepsArray: this.dateRange.map((date: Date) => {
+      return { value: date.getTime() };
+    }),
+    translate: (value: number, label: LabelType): string => {
+      return moment(new Date(value)).format('Do MMMM YYYY');
+    },
+    // showTicks: true,
+    // ticksTooltip: (v: number): string => {
+    //   return moment(new Date(v)).format('Do MMMM YYYY');
+    // }
+  };
+
+  // createDateRange(): Date[] {
+  //   const dates: Date[] = [];
+  //   for (let i: number = 1; i <= 31; i++) {
+  //     dates.push(new Date(2018, 5, i));
+  //   }
+  //   return dates;
+  // }
+
+  createDateRange(data = []): Date[] {
+    const dates: Date[] = [];
+    if(data.length){
+        let start = new Date(data[0]);
+        let end = new Date(data[1]);
+        // const dates: Date[] = [];
+        let dt = new Date(start);
+      while (dt <= end) {
+        dates.push(new Date(dt));
+        dt.setDate(dt.getDate() + 1);
+      }
+    } else {
+      for (let i: number = 1; i <= 31; i++) {
+        dates.push(new Date(2018, 5, i));
+      }
+    }
+
+
+  return dates;
+
+
+  }
+
+  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router, private modalService: ModalService) { }
 
   ngOnInit() {
-
+    this.filtericon = 'assets/images/filter-icon.svg';
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -44,164 +125,55 @@ export class MarketingDependencyComponent implements OnInit {
 
     this.sendTrackStatus();
 
-    this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data"});
+    this.getChartData();
 
-    if(this.getChartDataSubscription){
-      this.getChartDataSubscription.unsubscribe();
+  }
+
+  ngOnDestroy(){
+    if(this.chart){
+      this.chart.destroy();
+    }
+  }
+
+  //create filters
+  createFilters(data){
+    let filters = [];
+    let cnt = 0;
+
+    for(let subrow in data) {
+      filters.push(subrow);
     }
 
-    this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(
-      (msg: any)  => {
+    this.filterList = Object.assign([], filters);
 
-        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data)){
-          this.legendsArr = [];
-          this.datasets = [];
-          // to generate color & legends array
-          for(let i=0;i < msg.dependency_data.length; i++){
-            if(i < 10){
-              this.legendsArr.push(msg.dependency_data[i]['label']);
+    this.fitersObj = data;
+    if(!this.common.isEmpty(this.selectedFilters)){
+      for(let subrow in this.selectedFilters) {
+          let value = this.selectedFilters[subrow];
+          let index = this.filterList.indexOf(subrow);
+          if(index !== -1 && !this.common.isEmpty(value)){
+            this.filterValueList[index] = value;
+          } else {
+            //if no one selected filter for dropdown then push by default 'all'
+            if(data[this.filterList[index]]) {
+              if(this.common.isEmpty(this.filterValueList[index])){
+                this.filterValueList[index] = [];
+              }
+
             }
-            this.generateColorsArr();
           }
+      }
+    } else {
 
-
-          // this.datasets = msg.dependency_data;
-          for(let i=0; i<msg.dependency_data.length; i++){
-            let obj = {};
-            obj['label'] = msg.dependency_data[i]['label'];
-            obj['data'] = [];
-
-            let dataObj = {};
-            dataObj['x'] = msg.dependency_data[i]['x'];
-            dataObj['y'] = msg.dependency_data[i]['y'];
-            dataObj['r'] = msg.dependency_data[i]['r'];
-            obj['data'].push(dataObj);
-
-            obj['backgroundColor'] = this.dynamicColosrArr[i];
-            obj['hoverBackgroundColor'] = this.dynamicColosrArr[i];
-            obj['tooltipData'] = msg.dependency_data[i]['tooltip'];
-
-            obj['legendsArr'] = [];
-            obj['legendsArr'] = Object.assign([],this.legendsArr);
-
-            this.datasets.push(obj);
+      //set all for filters
+      if(!this.common.isEmpty(data)){
+        for(let i=0; i< this.filterList.length; i++){
+          if(this.common.isEmpty(this.filterValueList[i])){
+            this.filterValueList[i] = [];
           }
-
-          let chartData = {
-            datasets: this.datasets
-          };
-
-          this.chartinIt(chartData);
-
         }
-      });
-
-
-    let chartData = {
-        // datasets: [
-        //   {
-        //     label: 'John',
-        //     data: [
-        //       {
-        //         x: 3,
-        //         y: 8,
-        //         r: 10
-        //       }
-        //     ],
-        //     backgroundColor:this.dynamicColosrArr[0],
-        //     hoverBackgroundColor: this.dynamicColosrArr[0]
-        //   },
-        //   {
-        //     label: 'Paul',
-        //       data: [
-        //         {
-        //           x: 6,
-        //           y: 2,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[1],
-        //       hoverBackgroundColor: this.dynamicColosrArr[1]
-        //   },
-        //   {
-        //     label: 'George',
-        //       data: [
-        //         {
-        //           x: 2,
-        //           y: 6,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[2],
-        //       hoverBackgroundColor: this.dynamicColosrArr[2]
-        //   },
-        //   {
-        //     label: 'Ringo',
-        //       data: [
-        //         {
-        //           x: 5,
-        //           y: 3,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[3],
-        //       hoverBackgroundColor: this.dynamicColosrArr[3]
-        //   },
-        //   {
-        //     label: 'John',
-        //       data: [
-        //         {
-        //           x: 2,
-        //           y: 1,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[4],
-        //       hoverBackgroundColor: this.dynamicColosrArr[4]
-        //   },
-        //   {
-        //     label: 'George',
-        //       data: [
-        //         {
-        //           x: 1,
-        //           y: 3,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[5],
-        //       hoverBackgroundColor: this.dynamicColosrArr[5]
-        //   },
-        //   {
-        //     label: 'Ringo',
-        //       data: [
-        //         {
-        //           x: 1,
-        //           y: 1,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[6],
-        //       hoverBackgroundColor: this.dynamicColosrArr[6]
-        //   },
-        //   {
-        //     label: 'George',
-        //       data: [
-        //         {
-        //           x: 1,
-        //           y: 2,
-        //           r: 10
-        //         }
-        //       ],
-        //       backgroundColor:this.dynamicColosrArr[7],
-        //       hoverBackgroundColor: this.dynamicColosrArr[7]
-        //   }
-        // ]
-
-        datasets: this.datasets
+      }
     }
-
-    // this.chartinIt(chartData)
-
   }
 
   //send track status
@@ -246,170 +218,82 @@ export class MarketingDependencyComponent implements OnInit {
         },
         legend: {
           position: 'right',
-          display: true,
+          display: false,
           onClick: function(event, legendItem) {},//disable click on legend
-          labels: {
-                boxWidth: 10,
-                filter: function(item, chart) {
-                // Logic to remove a particular legend item goes here
-                return (item.text != "");
+          // labels: {
+          //       boxWidth: 10,
+          //       filter: function(item, chart) {
+          //       // Logic to remove a particular legend item goes here
+          //       return (item.text != "");
+          //     }
+          //   }
+
+          labels : {
+              boxWidth: 10,
+              filter: function(item, chart) {
+                    // Logic to remove a particular legend item goes here
+                    return (item.text != "");
+              },
+            	generateLabels: function(chart){
+                var data = chart.data;
+                var legends = [];
+                if(Array.isArray(data.datasets)){
+                  for(var i=0; i < data.datasets.length; i++){
+                    if(data.datasets[i].label){
+                      var obj = {'text': data.datasets[i].label, 'fillStyle': (!Array.isArray(data.datasets[i].backgroundColor) ? data.datasets[i].backgroundColor : data.datasets[i].backgroundColor[0]), 'hidden': !chart.isDatasetVisible(i), 'lineCap': data.datasets[i].borderCapStyle, 'lineJoin': data.datasets[i].borderJoinStyle, 'lineWidth': data.datasets[i].borderWidth, 'strokeStyle': data.datasets[i].borderColor, 'pointStyle': data.datasets[i].pointStyle};
+                      legends.push(obj);
+                    }
+                  }
+                }
+
+                // var legends = Array.isArray(data.datasets) ? data.datasets.map(function(dataset, i) {
+                //   if(dataset.label){
+                //     return {
+                //       text: dataset.label,
+                //       fillStyle: (!Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor : dataset.backgroundColor[0]),
+                //       hidden: !chart.isDatasetVisible(i),
+                //       lineCap: dataset.borderCapStyle,
+                //       lineDash: dataset.borderDash,
+                //       lineDashOffset: dataset.borderDashOffset,
+                //       lineJoin: dataset.borderJoinStyle,
+                //       lineWidth: dataset.borderWidth,
+                //       strokeStyle: dataset.borderColor,
+                //       pointStyle: dataset.pointStyle,
+                //
+                //       // Below is extra data used for toggling the datasets
+                //       datasetIndex: i
+                //     };
+                //   } else {
+                //     return {};
+                //   }
+                // }, this) : [];
+                var title = {
+                    text: 'Account Names',
+                    strokeStyle: 'transparent',
+                    fillStyle: 'transparent',
+                    lineWidth: 0,
+                    fontSize: 12,
+                  };
+                legends.unshift(title);
+                return legends;
               }
             }
+
         },
         tooltips: {
           // Disable the on-canvas tooltip
-            enabled: false,
+            enabled: true,
+            callbacks: {
+                label: function(tooltipItem, data) {
+                    var label = data.datasets[tooltipItem.datasetIndex].label || '';
 
-            yAlign: 'bottom',
-
-            custom: function(tooltipModel) {
-
-                var canvas = this._chart.canvas;
-                let orgData = Object.assign([], this._data['datasets']);
-
-                // Tooltip Element
-                let tooltipEl = document.getElementById('chartjs-tooltip');
-
-                // Create element on first render
-                if (!tooltipEl) {
-                    tooltipEl = document.createElement('div');
-                    tooltipEl.id = 'chartjs-tooltip';
-                    tooltipEl.innerHTML = '<table class="tooltip-table"></table>';
-                    // document.body.appendChild(tooltipEl);
-                    this._chart.canvas.parentNode.appendChild(tooltipEl);
+                    // if (label) {
+                    //     label += ': ';
+                    // }
+                    // label += Math.round(tooltipItem.yLabel * 100) / 100;
+                    return label;
                 }
-
-                // Hide if no tooltip
-                if (tooltipModel.opacity === 0) {
-                    tooltipEl.style.opacity = <any>0;
-                    return;
-                }
-
-                // Set caret Position
-                tooltipEl.classList.remove('above', 'below', 'no-transform');
-                if (tooltipModel.yAlign) {
-                    tooltipEl.classList.add(tooltipModel.yAlign);
-                } else {
-                    tooltipEl.classList.add('no-transform');
-                }
-
-                tooltipEl.classList.add(tooltipModel.xAlign);
-
-                function getBody(bodyItem) {
-                    return bodyItem.lines;
-                }
-
-                // Set Text
-                if (tooltipModel.body) {
-                    var titleLines = tooltipModel.title || [];
-                    var bodyLines = tooltipModel.body.map(getBody);
-
-
-
-                    var innerHtml = '<thead>';
-
-                    titleLines.forEach(function(title) {
-                        innerHtml += '<tr><th>' + title + '</th></tr>';
-                    });
-                    innerHtml += '</thead><tbody>';
-
-                    bodyLines.forEach(function(body, i) {
-                        // var label = body[0].split(":")[0];
-
-                        var arr = body[0].split(":")[1].replace('(','').replace(')', '').split(","); //get x, y & z value
-
-                        // var tooltipData = this.findData(label, orgData);
-                        var tooltipData = {};
-                        var dataPresent = false;
-
-                        //find tooltip Data
-                        orgData.forEach((element)=>{
-                          if(element.data[0].x == arr[0].trim() && element.data[0].y == arr[1].trim() && element.data[0].r == arr[2].trim() && !dataPresent){
-                            tooltipData = element.tooltipData;
-                            dataPresent = true;
-                          }
-                        })
-
-                        var colors = tooltipModel.labelColors[i];
-                        var style = 'background:' + colors.backgroundColor;
-                        style += '; border-color:' + colors.borderColor;
-                        style += '; border-width: 2px';
-                        style += '; border-radius: 50%';
-                        style += '; height: 15px';
-                        style += '; width: 15px';
-                        style += '; margin-top: 4px';
-                        style += '; margin-right: 7px';
-                        style += '; float: left';
-                        var div = '<div style="' + style + '"></div>';
-                        // innerHtml += '<tr style="word-break: normal;"><td>' + div + '<div class="tooltip-label">'+body[0].split(":")[0] + '</div></td></tr>';
-
-                        for(let key in tooltipData){
-                          innerHtml += '<tr><td class="tooltip-key-label">'+key+'</td><td class="tooltip-key-value">'+tooltipData[key]+'</td></tr>';
-                        }
-                    });
-
-                    innerHtml += '</tbody>';
-
-                    var tableRoot = tooltipEl.querySelector('table');
-                    tableRoot.innerHTML = innerHtml;
-                }
-
-                // `this` will be the overall tooltip
-                var position = this._chart.canvas.getBoundingClientRect();
-
-                // Find Y Location on page
-                var top;
-                if (tooltipModel.yAlign == 'above') {
-                  top = tooltipModel.y - tooltipModel.caretHeight - tooltipModel.caretPadding;
-                } else {
-                  top = tooltipModel.y + tooltipModel.caretHeight + tooltipModel.caretPadding;
-                }
-
-                // Display, position, and set styles for font
-                tooltipEl.style.opacity = <any>1;
-                tooltipEl.style.position = 'absolute';
-                // tooltipEl.style.left = position.left + window.pageXOffset + tooltipModel.caretX + 'px';
-                // tooltipEl.style.top = position.top + window.pageYOffset + tooltipModel.caretY + 'px';
-                tooltipEl.style.left = this._chart.canvas.offsetLeft + tooltipModel.caretX + 'px';
-			          tooltipEl.style.top = this._chart.canvas.offsetTop + tooltipModel.caretY + 'px';
-                tooltipEl.style.fontFamily = tooltipModel._bodyFontFamily;
-                tooltipEl.style.fontSize = tooltipModel.bodyFontSize + 'px';
-                tooltipEl.style.fontStyle = tooltipModel._bodyFontStyle;
-                tooltipEl.style.padding = tooltipModel.yPadding + 'px ' + tooltipModel.xPadding + 'px';
-                tooltipEl.style.pointerEvents = 'none';
-                tooltipEl.style.width = '20%';
-                tooltipEl.style.boxShadow = "3px 5px 8px #888888";
-                tooltipEl.style.backgroundColor = "#fff";
-
-                //set style for table
-                var tableRoot = tooltipEl.querySelector('table');
-                tableRoot.style.width = '100%';
-                tableRoot.style.borderCollapse = 'collapse';
-                tableRoot.style.wordBreak = 'break-word';
-
-                //set border bottom for table
-                var tableRow = Array.from(tooltipEl.querySelectorAll('tr'));
-                tableRow.forEach((element, i)=>{
-                  tableRow[i].style.borderBottom = "1px solid #d0c9c9";
-                })
-
-                //set style for tooltip label
-                // var tableHeader = tooltipEl.querySelectorAll('.tooltip-label') as HTMLCollectionOf<HTMLElement>;
-                // tableHeader[0].style.fontSize = "16px";
-
-                //set style for tooltip value
-                var tooltipValue = Array.from(tooltipEl.querySelectorAll('.tooltip-key-value') as HTMLCollectionOf<HTMLElement>);
-                tooltipValue.forEach((element, i)=>{
-                  tooltipValue[i].style.color = "#b3acac";
-                })
-
-                //set style for tooltip key label
-                var tooltipKey = Array.from(tooltipEl.querySelectorAll('.tooltip-key-label') as HTMLCollectionOf<HTMLElement>);
-                tooltipKey.forEach((element, i)=>{
-                  tooltipKey[i].style.paddingRight = "10px";
-                })
-            }
-
+              }
         },
         scales: {
           yAxes: [{
@@ -418,20 +302,25 @@ export class MarketingDependencyComponent implements OnInit {
               labelString: 'Marketing Dependence Index'
             },
             ticks: {
-              max: 4,
+              max: this.yAxisMax,
+              min: this.yAxisMin,
             },
           }],
           xAxes: [{
             scaleLabel: {
               display: true,
               labelString: 'Count of “Not Attempted” Opportunities'
-            }
+            },
+            ticks: {
+              max: this.xAxisMax,
+              min: this.xAxisMin,
+            },
           }]
-        }
+        },
       },
       data: data
     };
-console.log(chartOptions)
+
     var ctx = el.getContext('2d');
     ctx.clip();
     chartObject = new Chart(ctx, chartOptions);
@@ -460,6 +349,403 @@ console.log(chartOptions)
 
   //redirect to home
   closeChart(){
+    if(this.chart){
+      // this.chart.destroy();
+    }
     this.router.navigate(['/']);
+  }
+
+  //when filter value changed
+  changedMainValue(value, filterValue, i) {
+    if(this.chart){
+      this.chart.destroy();
+    }
+
+    this.filterValueList[i]= value;
+    this.showLoader = true;
+    this.setFilterValues();
+
+    this.showHideClearFilters();
+
+    this.getChartData();
+  }
+
+  //set filters
+  setFilterValues(){
+    this.selectedFilters = {};
+    if(!this.common.isEmpty(this.filtersData)) {
+      let allFilters = this.filtersData;
+      let index = 0;
+      for(let key in allFilters){
+        if(!this.common.isEmpty(this.filterValueList[index])){
+          this.filterValueList[index].forEach(variable => {
+              if(this.common.isEmpty(this.selectedFilters[key])){
+                this.selectedFilters[key] = [];
+              }
+
+
+              this.selectedFilters[key].push(variable);
+
+          });
+        } else {
+          //pushed all by default for filter value
+          if(this.common.isEmpty(this.filterValueList[index])){
+            this.filterValueList[index] = [];
+          }
+        }
+        index++;
+      }
+    }
+  }
+
+  //get chartData
+  getChartData(flag = true){
+
+    this.tooltipData = {};
+    this.healthDataHeadings = [];
+    this.healthData = {};
+    this.showLinkMsg = false;
+    this.showHealthMsg = false;
+    this.heading = "";
+    this.healthHeading = "";
+    this.url = "";
+    this.urlArr = [];
+    this.showPopup = false;
+    this.showHealthPopup = false;
+    this.exportLoaderText = "";
+    if(this.newMinValue && this.newMaxValue){
+
+      let dateArr = [];
+      dateArr[0] = this.newMinValue;
+      dateArr[1] = this.newMaxValue;
+
+      this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters, 'Date': dateArr});
+
+      this.newMinValue = "";
+      this.newMaxValue = "";
+
+    } else {
+      this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters});
+    }
+
+
+    if(this.getChartDataSubscription){
+      this.getChartDataSubscription.unsubscribe();
+    }
+
+
+    this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(
+      (msg: any)  => {
+        //set min/max for x/y axis
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.axis_values)){
+          let data = msg.dependency_data.axis_values;
+          this.xAxisMin = (data.x_axis.min) ? data.x_axis.min : 0;
+          this.xAxisMax = (data.x_axis.max) ? data.x_axis.max : 0;
+          this.yAxisMin = (data.y_axis.min) ? data.y_axis.min : 0;
+          this.yAxisMax = (data.y_axis.max) ? data.y_axis.max : 0;
+        }
+
+        //create filters
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.filters)){
+          this.filtersData = Object.assign({}, msg.dependency_data.filters);
+          this.createFilters(msg.dependency_data.filters);
+        }
+
+        //create date range filter
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.Date) && this.newMinValue == "" && this.newMaxValue == ""){
+          this.dateRange = this.createDateRange(msg.dependency_data.DateRange);
+          this.minValue = new Date(msg.dependency_data.Date[0]).getTime();
+          this.maxValue = new Date(msg.dependency_data.Date[1]).getTime();
+
+          this.options = {
+            stepsArray: this.dateRange.map((date: Date) => {
+              return { value: date.getTime() };
+            }),
+            translate: (value: number, label: LabelType): string => {
+              return moment(new Date(value)).format('Do MMMM YYYY');
+            },
+            // showTicks: true,
+            // ticksTooltip: (v: number): string => {
+            //   return moment(new Date(v)).format('Do MMMM YYYY');
+            // }
+          };
+
+        }
+
+
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.top_accounts)){
+          this.legendsArr = [];
+          this.datasets = [];
+          // to generate color & legends array
+          for(let i=0;i < msg.dependency_data.top_accounts.length; i++){
+            if(i < 10){
+              this.legendsArr.push(msg.dependency_data.top_accounts[i]['label']);
+            }
+            this.generateColorsArr();
+          }
+
+          this.tooltipData = Object.assign({}, msg.dependency_data.top_accounts[0]['tooltip']);
+
+          //sorting data
+          msg.dependency_data.top_accounts = msg.dependency_data.top_accounts.sort(function(a, b) {
+          var x = a['r']; var y = b['r'];
+          return ((x < y) ? -1 : ((x > y) ? 1 : 0));
+      });
+
+          for(let i=0; i<msg.dependency_data.top_accounts.length; i++){
+            // account data
+            if(this.tooltipData.hasOwnProperty('account_details')){
+              this.showLinkMsg = true;
+              this.createAccountDetails(this.tooltipData['account_details']);
+            }
+
+            //health data
+            if(this.tooltipData.hasOwnProperty('Health of the Account')){
+              this.showHealthMsg = true;
+              this.createHealthData(this.tooltipData['Health of the Account'])
+
+            }
+
+            let obj = {};
+            obj['label'] = msg.dependency_data.top_accounts[i]['label'];
+            obj['type'] = 'bubble';
+            obj['data'] = [];
+
+            let dataObj = {};
+            dataObj['x'] = msg.dependency_data.top_accounts[i]['x'];
+            dataObj['y'] = msg.dependency_data.top_accounts[i]['y'];
+            dataObj['r'] = msg.dependency_data.top_accounts[i]['r'];
+            obj['data'].push(dataObj);
+
+            obj['backgroundColor'] = this.dynamicColosrArr[i];
+            obj['hoverBackgroundColor'] = this.dynamicColosrArr[i];
+            obj['tooltipData'] = msg.dependency_data.top_accounts[i]['tooltip'];
+
+            obj['legendsArr'] = [];
+            obj['legendsArr'] = Object.assign([],this.legendsArr);
+
+            this.datasets.push(obj);
+          }
+
+          //create line Chart
+          if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.coordinate_values)){
+            let lineColors = [];
+
+            let y_axis = (!this.common.isEmpty(msg.dependency_data.coordinate_values.y_axis)) ? msg.dependency_data.coordinate_values.y_axis : [];
+
+            let x_axis = (!this.common.isEmpty(msg.dependency_data.coordinate_values.x_axis)) ? msg.dependency_data.coordinate_values.x_axis : [];
+
+
+            y_axis.forEach((element, i)=>{
+              let obj1 = {};
+              obj1['type'] = 'line';
+              obj1['fill'] = false;
+              obj1['backgroundColor'] = "#82848a";
+              obj1['borderColor'] = "#82848a";
+              obj1['borderDash'] = [20,5];//show dashed line
+              obj1['pointRadius'] = 0.2;//hide end points of line
+              obj1['borderWidth'] = 1;
+              obj1['data'] = [];
+              obj1['data'].push({x: this.xAxisMin, y: element});
+              obj1['data'].push({x: this.xAxisMax, y: element});
+              this.datasets.push(obj1);
+            })
+
+
+            x_axis.forEach((element, i)=>{
+              let obj2 = {};
+              obj2['type'] = 'line';
+              obj2['fill'] = false;
+              obj2['backgroundColor'] = "#82848a";
+              obj2['borderColor'] = "#82848a";
+              obj2['borderDash'] = [20,5]; //show dashed line
+              obj2['pointRadius'] = 0.2;//hide end points of line
+              obj2['borderWidth'] = 1;
+              obj2['data'] = [];
+              obj2['data'].push({x: element, y: this.yAxisMin});
+              obj2['data'].push({x: element, y: this.yAxisMax});
+              this.datasets.push(obj2);
+            })
+
+          }
+
+          let chartData = {
+            datasets: this.datasets
+          };
+          setTimeout(()=>{
+            this.chartinIt(chartData);
+          }, 1000)
+
+
+        }
+      });
+
+
+    // let chartData = {
+    //     datasets: this.datasets
+    // }
+  }
+
+  //show or hide clear filters button
+  showHideClearFilters(){
+      let totalFilters = 0;
+
+      this.filterValueList.forEach(element=>{
+          if(!this.common.isEmpty(element) && element.length){
+            totalFilters++;
+          }
+      });
+
+      this.showClearFilter = (totalFilters) ? true : false;
+  }
+
+  //clear filters
+  clearFilters(){
+    //get filter keys
+    let keys = Object.keys(this.selectedFilters);
+
+    this.selectedFilters = {};
+    this.filterValueList = [];
+
+    this.showLoader = true;
+    this.getChartData();
+    this.showClearFilter = false;
+  }
+
+  //click on bubble
+  bubbleClick(e){
+    let activePoints = this.chart.getElementAtEvent(e);
+    if (activePoints[0]) {
+      let chartData = activePoints[0]['_chart'].config.data;
+      let idx = activePoints[0]['_datasetIndex'];
+
+      let label = chartData.datasets[idx].label;
+      let value = chartData.datasets[idx].data[0];
+
+      this.tooltipData = Object.assign({}, chartData.datasets[idx]['tooltipData']);
+
+      //show account details
+      if(this.tooltipData.hasOwnProperty('account_details')){
+        this.showLinkMsg = true;
+        this.createAccountDetails(this.tooltipData['account_details'])
+      }
+
+      //show health details
+      // if(this.tooltipData.hasOwnProperty('Health of the Account')){
+      //   this.showHealthMsg = true;
+      //   this.healthHeading = this.tooltipData['Health of the Account'].heading;
+      //   this.showHealthPopup = true;
+      // }
+
+      //health data
+      if(this.tooltipData.hasOwnProperty('Health of the Account')){
+        this.showHealthMsg = true;
+        this.createHealthData(this.tooltipData['Health of the Account'])
+      }
+
+    }
+  }
+
+  openLink(link = ""){
+    if(this.showPopup && !link){
+      this.openModal('custom-modal-1');
+    } else if(link){
+      window.open(link, '_blank');
+    } else {
+      window.open(this.url, '_blank');
+    }
+
+  }
+
+  openHealthPopup(){
+    this.openModal('custom-modal-2');
+  }
+
+  openModal(id: string) {
+      this.modalService.open(id);
+  }
+
+  closeModal(id){
+    this.modalService.close(id);
+  }
+
+  //download excel
+  downloadExcel(e){
+    this.showLoader = true;
+    this.exportLoaderText = "Generating Excel.....";
+
+    this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters, "generate_sheet": true});
+
+    if(this.getChartDataSubscription){
+      this.getChartDataSubscription.unsubscribe();
+    }
+
+    this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(
+        (msg: any)  => {
+          if(!this.common.isEmpty(msg)){
+            this.showLoader = false;
+            this.exportLoaderText = "";
+            if(msg && msg.dependency_data && msg.dependency_data.sheet_path){
+
+              window.open( msg.dependency_data.sheet_path, '_blank');
+            }
+
+          }
+        });
+  }
+
+  returnZero(){
+    return 0;
+  }
+
+  onUserChangeStart(){
+    if(this.chart){
+      this.chart.destroy();
+    }
+
+    // console.log("minValue", new Date(this.minValue), new Date(this.maxValue))
+    this.showLoader = true;
+    this.newMinValue = moment(new Date(this.minValue)).format('YYYY-MM-DD');
+    this.newMaxValue = moment(new Date(this.maxValue)).format('YYYY-MM-DD');
+
+    this.getChartData();
+  }
+
+  //create account details
+  createAccountDetails(data){
+    this.heading = data.heading;
+
+    if(data.accounts.length == 1){
+      this.showPopup = false;
+      this.url = data.accounts[0]['link'];
+    } else if(data.accounts.length > 1){
+        this.showPopup = true;
+        this.urlArr = data.accounts;
+    }
+  }
+
+  createHealthData(data){
+    this.healthData = {};
+    this.healthDataHeadings = [];
+    this.healthHeading = data.heading;
+
+    this.showHealthPopup = true;
+    this.healthDataHeadings = Object.keys(data['health_data'][0]);
+
+    data['health_data'].forEach(element => {
+      data['health_data'].forEach(element=>{
+        let key = element['Opportunity Stage'];
+        let value = element['Projection Name'];
+        if(this.common.isEmpty(this.healthData[key])){
+          this.healthData[key] = [];
+        }
+
+        if(this.healthData[key].indexOf(value) == -1){
+          this.healthData[key].push(value);
+        }
+
+      });
+
+    });
   }
 }

@@ -949,7 +949,7 @@ app.get('/ui/propensity', function(req,res){
          }
         } else  {
             console.log("manual entry............")
-            req.session.email = "sanjeev.nair2@tatacommunications.com"
+            req.session.email = "sanjeev.nair2@contractor.tatacommunications.com"
             req.session.username = 'sanjeev';
             req.session.type = "analyst"
             req.session.user_id = 4;
@@ -1676,7 +1676,23 @@ socket.on("connected", function(data) {
       }
     }
 
-
+    // THIS CODE SECTION IS TO DELETE REDIS KEYS AND FILES AFTER DISCONNECTING
+    var redis_del_obj = redis.createClient({db:5});
+    redis_del_obj.keys("*" + socket.id + "*",function(err, delkeys){
+        for (var i = 0; i < delkeys.length; i++) {
+            redis_del_obj.del(delkeys[i])
+            // var delkey = delkeys[i]
+            // redis_del_obj.del(delkey, function(err, reply) {
+            //     if (reply == 1) {
+            //         console.log("\tDeleted Successfully!", delkey)
+            //     } else{
+            //         console.log("\tCannot delete", delkey)
+            //     }
+            // });
+        }
+    })
+    // redis_del_obj.quit()
+    // DISCONNECTING SECTION ENDS
   });
 
   // io.to(socket.id).emit('server_connected', {"stats": {status:true}, "conId": socket.id});

@@ -55,6 +55,9 @@ export class TwitterComponent implements OnInit {
   editLobChip = {};
   enableSubmit = [];
 
+  //set section
+  currentSection = "twitter";
+
 
   ngOnInit() {
     this.editChip['primary_theme'] = [];
@@ -81,7 +84,7 @@ export class TwitterComponent implements OnInit {
     this.options = [];
     if(e.target.value.trim() && e.target.value.trim().length > 3){
       let data = {};
-      data['section'] = "twitter";
+      data['section'] = this.currentSection;
       data['autocomplete_flag'] = true;
       data['screen_name'] = e.target.value.trim();
       this.twitterService.sendOptionRequest(data);
@@ -102,11 +105,13 @@ export class TwitterComponent implements OnInit {
 
   //show extracted result for twitter
   extractResult(){
+    this.currentSection = "twitter";
     this.recent_tweets = [];
     this.resultDropdownValues = {};
     this.selectedFilters = {};
+    this.offset = 1;
     let data = {};
-    data['section'] = "twitter";
+    data['section'] = this.currentSection;
     data['screen_name'] = this.twitterHandler;
     data['start_date'] = moment(this.fromDate).format("DD/MM/YYYY");
     data['end_date'] = moment(this.toDate).format("DD/MM/YYYY");
@@ -119,12 +124,14 @@ export class TwitterComponent implements OnInit {
 
   //show extracted result for blog
   extractBlogResult(){
+    this.currentSection = "blog";
     this.recent_tweets = [];
     this.resultDropdownValues = {};
     this.selectedFilters = {};
+    this.offset = 1;
     let data = {};
-    data['section'] = "blog";
-    data['screen_name'] = this.blogUrl;
+    data['section'] = this.currentSection;
+    data['link'] = this.blogUrl;
     this.twitterService.sendOptionRequest(data);
     this.showTweets = true;
     this.showTweetsLoader = true;
@@ -154,7 +161,6 @@ export class TwitterComponent implements OnInit {
               })
             }
           }
-
           this.totalCount = msg.total_count;
         }
 
@@ -292,7 +298,7 @@ export class TwitterComponent implements OnInit {
 
   createSelectedFilters(){
     for(let i=0; i<this.recent_tweets.length; i++){
-      let objKey = this.recent_tweets[i]['id_str'];
+      let objKey = (this.recent_tweets[i].hasOwnProperty('id_str')) ? this.recent_tweets[i]['id_str'] : this.recent_tweets[i]['id'];
       let results = Object.assign({}, this.recent_tweets[i]['classification_results']);
       this.selectedFilters[objKey] = {};
 
@@ -310,9 +316,15 @@ export class TwitterComponent implements OnInit {
 
     this.showResultDropdown[index] = false;
     let data = {};
-    data['section'] = "twitter";
+    data['section'] = this.currentSection;
     data['correction_data'] = {};
-    data['correction_data']["id_str"] = id;
+
+    if(this.currentSection == "blog"){
+      data['correction_data']["id"] = id;
+    } else if(this.currentSection == "twitter"){
+      data['correction_data']["id_str"] = id;
+    }
+
     data['correction_data']['results'] = Object.assign({}, this.selectedFilters[id]);
     this.twitterService.sendOptionRequest(data);
 
@@ -334,11 +346,18 @@ export class TwitterComponent implements OnInit {
         // this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset});
 
         let data = {};
-        data['section'] = "twitter";
-        data['screen_name'] = this.twitterHandler;
-        data['start_date'] = moment(this.fromDate).format("DD/MM/YYYY");
-        data['end_date'] = moment(this.toDate).format("DD/MM/YYYY");
-        data['offset'] = this.offset;
+        if(this.currentSection == "twitter"){
+          data['section'] = this.currentSection;
+          data['screen_name'] = this.twitterHandler;
+          data['start_date'] = moment(this.fromDate).format("DD/MM/YYYY");
+          data['end_date'] = moment(this.toDate).format("DD/MM/YYYY");
+          data['offset'] = this.offset;
+        } else if(this.currentSection == "blog"){
+          data['section'] = this.currentSection;
+          data['link'] = this.blogUrl;
+          data['offset'] = this.offset;
+        }
+
         this.twitterService.sendOptionRequest(data);
 
         this.offset++;
@@ -347,7 +366,7 @@ export class TwitterComponent implements OnInit {
         this.showTableLoader = false;
       }
       //
-      // this.getTweets(true);
+      this.getTweets(true);
       this.showTableLoader = false;
       // console.log("on end")
 
@@ -369,13 +388,30 @@ export class TwitterComponent implements OnInit {
       this.showTweetsLoader = true;
       for(let key in this.recent_tweets_checkboxes){
         let index = parseInt(key);
-        deleteArr.push(this.recent_tweets[index].id_str);
-        this.recent_tweets.splice(index, 1);
+        if(this.recent_tweets[index].id_str){
+          deleteArr.push(this.recent_tweets[index].id_str);
+        } else if(this.recent_tweets[index].id){
+          deleteArr.push(this.recent_tweets[index].id);
+        }
+
+      }
+
+      //remove deleted tweets
+      let keysArr = Object.keys(this.recent_tweets_checkboxes)
+      let tweets = Object.assign([],this.recent_tweets);
+      this.recent_tweets = [];
+      if(!this.common.isEmpty(tweets)){
+        tweets.forEach((element, i) => {
+          if(keysArr.indexOf(i.toString()) == -1){
+            this.recent_tweets.push(element);
+          }
+
+        })
       }
 
       //call delete
       let data= {};
-      data['section'] = "twitter";
+      data['section'] = this.currentSection;
       data['correction_data'] = {};
       data['correction_data']['id_list'] = deleteArr;
       data['correction_data']['delete'] = true;
@@ -388,7 +424,8 @@ export class TwitterComponent implements OnInit {
   }
 
   //add result for classified results
-  add(event: MatChipInputEvent,id, key, parentKey, options, index): void {
+  add(event: MatChipInputEvent,tweet, key, parentKey, options, index): void {
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
     if(!this.matAutocomplete.isOpen)
     {
         const input = event.input;
@@ -416,7 +453,8 @@ export class TwitterComponent implements OnInit {
   }
 
   //if result selected from autocomplete for classified results
-  selected(event: MatAutocompleteSelectedEvent,id, key, parentKey, index): void {
+  selected(event: MatAutocompleteSelectedEvent,tweet, key, parentKey, index): void {
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
       if(!this.recent_tweets[index]['classification_results'][parentKey].hasOwnProperty(key)){
         this.recent_tweets[index]['classification_results'][parentKey][key] = [];
       }
@@ -425,7 +463,8 @@ export class TwitterComponent implements OnInit {
 
   }
   //remove chip from classified results
-  remove(val,id, key, parentKey, index): void {
+  remove(val,tweet, key, parentKey, index): void {
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
     //if key from lob
     // if(isLob){
     if(val){
@@ -458,7 +497,8 @@ export class TwitterComponent implements OnInit {
     this.deleteTweetPopup = false;
   }
 
-  changedObjectiveValue(val,id,i, key, oldKey){
+  changedObjectiveValue(val,tweet,i, key, oldKey){
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
     // console.log("hhh1",this.recent_tweets[i])
     // if(key == "objective"){
     //   this.recent_tweets[i]['classification_results'][key] = {};
@@ -475,7 +515,8 @@ export class TwitterComponent implements OnInit {
   }
 
   // after change lob filter key
-  changedLobValue(val,id,i, key){
+  changedLobValue(val,tweet,i, key){
+    let id = (tweet.id_str) ? tweet.id_str : tweet.id;
     this.editLobChip['lob'][i][key] = false;
     delete this.recent_tweets[i]['classification_results']['lob'][key];
     this.recent_tweets[i]['classification_results']['lob'][val] = [];

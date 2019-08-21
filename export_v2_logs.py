@@ -7,6 +7,7 @@ import traceback
 import pandas as pd
 from datetime import datetime
 from pymongo import MongoClient
+from vincent.colors import brews
 from gearman import GearmanClient
 from collections import OrderedDict, Counter
 from dateutil.relativedelta import relativedelta
@@ -234,10 +235,11 @@ class V2Logs(object):
             sql_results = self.cursor.fetchall()[0][0]
             self.db.commit()
             insights.append(data["text"].format("<b>" + str(int(math.ceil(sql_results)))) + "</b>")
-
         if usage_dict.get("segment",{}):
-            top_segment = filter(lambda x:x[0]!="Other",sorted(usage_dict['segment'].items(), key=lambda x:x[1], reverse=True))[0][0]
-            insights.append("<b>" + top_segment + "</b>" + " team has highest number of users")
+            # top_segment = filter(lambda x:x[0]!="Other",sorted(usage_dict['segment'].items(), key=lambda x:x[1], reverse=True))[0][0]
+            top_segment = filter(lambda x:x[0]!="Other",sorted(usage_dict['segment'].items(), key=lambda x:x[1], reverse=True))
+            top_segment = top_segment[0][0] if top_segment and top_segment[0] else ""
+            if top_segment : insights.append("<b>" + top_segment + "</b>" + " team has highest number of users")
         return insights
 
     def save_new_users(self, writer, threshold_timestamp):
@@ -274,24 +276,138 @@ class V2Logs(object):
             print "Error in save_new_users:\n", traceback.format_exc(), e
         return new_users, insights
 
+    def save_all_users(self, writer, threshold_timestamp):
+        thres_date = datetime.strftime(datetime.fromtimestamp(threshold_timestamp),"%d-%b-%Y")
+
+        ytd_date_obj = datetime.strptime("1-Jan-2019","%d-%b-%Y")
+        ytd_timestamp = int(time.mktime(ytd_date_obj.timetuple()))
+        ytd_date_str = datetime.strftime(ytd_date_obj, "%d-%b-%Y")
+
+        current_month_date_obj = datetime.strptime("1-Aug-2019","%d-%b-%Y")
+        current_month_timestamp = int(time.mktime(current_month_date_obj.timetuple()))
+        current_month_date_str = datetime.strftime(current_month_date_obj, "%d-%b-%Y")
+
+        query_mapping = {
+            "all_time": """SELECT
+                firstName as "name",
+                emailId as "email_id",
+                type as "user_type"
+                FROM userDb
+                WHERE id NOT IN (1,2,3,4,298,397)""",
+
+            "since_{}".format(thres_date): """SELECT name, email_id, user_type FROM (SELECT
+                userDb.firstName as "name",
+                userDb.emailId as "email_id",
+                userDb.type as "user_type"
+                FROM userDb
+                LEFT OUTER JOIN trackv2_logs ON trackv2_logs.user_id = userDb.id
+                WHERE userDb.id NOT IN (1,2,3,4,298,397) AND trackv2_logs.createdOn >= {}
+                ) as SUBQ
+                GROUP BY name, email_id, user_type""".format(threshold_timestamp),
+
+            "since_{}".format(current_month_date_str): """SELECT name, email_id, user_type FROM (SELECT
+                userDb.firstName as "name",
+                userDb.emailId as "email_id",
+                userDb.type as "user_type"
+                FROM userDb
+                LEFT OUTER JOIN trackv2_logs ON trackv2_logs.user_id = userDb.id
+                WHERE userDb.id NOT IN (1,2,3,4,298,397) AND trackv2_logs.createdOn >= {}
+                ) as SUBQ
+                GROUP BY name, email_id, user_type""".format(current_month_timestamp),
+
+            "since_{}".format(ytd_date_str): """SELECT name, email_id, user_type FROM (SELECT
+                userDb.firstName as "name",
+                userDb.emailId as "email_id",
+                userDb.type as "user_type"
+                FROM userDb
+                LEFT OUTER JOIN trackv2_logs ON trackv2_logs.user_id = userDb.id
+                WHERE userDb.id NOT IN (1,2,3,4,298,397) AND trackv2_logs.createdOn >= {}
+                ) as SUBQ
+                GROUP BY name, email_id, user_type""".format(ytd_timestamp)
+            }
+
+        count_dict = {}
+        user_type_count_dict ={}
+        for q_type, sql_query in query_mapping.items():
+            self.cursor.execute(sql_query)
+            field_names = [i[0] for i in self.cursor.description]
+            sql_results = self.cursor.fetchall()
+            self.db.commit()
+            sql_results = sorted(sql_results, key=lambda x:x[1].strip().lower())
+            sql_results = [dict(zip(field_names, row)) for row in sql_results]
+            employee_data = list(self.tata_comm_employees_collection.aggregate([
+                {"$match":{"Business  Email Information Email Address":{"$exists":True}}},
+                {"$project":{
+                    "_id":0,
+                    "email_id":"$Business  Email Information Email Address",
+                    "segment":"$LOB/Segment Description",
+                    }}
+                ]))
+            segment_mapping = {i["email_id"].strip().lower():i["segment"].split("-")[0].strip().lower().title() for i in employee_data}
+            segments_count = {}
+            for each in sql_results:
+                segment_val = segment_mapping.get(each["email_id"].strip().lower(), "Other")
+                each["segment"] = segment_val
+                segments_count.setdefault(segment_val,0)
+                segments_count[segment_val] += 1
+
+                if q_type not in user_type_count_dict:user_type_count_dict[q_type] ={}
+                user_type = each.get('user_type',"Other")
+                if user_type not in user_type_count_dict[q_type] : user_type_count_dict[q_type][user_type] = 1
+                else : user_type_count_dict[q_type][user_type] = user_type_count_dict[q_type][user_type] +1
+
+            count_dict[q_type] = segments_count
+            ordered_columns = ["name", "email_id", "user_type", "segment"]
+            sql_results = map(lambda x:OrderedDict(map(lambda k:(k, x.get(k)), ordered_columns)), sql_results)
+            df_users = pd.DataFrame(sql_results)
+            df_users.to_excel(writer, index=False, sheet_name="Users_{}".format(q_type.title()))
+
+        for name,count_dict in {"Segment" :count_dict,"User_Type":user_type_count_dict}.items():
+            if count_dict:
+                count_df = pd.DataFrame(count_dict)
+                count_df = count_df.T
+                count_df.index = [each.replace('_',' ').title() for each in count_df.index.tolist()]
+                count_df = count_df.fillna(0).astype(int)
+                count_df.to_excel(writer, sheet_name='User_Count_BY_'+name)
+                self.addChart(writer,count_df,name,len(count_df.index.tolist()),count_df.columns.tolist())
+
+    def addChart(self,writer,chart_df,name,rows,columns):
+        sheet_name = 'User_Count_BY_'+name
+        workbook = writer.book
+        chart = workbook.add_chart({'type': 'column'})
+        for col_num in range(1, len(columns) + 1):
+            chart.add_series({
+                'name':       [sheet_name, 0, col_num],
+                'categories': [sheet_name, 1, 0, rows, 0],
+                'values':     [sheet_name, 1, col_num, rows, col_num],
+                'fill':       {'color': brews['Spectral'][col_num - 1]},
+                'gap':        300,
+            })
+        chart.set_title({'name': 'Users Counts By '+ name.replace('_',' ')})
+        chart.set_style(37)
+        chart.set_size({'x_scale': 1.3, 'y_scale': 1})
+        chart.set_y_axis({'major_gridlines': {'visible': True,'line': {'width': 0.25, 'dash_type': 'dash'}}})
+        writer.sheets[sheet_name].insert_chart('G7', chart)
+
     def main(self, send_mail=False):
         filepath = 'usage_report.xlsx'
         writer = pd.ExcelWriter(filepath, engine='xlsxwriter')
         current_date = datetime.today()
         # current_date = datetime.strptime("28-Jun-2019","%d-%b-%Y")
         previous_month_date = current_date - relativedelta(days=7)
-        previous_month_date = datetime.strptime("1-Jul-2019","%d-%b-%Y")
+        previous_month_date = datetime.strptime("14-Aug-2019","%d-%b-%Y")
 
         threshold_timestamp = int(time.mktime(previous_month_date.timetuple()))
         user_clicks = self.save_user_clicks(writer, threshold_timestamp)
         email_logs = self.save_email_logs(writer, threshold_timestamp)
         new_users, insights = self.save_new_users(writer, threshold_timestamp)
+        self.save_all_users(writer, threshold_timestamp)
         writer.save()
         if any([user_clicks,email_logs,new_users]) and send_mail:
             if self.config["production_server"]:
-                toaddrs_dict = {"to":["Raunaq.Bathija@tatacommunications.com"], "cc":["shashank@lightinfosys.com", "chinmaya@lightinfosys.com", "vishwvir@lightinfosys.com"]}
+                toaddrs_dict = {"to":["Raunaq.Bathija@tatacommunications.com"], "cc":["shashank@lightinfosys.com"]}
             else:
-                toaddrs_dict = {"to":["shashank@lightinfosys.com"], "cc":["chinmaya@lightinfosys.com", "vishwvir@lightinfosys.com"]}
+                toaddrs_dict = {"to":["shashank@lightinfosys.com"], "cc":[]}
 
             active_users, searched_accounts = zip(*map(lambda x:(x[0], x[8]), user_clicks))
             html_text = """Hi {recipient_name},<br>

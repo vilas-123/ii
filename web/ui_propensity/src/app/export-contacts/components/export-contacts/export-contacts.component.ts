@@ -34,6 +34,12 @@ export class ExportContactsComponent implements OnInit {
   totalContacts = 0;
   showDownload = false;
   loaderText = "";
+  filterSection = [];
+  isOpen = [];
+  oldSelectedButtons: any={};
+  checkedButton: any={};
+  marketingViewData: any={};
+  openIndex = -1;
 
   //classes & data for pagination
   activeClassForPagination = "item active";
@@ -76,6 +82,14 @@ export class ExportContactsComponent implements OnInit {
       filters.push(subrow);
     }
 
+    if(!this.common.isEmpty(this.filterSection)){
+      this.filterSection.forEach((element, i)=>{
+        this.isOpen[i] = (i == this.openIndex) ? true : false;
+      })
+    }
+
+    this.openIndex = -1;
+
     this.filterList = Object.assign([], filters);
 
     this.fitersObj = data;
@@ -109,8 +123,8 @@ export class ExportContactsComponent implements OnInit {
   }
 
   //when filter value changed
-  changedMainValue(value, filterValue, i) {
-
+  changedMainValue(value, filterValue, i, parentIndex) {
+    this.openIndex = parentIndex;
     //for disable exxport excel link
 
     // console.log("changed value", value, filterValue, i, this.filterValueList);
@@ -199,17 +213,17 @@ export class ExportContactsComponent implements OnInit {
         this.showExportLoader = false;
         this.showCount = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data)){
-          let data = msg.marketing_view_data;
-          if(!this.common.isEmpty(data.contacts_view) && !this.common.isEmpty(data.contacts_view.contacts)){
+          this.marketingViewData = msg.marketing_view_data;
+          if(!this.common.isEmpty(this.marketingViewData.contacts_view) && !this.common.isEmpty(this.marketingViewData.contacts_view.contacts)){
             this.showDownload = true;
             //get total count
-            this.recordCount = (data.contacts_view.total_count) ? data.contacts_view.total_count : 0;
+            this.recordCount = (this.marketingViewData.contacts_view.total_count) ? this.marketingViewData.contacts_view.total_count : 0;
 
             //generate headers for table
-            this.headings = Object.assign([], Object.keys(data.contacts_view.contacts[0]));
+            this.headings = Object.assign([], Object.keys(this.marketingViewData.contacts_view.contacts[0]));
 
             //assign data
-            this.accountsData = Object.assign([], data.contacts_view.contacts);
+            this.accountsData = Object.assign([], this.marketingViewData.contacts_view.contacts);
           } else {
               this.showDownload = false;
               this.recordCount = 0;
@@ -217,29 +231,34 @@ export class ExportContactsComponent implements OnInit {
               this.accountsData = [];
           }
 
-          //create filters
-          if(!this.common.isEmpty(data.filters)){
-            this.filtersData = Object.assign({}, data.filters);
-            this.createFilters(data.filters);
+          //create filter section
+          if(!this.common.isEmpty(this.marketingViewData.filter_section)){
+            this.filterSection = Object.assign([], this.marketingViewData.filter_section);
           }
 
-          if(!this.common.isEmpty(data.selected_filters)){
-            this.createButtonList(data.selected_filters);
+          //create filters
+          if(!this.common.isEmpty(this.marketingViewData.filters)){
+            this.filtersData = Object.assign({}, this.marketingViewData.filters);
+            this.createFilters(this.marketingViewData.filters);
+          }
+
+          if(!this.common.isEmpty(this.marketingViewData.selected_filters)){
+            this.createButtonList(this.marketingViewData.selected_filters);
             //create yes/no buttons
-            this.createButtons(data.selected_filters);
+            this.createButtons(this.marketingViewData.selected_filters, flag);
           }
 
           //download excel
-          if(!this.common.isEmpty(data.excel_path) && !flag){
-            let file_link = data.excel_path;
+          if(!this.common.isEmpty(this.marketingViewData.excel_path) && !flag){
+            let file_link = this.marketingViewData.excel_path;
 
             window.open(file_link, '_blank');
           }
 
           //get count
-          if(!this.common.isEmpty(data.count_dist)){
-            this.totalContactAccounts = (data.count_dist.accounts) ? data.count_dist.accounts : 0;
-            this.totalContacts = (data.count_dist.contacts) ? data.count_dist.contacts : 0;
+          if(!this.common.isEmpty(this.marketingViewData.count_dist)){
+            this.totalContactAccounts = (this.marketingViewData.count_dist.accounts) ? this.marketingViewData.count_dist.accounts : 0;
+            this.totalContacts = (this.marketingViewData.count_dist.contacts) ? this.marketingViewData.count_dist.contacts : 0;
           }
 
           //add pagination
@@ -261,6 +280,8 @@ export class ExportContactsComponent implements OnInit {
       this.selectedButtons[key] = "";
       i++;
     }
+
+    this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
 
     //set all for filters
     if(!this.common.isEmpty(this.buttonList)){
@@ -355,7 +376,7 @@ export class ExportContactsComponent implements OnInit {
 
     this.pageNumber = item.name;
 
-    this.recordOffset = (this.pageNumber == 1) ? 0 : ((this.pageNumber -1 ) * this.recordLimit);
+    this.recordOffset = (this.pageNumber == 1) ? 0 : (this.pageNumber -1 );
     this.getTableData(true);
   }
 
@@ -366,9 +387,9 @@ export class ExportContactsComponent implements OnInit {
     this.pageNumber = this.setPaginationSpan();
 
     if(flag == "prev"){
-      this.recordOffset = (this.paginationArray[0].name - 2) * this.recordLimit;
+      this.recordOffset = (this.paginationArray[0].name - 2);
     } else {
-      this.recordOffset = (this.pageNumber == 1) ? 0 : ((this.pageNumber -1 ) * this.recordLimit);
+      this.recordOffset = (this.pageNumber == 1) ? 0 : (this.pageNumber -1 );
     }
 
     this.getTableData(true);
@@ -414,7 +435,7 @@ export class ExportContactsComponent implements OnInit {
     this.buttonsObj = Object.assign({},data);
 
     for(let subrow in data) {
-      this.buttonsObj[subrow] = ['all','yes','no'];
+      this.buttonsObj[subrow] = ['yes','no'];
     }
 
     if(!this.common.isEmpty(this.selectedButtons)){
@@ -448,24 +469,24 @@ export class ExportContactsComponent implements OnInit {
   changedButtonValue(value, filterValue, i) {
     this.buttonValueList[i]= value;
 
-    this.buttonAction(i, value);
+    // this.buttonAction(i, value);
   }
 
   //button click
-  buttonAction(i, value){
-    this.showExportLoader = true;
+  buttonAction(){
 
-    let selectedButton = Object.keys(this.selectedButtons)[i];
 
-    console.log("hfff", this.selectedButtons)
+    // let selectedButton = Object.keys(this.selectedButtons)[i];
+    //
+    // if(value && value != 'all'){
+    //   this.selectedButtons[selectedButton] = value;
+    // } else {
+    //   this.selectedButtons[selectedButton] = "";
+    // }
 
-    if(value && value != 'all'){
-      this.selectedButtons[selectedButton] = value;
-    } else {
-      this.selectedButtons[selectedButton] = "";
-    }
 
-    console.log("ggg", selectedButton)
+    //set buttons
+    this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
 
     this.showHideClearFilters();
 
@@ -484,17 +505,48 @@ export class ExportContactsComponent implements OnInit {
   }
 
   //create yes/no buttons
-  createButtons(data){
+  createButtons(data, flag){
     this.selectedButtons = {};
     if(!this.common.isEmpty(data)){
       let i=0;
       for(let key in data){
         if(typeof data[key] == "string"){
           this.selectedButtons[key] = data[key];
+          if(!this.checkedButton.hasOwnProperty(key)){
+            this.checkedButton[key] = {};
+          }
+
+          this.checkedButton[key]['yes'] = (data[key] == "yes") ? true : false;
+          this.checkedButton[key]['no'] = (data[key] == "no") ? true : false;
+
           i++;
         }
       }
     }
+    this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
+
+  }
+
+  //check accordion is open or close
+  checkOpen(e, parentIndex){
+    this.isOpen[parentIndex] = e;
+  }
+
+  checkedRadio(e, button, val, parentIndex){
+    this.openIndex = parentIndex;
+    this.showExportLoader = true;
+    if(val == this.selectedButtons[button]){
+      this.selectedButtons[button] = "";
+      this.checkedButton[button][val] = false;
+
+    } else {
+      for(let key in this.checkedButton[button]){
+        this.checkedButton[button][key] = (key == val) ? true : false;
+      }
+
+      this.selectedButtons[button] = val;
+    }
+    this.buttonAction();
   }
 
 }

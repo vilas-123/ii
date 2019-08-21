@@ -3,14 +3,18 @@ import { MarketingService } from '../../services/marketingService/marketing.serv
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute, Params } from '@angular/router';
+import { ModalService } from '../../../shared/services/modal-service/modal.service';
+import * as moment from 'moment';
+import { OnDestroy } from '@angular/core';
+import {Chart} from 'chart.js';
 
 @Component({
   selector: 'app-marketing-view',
   templateUrl: './marketing-view.component.html',
   styleUrls: ['./marketing-view.component.css']
 })
-export class MarketingViewComponent implements OnInit {
+export class MarketingViewComponent implements OnInit, OnDestroy {
   selectedCityIds: string[];
   getMarketingSubscription : Subscription;
   getExcelSubscription : Subscription;
@@ -30,16 +34,18 @@ export class MarketingViewComponent implements OnInit {
   selectedFilters = {};
   matrixOf: any = { y: 3, x: 3 };
   chartData: any;
+  oldChartData: any;
   all_product_names = [];
-  showChart = true;
+  showChart = false;
+  showBarChart = false;
   showAccountsTable = false;
   accountsData: any = [];
-  totalAccounts = 0;
   headings: any=[];
   file_link = "";
   buttons = <any>[];
   buttonStyleArr: any = {};
   selectedButtons: any={};
+  oldSelectedButtons: any={};
   disableDownload = true;
   showClearFilter = false;
   filtericon:string;
@@ -52,15 +58,112 @@ export class MarketingViewComponent implements OnInit {
   totalContactAccounts = 0;
   totalContacts = 0;
   showCount = true;
+  isOpen = [];
+  filterSection = [];
+  checkedButton: any={};
+  openIndex = [];
 
-  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router) { }
+  //classes & data for pagination
+  activeClassForPagination = "item active";
+  classForPagination = "item";
+  paginationArray = [];
+  showNumbers = 4;
+  pageNumber = 1;
+  checkPaginationFlag: String = "";
+  disableNextArrow = false;
+  disablePrevArrow = false;
+  recordCount = 0;
+  recordOffset = 0;
+  stepCount = 0;
+  sendBack = false;
+
+  //variables for steps
+  stepArr: any = [];
+  stepClassArr: any = [];
+  stepClassObj: any = {};
+  section = "accounts";
+  showTactic = false;
+  showTacticLoader = false;
+  tacticsData = [];
+  progress: Boolean =  true;
+  value: Number =  55;
+  maximum: Number = 100;
+  precision: Number = 0;
+  activePercentage = {};
+  tableHeader = "";
+  showDownload = false; //show download icon for table
+  showExpand = false; //show expand icon for table
+  starpath: any;
+  insights = [];
+  trackCampain = [];
+  campaignId="";
+  trackCampaignId = "";
+  campaignName="";
+  startDate: Date;
+  endDate: Date;
+  isCampaignDataPresent = true;
+  disableFilters = false;
+  disableNext = false;
+  sendInitCall = true;
+  barChart: Chart ; // This will hold our chart info
+  barChartOptions: any = {
+    scales: {
+        xAxes: [{
+            stacked: true,
+        }],
+        yAxes: [{
+            stacked: true
+        }]
+    },
+    legend:{
+      position: 'bottom',
+      labels: {
+        boxWidth: 10,
+      }
+    },
+    plugins: {
+          // Change options for ALL labels of THIS CHART
+          datalabels: {
+              display: false
+          },
+          labels: false
+      },
+  };
+
+  barColorsArr = ['#4472c4', '#ed7d31', '#a5a5a5'];//colors for stacked bar chart
+
+  hotTipsArr = [];
+  topListArr = [];
+
+  showHottip = false;
+  graphHeading = "";
+
+  constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
 
   ngOnInit() {
-    this.totalContactAccounts = 0;
-    this.totalContacts = 0;
-    this.showCount = true;
+    this.starpath = 'assets/images/star-icon.png';
     this.filtericon = 'assets/images/filter-icon.svg';
+
+    this.route.params.subscribe((params: Params) => {
+      this.campaignId = (params['id']) ? params['id'] : '';
+      // this.resetAllValues();
+      this.selectedFilters = {};
+      this.filterValueList = [];
+
+    });
+
+    if(this.campaignId == "" && this.route.snapshot.queryParamMap.get("id")){
+      this.campaignId = this.route.snapshot.queryParamMap.get("id");
+    }
+
+    this.resetAllValues(false);
+
+    this.trackCampain['yes']= false;
+    this.trackCampain['no'] = false;
+
     this.sendTrackStatus();
+    this.resetSteps()
+
     this.getMarketingData(this.selectedFilters);
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -70,6 +173,111 @@ export class MarketingViewComponent implements OnInit {
     } else {
       this.headSpace = this.headerHt;
     }
+  }
+
+  ngOnDestroy(){
+    if(this.getMarketingSubscription){
+      this.getMarketingSubscription.unsubscribe();
+    }
+  }
+
+  ngDoCheck(){
+    if(localStorage.getItem('isHeaderAction')){
+      this.campaignId = "";
+      localStorage.removeItem('isHeaderAction');
+      this.insights = [];
+      this.stepCount = 0;
+      this.showMarketingLoader = true;
+
+      //clear all filters
+      this.filterSection = [];
+      this.selectedButtons={};
+      this.selectedFilters={};
+      this.filterValueList = [];
+
+      this.section = "accounts";
+
+      this.getMarketingData(this.selectedFilters);
+      // this.ngOnInit();
+    }
+
+  }
+
+  //create bar chart
+  createBarChartData(data, label_info){
+    let graph_data =  data;
+
+   let labels = Object.assign([], Object.keys(graph_data));
+   let legendLabels = [];
+
+   let datasets = [];
+   let subLabels = Object.assign([], Object.keys(graph_data[labels[0]]));
+   subLabels.forEach((element) => {
+     legendLabels.push(label_info[element])
+   });
+
+   //create dataset
+   for(let i=0;i<3;i++){
+     let obj = {};
+     let key = subLabels[i];
+     obj['data'] = [];
+     obj['backgroundColor'] = this.barColorsArr[i];
+     obj['label'] = legendLabels[i];
+     obj['dataLabels'] = {};
+     obj['dataLabels']['display'] = false;
+     labels.forEach((element)=> {
+       obj['data'].push(graph_data[element][key]);
+     });
+
+     datasets.push(obj);
+   }
+
+   this.drawBarChart(datasets, labels);
+  }
+
+  drawBarChart(data, labels){
+
+    let divId = "Chart1";
+    let chartObject: Chart;
+
+    if(this.barChart) {
+         this.barChart.destroy();
+    }
+
+    Chart.defaults.global.defaultFontFamily = 'semibold-font';
+    Chart.defaults.global.defaultFontSize = 10;
+    Chart.defaults.global.pointHitDetectionRadius = 1;
+
+    const el = <HTMLCanvasElement> document.getElementById(divId);
+
+    var chartOptions = {
+      type: 'bar',
+      data: {
+        'labels': labels,
+        'datasets': data
+      },
+      options: this.barChartOptions
+    }
+
+    var ctx = el.getContext('2d');
+    // ctx.clip();
+    chartObject = new Chart(ctx, chartOptions);
+
+  }
+
+  resetAllValues(resetStep = true){
+    this.trackCampain['yes']= false;
+    this.trackCampain['no'] = false;
+
+    if(resetStep){
+      this.stepCount = 0;
+    }
+
+    this.totalContactAccounts = 0;
+    this.totalContacts = 0;
+    this.showCount = true;
+
+    this.showMarketingLoader = true;
   }
 
   //send track status
@@ -84,35 +292,210 @@ export class MarketingViewComponent implements OnInit {
     this.opService.saveTrcking(data);
   }
 
+  //get accounts data for modal
+  getAccountsData(){
+    let newArr = Object.assign([],this.ratingArr);
+    this.common.accountsTableLoader = true;
+    this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": this.selectedFilters, "section": "accounts", "offset": this.recordOffset, "table_view": true, "asmi_campaign_id": this.campaignId});
+    // this.router.navigate(['/export-contacts'])
+
+    if(this.getMarketingSubscription){
+      this.getMarketingSubscription.unsubscribe();
+    }
+    // console.log("rrrrr1", this.checkRatingArr);
+    this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
+      (msg: any)  => {
+        if(!this.common.isEmpty(msg)){
+          msg['is_multiple'] = false;
+          msg['show_accounts'] = true;
+          msg['checkRatingArr'] = newArr;
+          this.common.accountsTableLoader = false;
+          this.displayAccountsData(msg, true);
+        }
+      });
+  }
+
   //get marketing data
-  getMarketingData(filters= <any>{}){
+  getMarketingData(filters= <any>{}, clearFlag = false, paginationCall= false){
+    //get track key from localstorage
+    if(localStorage.getItem("campaign_section") && !this.sendBack){
+      this.section = localStorage.getItem('campaign_section');
+      this.sendInitCall = false;
+    }else{
+      this.sendInitCall = true;
+    }
+
+    if(this.section == 'track'){
+      this.stepCount = 7;
+      this.showMarketingLoader = false;
+    }
+
     this.setSelectedFilters();
+
+    this.selectedFilters['tactic'] = (this.isArray(this.selectedFilters['tactic'])) ? this.selectedFilters['tactic'][0] : this.selectedFilters['tactic'];
+
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
-    this.marketingService.sendInit({"filters": newSelectedFilets, "section": "accounts"});
-    console.log("selected filters", newSelectedFilets);
+
+    let sendData = {};
+    sendData['accounts_view'] = this.ratingArr;
+    sendData['filters'] = newSelectedFilets;
+    sendData['offset'] = this.recordOffset;
+    sendData['asmi_campaign_id'] = this.campaignId;
+    sendData['section'] = this.section;
+
+    if(this.stepCount <= 3){
+      sendData['step'] = this.stepCount;
+    }
+
+    if(clearFlag){
+      sendData['clear'] = true;
+    }
+
+
+    if(this.sendBack){
+      sendData['back'] = true;
+      this.sendBack = false;
+    }
+
+    // if(this.section != 'track' || this.sendInitCall){
+      this.marketingService.sendInit(sendData);
+
+    // } else {
+    //   this.showMarketingLoader = false;
+    // }
+
+
+    //clear all filters
+    if(!paginationCall){
+      this.filterSection = [];
+      this.selectedButtons={};
+      this.selectedFilters={};
+      this.filterValueList = [];
+
+      this.hotTipsArr = [];
+      this.topListArr = [];
+      this.graphHeading = "";
+
+      this.marketingData = {};
+
+    }
+
+
     if(this.getMarketingSubscription){
       this.getMarketingSubscription.unsubscribe();
     }
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
-          console.log("msg111====>", msg);
+          //get track key from localstorage
+          if(localStorage.getItem("campaign_section")){
+            this.section = localStorage.getItem('campaign_section');
+            localStorage.removeItem("campaign_section");
+            this.sendInitCall = false;
+          } else {
+            this.sendInitCall = true;
+          }
+
+          console.log("msg111====>", msg, this.section);
+
+          if(this.section == "campaigns"){
+            this.disableFilters = true;
+          }
+
+          if(this.section == 'track'){
+            this.showChart = false;
+            this.showBarChart = false;
+            this.showAccountsTable = false;
+            this.stepCount = 7;
+          }
+
           this.showMarketingLoader = false;
+          this.common.accountsTableLoader = false;
+          this.showTacticLoader = false;
+          this.showTableLoader = false;
+          this.showBarChart = false;
+
           if(!this.common.isEmpty(msg)){
             this.marketingData = msg;//get data
             this.showCount = false;
 
+            // this.isCampaignDataPresent = (this.marketingData.marketing_view_data.hasOwnProperty('campaign_data')) ? this.marketingData.marketing_view_data.campaign_data : true;
+
+
+            //set tracking form values
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.tracking_status)){
+              this.campaignName = (this.marketingData.marketing_view_data.tracking_status.campaign_name) ? this.marketingData.marketing_view_data.tracking_status.campaign_name : "";
+
+              this.trackCampaignId = (this.marketingData.marketing_view_data.tracking_status.campaign_id) ? this.marketingData.marketing_view_data.tracking_status.campaign_id : "";
+
+              if(this.marketingData.marketing_view_data.tracking_status.start_date){
+                let startDateArr = this.marketingData.marketing_view_data.tracking_status.start_date.split('/');
+                this.startDate = new Date(startDateArr[2], startDateArr[1] - 1, startDateArr[0]);
+              }
+
+              if(this.marketingData.marketing_view_data.tracking_status.end_date){
+                let endDateArr = this.marketingData.marketing_view_data.tracking_status.end_date.split('/');
+                this.endDate = new Date(endDateArr[2], endDateArr[1] - 1, endDateArr[0]);
+              }
+
+            }
+
+            if(this.marketingData.marketing_view_data.hasOwnProperty('campaign_data')){
+              this.isCampaignDataPresent = this.marketingData.marketing_view_data.campaign_data;
+            }
+
+            if(this.marketingData.marketing_view_data.hasOwnProperty('campaign_data') && !this.marketingData.marketing_view_data.campaign_data){
+              this.stepCount = 6;
+              this.section = 'contacts';
+            }
+
+            this.campaignId = ((!this.common.isEmpty(this.marketingData.marketing_view_data)) && (this.marketingData.marketing_view_data.asmi_campaign_id)) ? this.marketingData.marketing_view_data.asmi_campaign_id : '';
+
+            //set url params
+            if(this.campaignId){
+              this.setParamInUrl();
+            }
+
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.filters)){
-              this.createFilters(this.marketingData.marketing_view_data.filters);
+              this.createFilters(this.marketingData.marketing_view_data.filters, this.marketingData.marketing_view_data.selected_filters);
+            }
+
+
+
+            //for yes/no buttons
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data.selected_filters)){
               this.createButtonList(this.marketingData.marketing_view_data.selected_filters);
 
               //create yes/no buttons
               this.createButtons(this.marketingData.marketing_view_data.selected_filters);
             }
 
+            //get track performance yes/no value
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.track_performance)){
+              if(this.marketingData.marketing_view_data.track_performance == "yes"){
+                this.trackCampain['yes'] = true;
+                this.trackCampain['no'] = false;
+              } else if(this.marketingData.marketing_view_data.track_performance == "no"){
+                this.trackCampain['no'] = true;
+                this.trackCampain['yes'] = false;
+              } else {
+                this.trackCampain['yes'] = false;
+                this.trackCampain['no'] = false;
+              }
+            }
+
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('account_counts')){
+              this.showChart = true;
+              this.showBarChart = false;
+              this.showTactic = false;
+              this.showAccountsTable = false;
+
               this.chartData = this.marketingData.marketing_view_data.account_counts;
+              this.oldChartData = this.marketingData.marketing_view_data.account_counts;
               this.chartData['flag'] = 'marketing_view';
+              this.tableHeader = "Focus Account List";
+            } else {
+              this.showChart = false;
             }
 
             if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('propensity_grid_matrix')){
@@ -124,9 +507,152 @@ export class MarketingViewComponent implements OnInit {
               this.totalContacts = (msg.marketing_view_data.count_dist.contacts) ? msg.marketing_view_data.count_dist.contacts : 0;
             }
 
+            if(msg && msg.marketing_view_data && msg.marketing_view_data.filter_section){
+              this.filterSection = Object.assign([], this.marketingData.marketing_view_data.filter_section);
+            }
+
+            //get data for bar chart
+            if(!this.common.isEmpty(this.marketingData.marketing_view_data)&& !this.common.isEmpty(this.marketingData.marketing_view_data.account_insights)&& !this.common.isEmpty(this.marketingData.marketing_view_data.account_insights.insights_graph)){
+
+              this.graphHeading = this.marketingData.marketing_view_data.account_insights.insights_graph.heading;
+
+              //create graph
+              if(!this.common.isEmpty(this.marketingData.marketing_view_data.account_insights.insights_graph.graph_data)){
+
+                this.showChart = false;
+                this.showBarChart = true;
+                this.showTactic = false;
+                this.showAccountsTable = false;
+                setTimeout(()=>{
+                  this.createBarChartData(this.marketingData.marketing_view_data.account_insights.insights_graph.graph_data, this.marketingData.marketing_view_data.account_insights.insights_graph.label_info);
+                }, 100);
+              }
+
+              //create hottips array
+              if(!this.common.isEmpty(this.marketingData.marketing_view_data.account_insights.hot_tips)){
+                this.hotTipsArr = Object.assign([],this.marketingData.marketing_view_data.account_insights.hot_tips);
+              }
+
+              //create toplist array
+              if(!this.common.isEmpty(this.marketingData.marketing_view_data.account_insights.top_list)){
+                this.topListArr = Object.assign([],this.marketingData.marketing_view_data.account_insights.top_list);
+              }
+            }
+
+            //data for accounts table for modal
+            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.accounts_view) && !this.common.isEmpty(msg.marketing_view_data.accounts_view.accounts)){
+              this.showTableLoader = false;
+              this.headings = Object.keys(this.marketingData.marketing_view_data.accounts_view.accounts[0]);
+              this.accountsData = this.marketingData.marketing_view_data.accounts_view.accounts;
+              this.recordCount = this.marketingData.marketing_view_data.accounts_view.total_count;
+              this.recordLimit = this.marketingData.marketing_view_data.accounts_view.limit;
+              this.createPagination();
+            } else {
+              this.showAccountsTable = false;
+            }
+
+            //data for top contacts
+            if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.contacts_view) && !this.common.isEmpty(this.marketingData.marketing_view_data.contacts_view.contacts)){
+              this.tableHeader = "Top Contacts";
+
+              this.showDownload = true;
+              this.showExpand = true;
+
+              this.showChart = false;
+              this.showTactic = false;
+              this.showBarChart = false;
+              this.showAccountsTable = true;
+
+              this.showTableLoader = false;
+
+              this.accountsData = [];
+              this.accountsData = this.marketingData.marketing_view_data.contacts_view.contacts;
+              this.headings = Object.keys(this.accountsData[0]);
+
+              //create pagination
+              this.recordCount = this.marketingData.marketing_view_data.contacts_view.total_count;
+              this.recordLimit = this.marketingData.marketing_view_data.contacts_view.limit;
+              this.createPagination();
+
+            }
+
+            //data for tactics
+            if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.tactics_view)){
+              this.showChart = false;
+              this.showTactic = true;
+              this.showAccountsTable = false;
+              this.showBarChart = false;
+
+              this.showTacticLoader = false;
+
+              this.tacticsData = [];
+              this.activePercentage = {};
+              this.tacticsData = this.marketingData.marketing_view_data.tactics_view;
+              this.headings = Object.keys(this.tacticsData);
+
+              //get active bar values
+              // this.headings.forEach((element) => {
+              //   this.activePercentage[element] = this.tacticsData[element]['touched_percent']
+              // });
+
+            } else if(this.marketingData.marketing_view_data.hasOwnProperty('tactics_view')){
+              this.showChart = false;
+              this.showTactic = false;
+              this.showAccountsTable = false;
+              this.showTacticLoader = false;
+              this.showBarChart = false;
+            }
+
+            //data for campaign
+            if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.campaigns_view) && !this.common.isEmpty(this.marketingData.marketing_view_data.campaigns_view.campaigns)){
+              this.tableHeader = "Top Campaigns";
+
+              this.showDownload = false;
+              this.showExpand = false;
+
+              this.showChart = false;
+              this.showTactic = false;
+              this.showBarChart = false;
+              this.showAccountsTable = true;
+
+              this.showTableLoader = false;
+
+              this.accountsData = [];
+              this.accountsData = this.marketingData.marketing_view_data.campaigns_view.campaigns;
+              this.headings = Object.keys(this.accountsData[0]);
+
+              //create pagination
+              this.recordCount = this.marketingData.marketing_view_data.campaigns_view.total_count;
+              this.recordLimit = this.marketingData.marketing_view_data.campaigns_view.limit;
+              this.createPagination();
+
+            }
+
+            //data for tracking
+            if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.tracking_view)){
+              this.tableHeader = "";
+
+              this.showChart = false;
+              this.showTactic = false;
+              this.showAccountsTable = false;
+              this.showBarChart = false;
+            }
+
+            //insights data
+            if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.insights)){
+
+              this.insights = Object.assign([], this.marketingData.marketing_view_data.insights);
+            }
           }
         });
 
+        this.common.subscriptions.push(this.getMarketingSubscription);
+  }
+
+  //set params in url
+  setParamInUrl(){
+    let orgUrl = this.router.routerState.snapshot.url;
+          this.router.navigate([], { queryParams: { id: this.campaignId }, queryParamsHandling: 'merge' });
   }
 
   //create yes/no buttons
@@ -139,49 +665,64 @@ export class MarketingViewComponent implements OnInit {
       for(let key in data){
         if(typeof data[key] == "string"){
           this.buttons.push(key);
+
+          if(!this.checkedButton.hasOwnProperty(key)){
+            this.checkedButton[key] = {};
+          }
+
+          this.checkedButton[key]['yes'] = (data[key] == "yes") ? true : false;
+          this.checkedButton[key]['no'] = (data[key] == "no") ? true : false;
+
+          this.checkedButton[key]['include'] = (data[key] == "include") ? true : false;
+          this.checkedButton[key]['exclude'] = (data[key] == "exclude") ? true : false;
+
           this.buttonStyleArr[i] = (data[key] == "yes") ? {'background-color': ''} : {'background-color': 'transparent'};
           this.selectedButtons[key] = data[key];
+
+          if(this.section == "campaigns" && data[key] == ""){
+            this.disableFilters = true;
+          } else {
+            this.disableFilters = false;
+          }
+
           i++;
         }
       }
     }
+
+    this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
+
   }
 
   //change main value of filters
   changedButtonValue(value, filterValue, i) {
     this.buttonValueList[i]= value;
 
-    this.buttonAction(i, value);
+    // this.buttonAction(i, value);
   }
 
   //button click
-  buttonAction(i, value){
-    this.showMarketingLoader = true;
-    this.showChart = true;
-    this.showAccountsTable = false;
+  buttonAction(){
+    if(this.section != 'campaigns'){
+      this.showMarketingLoader = true;
+      this.showTableLoader = true;
+    }
+    // this.showChart = true;
+    this.showData();
 
     //for disable exxport excel link
     this.ratingArr = [];
     this.disableDownload = true;
 
-    let selectedButton = Object.keys(this.selectedButtons)[i];
-    // if(this.buttonStyleArr[i]['background-color'] != 'transparent'){
-    //   this.buttonStyleArr[i]['background-color'] = 'transparent';
-    //   this.selectedButtons[selectedButton] = "no";
-    // } else {
-    //   this.buttonStyleArr[i]['background-color'] = '';
-    //   this.selectedButtons[selectedButton] = "yes";
-    // }
-
-    if(value && value != 'all'){
-      this.selectedButtons[selectedButton] = value;
-    } else {
-      this.selectedButtons[selectedButton] = "";
-    }
+    //set buttons
+    this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
 
     this.showHideClearFilters();
 
-    this.getMarketingData(this.selectedFilters);
+    if(this.section != 'campaigns'){
+      this.getMarketingData(this.selectedFilters);
+    }
+
   }
 
   //show or hide clear filters button
@@ -203,7 +744,7 @@ export class MarketingViewComponent implements OnInit {
   }
 
   //create filters
-  createFilters(data){
+  createFilters(data, selectedF){
     let filters = [];
     let cnt = 0;
 
@@ -215,27 +756,40 @@ export class MarketingViewComponent implements OnInit {
 
     }
 
+    if(!this.common.isEmpty(this.filterSection)){
+      this.filterSection.forEach((element, i)=>{
+        this.isOpen[i] = (this.openIndex.indexOf(i) != -1) ? true : false;
+      })
+    }
 
+    // this.openIndex = [];
 
     this.filterList = Object.assign([], filters);
 
-    // this.filterValueList = Object.assign([], filters);
     this.fitersObj = data;
 
-    if(!this.common.isEmpty(this.selectedFilters)){
-      // console.log("not empty filters", this.selectedFilters);
-      for(let subrow in this.selectedFilters) {
-          let value = this.selectedFilters[subrow];
+    if(!this.common.isEmpty(selectedF)){
+      for(let subrow in selectedF) {
+          let value = selectedF[subrow];
           let index = this.filterList.indexOf(subrow);
           if(index !== -1 && !this.common.isEmpty(value)){
+
+            if(!this.showClearFilter){
+              this.showClearFilter = true;
+            }
+
             this.filterValueList[index] = value;
+            // this.disableFilters = false;
           } else {
             //if no one selected filter for dropdown then push by default 'all'
+            if(this.section == "campaigns"){
+              this.disableFilters = false;
+            }
+
             if(data[this.filterList[index]]) {
               if(this.common.isEmpty(this.filterValueList[index])){
-                this.filterValueList[index] = [];
+                this.filterValueList[index] = (this.section == "tactics") ? "" : [];
               }
-              // this.filterValueList[index].push(data[this.filterList[index]][0]);
             }
           }
       }
@@ -245,13 +799,11 @@ export class MarketingViewComponent implements OnInit {
       if(!this.common.isEmpty(data)){
         for(let i=0; i< this.filterList.length; i++){
           if(this.common.isEmpty(this.filterValueList[i])){
-            this.filterValueList[i] = [];
+            this.filterValueList[i] = (this.section == "tactics") ? "" : [];
           }
-          // this.filterValueList[i].push(data[this.filterList[i]][0]);
         }
       }
     }
-
   }
 
   //create filters
@@ -266,13 +818,11 @@ export class MarketingViewComponent implements OnInit {
 
     }
 
-
-
     this.buttonList = Object.assign([], filters);
     this.buttonsObj = Object.assign({},data);
 
     for(let subrow in data) {
-      this.buttonsObj[subrow] = ['all','yes','no'];
+      this.buttonsObj[subrow] = (this.section != 'campaigns') ? ['yes','no'] : ['include', 'exclude'];
     }
 
     if(!this.common.isEmpty(this.selectedButtons)){
@@ -287,7 +837,6 @@ export class MarketingViewComponent implements OnInit {
               if(this.common.isEmpty(this.buttonValueList[index])){
                 this.buttonValueList[index] = [];
               }
-              // this.filterValueList[index].push(data[this.filterList[index]][0]);
             }
           }
       }
@@ -296,7 +845,6 @@ export class MarketingViewComponent implements OnInit {
       if(!this.common.isEmpty(data)){
         for(let i=0; i< this.buttonList.length; i++){
           this.buttonValueList[i] = 'all';
-          // this.filterValueList[i].push(data[this.filterList[i]][0]);
         }
       }
     }
@@ -308,33 +856,63 @@ export class MarketingViewComponent implements OnInit {
     let index = 0;
     this.filterList.forEach(element =>{
       if(this.common.isEmpty(this.selectedFilters[element])){
-        this.selectedFilters[element] = [];
+        this.selectedFilters[element] = (this.section == "tactics") ? "" : [];
       }
       this.selectedFilters[element] = this.filterValueList[index];
       index++;
     });
+
   }
 
   //when filter value changed
-  changedMainValue(value, filterValue, i) {
+  changedMainValue(value, filterValue, i, parentIndex) {
+  if(this.section != "campaigns" || (this.section == "campaigns" && !this.common.isEmpty(value))){
+    this.disableNext = false;
+  } else if(this.section == "campaigns" && this.common.isEmpty(value)){
+    this.disableNext = true;
+  }
 
-    //for disable exxport excel link
-    this.ratingArr = [];
-    this.disableDownload = true;
+  if(this.section != "campaigns"){
 
-    // console.log("changed value", value, filterValue, i, this.filterValueList);
-    this.filterValueList[i]= value;
-    this.showMarketingLoader = true;
-    this.setFilterValues();
-    this.showChart = true;
-    this.showAccountsTable = false;
+      if(this.openIndex.indexOf(parentIndex) == -1){
+        this.openIndex.push(parentIndex);
+      }
+      //for disable exxport excel link
+      this.ratingArr = [];
+      this.disableDownload = true;
+
+      // console.log("changed value", value, filterValue, i, this.filterValueList);
+      this.filterValueList[i]= value;
+
+      this.setFilterValues();
+      // this.showChart = true;
+      if(!this.marketingData.marketing_view_data.hasOwnProperty('insights_graph')){
+        this.showData();
+      }
+
+      this.showHideClearFilters();
+
+      if(this.section != "tactics"){
+
+        //hide loader for bar chart
+        if(this.marketingData.marketing_view_data.hasOwnProperty('insights_graph') && !this.common.isEmpty(this.marketingData.marketing_view_data.insights_graph.graph_data)){
+          this.showMarketingLoader = false;
+        } else {
+          this.showMarketingLoader = true;
+        }
 
 
-    // console.log("selected filters", this.selectedFilters);
+        this.showTableLoader = true;
+        this.showTacticLoader = true;
 
-    this.showHideClearFilters();
+        //reset offset value
+        this.recordOffset = 0;
 
-    this.getMarketingData(this.selectedFilters);
+        this.getMarketingData(this.selectedFilters);
+      } else {
+        this.showTacticLoader = false;
+      }
+    }
   }
 
   setFilterValues(){
@@ -344,38 +922,50 @@ export class MarketingViewComponent implements OnInit {
       let index = 0;
       for(let key in allFilters){
         if(!this.common.isEmpty(this.filterValueList[index])){
-          this.filterValueList[index].forEach(variable => {
-              if(this.common.isEmpty(this.selectedFilters[key])){
-                this.selectedFilters[key] = [];
-              }
 
+          if((typeof this.filterValueList).toString() == "array"){
+            this.filterValueList[index].forEach(variable => {
+                if(this.common.isEmpty(this.selectedFilters[key])){
+                  this.selectedFilters[key] = [];
+                }
+                this.selectedFilters[key].push(variable);
+            });
+          } else {
+            if(this.common.isEmpty(this.selectedFilters[key])){
+              this.selectedFilters[key] = "";
+            }
+            this.selectedFilters[key] = this.filterValueList[index];
+          }
 
-              this.selectedFilters[key].push(variable);
-
-          });
         } else {
           //pushed all by default for filter value
           if(this.common.isEmpty(this.filterValueList[index])){
-            this.filterValueList[index] = [];
+            this.filterValueList[index] = (this.section == "tactics") ? "" : [];
           }
-          // this.filterValueList[index].push('All');
+
         }
         index++;
       }
     }
   }
 
-  //show accounts table div
+  //show accounts table in modal div
   displayAccountsData(data, flag=true){
+
     // console.log("dataaaaaaaaaa", data);
     this.file_link = "";
     if(!this.common.isEmpty(data.marketing_view_data) && !this.common.isEmpty(data.marketing_view_data.accounts_view) && !this.common.isEmpty(data.marketing_view_data.accounts_view.accounts)){
-
       if(flag){
         this.showTableLoader = false;
         this.offset = 1;
         this.accountsData = [];
         this.accountsData = data.marketing_view_data.accounts_view.accounts;
+
+        //create pagination
+        this.recordCount = data.marketing_view_data.accounts_view.total_count;
+        this.recordLimit = data.marketing_view_data.accounts_view.limit;
+        this.createPagination();
+
       } else {
 
         let accounts = data.marketing_view_data.accounts_view.accounts
@@ -389,12 +979,12 @@ export class MarketingViewComponent implements OnInit {
 
       this.file_link = data.marketing_view_data.accounts_view.excel_path;
 
-      this.totalAccounts =  this.accountsData.length;
       this.headings = Object.keys(this.accountsData[0]);
 
       if(data.show_accounts){
-        this.showChart = false;
-        this.showAccountsTable = true;
+        // this.showChart = false;
+        // this.showAccountsTable = true;
+        this.openModal('custom-modal-1');
       }
 
     }
@@ -413,25 +1003,18 @@ export class MarketingViewComponent implements OnInit {
       this.ratingArr = [];
     }
 
-    //call for display account count
-    this.marketingService.sendInit({"accounts_view": this.ratingArr, "count_dist": true, "section": "accounts"});
-
-    this.showCount = true;
-
-    // if(!this.common.isEmpty(data)){
-    //   this.disableDownload = (data.is_multiple && !this.common.isEmpty(data.marketing_view_data.accounts_view)) ? false : true;
-    // }
-    // console.log("ggggg", this.disableDownload, data.is_multiple);
   }
 
   //download excel
   downloadExcel(e){
-    console.log("rating arr1", this.ratingArr);
-    this.showMarketingLoader = true;
+    this.showTableLoader = true;
+    // this.common.accountsTableLoader = true;
     this.exportLoaderText = "Generating Excel.....";
-    if(!this.common.isEmpty(this.ratingArr)){
-      this.marketingService.sendInit({"accounts_view": this.ratingArr, "export": true, "section": "accounts"});
-    }
+    // if(!this.common.isEmpty(this.ratingArr)){
+      this.setSelectedFilters();
+      let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+      this.marketingService.sendInit({"filters": newSelectedFilets, "accounts_view": this.ratingArr, "export": true, "section": this.section, "asmi_campaign_id": this.campaignId});
+    // }
 
     if(this.getExcelSubscription){
       this.getExcelSubscription.unsubscribe();
@@ -440,7 +1023,7 @@ export class MarketingViewComponent implements OnInit {
     this.getExcelSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
           if(!this.common.isEmpty(msg)){
-            this.showMarketingLoader = false;
+            this.common.accountsTableLoader = false;
             this.exportLoaderText = "";
             if(msg && msg.marketing_view_data && msg.marketing_view_data.excel_path){
               this.file_link = msg.marketing_view_data.excel_path;
@@ -450,19 +1033,6 @@ export class MarketingViewComponent implements OnInit {
 
           }
         });
-  }
-
-  //show chart div
-  showChartData(event){
-    event.preventDefault();
-    this.showChart = true;
-    this.showAccountsTable = false;
-
-    //for disable exxport excel link
-    this.ratingArr = [];
-    this.disableDownload = true;
-
-    console.log("rating arr", this.ratingArr);
   }
 
   //disable download
@@ -478,14 +1048,16 @@ export class MarketingViewComponent implements OnInit {
     this.ratingArr = [];
     this.disableDownload = true;
 
-    this.showChart = true;
-    this.showAccountsTable = false;
+    // this.showChart = true;
+    this.showData();
 
     let i = 0;
     for(let key in this.selectedButtons){
       this.selectedButtons[key] = "";
       i++;
     }
+
+    this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
 
 
     //get filter keys
@@ -498,14 +1070,20 @@ export class MarketingViewComponent implements OnInit {
     if(!this.common.isEmpty(this.buttonList)){
       for(let i=0; i< this.buttonList.length; i++){
         this.buttonValueList[i] = 'all';
-        // this.filterValueList[i].push(data[this.filterList[i]][0]);
       }
     }
 
-    this.showMarketingLoader = true;
-    this.getMarketingData(this.selectedFilters);
-
     this.showClearFilter = false;
+
+    if(this.section != "tactics"){
+      this.showMarketingLoader = true;
+      this.showTableLoader = true;
+      this.showTacticLoader = true;
+      this.getMarketingData(this.selectedFilters, true);
+    } else {
+      this.showTacticLoader = false;
+    }
+
 
   }
 
@@ -515,8 +1093,9 @@ export class MarketingViewComponent implements OnInit {
     if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
       if((this.totalCount - (this.offset * this.recordLimit) > 0) && this.accountsData.length < this.totalCount && !this.showTableLoader){
         this.showTableLoader = true;
-        console.log("hhhhhh", this.accountsData.length);
-        this.marketingService.sendInit({"accounts_view": this.ratingArr, "offset": this.offset, "section": "accounts"});
+        this.setSelectedFilters();
+        let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
+        this.marketingService.sendInit({"filters": newSelectedFilets,"accounts_view": this.ratingArr, "offset": this.offset, "section": "accounts", "asmi_campaign_id": this.campaignId});
         this.offset++;
 
       } else {
@@ -543,7 +1122,407 @@ export class MarketingViewComponent implements OnInit {
   //click on export contacts
   exportContacts(){
     this.common.selectedMatrixValue = this.ratingArr;
-    // this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": {}, "section": "contacts"});
-    this.router.navigate(['/export-contacts'])
+    this.getAccountsData();
+
+  }
+
+  checkOpen(e, parentIndex){
+    if(!e && this.openIndex.indexOf(parentIndex) != -1){
+      this.openIndex.splice(parentIndex, 1);
+    }
+    this.isOpen[parentIndex] = e;
+  }
+
+  checkedRadio(e, button, val, parentIndex){
+    // if(val == this.oldSelectedButtons[button]){
+    //   this.selectedButtons[button] = "";
+    // } else {
+    //   this.selectedButtons[button] = val;
+    // }
+    // this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
+    // console.log("dfdfd", this.selectedButtons)
+
+    if(this.openIndex.indexOf(parentIndex) == -1){
+      this.openIndex.push(parentIndex);
+    }
+
+    if(val == this.selectedButtons[button]){
+      this.selectedButtons[button] = "";
+      this.checkedButton[button][val] = false;
+
+    } else {
+      for(let key in this.checkedButton[button]){
+        this.checkedButton[button][key] = (key == val) ? true : false;
+      }
+
+      this.selectedButtons[button] = val;
+    }
+
+    //disable next
+    if(['exclude', 'include'].indexOf(val) != -1){
+      this.disableFilters = false;
+      this.disableNext = true;
+    }
+
+    //disable filters
+    if(this.selectedButtons[button] == "" && this.section == "campaigns"){
+      this.filterValueList = [];
+      this.disableFilters = true;
+      this.disableNext = false;
+    }
+
+    this.buttonAction();
+  }
+
+  //pagination
+  resetPagination(){
+    this.recordOffset = 0;
+    this.pageNumber = 1;
+    this.paginationArray = [];
+  }
+
+  createPagination(){
+    let last_item = this.setPaginationSpan();
+    this.paginationArray = [];
+    // this.checkPaginationFlag = "";
+
+    if(this.recordCount){
+      let j=last_item;
+      for(let i=0; ((i< Math.ceil(this.recordCount/this.recordLimit)) && j <= Math.ceil(this.recordCount/this.recordLimit)); i++){
+        if(i == 0 || (i% this.showNumbers != 0) ){
+          let obj = {"name": j};
+          if(j == this.pageNumber && (this.checkPaginationFlag == "" || this.checkPaginationFlag == "next")){
+            obj['class'] = this.activeClassForPagination;
+          } else {
+            obj['class'] = this.classForPagination;
+          }
+
+          this.paginationArray.push(obj);
+          j++;
+        } else {
+          break;
+        }
+
+      }
+
+      //add active for last page when click on prev button
+      if(this.checkPaginationFlag == "prev"){
+        this.paginationArray[this.paginationArray.length - 1].class = this.activeClassForPagination;
+      }
+
+      //disable next arrow key
+      if(j > Math.ceil(this.recordCount/this.recordLimit)){
+        this.disableNextArrow = true;
+      } else {
+        this.disableNextArrow = false;
+      }
+
+      //disable previous arrow key
+      if(j <= (this.showNumbers + 1)){
+        this.disablePrevArrow = true;
+      } else {
+        this.disablePrevArrow = false;
+      }
+    }
+    this.checkPaginationFlag = "";
+  }
+
+  //change page number
+  changePage(item,index){
+    this.showTableLoader = true;
+
+    index=parseInt(index);
+    if(!this.common.isEmpty(this.paginationArray)){
+      for(let i=0; i< this.paginationArray.length; i++){
+        if(i == index){
+          this.paginationArray[i]['class'] = this.activeClassForPagination;
+        } else {
+          this.paginationArray[i]['class'] = this.classForPagination;
+        }
+      }
+    }
+
+    this.pageNumber = item.name;
+
+    this.recordOffset = (this.pageNumber == 1) ? 0 : this.pageNumber -1;
+    if(this.section == "accounts"){
+      this.getAccountsData();
+    } else if(["contacts", "campaigns"].indexOf(this.section) != -1){
+      this.getMarketingData(this.selectedFilters);
+    }
+
+  }
+
+  //set previous next
+  setPagination(flag){
+    this.showTableLoader = true;
+    this.checkPaginationFlag = flag;
+    this.pageNumber = this.setPaginationSpan();
+
+    if(flag == "prev"){
+      this.recordOffset = (this.paginationArray[0].name - 2);
+    } else {
+      this.recordOffset = (this.pageNumber == 1) ? 0 : (this.pageNumber -1 );
+    }
+    // this.getAccountsData();
+    if(this.section == "accounts"){
+      this.getAccountsData();
+    } else if(["contacts", "campaigns"].indexOf(this.section) != -1){
+      this.getMarketingData(this.selectedFilters, false, true);
+    }
+  }
+
+  setPaginationSpan(){
+
+    let last_item = 1;
+    if(this.checkPaginationFlag != "prev" && this.checkPaginationFlag != "next"){
+      return this.paginationArray[0] ? this.paginationArray[0].name : 1;
+    }
+
+    if(!this.common.isEmpty(this.paginationArray)){
+      if(this.checkPaginationFlag == "next"){
+        last_item = this.paginationArray[this.paginationArray.length - 1].name + 1;
+
+      } else{
+        last_item = this.paginationArray[0].name;
+
+        if(last_item > this.showNumbers){
+           last_item = last_item - this.showNumbers;
+        } else {
+
+        }
+      }
+    }
+    return last_item;
+  }
+
+  //click on next button
+  goNext(){
+    this.showMarketingLoader = true;
+    this.showTacticLoader = true;
+    this.showTableLoader = true;
+    this.sendBack = false;
+    this.sendInitCall = true;
+
+    if(!this.isCampaignDataPresent){
+      this.stepCount += 2;
+    } else {
+      this.stepCount += 1;
+    }
+
+    this.updateSection('next');
+
+    this.showData();
+
+    this.getMarketingData(this.selectedFilters);
+    this.showClearFilter = false;
+  }
+
+  //click on next button
+  goBack(){
+  this.ratingArr = [];
+  if(this.section == "track"){
+    this.stepCount = 7;
+  }
+
+  this.disableFilters = false;
+
+  this.showMarketingLoader = true;
+  this.showTacticLoader = true;
+  this.showTableLoader = true;
+
+  if(!this.isCampaignDataPresent){
+    this.stepCount -= 2;
+    this.isCampaignDataPresent = true;
+  } else {
+    this.stepCount -= 1;
+  }
+
+  this.updateSection('back');
+  this.showData();
+  this.sendBack = true;
+
+  this.getMarketingData(this.selectedFilters);
+  }
+
+  //create steps
+  resetSteps(){
+    this.stepArr = ['1', '2', '3', '4'];
+    this.stepClassArr = ['steps', 'steps-1', 'relative', 'Unidentied-step'];
+    this.stepClassObj = {};
+    this.setDefaultClasses();
+  }
+
+  setDefaultClasses() {
+    let cnt = 0;
+    for (const step of this.stepArr) {
+      this.stepClassObj[cnt] = ['steps', 'relative', 'Unidentied-step'];
+      cnt++;
+    }
+  }
+
+  //open modal
+  openModal(id: string) {
+    this.modalService.open(id);
+  }
+
+  //close modal
+  closeModal(){
+    this.showData();
+    this.ratingArr = [];
+    this.recordOffset = 0;
+    this.pageNumber = 1;
+
+    // change checked to uncheck checkbox
+    if(this.section == "accounts"){
+
+      this.showMarketingLoader = true;
+      this.chartData = {};
+      this.chartData['flag'] = 'marketing_view';
+      setTimeout (() => {
+        this.chartData = Object.assign({}, this.oldChartData);
+        this.chartData['flag'] = 'marketing_view';
+        this.showMarketingLoader = false;
+      }, 60);
+
+    }
+
+    this.modalService.close('custom-modal-1');
+  }
+
+  //close recommendation modal
+  closeRecommendationModal(){
+    this.modalService.close('recommendation-modal');
+  }
+
+  //click on expand
+  expandView(){
+    this.openModal('custom-modal-1');
+  }
+
+  showData(){
+    if(this.section == "contacts"){
+      this.showChart = false;
+      this.showTactic = false;
+      this.showAccountsTable = true;
+      this.showBarChart = false;
+    } else if(this.section == "accounts"){
+      if(this.marketingData.marketing_view_data.hasOwnProperty('insights_graph') && !this.common.isEmpty(this.marketingData.marketing_view_data.insights_graph.graph_data)){
+        this.showChart = false;
+        this.showBarChart = true;
+      } else {
+        this.showChart = true;
+        this.showBarChart = false;
+      }
+
+      this.showTactic = false;
+      this.showAccountsTable = false;
+    } else if(this.section == "tactics" && !this.common.isEmpty(this.tacticsData)){
+      this.showChart = false;
+      this.showTactic = true;
+      this.showAccountsTable = false;
+      this.showBarChart = false;
+    }
+
+    //hide chart for first page
+    if(!this.stepCount){
+      this.showChart = false;
+    }
+  }
+
+  updateSection(type){
+    this.insights = [];
+    this.hotTipsArr = [];
+    this.topListArr = [];
+    this.tableHeader = "";
+    this.showHottip = false;
+    //clear all filters
+    if(["tactics", "campaigns"].indexOf(this.section) == -1 || type == 'back'){
+      this.filterSection = [];
+      this.selectedButtons={};
+      this.selectedFilters={};
+      this.filterValueList = [];
+    }
+
+    if(this.stepCount <= 3){
+      this.section = "accounts";
+    } else if(this.stepCount == 4){
+      this.section = "tactics";
+      this.resetPagination();
+      this.accountsData = [];
+      this.headings = [];
+    } else if(this.stepCount == 5){
+      this.section = "campaigns";
+      this.resetPagination();
+      this.accountsData = [];
+      this.headings = [];
+    } else if(this.stepCount == 6){
+      this.section = "contacts";
+      this.resetPagination();
+      this.accountsData = [];
+      this.headings = [];
+    } else if(this.stepCount > 6){
+      this.section = "track";
+      this.resetPagination();
+      this.accountsData = [];
+      this.headings = [];
+    }
+  }
+
+  //open recommendation popup
+  openRecommendations(){
+    this.openModal('recommendation-modal');
+  }
+
+  //send track status in yes/no format
+  sendTrackingStatus(e, key){
+    if(e.target.checked && key == 'yes'){
+      this.trackCampain['no'] = false;
+    } else {
+      this.trackCampain['yes'] = false;
+    }
+
+    this.trackCampain[key] = e.target.checked;
+
+
+    let trackingStatus = "";
+    if(this.trackCampain['yes']){
+      trackingStatus = "yes";
+    } else if(this.trackCampain['no']){
+      trackingStatus = "no";
+    }
+
+    this.sendTrackingCallRequest(trackingStatus);
+  }
+
+  sendTrackingCallRequest(status=""){
+    let sendData = {};
+    sendData['accounts_view'] = this.ratingArr;
+    sendData['filters'] = Object.assign(this.selectedFilters, this.selectedButtons);
+    sendData['offset'] = this.recordOffset;
+    sendData['section'] = this.section;
+    sendData['asmi_campaign_id'] = this.campaignId;
+    sendData['tracking_status'] = {'tracking': status, 'campaign_id': this.trackCampaignId, 'campaign_name': this.campaignName, 'start_date': moment(this.startDate).format("DD/MM/YYYY"), 'end_date': moment(this.endDate).format("DD/MM/YYYY")}
+
+    this.marketingService.sendInit(sendData);
+  }
+
+  //redirect to home page
+  goHome(){
+    this.router.navigate(['/']);
+  }
+
+  isArray(arr){
+    return (['object', 'array'].indexOf(typeof arr) != -1);
+  }
+
+  //to hide hottip div
+  hideHottipDiv(){
+    this.showHottip = false;
+  }
+
+  //show hottip div
+  showHottipDiv(){
+    this.showHottip = true;
   }
 }

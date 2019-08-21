@@ -3,32 +3,69 @@
 
     <!-------------------------Div for filters---------------------------------------->
 
-    <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd">
-      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
+    <div class="six wide computer six wide tablet sixteen wide mobile column" id="custom-padd">
+      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg">
+        <div class="pull-left" [ngClass]="{'disable-filters': showExportLoader}" style="border: 1px solid #676464;border-radius: 5px;width: 100%;padding: 15px; align-items: center;margin-bottom: 15px;" *ngFor="let sectionItem of filterSection; let parentIndex = index;">
 
-        <div class="pull-left" [ngClass]="{'disable-filters': showExportLoader}">
-            <div class="chart-select pull-left relative select-box-section"  style="margin-right: 12px;" *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}">
-              <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
-                [virtualScroll]="true"
-                [(ngModel)]="filterValueList[i]"
-                [multiple]=true
-                [hideSelected]=true
-                placeholder="{{filters}}"
-                (change)="changedMainValue($event, filters, i)" style="cursor: pointer">
-                <!---tooltip------->
-                <ng-template ng-option-tmp let-item="item">
-                  <div title="{{item}}">{{item}}</div>
-                </ng-template>
-              </ng-select>
+          <sui-accordion [closeOthers]="false">
+            <sui-accordion-panel [isOpen]="isOpen[parentIndex]" (isOpenChange)="checkOpen($event, parentIndex)">
+              <div title style="color: #fff;">
+                  {{sectionItem.heading}}
+                  <i class="plus icon pull-right" *ngIf="!isOpen[parentIndex]"></i>
+                  <i class="minus icon pull-right" *ngIf="isOpen[parentIndex]"></i>
+              </div>
+              <div content>
+                <div *ngFor="let filters of filterList; let i = index;">
+                  <div class="chart-select pull-left relative select-box-section" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}" *ngIf="sectionItem.filter_keys.indexOf(filters) != -1">
 
-          </div>
+                      <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
+                        [virtualScroll]="true"
+                        [(ngModel)]="filterValueList[i]"
+                        [multiple]=true
+                        [hideSelected]=true
+                        placeholder="{{filters | removeUnderscore  }}"
+                        (change)="changedMainValue($event, filters, i, parentIndex)" style="cursor: pointer">
+                        <!---tooltip------->
+                        <ng-template ng-option-tmp let-item="item">
+                          <div title="{{item}}">{{item}}</div>
+                        </ng-template>
+                      </ng-select>
+
+
+                    </div>
+                </div>
+
+                <!-------------------------yes/no filters---------------------------------------------------->
+
+                  <div class=" pull-left radio-section" *ngFor="let button of buttonList; let buttonIndex = index;" [ngClass]="{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}">
+
+                      <div class="W-100 color-fff-imp marketing-view-select">
+                        <p>{{button | removeUnderscore | titlecase}}</p>
+                        <label class="container1" *ngFor="let buttonVal of buttonsObj[button]">{{buttonVal}}
+                          <input type="checkbox" [(ngModel)]="checkedButton[button][buttonVal]" (change)="checkedRadio($event, button, buttonVal, parentIndex)">
+                          <span class="checkmark"></span>
+                        </label>
+                      </div>
+
+                  </div>
+
+              </div>
+            </sui-accordion-panel>
+          </sui-accordion>
 
         </div>
+
+        <div class="pull-left" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}">
+          <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+            <img class="filtericon" [src]="filtericon" alt="">
+          </button>
+        </div>
+
       </div>
     </div>
 
     <!-------------------------------------------Div for yes/no filters----------------------------------->
-    <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" style="z-index:1;">
+    <!-- <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" style="z-index:1;">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
 
         <div class="pull-left" [ngClass]="{'disable-filters': showExportLoader}">
@@ -51,30 +88,42 @@
           </button>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!--------------------------------Div for accounts-------------------------------------->
-    <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="makefull">
+    <div class="ten wide computer ten wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="makefull" style="width: 61% !important;height: 570px;">
       <div class="ui segment in h-100 dark-blue-bg full-bg in" [ngClass]="{loading: showExportLoader}" style="overflow: hidden;">
 
-        <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="showExportLoader && loaderText">{{loaderText}}</div>
+        <div style="position:absolute;top: 56%;left: 40%;color:  #3e3c3c;z-index:  999;" *ngIf="showExportLoader && loaderText">{{loaderText}}</div>
 
-        <div id="slideClick" class=" thumbnailShow h-100">
-          <div class="ui one column grid" >
+        <div id="slideClick" class=" thumbnailShow h-100" style="height: 100%;">
+          <div class="ui one column grid" style="height: 100%;">
 
-            <div class="column" *ngIf="headings">
+            <div class="column" *ngIf="headings" style="height: 100%;">
 
               <div class="card-header color-black head-common-padd">
-                <span>Contact List</span>
-                <a class="pull-right download-excel" id="hover-eff-id" target="_blank" (click) = "downloadExcel($event)" *ngIf="showDownload">
-                  <img src="assets/images/download.png" style="float: left;" /><span style="float: left; margin: 3px 0 0 9px;">Download</span>
+                <span>Top Contacts</span>
+                <!-- <a class="pull-right download-excel" id="hover-eff-id" target="_blank" (click) = "downloadExcel($event)" *ngIf="showDownload">
+                  <img src="assets/images/download.png" style="float: left;" />
+                </a> -->
+
+                <a class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank" (click)="downloadExcel($event)" *ngIf="showDownload" style="margin-right: 0px !important;">
+                  <i class="download icon"></i>
                 </a>
 
-                <div class="pull-right download-excel loadingcustom" [ngClass]="{'loading': (showCount && !showExportLoader)}"><span style="float: left; margin: 3px 10px 0 9px;">Accounts: {{totalContactAccounts}}</span></div>
+                <div class="ui pagination menu pull-right" *ngIf="paginationArray.length" style="margin-right: 50px;">
+                  <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon" [ngStyle]="(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+                  <a *ngFor="let item of paginationArray; let pointIndex=index" class="{{item.class}}" (click)="changePage(item, pointIndex)">{{item.name}}</a>
 
-                <div class="pull-right download-excel loadingcustom" [ngClass]="{'loading': (showCount && !showExportLoader)}"><span style="float: left; margin: 3px 10px 0 9px;">Contacts: {{totalContacts}}</span></div>
+                  <a class="item" (click)="setPagination('next')" [ngStyle]="(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret right icon" [ngStyle]="(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+                </div>
 
               </div>
+
+              <div class="pull-right download-excel loadingcustom" [ngClass]="{'loading': (showCount && !showExportLoader)}"><span style="float: left; margin: 3px 10px 0 9px;">Accounts: {{totalContactAccounts}}</span></div>
+
+              <div class="pull-right download-excel loadingcustom" [ngClass]="{'loading': (showCount && !showExportLoader)}"><span style="float: left; margin: 3px 10px 0 9px;">Contacts: {{totalContacts}}</span></div>
+
               <div class="table-div" *ngIf="headings.length">
                 <table class="ui celled table" style="margin-top: 0 !important;">
                   <thead>
@@ -96,25 +145,6 @@
 
               <div *ngIf="!headings.length && !showExportLoader" class="data-not-found">
                 No contacts found!!!
-              </div>
-
-              <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
-                <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon"></i></a>
-                <a *ngFor="let item of paginationArray; let pointIndex=index" class="{{item.class}}" (click)="changePage(item, pointIndex)">{{item.name}}</a>
-
-                <a class="item" (click)="setPagination('next')" [ngStyle]="(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret right icon"></i></a>
-                <!-- <div class="disabled item">
-                  ...
-                </div>
-                <a class="item">
-                  10
-                </a>
-                <a class="item">
-                  11
-                </a>
-                <a class="item">
-                  12
-                </a> -->
               </div>
 
             </div>

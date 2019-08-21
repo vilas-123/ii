@@ -347,7 +347,7 @@ html {
 }
 
 .custom-search-box {
-    width: 60%;
+    width: 40%;
     margin: 0 auto;
 }
 
@@ -639,8 +639,9 @@ html {
     background-color: #fff;
     border-radius: 4px;
     font-size: 13px !important;
-    width: 164px;
-    cursor: pointer;
+    /* width: 164px; */
+    width: 70%;
+    cursor: default;
     display: inline-block;
     margin: 22px;
 }
@@ -4632,6 +4633,7 @@ input[type=radio]:checked.rarioInput + label {
 html,
 body {
     height: 100%;
+    overflow: auto;
 }
 
 /* body { margin: 0; font-family: 'Roboto', sans-serif; } */
@@ -4730,6 +4732,26 @@ modal .modal-background {
   overflow: hidden;
 }
 
+.marketing-view-select.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value{
+  z-index: 9;
+}
+
+.container{
+  height: auto;
+}
+
+.tactic-bar .progress{
+  opacity: 1 !important;
+}
+
+.ui.blue.progress .bar{
+  background-color: #5159ac !important;
+}
+
+.ui.inactive.progress .bar{
+  background-color: #b2d8e0 !important;
+}
+
 /****** Excel File Upload Design CODE ******/
 
 .file-upload{display:block;text-align:center;font-family: Helvetica, Arial, sans-serif;font-size: 12px;}
@@ -4748,4 +4770,98 @@ modal .modal-background {
 
 .example-chip-list .mat-input-underline {
     display: none;
+}
+
+/****************************css for custom date slider in top account view********************/
+.custom-slider .ng5-slider .ng5-slider-selection {
+    background: #36a748;
+  }
+
+.custom-slider .ng5-slider .ng5-slider-model-high, .custom-slider .ng5-slider .ng5-slider-model-value, .custom-slider .ng5-slider .ng5-slider-combined{
+  /* display: none; */
+  background: #291f5c;
+  color: #fff;
+  border-radius: 5px;
+  padding: 5px;
+  margin-bottom: 3px;
+}
+
+/* .custom-slider .ng5-slider .ng5-slider-model-high:after, .custom-slider .ng5-slider .ng5-slider-model-high:before, .custom-slider .ng5-slider .ng5-slider-model-value:before, .custom-slider .ng5-slider .ng5-slider-model-value:after {
+	top: 100%;
+	left: 50%;
+	border: solid transparent;
+	content: " ";
+	height: 0;
+	width: 0;
+	position: absolute;
+	pointer-events: none;
+}
+
+.custom-slider .ng5-slider .ng5-slider-model-high:after, .custom-slider .ng5-slider .ng5-slider-model-value:after {
+	border-color: rgba(136, 183, 213, 0);
+	border-top-color: #291f5c;
+	border-width: 5px;
+	margin-left: -5px;
+}
+.custom-slider .ng5-slider .ng5-slider-model-high:before {
+	border-color: rgba(194, 225, 245, 0);
+	border-top-color: #291f5c;
+	border-width: 5px;
+	margin-left: -5px;
+} */
+
+
+
+.custom-slider .ng5-slider .ng5-slider-limit.ng5-slider-floor, .custom-slider .ng5-slider .ng5-slider-limit.ng5-slider-ceil{
+  display: inline-block !important;
+  opacity: 1 !important;
+}
+
+.custom-slider .ng5-slider .ng5-slider-limit.ng5-slider-floor{
+  /* left: -30px !important; */
+}
+
+.custom-slider .ng5-slider .ng5-slider-limit.ng5-slider-ceil{
+  /* left: 790px !important; */
+}
+
+.custom-slider .ng5-slider .ng5-slider-bubble{
+  font-size: 10px;
+}
+
+.custom-slider .ng5-slider .ng5-slider-pointer:hover:after {
+    background-color: #1f1f1f;
+}
+
+.custom-slider .ng5-slider .ng5-slider-pointer:after{
+  content: '';
+  width: 9px;
+  height: 9px;
+  top: 6px;
+  left: 5px;
+  border-radius: 6px;
+  background: #1f1f1f;
+}
+
+.custom-slider .ng5-slider .ng5-slider-pointer {
+    width: 20px;
+    height: 20px;
+    top: -10px;
+    background-color: #313131;
+}
+
+.custom-slider .ng5-slider .ng5-slider-pointer.ng5-slider-active:after{
+  background-color: #1f1f1f;
+}
+
+.custom-slider .ng5-slider .ng5-slider-floor, .custom-slider .ng5-slider .ng5-slider-ceil{
+  bottom: -25px !important;
+}
+
+.select-design span.ng-value-label{
+  background-color: #3f51b5;
+  border-radius: 2px;
+  color: #fff;
+  padding: 2px 5px;
+  margin: 0 0.4375em 0.4375em 0;
 }

@@ -1,1 +1,47 @@
+.disable-filters{
+  pointer-events: none;
 
+  /* for "disabled" effect */
+  opacity: 0.5;
+}
+
+.ui.modal{
+  margin-top: 20% !important;
+  margin-left: 13% !important;
+}
+
+modal .modal{
+  top: 25% !important;
+  left: 30% !important;
+  background-color: #fff;
+  width: 500px;
+  height: 400px;
+  overflow: auto;
+}
+
+modal .health-modal{
+  overflow: hidden !important;
+}
+
+.Download-file{
+  margin-top: -3px !important;
+}
+
+.health-table{
+  overflow: auto;
+  height: 80%;
+  width: 100%;
+}
+
+.date-submit{
+  padding: 8px 17px !important;
+  color: #291f5c !important;
+  border: 1px solid #291f5c !important;
+  margin-top: 40px !important;
+  margin-left: 35px !important;
+}
+
+.date-submit:hover {
+  color: #5f49d0 !important;
+  border: 1px solid #5f49d0 !important;
+}

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { map,} from 'rxjs/operators';
 import { Observable ,BehaviorSubject} from 'rxjs';
+import { Subscription } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
@@ -15,6 +16,7 @@ export class CommonServiceService {
   AccReqData: any[];
   accountsTableLoader = false;
   selectedMatrixValue = [];
+  subscriptions: Subscription[]=[];
 
   constructor() {
     this.opportunityPageDataStatus = [];
@@ -117,5 +119,8 @@ export class CommonServiceService {
     return this.AccReqData;
   }
 
+  // dispose(){
+  //   this.subscriptions.forEach(subscription =>subscription.unsubscribe());
+  // }
 
 }

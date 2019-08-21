@@ -44,12 +44,12 @@ class ICP_DATA(object):
         print ("LOADED ICP_DATA_FUNCT")
 
     def blended_category_operation(self,blended_intent_data):
-        category = ""
+        category = "Unestablished"
         try:
             response_dict = {
-                "supporting_action": "",
-                "description": "",
-                "primary_action": "",
+                "supporting_action": "No action.",
+                "description": "Customer is showing inconsistent / low interest (not able to establish a behaviour)",
+                "primary_action": "No action.",
                 "engagment_on_tcl_website":"no",
                 "engagment_on_other websites/journals/review portals":"no"
             }
@@ -524,6 +524,7 @@ class ICP_DATA(object):
 
     def gen_response(self,diary,erg_product,star, score,icp_rules_score,applicable_rules):
         try:
+            blended_category = {}
             if diary["ASMI_FLOW_CALL"] or diary["MARKETING_VIEW_PAGE"]:
                 blended_intent_data = self.blended_intent_operation(diary,erg_product)
                 blended_category = self.blended_category_operation(blended_intent_data)
@@ -553,7 +554,8 @@ class ICP_DATA(object):
                 "star" : star,
                 "score" : score,
                 "icp_rules_score" : icp_rules_score,
-                "applicable_rule" : applicable_rules
+                "applicable_rule" : applicable_rules,
+                "intent_status"  : blended_category.get("final_category","Unestablished")
             }
         except Exception:
             print traceback.format_exc()

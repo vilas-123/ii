@@ -119,84 +119,178 @@
 
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
 
-              <a class="ui button headCustomBtn" (click)="showMarketingData()" *ngIf="showMarketingViewButton && userType == 'analyst'">Campaign Intelligence Builder</a>
+              <a class="ui button headCustomBtn" (click)="showMarketingData()" *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" popupTrigger="outsideClick">Campaign Intelligence Center</a>
+
+              <ng-template let-popup #menuTemplate>
+                <div class="content">
+                  <div class="item menu-item" *ngFor="let item of campaignsMenu; let parentIndex = index;">
+                    <span (click)="redirectToUrl(popup, item.flow_key)" *ngIf="item.flow_key != 'campaign_history' && item.flow_key != 'account_enrichment'">{{item.question}}</span>
+
+                    <span *ngIf="item.flow_key == 'campaign_history'" suiPopup #popup="suiPopup" [popupTemplate]="historyTemplate" popupTrigger="outsideClick" popupPlacement="bottom right" (click)="loadHistory()">{{item.question}}</span>
+                    <!----------------start popup for history---------------------->
+                    <ng-template let-popup #historyTemplate>
+
+                      <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+
+                      <div class="ui segment h-100 full-bg in w-100" style="width: 730px;margin-top: 30px;padding: 0px !important;border: none;" [ngClass]="{'loading': showHistoryLoader}">
+
+                      <div class="content fixht" *ngIf="historyData.length > 0" >
+                          <div>
+                            <table class="ui celled table" style="width: 100%;">
+                              <thead>
+                                <tr>
+                                  <th style="width: 20%;"><h5>Campaign Name</h5></th>
+                                  <th style="width: 20%;"><h5>Tactic</h5></th>
+                                  <th style="width: 25%;"><h5>Created Date</h5></th>
+                                  <th style="width: 30%;"><h5>Download Excel</h5></th>
+                                  <th style="width: 5%;"><h5>Tracking Status</h5></th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr *ngFor="let item1 of historyData; let i=index;">
+                                  <td (click)="trackCampaign(popup,item1.asmi_campaign_id, 'default')" class="cell-click" style="width: 20%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">{{item1.campaign_name}}</td>
+
+                                  <td (click)="trackCampaign(popup,item1.asmi_campaign_id, 'default')" class="cell-click" style="width: 20%;">{{item1.tactic}}</td>
+
+                                  <td (click)="trackCampaign(popup,item1.asmi_campaign_id, 'default')" class="cell-click" style="width: 25%;">{{item1.created_date}}</td>
+
+                                  <td style="width: 30%;">
+
+                                    <span>
+                                      <div class="ui button headCustomBtn pull-left back-button list-button" [ngClass]="{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.accounts_count == 0)}" (click)="downloadExcel('accounts', item1.asmi_campaign_id)" suiPopup popupText="{{item1.accounts_count + ' Accounts'}}">Accounts</div>
+                                    </span>
+
+                                    <span>
+                                      <div class="ui button headCustomBtn pull-left back-button list-button" [ngClass]="{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.contacts_count == 0)}" (click)="downloadExcel('contacts', item1.asmi_campaign_id)" suiPopup popupText="{{item1.contacts_count + ' Contacts'}}">Contacts</div>
+                                    </span>
+
+                                  </td>
+
+                                  <td style="text-transform: capitalize;width: 5%;">
+                                    <span class="green" *ngIf="item1.tracking_status != 'track' && item1.tracking_status == 'completed'">{{item1.tracking_status}}</span>
+
+                                    <span class="blue" *ngIf="item1.tracking_status != 'track' && item1.tracking_status == 'in progress'">{{item1.tracking_status}}</span>
+
+                                    <span class="red" *ngIf="item1.tracking_status != 'track' && item1.tracking_status == 'incomplete'">{{item1.tracking_status}}</span>
+
+                                    <div class="ui button headCustomBtn pull-left back-button track-button" *ngIf="item1.tracking_status == 'track'" (click)="trackCampaign(popup,item1.asmi_campaign_id, 'track')">Track</div>
+
+                                    <i class="trash icon" (click)="openDeleteDialog(item1.asmi_campaign_id)" [ngClass]="{'add-trash-padding': (item1.tracking_status == 'track')}"></i>
+                                  </td>
+                                </tr>
+
+                              </tbody>
+                            </table>
+                          </div>
+                      </div>
+                      </div>
+                    </ng-template>
+                    <!---------------end popup for history-------------------------->
+
+                    <span suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst' && item.flow_key == 'account_enrichment'">{{item.question}}</span>
+
+                    <!----------------start popup for account enrichment---------------------->
+                    <ng-template let-popup #popupTemplate1>
+
+                      <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+
+                      <div *ngIf="uploadeExcelPopup" style="width: 540px">
+                        <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+                      </div>
+
+                      <div class="w-100" *ngIf="!uploadeExcelPopup"  style="width: 540px">
+                      <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
+
+                      <div class="content fixht" *ngIf="tableData.length > 0" >
+                          <div *ngFor="let item of tableData; let i=index;">
+                            <table class="account-enriched">
+                              <tr>
+                                <td></td>
+                                <td class="gray-title">DOWNLOAD REPORT</td>
+                                <td></td>
+                                <td></td>
+                              </tr>
+                              <tr>
+                                <td><span class="dot"></span></td>
+                                <td><a href="{{'../../'+item.download_sheet}}" target="_blank">{{item.generated_file_name}}</a></td>
+                                <td></td>
+                                <td></td>
+                              </tr>
+                              <tr>
+                                <td></td>
+                                <td class="gray-title" style="width:45%;">UPLOADED FILE</td>
+                                <td class="gray-title">DATE</td>
+                                <td class="gray-title">STATUS</td>
+                              </tr>
+                              <tr>
+                                <td></td>
+                                <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.uploaded_file_name}}</a></td>
+                                <td>{{item.date}}</td>
+                                <td>{{item.task_status}}</td>
+                              </tr>
+                            </table>
+                          </div>
+                      </div>
+                      </div>
+                    </ng-template>
+                    <!---------------end popup for account enrichment-------------------------->
+
+
+                  </div>
+                </div>
+              </ng-template>
 
               <a class="ui button headCustomBtn" (click)="showAnalysisData()" *ngIf="showLearningDashboard">Learning Dashboard</a>
 
-              <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard">Top Account<br> View</a>
+              <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">Top Account<br> View</a>
 
-
-              <!-- <div class="ui right dropdown item menu-item" suiDropdown>
-                <i class="th icon"></i>
-                <div class="menu" suiDropdownMenu>
-                  <div class="item" (click)="showMarketingData()" *ngIf="showMarketingViewButton && userType == 'analyst'">Campaign Intelligence Builder</div>
-                  <div class="item" (click)="showAnalysisData()" *ngIf="showLearningDashboard">Learning Dashboard</div>
-                  <div class="item" (click)="showAccountView()" *ngIf="showLearningDashboard">Top Account View</div>
-                  <div suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">Top Account View</div>
-                </div>
-              </div> -->
-
-              <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
+              <!-- <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
                 Account Enrichment
               </a>
 
+              <ng-template let-popup #popupTemplate1>
 
-              <!-- <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right" style="margin-left: 15px;">
-                Upload Excel
-              </button> -->
-              <!-- <button [ngClass]="mainBtnClases" (click)="uploadExcel()">
-                Account Enrichment
-              </button> -->
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
 
-              <!-- <div class="pull-right user-detail"> -->
-                <ng-template let-popup #popupTemplate1>
+                <div *ngIf="uploadeExcelPopup" style="width: 540px">
+                  <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+                </div>
 
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+                <div class="w-100" *ngIf="!uploadeExcelPopup"  style="width: 540px">
+                <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
 
-                  <div *ngIf="uploadeExcelPopup" style="width: 540px">
-                    <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
-                  </div>
-
-                  <div class="w-100" *ngIf="!uploadeExcelPopup"  style="width: 540px">
-                  <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
-
-                  <div class="content fixht" *ngIf="tableData.length > 0" >
-                    <!-- <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div> -->
-                      <div *ngFor="let item of tableData; let i=index;">
-                        <table class="account-enriched">
-                          <tr>
-                            <td></td>
-                            <td class="gray-title">DOWNLOAD REPORT</td>
-                            <td></td>
-                            <td></td>
-                          </tr>
-                          <tr>
-                            <td><span class="dot"></span></td>
-                            <td><a href="{{'../../'+item.download_sheet}}" target="_blank">{{item.generated_file_name}}</a></td>
-                            <td></td>
-                            <td></td>
-                          </tr>
-                          <tr>
-                            <td></td>
-                            <td class="gray-title" style="width:45%;">UPLOADED FILE</td>
-                            <td class="gray-title">DATE</td>
-                            <td class="gray-title">STATUS</td>
-                          </tr>
-                          <tr>
-                            <td></td>
-                            <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.uploaded_file_name}}</a></td>
-                            <td>{{item.date}}</td>
-                            <td>{{item.task_status}}</td>
-                          </tr>
-                        </table>
-                      </div>
-                  </div>
-                  </div>
-                </ng-template>
-                <!-- <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
-                  Account Enrichment
-                </button> -->
-              <!-- </div> -->
+                <div class="content fixht" *ngIf="tableData.length > 0" >
+                    <div *ngFor="let item of tableData; let i=index;">
+                      <table class="account-enriched">
+                        <tr>
+                          <td></td>
+                          <td class="gray-title">DOWNLOAD REPORT</td>
+                          <td></td>
+                          <td></td>
+                        </tr>
+                        <tr>
+                          <td><span class="dot"></span></td>
+                          <td><a href="{{'../../'+item.download_sheet}}" target="_blank">{{item.generated_file_name}}</a></td>
+                          <td></td>
+                          <td></td>
+                        </tr>
+                        <tr>
+                          <td></td>
+                          <td class="gray-title" style="width:45%;">UPLOADED FILE</td>
+                          <td class="gray-title">DATE</td>
+                          <td class="gray-title">STATUS</td>
+                        </tr>
+                        <tr>
+                          <td></td>
+                          <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.uploaded_file_name}}</a></td>
+                          <td>{{item.date}}</td>
+                          <td>{{item.task_status}}</td>
+                        </tr>
+                      </table>
+                    </div>
+                </div>
+                </div>
+              </ng-template> -->
 
 
             </div>
@@ -204,5 +298,18 @@
       </div>
     </div>
 </div>
+
+<!-------------------popup for delete tweet------------------------->
+<div class="modalPopUp prompt" *ngIf="showDeleteHistoryPopup">
+    <div class="modal_body" style="text-align: center;">
+      <div class="prompt_info pdf">
+        Are you sure you want to delete it?
+        <br/>
+        <a href="javascript:void(0)" (click)="confirmDelete()" class="ui button">Yes</a>
+        <a href="javascript:void(0)" (click)="hideDeletePopup()" class="ui button">Cancel</a>
+      </div>
+    </div>
+  </div>
+  <!-------------------popup for delete tweet------------------------->
 
 <!-- <app-upload-excel *ngIf="uploadeExcelPopup" [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->

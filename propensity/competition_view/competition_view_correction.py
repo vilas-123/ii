@@ -51,6 +51,7 @@ class CompetitionViewCorrection():
                     "tweet_text":1,
                     "id_str":1,
                     "id":1,
+                    "corrected_by":"$classify_doc.corrected_by",
                     "classification_results":"$classify_doc.classification_results",
                     "verified":"$user.verified",
                     "name":"$user.name",
@@ -62,7 +63,7 @@ class CompetitionViewCorrection():
                 {"$sort":{"tweet_date":-1}},
                 ], allowDiskUse=True))
 
-            deleted_tweet_ids = self.twitter_cron_obj.sfdc_db["competition_tweets_corrections"].distinct("tweet_id_str",{"delete_tweet":True})
+            deleted_tweet_ids = self.classifier_obj.sfdc_db["competition_tweets_corrections"].distinct("tweet_id_str",{"delete_tweet":True})
             all_tweets = list(filter(lambda x: x["id_str"] not in deleted_tweet_ids, all_tweets))
             for each in all_tweets:
                 each["tweet_date"] = datetime.strftime(each["tweet_date"],"%I:%m %p - %d %b %y")
@@ -120,7 +121,7 @@ class CompetitionViewCorrection():
         try:
             blog_link = json_data["link"]
             redis_key = self.prefix_name + "_" + str(blog_link).replace(" ","_")
-            para_list = self.get_redis_Data(redis_key)
+            para_list = self.get_redis_Data(redis_key) if "offset" in json_data else []
             if not para_list:
                 para_list = self.blog_crawler_obj.extractDataFromLinks(blog_link)
                 self.store_redis_data(para_list, redis_key)
@@ -129,8 +130,8 @@ class CompetitionViewCorrection():
                 view_limit = 10
                 offset = json_data.get("offset",0)
                 filtered_paras = self.sampling(para_list, view_limit, offset)
-                data_dict["blog_texts"] = self.classify_data_list(filtered_paras, json_data)
-                data_dict["total_count"] = len(filtered_paras)
+                data_dict["recent_tweets"] = self.classify_data_list(filtered_paras, json_data)
+                data_dict["total_count"] = len(para_list)
                 data_dict["limit"] = view_limit
                 data_dict["classification_values"] = {
                     "primary_theme": ["testimony","business","technology"],
@@ -217,10 +218,47 @@ class CompetitionViewCorrection():
                 else:
                     updated_results = dict(filter(lambda x:x[1],correction_data["results"].items()))
                     data_to_save["classification_results"] = updated_results
+                    data_to_save["corrected_by"] = user_details
                     self.classifier_obj.tweets_classification_collection.update({"tweet_id_str": tweet_id_str}, data_to_save, upsert=True)
 
                 data_to_save.update({"corrected_by":user_details})
-                self.twitter_cron_obj.sfdc_db["competition_tweets_corrections"].update({"tweet_id_str": tweet_id_str}, data_to_save, upsert=True)
+                self.classifier_obj.sfdc_db["competition_tweets_corrections"].update({"tweet_id_str": tweet_id_str}, data_to_save, upsert=True)
+        except Exception as e:
+            print "Error in correct_twitter_data:\n", traceback.format_exc(), e
+
+    def correct_blog_data(self, json_data):
+        try:
+            user_details = {
+                "email_id": json_data["email"].strip().lower(),
+                "username": json_data["username"],
+                "time": int(time.time() * 1000)
+                }
+            correction_data = json_data["correction_data"]
+            print "====>", user_details, correction_data
+            delete_flag = correction_data.get("delete", False)
+            para_id_list = correction_data.get("id_list",[])
+            if not para_id_list:
+                para_id_list = [correction_data["id"]]
+
+            print "Updating...", para_id_list
+            for para_id in para_id_list:
+                mongo_doc = self.blog_crawler_obj.blogs_collection.find_one(
+                    {"para_list.id":para_id},
+                    {"_id": 0, "para_list": {"$elemMatch": {"id": para_id}}})
+                data_to_save = {
+                    "para_id": mongo_doc["para_list"][0]["id"],
+                    "para_text": mongo_doc["para_list"][0]["text"]
+                    }
+                if delete_flag:
+                    data_to_save["delete_para"] = True
+                else:
+                    updated_results = dict(filter(lambda x:x[1],correction_data["results"].items()))
+                    data_to_save["classification_results"] = updated_results
+                    data_to_save["corrected_by"] = user_details
+                    self.classifier_obj.blogs_classification_collection.update({"para_id": para_id}, data_to_save, upsert=True)
+
+                data_to_save.update({"corrected_by":user_details})
+                self.classifier_obj.sfdc_db["competition_blogs_corrections"].update({"para_id": para_id}, data_to_save, upsert=True)
         except Exception as e:
             print "Error in correct_twitter_data:\n", traceback.format_exc(), e
 
@@ -230,15 +268,16 @@ class CompetitionViewCorrection():
             json_data = json.loads(gdata.data)
             data_to_send = {"socket_id":json_data["socket_id"]}
             data_dict = {}
+            if json_data.get("screen_name"): json_data["section"] = "twitter"
+
             if json_data["section"] == "twitter":
                 if json_data.get("correction_data",{}):
                     self.correct_twitter_data(json_data)
                 else:
                     data_dict = self.get_twitter_data(json_data)
             else:
-                print "Need to handle Blogs section"
                 if json_data.get("correction_data",{}):
-                    pass
+                    self.correct_blog_data(json_data)
                 else:
                     data_dict = self.get_blog_data(json_data)
 
@@ -255,3 +294,5 @@ if __name__ == '__main__':
     obj = CompetitionViewCorrection()
     print "Waiting for call..!!"
     obj.gm_worker.work()
+    # json_data = {u'username': u'sanjeev', u'link': u'https://www.vodafone.com/business/news-and-insights/company-news/meet-the-organisations-using-tech-to-end-world-hunger', u'socket_id': u'28ym2ckeqiMVAt4fAAAn', u'section': u'blog', u'userId': 4, u'email': u'sanjeev.nair2@tatacommunications.com'}
+    # obj.main(json_data)

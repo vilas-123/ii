@@ -130,9 +130,6 @@ class ICP_BACKEND():
 
     def storeInMongo(self,instant,ref_collection):
         try:
-            # client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db&maxPoolSize=500")
-            # sfdc_db = client["tata_sfdc_data"]
-            # ref_collection = sfdc_db[self.collection_name]
             instant["inserted_from"] = "icp_backend"
             ref_collection.update({'account_id': instant["icp_prediction"]["icp_data"]["account_id"]},instant,True)
         except Exception:
@@ -187,46 +184,24 @@ class ICP_BACKEND():
         except Exception:
             print (traceback.format_exc())
 
-    def saveNoSfdcIdAccount(self,instant):
-        try:
-            self.icp_fitment_no_sfdc_id_account.update(
-                {"account_id":instant["account_id"]},
-                instant,
-                True
-            )
-        except Exception:
-            print (traceback.format_exc())
-
     def count_match(self,actual_count):
         return bool(self.ref_collection.count() == actual_count)
 
     def gen_chucks(self,data,size):
         return list(map(lambda i: i.tolist(),np.array_split(data,size)))
 
-    def icp_fitment(self):
-        proc_time = int(time.time())
-        assemble_data = list(self.ref_collection.find({},{"_id":0}))
-        for instant in tqdm(assemble_data,total=len(assemble_data)):
-            if instant["icp_prediction"].get("sfdc_id"):
-                instant["sfdc_id"] = instant["icp_prediction"]["sfdc_id"]    #MOST IMPORTANT
-                self.dynamicSleep(False)
-                self.gm_client.submit_job("icp_prediction_sender", json.dumps(instant), background= True)
-            else:
-                self.saveNoSfdcIdAccount(instant)
-        print("ICP CALCULATIONS :",int(time.time()) - proc_time," seconds")
-
     def dynamicSleep(self,blended_intent_call=True):
         try:
             pending_jobs = self.get_pending_jobs(blended_intent_call)
             while pending_jobs:
-                sleep_time = int(pending_jobs*2)
+                sleep_time = int(pending_jobs*1)
                 for i in tqdm(range(sleep_time),ncols=80,desc="\tSleeping"):time.sleep(1)
                 pending_jobs = self.get_pending_jobs(blended_intent_call)
         except Exception:
             print (traceback.format_exc())
-            
 
     def get_pending_jobs(self,blended_intent):
+        count = 0
         try:
             if blended_intent:
                 consider_jobs = ["get_blended_intent"]
@@ -248,56 +223,96 @@ class ICP_BACKEND():
         _instant = self.preProcessing(_instant)
         client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db&maxPoolSize=500")
         sfdc_db = client["tata_sfdc_data"]
-
         maroonScore_collection = sfdc_db["maroonScore"]
         sfleads_collection =  sfdc_db["SFLeads"]
         source_collection = sfdc_db["icp_5000_accounts"]
         SFAccounts_collection = sfdc_db["SFAccounts"]
         SFDeals_collection = sfdc_db["SFDeals"]
         ref_collection =  sfdc_db[self.collection_name]
-
         for index,instant in enumerate(_instant):
             self.getAsmiSfdcData(instant,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection)
             instant["sfdc_id"] = instant["icp_prediction"].get("sfdc_id","")
             if instant["MARKETING_VIEW_PAGE"] and instant["icp_prediction"].get("sfdc_id"):
-                acc = {
-                    "account_name": instant["icp_prediction"]['icp_data']["account_name"],
-                    "account_id" : instant["icp_prediction"]['icp_data']["account_id"]
-                }
-                while_condition = True
-                while_loop = 0
-                while while_condition:
-                    while_loop += 1
-                    while_expection = False
-                    try:
-                        self.dynamicSleep()
-                        self.gm_client.submit_job("get_blended_intent", json.dumps({
-                            "sfdc_id": instant["icp_prediction"]["sfdc_id"],  #sfdc_id comes after getICPData operation
-                            "account_name": instant["icp_prediction"]["icp_data"]["account_name"],
-                            "account_id": instant["icp_prediction"]["icp_data"]["account_id"],
-                            "instant" : instant,
-                            "collection_name" :self.collection_name,
-                            "icp_sender_call" : True,
-                            "icp_backend_job" : True
-                        }),background=True)
-                    except ExceededConnectionAttempts:
-                        while_expection = True
-                        print ("ExceededConnectionAttempts :: ", json.dumps(acc,indent=4)
-                        )
-                    except InvalidClientState:
-                        if while_loop < 3:
-                            while_expection = True
-                            print ("InvalidClientState :: ", json.dumps(acc,indent=4))
-                        else :
-                            print ("********SKIPPED InvalidClientState :********: ", json.dumps(acc,indent=4))
-                    except Exception:
-                        print ("assembleData Exception :: ", json.dumps(acc,indent =4))
-                        print (traceback.format_exc())
-                    if not while_expection:
-                        while_condition = False
+                self.gearman_job_handler(instant)
             else:
                 self.storeInMongo(instant,ref_collection)
             if int(index)%30 and index != 0: time.sleep(5)
+
+    def icpFitment(self,proc_num,assemble_data):
+        for index,instant in enumerate(assemble_data):
+            if instant["icp_prediction"].get("sfdc_id"):
+                instant["sfdc_id"] = instant["icp_prediction"]["sfdc_id"]    #MOST IMPORTANT
+                self.gearman_job_handler(instant,False)
+            else:
+                self.storeInMongo(instant,self.icp_fitment_no_sfdc_id_account)
+            if int(index)%30 and index != 0: time.sleep(5)
+
+    def multiprocessing_interface(self,mongo_data,RAW = True):
+        mongo_data_chucks = self.gen_chucks(mongo_data,multiprocessing.cpu_count()*12)
+        proc_time = int(time.time())
+        procs = []
+        i = 1
+
+        for m_d__chucks in tqdm(mongo_data_chucks,total=len(mongo_data_chucks)):
+            if RAW:
+                proc = multiprocessing.Process(target=self.assembleData, args=(i,m_d__chucks))
+            else :
+                proc = multiprocessing.Process(target=self.icpFitment, args=(i,m_d__chucks))
+            procs.append(proc)
+            proc.start()
+            time.sleep(5)
+            i += 1
+
+        print("*"*100)
+        print("JOINNING STARTS")
+        print("*"*100)
+
+        for proc in tqdm(procs,total=len(procs)):
+            proc.join()
+
+        print(i ,"NUM OF PROC TOOK :",int(time.time()) - proc_time," seconds")
+        
+    def gearman_job_handler(self,instant,RAW = True):
+        acc = {
+            "account_name": instant["icp_prediction"]['icp_data']["account_name"],
+            "account_id" : instant["icp_prediction"]['icp_data']["account_id"]
+        }
+        while_condition = True
+        while_loop = 0
+        while while_condition:
+            while_expection = False
+            try:
+                if RAW:
+                    self.dynamicSleep()
+                    self.gm_client.submit_job("get_blended_intent", json.dumps({
+                        "sfdc_id": instant["icp_prediction"]["sfdc_id"],  #sfdc_id comes after getICPData operation
+                        "account_name": instant["icp_prediction"]["icp_data"]["account_name"],
+                        "account_id": instant["icp_prediction"]["icp_data"]["account_id"],
+                        "instant" : instant,
+                        "collection_name" :self.collection_name,
+                        "icp_sender_call" : True,
+                        "icp_backend_job" : True
+                    }),background=True)
+                else:
+                    self.dynamicSleep(False)
+                    self.gm_client.submit_job("icp_prediction_sender", json.dumps(instant), background= True)
+            except ExceededConnectionAttempts:
+                while_expection = True
+                # print ("ExceededConnectionAttempts :: ", json.dumps(acc,indent=4))
+            except InvalidClientState:
+                if while_loop < 3:
+                    while_expection = True
+                    # print ("InvalidClientState :: ", json.dumps(acc,indent=4))
+                else :
+                    print ("********SKIPPED InvalidClientState :********: ", json.dumps(acc,indent=4))
+                while_loop += 1
+            except InvalidAdminClientState:
+                print ("InvalidAdminClientState :: ", json.dumps(acc,indent=4))
+                time.sleep(3)
+            except Exception:
+                print ("assembleData Exception :: ", json.dumps(acc,indent =4))
+                print (traceback.format_exc())
+            if not while_expection: while_condition = False
 
     def interface(self):
         '''
@@ -316,51 +331,29 @@ class ICP_BACKEND():
                 "collection_name" : "icp_5000_accounts",
                 "sheet_name" : ""
                 }),background = False).result)
-            
             completed_account_ids = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                 "operation":"getICPALLData",
                 "collection_name" : "icp_fitment_data_assemble",
                 "method" : "distinct",
+                "path" : "account_id",
                 "sheet_name" : ""
                 }),background = False).result)
+            actual_count = len(mongo_data)
             mongo_data = filter(lambda d: d["account_id"] not in completed_account_ids, mongo_data)
             # mongo_data = mongo_data[:10]
         else:
             mongo_data = [{"ict_spending__mn": "", "no_of_countries": "154", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000GqmKq", "no_of_offices_in_australia": "0", "global_250": "No", "hq_region": "Americas", "no_of_offices_in_france": "0", "no_of_offices_in_india": "8", "total_no_of_offices": "674", "no_of_offices_in_japan": "0", "sheet_name": "Enterprise", "hq_country": "USA", "no_of_offices_in_rest_of_apac": "0", "am_region": "Americas", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "0", "remarks": "34 Cases due to Delivery done in Global_India Research have told us to capture India Locations only", "no_of_offices_in_hongkong": "0", "local_region": "Americas", "account_name": "Deloitte", "account_rtm": "Direct", "salesgroup": "Deloitte LLP", "local_country": "USA", "segment": "Enterprise", "employees": "244400", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "36800", "et500_yes_no": "No", "filename": "Global_India Research_Merged_DeliveryFile_120218", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "0", "europe_region_presence_no_of_offices": "0", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "0", "industry": "Financial", "no_of_offices_in_germany": "0"}]
-
+            actual_count = len(mongo_data)
         print ("GOT RAW DATA : ", len(mongo_data))
-        print ("CPU COUNT :",multiprocessing.cpu_count())
-        actual_count = len(mongo_data)
-        mongo_data_chucks = self.gen_chucks(mongo_data,multiprocessing.cpu_count()*12)
-        proc_time = int(time.time())
-        procs = []
-        i = 1
-
-        for m_d__chucks in tqdm(mongo_data_chucks,total=len(mongo_data_chucks)):
-            proc = multiprocessing.Process(target=self.assembleData, args=(i,m_d__chucks))
-            procs.append(proc)
-            proc.start()
-            time.sleep(5)
-            i += 1
-        # for m_d__chucks in tqdm(mongo_data_chucks,total=len(mongo_data_chucks)):
-        #     self.assembleData(i,m_d__chucks)
-
+        if mongo_data: self.multiprocessing_interface(mongo_data)
         print("*"*100)
-        print("JOINNING STARTS")
-        print("*"*100)
-
-        for proc in tqdm(procs,total=len(procs)):
-            proc.join()
-
-        print(i ,"NUM OF PROC TOOK :",int(time.time()) - proc_time," seconds")
-
-        print("*"*100)
-        print("ICP CALCULATIONS START")
+        print("ICP CALCULATIONS")
         print("*"*100)
         while True:
             if self.count_match(actual_count):
                 print ("MATCHED")
-                self.icp_fitment()
+                icp_raw = list(self.ref_collection.find({},{"_id":0}))
+                self.multiprocessing_interface(icp_raw,False)
                 break
             else: print "----------------"
             time.sleep(10)

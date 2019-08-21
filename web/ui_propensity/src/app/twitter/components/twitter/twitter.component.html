@@ -1,18 +1,9 @@
-<!-- <sui-tabset>
-    <div class="ui pointing secondary menu">
-        <a class="item" suiTabHeader="1">Nested 1</a>
-        <a class="item" suiTabHeader="2">Nested 2</a>
-    </div>
-    <div class="ui segment" suiTabContent="1">First nested tab!</div>
-    <div class="ui segment" suiTabContent="2">Second nested tab!</div>
-</sui-tabset> -->
-
-  <div class="comanyinfo-section w-100" style="padding-top:100px;" [ngClass]="{disable: deleteTweetPopup}">
+<div class="comanyinfo-section w-100" style="padding-top:100px;" [ngClass]="{disable: deleteTweetPopup}">
   <div class="ui doubling stackable grid container" id="container">
     <sui-tabset class="main-menu">
         <div class="ui pointing secondary menu main-menu-items">
-            <a class="item" suiTabHeader="1">TWITTER</a>
-            <!-- <a class="item" suiTabHeader="2">BLOG</a> -->
+            <a class="item" suiTabHeader="1" (click)="hidePopup()">TWITTER</a>
+            <a class="item" suiTabHeader="2" (click)="hidePopup()">BLOG</a>
         </div>
 
         <!----------------------First tab------------------------->
@@ -58,13 +49,14 @@
 
 
     <!---------------------------tweets popup----------------------->
-    <div class="ui segment h-100 full-bg in" style="overflow:hidden; width: 95%;height: 420px;overflow-y: scroll;" *ngIf="showTweets" [ngClass]="{loading: showTweetsLoader}" (scroll)="(!showTableLoader) ? onScroll($event) : ''">
+    <div class="ui segment h-100 full-bg in" style="overflow:hidden; width: 95%;height: 420px;overflow-y: auto;margin-left: 2%;" *ngIf="showTweets" [ngClass]="{loading: showTweetsLoader}" (scroll)="(!showTableLoader) ? onScroll($event) : ''">
       <div style="width: 100%;">
         <button class="ui button headCustomBtn" style="float: right;margin-top: 0px !important;color:#000 !important;border-color:#000 !important; margin-right: 70px !important;width: 90px;cursor: pointer;" (click)="deleteTweets()">Delete</button>
 
         <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;" (click)="hidePopup();">&times;</div>
 
-        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;"><span>Tweets</span></div>
+        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;" *ngIf="currentSection == 'twitter'"><span>Tweets</span></div>
+        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;" *ngIf="currentSection == 'blog'"><span>Paragraphs</span></div>
       </div>
 
       <div class="tweet-list-div">
@@ -73,49 +65,16 @@
             <sui-checkbox [(ngModel)]="recent_tweets_checkboxes[i]"></sui-checkbox>
           </div>
           <div style="float: left;width: 91%;">
-            <div style="float: left;width: 10%;"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
+
+            <div style="float: left;width: 10%;" *ngIf="tweet.profile_image_url"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
+
             <div style="float: left;width: 90%;">
-              <!-- <div> Facebook for Developers</div>
-              <div> Facebook for Developers</div>
-              <div> Facebook for Developers</div>
-              <div> Facebook for Developers</div> -->
               <ul style="list-style: none;padding: 0px;margin: 0px;margin-bottom: 30px;">
-                <li class="tweet-name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
-                <li class="tweet-screen-name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a></li>
-                <li class="tweet-text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
+                <li class="tweet-name" *ngIf="tweet.name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
+                <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a></li>
+                <li class="tweet-text" *ngIf="tweet.tweet_text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
+                <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
                 <li class="tweet-screen-name">{{tweet.tweet_date}}</li>
-
-
-                <!------------------------show buttons for objective-------------------->
-                <!-- <li *ngIf="!showResultDropdown[i] && !common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.objective)">
-                  <table class="classification-results">
-                    <tr class="chip-label">Objective</tr>
-                    <tr>
-                      <td *ngFor="let button_value of tweet.classification_results.objective | keyvalue" style="padding-right: 10px;"><button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" *ngIf="button_value.value  && button_value.key != 'lob'">{{button_value.key}}</button></td>
-                      <td><button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" (click)="showDropdownOptions(i)">Edit</button></td>
-                    </tr>
-                  </table>
-                </li> -->
-
-                <!------------------------show dropdown values for objective-------------------->
-                <!-- <li *ngIf="showResultDropdown[i]">
-                  <table style="text-align: center;width:100%;">
-                    <tr>
-                      <ng-select class="W-100" [items]="fitersObj['objective']"
-                        [virtualScroll]="true"
-                        [multiple]=false
-                        [hideSelected]=false
-                        (change)="changedObjectiveValue($event, tweet.id_str, i, 'objective')"
-                        placeholder="Objective"
-                       style="cursor: pointer">
-                        <ng-template ng-option-tmp let-item="item">
-                          <div title="{{item}}">{{item}}</div>
-                        </ng-template>
-                      </ng-select>
-                    </tr>
-                  </table>
-                </li> -->
-
                 <!------------------------show objective-------------------->
                 <li *ngIf="!common.isEmpty(tweet.classification_results) && !common.isEmpty(tweet.classification_results.objective)">
 
@@ -125,7 +84,7 @@
                       <td style="width: 10%;" class="chip-label">
                         <mat-chip-list #chipList aria-label="Fruit selection" *ngIf="!editChip['objective'][i]">
                         <mat-chip [selectable]="selectable"
-                                 [removable]="removable" class="lob-chip" style="text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;" (removed)="remove('',tweet.id_str,obj_val.key, 'objective', i)" (click)="showDropdownValues('objective', i)">
+                                 [removable]="removable" class="lob-chip" style="text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;" (removed)="remove('',tweet,obj_val.key, 'objective', i)" (click)="showDropdownValues('objective', i)">
                           {{obj_val.key}}
                           <div matChipRemove *ngIf="removable" class="close pointer lobRemove relative main-chip">×</div>
                         </mat-chip>
@@ -137,7 +96,7 @@
                         [virtualScroll]="true"
                         [multiple]=false
                         [hideSelected]=false
-                        (change)="changedObjectiveValue($event, tweet.id_str, i, 'objective', obj_val.key)"
+                        (change)="changedObjectiveValue($event, tweet, i, 'objective', obj_val.key)"
                         placeholder="Objective"
                        style="cursor: pointer" *ngIf="editChip['objective'][i]" style="width: 100px;">
                         <ng-template ng-option-tmp let-item="item" style="width: 100px;">
@@ -152,7 +111,7 @@
                         <mat-form-field class="example-chip-list" style="width: 100%;">
                           <mat-chip-list #chipList aria-label="Fruit selection">
                             <mat-chip *ngFor="let val of obj_val.value" [selectable]="selectable"
-                                     [removable]="removable" (removed)="remove(val,tweet.id_str,obj_val.key, 'objective', i)" class="lob-chip" style="text-transform: none;">
+                                     [removable]="removable" (removed)="remove(val,tweet,obj_val.key, 'objective', i)" class="lob-chip" style="text-transform: none;">
                               {{val}}
                               <div matChipRemove *ngIf="removable" class="close pointer lobRemove relative">×</div>
                             </mat-chip>
@@ -160,16 +119,10 @@
                                    [matChipInputFor]="chipList"
                                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                    [matChipInputAddOnBlur]="addOnBlur"
-                                   (matChipInputTokenEnd)="add($event,tweet.id_str,obj_val.key, 'objective', resultDropdownValues['lob'][obj_val.key],i)">
+                                   (matChipInputTokenEnd)="add($event,tweet,obj_val.key, 'objective', resultDropdownValues['lob'][obj_val.key],i)">
                           </mat-chip-list>
-                          <!-- <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event,tweet.id_str,obj_val.key, 'objective')">
-                            <mat-option *ngFor="let opt of resultDropdownValues['objective'] | myFilter : searchText" [value]="opt">
-                              {{opt}}
-                            </mat-option>
-                          </mat-autocomplete> -->
                         </mat-form-field>
                       </td>
-                      <!-- <td><button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" (click)="submitFilters(tweet.id_str, i);">Submit</button></td> -->
                     </tr>
                   </table>
 
@@ -185,7 +138,7 @@
                       <td style="width: 10%;" class="chip-label">
                         <mat-chip-list #chipList aria-label="Fruit selection" *ngIf="!editChip['primary_theme'][i]">
                         <mat-chip [selectable]="selectable"
-                                 [removable]="removable" class="lob-chip" style="text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;" (removed)="remove('',tweet.id_str,pr_val.key, 'primary_theme', i)" (click)="showDropdownValues('primary_theme', i)">
+                                 [removable]="removable" class="lob-chip" style="text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;" (removed)="remove('',tweet,pr_val.key, 'primary_theme', i)" (click)="showDropdownValues('primary_theme', i)">
                           {{pr_val.key}}
                           <div matChipRemove *ngIf="removable" class="close pointer lobRemove relative main-chip">×</div>
                         </mat-chip>
@@ -197,7 +150,7 @@
                         [virtualScroll]="true"
                         [multiple]=false
                         [hideSelected]=false
-                        (change)="changedObjectiveValue($event, tweet.id_str, i, 'primary_theme', pr_val.key)"
+                        (change)="changedObjectiveValue($event, tweet, i, 'primary_theme', pr_val.key)"
                         placeholder="Primary Theme"
                        style="cursor: pointer" *ngIf="editChip['primary_theme'][i]" style="width: 100px;">
                         <ng-template ng-option-tmp let-item="item" style="width: 100px;">
@@ -212,7 +165,7 @@
                         <mat-form-field class="example-chip-list" style="width: 100%;">
                           <mat-chip-list #chipList aria-label="Fruit selection">
                             <mat-chip *ngFor="let val of pr_val.value" [selectable]="selectable"
-                                     [removable]="removable" (removed)="remove(val,tweet.id_str,pr_val.key, 'primary_theme', i)" class="lob-chip" style="text-transform: none;">
+                                     [removable]="removable" (removed)="remove(val,tweet,pr_val.key, 'primary_theme', i)" class="lob-chip" style="text-transform: none;">
                               {{val}}
                               <div matChipRemove *ngIf="removable" class="close pointer lobRemove relative">×</div>
                             </mat-chip>
@@ -220,16 +173,10 @@
                                    [matChipInputFor]="chipList"
                                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                    [matChipInputAddOnBlur]="addOnBlur"
-                                   (matChipInputTokenEnd)="add($event,tweet.id_str,pr_val.key, 'primary_theme', resultDropdownValues['lob'][pr_val.key],i)">
+                                   (matChipInputTokenEnd)="add($event,tweet,pr_val.key, 'primary_theme', resultDropdownValues['lob'][pr_val.key],i)">
                           </mat-chip-list>
-                          <!-- <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event,tweet.id_str,pr_val.key, 'primary_theme')">
-                            <mat-option *ngFor="let opt of resultDropdownValues['primary_theme'] | myFilter : searchText" [value]="opt">
-                              {{opt}}
-                            </mat-option>
-                          </mat-autocomplete> -->
                         </mat-form-field>
                       </td>
-                      <!-- <td><button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" (click)="submitFilters(tweet.id_str, i);">Submit</button></td> -->
                     </tr>
                   </table>
 
@@ -246,7 +193,7 @@
                         <!-- {{pr_val.key}} -->
                         <mat-chip-list #chipList aria-label="Fruit selection" *ngIf="!editChip['secondary_theme'][i]">
                         <mat-chip [selectable]="selectable"
-                                 [removable]="removable" class="lob-chip" style="text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;" (removed)="remove('',tweet.id_str,pr_val.key, 'secondary_theme', i)" (click)="showDropdownValues('secondary_theme', i)">
+                                 [removable]="removable" class="lob-chip" style="text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;" (removed)="remove('',tweet,pr_val.key, 'secondary_theme', i)" (click)="showDropdownValues('secondary_theme', i)">
                           {{pr_val.key}}
                           <div matChipRemove *ngIf="removable" class="close pointer lobRemove relative main-chip">×</div>
                         </mat-chip>
@@ -258,7 +205,7 @@
                         [virtualScroll]="true"
                         [multiple]=false
                         [hideSelected]=false
-                        (change)="changedObjectiveValue($event, tweet.id_str, i, 'secondary_theme', pr_val.key)"
+                        (change)="changedObjectiveValue($event, tweet, i, 'secondary_theme', pr_val.key)"
                         placeholder="Secondary Theme"
                        style="cursor: pointer" *ngIf="editChip['secondary_theme'][i]" style="width: 100px;">
                         <ng-template ng-option-tmp let-item="item" style="width: 100px;">
@@ -273,7 +220,7 @@
                         <mat-form-field class="example-chip-list" style="width: 100%;">
                           <mat-chip-list #chipList aria-label="Fruit selection">
                             <mat-chip *ngFor="let val of pr_val.value" [selectable]="selectable"
-                                     [removable]="removable" (removed)="remove(val,tweet.id_str,pr_val.key, 'secondary_theme', i)" class="lob-chip" style="text-transform: none;">
+                                     [removable]="removable" (removed)="remove(val,tweet,pr_val.key, 'secondary_theme', i)" class="lob-chip" style="text-transform: none;">
                               {{val}}
                               <div matChipRemove *ngIf="removable" class="close pointer lobRemove relative">×</div>
                             </mat-chip>
@@ -281,16 +228,10 @@
                                    [matChipInputFor]="chipList"
                                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                    [matChipInputAddOnBlur]="addOnBlur"
-                                   (matChipInputTokenEnd)="add($event,tweet.id_str,pr_val.key, 'secondary_theme', resultDropdownValues['lob'][pr_val.key],i)">
+                                   (matChipInputTokenEnd)="add($event,tweet,pr_val.key, 'secondary_theme', resultDropdownValues['lob'][pr_val.key],i)">
                           </mat-chip-list>
-                          <!-- <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event,tweet.id_str,pr_val.key, 'secondary_theme')">
-                            <mat-option *ngFor="let opt of resultDropdownValues['secondary_theme'] | myFilter : searchText" [value]="opt">
-                              {{opt}}
-                            </mat-option>
-                          </mat-autocomplete> -->
                         </mat-form-field>
                       </td>
-                      <!-- <td><button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" (click)="submitFilters(tweet.id_str, i);">Submit</button></td> -->
                     </tr>
                   </table>
 
@@ -308,7 +249,7 @@
 
                         <mat-chip-list #chipList aria-label="Fruit selection" *ngIf="!editLobChip['lob'][i][lob_value.key]">
                         <mat-chip [selectable]="selectable"
-                                 [removable]="removable" class="lob-chip" style="text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;" (removed)="remove('',tweet.id_str,lob_value.key, 'lob', i)" (click)="showLobDropdownValues(lob_value.key, i)">
+                                 [removable]="removable" class="lob-chip" style="text-transform: none; background-color: #2a37b3 !important; color: #fff;margin-top: 16px;" (removed)="remove('',tweet,lob_value.key, 'lob', i)" (click)="showLobDropdownValues(lob_value.key, i)">
                           {{lob_value.key}}
                           <div matChipRemove *ngIf="removable" class="close pointer lobRemove relative main-chip">×</div>
                         </mat-chip>
@@ -320,7 +261,7 @@
                         [virtualScroll]="true"
                         [multiple]=false
                         [hideSelected]=false
-                        (change)="changedLobValue($event, tweet.id_str, i, lob_value.key)"
+                        (change)="changedLobValue($event, tweet, i, lob_value.key)"
                         placeholder="lob"
                        style="cursor: pointer" *ngIf="editLobChip['lob'][i][lob_value.key]" style="width: 100px;">
                         <ng-template ng-option-tmp let-item="item" style="width: 100px;">
@@ -335,7 +276,7 @@
                         <mat-form-field class="example-chip-list" style="width: 100%;">
                           <mat-chip-list #chipList aria-label="Fruit selection">
                             <mat-chip *ngFor="let val of lob_value.value" [selectable]="selectable"
-                                     [removable]="removable" (removed)="remove(val,tweet.id_str,lob_value.key, 'lob', i)" class="lob-chip" style="text-transform: none;">
+                                     [removable]="removable" (removed)="remove(val,tweet,lob_value.key, 'lob', i)" class="lob-chip" style="text-transform: none;">
                               {{val}}
                               <div matChipRemove *ngIf="removable" class="close pointer lobRemove relative">×</div>
                             </mat-chip>
@@ -345,9 +286,9 @@
                                    [matAutocomplete]="auto"
                                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                    [matChipInputAddOnBlur]="addOnBlur"
-                                   (matChipInputTokenEnd)="add($event,tweet.id_str,lob_value.key, 'lob', resultDropdownValues['lob'][lob_value.key], i)">
+                                   (matChipInputTokenEnd)="add($event,tweet,lob_value.key, 'lob', resultDropdownValues['lob'][lob_value.key], i)">
                           </mat-chip-list>
-                          <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event,tweet.id_str,lob_value.key, 'lob', i)">
+                          <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event,tweet,lob_value.key, 'lob', i)">
                             <mat-option *ngFor="let opt of resultDropdownValues['lob'][lob_value.key] | myFilter : searchText" [value]="opt">
                               {{opt}}
                             </mat-option>
@@ -359,11 +300,11 @@
                       </td>
                     </tr>
                   </table>
-                  <!-- <div class="add-category" (click)="addLob(i)">+</div> -->
                 </li>
 
                 <li *ngIf="enableSubmit[i]">
-                  <button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" (click)="submitFilters(tweet.id_str, i);">Submit</button>
+                  <button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" (click)="submitFilters(tweet.id_str, i);" *ngIf="tweet.id_str">Submit</button>
+                  <button class="ui button headCustomBtn" style="border-color: #727fee !important;color: #727fee !important;" (click)="submitFilters(tweet.id, i);" *ngIf="!tweet.id_str">Submit</button>
                 </li>
 
               </ul>

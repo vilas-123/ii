@@ -17,7 +17,7 @@ class KeywordClassifier(object):
             self.special_char = "!@#$%^&*()[]{};:,./<>?\|`~-=_+"
             self.translation_table = string.maketrans(self.special_char, ' ' * len(self.special_char))
             category = ['Network','Cloud & Hosting','UCC','Security','Mobility','Digital','Media']
-            xls = pd.ExcelFile('./propensity/competition_view/competition view data.xlsx')
+            xls = pd.ExcelFile('./propensity/competition_view/competition_view_data.xlsx')
             xl_file = xls.parse('keywords')
             xl_file = xl_file.fillna('')
             xl_file = self.removeEmptyRowSColumns(xl_file)

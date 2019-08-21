@@ -127,7 +127,7 @@ export class OpportunitiesService {
 
        downloadExcelCall(){
          return this.socket
-             .fromEvent("marketing_view_data_to_ui")
+             .fromEvent("campaign_history_data_to_ui")
              .pipe(map( data => { return data; } ));
        }
 

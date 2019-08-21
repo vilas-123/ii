@@ -132,11 +132,11 @@ table.account-enriched tbody tr td a:hover{
     width: 350px;
     background: #fff;
     box-shadow: 0px 1px 7px 3px rgba(0, 0, 0, 0.37);
-    top: 25%;
-    left: 35%;
+    top: 50%;
+    left: 50%;
     position: fixed;
     border-radius: 6px;
-
+    transform: translate(-50%,-50%);
 }
 .mat-dialog-container {border-radius: 6px!important; padding: 25px 10px!important; position: relative; height: 700px !important;}
 .mat-dialog-content {padding: 0px 15px!important; margin: 0px!important;}

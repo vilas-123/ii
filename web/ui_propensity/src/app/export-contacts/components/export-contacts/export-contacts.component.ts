@@ -41,6 +41,7 @@ export class ExportContactsComponent implements OnInit {
   checkedButton: any={};
   marketingViewData: any={};
   openIndex = -1;
+  showMarketingLoader = false;
 
   //classes & data for pagination
   activeClassForPagination = "item active";

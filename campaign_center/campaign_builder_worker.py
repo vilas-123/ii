@@ -21,26 +21,6 @@ from opportunity.opportunity_worker import Opportunity
 from campaign_center.pyexcelerate_export import PyExcelerate
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
-from line_profiler import LineProfiler
-
-def do_profile(follow=None):
-    if not follow:
-        follow = []
-
-    def inner(func):
-        def profiled_func(*args, **kwargs):
-            try:
-                profiler = LineProfiler()
-                profiler.add_function(func)
-                for f in follow:
-                    profiler.add_function(f)
-                profiler.enable_by_count()
-                return func(*args, **kwargs)
-            finally:
-                profiler.print_stats()
-        return profiled_func
-    return inner
-
 class CampaignBuilder(object):
     def __init__(self):
         self.logger = Logger.init_logger(self.__class__.__name__)
@@ -728,10 +708,10 @@ class CampaignBuilder(object):
                             )
                         hot_tips.append(statement)
                         break
-                hot_tips.append("TEST")
         except Exception as e:
             self.logger.error("Error in get_hot_tips: {}".format(e), exc_info=True)
         graph_data = dict(map(lambda x:(x[0], dict(filter(lambda y:y[0] in valid_keys, x[1].items()))), graph_data.items()))
+        graph_data = OrderedDict(sorted(graph_data.items(), key=lambda x:sum(x[1].values())))
         return hot_tips, graph_data
 
     def get_top_prod_ind_data(self, accounts_data, ins_key):
@@ -829,11 +809,11 @@ class CampaignBuilder(object):
             marketing_touch_data = list(self.marketing_touch_collection.aggregate([
                 {"$match": match_condition},
                 {"$addFields":{"collection_name": self.marketing_touch_collection.name, "date":"$Touch Date"}},
-                {"$project": {"_id":0,"Touch Date":0, "Account ID":0}}]))
+                {"$project": {"_id":0,"Touch Date":0, "Account ID":0}}], allowDiskUse=True))
             reached_touch_data = list(self.camapigns_reached_touched_collection.aggregate([
                 {"$match": match_condition},
                 {"$addFields":{"collection_name": self.camapigns_reached_touched_collection.name, "date":"$Date"}},
-                {"$project": {"_id":0,"Date":0, "AccountID":0}}]))
+                {"$project": {"_id":0,"Date":0, "AccountID":0}}], allowDiskUse=True))
 
             matched_fiels = ["First Name", "Last Name", "Account Name"]
             for each in (marketing_touch_data + reached_touch_data):
@@ -930,26 +910,6 @@ class CampaignBuilder(object):
             return datetime.strptime(str(financial_year_start_date.year - 1) + "-04-01","%Y-%m-%d")
         else:
             return datetime.strptime(str(financial_year_start_date.year) + "-04-01","%Y-%m-%d")
-
-    def get_all_box_values(self, key_to_save):
-        redis_data = self.getRedisData(key_to_save)
-        box_values = map(lambda x:dict(filter(lambda y:y[0] in ["engagment_rating","icp_rating"],x.items())), redis_data)
-        return box_values
-
-    def get_account_ids(self, box_values, key_to_save):
-        acc_id_key = key_to_save + "_" + "account_ids"
-        unique_account_ids = self.getRedisData(acc_id_key)
-        if not unique_account_ids:
-            self.logger.info("Unique account ids not exists in redis")
-            # if not box_values: box_values = self.get_all_box_values(key_to_save)
-            accounts_list = self.accountsView(key_to_save, box_values)
-            unique_account_ids = list(set(map(lambda x:x["sfdc_id"], accounts_list)))
-            self.storeData(unique_account_ids, acc_id_key)
-
-        # need to remove this
-        if not unique_account_ids:
-            unique_account_ids = self.campaign_builder_collection.distinct("sfdc_id")
-        return unique_account_ids
 
     def get_matrix_dim(self, data):
         matrix_dim = {"y": 3, "x": 3}
@@ -1179,7 +1139,6 @@ class CampaignBuilder(object):
                         }, upsert=True)
 
             else:
-                # box_values = self.get_all_box_values(key_to_save) if not box_values else box_values
                 accounts_list = self.accountsView(key_to_save, box_values)
 
                 view_limit = 10
@@ -1204,7 +1163,6 @@ class CampaignBuilder(object):
         tactic_dist = {}
         insight = ""
         try:
-            # if not box_values: box_values = self.get_all_box_values(key_to_save) #need to remove this
             accounts_list = self.accountsView(key_to_save, box_values)
 
             campaign_categories = self.sfcampaigns_collection.distinct("Campain_Category__c")

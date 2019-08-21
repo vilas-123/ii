@@ -18,6 +18,102 @@ class Helper(object):
         super(Helper,self).__init__()
         print "LOADED HELPER"
 
+    def mongoQuery(self,instant,filters,distinct,marketing_dependency_data,client):
+        mongo_data = []
+        try:
+            aggregate = [{"$match":{"user_id" : str(instant["userId"])}}]
+            if filters.get("Account Name",[]):
+                aggregate.append({
+                    "$project": {
+                        "date_range" : "$date_range",
+                        "marketing_dependence" : {
+                            "$filter": {
+                                "input": "$marketing_dependence",
+                                "as": "md",
+                                "cond": { "$setIsSubset": [["$$md.group_level_account_name"],filters["Account Name"]]}
+                            }
+                        }
+                    }
+                })
+            region_condition = {"$and":[{ "$ne": ["$$region_data.products", []]}]}
+            if filters.get("Region",[]):
+                region_condition["$and"].append({"$setIsSubset": [ ["$$region_data.opp_owner_region"],filters.get("Region",)]})
+            product_condition = { "$setIsSubset": [ ["$$products_data.correct_projection_name"],filters.get("Product",[])]} if filters.get("Product",[]) else True
+            aggregate.extend([
+                {
+                    "$project": {
+                        "_id": 0,
+                        "date_range" : "$date_range",
+                        "marketing_dependence" : {
+                            "$filter": {
+                                "input": {
+                                    "$map": {
+                                        "input": "$marketing_dependence",
+                                        "as": "md",
+                                        'in':  {
+                                            "radius" : "$$md.radius",
+                                            "no_of_4" : "$$md.no_of_4",
+                                            "accounts" : "$$md.accounts",
+                                            "region_name" : "$$md.region_name",
+                                            "product_name" : "$$md.product_name",
+                                            "intent_status" : "$$md.intent_status",
+                                            "marketing_dependence_index" : "$$md.marketing_dependence_index",
+                                            "products_with_icp_and_projection" : "$$md.products_with_icp_and_projection",
+                                            "group_level_account_name" : "$$md.group_level_account_name",
+                                            "sum_icp_fitment_and_sfdc_score" : "$$md.sum_icp_fitment_and_sfdc_score",
+                                            "data" :{
+                                                "$filter": {
+                                                    "input": {
+                                                        '$map': {
+                                                            'input': "$$md.data",
+                                                            'as': 'raw_region_data',
+                                                            'in':  {
+                                                                "group_account_name": "$$raw_region_data.group_account_name",
+                                                                "opp_owner_region" : "$$raw_region_data.opp_owner_region",
+                                                                "products" : {
+                                                                    "$filter" : {
+                                                                        "input": "$$raw_region_data.products",
+                                                                        "as" : "products_data",
+                                                                        "cond": product_condition
+                                                                    }
+                                                                }
+                                                           }
+                                                        }
+                                                    },
+                                                    "as": "region_data",
+                                                    "cond": region_condition
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "as": "account_data",
+                                "cond": { "$anyElementTrue": "$$account_data.data" }
+                            }
+                        }
+                    }
+                }
+            ])
+            if distinct:
+                aggregate.extend([
+                    {"$unwind": "$marketing_dependence"},
+                    {"$unwind": "$marketing_dependence.data"},
+                    {"$unwind": "$marketing_dependence.data.products"},
+                    {
+                        '$group': {
+                            '_id': 'null',
+                            'distinctValues':{
+                                '$addToSet': "$marketing_dependence.group_level_account_name" if "Account Name" in distinct else "$marketing_dependence.data.opp_owner_region" if "Region" in distinct else "$marketing_dependence.data.products.correct_projection_name"
+                            }
+                        }
+                    },
+                    {'$project' : {"_id":0,"distinctValues":1}}
+                ])
+            mongo_data = list(client["tata_sfdc_data"][self.marketing_dependency_collection].aggregate(aggregate))
+        except Exception:
+            print traceback.format_exc()
+        return mongo_data
+
     def get_sfdc_products_icp_data(self,account,account_data,client,instant):
         for each_account in account["accounts"]:
             # print ">>",account["group_level_account_name"]," ::: ",each_account["sfdc_name"]
@@ -65,14 +161,11 @@ class Helper(object):
             account_data["marketing_dependence_raw"]["icp_fitment_data"][each_account["sfdc_id"]] = self.get_icp_fitment_data(each_account["sfdc_id"],client)
 
     def get_icp_fitment_data(self, sfdc_id,client):
-        icp_fitment_data = {}
         icp_fitment = client["tata_sfdc_data"]["icp_fitment"].find_one({"sfdc_id":sfdc_id},{"_id":0})
         if not icp_fitment:
             icp_fitment = client["tata_sfdc_data"]["icp_fitment_backend"].find_one({"sfdc_id":sfdc_id},{"_id":0})
-        if not icp_fitment:
-            icp_fitment = {}
-            print ("ICP FITMENT NOT PRESENT : ",sfdc_id)
-        return icp_fitment_data
+        if not icp_fitment: icp_fitment = {}
+        return icp_fitment
 
     def preoperation_on_sfdc_products(self,account,account_data,client,instant):
         """
@@ -424,102 +517,6 @@ class Helper(object):
         # print json.dumps(data_to_send,indent =4)
         print "USER DATA EMITTED"
 
-    def mongoQuery(self,instant,filters,distinct,marketing_dependency_data,client):
-        mongo_data = []
-        try:
-            aggregate = [{"$match":{"user_id" : str(instant["userId"])}}]
-            if filters.get("Account Name",[]):
-                aggregate.append({
-                    "$project": {
-                        "date_range" : "$date_range",
-                        "marketing_dependence" : {
-                            "$filter": {
-                                "input": "$marketing_dependence",
-                                "as": "md",
-                                "cond": { "$setIsSubset": [["$$md.group_level_account_name"],filters["Account Name"]]}
-                            }
-                        }
-                    }
-                })
-            region_condition = {"$and":[{ "$ne": ["$$region_data.products", []]}]}
-            if filters.get("Region",[]):
-                region_condition["$and"].append({"$setIsSubset": [ ["$$region_data.opp_owner_region"],filters.get("Region",)]})
-            product_condition = { "$setIsSubset": [ ["$$products_data.correct_projection_name"],filters.get("Product",[])]} if filters.get("Product",[]) else True
-            aggregate.extend([
-                {
-                    "$project": {
-                        "_id": 0,
-                        "date_range" : "$date_range",
-                        "marketing_dependence" : {
-                            "$filter": {
-                                "input": {
-                                    "$map": {
-                                        "input": "$marketing_dependence",
-                                        "as": "md",
-                                        'in':  {
-                                            "radius" : "$$md.radius",
-                                            "no_of_4" : "$$md.no_of_4",
-                                            "accounts" : "$$md.accounts",
-                                            "region_name" : "$$md.region_name",
-                                            "product_name" : "$$md.product_name",
-                                            "intent_status" : "$$md.intent_status",
-                                            "marketing_dependence_index" : "$$md.marketing_dependence_index",
-                                            "products_with_icp_and_projection" : "$$md.products_with_icp_and_projection",
-                                            "group_level_account_name" : "$$md.group_level_account_name",
-                                            "sum_icp_fitment_and_sfdc_score" : "$$md.sum_icp_fitment_and_sfdc_score",
-                                            "data" :{
-                                                "$filter": {
-                                                    "input": {
-                                                        '$map': {
-                                                            'input': "$$md.data",
-                                                            'as': 'raw_region_data',
-                                                            'in':  {
-                                                                "group_account_name": "$$raw_region_data.group_account_name",
-                                                                "opp_owner_region" : "$$raw_region_data.opp_owner_region",
-                                                                "products" : {
-                                                                    "$filter" : {
-                                                                        "input": "$$raw_region_data.products",
-                                                                        "as" : "products_data",
-                                                                        "cond": product_condition
-                                                                    }
-                                                                }
-                                                           }
-                                                        }
-                                                    },
-                                                    "as": "region_data",
-                                                    "cond": region_condition
-                                                }
-                                            }
-                                        }
-                                    }
-                                },
-                                "as": "account_data",
-                                "cond": { "$anyElementTrue": "$$account_data.data" }
-                            }
-                        }
-                    }
-                }
-            ])
-            if distinct:
-                aggregate.extend([
-                    {"$unwind": "$marketing_dependence"},
-                    {"$unwind": "$marketing_dependence.data"},
-                    {"$unwind": "$marketing_dependence.data.products"},
-                    {
-                        '$group': {
-                            '_id': 'null',
-                            'distinctValues':{
-                                '$addToSet': "$marketing_dependence.group_level_account_name" if "Account Name" in distinct else "$marketing_dependence.data.opp_owner_region" if "Region" in distinct else "$marketing_dependence.data.products.correct_projection_name"
-                            }
-                        }
-                    },
-                    {'$project' : {"_id":0,"distinctValues":1}}
-                ])
-            mongo_data = list(client["tata_sfdc_data"][self.marketing_dependency_collection].aggregate(aggregate))
-        except Exception:
-            print traceback.format_exc()
-        return mongo_data
-
     def set_margin(self,instant,md_data,client):
         md_data["axis_values"] = {
             "x_axis": {"min":0,"max": max(client["tata_sfdc_data"][self.marketing_dependency_collection].distinct("marketing_dependence.no_of_4",{"user_id" : str(instant["userId"])}))},
@@ -600,8 +597,8 @@ class Helper(object):
             marketing_dependency_data["filters"]["Product"] = sorted(list(product_name[0]["distinctValues"]))
         marketing_dependency_data["Date"] = [self.getDate(date_range[0],True,True),self.getDate(date_range[1],True,True)]
         marketing_dependency_data["DateRange"] = [self.getDate(self.starting_data,True,True),self.getDate("",True,True)]
-        print "DATE :",json.dumps(marketing_dependency_data["Date"],indent =4)
-        print "DATE Range:",json.dumps(marketing_dependency_data["DateRange"],indent =4)
+        # print "DATE :",json.dumps(marketing_dependency_data["Date"],indent =4)
+        # print "DATE Range:",json.dumps(marketing_dependency_data["DateRange"],indent =4)
 
     def generate_dependency_index_and_account_mapping_data(self,top_accounts_data):
         marketing_dependency_index = []
@@ -626,7 +623,14 @@ class Helper(object):
         try:
             sheet_path = "marketing_dependence/output/" + str(instant["socket_id"]) + "_" + str(instant["userId"]) + "_" +str(int(time.time()*1000)) + ".xlsx"
             marketing_dependency_index,account_mapping = self.generate_dependency_index_and_account_mapping_data(marketing_dependency_data["top_accounts"])
-            applied_filters = instant["filters"]
+            applied_filters = OrderedDict()
+            if instant["filters"].get("Account Name",[]):
+                applied_filters["Account Name"] = instant["filters"].get("Account Name",[])
+            if instant["filters"].get("Region",[]):
+                applied_filters["Region"] = instant["filters"].get("Region",[])
+            if instant["filters"].get("Product",[]):
+                applied_filters["Product"] = instant["filters"].get("Product",[])
+            applied_filters["Date Range"] = [str(marketing_dependency_data["Date"][0]) +" - "+ str(marketing_dependency_data["Date"][1])]
             with pd.ExcelWriter("web/" + sheet_path) as writer:
                if marketing_dependency_index : pd.DataFrame(marketing_dependency_index).fillna("").to_excel(writer,sheet_name = "Top Accounts Data",index = False)
                if account_mapping : pd.DataFrame(account_mapping).fillna("").to_excel(writer,sheet_name = "Account Mapping",index = False)
@@ -671,6 +675,13 @@ class Helper(object):
             i += 1
         for proc in tqdm(procs,total=len(procs)):
             proc.join()
+        # ####FOR TESTING
+        # return_data_list = []
+        # mongo_data = filter(lambda d : d["group_level_account_name"] == "Tata Consultancy Services" , mongo_data)
+        # print "mongo_data_lenght :" ,len(mongo_data)
+        # self.operation_mapping[operation_name](1,instant,mongo_data,return_data_list)
+        # ###############
+
         return_data = list(return_data_list)
         print(i ,"PROCESSES COMPLETED JOB IN :",int(time.time()) - proc_time," SECONDS")
         return return_data
@@ -780,7 +791,7 @@ class MarketingDependence(Helper):
         super(MarketingDependence,self).__init__()
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("marketing_dependency_call", self.mainInterface)
-        self.asmi_data_request_id = "9tFppU8jfu2mJoD4AAGY__397__1563977787844"
+        self.asmi_data_request_id = "0tLKSDmUl5-sGNABAAAV__397__1562743144499"
         self.timestamp_of_data_creation = "1564396880000"
         self.starting_data = "2017-04-01T00:00:00.000+0000"
         self.marketing_dependency_collection = "marketing_dependence"
@@ -794,6 +805,7 @@ class MarketingDependence(Helper):
 
     def calculateMarketingDependence(self,p_id,instant,m_d__chucks,return_data_list):
         client = self.getMongoConnection()
+        print (len(m_d__chucks))
         for each_account in m_d__chucks:
             account_data = {
                 "group_level_account_name" : each_account["group_level_account_name"],
@@ -823,18 +835,6 @@ class MarketingDependence(Helper):
             self.get_sfdc_projection_mapping(each_account,account_data,client,instant)
             return_data_list.append(account_data["marketing_dependence"])
         self.disconnectMongoConnection(client)
-
-    def backendInterface(self,instant):
-        diary = {
-            "accounts" : [],
-            "account_ids" : [],
-            "marketing_dependence" : {},
-            "marketing_dependence_raw" : {}
-        }
-        unique_id = instant["unique_id"]
-        self.getAccounts(unique_id,diary)
-        self.calculateMarketingDependence(diary)
-        print "DONE WITH THE JOB"
 
     def getMarketingDependenceData(self,instant):
         md_data = {}

@@ -281,6 +281,32 @@ a.disabled {
   pointer-events: none;
 }
 
+.disable-back-div{
+  cursor: not-allowed;
+  display: inline-block;
+  position: relative;
+}
+
+/****************************start css for tooltip on hover for next button******************************/
+.disable-back-div .tooltiptext {
+  visibility: hidden;
+  width: 320px;
+  background-color: #49494e;
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 2px;
+
+  /* Position the tooltip */
+  position: absolute;
+  z-index: 1;
+}
+
+.disable-back-div:hover .tooltiptext {
+  visibility: visible;
+}
+/****************************end css for tooltip on hover for next button******************************/
+
 .ui.modal{
   margin-top: 20% !important;
   margin-left: 13% !important;
@@ -432,6 +458,7 @@ modal .modal{
   height: auto !important;
   font-size: 13px;
 }
+
 /***************************************************track form css***************************************/
 
 .twitter-form-input{

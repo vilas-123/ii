@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { MarketingService } from '../../../marketing-view/services/marketingService/marketing.service';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-export-contacts',
@@ -54,7 +55,7 @@ export class ExportContactsComponent implements OnInit {
   recordOffset = 0;
   recordLimit = 10;
 
-  constructor(private marketingService: MarketingService, public common : CommonServiceService) { }
+  constructor(private marketingService: MarketingService, public common : CommonServiceService, private router: Router) { }
 
   ngOnInit() {
     this.showCount = true;
@@ -547,6 +548,11 @@ export class ExportContactsComponent implements OnInit {
       this.selectedButtons[button] = val;
     }
     this.buttonAction();
+  }
+
+  //click on next
+  trackPerformance(){
+    this.router.navigate(['/track-performance']);
   }
 
 }

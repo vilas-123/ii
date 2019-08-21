@@ -38,6 +38,10 @@ class CampaignReceiver():
                     {
                         "question": "Build campaign TML from scratch",
                         "flow_key": "campaign_builder"
+                        },
+                    {
+                        "question": "Enrich and analyze a list of uploaded accounts",
+                        "flow_key": "account_enrichment"
                         }
                     ]
                 if self.campaigns_metadata.find_one({"email": json_data["email"]}):
@@ -48,7 +52,7 @@ class CampaignReceiver():
                         })
 
                 data_to_send["marketing_view_data"] = marketing_view_data
-                socketIO.emit("marketing_view_data", data_to_send)
+                socketIO.emit("campaign_flow_questions", data_to_send)
                 self.logger.info("Data send to ui")
             elif flow_key == "campaign_builder":
                 self.gm_client.submit_job(self.flow_mapper[flow_key], json.dumps(json_data), background=True)

@@ -124,7 +124,7 @@
               <ng-template let-popup #menuTemplate>
                 <div class="content">
                   <div class="item menu-item" *ngFor="let item of campaignsMenu; let parentIndex = index;">
-                    <span (click)="redirectToUrl(popup, item.flow_key)" *ngIf="item.flow_key != 'campaign_history' && item.question != 'Account Enrichment'">{{item.question}}</span>
+                    <span (click)="redirectToUrl(popup, item.flow_key)" *ngIf="item.flow_key != 'campaign_history' && item.flow_key != 'account_enrichment'">{{item.question}}</span>
 
                     <span *ngIf="item.flow_key == 'campaign_history'" suiPopup #popup="suiPopup" [popupTemplate]="historyTemplate" popupTrigger="outsideClick" popupPlacement="bottom right" (click)="loadHistory()">{{item.question}}</span>
                     <!----------------start popup for history---------------------->
@@ -187,7 +187,7 @@
                     </ng-template>
                     <!---------------end popup for history-------------------------->
 
-                    <span suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst' && item.question == 'Account Enrichment'">{{item.question}}</span>
+                    <span suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst' && item.flow_key == 'account_enrichment'">{{item.question}}</span>
 
                     <!----------------start popup for account enrichment---------------------->
                     <ng-template let-popup #popupTemplate1>

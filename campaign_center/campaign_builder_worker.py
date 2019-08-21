@@ -460,6 +460,7 @@ class CampaignBuilder(object):
     def export_excel(self, json_data, data, section, identifier_dict, campaign_contacts=[]):
         excel_name = ""
         try:
+            self.logger.info("Generating excel..")
             email = json_data["email"]
             asmi_campaign_id = identifier_dict["asmi_campaign_id"]
             directory_path = self.directory + email + "/" + asmi_campaign_id + "/"
@@ -492,7 +493,7 @@ class CampaignBuilder(object):
                 # excel_writer.save()
                 pyexecel_wb.save(directory_path + excel_name)
                 excel_name = "../../" + directory_path.lstrip("./web/") + excel_name
-                self.logger.info("Excel File genrated Succesfully..")
+                self.logger.info("Excel File genrated Succesfully.. {}".format(excel_name))
         except Exception as e:
             self.logger.error("Error in export_excel: {0}\n{1}".format(traceback.format_exc(),e))
         return excel_name
@@ -671,6 +672,9 @@ class CampaignBuilder(object):
                         },
                     "graph_data": graph_data
                     }
+
+            if insights_data.get("top_list",[]) and not insights_data.get("hot_tips",[]):
+                insights_data["default_insight_heading"] = "View top {ins_type} with highest Engagement and ICP rating".format(ins_type=("Products" if step == 1 else "Industries"))
         except Exception as e:
             self.logger.error("Error in get_prod_ind_insights: {0}\n{1}".format(traceback.format_exc(), e))
         return insights_data

@@ -644,6 +644,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
               this.insights = Object.assign([], this.marketingData.marketing_view_data.insights);
             }
           }
+
         });
 
         this.common.subscriptions.push(this.getMarketingSubscription);
@@ -1064,7 +1065,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     let keys = Object.keys(this.selectedFilters);
 
     this.selectedFilters = {};
-    this.filterValueList = [];
+    this.filterValueList = (this.section == "tactics") ? [""] : [];
     // this.buttonValueList = [];
     //set all for filters
     if(!this.common.isEmpty(this.buttonList)){
@@ -1083,7 +1084,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     } else {
       this.showTacticLoader = false;
     }
-
 
   }
 
@@ -1326,6 +1326,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   }
 
   this.disableFilters = false;
+  if(this.section != "tactics"){
+    this.disableNext = false;
+  }
 
   this.showMarketingLoader = true;
   this.showTacticLoader = true;

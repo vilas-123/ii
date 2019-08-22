@@ -94,6 +94,7 @@ class CampaignHistory():
             if campaign_doc:
                 json_data["filtes"] = campaign_doc.get("selected_values",{}).get("accounts",{})
                 json_data = self.campaign_builder_obj.get_stepwise_filters(json_data, section, identifier_dict)
+                json_data["step"] = 3
                 box_values = json_data.get("accounts_view", {})
                 if section == "accounts":
                     self.campaign_builder_obj.get_accounts(json_data, box_values, key_to_save, identifier_dict)

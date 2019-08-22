@@ -60,8 +60,6 @@ var map = {
 	"./dv.js": "./node_modules/moment/locale/dv.js",
 	"./el": "./node_modules/moment/locale/el.js",
 	"./el.js": "./node_modules/moment/locale/el.js",
-	"./en-SG": "./node_modules/moment/locale/en-SG.js",
-	"./en-SG.js": "./node_modules/moment/locale/en-SG.js",
 	"./en-au": "./node_modules/moment/locale/en-au.js",
 	"./en-au.js": "./node_modules/moment/locale/en-au.js",
 	"./en-ca": "./node_modules/moment/locale/en-ca.js",
@@ -100,8 +98,6 @@ var map = {
 	"./fr.js": "./node_modules/moment/locale/fr.js",
 	"./fy": "./node_modules/moment/locale/fy.js",
 	"./fy.js": "./node_modules/moment/locale/fy.js",
-	"./ga": "./node_modules/moment/locale/ga.js",
-	"./ga.js": "./node_modules/moment/locale/ga.js",
 	"./gd": "./node_modules/moment/locale/gd.js",
 	"./gd.js": "./node_modules/moment/locale/gd.js",
 	"./gl": "./node_modules/moment/locale/gl.js",
@@ -125,8 +121,6 @@ var map = {
 	"./is": "./node_modules/moment/locale/is.js",
 	"./is.js": "./node_modules/moment/locale/is.js",
 	"./it": "./node_modules/moment/locale/it.js",
-	"./it-ch": "./node_modules/moment/locale/it-ch.js",
-	"./it-ch.js": "./node_modules/moment/locale/it-ch.js",
 	"./it.js": "./node_modules/moment/locale/it.js",
 	"./ja": "./node_modules/moment/locale/ja.js",
 	"./ja.js": "./node_modules/moment/locale/ja.js",
@@ -142,8 +136,6 @@ var map = {
 	"./kn.js": "./node_modules/moment/locale/kn.js",
 	"./ko": "./node_modules/moment/locale/ko.js",
 	"./ko.js": "./node_modules/moment/locale/ko.js",
-	"./ku": "./node_modules/moment/locale/ku.js",
-	"./ku.js": "./node_modules/moment/locale/ku.js",
 	"./ky": "./node_modules/moment/locale/ky.js",
 	"./ky.js": "./node_modules/moment/locale/ky.js",
 	"./lb": "./node_modules/moment/locale/lb.js",
@@ -1023,14 +1015,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./twitter/twitter.module */ "./src/app/twitter/twitter.module.ts");
 /* harmony import */ var _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./marketing-dependency/marketing-dependency.module */ "./src/app/marketing-dependency/marketing-dependency.module.ts");
 /* harmony import */ var _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./export-contacts/export-contacts.module */ "./src/app/export-contacts/export-contacts.module.ts");
-/* harmony import */ var _track_performance_track_performance_module__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./track-performance/track-performance.module */ "./src/app/track-performance/track-performance.module.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
-
 
 
 
@@ -1079,8 +1069,7 @@ var AppModule = /** @class */ (function () {
                 _competitor_analysis_competitor_analysis_module__WEBPACK_IMPORTED_MODULE_17__["CompetitorAnalysisModule"],
                 _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__["TwitterModule"],
                 _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__["MarketingDependencyModule"],
-                _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__["ExportContactsModule"],
-                _track_performance_track_performance_module__WEBPACK_IMPORTED_MODULE_21__["TrackPerformanceModule"]
+                _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__["ExportContactsModule"]
             ],
             providers: [],
             bootstrap: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"]]
@@ -2475,7 +2464,7 @@ module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doublin
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "WeeklyChartComponent", function() { return WeeklyChartComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
@@ -3591,6 +3580,7 @@ var ExportContactsComponent = /** @class */ (function () {
         this.checkedButton = {};
         this.marketingViewData = {};
         this.openIndex = -1;
+        this.showMarketingLoader = false;
         //classes & data for pagination
         this.activeClassForPagination = "item active";
         this.classForPagination = "item";
@@ -6536,7 +6526,7 @@ module.exports = "<div class=\"comanyinfo-section w-100\" style=\"margin-top: 50
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MarketingDependencyComponent", function() { return MarketingDependencyComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/marketing-dependency.service */ "./src/app/marketing-dependency/services/marketing-dependency.service.ts");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
@@ -7361,7 +7351,7 @@ var MarketingDependencyService = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ".disable-card{\n  display: none !important;\n}\n\n/**********************************enrichment table design********************************************/\n\ntable.account-enriched {\n  border-collapse: collapse;\n  width: 100%;\n  border: 1px solid #ccc;\n}\n\ntable.account-enriched tr:last-child {\n  border-bottom: 1px solid #dddddd;\n}\n\ntable.account-enriched tbody tr td .dot{\n  width: 10px;\n  height: 10px;\n  background-color: #96a7db;\n  border-radius: 50%;\n  display: inline-block;\n}\n\ntable.account-enriched tbody tr td a{\n  color: #000;\n}\n\ntable.account-enriched tbody tr td:first-child{\n  width: 20px;\n  text-align: center;\n}\n\ntable.account-enriched tbody tr:nth-child(2) td{\n  padding-bottom: 10px;\n}\n\ntable.account-enriched tbody tr td.gray-title{\n  font-weight: 600;\n  color: #828282;\n}\n\ntable.account-enriched tbody tr td a:hover{\n  color:#3562d8;\n}\n\n.ui.bottom.right.popup{\n  right: 4% !important;\n}\n\n.headCustomBtn{\n  width: 130px !important;\n  font-size: 12px !important;\n}\n\n.user-detail{\n  width: 45%;\n  display: flex;\n  justify-content: flex-end;\n}\n\n.menu-item{\n  cursor: pointer;\n  padding-bottom: 10px;\n}\n\n.menu-item:hover{\n  font-weight: 700;\n  color: #343081;\n}\n\n.ui.popup{\n  background: #2c53ba !important;\n  color: #fff !important;\n}\n\n.arrow{\n  background: #2c53ba !important;\n}\n\n.fixht{\n  overflow-x: hidden;\n}\n\n.close{\n  padding: 9px;\n}\n\n.green{\n  color: #76bd80;\n}\n\n.blue{\n  color: #7ca9eb;\n}\n\n.red{\n  color: red;\n}\n\n.track-button{\n  width: 60px !important;\n  background: #34a647 !important;\n  font-weight: 600 !important;\n  cursor: pointer;\n}\n\n.list-button{\n  width: 70px !important;\n  cursor: pointer;\n  color: rgba(0,0,0,.6) !important;\n  border: 1px solid rgba(0,0,0,.6) !important;\n}\n\n.disable-list-button{\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n.cell-click{\n  cursor: pointer;\n}\n\n.add-trash-padding{\n  margin: 0px;\n  padding-top: 10px;\n}\n\n.trash{\n  cursor: pointer;\n  color: #7e7f8c;\n  padding-left: 15px;\n}\n\n/************ MODAL STYLE START ********/\n\n.modalPopUp {z-index: 999999;\n    width: 350px;\n    background: #fff;\n    box-shadow: 0px 1px 7px 3px rgba(0, 0, 0, 0.37);\n    top: 25%;\n    left: 35%;\n    position: fixed;\n    border-radius: 6px;\n\n}\n\n.mat-dialog-container {border-radius: 6px!important; padding: 25px 10px!important; position: relative; height: 700px !important;}\n\n.mat-dialog-content {padding: 0px 15px!important; margin: 0px!important;}\n\n.mat-dialog-container .btn {margin-top: 8px;}\n\n.modal_heading {font-size: 20px; padding: 0px 15px 10px 15px;}\n\n.close_modal {position: absolute; top: 15px; right: 15px; color:var(--font-color-dark); z-index: 9; cursor: pointer;}\n\n.close_modal .material-icons {font-size: 24px;}\n\n.close_modal:focus {outline: none;}\n\n.modal_body {width: 100%; padding: 25px 10px;}\n\n.modal_body h3{margin: 0px; font-weight: 300; font-size: 20px;}\n\n.modal_footer {width: 100%; border-top: 1px solid #E9E9E9; padding: 15px; display: flex; direction: rtl;}\n\n.modal-subheading {padding: 0 15px 15px 15px;}\n\n.noSubheading {margin-bottom: 10px;}\n\n.button-parent {margin-top: 20px;}\n\n/************  MODAL STYLE END ********/\n"
+module.exports = ".disable-card{\n  display: none !important;\n}\n\n/**********************************enrichment table design********************************************/\n\ntable.account-enriched {\n  border-collapse: collapse;\n  width: 100%;\n  border: 1px solid #ccc;\n}\n\ntable.account-enriched tr:last-child {\n  border-bottom: 1px solid #dddddd;\n}\n\ntable.account-enriched tbody tr td .dot{\n  width: 10px;\n  height: 10px;\n  background-color: #96a7db;\n  border-radius: 50%;\n  display: inline-block;\n}\n\ntable.account-enriched tbody tr td a{\n  color: #000;\n}\n\ntable.account-enriched tbody tr td:first-child{\n  width: 20px;\n  text-align: center;\n}\n\ntable.account-enriched tbody tr:nth-child(2) td{\n  padding-bottom: 10px;\n}\n\ntable.account-enriched tbody tr td.gray-title{\n  font-weight: 600;\n  color: #828282;\n}\n\ntable.account-enriched tbody tr td a:hover{\n  color:#3562d8;\n}\n\n.ui.bottom.right.popup{\n  right: 4% !important;\n}\n\n.headCustomBtn{\n  width: 130px !important;\n  font-size: 12px !important;\n}\n\n.user-detail{\n  width: 45%;\n  display: flex;\n  justify-content: flex-end;\n}\n\n.menu-item{\n  cursor: pointer;\n  padding-bottom: 10px;\n}\n\n.menu-item:hover{\n  font-weight: 700;\n  color: #343081;\n}\n\n.ui.popup{\n  background: #2c53ba !important;\n  color: #fff !important;\n}\n\n.arrow{\n  background: #2c53ba !important;\n}\n\n.fixht{\n  overflow-x: hidden;\n}\n\n.close{\n  padding: 9px;\n}\n\n.green{\n  color: #76bd80;\n}\n\n.blue{\n  color: #7ca9eb;\n}\n\n.red{\n  color: red;\n}\n\n.track-button{\n  width: 60px !important;\n  background: #34a647 !important;\n  font-weight: 600 !important;\n  cursor: pointer;\n}\n\n.list-button{\n  width: 70px !important;\n  cursor: pointer;\n  color: rgba(0,0,0,.6) !important;\n  border: 1px solid rgba(0,0,0,.6) !important;\n}\n\n.disable-list-button{\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n.cell-click{\n  cursor: pointer;\n}\n\n.add-trash-padding{\n  margin: 0px;\n  padding-top: 10px;\n}\n\n.trash{\n  cursor: pointer;\n  color: #7e7f8c;\n  padding-left: 15px;\n}\n\n/************ MODAL STYLE START ********/\n\n.modalPopUp {z-index: 999999;\n    width: 350px;\n    background: #fff;\n    box-shadow: 0px 1px 7px 3px rgba(0, 0, 0, 0.37);\n    top: 50%;\n    left: 50%;\n    position: fixed;\n    border-radius: 6px;\n    -webkit-transform: translate(-50%,-50%);\n            transform: translate(-50%,-50%);\n}\n\n.mat-dialog-container {border-radius: 6px!important; padding: 25px 10px!important; position: relative; height: 700px !important;}\n\n.mat-dialog-content {padding: 0px 15px!important; margin: 0px!important;}\n\n.mat-dialog-container .btn {margin-top: 8px;}\n\n.modal_heading {font-size: 20px; padding: 0px 15px 10px 15px;}\n\n.close_modal {position: absolute; top: 15px; right: 15px; color:var(--font-color-dark); z-index: 9; cursor: pointer;}\n\n.close_modal .material-icons {font-size: 24px;}\n\n.close_modal:focus {outline: none;}\n\n.modal_body {width: 100%; padding: 25px 10px;}\n\n.modal_body h3{margin: 0px; font-weight: 300; font-size: 20px;}\n\n.modal_footer {width: 100%; border-top: 1px solid #E9E9E9; padding: 15px; display: flex; direction: rtl;}\n\n.modal-subheading {padding: 0 15px 15px 15px;}\n\n.noSubheading {margin-bottom: 10px;}\n\n.button-parent {margin-top: 20px;}\n\n/************  MODAL STYLE END ********/\n"
 
 /***/ }),
 
@@ -7372,7 +7362,7 @@ module.exports = ".disable-card{\n  display: none !important;\n}\n\n/***********
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"ui container home-padd\" id=\"container\">\n  <div class=\"search-result-section w-100\" [style.padding-top.px]=\"headSpace\">\n    <div class=\"ui row\" *ngIf=\"campaignsMenu.length\">\n\n      <div class=\"doubling stackable four column ui grid mx-0\" style=\"margin-top: 42px;\">\n        <div class=\"column card-anm\" #columnAnim1 id=\"custom-padd\" *ngFor=\"let item of campaignsMenu;index as i\" [ngClass]=\"{'disable-card': (item.flow_key == 'account_enrichment' && !showEnrichment)}\">\n          <div class=\"search-result-block dark-blue-bg rounded w-100 pull-left\">\n            <div class=\"w-100 pull-left pointer\" (click)=\"showData(item.flow_key);\">\n\n              <div class=\"search-top-section w-100 pull-left search-common-padd\">\n              </div>\n\n              <div class=\"search-middle-section search-common-padd w-100 pull-left\">\n                <div>\n                  <span class=\"account-head-val search-heads-vall\" style=\"width: calc(100% - 40px); color: #fff;\">\n                    <span>{{item.question}}</span>\n                  </span>\n                </div>\n              </div>\n\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n  </div>\n\n  <!-----------------------------------start enrichment section------------------------------------------>\n  <div id=\"makefull\" style=\"margin-top: 20px;\" *ngIf=\"!showEnrichment\">\n    <div class=\"ui segment h-100 dark-blue-bg full-bg in\" style=\"overflow:hidden\">\n      <div id=\"slideSection\" class=\"companyinfo-news slideshow\" style=\"display: block;\">\n        <div class=\"close pointer color-fff absolute top-right\" style=\"top: -10px;\" (click)=\"closeEnrichment()\">&times;</div>\n\n        <div *ngIf=\"uploadeExcelPopup\">\n          <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideUploadExcel($event)'></app-upload-excel>\n        </div>\n\n        <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\" id=\"container\">\n          <button class=\"ui button headCustomBtn addbtn pointer\" (click)=\"addExcel()\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n          <div class=\"w-100\">\n            <div class=\"content fixht\" *ngIf=\"tableData.length > 0\">\n              <div *ngFor=\"let item of tableData; let i=index;\">\n                <table class=\"account-enriched\">\n                  <tr>\n                    <td></td>\n                    <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                    <td></td>\n                    <td></td>\n                  </tr>\n                  <tr>\n                    <td><span class=\"dot\"></span></td>\n                    <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                    <td></td>\n                    <td></td>\n                  </tr>\n                  <tr>\n                    <td></td>\n                    <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                    <td class=\"gray-title\">DATE</td>\n                    <td class=\"gray-title\">STATUS</td>\n                  </tr>\n                  <tr>\n                    <td></td>\n                    <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                    <td>{{item.date}}</td>\n                    <td>{{item.task_status}}</td>\n                  </tr>\n                </table>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n  <!-----------------------------------end enrichment section------------------------------------------>\n\n</div>\n"
+module.exports = "<div class=\"ui container home-padd\" id=\"container\">\n  <div class=\"search-result-section w-100\" [style.padding-top.px]=\"headSpace\">\n    <div class=\"ui row\" *ngIf=\"campaignsMenu.length\">\n\n      <div class=\"doubling stackable four column ui grid mx-0\" style=\"margin-top: 42px;\">\n        <div class=\"column card-anm\" #columnAnim1 id=\"custom-padd\" *ngFor=\"let item of campaignsMenu;index as i\" [ngClass]=\"{'disable-card': ((item.flow_key == 'account_enrichment' && !showEnrichment) || (item.flow_key == 'campaign_history' && !showHistory))}\">\n          <div class=\"search-result-block dark-blue-bg rounded w-100 pull-left\" (click)=\"showData(item.flow_key);\" style=\"cursor: pointer;\">\n            <div class=\"w-100 pull-left pointer\">\n\n              <div class=\"search-top-section w-100 pull-left search-common-padd\">\n              </div>\n\n              <div class=\"search-middle-section search-common-padd w-100 pull-left\">\n                <div>\n                  <span class=\"account-head-val search-heads-vall\" style=\"width: calc(100% - 40px); color: #fff;\">\n                    <span>{{item.question}}</span>\n                  </span>\n                </div>\n\n                <div class=\"arrow absolute pointer\" style=\"bottom: 10px;right:20px;background: none !important;\">\n                  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"13\" viewBox=\"0 0 18 13\">\n                    <defs>\n                      <style>\n                        .cls-1 {\n                          fill: #4c4c4c;\n                          fill-rule: evenodd;\n                        }\n                      </style>\n                    </defs>\n                    <path id=\"Forma_1_copy_15\" data-name=\"Forma 1 copy 15\" class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\" />\n                  </svg>\n                </div>\n\n              </div>\n\n            </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n  </div>\n\n  <!-----------------------------------start enrichment section------------------------------------------>\n  <div id=\"makefull\" style=\"margin-top: 20px;\" *ngIf=\"!showEnrichment\">\n    <div class=\"ui segment h-100 dark-blue-bg full-bg in\" style=\"overflow:hidden\">\n      <div id=\"slideSection\" class=\"companyinfo-news slideshow\" style=\"display: block;\">\n        <div class=\"close pointer color-fff absolute top-right\" style=\"top: -10px;\" (click)=\"closeEnrichment()\">&times;</div>\n\n        <div *ngIf=\"uploadeExcelPopup\">\n          <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideUploadExcel($event)'></app-upload-excel>\n        </div>\n\n        <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\" id=\"container\">\n          <button class=\"ui button headCustomBtn addbtn pointer\" (click)=\"addExcel()\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n          <div class=\"w-100\">\n            <div class=\"content fixht\" *ngIf=\"tableData.length > 0\">\n              <div *ngFor=\"let item of tableData; let i=index;\">\n                <table class=\"account-enriched\">\n                  <tr>\n                    <td></td>\n                    <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                    <td></td>\n                    <td></td>\n                  </tr>\n                  <tr>\n                    <td><span class=\"dot\"></span></td>\n                    <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                    <td></td>\n                    <td></td>\n                  </tr>\n                  <tr>\n                    <td></td>\n                    <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                    <td class=\"gray-title\">DATE</td>\n                    <td class=\"gray-title\">STATUS</td>\n                  </tr>\n                  <tr>\n                    <td></td>\n                    <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                    <td>{{item.date}}</td>\n                    <td>{{item.task_status}}</td>\n                  </tr>\n                </table>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n  <!-----------------------------------end enrichment section------------------------------------------>\n\n  <!-----------------------------------start history section------------------------------------------>\n  <div id=\"makefull\" style=\"margin-top: 20px;\" *ngIf=\"!showHistory\">\n    <div class=\"ui segment h-100 dark-blue-bg full-bg in\" style=\"overflow:hidden\">\n      <div id=\"slideSection\" class=\"companyinfo-news slideshow\" style=\"display: block;\">\n        <div class=\"close pointer color-fff absolute top-right\" style=\"padding: 5px;font-size: 28px;top: -35px;\" (click)=\"closeHistory()\">&times;</div>\n        <div class=\"ui segment h-100 full-bg in w-100\" style=\"margin-top: 20px;padding: 0px !important;border: none;\" [ngClass]=\"{'loading': showHistoryLoader}\">\n\n        <div class=\"content fixht\" *ngIf=\"historyData.length > 0\" >\n            <div>\n              <table class=\"ui celled table\" style=\"width: 100%;\">\n                <thead>\n                  <tr>\n                    <th style=\"width: 20%;\"><h5>Campaign Name</h5></th>\n                    <th style=\"width: 20%;\"><h5>Tactic</h5></th>\n                    <th style=\"width: 25%;\"><h5>Created Date</h5></th>\n                    <th style=\"width: 30%;\"><h5>Download Excel</h5></th>\n                    <th style=\"width: 5%;\"><h5>Tracking Status</h5></th>\n                  </tr>\n                </thead>\n                <tbody>\n                  <tr *ngFor=\"let item1 of historyData; let i=index;\">\n                    <td (click)=\"trackCampaign(item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;\">{{item1.campaign_name}}</td>\n\n                    <td (click)=\"trackCampaign(item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;\">{{item1.tactic}}</td>\n\n                    <td (click)=\"trackCampaign(item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 25%;\">{{item1.created_date}}</td>\n\n                    <td style=\"width: 30%;\">\n\n                      <span>\n                        <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.accounts_count == 0)}\" (click)=\"downloadExcel('accounts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.accounts_count + ' Accounts'}}\">Accounts</div>\n                      </span>\n\n                      <span>\n                        <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.contacts_count == 0)}\" (click)=\"downloadExcel('contacts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.contacts_count + ' Contacts'}}\">Contacts</div>\n                      </span>\n\n                    </td>\n\n                    <td style=\"text-transform: capitalize;width: 5%;\">\n                      <span class=\"green\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'completed'\">{{item1.tracking_status}}</span>\n\n                      <span class=\"blue\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'in progress'\">{{item1.tracking_status}}</span>\n\n                      <span class=\"red\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'incomplete'\">{{item1.tracking_status}}</span>\n\n                      <div class=\"ui button headCustomBtn pull-left back-button track-button\" *ngIf=\"item1.tracking_status == 'track'\" (click)=\"trackCampaign(item1.asmi_campaign_id, 'track')\">Track</div>\n\n                      <i class=\"trash icon\" (click)=\"openDeleteDialog(item1.asmi_campaign_id)\" [ngClass]=\"{'add-trash-padding': (item1.tracking_status == 'track')}\"></i>\n                    </td>\n                  </tr>\n\n                </tbody>\n              </table>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n  <!-----------------------------------end history section------------------------------------------>\n\n</div>\n\n<!-------------------popup for delete tweet------------------------->\n<div class=\"modalPopUp prompt\" *ngIf=\"showDeleteHistoryPopup\">\n    <div class=\"modal_body\" style=\"text-align: center;\">\n      <div class=\"prompt_info pdf\">\n        Are you sure you want to delete it?\n        <br/>\n        <a href=\"javascript:void(0)\" (click)=\"confirmDelete()\" class=\"ui button\">Yes</a>\n        <a href=\"javascript:void(0)\" (click)=\"hideDeletePopup()\" class=\"ui button\">Cancel</a>\n      </div>\n    </div>\n  </div>\n  <!-------------------popup for delete tweet------------------------->\n"
 
 /***/ }),
 
@@ -7415,6 +7405,10 @@ var CampaignIntelligenceCenterComponent = /** @class */ (function () {
         this.mainLoader = true;
         this.uniqueId = "";
         this.uploadeExcelPopup = false;
+        this.showHistoryLoader = false;
+        this.historyData = [];
+        this.showDeleteHistoryPopup = false;
+        this.deleteCampaignId = "";
     }
     CampaignIntelligenceCenterComponent.prototype.ngOnInit = function () {
         var _this = this;
@@ -7446,16 +7440,37 @@ var CampaignIntelligenceCenterComponent = /** @class */ (function () {
             this.router.navigate(['/campaign-builder']);
         }
         else if (key == 'campaign_history') {
-            // this.showHistory = false;
+            this.showHistory = false;
+            this.loadHistory();
         }
         else if (key == 'account_enrichment') {
             this.showEnrichment = false;
             this.getUploadExcelCall();
         }
     };
+    //load history
+    CampaignIntelligenceCenterComponent.prototype.loadHistory = function () {
+        var _this = this;
+        this.showHistoryLoader = true;
+        this.opService.requestForCampaignMenu({ 'flow_key': 'campaign_history' });
+        //get history data
+        if (this.campaignListSubscription) {
+            this.campaignListSubscription.unsubscribe();
+        }
+        this.campaignListSubscription = this.opService.getCampaignHistory().subscribe(function (msg) {
+            _this.showHistoryLoader = false;
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.marketing_view_data) && !_this.common.isEmpty(msg.marketing_view_data.campaign_history)) {
+                _this.historyData = msg.marketing_view_data.campaign_history;
+            }
+        });
+    };
     //close enrichment
     CampaignIntelligenceCenterComponent.prototype.closeEnrichment = function () {
         this.showEnrichment = true;
+    };
+    //close history
+    CampaignIntelligenceCenterComponent.prototype.closeHistory = function () {
+        this.showHistory = true;
     };
     //get list of uploaded excel
     CampaignIntelligenceCenterComponent.prototype.getUploadExcelCall = function () {
@@ -7488,6 +7503,63 @@ var CampaignIntelligenceCenterComponent = /** @class */ (function () {
     // hide upload excel div
     CampaignIntelligenceCenterComponent.prototype.hideUploadExcel = function (vall) {
         this.uploadeExcelPopup = vall;
+    };
+    //open confirm dialog click on delete history
+    CampaignIntelligenceCenterComponent.prototype.openDeleteDialog = function (id) {
+        this.showDeleteHistoryPopup = true;
+        this.deleteCampaignId = id;
+    };
+    //confirm delete record from history
+    CampaignIntelligenceCenterComponent.prototype.confirmDelete = function () {
+        var _this = this;
+        this.showDeleteHistoryPopup = false;
+        this.showHistoryLoader = true;
+        this.opService.requestForCampaignMenu({ "flow_key": "campaign_history", "asmi_campaign_id": this.deleteCampaignId, "action": "delete" });
+        var newHistoryData = Object.assign([], this.historyData);
+        this.historyData = [];
+        newHistoryData.forEach(function (element) {
+            if (element.asmi_campaign_id != _this.deleteCampaignId) {
+                _this.historyData.push(element);
+            }
+        });
+        this.deleteCampaignId = "";
+        this.showHistoryLoader = false;
+    };
+    //click on cancel in delete history dialog
+    CampaignIntelligenceCenterComponent.prototype.hideDeletePopup = function () {
+        this.deleteCampaignId = "";
+        this.showDeleteHistoryPopup = false;
+    };
+    //track campaign
+    CampaignIntelligenceCenterComponent.prototype.trackCampaign = function (id, type) {
+        this.showHistoryLoader = true;
+        if (type != 'default') {
+            this.common.accountsTableLoader = false;
+            this.opService.requestForCampaignMenu({ "section": "track", "flow_key": "campaign_builder", "asmi_campaign_id": id });
+            localStorage.setItem('campaign_section', 'track');
+        }
+        else {
+            this.common.accountsTableLoader = true;
+            this.opService.requestForCampaignMenu({ "flow_key": "campaign_builder", "asmi_campaign_id": id });
+            localStorage.setItem('campaign_section', 'accounts');
+        }
+        this.router.navigate(['/campaign-builder/' + id]);
+    };
+    //download excel
+    CampaignIntelligenceCenterComponent.prototype.downloadExcel = function (type, id) {
+        var _this = this;
+        this.showHistoryLoader = true;
+        this.opService.requestForCampaignMenu({ "flow_key": "campaign_history", "asmi_campaign_id": id, "section": type, "action": "export_excel" });
+        //download excel
+        if (this.campaignListSubscription) {
+            this.campaignListSubscription.unsubscribe();
+        }
+        this.campaignListSubscription = this.opService.downloadExcelCall().subscribe(function (msg) {
+            _this.showHistoryLoader = false;
+            if (msg && msg.marketing_view_data && msg.marketing_view_data.excel_path) {
+                window.open(msg.marketing_view_data.excel_path, '_blank');
+            }
+        });
     };
     CampaignIntelligenceCenterComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
@@ -7592,7 +7664,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shared_services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../shared/services/modal-service/modal.service */ "./src/app/shared/services/modal-service/modal.service.ts");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_6__);
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_7__);
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -11479,7 +11551,29 @@ var HeaderComponent = /** @class */ (function () {
         this.showMarketingViewButton = true;
         this.tableData = [];
         this.uniqueId = "";
-        this.accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com', 'mitali.juneja@contractor.tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'sanjeev.nair2@contractor.tatacommunications.com'];
+        this.accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com', 'mitali.juneja@contractor.tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'sanjeev.nair2@contractor.tatacommunications.com', 'Girish.Shukla@contractor.tatacommunications.com',
+            'Shitij.Kakkar@contractor.tatacommunications.com',
+            'Ankita.Sinha2@contractor.tatacommunications.com',
+            'Rakesh.Kumar8@contractor.tatacommunications.com',
+            'Arihant.Arora@contractor.tatacommunications.com',
+            'shivam.bhardwaj@contractor.tatacommunications.com',
+            'rahul.puri@contractor.tatacommunications.com',
+            'mohit.parvanda@contractor.tatacommunications.com',
+            'Praveen.Tripathi@contractor.tatacommunications.com',
+            'Pallavi.Chauhan@contractor.tatacommunications.com',
+            'Neeraj.Jain@contractor.tatacommunications.com',
+            'Tanvi.Anand@contractor.tatacommunications.com',
+            'pawan.kumar12@contractor.tatacommunications.com',
+            'Sugandh.Srivastava@contractor.tatacommunications.com',
+            'rishabh.dikshit@contractor.tatacommunications.com',
+            'Anjali.Chola@contractor.tatacommunications.com',
+            'Avirup.Chakraborty@contractor.tatacommunications.com',
+            'Isha.Singh@contractor.tatacommunications.com',
+            'mohit.negi@contractor.tatacommunications.com',
+            'sahil.kalia@contractor.tatacommunications.com',
+            'Saptarshi.Mitra@contractor.tatacommunications.com',
+            'Shitij.Kakkar@contractor.tatacommunications.com',
+            'Swati.Kumar@contractor.tatacommunications.com'];
         this.topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com'];
         this.showTopAccounts = false;
         this.showLearningDashboard = false;
@@ -14203,7 +14297,7 @@ var OpportunitiesService = /** @class */ (function () {
     };
     OpportunitiesService.prototype.downloadExcelCall = function () {
         return this.socket
-            .fromEvent("marketing_view_data_to_ui")
+            .fromEvent("campaign_history_data_to_ui")
             .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
     };
     OpportunitiesService.prototype.getCampaignHistory = function () {
@@ -14305,7 +14399,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var ngx_typeahead__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ngx-typeahead */ "./node_modules/ngx-typeahead/esm5/ngx-typeahead.js");
 /* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
 /* harmony import */ var _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./components/pdfviewer/pdf-viewer.component */ "./src/app/shared/components/pdfviewer/pdf-viewer.component.ts");
-/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/fesm5/ng2-pdf-viewer.js");
+/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/ng2-pdf-viewer.es5.js");
 /* harmony import */ var _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../company-details/components/ict/ict.component */ "./src/app/company-details/components/ict/ict.component.ts");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ng2-charts/ng2-charts */ "./node_modules/ng2-charts/ng2-charts.js");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22___default = /*#__PURE__*/__webpack_require__.n(ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__);
@@ -14392,190 +14486,6 @@ var SharedModule = /** @class */ (function () {
         })
     ], SharedModule);
     return SharedModule;
-}());
-
-
-
-/***/ }),
-
-/***/ "./src/app/track-performance/components/track-performance/track-performance.component.css":
-/*!************************************************************************************************!*\
-  !*** ./src/app/track-performance/components/track-performance/track-performance.component.css ***!
-  \************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports) {
-
-module.exports = "/* On mouse-over, add a grey background color */\n.filter-label:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n/* When the checkbox is checked, add a blue background */\n.filter-label input:checked ~ .checkmark {\n  background-color: #32b768;\n}\n/* Create the checkmark/indicator (hidden when not checked) */\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n/* Show the checkmark when checked */\n.filter-label input:checked ~ .checkmark:after {\n  display: block;\n}\n/* Style the checkmark/indicator */\n.filter-label .checkmark:after {\n  left: 5px;\n  top: 1px;\n  width: 5px;\n  height: 10px;\n  border: solid white;\n  border-width: 0 2px 2px 0;\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n}\n.export-contacts{\n  margin-top: 0px !important;\n}\n.radio-section{\n  margin-bottom: 0px;\n  width: 50%;\n}\n.marketing-view-select>p {\n    height: 30px;\n}\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\nmat-datepicker-toggle.mat-datepicker-toggle{\n  width: 5%;\n  float: left;\n  margin-top: -11px;\n  margin-left: -28px;\n  color: #ffffff82 !important;\n}\nbutton.mat-icon-button{\n  color: #ffffff82 !important;\n  top: -13px !important;\n  left: -28px !important;\n}\n.input-div{\n  margin-bottom: 30px;\n}\n/********************checkbox********************/\n/* Hide the browser's default checkbox */\n/* The container */\n.container1 {\n  display: inline-block;\n  position: relative;\n  padding: 0 30px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n}\n/* Hide the browser's default checkbox */\n.container1 input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n/* Create a custom checkbox */\n.checkmark {\n  position: absolute;\n  top: 6px;\n  left: 0;\n  height: 15px;\n  width: 15px;\n  background-color: #eee;\n  border-radius: 50%;\n}\n/* On mouse-over, add a grey background color */\n.container1:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n/* When the checkbox is checked, add a blue background */\n.container1 input:checked ~ .checkmark {\n  background-color: #0e9853;\n}\n/* Create the checkmark/indicator (hidden when not checked) */\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n/* Show the checkmark when checked */\n.container1 input:checked ~ .checkmark:after {\n  display: block;\n}\n/* Style the checkmark/indicator */\n.container1 .checkmark:after {\n  left: 4px;\n  top: 4px;\n  width: 7px;\n  height: 7px;\n  border: solid white;\n  /* border-width: 0 3px 3px 0; */\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n  border-radius: 50%;\n  background-color: #fff;\n}\n"
-
-/***/ }),
-
-/***/ "./src/app/track-performance/components/track-performance/track-performance.component.html":
-/*!*************************************************************************************************!*\
-  !*** ./src/app/track-performance/components/track-performance/track-performance.component.html ***!
-  \*************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports) {
-
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\" style=\"overflow: hidden;\">\n\n        <!--------------------------------------yes/no div------------------------------------------------------------>\n        <div class=\"pull-left\" style=\"border: 1px solid #676464;border-radius: 5px;width: 100%;padding: 15px; align-items: center;margin-bottom: 15px;\">\n\n          <sui-accordion [closeOthers]=\"false\">\n            <sui-accordion-panel [isOpen]=\"true\">\n              <div title style=\"color: #fff;\">\n                  Do you want to track performance of this compaign ?\n              </div>\n              <div content>\n                <div class=\" pull-left radio-section\">\n\n                    <div class=\"W-100 color-fff-imp marketing-view-select\">\n\n                      <label class=\"container1\">Yes\n                        <input type=\"checkbox\" [(ngModel)]=\"checkedButton['track_performance']['yes']\" (change)=\"checkedRadio($event, 'track_performance', 'yes')\">\n                        <span class=\"checkmark\"></span>\n                      </label>\n\n                      <label class=\"container1\">No\n                        <input type=\"checkbox\" [(ngModel)]=\"checkedButton['track_performance']['no']\" (change)=\"checkedRadio($event, 'track_performance', 'no')\">\n                        <span class=\"checkmark\"></span>\n                      </label>\n                    </div>\n\n                </div>\n\n              </div>\n            </sui-accordion-panel>\n          </sui-accordion>\n        </div>\n        <!--------------------------------------yes/no div------------------------------------------------------------>\n\n        <!--------------------------------------tracking div------------------------------------------------------------>\n        <div class=\"pull-left\" style=\"border: 1px solid #676464;border-radius: 5px;width: 100%;padding: 15px; align-items: center;margin-bottom: 15px;\">\n\n          <sui-accordion [closeOthers]=\"false\">\n            <sui-accordion-panel [isOpen]=\"true\">\n              <div title style=\"color: #fff;\">\n                  Please fill the details to start tracking\n              </div>\n              <div content>\n\n                <div class=\"pull-left radio-section input-div\">\n                  <div class=\"W-100 color-fff-imp marketing-view-select\">\n                    <input matInput placeholder=\"Compaign Name\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" >\n                  </div>\n                </div>\n\n                <div class=\"pull-left radio-section input-div\">\n                  <div class=\"W-100 color-fff-imp marketing-view-select\">\n                    <input matInput placeholder=\"Compaign ID\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" >\n                  </div>\n                </div>\n\n                <div class=\"pull-left radio-section input-div\">\n\n                    <div class=\"W-100 color-fff-imp marketing-view-select\">\n                      <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"Start Date\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" readonly [(ngModel)]=\"fromDate\" [max]=\"toDate\">\n                      <mat-datepicker-toggle matSuffix [for]=\"fromPicker\"></mat-datepicker-toggle>\n                      <mat-datepicker #fromPicker></mat-datepicker>\n                    </div>\n\n                </div>\n\n                <div class=\"pull-left radio-section input-div\">\n                  <div class=\"W-100 color-fff-imp marketing-view-select\">\n                    <input matInput [matDatepicker]=\"toPicker\" placeholder=\"End Date\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:90%;float:left\" readonly [(ngModel)]=\"toDate\" [max]=\"toDateMax\" [min]=\"fromDate\">\n                    <mat-datepicker-toggle matSuffix [for]=\"toPicker\"></mat-datepicker-toggle>\n                    <mat-datepicker #toPicker></mat-datepicker>\n                  </div>\n                </div>\n\n                <div class=\"pull-left\">\n                  <div class=\"ui button headCustomBtn pull-right export-contacts\" (click)=\"trackPerformance()\">Track Performance</div>\n                </div>\n\n              </div>\n            </sui-accordion-panel>\n          </sui-accordion>\n        </div>\n        <!--------------------------------------tracking div------------------------------------------------------------>\n\n\n\n      </div>\n    </div>\n\n  </div>\n</div>\n"
-
-/***/ }),
-
-/***/ "./src/app/track-performance/components/track-performance/track-performance.component.ts":
-/*!***********************************************************************************************!*\
-  !*** ./src/app/track-performance/components/track-performance/track-performance.component.ts ***!
-  \***********************************************************************************************/
-/*! exports provided: TrackPerformanceComponent */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TrackPerformanceComponent", function() { return TrackPerformanceComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var __metadata = (undefined && undefined.__metadata) || function (k, v) {
-    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
-};
-
-var TrackPerformanceComponent = /** @class */ (function () {
-    function TrackPerformanceComponent() {
-        this.checkedButton = {};
-    }
-    TrackPerformanceComponent.prototype.ngOnInit = function () {
-        this.checkedButton['track_performance'] = [];
-        this.checkedButton['track_performance']['yes'] = false;
-        this.checkedButton['track_performance']['no'] = false;
-        this.winHT = window.innerHeight;
-        this.winWT = window.innerWidth;
-        this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
-        if (this.winWT <= 768) {
-            this.headSpace = this.headerHt + 30;
-        }
-        else {
-            this.headSpace = this.headerHt;
-        }
-    };
-    TrackPerformanceComponent.prototype.checkedRadio = function (e, button, val) {
-        this.checkedButton[button]['yes'] = (val == 'yes') ? true : false;
-        this.checkedButton[button]['no'] = (val == 'no') ? true : false;
-    };
-    TrackPerformanceComponent = __decorate([
-        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
-            selector: 'app-track-performance',
-            template: __webpack_require__(/*! ./track-performance.component.html */ "./src/app/track-performance/components/track-performance/track-performance.component.html"),
-            styles: [__webpack_require__(/*! ./track-performance.component.css */ "./src/app/track-performance/components/track-performance/track-performance.component.css")]
-        }),
-        __metadata("design:paramtypes", [])
-    ], TrackPerformanceComponent);
-    return TrackPerformanceComponent;
-}());
-
-
-
-/***/ }),
-
-/***/ "./src/app/track-performance/track-performance-routing.module.ts":
-/*!***********************************************************************!*\
-  !*** ./src/app/track-performance/track-performance-routing.module.ts ***!
-  \***********************************************************************/
-/*! exports provided: TrackPerformanceRoutingModule */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TrackPerformanceRoutingModule", function() { return TrackPerformanceRoutingModule; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
-/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
-/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
-/* harmony import */ var _components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/track-performance/track-performance.component */ "./src/app/track-performance/components/track-performance/track-performance.component.ts");
-var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-
-
-
-
-
-var routes = [
-    { path: "track-performance", component: _components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_4__["TrackPerformanceComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
-];
-var TrackPerformanceRoutingModule = /** @class */ (function () {
-    function TrackPerformanceRoutingModule() {
-    }
-    TrackPerformanceRoutingModule = __decorate([
-        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
-            imports: [
-                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
-                _angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"].forRoot(routes, { useHash: true })
-            ],
-            exports: [_angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"]],
-            declarations: []
-        })
-    ], TrackPerformanceRoutingModule);
-    return TrackPerformanceRoutingModule;
-}());
-
-
-
-/***/ }),
-
-/***/ "./src/app/track-performance/track-performance.module.ts":
-/*!***************************************************************!*\
-  !*** ./src/app/track-performance/track-performance.module.ts ***!
-  \***************************************************************/
-/*! exports provided: TrackPerformanceModule */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TrackPerformanceModule", function() { return TrackPerformanceModule; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
-/* harmony import */ var _track_performance_routing_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./track-performance-routing.module */ "./src/app/track-performance/track-performance-routing.module.ts");
-/* harmony import */ var _components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/track-performance/track-performance.component */ "./src/app/track-performance/components/track-performance/track-performance.component.ts");
-/* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
-/* harmony import */ var _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/material/datepicker */ "./node_modules/@angular/material/esm5/datepicker.es5.js");
-/* harmony import */ var _angular_material_input__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/input */ "./node_modules/@angular/material/esm5/input.es5.js");
-/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
-var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-
-
-
-
-
-
-
-
-var TrackPerformanceModule = /** @class */ (function () {
-    function TrackPerformanceModule() {
-    }
-    TrackPerformanceModule = __decorate([
-        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
-            imports: [
-                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
-                _track_performance_routing_module__WEBPACK_IMPORTED_MODULE_2__["TrackPerformanceRoutingModule"],
-                ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__["SuiModule"],
-                _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_5__["MatDatepickerModule"],
-                _angular_material_input__WEBPACK_IMPORTED_MODULE_6__["MatInputModule"],
-                _angular_forms__WEBPACK_IMPORTED_MODULE_7__["FormsModule"]
-            ],
-            declarations: [_components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_3__["TrackPerformanceComponent"]]
-        })
-    ], TrackPerformanceModule);
-    return TrackPerformanceModule;
 }());
 
 
@@ -15424,9 +15334,9 @@ var environment = {
     production: false,
     // ws_url: "https://asmiuat.com" // asmiuat path
     // ws_url: "http://115.110.89.110:8054" // tata production path
-    // ws_url: "https://tatastaging.lightinfosys.com" // staging path
-    ws_url: "http://192.168.1.186:8054" // shashank path
-    // ws_url: "http://192.168.1.147:8054" // vir path
+    ws_url: "https://tatastaging.lightinfosys.com" // staging path
+    // ws_url: "http://192.168.1.186:8054" // shashank path
+    // ws_url: "http://192.168.1.147:8054" // vir path 
     // ws_url: "http://localhost:8054"
 };
 /*
@@ -15473,7 +15383,7 @@ Object(_angular_platform_browser_dynamic__WEBPACK_IMPORTED_MODULE_1__["platformB
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/light1/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
+module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
 
 
 /***/ }),

@@ -9,7 +9,7 @@ class MarketingExcel(object):
        def FormatMarketingDependence(self,):
               try:
                   source_collection = self.client["tata_sfdc_data"]["marketing_dependence"]
-                  mongo_data = source_collection.find_one({"user_id":"397"})
+                  mongo_data = source_collection.find_one({"user_id":"4"})
                   final_list = []
                   excel_data = []
                   account_data = []
@@ -22,7 +22,7 @@ class MarketingExcel(object):
                                    acc_dict['Account Id'] = acc['sfdc_id']
                                    acc_dict['Account Name'] = acc['sfdc_name']
                                    account_data.append(acc_dict)
-                            for region_dict in record["data"]:
+                            for region_dict in record["projection_sfdc_data"]:
                                 for prod_dict in region_dict["products"]:
                                    pro_dict = OrderedDict()
                                    pro_dict['Group Level Account Name'] = record['group_level_account_name']
@@ -39,12 +39,12 @@ class MarketingExcel(object):
                                    product_mapping_list.append(pro_dict)
                             temp = OrderedDict()
                             temp['Group Level Account Name'] = record['group_level_account_name']
-                            temp['Radius(sum of total_fy20)'] = record['radius']
-                            temp['Number of 4\'s'] = record['no_of_4']
-                            temp['Sum (ICP Fitment * SFDC Score)'] = record['sum_icp_fitment_and_sfdc_score']
-                            temp['Count of Products with ICP and Projection'] = record['products_with_icp_and_projection']
-                            temp['Marketing Dependency Index'] = record['marketing_dependence_index']
-                            temp["intent_status"] = record["intent_status"]
+                            temp['Radius(sum of total_fy20)'] = record['marketing_dependence_calculation']['radius']
+                            temp['Number of 4\'s'] = record['marketing_dependence_calculation']['no_of_4']
+                            temp['Sum (ICP Fitment * SFDC Score)'] = record['marketing_dependence_calculation']['sum_icp_fitment_and_sfdc_score']
+                            temp['Count of Products with ICP and Projection'] = record['marketing_dependence_calculation']['products_with_icp_and_projection']
+                            temp['Marketing Dependency Index'] = record['marketing_dependence_calculation']['marketing_dependence_index']
+                            temp["intent_status"] = record['marketing_dependence_calculation']["intent_status"]
                             final_list.append(temp)
                   with pd.ExcelWriter("marketing_dependence/excel/Marketing_Dependecy_Index.xlsx") as writer:
                      if final_list : pd.DataFrame(final_list).to_excel(writer, sheet_name='Marketing Dependecy Index',index = False)

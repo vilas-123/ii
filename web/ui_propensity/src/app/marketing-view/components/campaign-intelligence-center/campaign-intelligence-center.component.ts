@@ -26,6 +26,10 @@ export class CampaignIntelligenceCenterComponent implements OnInit {
   mainLoader: boolean = true;
   uniqueId = "";
   uploadeExcelPopup:boolean = false;
+  showHistoryLoader = false;
+  historyData = [];
+  showDeleteHistoryPopup = false;
+  deleteCampaignId = "";
 
   constructor(private common : CommonServiceService, private opService : OpportunitiesService, private router: Router) { }
 
@@ -62,16 +66,39 @@ export class CampaignIntelligenceCenterComponent implements OnInit {
     if(key == 'campaign_builder'){
       this.router.navigate(['/campaign-builder']);
     } else if(key == 'campaign_history'){
-      // this.showHistory = false;
+      this.showHistory = false;
+      this.loadHistory();
     } else if(key == 'account_enrichment'){
       this.showEnrichment = false;
       this.getUploadExcelCall();
     }
   }
 
+  //load history
+  loadHistory(){
+    this.showHistoryLoader = true;
+    this.opService.requestForCampaignMenu({'flow_key': 'campaign_history'});
+
+    //get history data
+    if(this.campaignListSubscription) {
+      this.campaignListSubscription.unsubscribe();
+    }
+    this.campaignListSubscription = this.opService.getCampaignHistory().subscribe((msg: any)  => {
+        this.showHistoryLoader = false;
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.campaign_history)){
+          this.historyData = msg.marketing_view_data.campaign_history;
+        }
+    });
+  }
+
   //close enrichment
   closeEnrichment(){
     this.showEnrichment = true;
+  }
+
+  //close history
+  closeHistory(){
+    this.showHistory = true;
   }
 
   //get list of uploaded excel
@@ -109,5 +136,70 @@ export class CampaignIntelligenceCenterComponent implements OnInit {
   // hide upload excel div
   hideUploadExcel(vall) {
     this.uploadeExcelPopup = vall;
+  }
+
+  //open confirm dialog click on delete history
+  openDeleteDialog(id){
+    this.showDeleteHistoryPopup = true;
+    this.deleteCampaignId = id;
+  }
+
+  //confirm delete record from history
+  confirmDelete(){
+    this.showDeleteHistoryPopup = false;
+    this.showHistoryLoader = true;
+
+    this.opService.requestForCampaignMenu({"flow_key":"campaign_history", "asmi_campaign_id": this.deleteCampaignId, "action": "delete"});
+
+    let newHistoryData = Object.assign([], this.historyData);
+    this.historyData = [];
+    newHistoryData.forEach((element)=>{
+      if(element.asmi_campaign_id != this.deleteCampaignId){
+        this.historyData.push(element);
+      }
+    });
+
+    this.deleteCampaignId = "";
+    this.showHistoryLoader = false;
+  }
+
+  //click on cancel in delete history dialog
+  hideDeletePopup(){
+    this.deleteCampaignId = "";
+    this.showDeleteHistoryPopup = false;
+  }
+
+  //track campaign
+  trackCampaign(id, type){
+    this.showHistoryLoader = true;
+    if(type != 'default'){
+      this.common.accountsTableLoader = false;
+      this.opService.requestForCampaignMenu({"section":"track","flow_key":"campaign_builder", "asmi_campaign_id": id});
+      localStorage.setItem('campaign_section', 'track');
+    } else {
+      this.common.accountsTableLoader = true;
+      this.opService.requestForCampaignMenu({"flow_key":"campaign_builder", "asmi_campaign_id": id});
+      localStorage.setItem('campaign_section', 'accounts');
+    }
+
+    this.router.navigate(['/campaign-builder/'+id]);
+  }
+
+  //download excel
+  downloadExcel(type, id){
+    this.showHistoryLoader = true;
+    this.opService.requestForCampaignMenu({"flow_key":"campaign_history", "asmi_campaign_id": id, "section": type, "action": "export_excel"});
+
+    //download excel
+    if(this.campaignListSubscription) {
+      this.campaignListSubscription.unsubscribe();
+    }
+    this.campaignListSubscription = this.opService.downloadExcelCall().subscribe((msg: any)  => {
+        this.showHistoryLoader = false;
+        if(msg && msg.marketing_view_data && msg.marketing_view_data.excel_path){
+          window.open(msg.marketing_view_data.excel_path, '_blank');
+        }
+    });
+
   }
 }

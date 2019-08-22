@@ -231,8 +231,8 @@ export class PropensityChartComponent implements OnInit {
           if(!this.common.isEmpty(msg)){
             msg['is_multiple'] = false;
             msg['show_accounts'] = true;
-            // msg['checkRatingArr'] = [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}];
-            msg['checkRatingArr'] = [];
+            msg['checkRatingArr'] = [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}];
+            // msg['checkRatingArr'] = [];
             this.common.accountsTableLoader = false;
             this.accountsData.emit(msg);
           }

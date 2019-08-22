@@ -1,0 +1,33 @@
+span.round-tab.deactivate-stepper-point{
+  width: 18px;
+  height: 18px;
+  top: 4px;
+  text-indent: 100%;
+  overflow: hidden;
+}
+
+.nav-tabs > li:last-child{
+  width: 10%;
+}
+
+.nav-tabs > li{
+  width: 80%;
+}
+
+.nav-tabs > li::after{
+  left: 0;
+  width: 100%;
+}
+
+span.round-tab-label{
+  top: -25px;
+  position: absolute;
+  color: #fff;
+  left: -25px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.round-tab{
+  border: 2px solid #fff;
+}

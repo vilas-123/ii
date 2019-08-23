@@ -1321,6 +1321,10 @@ class CampaignBuilder(object):
                         }}, upsert=True)
             else:
                 campaigns_data = self.get_contacts(json_data, box_values, key_to_save, identifier_dict)
+
+            # temporarry call | need to remove this
+            if json_data.get("clear", False):
+                self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(section): {}}}, upsert=True)
         except Exception as e:
             self.logger.error("Error in get_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return campaigns_data
@@ -1337,9 +1341,10 @@ class CampaignBuilder(object):
 
             include_exclude_keys = ["previous_campaign_contacts", "campaign_names", "tactic"]
             include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
-            self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
 
-            if not include_exclude_data:
+            if include_exclude_data:
+                self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
+            else:
                 include_exclude_data = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{})
 
             if include_exclude_data.get("previous_campaign_contacts","").strip().lower() == "include":

@@ -15,13 +15,13 @@
   </div> -->
   <!--------------------------------end old recommendation div--------------------------------------------------->
 
-  <div class="ui doubling stackable grid container"  id="container">
+  <div class="ui doubling stackable grid container" id="container">
     <!-------------------------Div for filters---------------------------------------->
 
     <div class="six wide computer six wide tablet sixteen wide mobile column">
 
       <!----------------------------filter div starts for other sections------------------------------>
-      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" [ngClass]="{'loading': showMarketingLoader || common.accountsTableLoader}" *ngIf="section != 'track'">
+      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" [ngClass]="{'loading': (showMarketingLoader || common.accountsTableLoader || showTableLoader)}" *ngIf="section != 'track'">
         <!-----------------------------------------start div for steper--------------------------------->
         <div class="stepper" style="overflow: hidden; height: 50px;">
           <ul class="nav nav-tabs" role="tablist">

@@ -918,8 +918,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
         this.showTacticLoader = true;
 
         //reset offset value
-        this.recordOffset = 0;
-        this.pageNumber = 1;
+        this.resetPagination();
 
         this.getMarketingData(this.selectedFilters);
       } else {

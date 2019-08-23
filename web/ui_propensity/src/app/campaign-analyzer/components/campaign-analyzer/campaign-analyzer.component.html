@@ -1,0 +1,77 @@
+<div class="comanyinfo-section w-100 marketing-view-div" [style.padding-top.px]="headSpace">
+  <div class="ui doubling stackable grid container" id="container">
+
+    <!-------------------------start Div for filters section---------------------------------------->
+    <div class="six wide computer six wide tablet sixteen wide mobile column">
+      <!-----------------------------start filters div----------------------------------------->
+      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg">
+
+        <!-----------------------------------------start div for steper--------------------------------->
+        <div class="stepper" style="overflow: hidden; height: 50px;">
+          <ul class="nav nav-tabs" role="tablist" style="padding-top: 10px;">
+            <li role="presentation" class="active">
+              <span class="round-tab-label">Tactics/Campaign</span>
+              <a class="persistant-disabled" href="#stepper-step-1" data-toggle="tab" aria-controls="stepper-step-1" role="tab" title="Step 1">
+                <span class="round-tab">1</span>
+              </a>
+            </li>
+            <li role="presentation">
+              <span class="round-tab-label">Build Campaign</span>
+              <a class="persistant-disabled" href="#stepper-step-2" data-toggle="tab" aria-controls="stepper-step-2" role="tab" title="Step 2">
+                <span class="round-tab deactivate-stepper-point">2</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <!-----------------------------------------end div for steper--------------------------------->
+
+        <!----------------------------------------start div for dropdrawn filters--------------------------->
+        <div class="pull-left filter-div" [ngClass]="{'disable-filters': showMarketingLoader}" *ngFor="let sectionItem of filterSection; let parentIndex = index;">
+
+          <div class="filter-title">{{sectionItem.heading}}</div>
+
+          <div *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': disableFilters}">
+            <div class="chart-select pull-left relative select-box-section" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}" *ngIf="sectionItem.filter_keys.indexOf(filters) != -1">
+
+              <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
+                [ngClass]="{'select-design': (section == 'tactics' && isArray(filterValueList[i]) && filterValueList[i][0].length) || (section == 'tactics' && filterValueList[i].length)}"
+                [virtualScroll]="true"
+                [(ngModel)]="(section == 'tactics' && isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]"
+                [multiple]="(section == 'tactics') ? false : true"
+                [hideSelected]=true
+                placeholder="{{filters | removeUnderscore  }}"
+                (change)="changedMainValue($event, filters, i, parentIndex)" style="cursor: pointer">
+                <!---tooltip------->
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>
+
+            </div>
+          </div>
+          <!-------------------------yes/no filters---------------------------------------------------->
+
+          <div class=" pull-left radio-section" *ngFor="let button of buttonList; let buttonIndex = index;" [ngClass]="{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}">
+            <div class="W-100 color-fff-imp marketing-view-select">
+              <p *ngIf="section != 'campaigns'">{{button | removeUnderscore | titlecase}}</p>
+              <label class="container1" *ngFor="let buttonVal of buttonsObj[button]">{{buttonVal}}
+                <input type="checkbox" [(ngModel)]="checkedButton[button][buttonVal]" (change)="checkedRadio($event, button, buttonVal, parentIndex)">
+                <span class="checkmark"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <!----------------------------------------end div for dropdrawn filters----------------------------->
+
+      </div>
+      <!-----------------------------end filters div----------------------------------------->
+    </div>
+    <!-------------------------end Div for filters section------------------------------------------>
+
+    <!-----------------------------start div for chart section--------------------------------------->
+    <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;">
+    </div>
+    <!-----------------------------end div for chart section--------------------------------------->
+
+  </div>
+</div>

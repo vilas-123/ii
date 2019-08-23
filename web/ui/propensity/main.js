@@ -8217,7 +8217,6 @@ var MarketingViewComponent = /** @class */ (function () {
         if (filters === void 0) { filters = {}; }
         if (clearFlag === void 0) { clearFlag = false; }
         if (paginationCall === void 0) { paginationCall = false; }
-        this.showCount = true;
         //get track key from localstorage
         if (localStorage.getItem("campaign_section") && !this.sendBack) {
             this.section = localStorage.getItem('campaign_section');
@@ -8269,6 +8268,10 @@ var MarketingViewComponent = /** @class */ (function () {
                 this.filterValueList = [];
             }
             this.marketingData = {};
+            this.showCount = true;
+        }
+        else {
+            this.showCount = false;
         }
         if (this.getMarketingSubscription) {
             this.getMarketingSubscription.unsubscribe();
@@ -8697,6 +8700,7 @@ var MarketingViewComponent = /** @class */ (function () {
                 this.showTacticLoader = true;
                 //reset offset value
                 this.recordOffset = 0;
+                this.pageNumber = 1;
                 this.getMarketingData(this.selectedFilters);
             }
             else {

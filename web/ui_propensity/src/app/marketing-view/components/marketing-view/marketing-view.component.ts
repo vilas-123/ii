@@ -318,7 +318,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
   //get marketing data
   getMarketingData(filters= <any>{}, clearFlag = false, paginationCall= false){
-    this.showCount = true;
     //get track key from localstorage
     if(localStorage.getItem("campaign_section") && !this.sendBack){
       this.section = localStorage.getItem('campaign_section');
@@ -386,7 +385,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
 
       this.marketingData = {};
-
+      this.showCount = true;
+    } else {
+      this.showCount = false;
     }
 
 
@@ -918,6 +919,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
         //reset offset value
         this.recordOffset = 0;
+        this.pageNumber = 1;
 
         this.getMarketingData(this.selectedFilters);
       } else {

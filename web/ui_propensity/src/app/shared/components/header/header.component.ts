@@ -65,7 +65,29 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showMarketingViewButton = true;
   tableData: any = [];
   uniqueId = "";
-  accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com','mitali.juneja@contractor.tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'sanjeev.nair2@contractor.tatacommunications.com'];
+  accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com','mitali.juneja@contractor.tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'sanjeev.nair2@contractor.tatacommunications.com','Girish.Shukla@contractor.tatacommunications.com',
+  'Shitij.Kakkar@contractor.tatacommunications.com',
+  'Ankita.Sinha2@contractor.tatacommunications.com',
+  'Rakesh.Kumar8@contractor.tatacommunications.com',
+  'Arihant.Arora@contractor.tatacommunications.com',
+  'shivam.bhardwaj@contractor.tatacommunications.com',
+  'rahul.puri@contractor.tatacommunications.com',
+  'mohit.parvanda@contractor.tatacommunications.com',
+  'Praveen.Tripathi@contractor.tatacommunications.com',
+  'Pallavi.Chauhan@contractor.tatacommunications.com',
+  'Neeraj.Jain@contractor.tatacommunications.com',
+  'Tanvi.Anand@contractor.tatacommunications.com',
+  'pawan.kumar12@contractor.tatacommunications.com',
+  'Sugandh.Srivastava@contractor.tatacommunications.com',
+  'rishabh.dikshit@contractor.tatacommunications.com',
+  'Anjali.Chola@contractor.tatacommunications.com',
+  'Avirup.Chakraborty@contractor.tatacommunications.com',
+  'Isha.Singh@contractor.tatacommunications.com',
+  'mohit.negi@contractor.tatacommunications.com',
+  'sahil.kalia@contractor.tatacommunications.com',
+  'Saptarshi.Mitra@contractor.tatacommunications.com',
+  'Shitij.Kakkar@contractor.tatacommunications.com',
+  'Swati.Kumar@contractor.tatacommunications.com'];
   topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com'];
 
   showTopAccounts = false;

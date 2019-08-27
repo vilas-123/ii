@@ -26,7 +26,8 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
         self.operation_mapping = {
             "set_top_accounts_data" : self.setTopAccountsData,
             "arrange_marketing_dependence_data" : self.arrangeMarketingDependenceData,
-            "arrange_marketing_dependence_data_play" : self.arrangeMarketingDependenceDataPlay
+            "arrange_marketing_dependence_data_play" : self.arrangeMarketingDependenceDataPlay,
+            "arrange_marketing_dependence_data_play_helper" : self.arrangeMarketingDependenceDataPlayHelper
         }
         
         print ("MARKETING_DEPENDENCY_RECEIVER LOADED")
@@ -45,14 +46,14 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
         # print json.dumps(data_to_send,indent =4)
         print "USER DATA EMITTED"
     
-    def setTopAccountsData(self,p_id,instant,m_d__chucks,mp_data_list):
+    def setTopAccountsData(self,p_id,instant,m_d__chucks,mp_data_list,additional_data):
         try:
             for record in m_d__chucks:
-                if instant["operation"] == "marketing_dependence":
+                if additional_data["operation"] == "marketing_dependence":
                     if instant.get("filters",{}).get("Region",[]) or instant.get("filters",{}).get("Product",[]):
                         record['marketing_dependence_calculation'] = self.calculateMarketingDependenceData(record,instant)
                     mp_data_list.append(self.getTopAccountData(record))
-                elif instant["operation"] == "marketing_dependence_play":
+                elif additional_data["operation"] == "marketing_dependence_play":
                     temp_record = {
                         "play_qtr_range" : record["play_qtr_range"],
                         "play_qtr_series" : record["play_qtr_series"],
@@ -72,7 +73,7 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
         except Exception:
             print traceback.format_exc()
 
-    def arrangeMarketingDependenceData(self,p_id,instant,m_d__chucks,mp_data_list):
+    def arrangeMarketingDependenceData(self,p_id,instant,m_d__chucks,mp_data_list,additional_data):
         client = self.getMongoConnection()
         for account_data in m_d__chucks:
             account_data["all_regions"] = []
@@ -92,8 +93,8 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
             }
             mp_data_list.append(marketing_dependence)
         self.disconnectMongoConnection(client)
-        
-    def arrangeMarketingDependenceDataPlay(self,p_id,instant,m_d__chucks,mp_data_list):
+
+    def arrangeMarketingDependenceDataPlay(self,p_id,instant,m_d__chucks,mp_data_list,additional_data):
         client = self.getMongoConnection()
         for account_data in m_d__chucks:
             account_data["all_regions"] = []
@@ -103,17 +104,16 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
             account_data_ = dict(account_data)
             for index , qtr_series in enumerate(instant["qtr_series_combination"]):
                 account_data_["sf_deals_products"] = dict([(k,v) for k,v in account_data["sf_deals_products"].items() if k in qtr_series])
-                account_data_["play_qtr_series"] = qtr_series
                 self.preoperation_on_sfdc_products(account_data_,client,instant)
                 self.get_sfdc_projection_mapping(account_data_,client,instant)
-                play_qtr_range = "--".join([account_data_["play_qtr_series"][0] , account_data_["play_qtr_series"][-1]])
+                play_qtr_range = "--".join([qtr_series[0] , qtr_series[-1]])
                 marketing_dependence_play = {
                     "play_qtr_range" : play_qtr_range,
-                    "play_qtr_series" : account_data_["play_qtr_series"],
+                    "play_qtr_series" : qtr_series,
                     "index" : index +1,
                     "marketing_dependence" : {
                             "marketing_dependence_calculation" : self.calculateMarketingDependenceData(account_data_,instant),
-                            "group_level_account_name" : account_data["group_level_account_name"]
+                            "group_level_account_name" : account_data_["group_level_account_name"]
                         }
                 }
                 mp_data_list.append(marketing_dependence_play)
@@ -143,10 +143,8 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
             marketing_dependence_play = self.managePlayData(self.multiprocessing_interface(instant,raw_data,"arrange_marketing_dependence_data_play"))
             self.storeMarketingDependence(instant,{"marketing_dependence_play":marketing_dependence_play},client,operation = "Set_marketing_dependence_play")
         top_accounts_data = self.mongoQuery(instant,instant.get("filters",{}),{},md_data,client)[0]
-        instant["operation"] = "marketing_dependence"
-        md_data["top_accounts"] = self.multiprocessing_interface(instant,top_accounts_data["marketing_dependence"],"set_top_accounts_data")
-        instant["operation"] = "marketing_dependence_play"
-        md_data["top_accounts_play"] = self.multiprocessing_interface(instant,self.mergePlayData(top_accounts_data)["marketing_dependence_play"],"set_top_accounts_data")
+        md_data["top_accounts"] = self.multiprocessing_interface(instant,top_accounts_data["marketing_dependence"],"set_top_accounts_data",additional_data= {"operation" :"marketing_dependence"})
+        md_data["top_accounts_play"] = self.multiprocessing_interface(instant,self.mergePlayData(top_accounts_data)["marketing_dependence_play"],"set_top_accounts_data",additional_data= {"operation" :"marketing_dependence_play"})
         self.set_filter(instant,md_data,client)
         self.additional_filters(instant, md_data, client)
         self.set_margin(instant,md_data,client)

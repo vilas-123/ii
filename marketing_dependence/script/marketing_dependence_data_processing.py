@@ -27,7 +27,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             "10-11" : "QTR4",
             "11-12" : "QTR4",
             "12-01" : "QTR4",
-            
+
             "01-01" : "QTR1",
             "02-02" : "QTR1",
             "03-03" : "QTR1",
@@ -40,7 +40,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             "10-10" : "QTR4",
             "11-11" : "QTR4",
             "12-12" : "QTR4",
-            
+
             "01" : "QTR1",
             "02" : "QTR1",
             "03" : "QTR1",
@@ -53,7 +53,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             "10" : "QTR4",
             "11" : "QTR4",
             "12" : "QTR4",
-            
+
             "QTR1" : ["01-01","03-31","QTR2"],
             "QTR2" : ["04-01","06-30","QTR3"],
             "QTR3" : ["07-01","09-30","QTR4"],
@@ -67,7 +67,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             "Insights" : "Insights can play 2 thronged approach by providing deep account engagement which high MDI and more number of 'not-attempted' opportunities and working with GSE for identifying opportunity triggers in clusters.",
             "ABM" : "ABM is recommended for accounts which showcase high MDI and some account penetration."
         }
-    
+
     def readFiles(self):
         with open("propensity/data/sfdc_products_mapped_to_icp_5_july.json","r") as rf:
             self.sfdc_mapping_icp_json = json.load(rf)
@@ -187,21 +187,21 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                             product_dict[sfdc_product_name] = p_dict
                 region_dict["product_list"] = map(lambda (k,v): v ,product_dict.items())
                 account_data["sfdc_products_data"].append(region_dict)
-    
+
     def get_mapped_region_product_dict(self,account_data):
         region_product_dict = OrderedDict()
         region_product_dict["group_account_name"] = account_data["group_level_account_name"]
         region_product_dict["opp_owner_region"] = ""
         region_product_dict["products"] = []
         return region_product_dict
-    
+
     def get_region_projection_products(self, region_name, projection_list):
         return list(filter(lambda p : p["sales_region"].lower() == region_name.lower(), projection_list))
 
     def modify_product_data(self,product_dict):
         product_data = []
         for sfdc_dict in product_dict["sfdc_product_data"]:
-            sfdc_dict["product_stage"] = unidecode(sfdc_dict["product_stage"])
+            sfdc_dict["product_stage"] = unidecode(sfdc_dict["product_stage"]) if isinstance(sfdc_dict["product_stage"],unicode) else sfdc_dict["product_stage"]
             product_data.append(sfdc_dict)
         return product_data
 
@@ -209,7 +209,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         correct_projections_name = ""
         product_name_mapped = [d['projection'] for d in self.sfdc_mapped_to_projection if d['sfdc_product_name'].lower()==sfdc_product_name.lower()]
         if product_name_mapped:
-            correct_projections_name = unidecode(product_name_mapped[0])
+            correct_projections_name = unidecode(product_name_mapped[0]) if isinstance(product_name_mapped[0],unicode) else product_name_mapped[0]
         # if not correct_projections_name: print "sfdc_product_name PROJECT NOT PRESENT :",sfdc_product_name
         return correct_projections_name
 
@@ -233,23 +233,23 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                 product_dict["sfdc_product_name"] = list(set(product_dict["sfdc_product_name"]))
                 correct_projection_data.append(product_dict)
         return correct_projection_data
-    
+
     def get_region_mapped_products(self,region_dict,correct_projections_names):
         products = []
         products_ = []
         for product_dict in region_dict["product_list"]:
             if product_dict["sfdc_product_name"] and product_dict["sfdc_product_name"] != None:
                 temp_product_dict = {}
-                temp_product_dict["sfdc_product_name"] = unidecode(product_dict["sfdc_product_name"])
+                temp_product_dict["sfdc_product_name"] = unidecode(product_dict["sfdc_product_name"]) if isinstance(product_dict["sfdc_product_name"],unicode) else product_dict["sfdc_product_name"]
                 temp_product_dict["sfdc_product_data"] = self.modify_product_data(product_dict)
                 temp_product_dict["correct_projection_name"] = self.get_correct_projections_name(temp_product_dict["sfdc_product_name"])
                 if temp_product_dict["correct_projection_name"] and temp_product_dict["correct_projection_name"] not in correct_projections_names:
                     correct_projections_names.append(temp_product_dict["correct_projection_name"])
-                temp_product_dict["stages"] = [unidecode(stage) for stage in product_dict["sfdc_product_stages"]]
+                temp_product_dict["stages"] = [unidecode(stage) if isinstance(stage,unicode) else stage for stage in product_dict["sfdc_product_stages"]]
                 products_.append(temp_product_dict)
         products = self.merge_products_on_correct_projection_name(products_)
         return products
-    
+
     def get_stage_and_rating(self,stages,client):
         mapped_stages = []
         selected_stage = ""
@@ -264,7 +264,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             selected_stage = "Ignore"
             rating = 4
         return selected_stage, rating
-    
+
     def get_projection_score(self, correct_projection_name, projection_products):
         projection_score = 0
         fy_20 = 0
@@ -274,7 +274,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                     fy_20 =  each["total_fy20"]
                     break
         return projection_score,fy_20
-    
+
     def sort_intent_status(self,intent_status_list):
         intent_status = 'Unestablished'
         re_priority_intent= [
@@ -294,7 +294,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             if intent_status_: intent_status =  intent_status_[0]
         except Exception: print traceback.format_exc()
         return intent_status
-    
+
     def get_segment_to_pick(self,icp_account):
         segment = ""
         if icp_account:
@@ -307,7 +307,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             elif icp_account['segment'].lower() in ["service provider"] and icp_account['execution_type'].upper() in ['RULE BASED FITMENT CALCULATION']:
                 segment = "SP- Non Telco"
         return segment
-    
+
     def get_icp_fitment_score(self,sfdc_product_name_list,correct_projection_name,account_data):
         sfdc_product_name_dicts = []
         sfdc_product_name_list_not_mapped = []
@@ -366,7 +366,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         if product_rating_list:final_icp_rating = max(product_rating_list)
         intent_status = self.sort_intent_status(product_intent_status)
         return final_icp_rating,intent_status
-    
+
     def get_product_dict(self,each_correct_proj,account_data,projection_products,client):
         prod_dict = OrderedDict()
         prod_dict["sfdc_product_name"] = each_correct_proj.get("sfdc_product_name",[])
@@ -412,7 +412,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                         region_product_dict["products"].append(prod_dict)
                 if region_product_dict["products"]: new_products.append(region_product_dict)
         return new_products
-    
+
     def get_totalFY(self,list_dicts,instant = {}):
         region_filters = [d.strip().lower() for d in instant.get("filters",{}).get("Region",[])]
         product_filters = [d.strip().lower() for d in instant.get("filters",{}).get("Product",[])]
@@ -427,7 +427,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         except Exception:
             print (traceback.format_exc())
         return total_fy
-    
+
     def calculateMarketingDependenceData(self,account_data,instant):
         region_name,product_name = [],[]
         company_data =  {
@@ -468,7 +468,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         for region_dict in account_data["sfdc_products_data"]:
             correct_projections_names = []
             region_product_dict = self.get_mapped_region_product_dict(account_data)
-            region_product_dict["opp_owner_region"] = unidecode(region_dict["opp_owner_region"])
+            region_product_dict["opp_owner_region"] = unidecode(region_dict["opp_owner_region"]) if isinstance(region_dict["opp_owner_region"],unicode) else region_dict["opp_owner_region"]
             projection_products = self.get_region_projection_products(region_product_dict["opp_owner_region"],account_data["projection_products"])
             if region_product_dict["opp_owner_region"] not in mapped_projections_regions:
                 mapped_projections_regions.append(region_product_dict["opp_owner_region"])
@@ -482,7 +482,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             if region_product_dict["products"]: account_data["projection_sfdc_data"].append(region_product_dict)
         missed_region_products = self.get_projections_region_not_present_in_sfdc(mapped_projections_regions,account_data,client)
         if missed_region_products: account_data["projection_sfdc_data"].extend(missed_region_products)
-    
+
     def get_qtr_series_combination(self,qtr_series):
         qtr_series_comb = []
         for index , each_qtr_series in enumerate(qtr_series):
@@ -510,7 +510,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             del each_data["rating"]
             account_health_data.append(each_data)
         return account_health_data
-    
+
     def getAccountCategory(self,account_data):
         category,insight = [], []
         x = float(account_data["x"])
@@ -525,7 +525,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             category.append("Insights")
             insight.append(self.category_insight["Insights"])
         return category,insight
-    
+
     def additional_filters(self, instant, md_data, client):
         result = []
         categorys = []
@@ -533,7 +533,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         if category_filter: md_data['top_accounts'] = filter(lambda a:  bool(set(category_filter).intersection(set(a["account_category"]))),md_data['top_accounts'])
         map(lambda a : categorys.extend(a["account_category"]),md_data['top_accounts'])
         if categorys: md_data["filters"]["Category"] = list(set(categorys))
-    
+
     def getTopAccountData(self,record):
         temp = {}
         temp['tooltip'] = OrderedDict()
@@ -562,7 +562,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         if record.get("play_qtr_series"):
             temp["play_qtr_series"] = record["play_qtr_series"]
         return temp
-                
+
     def generate_dependency_index_and_account_mapping_data(self,top_accounts_data):
         marketing_dependency_index = []
         account_mapping = []
@@ -601,7 +601,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             marketing_dependency_data["sheet_path"] = "../../" + sheet_path  ##VERY IMPORTANT
         except Exception:
             print traceback.format_exc()
-            
+
     def managePlayData(self,marketing_dependency_play_data):
         marketing_dependency_play_data_ = []
         for index_play , each_play in enumerate(marketing_dependency_play_data):
@@ -617,7 +617,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                     "marketing_dependence" : [each_play["marketing_dependence"]]
                 })
         return marketing_dependency_play_data_
-    
+
     def mergePlayData(self,top_accounts_data):
         for index_play , each_play in enumerate(top_accounts_data["marketing_dependence_play"]):
             for sub_index_play , sub_each_play in enumerate(each_play["marketing_dependence"]):

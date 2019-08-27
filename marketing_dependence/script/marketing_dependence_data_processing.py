@@ -136,7 +136,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             # print [start_date,end_date,quarter_year]
         return date_range
 
-    def multiprocessing_interface(self,instant,mongo_data,operation_name):
+    def multiprocessing_interface(self,instant,mongo_data,operation_name,additional_data = {}):
         print ("MULTIPROCESSING JOB NAME :",operation_name)
         return_data = []
         mp_data_list = multiprocessing.Manager().list()
@@ -144,10 +144,12 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         proc_time = int(time.time())
         procs = []
         for i,m_d__chucks in enumerate(mongo_data_chucks):
-            proc = multiprocessing.Process(target=self.operation_mapping[operation_name], args=(i,instant,m_d__chucks,mp_data_list))
+            proc = multiprocessing.Process(target=self.operation_mapping[operation_name], args=(i,instant,m_d__chucks,mp_data_list,additional_data))
+            if "daemon" in additional_data: proc.daemon = additional_data["daemon"]
             procs.append(proc)
             proc.start()
-        for proc in tqdm(procs,total=len(procs)): proc.join()
+        for proc in tqdm(procs,total=len(procs)) if "daemon" not in additional_data else procs:
+            proc.join()
         # # FOR TESTING
         # mp_data_list = []
         # mongo_data = filter(lambda d : d["group_level_account_name"] == "Tata Consultancy Services" , mongo_data)

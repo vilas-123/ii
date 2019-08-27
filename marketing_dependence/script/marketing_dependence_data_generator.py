@@ -21,7 +21,7 @@ class MARKETING_DEPENDENCY_DATA_GENERATOR(MARKETING_DEPENDENCY_DATABASE,MARKETIN
             "get_marketing_dependence_raw_data" : self.getMarketingDependenceRawData
         }
     
-    def getMarketingDependenceRawData(self,p_id,instant,m_d__chucks,mp_data_list):
+    def getMarketingDependenceRawData(self,p_id,instant,m_d__chucks,mp_data_list,additional_data):
         client = self.getMongoConnection()
         date_range = instant["date_range"]
         for each_account in m_d__chucks:

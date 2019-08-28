@@ -30,9 +30,6 @@ class MARKETING_DEPENDENCY_DATABASE(object):
     def storeRawMarketingDependence(self,account_data,client):
         dump_status = False
         try:
-            date_range = self.getQTRDateRange(add_current_date = True)
-            account_data["timestamp"] =  self.timestamp
-            account_data["date_range"] = [date_range[0][0],date_range[-1][1]]
             client["tata_sfdc_data"][self.marketing_dependency_data_collection].update({"group_level_account_name" : account_data["group_level_account_name"]},account_data, upsert = True)
             # print(account_data["group_level_account_name"], ":==>> data updated in mongo!")
         except Exception:
@@ -40,20 +37,18 @@ class MARKETING_DEPENDENCY_DATABASE(object):
         dump_status = True
         return dump_status
  
-    def get_sfdc_products_icp_projection_data(self,account,account_data,client,instant):
+    def get_sfdc_products_icp_projection_data(self,account,account_data,date_range,client):
         account_data["projection_products"] = list(client["tata_sfdc_data"]["marketing_dependence_projection"].find({"account_name" : account["group_level_account_name"]},{"_id":0}))
         account_data["projection_products_regions"] = list(client["tata_sfdc_data"]["marketing_dependence_projection"].distinct("sales_region",{"account_name" : account["group_level_account_name"]}))
-        date_range = self.getQTRDateRange(add_current_date = True)
         for each_account in account["accounts"]:
-            # print ">>",account["group_level_account_name"]," ::: ",each_account["sfdc_name"]
             account_data["icp_fitment_data"][each_account["sfdc_id"]] = self.get_icp_fitment_data(each_account["sfdc_id"],client)
             for index,otr_date in enumerate(date_range):
-                if otr_date[2] not in account_data["sf_deals_products"]:
-                    account_data["sf_deals_products"][otr_date[2]] = {}
+                if otr_date[2] not in account_data["sf_deals_products"]: account_data["sf_deals_products"][otr_date[2]] = {}
+                # print "DATE QUERY: ",{"$gte": otr_date[0] , "$lte": otr_date[1]}
                 account_data["sf_deals_products"][otr_date[2]][each_account["sfdc_id"]] = list(client["tata_sfdc_data"]["SFDeals"].aggregate([
                     {"$match":{
                         "AccountId":each_account["sfdc_id"],
-                        "CreatedDate": {"$gte": otr_date[0] , "$lt": otr_date[1]} if index+1 < len(date_range) else {"$gte": otr_date[0] , "$lte": otr_date[1]},
+                        "CreatedDate": {"$gte": otr_date[0] , "$lte": otr_date[1]}, # if index+1 < len(date_range) else {"$gte": otr_date[0] , "$lte": otr_date[1]},
                         "Products_Services__r":{"$ne":None},
                         "Opportunity_Type_Category__c":{"$in": ["New Order"]}
                         }
@@ -153,6 +148,9 @@ class MARKETING_DEPENDENCY_DATABASE(object):
                         "_id": 0,
                         "date_range" : "$date_range",
                         "date_filter" : "$date_filter",
+                        "quarter_range" : "$quarter_range",
+                        "quarter_filer" : "$quarter_filer",
+                        "marketing_dependence_play" : "$marketing_dependence_play",
                         "marketing_dependence" : {
                             "$filter": {
                                 "input": {
@@ -218,7 +216,7 @@ class MARKETING_DEPENDENCY_DATABASE(object):
             print traceback.format_exc()
         return mongo_data
 
-    def getExtractedRawData(self,client,date_series):
+    def getExtractedRawData(self,client,qtr_series):
         try:
             mongo_data = []
             aggregate = []
@@ -235,7 +233,7 @@ class MARKETING_DEPENDENCY_DATABASE(object):
                                 "$filter": {
                                     "input": { "$objectToArray": "$sf_deals_products" },
                                     "as": "deals_products",
-                                    'cond': { "$setIsSubset": [["$$deals_products.k"],date_series]} if date_series else True
+                                    'cond': { "$setIsSubset": [["$$deals_products.k"],qtr_series]} if qtr_series else True
                                  }
                             }
                         },
@@ -245,6 +243,8 @@ class MARKETING_DEPENDENCY_DATABASE(object):
                         "projection_products" : 1,
                         "projection_products_regions" : 1,
                         "date_range" : 1,
+                        "quarter" : 1,
+                        "quarter_range" :1,
                         "_id":0
                     }
                 }
@@ -253,19 +253,31 @@ class MARKETING_DEPENDENCY_DATABASE(object):
         except Exception: print traceback.format_exc()
         return mongo_data
 
-    def storeMarketingDependence(self,instant,top_account_data,client):
+    def storeMarketingDependence(self,instant,top_account_data,client,operation = "Insert"):
         dump_status = False
         try:
-            client["tata_sfdc_data"][self.marketing_dependency_collection].update({"user_id":str(instant["userId"])}, {
-                "user_id" : str(instant["userId"]),
-                "email_id" : instant["email"],
-                "username" : instant["username"],
-                "timestamp" : str(int(time.time()*1000)),
-                "marketing_dependence" : top_account_data["marketing_dependence"],
-                "date_range" : top_account_data["date_range"],
-                "date_filter" : top_account_data["date_filter"]
-            }, upsert = True)
-            print(instant["userId"], ":==>> data updated in mongo!")
+            if operation == "Insert":
+                client["tata_sfdc_data"][self.marketing_dependency_collection].update({"user_id":str(instant["userId"])}, {
+                    "user_id" : str(instant["userId"]),
+                    "email_id" : instant["email"],
+                    "username" : instant["username"],
+                    "timestamp" : str(int(time.time()*1000)),
+                    # "marketing_dependence" : top_account_data.get("marketing_dependence",[]),
+                    # "marketing_dependence_play" : top_account_data.get("marketing_dependence_play",[]),
+                    "date_range" : top_account_data["date_range"],
+                    "date_filter" : top_account_data["date_filter"],
+                    "quarter_range" : top_account_data["quarter_range"],
+                    "quarter_filer" : top_account_data["quarter_filer"],
+                }, upsert = True)
+                print(instant["userId"], ":==>> data updated in mongo!")
+            elif operation == "Set_marketing_dependence":
+                client["tata_sfdc_data"][self.marketing_dependency_collection].update({"user_id":str(instant["userId"])}, {
+                    "$set" : {"marketing_dependence" : top_account_data["marketing_dependence"]}
+                })
+            elif operation == "Set_marketing_dependence_play":
+                client["tata_sfdc_data"][self.marketing_dependency_collection].update({"user_id":str(instant["userId"])}, {
+                    "$set" : {"marketing_dependence_play": top_account_data["marketing_dependence_play"]}
+                })
         except Exception:
            print (traceback.format_exc())
         dump_status = True
@@ -294,6 +306,8 @@ class MARKETING_DEPENDENCY_DATABASE(object):
             mongo_data = client["tata_sfdc_data"][self.marketing_dependency_collection].find_one({"user_id" : str(instant["userId"])})
             date_filter = mongo_data["date_filter"]
             date_range = mongo_data["date_range"]
+            quarter_range = mongo_data["quarter_range"]
+            quarter_filer = mongo_data["quarter_filer"]
         except Exception:
             print traceback.format_exc()
         if account_name and "distinctValues" in account_name[0]:
@@ -304,8 +318,13 @@ class MARKETING_DEPENDENCY_DATABASE(object):
             marketing_dependency_data["filters"]["Product"] = sorted(list(product_name[0]["distinctValues"]))
         marketing_dependency_data["Date"] = [self.getDate(date_filter[0],True,True),self.getDate(date_filter[1],True,True)]
         marketing_dependency_data["DateRange"] = [date_range[0],date_range[1]]
+        marketing_dependency_data["Quarter"] = quarter_filer
+        marketing_dependency_data["QuarterRange"] = quarter_range
         print "DATE :",marketing_dependency_data["Date"]
         print "DATE Range:",marketing_dependency_data["DateRange"]
+        print "Quarter:",marketing_dependency_data["Quarter"]
+        print "Quarter Range:",marketing_dependency_data["QuarterRange"]
+
         # print "Filters:",marketing_dependency_data["filters"]
 
     def set_margin(self,instant,md_data,client):
@@ -330,11 +349,17 @@ class MARKETING_DEPENDENCY_DATABASE(object):
             "y_axis": [percentile(y_vals,20), percentile(y_vals,80)]
         }
 
-    def check_user_specific_marketing_data(self,instant,client,timestamp_of_data_creation):
-        data_present = False
+    def check_user_specific_marketing_data(self,instant,client,last_data_updated_timestamp):
+        data_valid = False
         try:
-            return_data = client["tata_sfdc_data"][self.marketing_dependency_collection].find_one({"user_id" : str(instant["userId"]), "timestamp" : {"$gt":timestamp_of_data_creation}})
-            if return_data: data_present = True
+            return_data = client["tata_sfdc_data"][self.marketing_dependency_collection].find_one({"user_id" : str(instant["userId"])})
+            if return_data and int(return_data["timestamp"]) >= int(last_data_updated_timestamp): data_valid = True
         except Exception:
             print traceback.format_exc()
-        return data_present
+        return return_data,data_valid
+    
+    def get_marketing_data_timestamp(self,client):
+        try:
+            timestamp = client["tata_sfdc_data"][self.marketing_dependency_data_collection].find_one({})["timestamp"]
+        except Exception: print traceback.format_exc()
+        return timestamp

@@ -1143,7 +1143,14 @@
 	},
 	{
 		"SP -Telco": "MSS",
-		"Enterprise": "",
+		"Enterprise": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+		"SFDC Product Name": "MSS",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "Managed DDoS",
 		"SFDC Product Name": "MSS",
 		"MES": "",
 		"SP- Non Telco": ""
@@ -1157,7 +1164,21 @@
 	},
 	{
 		"SP -Telco": "MSS",
-		"Enterprise": "",
+		"Enterprise": "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE",
+		"SFDC Product Name": "Managed Security Services",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "MSS",
+		"SFDC Product Name": "Managed Security Services",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "MSS",
+		"Enterprise": "Managed DDoS",
 		"SFDC Product Name": "Managed Security Services",
 		"MES": "",
 		"SP- Non Telco": ""

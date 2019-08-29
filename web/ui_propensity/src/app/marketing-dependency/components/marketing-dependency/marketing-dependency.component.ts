@@ -71,6 +71,8 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
   };
 
   disablePlay = false;
+  showSubmit = false;
+  showPlay = false;
 
   constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router, private modalService: ModalService) { }
 
@@ -367,7 +369,7 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
   //get chartData
   getChartData(playRequest = false){
-
+    this.disablePlay = false;
     this.tooltipData = {};
     this.healthDataHeadings = [];
     this.healthData = {};
@@ -408,6 +410,8 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
     this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(
       (msg: any)  => {
+        this.showSubmit = false;
+        this.showPlay = true;
         //set min/max for x/y axis
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.axis_values)){
           let data = msg.dependency_data.axis_values;
@@ -701,6 +705,13 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
     return 0;
   }
 
+  //when user change slider value
+  onUserChange(){
+    this.showSubmit = true;
+    this.showPlay = false;
+  }
+
+  //when user click on submit button
   onUserChangeStart(){
     if(this.chart){
       this.chart.destroy();

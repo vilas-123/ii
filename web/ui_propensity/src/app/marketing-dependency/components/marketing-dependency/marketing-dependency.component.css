@@ -88,3 +88,8 @@ button.ui.button.headCustomBtn.date-submit.disable{
   pointer-events: none;
   opacity: 0.5;
 }
+
+.disable-slider{
+  pointer-events: none;
+  opacity: 0.8;
+}

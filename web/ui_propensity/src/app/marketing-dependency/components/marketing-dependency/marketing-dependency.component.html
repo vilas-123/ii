@@ -46,13 +46,13 @@
 
         <div class="custom-slider" style="width: 100%;overflow: hidden;">
           <div style="width: 50%;float: left;padding-top: 20px;padding-bottom: 10px;">
-            <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="options" style="width: 100%;">
+            <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="options" style="width: 100%;" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}">
 
             </ng5-slider>
           </div>
           <div style="width: 50%;float: left;">
-            <button class="ui button headCustomBtn date-submit" (click)="onUserChangeStart($event)">Submit</button>
-            <button class="ui button headCustomBtn date-submit" (click)="playBubbleRequest()" [ngClass]="{'disable': disablePlay}">Play</button>
+            <button class="ui button headCustomBtn date-submit" (click)="onUserChangeStart($event)" *ngIf="showSubmit">Submit</button>
+            <button class="ui button headCustomBtn date-submit" (click)="playBubbleRequest()" [ngClass]="{'disable': disablePlay}" *ngIf="showPlay">Play</button>
           </div>
         </div>
 

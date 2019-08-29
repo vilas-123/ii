@@ -220,7 +220,7 @@ export class PropensityChartComponent implements OnInit {
     event.preventDefault();
     if(this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")){
       this.checkRatingArr = [];
-      this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}], "offset": 0, "table_view": true});
+      this.marketingService.sendInit({"accounts_view": [{ "icp_rating":icp_rating, "engagment_rating":engagement_rating}], "offset": 0, "table_view": true, "asmi_campaign_id": this.common.currentCampaignId});
       this.common.accountsTableLoader = true;
       if(this.getMarketingSubscription){
         this.getMarketingSubscription.unsubscribe();

@@ -14,7 +14,60 @@ from collections import OrderedDict
 class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
     def __init__(self):
         super(MARKETING_DEPENDENCY_DATA_PROCESSING,self).__init__()
-    
+        self.getQTRMnt = {
+            "01-02" : "QTR1",
+            "02-03" : "QTR1",
+            "03-04" : "QTR1",
+            "04-05" : "QTR2",
+            "05-06" : "QTR2",
+            "06-07" : "QTR2",
+            "07-08" : "QTR3",
+            "08-09" : "QTR3",
+            "09-10" : "QTR3",
+            "10-11" : "QTR4",
+            "11-12" : "QTR4",
+            "12-01" : "QTR4",
+
+            "01-01" : "QTR1",
+            "02-02" : "QTR1",
+            "03-03" : "QTR1",
+            "04-04" : "QTR2",
+            "05-05" : "QTR2",
+            "06-06" : "QTR2",
+            "07-07" : "QTR3",
+            "08-08" : "QTR3",
+            "09-09" : "QTR3",
+            "10-10" : "QTR4",
+            "11-11" : "QTR4",
+            "12-12" : "QTR4",
+
+            "01" : "QTR1",
+            "02" : "QTR1",
+            "03" : "QTR1",
+            "04" : "QTR2",
+            "05" : "QTR2",
+            "06" : "QTR2",
+            "07" : "QTR3",
+            "08" : "QTR3",
+            "09" : "QTR3",
+            "10" : "QTR4",
+            "11" : "QTR4",
+            "12" : "QTR4",
+
+            "QTR1" : ["01-01","03-31","QTR2"],
+            "QTR2" : ["04-01","06-30","QTR3"],
+            "QTR3" : ["07-01","09-30","QTR4"],
+            "QTR4" : ["10-01","12-31","QTR1"]
+        }
+        # self.starting_data = "2017-04-01T00:00:00.000+0000"
+        self.category = ["Regional marketing", "GSE", "ABM", "Insights"]
+        self.category_insight = {
+            "Regional marketing" : "Regional Marketing can play a critical role in targeting the accounts which a decent Marketing Dependency Index.",
+            "GSE" : "GSE and Insights can work together to target clusters in accounts which average MDI and some level of product penetration.",
+            "Insights" : "Insights can play 2 thronged approach by providing deep account engagement which high MDI and more number of 'not-attempted' opportunities and working with GSE for identifying opportunity triggers in clusters.",
+            "ABM" : "ABM is recommended for accounts which showcase high MDI and some account penetration."
+        }
+
     def readFiles(self):
         with open("propensity/data/sfdc_products_mapped_to_icp_5_july.json","r") as rf:
             self.sfdc_mapping_icp_json = json.load(rf)
@@ -25,10 +78,16 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         with open('marketing_dependence/input/ICP_Mapped_to_Projection.json') as icp_mapped_to_projection:
             self.icp_mapped_to_projection = json.load(icp_mapped_to_projection)
 
-    def getDataRange(self,instant):
+    def getDataRange(self,instant,include_last_qtr = False):
         date_range = [self.getDate(self.starting_data,False,True),self.getDate("",False,True)]
         if instant.get("Date",[]):
-            date_range = [self.getDate(instant["Date"][0],True),self.getDate(instant["Date"][1],False)]
+            start_split = instant["Date"][0].split("-")
+            end_split = instant["Date"][1].split("-")
+            start_date = start_split[1]  + "-" + self.getQTRMnt[start_split[0]][0]
+            end_date = end_split[1] + "-" + self.getQTRMnt[end_split[0]][1]
+            current_date_split = self.getDate("",False,True).split("-")
+            current_date_quarter = self.getQTRMnt[current_date_split[1]]
+            date_range = [start_date , end_date]
         return date_range
 
     def getDate(self,date_,starting_time,to_ui=False):
@@ -42,18 +101,42 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             return_date = year+"-"+month+"-"+day+time_obj  #FORMAT USING AT BACKEND
         return return_date
 
-    def getQTRDateRange(self,date_filter = [] ,add_current_date = True):
+    def getQTRDateRange(self,date_filter = [] ,add_current_date = False):
+        date_range = []
         date_series = pd.date_range(date_filter[0],date_filter[1], freq='MS').strftime("%Y-%m-%d").tolist() if date_filter else pd.date_range(self.getDate(self.starting_data,True,True),self.getDate("",False,True), freq='MS').strftime("%Y-%m-%d").tolist()
         # date_series = pd.date_range(self.getDate(self.starting_data,True,True),self.getDate("",False,True), freq='3MS').strftime("%Y-%m-%d").tolist()
         if date_filter and date_series[0] != date_filter[0] : date_series.insert(0,date_filter[0])
-        elif add_current_date and date_series[0] != self.getDate(self.starting_data,True,True): date_series.append(self.getDate(self.starting_data,True,True))
+        # elif add_current_date and date_series[0] != self.getDate(self.starting_data,True,True): date_series..insert(0,self.getDate(self.starting_data,True,True))
         if date_filter and date_series[-1] != date_filter[1] : date_series.append(date_filter[1])
-        elif add_current_date and date_series[-1] != self.getDate("",False,True): date_series.append(self.getDate("",False,True))
-        len_data_series = len(date_series)
-        date_range = [[date_series[index],date_series[index + 1], str(date_series[index] +" - "+ date_series[index + 1])] for index,ds in enumerate(date_series) if index+1 < len_data_series]
+        elif add_current_date and date_series[-1] != self.getDate("",False,True):
+            current_date = self.getDate("",False,True)
+            current_date_list = current_date.split("-")
+            date_series.append("-".join(current_date_list))
+        print "date_series" ,date_series
+        consider_last_date = False
+        for index,start_date in enumerate(date_series):
+            # if index+1 < len(date_series):
+            if index+1 < len(date_series)-1:
+                end_date = datetime.datetime.strftime(datetime.datetime.strptime(date_series[index + 1],"%Y-%m-%d") - datetime.timedelta(1) , "%Y-%m-%d")
+            elif index+1 == len(date_series)-1 and self.getQTRMnt[start_date.split("-")[1]] == self.getQTRMnt[date_series[index+1].split("-")[1]]:
+                end_date = date_series[index+1]
+            elif index+1 == len(date_series)-1 and self.getQTRMnt[start_date.split("-")[1]] != self.getQTRMnt[date_series[index+1].split("-")[1]]:
+                consider_last_date = True
+                end_date = datetime.datetime.strftime(datetime.datetime.strptime(date_series[index + 1],"%Y-%m-%d") - datetime.timedelta(1) , "%Y-%m-%d")
+            elif consider_last_date: end_date = start_date
+            else: break
+            quarter_year = self.getQTRMnt[start_date.split("-")[1]+"-"+end_date.split("-")[1]] + "-" + start_date.split("-")[0]
+            for each_date_range in date_range:
+                #each_date_range [start , end ,qtr ]
+                if quarter_year == each_date_range[2]:
+                    each_date_range[1] = end_date
+                    break
+            else:
+                date_range.append([start_date,end_date,quarter_year])
+            # print [start_date,end_date,quarter_year]
         return date_range
 
-    def multiprocessing_interface(self,instant,mongo_data,operation_name):
+    def multiprocessing_interface(self,instant,mongo_data,operation_name,additional_data = {}):
         print ("MULTIPROCESSING JOB NAME :",operation_name)
         return_data = []
         mp_data_list = multiprocessing.Manager().list()
@@ -61,16 +144,18 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         proc_time = int(time.time())
         procs = []
         for i,m_d__chucks in enumerate(mongo_data_chucks):
-            proc = multiprocessing.Process(target=self.operation_mapping[operation_name], args=(i,instant,m_d__chucks,mp_data_list))
+            proc = multiprocessing.Process(target=self.operation_mapping[operation_name], args=(i,instant,m_d__chucks,mp_data_list,additional_data))
+            if "daemon" in additional_data: proc.daemon = additional_data["daemon"]
             procs.append(proc)
             proc.start()
-        for proc in tqdm(procs,total=len(procs)): proc.join()
-        #FOR TESTING
+        for proc in tqdm(procs,total=len(procs)) if "daemon" not in additional_data else procs:
+            proc.join()
+        # # FOR TESTING
         # mp_data_list = []
         # mongo_data = filter(lambda d : d["group_level_account_name"] == "Tata Consultancy Services" , mongo_data)
         # print "mongo_data_lenght :" ,len(mongo_data)
         # self.operation_mapping[operation_name](1,instant,mongo_data,mp_data_list)
-        # ###############
+        # # # ###############
         return_data = list(mp_data_list)
         print("COMPLETED JOB IN :",int(time.time()) - proc_time," SECONDS")
         return return_data
@@ -104,21 +189,21 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                             product_dict[sfdc_product_name] = p_dict
                 region_dict["product_list"] = map(lambda (k,v): v ,product_dict.items())
                 account_data["sfdc_products_data"].append(region_dict)
-    
+
     def get_mapped_region_product_dict(self,account_data):
         region_product_dict = OrderedDict()
         region_product_dict["group_account_name"] = account_data["group_level_account_name"]
         region_product_dict["opp_owner_region"] = ""
         region_product_dict["products"] = []
         return region_product_dict
-    
+
     def get_region_projection_products(self, region_name, projection_list):
         return list(filter(lambda p : p["sales_region"].lower() == region_name.lower(), projection_list))
 
     def modify_product_data(self,product_dict):
         product_data = []
         for sfdc_dict in product_dict["sfdc_product_data"]:
-            sfdc_dict["product_stage"] = unidecode(sfdc_dict["product_stage"])
+            sfdc_dict["product_stage"] = unidecode(sfdc_dict["product_stage"]) if isinstance(sfdc_dict["product_stage"],unicode) else sfdc_dict["product_stage"]
             product_data.append(sfdc_dict)
         return product_data
 
@@ -126,7 +211,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         correct_projections_name = ""
         product_name_mapped = [d['projection'] for d in self.sfdc_mapped_to_projection if d['sfdc_product_name'].lower()==sfdc_product_name.lower()]
         if product_name_mapped:
-            correct_projections_name = unidecode(product_name_mapped[0])
+            correct_projections_name = unidecode(product_name_mapped[0]) if isinstance(product_name_mapped[0],unicode) else product_name_mapped[0]
         # if not correct_projections_name: print "sfdc_product_name PROJECT NOT PRESENT :",sfdc_product_name
         return correct_projections_name
 
@@ -150,23 +235,23 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                 product_dict["sfdc_product_name"] = list(set(product_dict["sfdc_product_name"]))
                 correct_projection_data.append(product_dict)
         return correct_projection_data
-    
+
     def get_region_mapped_products(self,region_dict,correct_projections_names):
         products = []
         products_ = []
         for product_dict in region_dict["product_list"]:
             if product_dict["sfdc_product_name"] and product_dict["sfdc_product_name"] != None:
                 temp_product_dict = {}
-                temp_product_dict["sfdc_product_name"] = unidecode(product_dict["sfdc_product_name"])
+                temp_product_dict["sfdc_product_name"] = unidecode(product_dict["sfdc_product_name"]) if isinstance(product_dict["sfdc_product_name"],unicode) else product_dict["sfdc_product_name"]
                 temp_product_dict["sfdc_product_data"] = self.modify_product_data(product_dict)
                 temp_product_dict["correct_projection_name"] = self.get_correct_projections_name(temp_product_dict["sfdc_product_name"])
                 if temp_product_dict["correct_projection_name"] and temp_product_dict["correct_projection_name"] not in correct_projections_names:
                     correct_projections_names.append(temp_product_dict["correct_projection_name"])
-                temp_product_dict["stages"] = [unidecode(stage) for stage in product_dict["sfdc_product_stages"]]
+                temp_product_dict["stages"] = [unidecode(stage) if isinstance(stage,unicode) else stage for stage in product_dict["sfdc_product_stages"]]
                 products_.append(temp_product_dict)
         products = self.merge_products_on_correct_projection_name(products_)
         return products
-    
+
     def get_stage_and_rating(self,stages,client):
         mapped_stages = []
         selected_stage = ""
@@ -181,7 +266,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             selected_stage = "Ignore"
             rating = 4
         return selected_stage, rating
-    
+
     def get_projection_score(self, correct_projection_name, projection_products):
         projection_score = 0
         fy_20 = 0
@@ -191,7 +276,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                     fy_20 =  each["total_fy20"]
                     break
         return projection_score,fy_20
-    
+
     def sort_intent_status(self,intent_status_list):
         intent_status = 'Unestablished'
         re_priority_intent= [
@@ -211,7 +296,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             if intent_status_: intent_status =  intent_status_[0]
         except Exception: print traceback.format_exc()
         return intent_status
-    
+
     def get_segment_to_pick(self,icp_account):
         segment = ""
         if icp_account:
@@ -224,7 +309,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             elif icp_account['segment'].lower() in ["service provider"] and icp_account['execution_type'].upper() in ['RULE BASED FITMENT CALCULATION']:
                 segment = "SP- Non Telco"
         return segment
-    
+
     def get_icp_fitment_score(self,sfdc_product_name_list,correct_projection_name,account_data):
         sfdc_product_name_dicts = []
         sfdc_product_name_list_not_mapped = []
@@ -283,7 +368,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         if product_rating_list:final_icp_rating = max(product_rating_list)
         intent_status = self.sort_intent_status(product_intent_status)
         return final_icp_rating,intent_status
-    
+
     def get_product_dict(self,each_correct_proj,account_data,projection_products,client):
         prod_dict = OrderedDict()
         prod_dict["sfdc_product_name"] = each_correct_proj.get("sfdc_product_name",[])
@@ -329,7 +414,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                         region_product_dict["products"].append(prod_dict)
                 if region_product_dict["products"]: new_products.append(region_product_dict)
         return new_products
-    
+
     def get_totalFY(self,list_dicts,instant = {}):
         region_filters = [d.strip().lower() for d in instant.get("filters",{}).get("Region",[])]
         product_filters = [d.strip().lower() for d in instant.get("filters",{}).get("Product",[])]
@@ -344,7 +429,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         except Exception:
             print (traceback.format_exc())
         return total_fy
-    
+
     def calculateMarketingDependenceData(self,account_data,instant):
         region_name,product_name = [],[]
         company_data =  {
@@ -385,7 +470,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         for region_dict in account_data["sfdc_products_data"]:
             correct_projections_names = []
             region_product_dict = self.get_mapped_region_product_dict(account_data)
-            region_product_dict["opp_owner_region"] = unidecode(region_dict["opp_owner_region"])
+            region_product_dict["opp_owner_region"] = unidecode(region_dict["opp_owner_region"]) if isinstance(region_dict["opp_owner_region"],unicode) else region_dict["opp_owner_region"]
             projection_products = self.get_region_projection_products(region_product_dict["opp_owner_region"],account_data["projection_products"])
             if region_product_dict["opp_owner_region"] not in mapped_projections_regions:
                 mapped_projections_regions.append(region_product_dict["opp_owner_region"])
@@ -399,3 +484,150 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             if region_product_dict["products"]: account_data["projection_sfdc_data"].append(region_product_dict)
         missed_region_products = self.get_projections_region_not_present_in_sfdc(mapped_projections_regions,account_data,client)
         if missed_region_products: account_data["projection_sfdc_data"].extend(missed_region_products)
+
+    def get_qtr_series_combination(self,qtr_series):
+        qtr_series_comb = []
+        for index , each_qtr_series in enumerate(qtr_series):
+            if index == 0 : qtr_series_comb.append([each_qtr_series])
+            else:
+                qtr_series_comb_temp = []
+                for i in range(index + 1):
+                    qtr_series_comb_temp.append(qtr_series[i])
+                qtr_series_comb.append(qtr_series_comb_temp)
+        return qtr_series_comb
+
+    def get_account_health(self, account_data):
+        account_health_data = []
+        temp_account_health_data = []
+        for each_data in account_data["projection_sfdc_data"]:
+            for product in each_data["products"]:
+                temp_dict = OrderedDict()
+                # temp_dict["Region"] = each_data["opp_owner_region"]
+                temp_dict["Projection Name"] = product["correct_projection_name"]
+                temp_dict["Opportunity Stage"] = product["selected_stage"] if product["selected_stage"] != "Ignore" else "Not Attempted"
+                temp_dict["rating"] = product["sfdc_score"]
+                temp_account_health_data.append(temp_dict)
+        df_group = pd.DataFrame(temp_account_health_data).fillna("").groupby(["Projection Name"])
+        for each_data in [sorted(group.to_dict(orient = "records"),key = lambda x:x["rating"])[0] for name,group in df_group]:
+            del each_data["rating"]
+            account_health_data.append(each_data)
+        return account_health_data
+
+    def getAccountCategory(self,account_data):
+        category,insight = [], []
+        x = float(account_data["x"])
+        y = float(account_data["y"])
+        if (x >= 2.0 and x <= 8.0) and (y >= 1.6 and y <= 2.8):
+            category.extend(["Regional marketing","GSE"])
+            insight.extend([self.category_insight["Regional marketing"],self.category_insight["GSE"]])
+        if (x >= 7.0 and x <= 10.0) and (y >= 2.0):
+            category.append("ABM")
+            insight.append(self.category_insight["ABM"])
+        if (x > 9.0) and (y >= 2.5):
+            category.append("Insights")
+            insight.append(self.category_insight["Insights"])
+        return category,insight
+
+    def additional_filters(self, instant, md_data, client):
+        result = []
+        categorys = []
+        category_filter = instant.get('filters',{}).get('Category',[])
+        if category_filter: md_data['top_accounts'] = filter(lambda a:  bool(set(category_filter).intersection(set(a["account_category"]))),md_data['top_accounts'])
+        map(lambda a : categorys.extend(a["account_category"]),md_data['top_accounts'])
+        if categorys: md_data["filters"]["Category"] = list(set(categorys))
+
+    def getTopAccountData(self,record):
+        temp = {}
+        temp['tooltip'] = OrderedDict()
+        temp['label'] = record['group_level_account_name']
+        temp['x'] = record['marketing_dependence_calculation']['no_of_4']
+        temp['y'] = round(record['marketing_dependence_calculation']['marketing_dependence_index'], 4)
+        temp['r'] = round((record['marketing_dependence_calculation']['radius'] if record['marketing_dependence_calculation']['radius'] and record['marketing_dependence_calculation']['radius'] > 1.5 else 1.5) * 2, 4)
+        temp["account_category"],insight = self.getAccountCategory(temp)
+        temp['tooltip']['Account Name'] = record['group_level_account_name']
+        temp['tooltip']['No of "Not-Attempted" Opportunities'] = record['marketing_dependence_calculation']['no_of_4']
+        temp['tooltip']['Marketing Dependency Index'] = round(record['marketing_dependence_calculation']['marketing_dependence_index'], 4)
+        temp["tooltip"]["Projection Value ($M)"] = round(record['marketing_dependence_calculation']['radius']*2, 4)
+        temp["tooltip"]["Intent Focus"] = record['marketing_dependence_calculation']['intent_status']
+        temp["tooltip"]["Health of the Account"] = {
+                "heading": "View Health of the Account",
+                "health_data": {
+                    "health_data" : self.get_account_health(record),
+                    "campaign_data" : record["marketing_touch_data"],
+                    "insight" : insight
+                }
+            }
+        temp["tooltip"]["account_details"] = {
+            "heading": "Do you want to know more?",
+            "accounts": [{"sfdc_id" : account["sfdc_id"], "sfdc_name" : account["sfdc_name"] , "link" : "/ui/propensity/#/company-info/" + account["sfdc_id"]} for account in record["accounts"]]
+        }
+        if record.get("play_qtr_series"):
+            temp["play_qtr_series"] = record["play_qtr_series"]
+        return temp
+
+    def generate_dependency_index_and_account_mapping_data(self,top_accounts_data):
+        marketing_dependency_index = []
+        account_mapping = []
+        for e_md_data in top_accounts_data:
+            temp_mdi_data = OrderedDict()
+            temp_mdi_data["Account Name"] = e_md_data['tooltip']["Account Name"]
+            temp_mdi_data['No of "Not-Attempted" Opportunities'] = e_md_data['tooltip']['No of "Not-Attempted" Opportunities']
+            temp_mdi_data["Projection Value ($M)"] = e_md_data['tooltip']["Projection Value ($M)"]
+            temp_mdi_data["Marketing Dependency Index"] = e_md_data['tooltip']["Marketing Dependency Index"]
+            for each_account in e_md_data["tooltip"]["account_details"]["accounts"]:
+                temp_am = OrderedDict()
+                temp_am['Group Level Account Name'] = e_md_data['tooltip']["Account Name"]
+                temp_am['Account Id'] = each_account['sfdc_id']
+                temp_am['Account Name'] = each_account['sfdc_name']
+                account_mapping.append(temp_am)
+            marketing_dependency_index.append(temp_mdi_data)
+        return marketing_dependency_index,account_mapping
+
+    def generate_marketing_dependency_sheet(self, instant,marketing_dependency_data):
+        marketing_dependency_data["sheet_path"] = ""
+        try:
+            sheet_path = "marketing_dependence/output/" + str(instant["socket_id"]) + "_" + str(instant["userId"]) + "_" +str(int(time.time()*1000)) + ".xlsx"
+            marketing_dependency_index,account_mapping = self.generate_dependency_index_and_account_mapping_data(marketing_dependency_data["top_accounts"])
+            applied_filters = OrderedDict()
+            if instant["filters"].get("Account Name",[]):
+                applied_filters["Account Name"] = instant["filters"].get("Account Name",[])
+            if instant["filters"].get("Region",[]):
+                applied_filters["Region"] = instant["filters"].get("Region",[])
+            if instant["filters"].get("Product",[]):
+                applied_filters["Product"] = instant["filters"].get("Product",[])
+            applied_filters["Date Range"] = [str(marketing_dependency_data["Date"][0]) +" - "+ str(marketing_dependency_data["Date"][1])]
+            with pd.ExcelWriter("web/" + sheet_path) as writer:
+               if marketing_dependency_index : pd.DataFrame(marketing_dependency_index).fillna("").to_excel(writer,sheet_name = "Top Accounts Data",index = False)
+               if account_mapping : pd.DataFrame(account_mapping).fillna("").to_excel(writer,sheet_name = "Account Mapping",index = False)
+               if applied_filters : pd.DataFrame.from_dict(applied_filters, orient='index').transpose().fillna("").to_excel(writer,sheet_name = "Applied Filters",index = False)
+            marketing_dependency_data["sheet_path"] = "../../" + sheet_path  ##VERY IMPORTANT
+        except Exception:
+            print traceback.format_exc()
+
+    def managePlayData(self,marketing_dependency_play_data):
+        marketing_dependency_play_data_ = []
+        for index_play , each_play in enumerate(marketing_dependency_play_data):
+            for index,each_marketing_dependency_play_data_ in enumerate(marketing_dependency_play_data_):
+                if each_play["play_qtr_range"] == each_marketing_dependency_play_data_["play_qtr_range"]:
+                    marketing_dependency_play_data_[index]["marketing_dependence"].append(each_play["marketing_dependence"])
+                    break
+            else:
+                marketing_dependency_play_data_.append({
+                    "play_qtr_range" : each_play["play_qtr_range"],
+                    "play_qtr_series" : each_play["play_qtr_series"],
+                    "index" : each_play["index"],
+                    "marketing_dependence" : [each_play["marketing_dependence"]]
+                })
+        return marketing_dependency_play_data_
+
+    def mergePlayData(self,top_accounts_data):
+        for index_play , each_play in enumerate(top_accounts_data["marketing_dependence_play"]):
+            for sub_index_play , sub_each_play in enumerate(each_play["marketing_dependence"]):
+                for index,each in enumerate(top_accounts_data["marketing_dependence"]):
+                    if sub_each_play["group_level_account_name"] == each["group_level_account_name"]:
+                        top_accounts_data["marketing_dependence_play"][index_play]["marketing_dependence"][sub_index_play]["accounts"] = each["accounts"]
+                        top_accounts_data["marketing_dependence_play"][index_play]["marketing_dependence"][sub_index_play]["projection_sfdc_data"] = each["projection_sfdc_data"]
+                        top_accounts_data["marketing_dependence_play"][index_play]["marketing_dependence"][sub_index_play]["projection_products"] = each["projection_products"]
+                        top_accounts_data["marketing_dependence_play"][index_play]["marketing_dependence"][sub_index_play]["marketing_touch_data"] = each["marketing_touch_data"]
+                        break
+        return top_accounts_data

@@ -1,5 +1,6 @@
-import tweepy
-import json,traceback,re,string
+import re
+import string
+import traceback
 import pandas as pd
 
 class KeywordClassifier(object):
@@ -18,14 +19,11 @@ class KeywordClassifier(object):
             self.translation_table = string.maketrans(self.special_char, ' ' * len(self.special_char))
             category = ['Network','Cloud & Hosting','UCC','Security','Mobility','Digital','Media']
             xls = pd.ExcelFile('./propensity/competition_view/competition_view_data.xlsx')
-            xl_file = xls.parse('keywords')
-            xl_file = xl_file.fillna('')
-            xl_file = self.removeEmptyRowSColumns(xl_file)
-            df = xl_file[['Intent Topics', 'Unnamed: 1', 'Unnamed: 2', 'Unnamed: 3','Unnamed: 4', 'Unnamed: 5', 'Unnamed: 6', 'Unnamed: 7','Unnamed: 8']]
-            df.columns = list(df.iloc[0].values)
-            df = df.iloc[1:]
+            df = xls.parse('keywords', skiprows=1)
+            df = df.fillna('')
+            df = self.removeEmptyRowSColumns(df)
             column = list(df.columns.values)
-            self.keyword_dict = {each :list(set(list(filter(None,list(df[each].values)))))+[each] for each in column if each in category}
+            self.keyword_dict = {each:list(set(list(filter(None,list(df[each].values)))))+[each] for each in column if each in category}
         except Exception as e:
             print "Error in initialize:\n", traceback.format_exc(), e
             self.keyword_dict={}

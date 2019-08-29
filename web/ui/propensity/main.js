@@ -60,8 +60,6 @@ var map = {
 	"./dv.js": "./node_modules/moment/locale/dv.js",
 	"./el": "./node_modules/moment/locale/el.js",
 	"./el.js": "./node_modules/moment/locale/el.js",
-	"./en-SG": "./node_modules/moment/locale/en-SG.js",
-	"./en-SG.js": "./node_modules/moment/locale/en-SG.js",
 	"./en-au": "./node_modules/moment/locale/en-au.js",
 	"./en-au.js": "./node_modules/moment/locale/en-au.js",
 	"./en-ca": "./node_modules/moment/locale/en-ca.js",
@@ -100,8 +98,6 @@ var map = {
 	"./fr.js": "./node_modules/moment/locale/fr.js",
 	"./fy": "./node_modules/moment/locale/fy.js",
 	"./fy.js": "./node_modules/moment/locale/fy.js",
-	"./ga": "./node_modules/moment/locale/ga.js",
-	"./ga.js": "./node_modules/moment/locale/ga.js",
 	"./gd": "./node_modules/moment/locale/gd.js",
 	"./gd.js": "./node_modules/moment/locale/gd.js",
 	"./gl": "./node_modules/moment/locale/gl.js",
@@ -125,8 +121,6 @@ var map = {
 	"./is": "./node_modules/moment/locale/is.js",
 	"./is.js": "./node_modules/moment/locale/is.js",
 	"./it": "./node_modules/moment/locale/it.js",
-	"./it-ch": "./node_modules/moment/locale/it-ch.js",
-	"./it-ch.js": "./node_modules/moment/locale/it-ch.js",
 	"./it.js": "./node_modules/moment/locale/it.js",
 	"./ja": "./node_modules/moment/locale/ja.js",
 	"./ja.js": "./node_modules/moment/locale/ja.js",
@@ -142,8 +136,6 @@ var map = {
 	"./kn.js": "./node_modules/moment/locale/kn.js",
 	"./ko": "./node_modules/moment/locale/ko.js",
 	"./ko.js": "./node_modules/moment/locale/ko.js",
-	"./ku": "./node_modules/moment/locale/ku.js",
-	"./ku.js": "./node_modules/moment/locale/ku.js",
 	"./ky": "./node_modules/moment/locale/ky.js",
 	"./ky.js": "./node_modules/moment/locale/ky.js",
 	"./lb": "./node_modules/moment/locale/lb.js",
@@ -1023,15 +1015,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./twitter/twitter.module */ "./src/app/twitter/twitter.module.ts");
 /* harmony import */ var _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./marketing-dependency/marketing-dependency.module */ "./src/app/marketing-dependency/marketing-dependency.module.ts");
 /* harmony import */ var _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./export-contacts/export-contacts.module */ "./src/app/export-contacts/export-contacts.module.ts");
-/* harmony import */ var _track_performance_track_performance_module__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./track-performance/track-performance.module */ "./src/app/track-performance/track-performance.module.ts");
-/* harmony import */ var _campaign_analyzer_campaign_analyzer_module__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ./campaign-analyzer/campaign-analyzer.module */ "./src/app/campaign-analyzer/campaign-analyzer.module.ts");
+/* harmony import */ var _campaign_analyzer_campaign_analyzer_module__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./campaign-analyzer/campaign-analyzer.module */ "./src/app/campaign-analyzer/campaign-analyzer.module.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
-
 
 
 
@@ -1082,8 +1072,7 @@ var AppModule = /** @class */ (function () {
                 _twitter_twitter_module__WEBPACK_IMPORTED_MODULE_18__["TwitterModule"],
                 _marketing_dependency_marketing_dependency_module__WEBPACK_IMPORTED_MODULE_19__["MarketingDependencyModule"],
                 _export_contacts_export_contacts_module__WEBPACK_IMPORTED_MODULE_20__["ExportContactsModule"],
-                _track_performance_track_performance_module__WEBPACK_IMPORTED_MODULE_21__["TrackPerformanceModule"],
-                _campaign_analyzer_campaign_analyzer_module__WEBPACK_IMPORTED_MODULE_22__["CampaignAnalyzerModule"]
+                _campaign_analyzer_campaign_analyzer_module__WEBPACK_IMPORTED_MODULE_21__["CampaignAnalyzerModule"]
             ],
             providers: [],
             bootstrap: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"]]
@@ -2732,7 +2721,7 @@ module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doublin
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "WeeklyChartComponent", function() { return WeeklyChartComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
@@ -6794,7 +6783,7 @@ module.exports = "<div class=\"comanyinfo-section w-100\" style=\"margin-top: 50
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MarketingDependencyComponent", function() { return MarketingDependencyComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _services_marketing_dependency_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/marketing-dependency.service */ "./src/app/marketing-dependency/services/marketing-dependency.service.ts");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
@@ -7932,7 +7921,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shared_services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../shared/services/modal-service/modal.service */ "./src/app/shared/services/modal-service/modal.service.ts");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_6__);
-/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/dist/Chart.js");
+/* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! chart.js */ "./node_modules/chart.js/src/chart.js");
 /* harmony import */ var chart_js__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(chart_js__WEBPACK_IMPORTED_MODULE_7__);
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -9050,6 +9039,7 @@ var MarketingViewComponent = /** @class */ (function () {
     };
     //click on next button
     MarketingViewComponent.prototype.goNext = function () {
+        this.common.currentCampaignId = this.campaignId;
         this.showMarketingLoader = true;
         this.showTacticLoader = true;
         this.showTableLoader = true;
@@ -10958,7 +10948,7 @@ var PropensityChartComponent = /** @class */ (function () {
         event.preventDefault();
         if (this.chartFlag == "marketing_view" && (event.target.className == "count-text" || event.target.className == "count-number")) {
             this.checkRatingArr = [];
-            this.marketingService.sendInit({ "accounts_view": [{ "icp_rating": icp_rating, "engagment_rating": engagement_rating }], "offset": 0, "table_view": true });
+            this.marketingService.sendInit({ "accounts_view": [{ "icp_rating": icp_rating, "engagment_rating": engagement_rating }], "offset": 0, "table_view": true, "asmi_campaign_id": this.common.currentCampaignId });
             this.common.accountsTableLoader = true;
             if (this.getMarketingSubscription) {
                 this.getMarketingSubscription.unsubscribe();
@@ -14269,6 +14259,7 @@ var CommonServiceService = /** @class */ (function () {
         this.accountsTableLoader = false;
         this.selectedMatrixValue = [];
         this.subscriptions = [];
+        this.currentCampaignId = "";
         // changing value for loader
         this.type = new rxjs__WEBPACK_IMPORTED_MODULE_1__["BehaviorSubject"](false);
         this.currentType = this.type.asObservable();
@@ -14689,7 +14680,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var ngx_typeahead__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ngx-typeahead */ "./node_modules/ngx-typeahead/esm5/ngx-typeahead.js");
 /* harmony import */ var _ng_select_ng_select__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @ng-select/ng-select */ "./node_modules/@ng-select/ng-select/fesm5/ng-select.js");
 /* harmony import */ var _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./components/pdfviewer/pdf-viewer.component */ "./src/app/shared/components/pdfviewer/pdf-viewer.component.ts");
-/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/fesm5/ng2-pdf-viewer.js");
+/* harmony import */ var ng2_pdf_viewer__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ng2-pdf-viewer */ "./node_modules/ng2-pdf-viewer/ng2-pdf-viewer.es5.js");
 /* harmony import */ var _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../company-details/components/ict/ict.component */ "./src/app/company-details/components/ict/ict.component.ts");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ng2-charts/ng2-charts */ "./node_modules/ng2-charts/ng2-charts.js");
 /* harmony import */ var ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22___default = /*#__PURE__*/__webpack_require__.n(ng2_charts_ng2_charts__WEBPACK_IMPORTED_MODULE_22__);
@@ -14776,190 +14767,6 @@ var SharedModule = /** @class */ (function () {
         })
     ], SharedModule);
     return SharedModule;
-}());
-
-
-
-/***/ }),
-
-/***/ "./src/app/track-performance/components/track-performance/track-performance.component.css":
-/*!************************************************************************************************!*\
-  !*** ./src/app/track-performance/components/track-performance/track-performance.component.css ***!
-  \************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports) {
-
-module.exports = "/* On mouse-over, add a grey background color */\n.filter-label:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n/* When the checkbox is checked, add a blue background */\n.filter-label input:checked ~ .checkmark {\n  background-color: #32b768;\n}\n/* Create the checkmark/indicator (hidden when not checked) */\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n/* Show the checkmark when checked */\n.filter-label input:checked ~ .checkmark:after {\n  display: block;\n}\n/* Style the checkmark/indicator */\n.filter-label .checkmark:after {\n  left: 5px;\n  top: 1px;\n  width: 5px;\n  height: 10px;\n  border: solid white;\n  border-width: 0 2px 2px 0;\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n}\n.export-contacts{\n  margin-top: 0px !important;\n}\n.radio-section{\n  margin-bottom: 0px;\n  width: 50%;\n}\n.marketing-view-select>p {\n    height: 30px;\n}\n.twitter-form-input{\n  border: 0!important;\n  border-bottom: 1px solid #c7c7c7 !important;\n  width: 40%;\n  background-color: transparent;\n  padding-bottom: 8px;\n  color: #fff;\n}\n.twitter-form-input::-webkit-input-placeholder{\n  color: #aba7b6;\n}\n.twitter-form-input:-ms-input-placeholder{\n  color: #aba7b6;\n}\n.twitter-form-input::-ms-input-placeholder{\n  color: #aba7b6;\n}\n.twitter-form-input::placeholder{\n  color: #aba7b6;\n}\nmat-datepicker-toggle.mat-datepicker-toggle{\n  width: 5%;\n  float: left;\n  margin-top: -11px;\n  margin-left: -28px;\n  color: #ffffff82 !important;\n}\nbutton.mat-icon-button{\n  color: #ffffff82 !important;\n  top: -13px !important;\n  left: -28px !important;\n}\n.input-div{\n  margin-bottom: 30px;\n}\n/********************checkbox********************/\n/* Hide the browser's default checkbox */\n/* The container */\n.container1 {\n  display: inline-block;\n  position: relative;\n  padding: 0 30px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n}\n/* Hide the browser's default checkbox */\n.container1 input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n/* Create a custom checkbox */\n.checkmark {\n  position: absolute;\n  top: 6px;\n  left: 0;\n  height: 15px;\n  width: 15px;\n  background-color: #eee;\n  border-radius: 50%;\n}\n/* On mouse-over, add a grey background color */\n.container1:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n/* When the checkbox is checked, add a blue background */\n.container1 input:checked ~ .checkmark {\n  background-color: #0e9853;\n}\n/* Create the checkmark/indicator (hidden when not checked) */\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n/* Show the checkmark when checked */\n.container1 input:checked ~ .checkmark:after {\n  display: block;\n}\n/* Style the checkmark/indicator */\n.container1 .checkmark:after {\n  left: 4px;\n  top: 4px;\n  width: 7px;\n  height: 7px;\n  border: solid white;\n  /* border-width: 0 3px 3px 0; */\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n  border-radius: 50%;\n  background-color: #fff;\n}\n"
-
-/***/ }),
-
-/***/ "./src/app/track-performance/components/track-performance/track-performance.component.html":
-/*!*************************************************************************************************!*\
-  !*** ./src/app/track-performance/components/track-performance/track-performance.component.html ***!
-  \*************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports) {
-
-module.exports = "<div class=\"comanyinfo-section w-100\"  [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\" style=\"overflow: hidden;\">\n\n        <!--------------------------------------yes/no div------------------------------------------------------------>\n        <div class=\"pull-left\" style=\"border: 1px solid #676464;border-radius: 5px;width: 100%;padding: 15px; align-items: center;margin-bottom: 15px;\">\n\n          <sui-accordion [closeOthers]=\"false\">\n            <sui-accordion-panel [isOpen]=\"true\">\n              <div title style=\"color: #fff;\">\n                  Do you want to track performance of this compaign ?\n              </div>\n              <div content>\n                <div class=\" pull-left radio-section\">\n\n                    <div class=\"W-100 color-fff-imp marketing-view-select\">\n\n                      <label class=\"container1\">Yes\n                        <input type=\"checkbox\" [(ngModel)]=\"checkedButton['track_performance']['yes']\" (change)=\"checkedRadio($event, 'track_performance', 'yes')\">\n                        <span class=\"checkmark\"></span>\n                      </label>\n\n                      <label class=\"container1\">No\n                        <input type=\"checkbox\" [(ngModel)]=\"checkedButton['track_performance']['no']\" (change)=\"checkedRadio($event, 'track_performance', 'no')\">\n                        <span class=\"checkmark\"></span>\n                      </label>\n                    </div>\n\n                </div>\n\n              </div>\n            </sui-accordion-panel>\n          </sui-accordion>\n        </div>\n        <!--------------------------------------yes/no div------------------------------------------------------------>\n\n        <!--------------------------------------tracking div------------------------------------------------------------>\n        <div class=\"pull-left\" style=\"border: 1px solid #676464;border-radius: 5px;width: 100%;padding: 15px; align-items: center;margin-bottom: 15px;\">\n\n          <sui-accordion [closeOthers]=\"false\">\n            <sui-accordion-panel [isOpen]=\"true\">\n              <div title style=\"color: #fff;\">\n                  Please fill the details to start tracking\n              </div>\n              <div content>\n\n                <div class=\"pull-left radio-section input-div\">\n                  <div class=\"W-100 color-fff-imp marketing-view-select\">\n                    <input matInput placeholder=\"Compaign Name\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" >\n                  </div>\n                </div>\n\n                <div class=\"pull-left radio-section input-div\">\n                  <div class=\"W-100 color-fff-imp marketing-view-select\">\n                    <input matInput placeholder=\"Compaign ID\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" >\n                  </div>\n                </div>\n\n                <div class=\"pull-left radio-section input-div\">\n\n                    <div class=\"W-100 color-fff-imp marketing-view-select\">\n                      <input matInput [matDatepicker]=\"fromPicker\" placeholder=\"Start Date\" class=\"twitter-form-input\" style=\"width:90%;float:left;\" readonly [(ngModel)]=\"fromDate\" [max]=\"toDate\">\n                      <mat-datepicker-toggle matSuffix [for]=\"fromPicker\"></mat-datepicker-toggle>\n                      <mat-datepicker #fromPicker></mat-datepicker>\n                    </div>\n\n                </div>\n\n                <div class=\"pull-left radio-section input-div\">\n                  <div class=\"W-100 color-fff-imp marketing-view-select\">\n                    <input matInput [matDatepicker]=\"toPicker\" placeholder=\"End Date\" class=\"twitter-form-input\" style=\"margin-left: 2%;width:90%;float:left\" readonly [(ngModel)]=\"toDate\" [max]=\"toDateMax\" [min]=\"fromDate\">\n                    <mat-datepicker-toggle matSuffix [for]=\"toPicker\"></mat-datepicker-toggle>\n                    <mat-datepicker #toPicker></mat-datepicker>\n                  </div>\n                </div>\n\n                <div class=\"pull-left\">\n                  <div class=\"ui button headCustomBtn pull-right export-contacts\" (click)=\"trackPerformance()\">Track Performance</div>\n                </div>\n\n              </div>\n            </sui-accordion-panel>\n          </sui-accordion>\n        </div>\n        <!--------------------------------------tracking div------------------------------------------------------------>\n\n\n\n      </div>\n    </div>\n\n  </div>\n</div>\n"
-
-/***/ }),
-
-/***/ "./src/app/track-performance/components/track-performance/track-performance.component.ts":
-/*!***********************************************************************************************!*\
-  !*** ./src/app/track-performance/components/track-performance/track-performance.component.ts ***!
-  \***********************************************************************************************/
-/*! exports provided: TrackPerformanceComponent */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TrackPerformanceComponent", function() { return TrackPerformanceComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var __metadata = (undefined && undefined.__metadata) || function (k, v) {
-    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
-};
-
-var TrackPerformanceComponent = /** @class */ (function () {
-    function TrackPerformanceComponent() {
-        this.checkedButton = {};
-    }
-    TrackPerformanceComponent.prototype.ngOnInit = function () {
-        this.checkedButton['track_performance'] = [];
-        this.checkedButton['track_performance']['yes'] = false;
-        this.checkedButton['track_performance']['no'] = false;
-        this.winHT = window.innerHeight;
-        this.winWT = window.innerWidth;
-        this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
-        if (this.winWT <= 768) {
-            this.headSpace = this.headerHt + 30;
-        }
-        else {
-            this.headSpace = this.headerHt;
-        }
-    };
-    TrackPerformanceComponent.prototype.checkedRadio = function (e, button, val) {
-        this.checkedButton[button]['yes'] = (val == 'yes') ? true : false;
-        this.checkedButton[button]['no'] = (val == 'no') ? true : false;
-    };
-    TrackPerformanceComponent = __decorate([
-        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
-            selector: 'app-track-performance',
-            template: __webpack_require__(/*! ./track-performance.component.html */ "./src/app/track-performance/components/track-performance/track-performance.component.html"),
-            styles: [__webpack_require__(/*! ./track-performance.component.css */ "./src/app/track-performance/components/track-performance/track-performance.component.css")]
-        }),
-        __metadata("design:paramtypes", [])
-    ], TrackPerformanceComponent);
-    return TrackPerformanceComponent;
-}());
-
-
-
-/***/ }),
-
-/***/ "./src/app/track-performance/track-performance-routing.module.ts":
-/*!***********************************************************************!*\
-  !*** ./src/app/track-performance/track-performance-routing.module.ts ***!
-  \***********************************************************************/
-/*! exports provided: TrackPerformanceRoutingModule */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TrackPerformanceRoutingModule", function() { return TrackPerformanceRoutingModule; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
-/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
-/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
-/* harmony import */ var _components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/track-performance/track-performance.component */ "./src/app/track-performance/components/track-performance/track-performance.component.ts");
-var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-
-
-
-
-
-var routes = [
-    { path: "track-performance", component: _components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_4__["TrackPerformanceComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_3__["AuthGuard"]] }
-];
-var TrackPerformanceRoutingModule = /** @class */ (function () {
-    function TrackPerformanceRoutingModule() {
-    }
-    TrackPerformanceRoutingModule = __decorate([
-        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
-            imports: [
-                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
-                _angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"].forRoot(routes, { useHash: true })
-            ],
-            exports: [_angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"]],
-            declarations: []
-        })
-    ], TrackPerformanceRoutingModule);
-    return TrackPerformanceRoutingModule;
-}());
-
-
-
-/***/ }),
-
-/***/ "./src/app/track-performance/track-performance.module.ts":
-/*!***************************************************************!*\
-  !*** ./src/app/track-performance/track-performance.module.ts ***!
-  \***************************************************************/
-/*! exports provided: TrackPerformanceModule */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TrackPerformanceModule", function() { return TrackPerformanceModule; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
-/* harmony import */ var _track_performance_routing_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./track-performance-routing.module */ "./src/app/track-performance/track-performance-routing.module.ts");
-/* harmony import */ var _components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/track-performance/track-performance.component */ "./src/app/track-performance/components/track-performance/track-performance.component.ts");
-/* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
-/* harmony import */ var _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/material/datepicker */ "./node_modules/@angular/material/esm5/datepicker.es5.js");
-/* harmony import */ var _angular_material_input__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/input */ "./node_modules/@angular/material/esm5/input.es5.js");
-/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
-var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-
-
-
-
-
-
-
-
-var TrackPerformanceModule = /** @class */ (function () {
-    function TrackPerformanceModule() {
-    }
-    TrackPerformanceModule = __decorate([
-        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
-            imports: [
-                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
-                _track_performance_routing_module__WEBPACK_IMPORTED_MODULE_2__["TrackPerformanceRoutingModule"],
-                ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_4__["SuiModule"],
-                _angular_material_datepicker__WEBPACK_IMPORTED_MODULE_5__["MatDatepickerModule"],
-                _angular_material_input__WEBPACK_IMPORTED_MODULE_6__["MatInputModule"],
-                _angular_forms__WEBPACK_IMPORTED_MODULE_7__["FormsModule"]
-            ],
-            declarations: [_components_track_performance_track_performance_component__WEBPACK_IMPORTED_MODULE_3__["TrackPerformanceComponent"]]
-        })
-    ], TrackPerformanceModule);
-    return TrackPerformanceModule;
 }());
 
 
@@ -15810,7 +15617,7 @@ var environment = {
     // ws_url: "http://115.110.89.110:8054" // tata production path
     ws_url: "https://tatastaging.lightinfosys.com" // staging path
     // ws_url: "http://192.168.1.186:8054" // shashank path
-    // ws_url: "http://192.168.1.147:8054" // vir path
+    // ws_url: "http://192.168.1.147:8054" // vir path 
     // ws_url: "http://localhost:8054"
 };
 /*
@@ -15857,7 +15664,7 @@ Object(_angular_platform_browser_dynamic__WEBPACK_IMPORTED_MODULE_1__["platformB
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/light1/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
+module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui_propensity/src/main.ts */"./src/main.ts");
 
 
 /***/ }),

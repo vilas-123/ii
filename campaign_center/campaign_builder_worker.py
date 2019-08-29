@@ -1197,10 +1197,15 @@ class CampaignBuilder(object):
         tactic_dist = {}
         insight = ""
         try:
-            accounts_list = self.accountsView(key_to_save, box_values)
+            if not json_data.get("back", False):
+                accounts_list = self.accountsView(key_to_save, box_values)
+                account_mapping_dict = self.get_account_mapping_dict(accounts_list)
+            else:
+                mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
+                account_mapping_dict = mongo_doc.get("accounts",{}) if mongo_doc else {}
 
             campaign_categories = self.sfcampaigns_collection.distinct("Campain_Category__c")
-            account_mapping_dict = self.get_account_mapping_dict(accounts_list)
+
             match_condition = {
                 "$or":[
                     {"Account Name":{"$in":account_mapping_dict.values()}},
@@ -1257,7 +1262,10 @@ class CampaignBuilder(object):
                     tactic_data.setdefault("insights",[]).append(insight)
             tactic_data["filter_section"] = self.get_filter_section_keys(section, 0)
             tactic_data["tactics_view"] = tactic_dist
-            tactic_data["count_dist"] = self.get_count_dist(accounts_list)
+            tactic_data["count_dist"] = {
+                "accounts": len(account_mapping_dict.keys()),
+                "contacts": self.get_contacts_count(account_mapping_dict.values())
+                }
             tactic_data["filters"] = {"tactic":filter(None,campaign_categories)}
 
             mongo_doc = self.campaigns_metadata.find_one(identifier_dict)

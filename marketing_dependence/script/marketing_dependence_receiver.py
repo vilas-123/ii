@@ -141,7 +141,7 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
         self.mergePlayData(top_accounts_data)
         md_data["top_accounts_play"] = self.multiprocessing_interface(instant,top_accounts_data["marketing_dependence_play"],"set_top_accounts_data",additional_data= {"operation" :"marketing_dependence_play"})
         self.additional_filters(instant,md_data,client,"marketing_dependence_play")
-        md_data["top_accounts_play"] = sorted(md_data["top_accounts_play"],key = lambda x: x['index'])
+        self.sort_play_data(md_data)
         print json.dumps(md_data)
         self.fmtEmits(instant,md_data,"marketing_dependency_data_to_play")
         self.disconnectMongoConnection(client)

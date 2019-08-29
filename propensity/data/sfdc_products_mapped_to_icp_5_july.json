@@ -1182,5 +1182,19 @@
 		"SFDC Product Name": "Managed Security Services",
 		"MES": "",
 		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "DDOS",
+		"Enterprise": "",
+		"SFDC Product Name": "Managed Security Services",
+		"MES": "",
+		"SP- Non Telco": ""
+	},
+	{
+		"SP -Telco": "DDOS",
+		"Enterprise": "",
+		"SFDC Product Name": "MSS",
+		"MES": "",
+		"SP- Non Telco": ""
 	}
 ]

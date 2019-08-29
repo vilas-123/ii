@@ -15,7 +15,7 @@ import * as moment from 'moment';
   styleUrls: ['./marketing-dependency.component.css']
 })
 export class MarketingDependencyComponent implements OnInit,OnDestroy {
-
+  starpath: any;
   headSpace: number;
   headerHt: number;
   winHT: number;
@@ -24,8 +24,10 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
   dynamicColosrArr:any[] = [];
   datasets = [];
   legendsArr = [];
+  quarterRange = [];
 
   getChartDataSubscription : Subscription;
+  getPlayDataSubscription : Subscription;
   showLoader = true;
 
   filterList: any = [];
@@ -52,63 +54,26 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
   healthDataHeadings = [];
   healthData = {};
+  insightsArr = [];
+  campaignArr = [];
+  playingBubblesData = [];
+  coOrdinateValues =  <any>{};
 
   newMinValue = "";
   newMaxValue = "";
-  dateRange: Date[] = this.createDateRange();
-  // minValue: number = this.dateRange[0].getTime();
-  // maxValue: number = this.dateRange[2].getTime();
 
   minValue: number;
   maxValue: number;
 
   options: Options = {
-    stepsArray: this.dateRange.map((date: Date) => {
-      return { value: date.getTime() };
-    }),
-    translate: (value: number, label: LabelType): string => {
-      return moment(new Date(value)).format('Do MMMM YYYY');
-    },
-    // showTicks: true,
-    // ticksTooltip: (v: number): string => {
-    //   return moment(new Date(v)).format('Do MMMM YYYY');
-    // }
+    floor: 1,
+    ceil: 10,
   };
-
-  // createDateRange(): Date[] {
-  //   const dates: Date[] = [];
-  //   for (let i: number = 1; i <= 31; i++) {
-  //     dates.push(new Date(2018, 5, i));
-  //   }
-  //   return dates;
-  // }
-
-  createDateRange(data = []): Date[] {
-    const dates: Date[] = [];
-    if(data.length){
-        let start = new Date(data[0]);
-        let end = new Date(data[1]);
-        // const dates: Date[] = [];
-        let dt = new Date(start);
-      while (dt <= end) {
-        dates.push(new Date(dt));
-        dt.setDate(dt.getDate() + 1);
-      }
-    } else {
-      for (let i: number = 1; i <= 31; i++) {
-        dates.push(new Date(2018, 5, i));
-      }
-    }
-
-
-  return dates;
-
-
-  }
 
   constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router, private modalService: ModalService) { }
 
   ngOnInit() {
+    this.starpath = 'assets/images/star-icon.png';
     this.filtericon = 'assets/images/filter-icon.svg';
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -399,11 +364,13 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
   }
 
   //get chartData
-  getChartData(flag = true){
+  getChartData(playRequest = false){
 
     this.tooltipData = {};
     this.healthDataHeadings = [];
     this.healthData = {};
+    this.insightsArr = [];
+    this.campaignArr = [];
     this.showLinkMsg = false;
     this.showHealthMsg = false;
     this.heading = "";
@@ -413,19 +380,22 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
     this.showPopup = false;
     this.showHealthPopup = false;
     this.exportLoaderText = "";
+
+    let requestType = (playRequest) ? "marketing_dependency_data_to_play" : "get_marketing_dependence_data";
+
     if(this.newMinValue && this.newMaxValue){
 
       let dateArr = [];
       dateArr[0] = this.newMinValue;
       dateArr[1] = this.newMaxValue;
 
-      this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters, 'Date': dateArr});
+      this.marketingDependencyService.sendDataRequest({"request_type":requestType, "filters": this.selectedFilters, 'Date': dateArr, 'Play': playRequest});
 
       this.newMinValue = "";
       this.newMaxValue = "";
 
     } else {
-      this.marketingDependencyService.sendDataRequest({"request_type":"get_marketing_dependence_data", "filters": this.selectedFilters});
+      this.marketingDependencyService.sendDataRequest({"request_type":requestType, "filters": this.selectedFilters, 'Play': playRequest});
     }
 
 
@@ -453,120 +423,47 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
         //create date range filter
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.Date) && this.newMinValue == "" && this.newMaxValue == ""){
-          this.dateRange = this.createDateRange(msg.dependency_data.DateRange);
-          this.minValue = new Date(msg.dependency_data.Date[0]).getTime();
-          this.maxValue = new Date(msg.dependency_data.Date[1]).getTime();
+
+          this.quarterRange = (!this.common.isEmpty(msg.dependency_data.QuarterRange)) ? msg.dependency_data.QuarterRange : [];
+
+          if(!this.common.isEmpty(msg.dependency_data.Quarter)){
+            this.minValue = (msg.dependency_data.Quarter[0]) ? this.quarterRange.indexOf(msg.dependency_data.Quarter[0]) : 0;
+            this.maxValue = (msg.dependency_data.Quarter[1]) ? this.quarterRange.indexOf(msg.dependency_data.Quarter[1]) : this.quarterRange.length;
+          }
 
           this.options = {
-            stepsArray: this.dateRange.map((date: Date) => {
-              return { value: date.getTime() };
-            }),
-            translate: (value: number, label: LabelType): string => {
-              return moment(new Date(value)).format('Do MMMM YYYY');
-            },
-            // showTicks: true,
-            // ticksTooltip: (v: number): string => {
-            //   return moment(new Date(v)).format('Do MMMM YYYY');
-            // }
-          };
+              floor: 0,
+              ceil: this.quarterRange.length-1,
+              step: 1,
+              showSelectionBar: true,
+              translate:(value: number, label: LabelType): any => {
+                switch (label) {
+                   case LabelType.Low:
+                     return this.quarterRange[value];
+                   case LabelType.High:
+                     return this.quarterRange[value];
+                   default:
+                     return ''+this.quarterRange[value];
+                 }
+              }
+            };
 
         }
 
+        this.playingBubblesData = (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.top_accounts_play)) ? msg.dependency_data.top_accounts_play : [];
 
+        this.coOrdinateValues = (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.coordinate_values)) ? msg.dependency_data.coordinate_values : {};
+
+        //create chart
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.top_accounts)){
           this.legendsArr = [];
           this.datasets = [];
-          // to generate color & legends array
-          for(let i=0;i < msg.dependency_data.top_accounts.length; i++){
-            if(i < 10){
-              this.legendsArr.push(msg.dependency_data.top_accounts[i]['label']);
-            }
-            this.generateColorsArr();
-          }
 
-          this.tooltipData = Object.assign({}, msg.dependency_data.top_accounts[0]['tooltip']);
-
-          //sorting data
-          msg.dependency_data.top_accounts = msg.dependency_data.top_accounts.sort(function(a, b) {
-          var x = a['r']; var y = b['r'];
-          return ((x < y) ? -1 : ((x > y) ? 1 : 0));
-      });
-
-          for(let i=0; i<msg.dependency_data.top_accounts.length; i++){
-            // account data
-            if(this.tooltipData.hasOwnProperty('account_details')){
-              this.showLinkMsg = true;
-              this.createAccountDetails(this.tooltipData['account_details']);
-            }
-
-            //health data
-            if(this.tooltipData.hasOwnProperty('Health of the Account')){
-              this.showHealthMsg = true;
-              this.createHealthData(this.tooltipData['Health of the Account'])
-
-            }
-
-            let obj = {};
-            obj['label'] = msg.dependency_data.top_accounts[i]['label'];
-            obj['type'] = 'bubble';
-            obj['data'] = [];
-
-            let dataObj = {};
-            dataObj['x'] = msg.dependency_data.top_accounts[i]['x'];
-            dataObj['y'] = msg.dependency_data.top_accounts[i]['y'];
-            dataObj['r'] = msg.dependency_data.top_accounts[i]['r'];
-            obj['data'].push(dataObj);
-
-            obj['backgroundColor'] = this.dynamicColosrArr[i];
-            obj['hoverBackgroundColor'] = this.dynamicColosrArr[i];
-            obj['tooltipData'] = msg.dependency_data.top_accounts[i]['tooltip'];
-
-            obj['legendsArr'] = [];
-            obj['legendsArr'] = Object.assign([],this.legendsArr);
-
-            this.datasets.push(obj);
-          }
+          this.createDataSet(msg.dependency_data.top_accounts, true);
 
           //create line Chart
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.coordinate_values)){
-            let lineColors = [];
-
-            let y_axis = (!this.common.isEmpty(msg.dependency_data.coordinate_values.y_axis)) ? msg.dependency_data.coordinate_values.y_axis : [];
-
-            let x_axis = (!this.common.isEmpty(msg.dependency_data.coordinate_values.x_axis)) ? msg.dependency_data.coordinate_values.x_axis : [];
-
-
-            y_axis.forEach((element, i)=>{
-              let obj1 = {};
-              obj1['type'] = 'line';
-              obj1['fill'] = false;
-              obj1['backgroundColor'] = "#82848a";
-              obj1['borderColor'] = "#82848a";
-              obj1['borderDash'] = [20,5];//show dashed line
-              obj1['pointRadius'] = 0.2;//hide end points of line
-              obj1['borderWidth'] = 1;
-              obj1['data'] = [];
-              obj1['data'].push({x: this.xAxisMin, y: element});
-              obj1['data'].push({x: this.xAxisMax, y: element});
-              this.datasets.push(obj1);
-            })
-
-
-            x_axis.forEach((element, i)=>{
-              let obj2 = {};
-              obj2['type'] = 'line';
-              obj2['fill'] = false;
-              obj2['backgroundColor'] = "#82848a";
-              obj2['borderColor'] = "#82848a";
-              obj2['borderDash'] = [20,5]; //show dashed line
-              obj2['pointRadius'] = 0.2;//hide end points of line
-              obj2['borderWidth'] = 1;
-              obj2['data'] = [];
-              obj2['data'].push({x: element, y: this.yAxisMin});
-              obj2['data'].push({x: element, y: this.yAxisMax});
-              this.datasets.push(obj2);
-            })
-
+            this.createLineChart(msg.dependency_data.coordinate_values)
           }
 
           let chartData = {
@@ -575,15 +472,115 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
           setTimeout(()=>{
             this.chartinIt(chartData);
           }, 1000)
-
-
         }
       });
 
+  }
 
-    // let chartData = {
-    //     datasets: this.datasets
-    // }
+  //to create line chart
+  createLineChart(data){
+
+    let lineColors = [];
+
+    let y_axis = (!this.common.isEmpty(data.y_axis)) ? data.y_axis : [];
+
+    let x_axis = (!this.common.isEmpty(data.x_axis)) ? data.x_axis : [];
+
+
+    y_axis.forEach((element, i)=>{
+      let obj1 = {};
+      obj1['type'] = 'line';
+      obj1['fill'] = false;
+      obj1['backgroundColor'] = "#82848a";
+      obj1['borderColor'] = "#82848a";
+      obj1['borderDash'] = [20,5];//show dashed line
+      obj1['pointRadius'] = 0.2;//hide end points of line
+      obj1['borderWidth'] = 1;
+      obj1['data'] = [];
+      obj1['data'].push({x: this.xAxisMin, y: element});
+      obj1['data'].push({x: this.xAxisMax, y: element});
+      this.datasets.push(obj1);
+    })
+
+
+    x_axis.forEach((element, i)=>{
+      let obj2 = {};
+      obj2['type'] = 'line';
+      obj2['fill'] = false;
+      obj2['backgroundColor'] = "#82848a";
+      obj2['borderColor'] = "#82848a";
+      obj2['borderDash'] = [20,5]; //show dashed line
+      obj2['pointRadius'] = 0.2;//hide end points of line
+      obj2['borderWidth'] = 1;
+      obj2['data'] = [];
+      obj2['data'].push({x: element, y: this.yAxisMin});
+      obj2['data'].push({x: element, y: this.yAxisMax});
+      this.datasets.push(obj2);
+    })
+
+  }
+
+  //to generate dataset for chart
+  createDataSet(data, colorsFlag){
+    // to generate color & legends array
+    for(let i=0;i < data.length; i++){
+      if(i < 10){
+        this.legendsArr.push(data[i]['label']);
+      }
+      if(colorsFlag){
+        this.generateColorsArr();
+      }
+
+    }
+
+    //set tooltip data
+    this.tooltipData = Object.assign({}, data[0]['tooltip']);
+
+    // account data
+    if(this.tooltipData.hasOwnProperty('account_details')){
+      this.showLinkMsg = true;
+      this.createAccountDetails(this.tooltipData['account_details']);
+    }
+
+    //health data
+    if(this.tooltipData.hasOwnProperty('Health of the Account')){
+      this.showHealthMsg = true;
+
+      if(!this.common.isEmpty(this.tooltipData['Health of the Account']['health_data']) && !this.common.isEmpty(this.tooltipData['Health of the Account']['health_data']['health_data'])){
+        this.createHealthData(this.tooltipData['Health of the Account'])
+      }
+    }
+
+    //sorting data
+    data = data.sort(function(a, b) {
+      var x = a['r']; var y = b['r'];
+      return ((x < y) ? -1 : ((x > y) ? 1 : 0));
+    });
+
+    //create dataset
+    for(let i=0; i<data.length; i++){
+
+      let obj = {};
+      obj['label'] = data[i]['label'];
+      obj['type'] = 'bubble';
+      obj['data'] = [];
+
+      let dataObj = {};
+      dataObj['x'] = data[i]['x'];
+      dataObj['y'] = data[i]['y'];
+      dataObj['r'] = data[i]['r'];
+      obj['data'].push(dataObj);
+
+      obj['backgroundColor'] = this.dynamicColosrArr[i];
+      obj['hoverBackgroundColor'] = this.dynamicColosrArr[i];
+      obj['tooltipData'] = data[i]['tooltip'];
+
+      obj['legendsArr'] = [];
+      obj['legendsArr'] = Object.assign([],this.legendsArr);
+
+      this.datasets.push(obj);
+    }
+
   }
 
   //show or hide clear filters button
@@ -640,7 +637,11 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
       //health data
       if(this.tooltipData.hasOwnProperty('Health of the Account')){
         this.showHealthMsg = true;
-        this.createHealthData(this.tooltipData['Health of the Account'])
+
+        if(!this.common.isEmpty(this.tooltipData['Health of the Account']['health_data']) && !this.common.isEmpty(this.tooltipData['Health of the Account']['health_data']['health_data'])){
+          this.createHealthData(this.tooltipData['Health of the Account'])
+        }
+
       }
 
     }
@@ -705,8 +706,11 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
     // console.log("minValue", new Date(this.minValue), new Date(this.maxValue))
     this.showLoader = true;
-    this.newMinValue = moment(new Date(this.minValue)).format('YYYY-MM-DD');
-    this.newMaxValue = moment(new Date(this.maxValue)).format('YYYY-MM-DD');
+    // this.newMinValue = moment(new Date(this.minValue)).format('YYYY-MM-DD');
+    // this.newMaxValue = moment(new Date(this.maxValue)).format('YYYY-MM-DD');
+
+    this.newMinValue = this.quarterRange[this.minValue];
+    this.newMaxValue = this.quarterRange[this.maxValue];
 
     this.getChartData();
   }
@@ -726,14 +730,20 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
   createHealthData(data){
     this.healthData = {};
+    this.insightsArr = [];
+    this.campaignArr = [];
     this.healthDataHeadings = [];
     this.healthHeading = data.heading;
 
     this.showHealthPopup = true;
-    this.healthDataHeadings = Object.keys(data['health_data'][0]);
+    this.healthDataHeadings = Object.keys(data['health_data']['health_data'][0]);
+    this.insightsArr = (!this.common.isEmpty(data['health_data']['insight'])) ? data['health_data']['insight'] : [];
+    this.campaignArr = (!this.common.isEmpty(data['health_data']['campaign_data'])) ? data['health_data']['campaign_data'] : [];
 
-    data['health_data'].forEach(element => {
-      data['health_data'].forEach(element=>{
+    let healthData = data['health_data']['health_data'];
+
+    healthData.forEach(element => {
+      healthData.forEach(element=>{
         let key = element['Opportunity Stage'];
         let value = element['Projection Name'];
         if(this.common.isEmpty(this.healthData[key])){
@@ -748,4 +758,80 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
     });
   }
+
+  //send play request
+  playBubbleRequest(){
+    // this.getChartData(true);
+    this.showLoader = true;
+    this.marketingDependencyService.sendDataRequest({"request_type":"marketing_dependency_data_to_play", "filters": this.selectedFilters, 'Play': true});
+
+
+
+    if(this.getPlayDataSubscription){
+      this.getPlayDataSubscription.unsubscribe();
+    }
+
+    this.getPlayDataSubscription = this.marketingDependencyService.getPlayData().subscribe(
+      (msg: any)  => {
+        this.showLoader = false;
+        this.playingBubblesData = (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.top_accounts_play)) ? msg.dependency_data.top_accounts_play : [];
+
+        this.playBubbles();
+      }
+    );
+  }
+
+  //play bubbles in bubble chart
+  playBubbles(){
+    let i = 0;
+
+    if(!this.common.isEmpty(this.playingBubblesData)){
+      for (let x = 0; x < this.playingBubblesData.length; x++) {
+        setTimeout(() => {
+          this.legendsArr = [];
+          this.datasets = [];
+
+          this.coOrdinateValues = (!this.common.isEmpty(this.playingBubblesData[x].coordinate_values)) ? this.playingBubblesData[x].coordinate_values : {};
+
+          this.createDataSet(this.playingBubblesData[x].marketing_dependence, false);
+          this.createLineChart(this.coOrdinateValues);
+          this.chart.data.datasets = this.datasets;
+
+          //set min/max for x/y axis
+          if(!this.common.isEmpty(this.playingBubblesData[x]) && !this.common.isEmpty(this.playingBubblesData[x].axis_values))
+          {
+            this.xAxisMin = (this.playingBubblesData[x].axis_values.x_axis.min) ? this.playingBubblesData[x].axis_values.x_axis.min : 0;
+            this.xAxisMax = (this.playingBubblesData[x].axis_values.x_axis.max) ? this.playingBubblesData[x].axis_values.x_axis.max : 0;
+            this.yAxisMin = (this.playingBubblesData[x].axis_values.y_axis.min) ? this.playingBubblesData[x].axis_values.y_axis.min : 0;
+            this.yAxisMax = (this.playingBubblesData[x].axis_values.y_axis.max) ? this.playingBubblesData[x].axis_values.y_axis.max : 0;
+
+            this.chart.options.scales.xAxes[0].ticks.min = this.xAxisMin;
+            this.chart.options.scales.xAxes[0].ticks.max = this.xAxisMax;
+            this.chart.options.scales.yAxes[0].ticks.min = this.yAxisMin;
+            this.chart.options.scales.yAxes[0].ticks.max = this.yAxisMax;
+
+          }
+
+          this.chart.update();
+
+          //set min for qtr slider
+          this.minValue = (this.playingBubblesData[x].play_qtr_series[0]) ? this.quarterRange.indexOf(this.playingBubblesData[x].play_qtr_series[0]) : 0;
+
+          //set max for qtr slider
+          // if(this.playingBubblesData[x].play_qtr_series[1]){
+          //   this.maxValue = this.quarterRange.indexOf(this.playingBubblesData[x].play_qtr_series[1])
+          // } else if(this.playingBubblesData[x].play_qtr_series[0]){
+          //   this.maxValue = this.quarterRange.indexOf(this.playingBubblesData[x].play_qtr_series[0])
+          // } else {
+          //   this.maxValue = this.quarterRange.length;
+          // }
+
+          let seriesId = this.playingBubblesData[x].play_qtr_series.length - 1;
+          this.maxValue = this.quarterRange.indexOf(this.playingBubblesData[x].play_qtr_series[seriesId]);
+
+        }, x * 2000);
+      }
+    }
+  }
+
 }

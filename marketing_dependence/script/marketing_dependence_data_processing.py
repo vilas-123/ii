@@ -687,3 +687,8 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                 # else:
                 #     print "PLAY ::: NO PRODUCT MATCHED"
         return p_s_d
+
+    def sort_play_data(self,md_play):
+        for index,each_grouped_qtr in enumerate(md_play["top_accounts_play"]):
+            md_play["top_accounts_play"][index]["marketing_dependence"] = sorted(each_grouped_qtr["marketing_dependence"],key = lambda x: x['x']+x['y'],reverse=True)
+        md_play["top_accounts_play"] = sorted(md_play["top_accounts_play"],key = lambda x: x['index'])

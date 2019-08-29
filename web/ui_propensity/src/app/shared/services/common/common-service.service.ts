@@ -17,6 +17,7 @@ export class CommonServiceService {
   accountsTableLoader = false;
   selectedMatrixValue = [];
   subscriptions: Subscription[]=[];
+  currentCampaignId = "";
 
   constructor() {
     this.opportunityPageDataStatus = [];

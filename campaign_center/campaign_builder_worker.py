@@ -57,7 +57,7 @@ class CampaignBuilder(object):
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("campaign_builder_call", self.main)
         self.excel_field_name_map = self.filter_data["field_names_mapping"]
-        self.check_data(True)
+        # self.check_data(True)
         self.section_steps = [("accounts",3),("tactics",1),("campaigns",1),("contacts",1)]
         self.section_mapping = {
             "accounts": self.get_accounts,
@@ -1056,6 +1056,14 @@ class CampaignBuilder(object):
                 json_data["accounts_view"] = step_grids
                 # print "=====SELETE===>", selected_filters
                 # print "=====S--GRID ==>", step_gridss
+            elif section == "contacts":
+                mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
+                selected_filters = json_data.get("filters",{})
+                if json_data.get("back",False) and mongo_doc:
+                    selected_filters = mongo_doc.get("selected_values",{}).get(section,{})
+                if json_data.get("clear", False):
+                    selected_filters = {}
+                json_data["filters"] = selected_filters
         except Exception as e:
             self.logger.error("Error in get_previous_filters: {0}\n{1}".format(traceback.format_exc(),e))
         return json_data

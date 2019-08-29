@@ -57,7 +57,7 @@ class CampaignBuilder(object):
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("campaign_builder_call", self.main)
         self.excel_field_name_map = self.filter_data["field_names_mapping"]
-        self.check_data(True)
+        # self.check_data(True)
         self.section_steps = [("accounts",3),("tactics",1),("campaigns",1),("contacts",1)]
         self.section_mapping = {
             "accounts": self.get_accounts,
@@ -88,6 +88,15 @@ class CampaignBuilder(object):
                     }},
                 {"$unwind":"$marketing_view_data"},
                 {"$addFields":{
+                    "related_score_sheet":{
+                        "$ifNull":[
+                            {"$arrayElemAt":[{
+                                "$filter": {
+                                    "input": {"$objectToArray":"$score_sheet"},
+                                    "as": "score_sheet",
+                                    "cond": {"$eq":["$$score_sheet.k","$marketing_view_data.k"]}
+                                    }
+                                },0]},{}]},
                     "tooltip_data": {
                         "$arrayToObject": {
                             "$map": {
@@ -112,6 +121,10 @@ class CampaignBuilder(object):
                     "hq_country": "$icp_data.hq_country",
                     "industry": "$icp_data.industry"
                     }},
+                {"$addFields":{
+                    "deals_info":{
+                        "$ifNull":["$related_score_sheet.v.deals_info",{}]
+                        }}},
                 {"$project":{
                     "_id": 0,
                     "sfdc_id":1,
@@ -126,8 +139,14 @@ class CampaignBuilder(object):
                     "engagment_rating": {"$ifNull":["$marketing_view_data.v.engagment_rating","0"]},
                     "related_qualified_lead_from_marketing?": {"$ifNull":[{"$toLower":"$tooltip_data.Related Qualified Lead?"},"no"]},
                     "intent_status": {"$arrayElemAt":[{"$split":[{"$ifNull":["$tooltip_data.Degree of Account's focus","Unestablished"]},":"]},0]},
-                    "execution_type": "$execution_type"
+                    "execution_type": "$execution_type",
+
+                    "deals_info":1,
+                    "sfdc_product_names":{"$ifNull":["$related_score_sheet.v.sfdc_product_names",[]]},
+                    "past_success_in_the_product?":{"$cond":{'if':{"$gte": [{"$size":{"$ifNull":["$deals_info.closed_won",[]]}}, 1]}, 'then':"yes", "else": "no"}},
+                    "related_opportunity_in_the_pipeline?":{"$cond":{"if":{"$gte": [{"$size":{"$ifNull":["$opportunities_in_pipelines",[]]}}, 1]}, "then":"yes", "else": "no"}},
                     }}]))
+
             for each in fitment_data:
                 each["industry"] = each["industry"].strip().title()
                 each["hq_country"] = each["hq_country"].strip().title()
@@ -263,28 +282,28 @@ class CampaignBuilder(object):
         try:
             icp_fitment_data = self.getIcpFitment()
             icp_fitment_data, account_segment_mapping = self.add_mapped_segment(icp_fitment_data)
+            #
+            # account_ids = list(set(map(lambda x:x["sfdc_id"], icp_fitment_data)))
+            # self.logger.info("Total ICP accounts: " + str(len(account_ids)))
+            #
+            # sfdeals_data = self.getSFDeals(account_ids)
+            # sfdeals_data = self.process_deals_data(sfdeals_data, account_segment_mapping)
+            # self.logger.info("Total Deals: " + str(len(sfdeals_data)))
+            #
+            # merged_data = icp_fitment_data + sfdeals_data
+            # merged_data = [{k: v for d in list(y) for k, v in d.items()} for x,y in itertools.groupby(sorted(merged_data,key=lambda x: (x['sfdc_id'],x['product_name'])),lambda x: (x['sfdc_id'],x['product_name']))]
+            # for i in merged_data:
+            #     if set(["sfdeals","icp_rating"]) <= set(i.keys()):
+            #         del i["sfdeals"]
+            #         final_data.append(i)
+            #     elif set(["icp_rating"]) <= set(i.keys()):
+            #         i["past_success_in_the_product?"] = "no"
+            #         i["related_opportunity_in_the_pipeline?"] = "no"
+            #         i["sfdc_product_names"] = []
+            #         i["deals_info"] = {}
+            #         final_data.append(i)
 
-            account_ids = list(set(map(lambda x:x["sfdc_id"], icp_fitment_data)))
-            self.logger.info("Total ICP accounts: " + str(len(account_ids)))
-
-            sfdeals_data = self.getSFDeals(account_ids)
-            sfdeals_data = self.process_deals_data(sfdeals_data, account_segment_mapping)
-            self.logger.info("Total Deals: " + str(len(sfdeals_data)))
-
-            merged_data = icp_fitment_data + sfdeals_data
-            merged_data = [{k: v for d in list(y) for k, v in d.items()} for x,y in itertools.groupby(sorted(merged_data,key=lambda x: (x['sfdc_id'],x['product_name'])),lambda x: (x['sfdc_id'],x['product_name']))]
-            for i in merged_data:
-                if set(["sfdeals","icp_rating"]) <= set(i.keys()):
-                    del i["sfdeals"]
-                    final_data.append(i)
-                elif set(["icp_rating"]) <= set(i.keys()):
-                    i["past_success_in_the_product?"] = "no"
-                    i["related_opportunity_in_the_pipeline?"] = "no"
-                    i["sfdc_product_names"] = []
-                    i["deals_info"] = {}
-                    final_data.append(i)
-
-            final_data = self.add_sfdc_fields(final_data)
+            final_data = self.add_sfdc_fields(icp_fitment_data)
         except Exception as e:
             self.logger.error("Error in getMongoData: {0}\n{1}".format(traceback.format_exc(),e))
         return final_data
@@ -340,16 +359,19 @@ class CampaignBuilder(object):
 
             svc_doc = list(self.svc_data_collection.aggregate([
                 {"$match":{"Account ID":{"$in":account_id__c_mapping.keys()}}},
+                {"$addFields":{
+                    "reached_frequency":{"$ifNull":["$Reached Frequency","none"]},
+                    "touched_frequency":{"$ifNull":["$Touched Frequency","none"]},
+                    }},
                 {"$project":{
                     "_id":0,
                     "account_id__c":"$Account ID",
                     "reached_in_fy18":"$Reached in FY18",
                     "touched_in_fy18":"$Touched in FY18",
-                    "reached_frequency":{"$ifNull":["$Reached Frequency","none"]},
-                    "touched_frequency":{"$ifNull":["$Touched Frequency","none"]}
+                    "reached_frequency":{"$cond":{"if":{"$eq":["$reached_frequency",""]}, 'then':"none", "else": "$reached_frequency"}},
+                    "touched_frequency":{"$cond":{"if":{"$eq":["$touched_frequency",""]}, 'then':"none", "else": "$touched_frequency"}},
                     }}
                 ]))
-
 
             svc_doc = self.add_account_ids(svc_doc, account_id__c_mapping)
             merged_dict = self.merge_dict_lists(["account_id"], sfaccounts_doc, sfdeals_doc, svc_doc)
@@ -1034,6 +1056,14 @@ class CampaignBuilder(object):
                 json_data["accounts_view"] = step_grids
                 # print "=====SELETE===>", selected_filters
                 # print "=====S--GRID ==>", step_gridss
+            elif section == "contacts":
+                mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
+                selected_filters = json_data.get("filters",{})
+                if json_data.get("back",False) and mongo_doc:
+                    selected_filters = mongo_doc.get("selected_values",{}).get(section,{})
+                if json_data.get("clear", False):
+                    selected_filters = {}
+                json_data["filters"] = selected_filters
         except Exception as e:
             self.logger.error("Error in get_previous_filters: {0}\n{1}".format(traceback.format_exc(),e))
         return json_data
@@ -1167,10 +1197,15 @@ class CampaignBuilder(object):
         tactic_dist = {}
         insight = ""
         try:
-            accounts_list = self.accountsView(key_to_save, box_values)
+            if not json_data.get("back", False):
+                accounts_list = self.accountsView(key_to_save, box_values)
+                account_mapping_dict = self.get_account_mapping_dict(accounts_list)
+            else:
+                mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
+                account_mapping_dict = mongo_doc.get("accounts",{}) if mongo_doc else {}
 
             campaign_categories = self.sfcampaigns_collection.distinct("Campain_Category__c")
-            account_mapping_dict = self.get_account_mapping_dict(accounts_list)
+
             match_condition = {
                 "$or":[
                     {"Account Name":{"$in":account_mapping_dict.values()}},
@@ -1227,7 +1262,10 @@ class CampaignBuilder(object):
                     tactic_data.setdefault("insights",[]).append(insight)
             tactic_data["filter_section"] = self.get_filter_section_keys(section, 0)
             tactic_data["tactics_view"] = tactic_dist
-            tactic_data["count_dist"] = self.get_count_dist(accounts_list)
+            tactic_data["count_dist"] = {
+                "accounts": len(account_mapping_dict.keys()),
+                "contacts": self.get_contacts_count(account_mapping_dict.values())
+                }
             tactic_data["filters"] = {"tactic":filter(None,campaign_categories)}
 
             mongo_doc = self.campaigns_metadata.find_one(identifier_dict)

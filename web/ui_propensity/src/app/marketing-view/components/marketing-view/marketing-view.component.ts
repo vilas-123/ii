@@ -1318,6 +1318,8 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
   //click on next button
   goNext(){
+    this.common.currentCampaignId = this.campaignId;
+
     this.showMarketingLoader = true;
     this.showTacticLoader = true;
     this.showTableLoader = true;

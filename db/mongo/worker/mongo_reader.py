@@ -232,8 +232,8 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return resp
-    
-    
+
+
 
     def getICPData(self,parameter_dict):
         try:
@@ -367,6 +367,7 @@ class MongoReader(object):
                     {"$unwind":"$Products_Services__r.records"},
                     {"$project":{
                         "_id":0,
+                        "opportunity_id": "$Id",
                         "product_name":"$Products_Services__r.records.Product_Type__c",
                         "opportunity_type":"$Opportunity_Type_Category__c",
                         "stage_name":"$StageName",

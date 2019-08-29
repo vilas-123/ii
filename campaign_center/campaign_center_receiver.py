@@ -33,7 +33,18 @@ class CampaignReceiver():
         print json.dumps(json_data, indent=4)
         flow_key = json_data.get("flow_key", "campaign_builder")
         email = json_data["email"]
-        valid_mail_ids = ["raunaq.bathija@tatacommunications.com", "sanjeev.nair2@contractor.tatacommunications.com"]
+        valid_mail_ids = [
+            "sanjeev.nair2@contractor.tatacommunications.com",
+            "raunaq.bathija@tatacommunications.com",
+            "narendra.singh3@tatacommunications.com",
+            "jimit.goradia@tatacommunications.com",
+            "sharma.amit@tatacommunications.com",
+            "padmanabhan.nammalwar@tatacommunications.com",
+            "shernia.sawhney@tatacommunications.com",
+            "amit.sinharoy@tatacommunications.com",
+            "stafford.trinidade@tatacommunications.com",
+            "vipin.kumar2@tatacommunications.com"
+            ]
         try:
             if json_data.get("get_flow_questions", False):
                 marketing_view_data["flow_questions"] = [

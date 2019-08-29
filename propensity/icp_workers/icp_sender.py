@@ -108,6 +108,8 @@ class ICP_DATA(object):
 
     def get_box_type_value(self, diary, erg_product, icp_rules_score):
         box_val = 0
+        sfdeals_stage_info = {}
+        sfdc_product_names = []
         try:
             current_date = datetime.today()
 
@@ -117,7 +119,7 @@ class ICP_DATA(object):
                 if each.get(mapped_segment, "") == erg_product['Product']:
                     sfdc_product_names.append(each["SFDC Product Name"])
 
-            # sfdc_product_names = self.product_name_map.get(erg_product['Product'])
+            sfdc_product_names = list(set(sfdc_product_names))
             response_dict = {i["key"]:i["value"] for i in diary["response"][erg_product['Product']]}
             first_intent = True if response_dict["engagment_on_tcl_website"] == "yes" else False
             third_intent = True if response_dict["engagment_on_other websites/journals/review portals"] == "yes" else False
@@ -128,10 +130,22 @@ class ICP_DATA(object):
                     "sfdc_product_names": sfdc_product_names,
                     "sfdc_id": diary["sfdc_id"],
                     }),background=False).result)
+
                 for each in deals_data:
+                    valid_stage_names = ["all", "closed_won", "closed_dropped", "closed_duplicate", "opportunities_in_pipelines"]
+                    for st in valid_stage_names:
+                        sfdeals_stage_info.setdefault(st,[])
+
+                    sfdeals_stage_info["all"].append(each["opportunity_id"])
+                    stg_name = self.opportunity_obj.get_updated_stage(each["stage_name"])
+                    if stg_name in valid_stage_names:
+                        sfdeals_stage_info[stg_name].append(each["opportunity_id"])
+
                     each["last_modified_date"] = datetime.strptime(each["last_modified_date"].split("T")[0], "%Y-%m-%d")
                     updated_stage_name = self.opportunity_obj.get_updated_stage(each["stage_name"]) if each["stage_name"] != "Closed Lost" else "closed_lost"
                     deals_insights_dict.setdefault(updated_stage_name, []).append(each)
+
+                sfdeals_stage_info = {k:list(set(v)) for k,v in sfdeals_stage_info.items()}
                 deals_insights_dict = dict(filter(lambda x:x[1],deals_insights_dict.items()))
 
                 if not set(["closed_won","opportunities_in_pipelines", "closed_lost"]).intersection(set(deals_insights_dict.keys())) and (first_intent or third_intent):
@@ -150,7 +164,7 @@ class ICP_DATA(object):
                         box_val = 3
         except Exception as e:
             print("Error in get_box_type_value:\n", traceback.format_exc(),e)
-        return box_val
+        return box_val, sfdeals_stage_info, sfdc_product_names
 
     def blended_intent_operation(self,diary,erg_product):
         bi = {}
@@ -525,6 +539,8 @@ class ICP_DATA(object):
     def gen_response(self,diary,erg_product,star, score,icp_rules_score,applicable_rules):
         try:
             blended_category = {}
+            sfdeals_stage_info = {}
+            sfdc_product_names = []
             if diary["ASMI_FLOW_CALL"] or diary["MARKETING_VIEW_PAGE"]:
                 blended_intent_data = self.blended_intent_operation(diary,erg_product)
                 blended_category = self.blended_category_operation(blended_intent_data)
@@ -536,8 +552,10 @@ class ICP_DATA(object):
                     { "key":"account_engaging_above_threshold", "value": self.get_relative_threshold(diary, erg_product)},
                     { "key":"related_qualified_lead?", "value": self.related_qualified_opportunity_lead(diary, erg_product)},
                 ]
+
+                box_type_vals, sfdeals_stage_info, sfdc_product_names = self.get_box_type_value(diary, erg_product, icp_rules_score)
                 diary["response"][erg_product["Product"]].extend([
-                    {"key": "box_type", "value": self.get_box_type_value(diary, erg_product, icp_rules_score)},
+                    {"key": "box_type", "value": box_type_vals},
                     {"key":"Engagment_rating","value": self.engagment_rating(diary["response"][erg_product["Product"]])}
                 ])
                 if blended_intent_data and blended_intent_data.get('Weekly_Status') and blended_category["engagment_on_tcl_website"].lower() != "yes":
@@ -555,7 +573,9 @@ class ICP_DATA(object):
                 "score" : score,
                 "icp_rules_score" : icp_rules_score,
                 "applicable_rule" : applicable_rules,
-                "intent_status"  : blended_category.get("final_category","Unestablished")
+                "intent_status"  : blended_category.get("final_category","Unestablished"),
+                "deals_info": sfdeals_stage_info,
+                "sfdc_product_names": sfdc_product_names
             }
         except Exception:
             print traceback.format_exc()

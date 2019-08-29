@@ -52,7 +52,7 @@
           </div>
           <div style="width: 50%;float: left;">
             <button class="ui button headCustomBtn date-submit" (click)="onUserChangeStart($event)">Submit</button>
-            <button class="ui button headCustomBtn date-submit" (click)="playBubbleRequest()">Play</button>
+            <button class="ui button headCustomBtn date-submit" (click)="playBubbleRequest()" [ngClass]="{'disable': disablePlay}">Play</button>
           </div>
         </div>
 

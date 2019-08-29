@@ -83,3 +83,8 @@ modal .health-modal{
     content: "";
 }
 /************************css for comma separated li*****************************/
+
+button.ui.button.headCustomBtn.date-submit.disable{
+  pointer-events: none;
+  opacity: 0.5;
+}

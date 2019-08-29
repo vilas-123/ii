@@ -70,6 +70,8 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
     ceil: 10,
   };
 
+  disablePlay = false;
+
   constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router, private modalService: ModalService) { }
 
   ngOnInit() {
@@ -763,6 +765,7 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
   playBubbleRequest(){
     // this.getChartData(true);
     this.showLoader = true;
+    this.disablePlay = true;
     this.marketingDependencyService.sendDataRequest({"request_type":"marketing_dependency_data_to_play", "filters": this.selectedFilters, 'Play': true});
 
 
@@ -783,7 +786,6 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
   //play bubbles in bubble chart
   playBubbles(){
-    let i = 0;
 
     if(!this.common.isEmpty(this.playingBubblesData)){
       for (let x = 0; x < this.playingBubblesData.length; x++) {
@@ -829,7 +831,11 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
           let seriesId = this.playingBubblesData[x].play_qtr_series.length - 1;
           this.maxValue = this.quarterRange.indexOf(this.playingBubblesData[x].play_qtr_series[seriesId]);
 
-        }, x * 2000);
+          if(x == (this.playingBubblesData.length-1)){
+            this.disablePlay = false;
+          }
+
+        }, x * 2500);
       }
     }
   }

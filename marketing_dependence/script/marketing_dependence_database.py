@@ -7,7 +7,7 @@ from numpy import percentile
 class MARKETING_DEPENDENCY_DATABASE(object):
     def __init__(self):
         super(MARKETING_DEPENDENCY_DATABASE,self).__init__()
-        self.marketing_dependency_collection = "marketing_dependence_test"
+        self.marketing_dependency_collection = "marketing_dependence"
         self.marketing_dependency_data_collection = "marketing_dependence_data"
     
     def getMongoConnection(self):

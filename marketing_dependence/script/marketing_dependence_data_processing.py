@@ -15,51 +15,51 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
     def __init__(self):
         super(MARKETING_DEPENDENCY_DATA_PROCESSING,self).__init__()
         self.getQTRMnt = {
-            "01-02" : "QTR1",
-            "02-03" : "QTR1",
-            "03-04" : "QTR1",
-            "04-05" : "QTR2",
-            "05-06" : "QTR2",
-            "06-07" : "QTR2",
-            "07-08" : "QTR3",
-            "08-09" : "QTR3",
-            "09-10" : "QTR3",
-            "10-11" : "QTR4",
-            "11-12" : "QTR4",
-            "12-01" : "QTR4",
+            "01-02" : "Q1",
+            "02-03" : "Q1",
+            "03-04" : "Q1",
+            "04-05" : "Q2",
+            "05-06" : "Q2",
+            "06-07" : "Q2",
+            "07-08" : "Q3",
+            "08-09" : "Q3",
+            "09-10" : "Q3",
+            "10-11" : "Q4",
+            "11-12" : "Q4",
+            "12-01" : "Q4",
 
-            "01-01" : "QTR1",
-            "02-02" : "QTR1",
-            "03-03" : "QTR1",
-            "04-04" : "QTR2",
-            "05-05" : "QTR2",
-            "06-06" : "QTR2",
-            "07-07" : "QTR3",
-            "08-08" : "QTR3",
-            "09-09" : "QTR3",
-            "10-10" : "QTR4",
-            "11-11" : "QTR4",
-            "12-12" : "QTR4",
+            "01-01" : "Q1",
+            "02-02" : "Q1",
+            "03-03" : "Q1",
+            "04-04" : "Q2",
+            "05-05" : "Q2",
+            "06-06" : "Q2",
+            "07-07" : "Q3",
+            "08-08" : "Q3",
+            "09-09" : "Q3",
+            "10-10" : "Q4",
+            "11-11" : "Q4",
+            "12-12" : "Q4",
 
-            "01" : "QTR1",
-            "02" : "QTR1",
-            "03" : "QTR1",
-            "04" : "QTR2",
-            "05" : "QTR2",
-            "06" : "QTR2",
-            "07" : "QTR3",
-            "08" : "QTR3",
-            "09" : "QTR3",
-            "10" : "QTR4",
-            "11" : "QTR4",
-            "12" : "QTR4",
+            "01" : "Q1",
+            "02" : "Q1",
+            "03" : "Q1",
+            "04" : "Q2",
+            "05" : "Q2",
+            "06" : "Q2",
+            "07" : "Q3",
+            "08" : "Q3",
+            "09" : "Q3",
+            "10" : "Q4",
+            "11" : "Q4",
+            "12" : "Q4",
 
-            "QTR1" : ["01-01","03-31","QTR2"],
-            "QTR2" : ["04-01","06-30","QTR3"],
-            "QTR3" : ["07-01","09-30","QTR4"],
-            "QTR4" : ["10-01","12-31","QTR1"]
+            "Q1" : ["01-01","03-31","Q2"],
+            "Q2" : ["04-01","06-30","Q3"],
+            "Q3" : ["07-01","09-30","Q4"],
+            "Q4" : ["10-01","12-31","Q1"]
         }
-        # self.starting_data = "2017-04-01T00:00:00.000+0000"
+        self.starting_data = "2017-04-01T00:00:00.000+0000"
         self.category = ["Regional marketing", "GSE", "ABM", "Insights"]
         self.category_insight = {
             "Regional marketing" : "Regional Marketing can play a critical role in targeting the accounts which a decent Marketing Dependency Index.",
@@ -544,7 +544,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                     md_play_temp = []
                     for each_md in each["marketing_dependence"]:
                         if bool(set(category_filter).intersection(set(each_md["account_category"]))):
-                            md_play.append(each_md)
+                            md_play_temp.append(each_md)
                             categorys.extend(each_md["account_category"])
                     if md_play_temp:
                         each["marketing_dependence"] = md_play_temp

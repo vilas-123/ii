@@ -16,10 +16,10 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
         super(MARKETING_DEPENDENCY_RECEIVER,self).__init__()
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("marketing_dependency_call", self.mainInterface)
-        self.starting_data = "2017-04-01T00:00:00.000+0000"
-        self.timestamp =  str(int(time.time()*1000))
-        self.marketing_dependency_collection = "marketing_dependence_test"
-        self.marketing_dependency_data_collection = "marketing_dependence_data"
+        # self.starting_data = "2017-04-01T00:00:00.000+0000"
+        # self.timestamp =  str(int(time.time()*1000))
+        # self.marketing_dependency_collection = "marketing_dependence_test"
+        # self.marketing_dependency_data_collection = "marketing_dependence_data"
         self.readFiles()
         self.request_type = {
             "get_marketing_dependence_data" : self.getMarketingDependenceData,
@@ -44,7 +44,6 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
             data_to_send["request_type"] = "marketing_dependency_data_to_play"
             data_to_send["dependency_data"] = response
         self.uiEmits(instant,data_to_send,"marketing_dependency_call")
-
 
     def uiEmits(self,instant,data_to_send,socket_name):
         socketIO.emit(socket_name, data_to_send)
@@ -142,7 +141,7 @@ class MARKETING_DEPENDENCY_RECEIVER(MARKETING_DEPENDENCY_DATABASE,MARKETING_DEPE
         md_data["top_accounts_play"] = self.multiprocessing_interface(instant,top_accounts_data["marketing_dependence_play"],"set_top_accounts_data",additional_data= {"operation" :"marketing_dependence_play"})
         self.additional_filters(instant,md_data,client,"marketing_dependence_play")
         self.sort_play_data(md_data)
-        print json.dumps(md_data)
+        # print json.dumps(md_data)
         self.fmtEmits(instant,md_data,"marketing_dependency_data_to_play")
         self.disconnectMongoConnection(client)
         
@@ -194,6 +193,6 @@ if __name__ == "__main__":
         'filters': {"Region":["India"]},
         # 'filters': {"Account Name" : ["HUL"],"Region":["India"], "Product":["MOVE"]},
         # 'filters': {"Account Name" : ["HUL"],"Region":["India"], "Product":["MOVE"]},
-        "Date" : ["QTR4-2017","QTR4-2017"],
+        "Date" : ["Q4-2017","Q3-2019"],
         'email': 'Sanjeev.Nair2@contractor.tatacommunications.com'
     })

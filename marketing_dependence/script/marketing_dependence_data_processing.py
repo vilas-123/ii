@@ -112,7 +112,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             current_date = self.getDate("",False,True)
             current_date_list = current_date.split("-")
             date_series.append("-".join(current_date_list))
-        print "date_series" ,date_series
+        # print "date_series" ,date_series
         consider_last_date = False
         for index,start_date in enumerate(date_series):
             # if index+1 < len(date_series):
@@ -134,6 +134,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             else:
                 date_range.append([start_date,end_date,quarter_year])
             # print [start_date,end_date,quarter_year]
+        print "date_range : " , json.dumps(date_range)
         return date_range
 
     def multiprocessing_interface(self,instant,mongo_data,operation_name,additional_data = {}):
@@ -654,9 +655,11 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
 
     def mergePlayData(self,top_accounts_data):
         md_play = []
-        print "BEFORE :", len(top_accounts_data["marketing_dependence_play"])
+        x_axis_values = []
+        # print "BEFORE :", len(top_accounts_data["marketing_dependence_play"])
         for index_play , each_play in enumerate(top_accounts_data["marketing_dependence_play"]):
             sub_md_temp = []
+            x_axis_values.append(each_play["axis_values"]["x_axis"]["max"])
             for sub_index_play , sub_each_play in enumerate(each_play["marketing_dependence"]):
                 for index,each in enumerate(top_accounts_data["marketing_dependence"]):
                     if sub_each_play["group_level_account_name"] == each["group_level_account_name"]:
@@ -670,8 +673,11 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             if sub_md_temp:
                 each_play["marketing_dependence"] = sub_md_temp
                 md_play.append(each_play)
-        print "AFTER :", len(md_play)
+        x_axis_max = max(x_axis_values)
+        for each_data in md_play:
+            each_data["axis_values"]["x_axis"]["max"] = x_axis_max  #IMPORTANT
         top_accounts_data["marketing_dependence_play"] = md_play
+        # print "AFTER :", len(md_play)
     
     def apply_filter_on_projection_sfdc_data(self,instant,projection_sfdc_data):
         p_s_d = []

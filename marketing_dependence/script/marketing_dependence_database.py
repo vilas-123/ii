@@ -7,7 +7,7 @@ from numpy import percentile
 class MARKETING_DEPENDENCY_DATABASE(object):
     def __init__(self):
         super(MARKETING_DEPENDENCY_DATABASE,self).__init__()
-        self.marketing_dependency_collection = "marketing_dependence_test"
+        self.marketing_dependency_collection = "marketing_dependence"
         self.marketing_dependency_data_collection = "marketing_dependence_data"
     
     def getMongoConnection(self):
@@ -129,14 +129,42 @@ class MARKETING_DEPENDENCY_DATABASE(object):
                     "$project": {
                         "date_filter" : "$date_filter",
                         "date_range" : "$date_range",
+                        "quarter_range" : "$quarter_range",
+                        "quarter_filer" : "$quarter_filer",
                         "marketing_dependence" : {
                             "$filter": {
                                 "input": "$marketing_dependence",
                                 "as": "md",
                                 "cond": { "$setIsSubset": [["$$md.group_level_account_name"],filters["Account Name"]]}
                             }
-                        }
-                    }
+                        },
+                        # "marketing_dependence_play" : {
+                        #     "$filter": {
+                        #         "input": {
+                        #             "$map": {
+                        #                 "input": "$marketing_dependence_play",
+                        #                 "as": "md",
+                        #                 'in':  {
+                        #                     "play_qtr_range" : "$$md.play_qtr_range",
+                        #                     "index" : "$$md.index",
+                        #                     "play_qtr_series" : "$$md.play_qtr_series",
+                        #                     "axis_values" : "$$md.axis_values",
+                        #                     "coordinate_values" : "$$md.coordinate_values",
+                        #                     "marketing_dependence" : {
+                        #                         "$filter" : {
+                        #                             "input": "$$md.marketing_dependence",
+                        #                             "as" : "mdp_md",
+                        #                             "cond": { "$setIsSubset": [["$$mdp_md.group_level_account_name"],filters["Account Name"]]}
+                        #                         }
+                        #                     }
+                        #                 }
+                        #             }
+                        #         },
+                        #         "as": "account_data",
+                        #         "cond": { "$anyElementTrue": "$$account_data.marketing_dependence" }
+                        #     }
+                        # }
+                    }           
                 })
             region_condition = {"$and":[{ "$ne": ["$$region_data.products", []]}]}
             if filters.get("Region",[]):
@@ -150,7 +178,7 @@ class MARKETING_DEPENDENCY_DATABASE(object):
                         "date_filter" : "$date_filter",
                         "quarter_range" : "$quarter_range",
                         "quarter_filer" : "$quarter_filer",
-                        "marketing_dependence_play" : "$marketing_dependence_play",
+                        # "marketing_dependence_play" : "$marketing_dependence_play",
                         "marketing_dependence" : {
                             "$filter": {
                                 "input": {
@@ -256,28 +284,19 @@ class MARKETING_DEPENDENCY_DATABASE(object):
     def storeMarketingDependence(self,instant,top_account_data,client,operation = "Insert"):
         dump_status = False
         try:
-            if operation == "Insert":
+            if operation == "Set_marketing_dependence":
                 client["tata_sfdc_data"][self.marketing_dependency_collection].update({"user_id":str(instant["userId"])}, {
                     "user_id" : str(instant["userId"]),
                     "email_id" : instant["email"],
                     "username" : instant["username"],
                     "timestamp" : str(int(time.time()*1000)),
-                    # "marketing_dependence" : top_account_data.get("marketing_dependence",[]),
-                    # "marketing_dependence_play" : top_account_data.get("marketing_dependence_play",[]),
                     "date_range" : top_account_data["date_range"],
                     "date_filter" : top_account_data["date_filter"],
                     "quarter_range" : top_account_data["quarter_range"],
                     "quarter_filer" : top_account_data["quarter_filer"],
+                    "marketing_dependence" : top_account_data["marketing_dependence"]
                 }, upsert = True)
                 print(instant["userId"], ":==>> data updated in mongo!")
-            elif operation == "Set_marketing_dependence":
-                client["tata_sfdc_data"][self.marketing_dependency_collection].update({"user_id":str(instant["userId"])}, {
-                    "$set" : {"marketing_dependence" : top_account_data["marketing_dependence"]}
-                })
-            elif operation == "Set_marketing_dependence_play":
-                client["tata_sfdc_data"][self.marketing_dependency_collection].update({"user_id":str(instant["userId"])}, {
-                    "$set" : {"marketing_dependence_play": top_account_data["marketing_dependence_play"]}
-                })
         except Exception:
            print (traceback.format_exc())
         dump_status = True

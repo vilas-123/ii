@@ -6757,7 +6757,7 @@ var HomeModule = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n\n.ui.modal{\n  margin-top: 20% !important;\n  margin-left: 13% !important;\n}\n\nmodal .modal{\n  top: 25% !important;\n  left: 30% !important;\n  background-color: #fff;\n  width: 500px;\n  height: 400px;\n  overflow: auto;\n}\n\nmodal .health-modal{\n  overflow: hidden !important;\n}\n\n.Download-file{\n  margin-top: -3px !important;\n}\n\n.health-table{\n  overflow: auto;\n  height: 80%;\n  width: 100%;\n}\n\n.date-submit{\n  padding: 8px 17px !important;\n  color: #291f5c !important;\n  border: 1px solid #291f5c !important;\n  margin-top: 40px !important;\n  margin-left: 35px !important;\n}\n\n.date-submit:hover {\n  color: #5f49d0 !important;\n  border: 1px solid #5f49d0 !important;\n}\n"
+module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disabled\" effect */\n  opacity: 0.5;\n}\n\n.ui.modal{\n  margin-top: 20% !important;\n  margin-left: 13% !important;\n}\n\nmodal .modal{\n  top: 25% !important;\n  left: 30% !important;\n  background-color: #fff;\n  width: 500px;\n  height: 400px;\n  overflow: auto;\n}\n\nmodal .health-modal{\n  overflow: hidden !important;\n}\n\n.Download-file{\n  margin-top: -3px !important;\n}\n\n.health-table{\n  overflow: auto;\n  /* height: 80%; */\n  width: 100%;\n}\n\n.date-submit{\n  padding: 8px 17px !important;\n  color: #291f5c !important;\n  border: 1px solid #291f5c !important;\n  margin-top: 40px !important;\n  margin-left: 35px !important;\n}\n\n.date-submit:hover {\n  color: #5f49d0 !important;\n  border: 1px solid #5f49d0 !important;\n}\n\n.custom-tooltiplist li:before{\n  background: #5b5b5b !important;\n}\n\n.insight-header{\n  color: #f13770;\n}\n\n.health-of-account-title{\n  padding-bottom: 10px;\n}\n\n.insights-div{\n  overflow: hidden;\n  margin-bottom: 10px;\n  font-size: 12px;\n}\n\n/************************css for comma separated li*****************************/\n\n.comma-list {\n  display: inline;\n  list-style: none;\n  padding: 0px;\n}\n\n.comma-list li {\n  display: inline;\n}\n\n.comma-list li::after {\n  content: \", \";\n}\n\n.comma-list li:last-child::after {\n    content: \"\";\n}\n\n/************************css for comma separated li*****************************/\n\nbutton.ui.button.headCustomBtn.date-submit.disable{\n  pointer-events: none;\n  opacity: 0.5;\n}\n\n.disable-slider{\n  pointer-events: none;\n  opacity: 0.8;\n}\n"
 
 /***/ }),
 
@@ -6768,7 +6768,7 @@ module.exports = ".disable-filters{\n  pointer-events: none;\n\n  /* for \"disab
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100\" style=\"margin-top: 50px;position: relative;padding-top: 80px;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\" *ngIf=\"!common.isEmpty(filterList)\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\" style=\"padding-top: 0px !important;\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showLoader}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-right: 12px;\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [multiple]=true\n                [hideSelected]=true\n                placeholder=\"{{filters}}\"\n                (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!-------------------------Div for chart---------------------------------------->\n    <!-- <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:450px;\"> -->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n\n        <a class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\" (click)=\"downloadExcel($event)\">\n          <i class=\"download icon\"></i>\n        </a>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"closeChart();\">&times;</div>\n\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n\n        <div class=\"custom-slider\" *ngIf=\"minValue && maxValue\" style=\"width: 100%;overflow: hidden;\">\n          <div style=\"width: 50%;float: left;padding-top: 20px;padding-bottom: 10px;\">\n            <ng5-slider [(value)]=\"minValue\" [(highValue)]=\"maxValue\" [options]=\"options\" style=\"width: 100%;\">\n\n            </ng5-slider>\n          </div>\n          <div style=\"width: 50%;float: left;\">\n            <button class=\"ui button headCustomBtn date-submit\" (click)=\"onUserChangeStart($event)\">Submit</button>\n          </div>\n        </div>\n\n        <div style=\"height: 80%; width: 70%;\" class=\"pull-left\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\" (click)=\"bubbleClick($event);\"></canvas>\n        </div>\n\n        <!-- <div style=\"height: 90%; width: 30%;margin-top: 20px;\" class=\"pull-left\"> -->\n        <div style=\"width: 30%;margin-top: 20px;margin-bottom: 10px;\" class=\"pull-left\">\n          <table class=\"ui celled table\" *ngIf=\"!common.isEmpty(tooltipData)\">\n            <tbody>\n              <tr *ngFor=\"let item of tooltipData | keyvalue : returnZero\">\n                <td *ngIf=\"item.key != 'account_details' && item.key != 'Health of the Account'\"><h5>{{item.key}}</h5></td>\n                <td *ngIf=\"item.key != 'account_details' && item.key != 'Health of the Account'\">{{item.value}}</td>\n              </tr>\n            </tbody>\n          </table>\n\n          <!------------show url modal------------->\n          <div *ngIf=\"showLinkMsg\">\n            <h5 *ngIf=\"url || showPopup\" (click)=\"openLink()\" style=\"cursor: pointer;color: #f13770;\">{{heading}}</h5>\n          </div>\n\n          <!------------show health modal------------->\n          <div *ngIf=\"showHealthMsg\" style=\"margin-top: 10px;\">\n            <h5 (click)=\"openHealthPopup()\" style=\"cursor: pointer;color: #f13770;\">{{healthHeading}}</h5>\n          </div>\n\n        </div>\n      </div>\n    </div>\n\n    <modal id=\"custom-modal-1\">\n        <div class=\"modal\" style=\"background-color: #fff;\">\n            <div class=\"comanyinfo-section w-100\">\n              <div class=\"doubling stackable container\"  id=\"container\">\n                <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;\" (click)=\"closeModal('custom-modal-1');\">&times;</div>\n                  <div class=\"w-100 pull-left\" id=\"custom-padd\"><div class=\"card-header color-black head-common-padd\"><span class=\"color-light-red\">Accounts</span></div></div>\n                  <ul *ngFor=\"let urlItem of urlArr\">\n                    <li (click)=\"openLink(urlItem.link)\" style=\"cursor: pointer;\">{{urlItem.sfdc_name}}</li>\n                  </ul>\n\n              </div>\n            </div>\n\n        </div>\n        <div class=\"modal-background\"></div>\n    </modal>\n\n    <modal id=\"custom-modal-2\">\n        <div class=\"modal health-modal\" style=\"background-color: #fff;width: 86%;left: 7% !important;border-radius: 5px;height: 75%;top: 20% !important;\">\n            <div class=\"comanyinfo-section w-100\" style=\"height: 100%;\">\n              <div class=\"doubling stackable container\"  id=\"container\" style=\"height: 100%;\">\n                <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;\" (click)=\"closeModal('custom-modal-2');\">&times;</div>\n                  <div class=\"w-100 pull-left\" id=\"custom-padd\"><div class=\"card-header color-black head-common-padd\"><span class=\"color-light-red\">Health of Account</span></div></div>\n                  <div class=\"health-table\">\n                    <table class=\"ui celled table\">\n                      <thead>\n                        <tr>\n                          <th>\n                              <h5 style=\"color:#7f7f7f !important;font-family: regular-font !important;\">Opportunity Stage</h5>\n                          </th>\n                          <th>\n                              <h5 style=\"color:#7f7f7f !important;font-family: regular-font !important;\">Products</h5>\n                          </th>\n                        </tr>\n                      </thead>\n                      <tbody>\n                        <tr *ngFor=\"let item of healthData| keyvalue\">\n                          <td style=\"vertical-align: top;font-weight: 600;\">\n                            {{item.key}}\n                          </td>\n                          <td>\n                              <button class=\"default-btn unactive ui button\" *ngFor=\"let productName of item.value\" style=\"margin-bottom:10px !important\">\n                                {{productName}}\n\n                              </button>\n                          </td>\n                        </tr>\n                      </tbody>\n                    </table>\n                  </div>\n\n              </div>\n            </div>\n\n        </div>\n        <div class=\"modal-background\"></div>\n    </modal>\n\n  </div>\n\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100\" style=\"margin-top: 50px;position: relative;padding-top: 80px;\" id=\"marketing-d\">\n  <div class=\"ui doubling stackable grid container\"  id=\"container\">\n\n    <!-------------------------Div for filters---------------------------------------->\n\n    <div class=\"sixteen wide computer four wide tablet sixteen wide mobile column\" id=\"custom-padd\" *ngIf=\"!common.isEmpty(filterList)\">\n      <div class=\"ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in\" style=\"padding-top: 0px !important;\">\n\n        <div class=\"pull-left\" [ngClass]=\"{'disable-filters': showLoader || disablePlay}\">\n            <div class=\"chart-select pull-left relative select-box-section\"  style=\"margin-right: 12px;\" *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\">\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"filterValueList[i]\"\n                [multiple]=true\n                [hideSelected]=true\n                placeholder=\"{{filters}}\"\n                (change)=\"changedMainValue($event, filters, i)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n          </div>\n          <button class=\"table-buttton pull-left clearFilters filter-page-filter\" suiPopup popupText=\"Clear Filters\" popupPlacement=\"right\" (click)=\"clearFilters()\" *ngIf=\"showClearFilter\">\n            <img class=\"filtericon\" [src]=\"filtericon\" alt=\"\">\n          </button>\n        </div>\n      </div>\n    </div>\n\n    <!-------------------------Div for chart---------------------------------------->\n    <!-- <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\" style=\"height:450px;\"> -->\n    <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht\"\n    id=\"custom-padd\">\n      <div class=\"ui in segment h-100 white-bg full-bg\"  style=\"position: relative;\" id=\"canvas_div\" [ngClass]=\"{loading: showLoader}\">\n\n        <a class=\"ui basic button pull-right Download-file account-file-download\" id=\"hover-eff-id\" suiPopup popupText=\"Download\" popupPlacement=\"left\" target=\"_blank\" (click)=\"downloadExcel($event)\">\n          <i class=\"download icon\"></i>\n        </a>\n\n        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;\" (click)=\"closeChart();\">&times;</div>\n\n        <div class=\"w-100 pull-left\" id=\"custom-padd\" style=\"width: 50%;\"><div class=\"card-header color-black head-common-padd\" style=\"padding-bottom:0px !important\"><span class=\"color-light-red\">Top Account View</span></div></div>\n\n        <div class=\"custom-slider\" style=\"width: 100%;overflow: hidden;\">\n          <div style=\"width: 50%;float: left;padding-top: 20px;padding-bottom: 10px;\">\n            <ng5-slider [(value)]=\"minValue\" [(highValue)]=\"maxValue\" [options]=\"options\" style=\"width: 100%;\" (userChange)=\"onUserChange();\" [ngClass]=\"{'disable-slider': disablePlay}\">\n\n            </ng5-slider>\n          </div>\n          <div style=\"width: 50%;float: left;\">\n            <button class=\"ui button headCustomBtn date-submit\" (click)=\"onUserChangeStart($event)\" *ngIf=\"showSubmit\">Submit</button>\n            <button class=\"ui button headCustomBtn date-submit\" (click)=\"playBubbleRequest()\" [ngClass]=\"{'disable': disablePlay}\" *ngIf=\"showPlay\">Play</button>\n          </div>\n        </div>\n\n        <div style=\"height: 80%; width: 70%;\" class=\"pull-left\">\n          <canvas id=\"chartJSContainer\" width=\"100\" height=\"100\" (click)=\"bubbleClick($event);\"></canvas>\n        </div>\n\n        <!-- <div style=\"height: 90%; width: 30%;margin-top: 20px;\" class=\"pull-left\"> -->\n        <div style=\"width: 30%;margin-top: 20px;margin-bottom: 10px;\" class=\"pull-left\">\n          <table class=\"ui celled table\" *ngIf=\"!common.isEmpty(tooltipData)\">\n            <tbody>\n              <tr *ngFor=\"let item of tooltipData | keyvalue : returnZero\">\n                <td *ngIf=\"item.key != 'account_details' && item.key != 'Health of the Account'\"><h5>{{item.key}}</h5></td>\n                <td *ngIf=\"item.key != 'account_details' && item.key != 'Health of the Account'\">{{item.value}}</td>\n              </tr>\n            </tbody>\n          </table>\n\n          <!------------show url modal------------->\n          <div *ngIf=\"showLinkMsg\">\n            <h5 *ngIf=\"url || showPopup\" (click)=\"openLink()\" style=\"cursor: pointer;color: #f13770;\">{{heading}}</h5>\n          </div>\n\n          <!------------show health modal------------->\n          <div *ngIf=\"showHealthMsg\" style=\"margin-top: 10px;\">\n            <h5 (click)=\"openHealthPopup()\" style=\"cursor: pointer;color: #f13770;\">{{healthHeading}}</h5>\n          </div>\n\n        </div>\n      </div>\n    </div>\n\n    <modal id=\"custom-modal-1\">\n        <div class=\"modal\" style=\"background-color: #fff;\">\n            <div class=\"comanyinfo-section w-100\">\n              <div class=\"doubling stackable container\"  id=\"container\">\n                <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;\" (click)=\"closeModal('custom-modal-1');\">&times;</div>\n                  <div class=\"w-100 pull-left\" id=\"custom-padd\"><div class=\"card-header color-black head-common-padd\"><span class=\"color-light-red\">Accounts</span></div></div>\n                  <ul *ngFor=\"let urlItem of urlArr\">\n                    <li (click)=\"openLink(urlItem.link)\" style=\"cursor: pointer;\">{{urlItem.sfdc_name}}</li>\n                  </ul>\n\n              </div>\n            </div>\n\n        </div>\n        <div class=\"modal-background\"></div>\n    </modal>\n\n    <modal id=\"custom-modal-2\">\n        <div class=\"modal health-modal\" style=\"background-color: #fff;width: 86%;left: 7% !important;border-radius: 5px;height: 75%;top: 20% !important;overflow-y: auto !important;\">\n            <div class=\"comanyinfo-section w-100\" style=\"height: 100%;\">\n              <div class=\"doubling stackable container\"  id=\"container\" style=\"height: 100%;\">\n                <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;\" (click)=\"closeModal('custom-modal-2');\">&times;</div>\n\n                <!-----------------------start div for detail recommendation list---------------------------------->\n                <div class=\"insights-div\">\n                  <div class=\"pull-left tip-icon text-center\" *ngIf=\"insightsArr.length\">\n                    <img [src]=\"starpath\"  alt=\"\">\n                  </div>\n\n                  <div class=\"pull-left tip-icon\" style=\"width: calc(100% - 38px);\" *ngIf=\"insightsArr.length\">\n                      <div class=\"fix-step-text insight-header\">Insights</div>\n                      <div class=\"w-100 hottip-list\">\n                          <ul class=\"ui list custom-tooltiplist\">\n                              <li *ngFor=\"let insight of insightsArr\" class=\"read-more-label\">{{insight}}</li>\n                          </ul>\n                      </div>\n                  </div>\n                </div>\n                <!-----------------------end div for detail recommendation list---------------------------------->\n\n                <!-----------------------start div for campaign names---------------------------------->\n                <div class=\"insights-div\">\n                  <div class=\"pull-left tip-icon text-center\" *ngIf=\"campaignArr.length\">\n                    <img [src]=\"starpath\"  alt=\"\">\n                  </div>\n\n                  <div class=\"pull-left tip-icon\" style=\"width: calc(100% - 38px);\" *ngIf=\"campaignArr.length\">\n                      <div class=\"fix-step-text insight-header\">Campaign Names</div>\n                      <div class=\"w-100 hottip-list\">\n                          <ul class=\"comma-list\">\n                              <li *ngFor=\"let insight of campaignArr\">{{insight}}</li>\n                          </ul>\n                      </div>\n                  </div>\n                </div>\n                <!-----------------------end div for campaign names---------------------------------->\n\n                  <div class=\"w-100 pull-left\" id=\"custom-padd\"><div class=\"card-header color-black head-common-padd health-of-account-title\"><span class=\"color-light-red\">Health of Account</span></div></div>\n                  <div class=\"health-table\">\n                    <table class=\"ui celled table\">\n                      <thead>\n                        <tr>\n                          <th>\n                              <h5 style=\"color:#7f7f7f !important;font-family: regular-font !important;\">Opportunity Stage</h5>\n                          </th>\n                          <th>\n                              <h5 style=\"color:#7f7f7f !important;font-family: regular-font !important;\">Products</h5>\n                          </th>\n                        </tr>\n                      </thead>\n                      <tbody>\n                        <tr *ngFor=\"let item of healthData| keyvalue\">\n                          <td style=\"vertical-align: top;font-weight: 600;\">\n                            {{item.key}}\n                          </td>\n                          <td>\n                              <button class=\"default-btn unactive ui button\" *ngFor=\"let productName of item.value\" style=\"margin-bottom:10px !important\">\n                                {{productName}}\n\n                              </button>\n                          </td>\n                        </tr>\n                      </tbody>\n                    </table>\n                  </div>\n              </div>\n            </div>\n\n        </div>\n        <div class=\"modal-background\"></div>\n    </modal>\n\n  </div>\n\n</div>\n"
 
 /***/ }),
 
@@ -6790,8 +6790,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
 /* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 /* harmony import */ var _shared_services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../shared/services/modal-service/modal.service */ "./src/app/shared/services/modal-service/modal.service.ts");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_7__);
+/* harmony import */ var ng5_slider__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ng5-slider */ "./node_modules/ng5-slider/esm5/ng5-slider.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -6819,6 +6818,7 @@ var MarketingDependencyComponent = /** @class */ (function () {
         this.dynamicColosrArr = [];
         this.datasets = [];
         this.legendsArr = [];
+        this.quarterRange = [];
         this.showLoader = true;
         this.filterList = [];
         this.filtersData = {};
@@ -6842,46 +6842,22 @@ var MarketingDependencyComponent = /** @class */ (function () {
         this.exportLoaderText = "";
         this.healthDataHeadings = [];
         this.healthData = {};
+        this.insightsArr = [];
+        this.campaignArr = [];
+        this.playingBubblesData = [];
+        this.coOrdinateValues = {};
         this.newMinValue = "";
         this.newMaxValue = "";
-        this.dateRange = this.createDateRange();
         this.options = {
-            stepsArray: this.dateRange.map(function (date) {
-                return { value: date.getTime() };
-            }),
-            translate: function (value, label) {
-                return moment__WEBPACK_IMPORTED_MODULE_7__(new Date(value)).format('Do MMMM YYYY');
-            },
+            floor: 1,
+            ceil: 10,
         };
+        this.disablePlay = false;
+        this.showSubmit = false;
+        this.showPlay = false;
     }
-    // createDateRange(): Date[] {
-    //   const dates: Date[] = [];
-    //   for (let i: number = 1; i <= 31; i++) {
-    //     dates.push(new Date(2018, 5, i));
-    //   }
-    //   return dates;
-    // }
-    MarketingDependencyComponent.prototype.createDateRange = function (data) {
-        if (data === void 0) { data = []; }
-        var dates = [];
-        if (data.length) {
-            var start = new Date(data[0]);
-            var end = new Date(data[1]);
-            // const dates: Date[] = [];
-            var dt = new Date(start);
-            while (dt <= end) {
-                dates.push(new Date(dt));
-                dt.setDate(dt.getDate() + 1);
-            }
-        }
-        else {
-            for (var i = 1; i <= 31; i++) {
-                dates.push(new Date(2018, 5, i));
-            }
-        }
-        return dates;
-    };
     MarketingDependencyComponent.prototype.ngOnInit = function () {
+        this.starpath = 'assets/images/star-icon.png';
         this.filtericon = 'assets/images/filter-icon.svg';
         this.winHT = window.innerHeight;
         this.winWT = window.innerWidth;
@@ -7149,12 +7125,15 @@ var MarketingDependencyComponent = /** @class */ (function () {
         }
     };
     //get chartData
-    MarketingDependencyComponent.prototype.getChartData = function (flag) {
+    MarketingDependencyComponent.prototype.getChartData = function (playRequest) {
         var _this = this;
-        if (flag === void 0) { flag = true; }
+        if (playRequest === void 0) { playRequest = false; }
+        this.disablePlay = false;
         this.tooltipData = {};
         this.healthDataHeadings = [];
         this.healthData = {};
+        this.insightsArr = [];
+        this.campaignArr = [];
         this.showLinkMsg = false;
         this.showHealthMsg = false;
         this.heading = "";
@@ -7164,21 +7143,24 @@ var MarketingDependencyComponent = /** @class */ (function () {
         this.showPopup = false;
         this.showHealthPopup = false;
         this.exportLoaderText = "";
+        var requestType = (playRequest) ? "marketing_dependency_data_to_play" : "get_marketing_dependence_data";
         if (this.newMinValue && this.newMaxValue) {
             var dateArr = [];
             dateArr[0] = this.newMinValue;
             dateArr[1] = this.newMaxValue;
-            this.marketingDependencyService.sendDataRequest({ "request_type": "get_marketing_dependence_data", "filters": this.selectedFilters, 'Date': dateArr });
+            this.marketingDependencyService.sendDataRequest({ "request_type": requestType, "filters": this.selectedFilters, 'Date': dateArr, 'Play': playRequest });
             this.newMinValue = "";
             this.newMaxValue = "";
         }
         else {
-            this.marketingDependencyService.sendDataRequest({ "request_type": "get_marketing_dependence_data", "filters": this.selectedFilters });
+            this.marketingDependencyService.sendDataRequest({ "request_type": requestType, "filters": this.selectedFilters, 'Play': playRequest });
         }
         if (this.getChartDataSubscription) {
             this.getChartDataSubscription.unsubscribe();
         }
         this.getChartDataSubscription = this.marketingDependencyService.getOptions().subscribe(function (msg) {
+            _this.showSubmit = false;
+            _this.showPlay = true;
             //set min/max for x/y axis
             if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.axis_values)) {
                 var data = msg.dependency_data.axis_values;
@@ -7194,95 +7176,38 @@ var MarketingDependencyComponent = /** @class */ (function () {
             }
             //create date range filter
             if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.Date) && _this.newMinValue == "" && _this.newMaxValue == "") {
-                _this.dateRange = _this.createDateRange(msg.dependency_data.DateRange);
-                _this.minValue = new Date(msg.dependency_data.Date[0]).getTime();
-                _this.maxValue = new Date(msg.dependency_data.Date[1]).getTime();
+                _this.quarterRange = (!_this.common.isEmpty(msg.dependency_data.QuarterRange)) ? msg.dependency_data.QuarterRange : [];
+                if (!_this.common.isEmpty(msg.dependency_data.Quarter)) {
+                    _this.minValue = (msg.dependency_data.Quarter[0]) ? _this.quarterRange.indexOf(msg.dependency_data.Quarter[0]) : 0;
+                    _this.maxValue = (msg.dependency_data.Quarter[1]) ? _this.quarterRange.indexOf(msg.dependency_data.Quarter[1]) : _this.quarterRange.length;
+                }
                 _this.options = {
-                    stepsArray: _this.dateRange.map(function (date) {
-                        return { value: date.getTime() };
-                    }),
+                    floor: 0,
+                    ceil: _this.quarterRange.length - 1,
+                    step: 1,
+                    showSelectionBar: true,
                     translate: function (value, label) {
-                        return moment__WEBPACK_IMPORTED_MODULE_7__(new Date(value)).format('Do MMMM YYYY');
-                    },
+                        switch (label) {
+                            case ng5_slider__WEBPACK_IMPORTED_MODULE_7__["LabelType"].Low:
+                                return _this.quarterRange[value];
+                            case ng5_slider__WEBPACK_IMPORTED_MODULE_7__["LabelType"].High:
+                                return _this.quarterRange[value];
+                            default:
+                                return '' + _this.quarterRange[value];
+                        }
+                    }
                 };
             }
+            _this.playingBubblesData = (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.top_accounts_play)) ? msg.dependency_data.top_accounts_play : [];
+            _this.coOrdinateValues = (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.coordinate_values)) ? msg.dependency_data.coordinate_values : {};
+            //create chart
             if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.top_accounts)) {
                 _this.legendsArr = [];
                 _this.datasets = [];
-                // to generate color & legends array
-                for (var i = 0; i < msg.dependency_data.top_accounts.length; i++) {
-                    if (i < 10) {
-                        _this.legendsArr.push(msg.dependency_data.top_accounts[i]['label']);
-                    }
-                    _this.generateColorsArr();
-                }
-                _this.tooltipData = Object.assign({}, msg.dependency_data.top_accounts[0]['tooltip']);
-                //sorting data
-                msg.dependency_data.top_accounts = msg.dependency_data.top_accounts.sort(function (a, b) {
-                    var x = a['r'];
-                    var y = b['r'];
-                    return ((x < y) ? -1 : ((x > y) ? 1 : 0));
-                });
-                for (var i = 0; i < msg.dependency_data.top_accounts.length; i++) {
-                    // account data
-                    if (_this.tooltipData.hasOwnProperty('account_details')) {
-                        _this.showLinkMsg = true;
-                        _this.createAccountDetails(_this.tooltipData['account_details']);
-                    }
-                    //health data
-                    if (_this.tooltipData.hasOwnProperty('Health of the Account')) {
-                        _this.showHealthMsg = true;
-                        _this.createHealthData(_this.tooltipData['Health of the Account']);
-                    }
-                    var obj = {};
-                    obj['label'] = msg.dependency_data.top_accounts[i]['label'];
-                    obj['type'] = 'bubble';
-                    obj['data'] = [];
-                    var dataObj = {};
-                    dataObj['x'] = msg.dependency_data.top_accounts[i]['x'];
-                    dataObj['y'] = msg.dependency_data.top_accounts[i]['y'];
-                    dataObj['r'] = msg.dependency_data.top_accounts[i]['r'];
-                    obj['data'].push(dataObj);
-                    obj['backgroundColor'] = _this.dynamicColosrArr[i];
-                    obj['hoverBackgroundColor'] = _this.dynamicColosrArr[i];
-                    obj['tooltipData'] = msg.dependency_data.top_accounts[i]['tooltip'];
-                    obj['legendsArr'] = [];
-                    obj['legendsArr'] = Object.assign([], _this.legendsArr);
-                    _this.datasets.push(obj);
-                }
+                _this.createDataSet(msg.dependency_data.top_accounts, true);
                 //create line Chart
                 if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.coordinate_values)) {
-                    var lineColors = [];
-                    var y_axis = (!_this.common.isEmpty(msg.dependency_data.coordinate_values.y_axis)) ? msg.dependency_data.coordinate_values.y_axis : [];
-                    var x_axis = (!_this.common.isEmpty(msg.dependency_data.coordinate_values.x_axis)) ? msg.dependency_data.coordinate_values.x_axis : [];
-                    y_axis.forEach(function (element, i) {
-                        var obj1 = {};
-                        obj1['type'] = 'line';
-                        obj1['fill'] = false;
-                        obj1['backgroundColor'] = "#82848a";
-                        obj1['borderColor'] = "#82848a";
-                        obj1['borderDash'] = [20, 5]; //show dashed line
-                        obj1['pointRadius'] = 0.2; //hide end points of line
-                        obj1['borderWidth'] = 1;
-                        obj1['data'] = [];
-                        obj1['data'].push({ x: _this.xAxisMin, y: element });
-                        obj1['data'].push({ x: _this.xAxisMax, y: element });
-                        _this.datasets.push(obj1);
-                    });
-                    x_axis.forEach(function (element, i) {
-                        var obj2 = {};
-                        obj2['type'] = 'line';
-                        obj2['fill'] = false;
-                        obj2['backgroundColor'] = "#82848a";
-                        obj2['borderColor'] = "#82848a";
-                        obj2['borderDash'] = [20, 5]; //show dashed line
-                        obj2['pointRadius'] = 0.2; //hide end points of line
-                        obj2['borderWidth'] = 1;
-                        obj2['data'] = [];
-                        obj2['data'].push({ x: element, y: _this.yAxisMin });
-                        obj2['data'].push({ x: element, y: _this.yAxisMax });
-                        _this.datasets.push(obj2);
-                    });
+                    _this.createLineChart(msg.dependency_data.coordinate_values);
                 }
                 var chartData_1 = {
                     datasets: _this.datasets
@@ -7292,9 +7217,91 @@ var MarketingDependencyComponent = /** @class */ (function () {
                 }, 1000);
             }
         });
-        // let chartData = {
-        //     datasets: this.datasets
-        // }
+    };
+    //to create line chart
+    MarketingDependencyComponent.prototype.createLineChart = function (data) {
+        var _this = this;
+        var lineColors = [];
+        var y_axis = (!this.common.isEmpty(data.y_axis)) ? data.y_axis : [];
+        var x_axis = (!this.common.isEmpty(data.x_axis)) ? data.x_axis : [];
+        y_axis.forEach(function (element, i) {
+            var obj1 = {};
+            obj1['type'] = 'line';
+            obj1['fill'] = false;
+            obj1['backgroundColor'] = "#82848a";
+            obj1['borderColor'] = "#82848a";
+            obj1['borderDash'] = [20, 5]; //show dashed line
+            obj1['pointRadius'] = 0.2; //hide end points of line
+            obj1['borderWidth'] = 1;
+            obj1['data'] = [];
+            obj1['data'].push({ x: _this.xAxisMin, y: element });
+            obj1['data'].push({ x: _this.xAxisMax, y: element });
+            _this.datasets.push(obj1);
+        });
+        x_axis.forEach(function (element, i) {
+            var obj2 = {};
+            obj2['type'] = 'line';
+            obj2['fill'] = false;
+            obj2['backgroundColor'] = "#82848a";
+            obj2['borderColor'] = "#82848a";
+            obj2['borderDash'] = [20, 5]; //show dashed line
+            obj2['pointRadius'] = 0.2; //hide end points of line
+            obj2['borderWidth'] = 1;
+            obj2['data'] = [];
+            obj2['data'].push({ x: element, y: _this.yAxisMin });
+            obj2['data'].push({ x: element, y: _this.yAxisMax });
+            _this.datasets.push(obj2);
+        });
+    };
+    //to generate dataset for chart
+    MarketingDependencyComponent.prototype.createDataSet = function (data, colorsFlag) {
+        // to generate color & legends array
+        for (var i = 0; i < data.length; i++) {
+            if (i < 10) {
+                this.legendsArr.push(data[i]['label']);
+            }
+            if (colorsFlag) {
+                this.generateColorsArr();
+            }
+        }
+        //set tooltip data
+        this.tooltipData = Object.assign({}, data[0]['tooltip']);
+        // account data
+        if (this.tooltipData.hasOwnProperty('account_details')) {
+            this.showLinkMsg = true;
+            this.createAccountDetails(this.tooltipData['account_details']);
+        }
+        //health data
+        if (this.tooltipData.hasOwnProperty('Health of the Account')) {
+            this.showHealthMsg = true;
+            if (!this.common.isEmpty(this.tooltipData['Health of the Account']['health_data']) && !this.common.isEmpty(this.tooltipData['Health of the Account']['health_data']['health_data'])) {
+                this.createHealthData(this.tooltipData['Health of the Account']);
+            }
+        }
+        //sorting data
+        data = data.sort(function (a, b) {
+            var x = a['r'];
+            var y = b['r'];
+            return ((x < y) ? -1 : ((x > y) ? 1 : 0));
+        });
+        //create dataset
+        for (var i = 0; i < data.length; i++) {
+            var obj = {};
+            obj['label'] = data[i]['label'];
+            obj['type'] = 'bubble';
+            obj['data'] = [];
+            var dataObj = {};
+            dataObj['x'] = data[i]['x'];
+            dataObj['y'] = data[i]['y'];
+            dataObj['r'] = data[i]['r'];
+            obj['data'].push(dataObj);
+            obj['backgroundColor'] = this.dynamicColosrArr[i];
+            obj['hoverBackgroundColor'] = this.dynamicColosrArr[i];
+            obj['tooltipData'] = data[i]['tooltip'];
+            obj['legendsArr'] = [];
+            obj['legendsArr'] = Object.assign([], this.legendsArr);
+            this.datasets.push(obj);
+        }
     };
     //show or hide clear filters button
     MarketingDependencyComponent.prototype.showHideClearFilters = function () {
@@ -7340,7 +7347,9 @@ var MarketingDependencyComponent = /** @class */ (function () {
             //health data
             if (this.tooltipData.hasOwnProperty('Health of the Account')) {
                 this.showHealthMsg = true;
-                this.createHealthData(this.tooltipData['Health of the Account']);
+                if (!this.common.isEmpty(this.tooltipData['Health of the Account']['health_data']) && !this.common.isEmpty(this.tooltipData['Health of the Account']['health_data']['health_data'])) {
+                    this.createHealthData(this.tooltipData['Health of the Account']);
+                }
             }
         }
     };
@@ -7387,14 +7396,22 @@ var MarketingDependencyComponent = /** @class */ (function () {
     MarketingDependencyComponent.prototype.returnZero = function () {
         return 0;
     };
+    //when user change slider value
+    MarketingDependencyComponent.prototype.onUserChange = function () {
+        this.showSubmit = true;
+        this.showPlay = false;
+    };
+    //when user click on submit button
     MarketingDependencyComponent.prototype.onUserChangeStart = function () {
         if (this.chart) {
             this.chart.destroy();
         }
         // console.log("minValue", new Date(this.minValue), new Date(this.maxValue))
         this.showLoader = true;
-        this.newMinValue = moment__WEBPACK_IMPORTED_MODULE_7__(new Date(this.minValue)).format('YYYY-MM-DD');
-        this.newMaxValue = moment__WEBPACK_IMPORTED_MODULE_7__(new Date(this.maxValue)).format('YYYY-MM-DD');
+        // this.newMinValue = moment(new Date(this.minValue)).format('YYYY-MM-DD');
+        // this.newMaxValue = moment(new Date(this.maxValue)).format('YYYY-MM-DD');
+        this.newMinValue = this.quarterRange[this.minValue];
+        this.newMaxValue = this.quarterRange[this.maxValue];
         this.getChartData();
     };
     //create account details
@@ -7412,12 +7429,17 @@ var MarketingDependencyComponent = /** @class */ (function () {
     MarketingDependencyComponent.prototype.createHealthData = function (data) {
         var _this = this;
         this.healthData = {};
+        this.insightsArr = [];
+        this.campaignArr = [];
         this.healthDataHeadings = [];
         this.healthHeading = data.heading;
         this.showHealthPopup = true;
-        this.healthDataHeadings = Object.keys(data['health_data'][0]);
-        data['health_data'].forEach(function (element) {
-            data['health_data'].forEach(function (element) {
+        this.healthDataHeadings = Object.keys(data['health_data']['health_data'][0]);
+        this.insightsArr = (!this.common.isEmpty(data['health_data']['insight'])) ? data['health_data']['insight'] : [];
+        this.campaignArr = (!this.common.isEmpty(data['health_data']['campaign_data'])) ? data['health_data']['campaign_data'] : [];
+        var healthData = data['health_data']['health_data'];
+        healthData.forEach(function (element) {
+            healthData.forEach(function (element) {
                 var key = element['Opportunity Stage'];
                 var value = element['Projection Name'];
                 if (_this.common.isEmpty(_this.healthData[key])) {
@@ -7428,6 +7450,68 @@ var MarketingDependencyComponent = /** @class */ (function () {
                 }
             });
         });
+    };
+    //send play request
+    MarketingDependencyComponent.prototype.playBubbleRequest = function () {
+        var _this = this;
+        // this.getChartData(true);
+        this.showLoader = true;
+        this.disablePlay = true;
+        this.marketingDependencyService.sendDataRequest({ "request_type": "marketing_dependency_data_to_play", "filters": this.selectedFilters, 'Play': true });
+        if (this.getPlayDataSubscription) {
+            this.getPlayDataSubscription.unsubscribe();
+        }
+        this.getPlayDataSubscription = this.marketingDependencyService.getPlayData().subscribe(function (msg) {
+            _this.showLoader = false;
+            _this.playingBubblesData = (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.dependency_data) && !_this.common.isEmpty(msg.dependency_data.top_accounts_play)) ? msg.dependency_data.top_accounts_play : [];
+            _this.playBubbles();
+        });
+    };
+    //play bubbles in bubble chart
+    MarketingDependencyComponent.prototype.playBubbles = function () {
+        var _this = this;
+        if (!this.common.isEmpty(this.playingBubblesData)) {
+            var _loop_2 = function (x) {
+                setTimeout(function () {
+                    _this.legendsArr = [];
+                    _this.datasets = [];
+                    _this.coOrdinateValues = (!_this.common.isEmpty(_this.playingBubblesData[x].coordinate_values)) ? _this.playingBubblesData[x].coordinate_values : {};
+                    _this.createDataSet(_this.playingBubblesData[x].marketing_dependence, false);
+                    _this.createLineChart(_this.coOrdinateValues);
+                    _this.chart.data.datasets = _this.datasets;
+                    //set min/max for x/y axis
+                    if (!_this.common.isEmpty(_this.playingBubblesData[x]) && !_this.common.isEmpty(_this.playingBubblesData[x].axis_values)) {
+                        _this.xAxisMin = (_this.playingBubblesData[x].axis_values.x_axis.min) ? _this.playingBubblesData[x].axis_values.x_axis.min : 0;
+                        _this.xAxisMax = (_this.playingBubblesData[x].axis_values.x_axis.max) ? _this.playingBubblesData[x].axis_values.x_axis.max : 0;
+                        _this.yAxisMin = (_this.playingBubblesData[x].axis_values.y_axis.min) ? _this.playingBubblesData[x].axis_values.y_axis.min : 0;
+                        _this.yAxisMax = (_this.playingBubblesData[x].axis_values.y_axis.max) ? _this.playingBubblesData[x].axis_values.y_axis.max : 0;
+                        _this.chart.options.scales.xAxes[0].ticks.min = _this.xAxisMin;
+                        _this.chart.options.scales.xAxes[0].ticks.max = _this.xAxisMax;
+                        _this.chart.options.scales.yAxes[0].ticks.min = _this.yAxisMin;
+                        _this.chart.options.scales.yAxes[0].ticks.max = _this.yAxisMax;
+                    }
+                    _this.chart.update();
+                    //set min for qtr slider
+                    _this.minValue = (_this.playingBubblesData[x].play_qtr_series[0]) ? _this.quarterRange.indexOf(_this.playingBubblesData[x].play_qtr_series[0]) : 0;
+                    //set max for qtr slider
+                    // if(this.playingBubblesData[x].play_qtr_series[1]){
+                    //   this.maxValue = this.quarterRange.indexOf(this.playingBubblesData[x].play_qtr_series[1])
+                    // } else if(this.playingBubblesData[x].play_qtr_series[0]){
+                    //   this.maxValue = this.quarterRange.indexOf(this.playingBubblesData[x].play_qtr_series[0])
+                    // } else {
+                    //   this.maxValue = this.quarterRange.length;
+                    // }
+                    var seriesId = _this.playingBubblesData[x].play_qtr_series.length - 1;
+                    _this.maxValue = _this.quarterRange.indexOf(_this.playingBubblesData[x].play_qtr_series[seriesId]);
+                    if (x == (_this.playingBubblesData.length - 1)) {
+                        _this.disablePlay = false;
+                    }
+                }, x * 2500);
+            };
+            for (var x = 0; x < this.playingBubblesData.length; x++) {
+                _loop_2(x);
+            }
+        }
     };
     MarketingDependencyComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
@@ -7583,6 +7667,11 @@ var MarketingDependencyService = /** @class */ (function () {
     MarketingDependencyService.prototype.getOptions = function () {
         return this.socket
             .fromEvent("marketing_dependency_data_to_ui")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    MarketingDependencyService.prototype.getPlayData = function () {
+        return this.socket
+            .fromEvent("marketing_dependency_data_to_play")
             .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
     };
     MarketingDependencyService.prototype.sendDataRequest = function (query) {

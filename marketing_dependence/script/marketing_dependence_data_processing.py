@@ -647,25 +647,27 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             for each_qtr_acct_md in each_qtr["marketing_dependence"]:
                 x_vals.append(each_qtr_acct_md["marketing_dependence_calculation"]["no_of_4"])
                 y_vals.append(each_qtr_acct_md["marketing_dependence_calculation"]["marketing_dependence_index"])
-            md_p_qtr[index]["coordinate_values"] = {
-                "x_axis": [percentile(x_vals,20), percentile(x_vals,80)],
-                "y_axis": [percentile(y_vals,20), percentile(y_vals,80)]
-            }
+            # md_p_qtr[index]["coordinate_values"] = {
+            #     "x_axis": [percentile(x_vals,20), percentile(x_vals,80)],
+            #     "y_axis": [percentile(y_vals,20), percentile(y_vals,80)]
+            # }
         return md_p_qtr
 
     def mergePlayData(self,top_accounts_data):
         md_play = []
-        x_axis_values = []
+        x_axis_vals = []
+        y_axis_vals = []
         # print "BEFORE :", len(top_accounts_data["marketing_dependence_play"])
         for index_play , each_play in enumerate(top_accounts_data["marketing_dependence_play"]):
             sub_md_temp = []
-            x_axis_values.append(each_play["axis_values"]["x_axis"]["max"])
             for sub_index_play , sub_each_play in enumerate(each_play["marketing_dependence"]):
                 for index,each in enumerate(top_accounts_data["marketing_dependence"]):
                     if sub_each_play["group_level_account_name"] == each["group_level_account_name"]:
                         sub_each_play["accounts"] = each["accounts"]
                         sub_each_play["projection_products"] = each["projection_products"]
                         sub_each_play["marketing_touch_data"] = each["marketing_touch_data"]
+                        x_axis_vals.append(sub_each_play["marketing_dependence_calculation"]["no_of_4"])
+                        y_axis_vals.append(sub_each_play["marketing_dependence_calculation"]["marketing_dependence_index"])
                         sub_md_temp.append(sub_each_play)
                         break
                 # else:
@@ -673,9 +675,16 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             if sub_md_temp:
                 each_play["marketing_dependence"] = sub_md_temp
                 md_play.append(each_play)
-        x_axis_max = max(x_axis_values)
+        ###IMPORTANT
+        x_axis_max = max(x_axis_vals)
+        coordinate_values = {
+            "x_axis": [percentile(x_axis_vals,20), percentile(x_axis_vals,80)],
+            "y_axis": [percentile(y_axis_vals,20), percentile(y_axis_vals,80)]
+        }
         for each_data in md_play:
-            each_data["axis_values"]["x_axis"]["max"] = x_axis_max  #IMPORTANT
+            each_data["axis_values"]["x_axis"]["max"] = x_axis_max  
+            each_data["coordinate_values"] = coordinate_values
+        ############
         top_accounts_data["marketing_dependence_play"] = md_play
         # print "AFTER :", len(md_play)
     

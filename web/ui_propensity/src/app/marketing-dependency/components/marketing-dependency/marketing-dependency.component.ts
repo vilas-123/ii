@@ -492,7 +492,6 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
     let x_axis = (!this.common.isEmpty(data.x_axis)) ? data.x_axis : [];
 
-
     y_axis.forEach((element, i)=>{
       let obj1 = {};
       obj1['type'] = 'line';
@@ -807,7 +806,6 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
           this.coOrdinateValues = (!this.common.isEmpty(this.playingBubblesData[x].coordinate_values)) ? this.playingBubblesData[x].coordinate_values : {};
 
           this.createDataSet(this.playingBubblesData[x].marketing_dependence, false);
-          this.createLineChart(this.coOrdinateValues);
           this.chart.data.datasets = this.datasets;
 
           //set min/max for x/y axis
@@ -824,6 +822,8 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
             this.chart.options.scales.yAxes[0].ticks.max = this.yAxisMax;
 
           }
+
+          this.createLineChart(this.coOrdinateValues);
 
           this.chart.update();
 

@@ -29,6 +29,23 @@
       </div>
     </div>
 
+    <!-----------------------start div for detail recommendation list---------------------------------->
+    <div class="insights-div">
+      <div class="pull-left tip-icon text-center" *ngIf="insightsArr.length">
+        <img [src]="starpath"  alt="">
+      </div>
+
+      <div class="pull-left tip-icon" style="width: calc(100% - 38px);" *ngIf="insightsArr.length">
+          <div class="fix-step-text">Insights</div>
+          <div class="w-100 hottip-list">
+              <ul class="ui list custom-tooltiplist">
+                  <li *ngFor="let insight of insightsArr" class="read-more-label">{{insight}}</li>
+              </ul>
+          </div>
+      </div>
+    </div>
+    <!-----------------------end div for detail recommendation list---------------------------------->
+
     <!-------------------------Div for chart---------------------------------------->
     <!-- <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
     id="custom-padd" style="height:450px;"> -->
@@ -56,25 +73,8 @@
           </div>
         </div>
 
-        <!-----------------------start div for detail recommendation list---------------------------------->
-        <div class="insights-div">
-          <div class="pull-left tip-icon text-center" *ngIf="insightsArr.length">
-            <img [src]="starpath"  alt="">
-          </div>
 
-          <div class="pull-left tip-icon" style="width: calc(100% - 38px);" *ngIf="insightsArr.length">
-              <div class="fix-step-text insight-header">Insights</div>
-              <div class="w-100 hottip-list">
-                  <ul class="ui list custom-tooltiplist">
-                      <li *ngFor="let insight of insightsArr" class="read-more-label">{{insight}}</li>
-                  </ul>
-              </div>
-          </div>
-        </div>
-        <!-----------------------end div for detail recommendation list---------------------------------->
-
-
-        <div style="height: 80%; width: 70%;" class="pull-left">
+        <div style="height: 80%; width: 70%;" class="pull-left" [ngClass]="{'canvas-div': insightsArr.length}">
           <canvas id="chartJSContainer" width="100" height="100" (click)="bubbleClick($event);"></canvas>
         </div>
 

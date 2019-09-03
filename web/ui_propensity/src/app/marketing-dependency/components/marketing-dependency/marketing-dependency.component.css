@@ -47,7 +47,7 @@ modal .health-modal{
 }
 
 .custom-tooltiplist li:before{
-  background: #5b5b5b !important;
+  background: #fff !important;
 }
 
 .insight-header{
@@ -92,4 +92,8 @@ button.ui.button.headCustomBtn.date-submit.disable{
 .disable-slider{
   pointer-events: none;
   opacity: 0.8;
+}
+
+.read-more-label{
+  color:#fff;
 }

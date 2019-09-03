@@ -24,9 +24,8 @@ class ICP_BACKEND():
         self.blended_intent = IntentData()
         print ("LOADED ICP_BACKEND")
 
-    def getICPData(self,parameter_dict,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection):
+    def getICPData(self,parameter_dict,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection,icp_asmi_collection):
         try:
-
             response = {
                 "sfdeals_data" : [],
                 "account_id" : "",
@@ -103,11 +102,21 @@ class ICP_BACKEND():
                 response["leads"] = sfleals_data
             if maroon_data and maroon_data[0].get("product_list",[]):
                 response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
-        except Exception as e:
+
+            if parameter_dict.get("icp_asmi_data",False):
+                result = {}
+                account_id = parameter_dict["account_id"]
+                result = icp_asmi_collection.find_one({"account_id":account_id},{"_id":0,"asmi_data":1})
+                if result:
+                    for tab_name, tab_value in result["asmi_data"].items():
+                        response[tab_name] = tab_value
+
+        except Exception:
             print (traceback.format_exc())
+
         return response
 
-    def getAsmiSfdcData(self,instant,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection):
+    def getAsmiSfdcData(self,instant,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection, icp_asmi_collection):
         # mongo_data_asmi = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
         #         "collection_name" : "icp_asmi_data",
         #         "operation":"getAsmiIcpData",
@@ -122,8 +131,9 @@ class ICP_BACKEND():
                 "account_id" : instant["icp_prediction"]['icp_data']["account_id"],
                 "collection_name" : self.collection_name,
                 "icp_sender_call" : True,
-                "icp_backend_job" :True
-                },maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection)
+                "icp_backend_job" : True,
+                "icp_asmi_data"   : True
+                },maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection,icp_asmi_collection)
             if mongo_data_sfdc: instant["icp_prediction"].update(mongo_data_sfdc)
         except Exception:
             print (traceback.format_exc())
@@ -229,8 +239,9 @@ class ICP_BACKEND():
         SFAccounts_collection = sfdc_db["SFAccounts"]
         SFDeals_collection = sfdc_db["SFDeals"]
         ref_collection =  sfdc_db[self.collection_name]
+        icp_asmi_collection = sfdc_db["icp_asmi_data"]
         for index,instant in enumerate(_instant):
-            self.getAsmiSfdcData(instant,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection)
+            self.getAsmiSfdcData(instant,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection, icp_asmi_collection)
             instant["sfdc_id"] = instant["icp_prediction"].get("sfdc_id","")
             if instant["MARKETING_VIEW_PAGE"] and instant["icp_prediction"].get("sfdc_id"):
                 self.gearman_job_handler(instant)
@@ -271,7 +282,7 @@ class ICP_BACKEND():
             proc.join()
 
         print(i ,"NUM OF PROC TOOK :",int(time.time()) - proc_time," seconds")
-        
+
     def gearman_job_handler(self,instant,RAW = True):
         acc = {
             "account_name": instant["icp_prediction"]['icp_data']["account_name"],

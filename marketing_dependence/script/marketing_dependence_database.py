@@ -339,10 +339,10 @@ class MARKETING_DEPENDENCY_DATABASE(object):
         marketing_dependency_data["DateRange"] = [date_range[0],date_range[1]]
         marketing_dependency_data["Quarter"] = quarter_filer
         marketing_dependency_data["QuarterRange"] = quarter_range
-        print "DATE :",marketing_dependency_data["Date"]
-        print "DATE Range:",marketing_dependency_data["DateRange"]
-        print "Quarter:",marketing_dependency_data["Quarter"]
-        print "Quarter Range:",marketing_dependency_data["QuarterRange"]
+        # print "DATE :",marketing_dependency_data["Date"]
+        # print "DATE Range:",marketing_dependency_data["DateRange"]
+        # print "Quarter:",marketing_dependency_data["Quarter"]
+        # print "Quarter Range:",marketing_dependency_data["QuarterRange"]
 
         # print "Filters:",marketing_dependency_data["filters"]
 

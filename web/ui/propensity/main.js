@@ -7477,7 +7477,6 @@ var MarketingDependencyComponent = /** @class */ (function () {
                     _this.datasets = [];
                     _this.coOrdinateValues = (!_this.common.isEmpty(_this.playingBubblesData[x].coordinate_values)) ? _this.playingBubblesData[x].coordinate_values : {};
                     _this.createDataSet(_this.playingBubblesData[x].marketing_dependence, false);
-                    _this.createLineChart(_this.coOrdinateValues);
                     _this.chart.data.datasets = _this.datasets;
                     //set min/max for x/y axis
                     if (!_this.common.isEmpty(_this.playingBubblesData[x]) && !_this.common.isEmpty(_this.playingBubblesData[x].axis_values)) {
@@ -7490,6 +7489,7 @@ var MarketingDependencyComponent = /** @class */ (function () {
                         _this.chart.options.scales.yAxes[0].ticks.min = _this.yAxisMin;
                         _this.chart.options.scales.yAxes[0].ticks.max = _this.yAxisMax;
                     }
+                    _this.createLineChart(_this.coOrdinateValues);
                     _this.chart.update();
                     //set min for qtr slider
                     _this.minValue = (_this.playingBubblesData[x].play_qtr_series[0]) ? _this.quarterRange.indexOf(_this.playingBubblesData[x].play_qtr_series[0]) : 0;

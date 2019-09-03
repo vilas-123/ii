@@ -112,7 +112,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             current_date = self.getDate("",False,True)
             current_date_list = current_date.split("-")
             date_series.append("-".join(current_date_list))
-        print "date_series" ,date_series
+        # print "date_series" ,date_series
         consider_last_date = False
         for index,start_date in enumerate(date_series):
             # if index+1 < len(date_series):
@@ -134,6 +134,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             else:
                 date_range.append([start_date,end_date,quarter_year])
             # print [start_date,end_date,quarter_year]
+        print "date_range : " , json.dumps(date_range)
         return date_range
 
     def multiprocessing_interface(self,instant,mongo_data,operation_name,additional_data = {}):
@@ -646,15 +647,17 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             for each_qtr_acct_md in each_qtr["marketing_dependence"]:
                 x_vals.append(each_qtr_acct_md["marketing_dependence_calculation"]["no_of_4"])
                 y_vals.append(each_qtr_acct_md["marketing_dependence_calculation"]["marketing_dependence_index"])
-            md_p_qtr[index]["coordinate_values"] = {
-                "x_axis": [percentile(x_vals,20), percentile(x_vals,80)],
-                "y_axis": [percentile(y_vals,20), percentile(y_vals,80)]
-            }
+            # md_p_qtr[index]["coordinate_values"] = {
+            #     "x_axis": [percentile(x_vals,20), percentile(x_vals,80)],
+            #     "y_axis": [percentile(y_vals,20), percentile(y_vals,80)]
+            # }
         return md_p_qtr
 
     def mergePlayData(self,top_accounts_data):
         md_play = []
-        print "BEFORE :", len(top_accounts_data["marketing_dependence_play"])
+        x_axis_vals = []
+        y_axis_vals = []
+        # print "BEFORE :", len(top_accounts_data["marketing_dependence_play"])
         for index_play , each_play in enumerate(top_accounts_data["marketing_dependence_play"]):
             sub_md_temp = []
             for sub_index_play , sub_each_play in enumerate(each_play["marketing_dependence"]):
@@ -663,6 +666,8 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                         sub_each_play["accounts"] = each["accounts"]
                         sub_each_play["projection_products"] = each["projection_products"]
                         sub_each_play["marketing_touch_data"] = each["marketing_touch_data"]
+                        x_axis_vals.append(sub_each_play["marketing_dependence_calculation"]["no_of_4"])
+                        y_axis_vals.append(sub_each_play["marketing_dependence_calculation"]["marketing_dependence_index"])
                         sub_md_temp.append(sub_each_play)
                         break
                 # else:
@@ -670,8 +675,18 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             if sub_md_temp:
                 each_play["marketing_dependence"] = sub_md_temp
                 md_play.append(each_play)
-        print "AFTER :", len(md_play)
+        ###IMPORTANT
+        x_axis_max = max(x_axis_vals)
+        coordinate_values = {
+            "x_axis": [percentile(x_axis_vals,20), percentile(x_axis_vals,80)],
+            "y_axis": [percentile(y_axis_vals,20), percentile(y_axis_vals,80)]
+        }
+        for each_data in md_play:
+            each_data["axis_values"]["x_axis"]["max"] = x_axis_max  
+            each_data["coordinate_values"] = coordinate_values
+        ############
         top_accounts_data["marketing_dependence_play"] = md_play
+        # print "AFTER :", len(md_play)
     
     def apply_filter_on_projection_sfdc_data(self,instant,projection_sfdc_data):
         p_s_d = []

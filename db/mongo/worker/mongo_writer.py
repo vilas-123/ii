@@ -17,6 +17,7 @@ class MongoWriter(object):
         self.sfdc_db = self.client["tata_sfdc_data"]
         self.name_resolve_db = self.client["name_resolution"]
         self.coverage_db = self.client["coverage_status"]
+        self.crawlers_db = self.client["tata_crawlers_data"]
         self.operation_function_mapper = {
             "setRecentBlacklist":self.setRecentBlacklist,
             "storeRecentDev":self.storeRecentDev,
@@ -30,7 +31,8 @@ class MongoWriter(object):
             "specificActivities" : self.specificActivities,
             "setAsmiRequestData" : self.setAsmiRequestData,
             "updateAsmiCoverageData" : self.updateAsmiCoverageData,
-            "setIcpFitmentCoverageData" : self.setIcpFitmentCoverageData
+            "setIcpFitmentCoverageData" : self.setIcpFitmentCoverageData,
+            "ICTKableDataOperations" : self.ICTKableDataOperations
         }
         print ("LOADED")
 
@@ -267,7 +269,7 @@ class MongoWriter(object):
                 print("DATA UPDATED FOR --->>>",json.dumps(search_by))
             elif request_type == "update_account_id":
                 source_collection.update(search_by,{
-                    "$addToSet": {"SFAccounts_mapped": resp_obj["account_id"]}})
+                    "$addToSet": {"ASMI_data_exists": resp_obj["account_id"]}})
                 print("ACCOUNT ID INSERTED --->>>",json.dumps(search_by))
             elif request_type == "add_excel_path":
                 source_collection.update(search_by,{
@@ -280,7 +282,7 @@ class MongoWriter(object):
                       "$set":{"task_status":resp_obj["update_data"]["status"]}})
             elif request_type == "update_icp_fitment":
                 source_collection.update(search_by,{
-                    "$addToSet": {"ICP_Fitment_accounts": resp_obj["account_id"]}})
+                    "$addToSet": {"ICP_Fitment_exists": resp_obj["account_id"]}})
                 print("ACCOUNT ID INSERTED IN ICP FITMENT DATA--->>>",json.dumps(search_by))
             dump_status = True
         except Exception as e:
@@ -324,8 +326,29 @@ class MongoWriter(object):
             if "collection_name" in resp_obj : del resp_obj["collection_name"]
             source_collection.update(search_by, resp_obj, upsert = True)
             dump_status = True
-        except Exception:
+        except Exception as e:
             self.log_traceback(e)
+        return dump_status
+
+    def ICTKableDataOperations(self, resp_obj):
+        dump_status = False
+        collection_name = resp_obj["collection_name"]
+        try:
+            if collection_name == "kable_ict":
+                pid = resp_obj["update_data"]["pid"]
+                data_to_update = resp_obj["update_data"]
+                self.crawlers_db["kable_ict"].update({"pid":pid}, data_to_update, upsert=True)
+                dump_status = True
+                print "Data Updated in craler db - kable_ict"
+            if collection_name  == "kable_ict_data":
+                data_to_update = resp_obj["update_data"]
+                company_id = resp_obj["update_data"]["company_id"]
+                self.source_db["kable_ict_data"].update({"company_id": company_id}, data_to_update, upsert=True)
+                dump_status = True
+                print("Data updated in Kable ICT Data")
+        except Exception as e:
+            self.log_traceback(e)
+
         return dump_status
 
     def interface(self,_,g_d):

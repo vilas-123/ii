@@ -132,7 +132,6 @@ class IctKableCrawler(Helper):
 
 
     def ictKableCrawler(self, job, gearman_job):
-        import pdb; pdb.set_trace()
         json_data = json.loads(gearman_job.data)
         jsonFormat, jsonFormat_raw = {}, {}
         crawler_data = {}

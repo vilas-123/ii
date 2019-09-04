@@ -32,7 +32,7 @@ class Helper(object):
         login_obj = {}
         if self.redis_obj_sessions.exists("LOGIN_REQ_OBJECTS"+"_"+str(source_name.upper())):
             login_obj = json.loads(self.redis_obj_sessions.get("LOGIN_REQ_OBJECTS"+"_"+str(source_name.upper())))
-        session_timeout = 1770000 
+        session_timeout = 1770000
         if source_name and source_name in ["kable"]:
             session_timeout = 270000
         if (not login_obj) or (login_obj and self.current_milli_time() - int(login_obj["timestamp"]) >= session_timeout):
@@ -46,7 +46,7 @@ class Helper(object):
         del login_obj
         return source_session
 
-    def requestHandler(self,source_name,url,timeout=10,headers={},type_json=False,session_obj_needed=False):
+    def requestHandler(self,source_name, url, timeout=10, headers={}, type_json=False, session_obj_needed=False):
         source_req_obj = self.sourceSessionObject(source_name) if session_obj_needed else requests
         hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
         request_status = 400
@@ -73,7 +73,7 @@ class Helper(object):
                 except requests.exceptions.Timeout:
                     hostname,request_status,response = self.requestHandler(source_name,t2_link,timeout,headers,type_json,session_obj_needed)
                 except Exception:
-                    response = response = {} if type_json else ""
+                    response = {} if type_json else ""
             try:
                 if type_json:
                     response = response.json()
@@ -83,3 +83,48 @@ class Helper(object):
                 response = {} if type_json else ""
         else: response = {} if type_json else ""
         return hostname,request_status, response
+
+    def requestHandlerPost(self,source_name,url,timeout=10,headers={},params={},type_json=False,session_obj_needed=False):
+       source_req_obj = self.sourceSessionObject(source_name) if session_obj_needed else requests
+       hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
+       request_status = 400
+       if url.startswith("http:") or url.startswith("https:"):
+           try:
+               if headers and params:
+                   response = source_req_obj.post(url,proxies=self.proxy_dict,headers = headers,params = params,timeout= timeout)
+               elif params:
+                   response = source_req_obj.post(url,params = params,proxies=self.proxy_dict,timeout= timeout)
+               elif headers:
+                   response = source_req_obj.post(url,proxies=self.proxy_dict,headers = headers,timeout= timeout)
+               else:
+                   response = source_req_obj.post(url,timeout= timeout)
+               request_status = response.status_code
+           except Exception:
+               response = {} if type_json else ""
+       else:
+           t1_link,t2_link  = "http://"+url,"https://"+url
+           try:
+               if headers and params:
+                   response = source_req_obj.post(url,proxies=self.proxy_dict,headers = headers,params = params,timeout= timeout)
+               elif params:
+                   response = source_req_obj.post(url,proxies=self.proxy_dict,params = params,timeout= timeout)
+               elif headers:
+                   response = source_req_obj.post(t1_link,proxies=self.proxy_dict,headers = headers, timeout= timeout)
+               else:
+                   response = source_req_obj.post(t1_link,proxies=self.proxy_dict,timeout= timeout)
+               request_status = response.status_code
+           except requests.exceptions.InvalidURL:
+               hostname,request_status,response = self.requestHandler(source_name,t2_link,timeout,headers,type_json,session_obj_needed)
+           except requests.exceptions.Timeout:
+               hostname,request_status,response = self.requestHandler(source_name,t2_link,timeout,headers,type_json,session_obj_needed)
+           except Exception:
+               response = {} if type_json else ""
+       try:
+           if response:
+               if type_json:
+                   response = response.json()
+               else:
+                   response = response.content
+       except Exception:
+           response = {} if type_json else ""
+       return hostname,request_status, response

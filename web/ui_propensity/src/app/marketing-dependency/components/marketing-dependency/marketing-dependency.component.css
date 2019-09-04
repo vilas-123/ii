@@ -97,3 +97,8 @@ button.ui.button.headCustomBtn.date-submit.disable{
 .read-more-label{
   color:#fff;
 }
+
+.menu-icon{
+  margin-right: 50px !important;
+  margin-top: 5px !important;
+}

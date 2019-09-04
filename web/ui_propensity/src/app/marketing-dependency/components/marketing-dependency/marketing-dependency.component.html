@@ -30,7 +30,7 @@
     </div>
 
     <!-----------------------start div for detail recommendation list---------------------------------->
-    <div class="insights-div">
+    <!-- <div class="insights-div">
       <div class="pull-left tip-icon text-center" *ngIf="insightsArr.length">
         <img [src]="starpath"  alt="">
       </div>
@@ -43,7 +43,7 @@
               </ul>
           </div>
       </div>
-    </div>
+    </div> -->
     <!-----------------------end div for detail recommendation list---------------------------------->
 
     <!-------------------------Div for chart---------------------------------------->
@@ -53,9 +53,25 @@
     id="custom-padd">
       <div class="ui in segment h-100 white-bg full-bg"  style="position: relative;" id="canvas_div" [ngClass]="{loading: showLoader}">
 
-        <a class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank" (click)="downloadExcel($event)">
+        <a class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup popupText="Download" popupPlacement="left" target="_blank" (click)="downloadExcel($event)" style="margin-right: 65px !important;">
           <i class="download icon"></i>
         </a>
+
+        <!------------------start insights---------------------->
+
+        <button class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup [popupTemplate]="popupTemplate11" popupTrigger="outsideClick" popupPlacement="bottom right" style="background: transparent;float: right;margin-right: 25px !important;">
+          <span suiPopup popupText="Insights" style="width:100%;display: block" popupPlacement="left"><i class="exclamation circle icon pointer" *ngIf="insightsArr.length" style="color: #4965ae;font-size: 20px;"></i></span>
+        </button>
+
+        <ng-template let-popup #popupTemplate11>
+          <ul class="ui list" style="width: 200px;">
+              <li *ngFor="let insight of insightsArr" class="read-more-label" style="color: #000;">{{insight}}</li>
+          </ul>
+        </ng-template>
+
+
+
+        <!------------end insights--------------------------------->
 
         <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;" (click)="closeChart();">&times;</div>
 

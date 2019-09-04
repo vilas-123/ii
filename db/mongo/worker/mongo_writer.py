@@ -339,7 +339,7 @@ class MongoWriter(object):
                 data_to_update = resp_obj["update_data"]
                 self.crawlers_db["kable_ict"].update({"pid":pid}, data_to_update, upsert=True)
                 dump_status = True
-                print "Data Updated in craler db - kable_ict"
+                print("Data Updated in craler db - kable_ict")
             if collection_name  == "kable_ict_data":
                 data_to_update = resp_obj["update_data"]
                 company_id = resp_obj["update_data"]["company_id"]

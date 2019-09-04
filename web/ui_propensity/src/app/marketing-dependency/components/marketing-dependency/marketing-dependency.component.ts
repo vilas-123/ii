@@ -427,6 +427,11 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
           this.createFilters(msg.dependency_data.filters);
         }
 
+        //get insights data
+        this.insightsArr = (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.insights)) ? msg.dependency_data.insights : [];
+
+        console.log("hjjjjjjjjjjjjjjjjjjjjjk", this.insightsArr)
+
         //create date range filter
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.dependency_data) && !this.common.isEmpty(msg.dependency_data.Date) && this.newMinValue == "" && this.newMaxValue == ""){
 
@@ -742,14 +747,13 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
 
   createHealthData(data){
     this.healthData = {};
-    this.insightsArr = [];
     this.campaignArr = [];
     this.healthDataHeadings = [];
     this.healthHeading = data.heading;
 
     this.showHealthPopup = true;
     this.healthDataHeadings = Object.keys(data['health_data']['health_data'][0]);
-    this.insightsArr = (!this.common.isEmpty(data['health_data']['insight'])) ? data['health_data']['insight'] : [];
+    // this.insightsArr = (!this.common.isEmpty(data['health_data']['insight'])) ? data['health_data']['insight'] : [];
     this.campaignArr = (!this.common.isEmpty(data['health_data']['campaign_data'])) ? data['health_data']['campaign_data'] : [];
 
     let healthData = data['health_data']['health_data'];

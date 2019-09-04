@@ -60,7 +60,7 @@
         <!------------------start insights---------------------->
 
         <button class="ui basic button pull-right Download-file account-file-download" id="hover-eff-id" suiPopup [popupTemplate]="popupTemplate11" popupTrigger="outsideClick" popupPlacement="bottom right" style="background: transparent;float: right;margin-right: 25px !important;">
-          <i class="exclamation circle icon pointer" *ngIf="insightsArr.length" style="color: #4965ae;font-size: 20px;"></i>
+          <span suiPopup popupText="Insights" style="width:100%;display: block" popupPlacement="left"><i class="exclamation circle icon pointer" *ngIf="insightsArr.length" style="color: #4965ae;font-size: 20px;"></i></span>
         </button>
 
         <ng-template let-popup #popupTemplate11>

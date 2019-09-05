@@ -532,12 +532,15 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
     def additional_filters(self, instant, md_data, client,operation_name):
         result = []
         categorys = []
+        insights = []
         category_filter = instant.get('filters',{}).get('Category',[])
         if operation_name == "marketing_dependence":
             if category_filter:
                 md_data['top_accounts'] = filter(lambda a:  bool(set(category_filter).intersection(set(a["account_category"]))),md_data['top_accounts'])
+            map(lambda d : insights.extend(d["insight"]),md_data['top_accounts'])
             map(lambda a : categorys.extend(a["account_category"]),md_data['top_accounts'])
             if categorys: md_data["filters"]["Category"] = list(set(categorys))
+            md_data["insights"] = list(set(insights))
         elif operation_name == "marketing_dependence_play":
             if category_filter:
                 md_play = []
@@ -559,7 +562,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         temp['x'] = record['marketing_dependence_calculation']['no_of_4']
         temp['y'] = round(record['marketing_dependence_calculation']['marketing_dependence_index'], 4)
         temp['r'] = round((record['marketing_dependence_calculation']['radius'] if record['marketing_dependence_calculation']['radius'] and record['marketing_dependence_calculation']['radius'] > 1.5 else 1.5) * 2, 4)
-        temp["account_category"],insight = self.getAccountCategory(temp)
+        temp["account_category"],temp["insight"] = self.getAccountCategory(temp)
         temp['tooltip']['Account Name'] = record['group_level_account_name']
         temp['tooltip']['No of "Not-Attempted" Opportunities'] = record['marketing_dependence_calculation']['no_of_4']
         temp['tooltip']['Marketing Dependency Index'] = round(record['marketing_dependence_calculation']['marketing_dependence_index'], 4)
@@ -570,7 +573,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                 "health_data": {
                     "health_data" : self.get_account_health(record),
                     "campaign_data" : record["marketing_touch_data"],
-                    "insight" : insight
+                    "insight" : temp["insight"]
                 }
             }
         temp["tooltip"]["account_details"] = {

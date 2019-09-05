@@ -641,7 +641,7 @@ html {
     font-size: 13px !important;
     /* width: 164px; */
     width: 70%;
-    cursor: default;
+    cursor: pointer;
     display: inline-block;
     margin: 22px;
 }

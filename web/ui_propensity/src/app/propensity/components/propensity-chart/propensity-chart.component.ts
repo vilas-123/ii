@@ -241,11 +241,17 @@ export class PropensityChartComponent implements OnInit {
     }
   }
 
-  sendCheckedData(event, icp_rating, engagement_rating){
+  sendCheckedDataNew(icp_rating, engagement_rating){
+    let newVal = this.checkedBoxArr[icp_rating][engagement_rating];
+    this.checkedBoxArr[icp_rating][engagement_rating] = !newVal;
+    this.sendCheckedData(icp_rating, engagement_rating);
+  }
+
+  sendCheckedData(icp_rating, engagement_rating){
     console.log("iii", icp_rating, engagement_rating);
     // this.checkedBoxArr.push(icp_rating, engagement_rating);
-    event.preventDefault();
-    if((event.target.className != "count-text" && event.target.className != "count-number")){
+    // event.preventDefault();
+    // if((event.target.className != "count-text" && event.target.className != "count-number")){
 
         // this.disableExcelDownloadLink.emit("true");
         let obj = <any>{};
@@ -269,7 +275,7 @@ export class PropensityChartComponent implements OnInit {
         msg['checkRatingArr'] = this.checkRatingArr;
         this.accountsData.emit(msg);
 
-      }
+      // }
   }
 
 }

@@ -269,7 +269,7 @@ class MongoWriter(object):
                 print("DATA UPDATED FOR --->>>",json.dumps(search_by))
             elif request_type == "update_account_id":
                 source_collection.update(search_by,{
-                    "$addToSet": {"ASMI_data_exists": resp_obj["account_id"]}})
+                    "$addToSet": {"SFAccounts_mapped": resp_obj["account_id"]}})
                 print("ACCOUNT ID INSERTED --->>>",json.dumps(search_by))
             elif request_type == "add_excel_path":
                 source_collection.update(search_by,{
@@ -282,7 +282,7 @@ class MongoWriter(object):
                       "$set":{"task_status":resp_obj["update_data"]["status"]}})
             elif request_type == "update_icp_fitment":
                 source_collection.update(search_by,{
-                    "$addToSet": {"ICP_Fitment_exists": resp_obj["account_id"]}})
+                    "$addToSet": {"ICP_Fitment_accounts": resp_obj["account_id"]}})
                 print("ACCOUNT ID INSERTED IN ICP FITMENT DATA--->>>",json.dumps(search_by))
             dump_status = True
         except Exception as e:

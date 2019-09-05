@@ -438,6 +438,9 @@ class CampaignBuilder(object):
                 self.campaign_builder_collection.insert_many(accounts_list)
                 self.campaign_builder_collection.create_index([("product_name", ASCENDING), ("sfdc_id", ASCENDING)], name="unique_product_account_index", unique=True)
                 self.logger.info("Data saved in " + self.prefix_name + " collection")
+
+                if self.prefix_name in self.redis_obj.keys():
+                    self.redis_obj.delete(self.prefix_name)
             elif init_call:
                 self.logger.info("Data already exists in " + self.prefix_name + " collection" + " | " + str(recent_saved_date))
 
@@ -892,7 +895,11 @@ class CampaignBuilder(object):
         return contacts_list
 
     def handle_special_contact_filters(self, match_condition, account_mapping_dict):
-        match_condition.update({"SFDC Account Name":{"$in":account_mapping_dict.values()}})
+        match_condition.update(
+            {"$or":[
+                {"SFDC Account Name":{"$in":account_mapping_dict.values()}},
+                {"Company Name":{"$in": account_mapping_dict.values()}}
+                ]})
         additional_filters = {}
         special_filters_keys = ["engagement", "reached_in_this_fy", "touched_in_this_fy"]
 
@@ -1174,7 +1181,7 @@ class CampaignBuilder(object):
 
             else:
                 accounts_list = self.accountsView(key_to_save, box_values)
-
+                print "===>", len(accounts_list)
                 view_limit = 10
                 offset = json_data.get("offset",0)
                 accounts_data["accounts_view"] = {
@@ -1345,11 +1352,13 @@ class CampaignBuilder(object):
 
                 default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"]
                 input_filters = mongo_doc.get("selected_values",{}).get(section,{}) if mongo_doc and not json_data.get("clear", False) else {}
+                current_selected_campaigns = json_data.get("selected_campaigns",[]) if not json_data.get("clear", False) else []
 
                 campaigns_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
                 campaigns_data["filter_section"] = self.get_filter_section_keys(section, 0)
-                campaigns_data["selected_campaigns"] = input_filters.get("selected_campaigns",[])
-                # campaigns_data["filters"] = {"campaign_names": self.get_campaign_names(campaigns_list, campaigns_data["campaigns_view"]["campaigns"])}
+
+                selected_campaigns_list = list(set(input_filters.get("selected_campaigns",[]) + current_selected_campaigns))
+                campaigns_data["selected_campaigns"] = selected_campaigns_list
 
                 self.campaigns_metadata.update(
                     identifier_dict,
@@ -1380,14 +1389,15 @@ class CampaignBuilder(object):
             account_mapping_dict = mongo_doc.get("accounts",{}) if mongo_doc else {}
 
             include_exclude_keys = ["previous_campaign_contacts", "campaign_names", "tactic"]
-            include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
-            if include_exclude_data:
-                include_exclude_data["selected_campaigns"] = json_data.get('selected_campaigns',[])
-                self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
-            else:
+            if json_data.get("back", False):
                 include_exclude_data = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{})
+            else:
+                include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
+                if include_exclude_data:
+                    include_exclude_data["selected_campaigns"] = json_data.get('selected_campaigns',[])
+                self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
 
-            if include_exclude_data.get("previous_campaign_contacts","").strip().lower() == "include":
+            if include_exclude_data.get("previous_campaign_contacts","").strip().lower() == "include" and include_exclude_data.get("selected_campaigns",[]):
                 campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
                 campaign_contacts = filter(lambda x:x.get("Id","") in include_exclude_data.get("selected_campaigns",[]), campaign_contacts)
                 campaign_contacts = filter(None,sum(map(lambda x:x.get("current_account_contacts",[]), campaign_contacts),[]))

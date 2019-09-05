@@ -139,6 +139,8 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   showHottip = false;
   graphHeading = "";
 
+  selectedCampaignNames = {};
+
   constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
 
   ngOnInit() {
@@ -356,6 +358,18 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     if(this.sendBack){
       sendData['back'] = true;
       this.sendBack = false;
+    }
+
+    //send selected campaign names
+    let selectedCampigns = [];
+    for(let key in this.selectedCampaignNames){
+      if(this.selectedCampaignNames[key]){
+        selectedCampigns.push(key);
+      }
+    }
+
+    if(!this.common.isEmpty(selectedCampigns)){
+      sendData['selected_campaigns'] = selectedCampigns;
     }
 
     // if(this.section != 'track' || this.sendInitCall){
@@ -631,11 +645,28 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
               this.accountsData = this.marketingData.marketing_view_data.campaigns_view.campaigns;
               this.headings = Object.keys(this.accountsData[0]);
 
+              let idIndex = this.headings.indexOf('Id');
+              this.headings.splice(idIndex, 1);
+
+              //set array for campaign selected
+              this.accountsData.forEach((element) => {
+                this.selectedCampaignNames[element.Id] = false;
+              })
+
               //create pagination
               this.recordCount = this.marketingData.marketing_view_data.campaigns_view.total_count;
               this.recordLimit = this.marketingData.marketing_view_data.campaigns_view.limit;
               this.createPagination();
 
+            }
+
+            //set selected campaign list array
+            if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.selected_campaigns)){
+              let campIdData = this.marketingData.marketing_view_data.selected_campaigns;
+
+              campIdData.forEach((element)=>{
+                this.selectedCampaignNames[element] = true;
+              });
             }
 
             //data for tracking
@@ -699,6 +730,8 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
           i++;
         }
       }
+
+      this.showHideClearFilters();
     }
 
     this.oldSelectedButtons = Object.assign({}, this.selectedButtons);
@@ -1180,14 +1213,27 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     //disable next
     if(['exclude', 'include'].indexOf(val) != -1){
-      this.disableFilters = false;
-      this.disableNext = true;
+      // this.disableFilters = false;
+      // this.disableNext = true;
     }
 
     //disable filters
     if(this.selectedButtons[button] == "" && this.section == "campaigns"){
+      let checkedFlag = false;
+
+      //check campaign name selected or not
+      for(let key in this.selectedCampaignNames){
+        if(this.selectedCampaignNames[key]){
+
+          checkedFlag = true;
+        }
+      }
+
+
       this.filterValueList = [];
       this.disableFilters = true;
+      this.disableNext = checkedFlag;
+    } else if(this.selectedButtons[button] != "" && this.section == "campaigns"){
       this.disableNext = false;
     }
 
@@ -1344,6 +1390,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   //click on next button
   goBack(){
   this.ratingArr = [];
+  this.selectedCampaignNames = {};
   if(this.section == "track"){
     this.stepCount = 7;
   }
@@ -1396,23 +1443,23 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   //close modal
   closeModal(){
     this.showData();
-    this.ratingArr = [];
+    // this.ratingArr = [];
     this.recordOffset = 0;
     this.pageNumber = 1;
 
     // change checked to uncheck checkbox
-    if(this.section == "accounts"){
-
-      this.showMarketingLoader = true;
-      this.chartData = {};
-      this.chartData['flag'] = 'marketing_view';
-      setTimeout (() => {
-        this.chartData = Object.assign({}, this.oldChartData);
-        this.chartData['flag'] = 'marketing_view';
-        this.showMarketingLoader = false;
-      }, 60);
-
-    }
+    // if(this.section == "accounts"){
+    //
+    //   this.showMarketingLoader = true;
+    //   this.chartData = {};
+    //   this.chartData['flag'] = 'marketing_view';
+    //   setTimeout (() => {
+    //     this.chartData = Object.assign({}, this.oldChartData);
+    //     this.chartData['flag'] = 'marketing_view';
+    //     this.showMarketingLoader = false;
+    //   }, 60);
+    //
+    // }
 
     this.modalService.close('custom-modal-1');
   }
@@ -1551,5 +1598,32 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   //show hottip div
   showHottipDiv(){
     this.showHottip = true;
+  }
+
+  //enable or disable next for campaign
+  checkedVal(val){
+    if(val){
+      for(let key in this.selectedButtons){
+        if(!this.selectedButtons[key]){
+          this.disableNext = true;
+        }
+      }
+    } else {
+      let checkedFlag = false;
+      //checked campaign selected or not
+      for(let key in this.selectedCampaignNames){
+        if(this.selectedCampaignNames[key]){
+          checkedFlag = true;
+        }
+      }
+      //checked filter selected or not
+      for(let key in this.selectedButtons){
+        if(!this.selectedButtons[key] && checkedFlag){
+          this.disableNext = true;
+        } else {
+          this.disableNext = false;
+        }
+      }
+    }
   }
 }

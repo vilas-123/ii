@@ -8,7 +8,7 @@ from tqdm import tqdm
 import multiprocessing
 from pymongo import MongoClient
 from opportunity.blended_intent import IntentData
-from gearman.errors import ConnectionError, ExceededConnectionAttempts, ServerUnavailable,InvalidClientState
+from gearman.errors import ConnectionError, ExceededConnectionAttempts, ServerUnavailable,InvalidClientState,InvalidAdminClientState
 
 MARKETING_VIEW_PAGE = True
 
@@ -24,9 +24,8 @@ class ICP_BACKEND():
         self.blended_intent = IntentData()
         print ("LOADED ICP_BACKEND")
 
-    def getICPData(self,parameter_dict,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection):
+    def getICPData(self,parameter_dict,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection,icp_asmi_collection):
         try:
-
             response = {
                 "sfdeals_data" : [],
                 "account_id" : "",
@@ -103,18 +102,21 @@ class ICP_BACKEND():
                 response["leads"] = sfleals_data
             if maroon_data and maroon_data[0].get("product_list",[]):
                 response["maroon_data"] = list(filter(lambda x:x.get("activity",[]),maroon_data[0]["product_list"]))
-        except Exception as e:
+
+            if parameter_dict.get("icp_asmi_data",False):
+                result = {}
+                account_id = parameter_dict["account_id"]
+                result = icp_asmi_collection.find_one({"account_id":account_id},{"_id":0,"asmi_data":1})
+                if result:
+                    for tab_name, tab_value in result["asmi_data"].items():
+                        response[tab_name] = tab_value
+
+        except Exception:
             print (traceback.format_exc())
+
         return response
 
-    def getAsmiSfdcData(self,instant,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection):
-        # mongo_data_asmi = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
-        #         "collection_name" : "icp_asmi_data",
-        #         "operation":"getAsmiIcpData",
-        #         "account_id":instant["icp_prediction"]["account_id"],
-        #         }),background = False).result)
-        # if mongo_data_asmi and mongo_data_asmi["asmi_data"]:
-        #     diary["icp_prediction"].update(mongo_data_asmi["asmi_data"])
+    def getAsmiSfdcData(self,instant,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection, icp_asmi_collection):
         try:
             mongo_data_sfdc = self.getICPData({
                 "operation":"getICPData",
@@ -122,8 +124,9 @@ class ICP_BACKEND():
                 "account_id" : instant["icp_prediction"]['icp_data']["account_id"],
                 "collection_name" : self.collection_name,
                 "icp_sender_call" : True,
-                "icp_backend_job" :True
-                },maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection)
+                "icp_backend_job" : True,
+                "icp_asmi_data"   : True
+                },maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection,icp_asmi_collection)
             if mongo_data_sfdc: instant["icp_prediction"].update(mongo_data_sfdc)
         except Exception:
             print (traceback.format_exc())
@@ -211,8 +214,7 @@ class ICP_BACKEND():
                 job_threshold = 2
             status_response = filter(lambda x: x['task'] in consider_jobs and x['queued'], list(self.gearman_admin_client.get_status()))
             count = sum(map(lambda x:x['queued'],status_response))
-            if count <= job_threshold:
-                count = 0
+            if count <= job_threshold: count = 0
             # else:
             #     print status_response
         except Exception:
@@ -229,8 +231,9 @@ class ICP_BACKEND():
         SFAccounts_collection = sfdc_db["SFAccounts"]
         SFDeals_collection = sfdc_db["SFDeals"]
         ref_collection =  sfdc_db[self.collection_name]
+        icp_asmi_collection = sfdc_db["icp_asmi_data"]
         for index,instant in enumerate(_instant):
-            self.getAsmiSfdcData(instant,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection)
+            self.getAsmiSfdcData(instant,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection, icp_asmi_collection)
             instant["sfdc_id"] = instant["icp_prediction"].get("sfdc_id","")
             if instant["MARKETING_VIEW_PAGE"] and instant["icp_prediction"].get("sfdc_id"):
                 self.gearman_job_handler(instant)
@@ -260,27 +263,39 @@ class ICP_BACKEND():
                 proc = multiprocessing.Process(target=self.icpFitment, args=(i,m_d__chucks))
             procs.append(proc)
             proc.start()
-            time.sleep(5)
+            time.sleep(0.2)
             i += 1
-
+        
         print("*"*100)
         print("JOINNING STARTS")
         print("*"*100)
-
+        
         for proc in tqdm(procs,total=len(procs)):
             proc.join()
+        
+        # if RAW: self.assembleData(i,mongo_data)
+        # else: self.icpFitment(i,mongo_data)
 
         print(i ,"NUM OF PROC TOOK :",int(time.time()) - proc_time," seconds")
-        
+    
+    def while_handler(self,while_loop, while_condition,exception_name_):
+        time.sleep(2)
+        if while_loop[exception_name_] > 5: while_condition = False
+        while_loop[exception_name_] += 1
+        return while_loop, while_condition
+
     def gearman_job_handler(self,instant,RAW = True):
         acc = {
             "account_name": instant["icp_prediction"]['icp_data']["account_name"],
             "account_id" : instant["icp_prediction"]['icp_data']["account_id"]
         }
         while_condition = True
-        while_loop = 0
+        while_loop = {
+            "ExceededConnectionAttempts" : 0,
+            "InvalidClientState" : 0,
+            "InvalidAdminClientState" : 0
+        }
         while while_condition:
-            while_expection = False
             try:
                 if RAW:
                     self.dynamicSleep()
@@ -296,23 +311,19 @@ class ICP_BACKEND():
                 else:
                     self.dynamicSleep(False)
                     self.gm_client.submit_job("icp_prediction_sender", json.dumps(instant), background= True)
+                while_condition = False
             except ExceededConnectionAttempts:
-                while_expection = True
-                # print ("ExceededConnectionAttempts :: ", json.dumps(acc,indent=4))
+                while_loop, while_condition = self.while_handler(while_loop, while_condition,"ExceededConnectionAttempts")
+                if not  while_condition : print ("ExceededConnectionAttempts :: ", json.dumps(acc,indent=4))
             except InvalidClientState:
-                if while_loop < 3:
-                    while_expection = True
-                    # print ("InvalidClientState :: ", json.dumps(acc,indent=4))
-                else :
-                    print ("********SKIPPED InvalidClientState :********: ", json.dumps(acc,indent=4))
-                while_loop += 1
+                while_loop, while_condition = self.while_handler(while_loop, while_condition,"InvalidClientState")
+                if not  while_condition : print ("InvalidClientState :: ", json.dumps(acc,indent=4))
             except InvalidAdminClientState:
-                print ("InvalidAdminClientState :: ", json.dumps(acc,indent=4))
-                time.sleep(3)
+                while_loop, while_condition = self.while_handler(while_loop, while_condition,"InvalidAdminClientState")
+                if not  while_condition : print ("InvalidAdminClientState :: ", json.dumps(acc,indent=4))
             except Exception:
-                print ("assembleData Exception :: ", json.dumps(acc,indent =4))
-                print (traceback.format_exc())
-            if not while_expection: while_condition = False
+                while_condition = False
+                print ("assembleData Exception :: ",traceback.format_exc() ,json.dumps(acc,indent =4))
 
     def interface(self):
         '''
@@ -340,7 +351,7 @@ class ICP_BACKEND():
                 }),background = False).result)
             actual_count = len(mongo_data)
             mongo_data = filter(lambda d: d["account_id"] not in completed_account_ids, mongo_data)
-            # mongo_data = mongo_data[:10]
+            # mongo_data,actual_count = mongo_data[:100] , 100
         else:
             mongo_data = [{"ict_spending__mn": "", "no_of_countries": "154", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000GqmKq", "no_of_offices_in_australia": "0", "global_250": "No", "hq_region": "Americas", "no_of_offices_in_france": "0", "no_of_offices_in_india": "8", "total_no_of_offices": "674", "no_of_offices_in_japan": "0", "sheet_name": "Enterprise", "hq_country": "USA", "no_of_offices_in_rest_of_apac": "0", "am_region": "Americas", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "0", "remarks": "34 Cases due to Delivery done in Global_India Research have told us to capture India Locations only", "no_of_offices_in_hongkong": "0", "local_region": "Americas", "account_name": "Deloitte", "account_rtm": "Direct", "salesgroup": "Deloitte LLP", "local_country": "USA", "segment": "Enterprise", "employees": "244400", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "36800", "et500_yes_no": "No", "filename": "Global_India Research_Merged_DeliveryFile_120218", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "0", "europe_region_presence_no_of_offices": "0", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "0", "industry": "Financial", "no_of_offices_in_germany": "0"}]
             actual_count = len(mongo_data)

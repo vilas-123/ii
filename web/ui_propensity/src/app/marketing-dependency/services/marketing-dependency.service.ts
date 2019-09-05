@@ -15,6 +15,12 @@ export class MarketingDependencyService {
         .pipe(map( data => { return data; } ));
   }
 
+  getPlayData(){
+    return this.socket
+        .fromEvent("marketing_dependency_data_to_play")
+        .pipe(map( data => { return data; } ));
+  }
+
   sendDataRequest(query){
     this.socket.emit("marketing_dependency_call", query);
   }

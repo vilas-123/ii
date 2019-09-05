@@ -674,7 +674,7 @@ class CampaignBuilder(object):
                     if each["deals_info"].get("closed_won",[]):
                         graph_data[ins_val]["past_success"] += 1
                         num_added = True
-                    elif each["deals_info"].get("opportunity_in_the_pipeline",[]):
+                    elif each["deals_info"].get("opportunities_in_pipelines",[]):
                         graph_data[ins_val]["in_pipeline"] += 1
                         num_added = True
                     elif int(each["icp_rating"]) >= 2:
@@ -805,7 +805,7 @@ class CampaignBuilder(object):
 
     def process_campaigns_list(self, campaigns_list):
         modified_list = deepcopy(campaigns_list)
-        ordered_all_fields = ["Name", "Product Portfolio", "No of Members", "Audience Type"]
+        ordered_all_fields = ["Id", "Name", "Product Portfolio", "No of Members", "Audience Type"]
         for each in modified_list:
             each["Product Portfolio"] = ", ".join(each["Product Portfolio"].split(";"))
             each["No of Members"] = str(each["No of Members"])
@@ -1322,6 +1322,7 @@ class CampaignBuilder(object):
                         }},
                     {"$project":{
                         "_id":0,
+                        "Id":1,
                         "Name":1,
                         "current_account_contacts":1,
                         "Product Portfolio":"$Product_Portfolio__c",
@@ -1347,7 +1348,8 @@ class CampaignBuilder(object):
 
                 campaigns_data["selected_filters"] = self.modify_selected_filters(default_yes_no_filters, input_filters, section, 0)
                 campaigns_data["filter_section"] = self.get_filter_section_keys(section, 0)
-                campaigns_data["filters"] = {"campaign_names": self.get_campaign_names(campaigns_list, campaigns_data["campaigns_view"]["campaigns"])}
+                campaigns_data["selected_campaigns"] = input_filters.get("selected_campaigns",[])
+                # campaigns_data["filters"] = {"campaign_names": self.get_campaign_names(campaigns_list, campaigns_data["campaigns_view"]["campaigns"])}
 
                 self.campaigns_metadata.update(
                     identifier_dict,
@@ -1379,15 +1381,15 @@ class CampaignBuilder(object):
 
             include_exclude_keys = ["previous_campaign_contacts", "campaign_names", "tactic"]
             include_exclude_data = dict(filter(lambda x:x[0] in include_exclude_keys and x[1], json_data.get("filters",{}).items()))
-
             if include_exclude_data:
+                include_exclude_data["selected_campaigns"] = json_data.get('selected_campaigns',[])
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(previous_section): include_exclude_data}}, upsert=True)
             else:
                 include_exclude_data = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{})
 
             if include_exclude_data.get("previous_campaign_contacts","").strip().lower() == "include":
                 campaign_contacts = mongo_doc.get("campaigns_list",[]) if mongo_doc else []
-                campaign_contacts = filter(lambda x:x.get("Name","") in include_exclude_data.get("campaign_names",[]), campaign_contacts)
+                campaign_contacts = filter(lambda x:x.get("Id","") in include_exclude_data.get("selected_campaigns",[]), campaign_contacts)
                 campaign_contacts = filter(None,sum(map(lambda x:x.get("current_account_contacts",[]), campaign_contacts),[]))
 
             json_data["filters"] = dict(filter(lambda x:x[0] not in include_exclude_keys and x[1], json_data.get("filters",{}).items()))

@@ -139,12 +139,6 @@
           "filter_keys": [
             "previous_campaign_contacts"
           ]
-      },
-      {
-        "heading": "Please select Campaign Name",
-        "filter_keys": [
-          "campaign_names"
-        ]
       }
       ]
     ]

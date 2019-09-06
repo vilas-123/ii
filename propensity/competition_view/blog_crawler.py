@@ -1,4 +1,4 @@
-import time
+import time,re
 import uuid
 import hashlib
 import requests
@@ -45,11 +45,19 @@ class ParaExtractor(object):
                     "timestamp": int(time.time() * 1000)
                     }
                 try:
-                    response = requests.get(link, proxies=self.proxy_dict, timeout=10, verify=False)
+                    headers = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36'}
+                    response = requests.get(link, proxies=self.proxy_dict, timeout=20, verify=False,headers=headers)
                     if response.status_code == 200:
                         new_soup = BeautifulSoup(response.text, "lxml")
                         para_list = list(filter(None,[unicode(each.text.strip().encode('ascii','ignore'),"utf-8") if each.text else None for each in new_soup.findAll('p')]))
                         para_list = filter(lambda x:len(x.split()) > 10, para_list)
+                        
+                        if len(para_list)<5:
+                            print("searching pargraphs in div")
+                            quote_list = list(set([each_div.text for each_div in new_soup.findAll('div') if each_div.text]))
+                            quote_list = [unicode(line.strip().encode('ascii','ignore'),"utf-8") for each_div_text in quote_list for line in re.split(r"\n+",each_div_text, flags=re.IGNORECASE|re.MULTILINE) if line]
+                            para_list = filter(lambda x:len(x.split()) > 10, quote_list)
+                        
                 except requests.exceptions.ConnectionError as e:
                     print "Error in GETRequests",e
                 para_list = self.generate_id(para_list, link)

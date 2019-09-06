@@ -43,7 +43,8 @@ class CampaignHistory():
         return json.dumps({})
 
     def get_campaign_history(self, email_id):
-        campaign_history = list(self.campaign_builder_obj.campaigns_metadata.aggregate([
+        campaign_history = []
+        old_campaigns = list(self.campaign_builder_obj.campaigns_metadata.aggregate([
             {"$match":{"email": email_id}},
             {"$project":{
                 "_id":0,
@@ -63,8 +64,12 @@ class CampaignHistory():
                 }},
             {"$sort":{"created_date":-1}}
             ]))
-        for each in campaign_history:
-            each["created_date"] = datetime.strftime(each["created_date"], "%d-%b-%Y %I:%M %p")
+        for each in old_campaigns:
+            try:
+                each["created_date"] = datetime.strftime(each["created_date"], "%d-%b-%Y %I:%M %p")
+                campaign_history.append(each)
+            except Exception as e:
+                self.logger.error("Error in get_campaign_history: {0}\n{1}".format(e, each))
         return campaign_history
 
     def delete_campaign_data(self, json_data):
@@ -79,7 +84,6 @@ class CampaignHistory():
             self.logger.info("Deleted all campaign data of {}".format(asmi_campaign_id))
         except Exception as e:
             self.logger.error("Error in delete_campaign_data: {0}\n{1}".format(traceback.format_exc(), e))
-
 
     def download_excel(self, json_data):
         excel_path = ""

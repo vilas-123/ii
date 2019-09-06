@@ -14,9 +14,9 @@ class MARKETING_DEPENDENCY_DATA_GENERATOR(MARKETING_DEPENDENCY_DATABASE,MARKETIN
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("marketing_dependency_data_generation", self.mainInterface)
         self.asmi_data_request_id = "0tLKSDmUl5-sGNABAAAV__397__1562743144499"
-        self.starting_data = "2017-04-01T00:00:00.000+0000"
+        # self.starting_data = "2017-04-01T00:00:00.000+0000"
         self.timestamp =  str(int(time.time()*1000))
-        self.marketing_dependency_data_collection = "marketing_dependence_data"
+        # self.marketing_dependency_data_collection = "marketing_dependence_data"
         self.operation_mapping = {
             "get_marketing_dependence_raw_data" : self.getMarketingDependenceRawData
         }

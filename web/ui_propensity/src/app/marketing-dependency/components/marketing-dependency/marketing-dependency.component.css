@@ -29,7 +29,7 @@ modal .health-modal{
 
 .health-table{
   overflow: auto;
-  height: 80%;
+  /* height: 80%; */
   width: 100%;
 }
 
@@ -44,4 +44,61 @@ modal .health-modal{
 .date-submit:hover {
   color: #5f49d0 !important;
   border: 1px solid #5f49d0 !important;
+}
+
+.custom-tooltiplist li:before{
+  background: #fff !important;
+}
+
+.insight-header{
+  color: #f13770;
+}
+
+.health-of-account-title{
+  padding-bottom: 10px;
+}
+
+.insights-div{
+  overflow: hidden;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+/************************css for comma separated li*****************************/
+.comma-list {
+  display: inline;
+  list-style: none;
+  padding: 0px;
+}
+
+.comma-list li {
+  display: inline;
+}
+
+.comma-list li::after {
+  content: ", ";
+}
+
+.comma-list li:last-child::after {
+    content: "";
+}
+/************************css for comma separated li*****************************/
+
+button.ui.button.headCustomBtn.date-submit.disable{
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.disable-slider{
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.read-more-label{
+  color:#fff;
+}
+
+.menu-icon{
+  margin-right: 50px !important;
+  margin-top: 5px !important;
 }

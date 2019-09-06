@@ -373,7 +373,13 @@ io.sockets.on("connection", function(socket) {
      socket.on('marketing_dependency_call', function(data){
          var socket_id = data.socket_id;
          delete data.socket_id;
-         io_redis.to(socket_id).emit("marketing_dependency_data_to_ui", data);
+         //console.log("MARKETING REQUEST TYPE ", data.request_type);
+         if (data.request_type == "get_marketing_dependence_data") {
+              io_redis.to(socket_id).emit("marketing_dependency_data_to_ui", data);
+         }
+         if (data.request_type == "marketing_dependency_data_to_play") {
+              io_redis.to(socket_id).emit("marketing_dependency_data_to_play", data);
+         }
      });
 
      /*

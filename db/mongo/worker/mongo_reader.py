@@ -19,6 +19,7 @@ class MongoReader(object):
         self.source_db = self.client["tata_company_data"]
         self.sfdc_db = self.client["tata_sfdc_data"]
         self.recrawl_status_db = self.client["configuration"]
+        self.crawler_db = self.client["tata_crawlers_data"]
         # uri = "mongodb://ASMI:" + urllib.parse.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
         # production_client = MongoClient(uri)
         # production_sfdc_database = production_client.ASMI
@@ -47,7 +48,9 @@ class MongoReader(object):
           "getSecPdfLink"               :   self.getSecPdfLink,
           "getAnnualReport"             :   self.getAnnualReport,
           "getAsmiRequestData"          :   self.getAsmiRequestData,
-          "getAsmiCoverageData"         :   self.getAsmiCoverageData
+          "getAsmiCoverageData"         :   self.getAsmiCoverageData,
+          "getSFAccountsEnrichment"     :   self.getSFAccountsEnrichment,
+          "getKableRawData"             :   self.getKableRawData
         }
         print ("LOADED")
 
@@ -473,6 +476,26 @@ class MongoReader(object):
         except Exception as e:
             self.log_traceback(e)
         return data_to_return
+
+    def getSFAccountsEnrichment(self,param_dict):
+       response = []
+       try:
+            id_chunks = param_dict["id_chunks"]
+            SFAccounts_collection = self.sfdc_db["SFAccounts"]
+            response = SFAccounts_collection.find_one({"Id":{"$in":id_chunks}},{"_id":0})
+       except Exception as e:
+           self.log_traceback(e)
+       return response
+
+    def getKableRawData(self,param_dict):
+        raw_data = {}
+        try:
+            kable_id = param_dict["kable_id"]
+            raw_data = self.crawler_db["kable_ict"].find_one({"kable_id":kable_id},{"_id":0})
+        except:
+           print("\t\t Exception in getKableRawData: ", traceback.format_exc())
+           raw_data = {}
+        return raw_data
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

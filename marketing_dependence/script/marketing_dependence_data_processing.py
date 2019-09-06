@@ -6,7 +6,7 @@ import traceback
 import pandas as pd
 from tqdm import tqdm
 import multiprocessing
-from numpy import array_split
+from numpy import array_split,percentile
 from unidecode import unidecode
 
 from collections import OrderedDict
@@ -15,51 +15,51 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
     def __init__(self):
         super(MARKETING_DEPENDENCY_DATA_PROCESSING,self).__init__()
         self.getQTRMnt = {
-            "01-02" : "QTR1",
-            "02-03" : "QTR1",
-            "03-04" : "QTR1",
-            "04-05" : "QTR2",
-            "05-06" : "QTR2",
-            "06-07" : "QTR2",
-            "07-08" : "QTR3",
-            "08-09" : "QTR3",
-            "09-10" : "QTR3",
-            "10-11" : "QTR4",
-            "11-12" : "QTR4",
-            "12-01" : "QTR4",
+            "01-02" : "Q1",
+            "02-03" : "Q1",
+            "03-04" : "Q1",
+            "04-05" : "Q2",
+            "05-06" : "Q2",
+            "06-07" : "Q2",
+            "07-08" : "Q3",
+            "08-09" : "Q3",
+            "09-10" : "Q3",
+            "10-11" : "Q4",
+            "11-12" : "Q4",
+            "12-01" : "Q4",
 
-            "01-01" : "QTR1",
-            "02-02" : "QTR1",
-            "03-03" : "QTR1",
-            "04-04" : "QTR2",
-            "05-05" : "QTR2",
-            "06-06" : "QTR2",
-            "07-07" : "QTR3",
-            "08-08" : "QTR3",
-            "09-09" : "QTR3",
-            "10-10" : "QTR4",
-            "11-11" : "QTR4",
-            "12-12" : "QTR4",
+            "01-01" : "Q1",
+            "02-02" : "Q1",
+            "03-03" : "Q1",
+            "04-04" : "Q2",
+            "05-05" : "Q2",
+            "06-06" : "Q2",
+            "07-07" : "Q3",
+            "08-08" : "Q3",
+            "09-09" : "Q3",
+            "10-10" : "Q4",
+            "11-11" : "Q4",
+            "12-12" : "Q4",
 
-            "01" : "QTR1",
-            "02" : "QTR1",
-            "03" : "QTR1",
-            "04" : "QTR2",
-            "05" : "QTR2",
-            "06" : "QTR2",
-            "07" : "QTR3",
-            "08" : "QTR3",
-            "09" : "QTR3",
-            "10" : "QTR4",
-            "11" : "QTR4",
-            "12" : "QTR4",
+            "01" : "Q1",
+            "02" : "Q1",
+            "03" : "Q1",
+            "04" : "Q2",
+            "05" : "Q2",
+            "06" : "Q2",
+            "07" : "Q3",
+            "08" : "Q3",
+            "09" : "Q3",
+            "10" : "Q4",
+            "11" : "Q4",
+            "12" : "Q4",
 
-            "QTR1" : ["01-01","03-31","QTR2"],
-            "QTR2" : ["04-01","06-30","QTR3"],
-            "QTR3" : ["07-01","09-30","QTR4"],
-            "QTR4" : ["10-01","12-31","QTR1"]
+            "Q1" : ["01-01","03-31","Q2"],
+            "Q2" : ["04-01","06-30","Q3"],
+            "Q3" : ["07-01","09-30","Q4"],
+            "Q4" : ["10-01","12-31","Q1"]
         }
-        # self.starting_data = "2017-04-01T00:00:00.000+0000"
+        self.starting_data = "2017-04-01T00:00:00.000+0000"
         self.category = ["Regional marketing", "GSE", "ABM", "Insights"]
         self.category_insight = {
             "Regional marketing" : "Regional Marketing can play a critical role in targeting the accounts which a decent Marketing Dependency Index.",
@@ -82,7 +82,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         date_range = [self.getDate(self.starting_data,False,True),self.getDate("",False,True)]
         if instant.get("Date",[]):
             start_split = instant["Date"][0].split("-")
-            end_split = instant["Date"][1].split("-")
+            end_split = instant["Date"][-1].split("-")
             start_date = start_split[1]  + "-" + self.getQTRMnt[start_split[0]][0]
             end_date = end_split[1] + "-" + self.getQTRMnt[end_split[0]][1]
             current_date_split = self.getDate("",False,True).split("-")
@@ -112,7 +112,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             current_date = self.getDate("",False,True)
             current_date_list = current_date.split("-")
             date_series.append("-".join(current_date_list))
-        print "date_series" ,date_series
+        # print "date_series" ,date_series
         consider_last_date = False
         for index,start_date in enumerate(date_series):
             # if index+1 < len(date_series):
@@ -134,6 +134,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             else:
                 date_range.append([start_date,end_date,quarter_year])
             # print [start_date,end_date,quarter_year]
+        print "date_range : " , json.dumps(date_range)
         return date_range
 
     def multiprocessing_interface(self,instant,mongo_data,operation_name,additional_data = {}):
@@ -152,9 +153,9 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             proc.join()
         # # FOR TESTING
         # mp_data_list = []
-        # mongo_data = filter(lambda d : d["group_level_account_name"] == "Tata Consultancy Services" , mongo_data)
+        # if "group_level_account_name" in mongo_data[0]: mongo_data = filter(lambda d : d["group_level_account_name"] in ["HUL","Tata Consultancy Services"] , mongo_data)
         # print "mongo_data_lenght :" ,len(mongo_data)
-        # self.operation_mapping[operation_name](1,instant,mongo_data,mp_data_list)
+        # self.operation_mapping[operation_name](1,instant,mongo_data,mp_data_list,additional_data)
         # # # ###############
         return_data = list(mp_data_list)
         print("COMPLETED JOB IN :",int(time.time()) - proc_time," SECONDS")
@@ -527,15 +528,33 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             category.append("Insights")
             insight.append(self.category_insight["Insights"])
         return category,insight
-
-    def additional_filters(self, instant, md_data, client):
+    
+    def additional_filters(self, instant, md_data, client,operation_name):
         result = []
         categorys = []
+        insights = []
         category_filter = instant.get('filters',{}).get('Category',[])
-        if category_filter: md_data['top_accounts'] = filter(lambda a:  bool(set(category_filter).intersection(set(a["account_category"]))),md_data['top_accounts'])
-        map(lambda a : categorys.extend(a["account_category"]),md_data['top_accounts'])
-        if categorys: md_data["filters"]["Category"] = list(set(categorys))
-
+        if operation_name == "marketing_dependence":
+            if category_filter:
+                md_data['top_accounts'] = filter(lambda a:  bool(set(category_filter).intersection(set(a["account_category"]))),md_data['top_accounts'])
+            map(lambda d : insights.extend(d["insight"]),md_data['top_accounts'])
+            map(lambda a : categorys.extend(a["account_category"]),md_data['top_accounts'])
+            if categorys: md_data["filters"]["Category"] = list(set(categorys))
+            md_data["insights"] = list(set(insights))
+        elif operation_name == "marketing_dependence_play":
+            if category_filter:
+                md_play = []
+                for each in md_data['top_accounts_play']:
+                    md_play_temp = []
+                    for each_md in each["marketing_dependence"]:
+                        if bool(set(category_filter).intersection(set(each_md["account_category"]))):
+                            md_play_temp.append(each_md)
+                            categorys.extend(each_md["account_category"])
+                    if md_play_temp:
+                        each["marketing_dependence"] = md_play_temp
+                        md_play.append(each)
+                md_data['top_accounts_play'] = md_play
+    
     def getTopAccountData(self,record):
         temp = {}
         temp['tooltip'] = OrderedDict()
@@ -543,7 +562,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         temp['x'] = record['marketing_dependence_calculation']['no_of_4']
         temp['y'] = round(record['marketing_dependence_calculation']['marketing_dependence_index'], 4)
         temp['r'] = round((record['marketing_dependence_calculation']['radius'] if record['marketing_dependence_calculation']['radius'] and record['marketing_dependence_calculation']['radius'] > 1.5 else 1.5) * 2, 4)
-        temp["account_category"],insight = self.getAccountCategory(temp)
+        temp["account_category"],temp["insight"] = self.getAccountCategory(temp)
         temp['tooltip']['Account Name'] = record['group_level_account_name']
         temp['tooltip']['No of "Not-Attempted" Opportunities'] = record['marketing_dependence_calculation']['no_of_4']
         temp['tooltip']['Marketing Dependency Index'] = round(record['marketing_dependence_calculation']['marketing_dependence_index'], 4)
@@ -554,7 +573,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
                 "health_data": {
                     "health_data" : self.get_account_health(record),
                     "campaign_data" : record["marketing_touch_data"],
-                    "insight" : insight
+                    "insight" : temp["insight"]
                 }
             }
         temp["tooltip"]["account_details"] = {
@@ -603,31 +622,91 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
             marketing_dependency_data["sheet_path"] = "../../" + sheet_path  ##VERY IMPORTANT
         except Exception:
             print traceback.format_exc()
-
-    def managePlayData(self,marketing_dependency_play_data):
-        marketing_dependency_play_data_ = []
-        for index_play , each_play in enumerate(marketing_dependency_play_data):
-            for index,each_marketing_dependency_play_data_ in enumerate(marketing_dependency_play_data_):
+            
+    def managePlayData(self,marketing_dependency_play_raw_data):
+        md_p_qtr = []
+        for index_play , each_play in enumerate(marketing_dependency_play_raw_data):
+            for index,each_marketing_dependency_play_data_ in enumerate(md_p_qtr):
                 if each_play["play_qtr_range"] == each_marketing_dependency_play_data_["play_qtr_range"]:
-                    marketing_dependency_play_data_[index]["marketing_dependence"].append(each_play["marketing_dependence"])
+                    md_p_qtr[index]["marketing_dependence"].append(each_play["marketing_dependence"])
+                    each_play_md_cal = each_play["marketing_dependence"]["marketing_dependence_calculation"]
+                    if md_p_qtr[index]["axis_values"]["x_axis"]["max"] < int(each_play_md_cal["no_of_4"]):
+                        md_p_qtr[index]["axis_values"]["x_axis"]["max"] = int(each_play_md_cal["no_of_4"])
                     break
             else:
-                marketing_dependency_play_data_.append({
+                md_p_qtr.append({
                     "play_qtr_range" : each_play["play_qtr_range"],
                     "play_qtr_series" : each_play["play_qtr_series"],
                     "index" : each_play["index"],
-                    "marketing_dependence" : [each_play["marketing_dependence"]]
+                    "marketing_dependence" : [each_play["marketing_dependence"]],
+                    "axis_values" : {
+                        "x_axis" : {"max" : each_play["marketing_dependence"]["marketing_dependence_calculation"]["no_of_4"],"min" : 0 },
+                        "y_axis" : {"max" : 4,"min" : 0 }
+                    }
                 })
-        return marketing_dependency_play_data_
+
+        for index, each_qtr in enumerate(md_p_qtr):
+            x_vals , y_vals = [],[]
+            for each_qtr_acct_md in each_qtr["marketing_dependence"]:
+                x_vals.append(each_qtr_acct_md["marketing_dependence_calculation"]["no_of_4"])
+                y_vals.append(each_qtr_acct_md["marketing_dependence_calculation"]["marketing_dependence_index"])
+            # md_p_qtr[index]["coordinate_values"] = {
+            #     "x_axis": [percentile(x_vals,20), percentile(x_vals,80)],
+            #     "y_axis": [percentile(y_vals,20), percentile(y_vals,80)]
+            # }
+        return md_p_qtr
 
     def mergePlayData(self,top_accounts_data):
+        md_play = []
+        x_axis_vals = []
+        y_axis_vals = []
+        # print "BEFORE :", len(top_accounts_data["marketing_dependence_play"])
         for index_play , each_play in enumerate(top_accounts_data["marketing_dependence_play"]):
+            sub_md_temp = []
             for sub_index_play , sub_each_play in enumerate(each_play["marketing_dependence"]):
                 for index,each in enumerate(top_accounts_data["marketing_dependence"]):
                     if sub_each_play["group_level_account_name"] == each["group_level_account_name"]:
-                        top_accounts_data["marketing_dependence_play"][index_play]["marketing_dependence"][sub_index_play]["accounts"] = each["accounts"]
-                        top_accounts_data["marketing_dependence_play"][index_play]["marketing_dependence"][sub_index_play]["projection_sfdc_data"] = each["projection_sfdc_data"]
-                        top_accounts_data["marketing_dependence_play"][index_play]["marketing_dependence"][sub_index_play]["projection_products"] = each["projection_products"]
-                        top_accounts_data["marketing_dependence_play"][index_play]["marketing_dependence"][sub_index_play]["marketing_touch_data"] = each["marketing_touch_data"]
+                        sub_each_play["accounts"] = each["accounts"]
+                        sub_each_play["projection_products"] = each["projection_products"]
+                        sub_each_play["marketing_touch_data"] = each["marketing_touch_data"]
+                        x_axis_vals.append(sub_each_play["marketing_dependence_calculation"]["no_of_4"])
+                        y_axis_vals.append(sub_each_play["marketing_dependence_calculation"]["marketing_dependence_index"])
+                        sub_md_temp.append(sub_each_play)
                         break
-        return top_accounts_data
+                # else:
+                #     print "NOT FOUND :",sub_each_play["group_level_account_name"]
+            if sub_md_temp:
+                each_play["marketing_dependence"] = sub_md_temp
+                md_play.append(each_play)
+        ###IMPORTANT
+        x_axis_max = max(x_axis_vals)
+        coordinate_values = {
+            "x_axis": [percentile(x_axis_vals,20), percentile(x_axis_vals,80)],
+            "y_axis": [percentile(y_axis_vals,20), percentile(y_axis_vals,80)]
+        }
+        for each_data in md_play:
+            each_data["axis_values"]["x_axis"]["max"] = x_axis_max  
+            each_data["coordinate_values"] = coordinate_values
+        ############
+        top_accounts_data["marketing_dependence_play"] = md_play
+        # print "AFTER :", len(md_play)
+    
+    def apply_filter_on_projection_sfdc_data(self,instant,projection_sfdc_data):
+        p_s_d = []
+        for each in projection_sfdc_data:
+            if bool(not instant.get("filters",{}).get("Region",[]))  or bool(instant.get("filters",{}).get("Region",[]) and each["opp_owner_region"] in instant["filters"]["Region"]):
+                temp_products = []
+                for each_product in each["products"]:
+                    if bool( not instant.get("filters",{}).get("Product",[])) or bool(instant.get("filters",{}).get("Product",[]) and each_product["correct_projection_name"] in instant["filters"]["Product"]):
+                        temp_products.append(each_product)
+                if temp_products:
+                    each["products"] = temp_products
+                    p_s_d.append(each)
+                # else:
+                #     print "PLAY ::: NO PRODUCT MATCHED"
+        return p_s_d
+
+    def sort_play_data(self,md_play):
+        for index,each_grouped_qtr in enumerate(md_play["top_accounts_play"]):
+            md_play["top_accounts_play"][index]["marketing_dependence"] = sorted(each_grouped_qtr["marketing_dependence"],key = lambda x: x['x']+x['y'],reverse=True)
+        md_play["top_accounts_play"] = sorted(md_play["top_accounts_play"],key = lambda x: x['index'])

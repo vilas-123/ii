@@ -135,7 +135,7 @@
     "filter_section": [
       [
         {
-          "heading": "Would you like to include or exclude contacts from ongoing or previous campaigns?",
+          "heading": "Would you like to include or exclude contacts list from ongoing or previous campaigns?",
           "filter_keys": [
             "previous_campaign_contacts"
           ]

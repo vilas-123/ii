@@ -1014,7 +1014,7 @@ class CampaignBuilder(object):
                 box_values = json_data.get("accounts_view", {}) if not json_data.get("back", False) else {}
                 if section != "accounts": step = 0
 
-                step_grids = []
+                # step_grids = []
                 step_filters = {}
                 step_filters = {}
                 selected_filters = {}
@@ -1029,11 +1029,11 @@ class CampaignBuilder(object):
                 if mongo_filters and mongo_filters.get(str(step),{}):
                     step_filters = mongo_filters[str(step)]
 
-                step_grids = box_values
-                if not step_grids and mongo_grids and mongo_grids.get(str(step),{}):
-                    step_grids = mongo_grids[str(step)]
-                elif not step_grids and mongo_grids and mongo_grids.get(str(step - 1),{}):
-                    step_grids = mongo_grids[str(step - 1)]
+                # step_grids = box_values
+                # if not step_grids and mongo_grids and mongo_grids.get(str(step),{}):
+                #     step_grids = mongo_grids[str(step)]
+                # elif not step_grids and mongo_grids and mongo_grids.get(str(step - 1),{}):
+                #     step_grids = mongo_grids[str(step - 1)]
 
                 if json_data.get("clear", False):
                     step_filters = {}
@@ -1053,16 +1053,16 @@ class CampaignBuilder(object):
                     "$setOnInsert": {"insert_date": datetime.today()}
                     }, upsert=True)
 
-                if not json_data.get("table_view", False):
-                    mongo_grids[str(step)] = step_grids
-                    mongo_grids = dict(filter(lambda x:int(x[0]) <= step, mongo_grids.items()))
-                    self.campaigns_metadata.update(identifier_dict,{"$set":{"grid_sections": mongo_grids}}, upsert=True)
+                # if not json_data.get("table_view", False):
+                #     mongo_grids[str(step)] = step_grids
+                #     mongo_grids = dict(filter(lambda x:int(x[0]) <= step, mongo_grids.items()))
+                #     self.campaigns_metadata.update(identifier_dict,{"$set":{"grid_sections": mongo_grids}}, upsert=True)
 
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.{}".format(section): selected_filters}}, upsert=True)
                 json_data["filters"] = selected_filters
-                json_data["accounts_view"] = step_grids
+                # json_data["accounts_view"] = step_grids
                 # print "=====SELETE===>", selected_filters
-                # print "=====S--GRID ==>", step_gridss
+                # print "=====S--GRID ==>", step_grids
             elif section == "contacts":
                 mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
                 selected_filters = json_data.get("filters",{})

@@ -542,3 +542,24 @@ button.mat-icon-button{
 .table{
   border-collapse: collapse;
 }
+
+.product-list{
+  font-size: 13px;
+}
+
+.yes-no-filters{
+  width: 100%;
+  height: auto !important;
+  margin-top: 5px;
+}
+
+.yes-no-labels{
+  width: 40%;
+  float: left;
+  padding-top: 6px;
+}
+
+.yes-no-options{
+  width: 50%;
+  float: left;
+}

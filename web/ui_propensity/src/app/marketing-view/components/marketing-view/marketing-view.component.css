@@ -551,6 +551,11 @@ button.mat-icon-button{
   width: 100%;
   height: auto !important;
   margin-top: 5px;
+  border-bottom: 1px solid #4c4a4a;
+}
+
+.yes-no-filters:last-child{
+  border-bottom: none !important;
 }
 
 .yes-no-labels{

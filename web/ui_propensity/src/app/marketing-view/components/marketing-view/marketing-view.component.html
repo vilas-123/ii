@@ -102,26 +102,22 @@
         </div>
 
     <!-------------------------------------------Div for clear filter----------------------------------->
-        <div class="pull-left" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}">
+        <div class="pull-left w-100" [ngClass]="{'disable-filters': (showMarketingLoader || common.accountsTableLoader)}" style="overflow: hidden;margin-bottom: 15px;">
           <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
             <img class="filtericon" [src]="filtericon" alt="">
           </button>
-        </div>
 
-    <!------------------------------------------start section for back next button---------------------------------------------->
-        <div class="filter-div" style="overflow: hidden;">
-
-          <div [ngClass]="{'disable-back-div':(stepCount == 0)}" style="float: left;margin-right: 10px;">
-            <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()" [ngClass]="{'disable-back': (stepCount == 0)}">Back</div>
-          </div>
-
-          <div [ngClass]="{'disable-back-div':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}">
+          <!------------------------------------------start section for back next button---------------------------------------------->
+          <div [ngClass]="{'disable-back-div':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}" style="float: right;margin-right: 10px;">
             <div class="ui button headCustomBtn pull-left back-button" (click)="goNext()" [ngClass]="{'disable-back':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}">Next</div>
             <span class="tooltiptext" *ngIf="(!totalContacts)">We don't have any contacts for your selection</span>
           </div>
 
+          <div [ngClass]="{'disable-back-div':(stepCount == 0)}" style="float: right;margin-right: 10px;">
+            <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()" [ngClass]="{'disable-back': (stepCount == 0)}">Back</div>
+          </div>
+          <!------------------------------------------end section for back next button---------------------------------------------->
         </div>
-    <!------------------------------------------end section for back next button---------------------------------------------->
       </div>
     <!----------------------------filter div ends for other sections------------------------------>
 

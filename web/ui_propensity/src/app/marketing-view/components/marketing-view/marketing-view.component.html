@@ -114,7 +114,7 @@
           </div>
 
           <div [ngClass]="{'disable-back-div':(stepCount == 0)}" style="float: right;margin-right: 10px;">
-            <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()" [ngClass]="{'disable-back': (stepCount == 0)}">Back</div>
+            <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()" [ngClass]="{'disable-back': (stepCount == 0 && !flowKeyFrom)}">Back</div>
           </div>
           <!------------------------------------------end section for back next button---------------------------------------------->
         </div>
@@ -151,12 +151,6 @@
         </ul>
       </div>
       <!-----------------------------------------end div for stepper for track--------------------------------->
-
-
-      <div class="filter-div">
-        <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()">Back</div>
-        <div class="ui button headCustomBtn pull-left back-button" (click)="goHome()">Done</div>
-      </div>
 
       <div class="pull-left filter-div">
 
@@ -216,6 +210,11 @@
           </div>
         </div>
         <!------------------------------------------end form----------------------------------------------------------->
+      </div>
+
+      <div class="filter-div">
+        <div class="ui button headCustomBtn pull-right back-button" (click)="goHome()">Done</div>
+        <div class="ui button headCustomBtn pull-right back-button" (click)="goBack()">Back</div>
       </div>
 
   <!-------------------------------------------Div for clear filter----------------------------------->

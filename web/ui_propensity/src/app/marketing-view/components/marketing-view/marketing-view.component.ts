@@ -141,6 +141,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
   selectedCampaignNames = {};
 
+  flowKeyFrom = "";
+  analyzerCriteria = {};
+
   constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
 
   ngOnInit() {
@@ -328,6 +331,18 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.sendInitCall = true;
     }
 
+    //get flow key from
+    if(localStorage.getItem("flow_key_from")){
+      this.flowKeyFrom = localStorage.getItem('flow_key_from');
+      localStorage.removeItem("flow_key_from");
+    }
+
+    //get step count
+    if(localStorage.getItem("step_count")){
+      this.stepCount = parseInt(localStorage.getItem('step_count'));
+      localStorage.removeItem("step_count");
+    }
+
     if(this.section == 'track'){
       this.stepCount = 7;
       this.showMarketingLoader = false;
@@ -340,6 +355,14 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     let newSelectedFilets = Object.assign(filters, this.selectedButtons);
 
     let sendData = {};
+
+    //get step count
+    if(localStorage.getItem("analyzerCriteria")){
+      sendData['analyzer_search_criteria'] = JSON.parse(localStorage.getItem('analyzerCriteria'));
+    } else if(!this.common.isEmpty(this.analyzerCriteria)){
+      sendData['analyzer_search_criteria'] = this.analyzerCriteria;
+    }
+
     sendData['accounts_view'] = this.ratingArr;
     sendData['filters'] = newSelectedFilets;
     sendData['offset'] = this.recordOffset;
@@ -372,8 +395,14 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       sendData['selected_campaigns'] = selectedCampigns;
     }
 
+    if(this.flowKeyFrom){
+      sendData['flow_key_from'] = this.flowKeyFrom;
+    }
+
     // if(this.section != 'track' || this.sendInitCall){
-      this.marketingService.sendInit(sendData);
+    this.marketingService.sendInit(sendData);
+    localStorage.removeItem("analyzerCriteria");
+    this.flowKeyFrom = "";
 
     // } else {
     //   this.showMarketingLoader = false;
@@ -444,6 +473,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
             this.showCount = false;
 
             // this.isCampaignDataPresent = (this.marketingData.marketing_view_data.hasOwnProperty('campaign_data')) ? this.marketingData.marketing_view_data.campaign_data : true;
+
+            //set flow key from
+            this.flowKeyFrom = (!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.flow_key_from)) ? this.marketingData.marketing_view_data.flow_key_from : "";
+
+            //set analyzer search criteria
+            this.analyzerCriteria = (!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_search_criteria)) ? this.marketingData.marketing_view_data.analyzer_search_criteria : {};
 
 
             //set tracking form values
@@ -1364,6 +1399,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
   //click on next button
   goNext(){
+
     this.common.currentCampaignId = this.campaignId;
 
     this.showMarketingLoader = true;
@@ -1372,7 +1408,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     this.sendBack = false;
     this.sendInitCall = true;
 
-    if(!this.isCampaignDataPresent){
+    if(!this.isCampaignDataPresent && !this.flowKeyFrom){
       this.stepCount += 2;
     } else {
       this.stepCount += 1;
@@ -1381,42 +1417,62 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     this.updateSection('next');
 
     this.showData();
+    if(this.flowKeyFrom && (this.analyzerCriteria['section'] == 'campaigns') && (this.section == "campaigns" || (this.section == "accounts" && this.stepCount == 2))){
+      this.goNext();
+    } else if(this.flowKeyFrom && (this.analyzerCriteria['section'] == 'tactics') && (this.section == 'tactics' || this.section == 'campaigns')){
+      this.goNext();
+    } else {
+      this.getMarketingData(this.selectedFilters);
+    }
 
-    this.getMarketingData(this.selectedFilters);
+
     this.showClearFilter = false;
     this.oldMarketingData = Object.assign({}, this.marketingData);
   }
 
   //click on next button
   goBack(){
-  this.ratingArr = [];
-  this.selectedCampaignNames = {};
-  if(this.section == "track"){
-    this.stepCount = 7;
-  }
+    this.ratingArr = [];
+    this.selectedCampaignNames = {};
+    if(this.section == "track"){
+      this.stepCount = 7;
+    }
 
-  this.disableFilters = false;
-  if(this.section != "tactics"){
-    this.disableNext = false;
-  }
+    this.disableFilters = false;
+    if(this.section != "tactics"){
+      this.disableNext = false;
+    }
 
-  this.showMarketingLoader = true;
-  this.showTacticLoader = true;
-  this.showTableLoader = true;
+    this.showMarketingLoader = true;
+    this.showTacticLoader = true;
+    this.showTableLoader = true;
 
-  if(!this.isCampaignDataPresent){
-    this.stepCount -= 2;
-    this.isCampaignDataPresent = true;
-  } else {
-    this.stepCount -= 1;
-  }
+    if(!this.isCampaignDataPresent && !this.flowKeyFrom){
+      this.stepCount -= 2;
+      this.isCampaignDataPresent = true;
+    } else {
+      this.stepCount -= 1;
+    }
 
-  this.updateSection('back');
-  this.showData();
-  this.sendBack = true;
+    this.updateSection('back');
+    this.showData();
+    this.sendBack = true;
 
-  this.getMarketingData(this.selectedFilters);
-  this.oldMarketingData = Object.assign({}, this.marketingData);
+    console.log("in 111111111111", this.section, this.stepCount)
+    if(this.flowKeyFrom && ((this.section == "campaigns") || (this.section == "accounts" && this.stepCount == 2))){
+      this.goBack();
+    } else if(this.flowKeyFrom && (this.analyzerCriteria['section'] == 'tactics') && (this.section == 'tactics' || this.section == 'campaigns')){
+      this.goBack();
+    } else if(this.flowKeyFrom && this.section == "accounts" && ((this.analyzerCriteria['section'] == 'campaigns' && this.stepCount == 0) || (this.analyzerCriteria['section'] == 'tactics' && this.stepCount < 0))){
+      localStorage.setItem('analyzerCriteria', JSON.stringify(this.analyzerCriteria));
+      this.router.navigate(['/campaign-analyzer']);
+    } else {
+      this.getMarketingData(this.selectedFilters);
+    }
+
+
+    this.oldMarketingData = Object.assign({}, this.marketingData);
+
   }
 
   //create steps
@@ -1481,7 +1537,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.showAccountsTable = true;
       this.showBarChart = false;
     } else if(this.section == "accounts"){
-      if(this.marketingData.marketing_view_data.hasOwnProperty('insights_graph') && !this.common.isEmpty(this.marketingData.marketing_view_data.insights_graph.graph_data)){
+      if(!this.common.isEmpty(this.marketingData.marketing_view_data) && this.marketingData.marketing_view_data.hasOwnProperty('insights_graph') && !this.common.isEmpty(this.marketingData.marketing_view_data.insights_graph.graph_data)){
         this.showChart = false;
         this.showBarChart = true;
       } else {
@@ -1541,6 +1597,14 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.accountsData = [];
       this.headings = [];
     }
+
+    // if(type == "next"){
+    //   if(this.flowKeyFrom && ((this.stepCount == 2 && this.section == "accounts") || (this.stepCount == 5 && this.section == "campaigns"))){
+    //     this.stepCount += 1;
+    //     this.updateSection("next");
+    //   }
+    // }
+
   }
 
   //open recommendation popup

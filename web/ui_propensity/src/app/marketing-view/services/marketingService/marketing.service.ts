@@ -19,4 +19,18 @@ export class MarketingService {
         .fromEvent("marketing_view_data_to_ui")
         .pipe(map( data => { return data; } ));
   }
+
+  sendAnalyzerRequest(query, sendFlowKey = true){
+    if(sendFlowKey){
+      query['flow_key'] = "campaign_analyzer";
+    }
+
+    this.socket.emit("get_marketing_view_data", query);
+  }
+
+  getAnalyzerData(){
+    return this.socket
+        .fromEvent("campaign_analyzer_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
 }

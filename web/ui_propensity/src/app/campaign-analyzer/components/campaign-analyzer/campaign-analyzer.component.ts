@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { MarketingService } from '../../../marketing-view/services/marketingService/marketing.service';
+import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-campaign-analyzer',
@@ -17,16 +20,35 @@ export class CampaignAnalyzerComponent implements OnInit {
   filterList: any = [];
   fitersObj: any = {};
   section = "";
-  disableNext = false;
+  disableNext = true;
   filterValueList: any = [];
   selectedFilters = {};
   marketingData = <any>{};
   showMarketingLoader = false;
   recordOffset = 0;
 
-  constructor(public common : CommonServiceService) { }
+  selectedSectionObj = {};
+  insights = [];
+  starpath: any;
+  showInsightTable = false;
+  tableHeader = "Insight Details";
+  headings = [];
+  insightTableData = [];
+  selectedButtons: any={};
+
+  getAnalyzerSubscription : Subscription;
+  showClearFilter = false;
+  showInsights = false;
+  analyzerCriteria = {};
+  disableBuildButton = true;
+
+  constructor(public common : CommonServiceService, private marketingService: MarketingService, private router: Router) { }
 
   ngOnInit() {
+    this.starpath = 'assets/images/star-icon.png';
+    // this.selectedSectionArr = [{'tactic': false}, {'campaign': false}];
+    this.selectedSectionObj['tactic'] = false;
+    this.selectedSectionObj['campaign'] = false;
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -34,6 +56,11 @@ export class CampaignAnalyzerComponent implements OnInit {
       this.headSpace = this.headerHt + 30;
     } else {
       this.headSpace = this.headerHt;
+    }
+
+    if(localStorage.getItem('analyzerCriteria')){
+      console.log("ddddddddddddddddddddd", localStorage.getItem('analyzerCriteria'))
+      this.getData()
     }
   }
 
@@ -44,36 +71,24 @@ export class CampaignAnalyzerComponent implements OnInit {
 
   //when filter value changed
   changedMainValue(value, filterValue, i, parentIndex) {
-    if(this.section != "campaigns" || (this.section == "campaigns" && !this.common.isEmpty(value))){
-      this.disableNext = false;
-    } else if(this.section == "campaigns" && this.common.isEmpty(value)){
-      this.disableNext = true;
-    }
+    this.disableNext = false;
+    this.showInsightTable = false;
 
     if(this.section != "campaigns"){
 
       this.filterValueList[i]= value;
 
       this.setFilterValues();
-      // this.showChart = true;
-      if(!this.marketingData.marketing_view_data.hasOwnProperty('insights_graph')){
-        // this.showData();
-      }
 
-      // this.showHideClearFilters();
-
-      //hide loader for bar chart
-      if(this.marketingData.marketing_view_data.hasOwnProperty('insights_graph') && !this.common.isEmpty(this.marketingData.marketing_view_data.insights_graph.graph_data)){
-        this.showMarketingLoader = false;
-      } else {
-        this.showMarketingLoader = true;
-      }
-
-      //reset offset value
-      this.recordOffset = 0;
-
-      // this.getMarketingData(this.selectedFilters);
     }
+
+    if(value.length){
+      this.disableBuildButton = false;
+    } else {
+      this.disableBuildButton = true;
+    }
+
+    this.getData();
   }
 
   setFilterValues(){
@@ -108,6 +123,27 @@ export class CampaignAnalyzerComponent implements OnInit {
         index++;
       }
     }
+  }
+
+  changedSection(item){
+    let keys = Object.keys(this.selectedSectionObj);
+    keys.forEach((element)=>{
+      if(element != item.key){
+        this.selectedSectionObj[element] = false;
+      } else {
+        this.section = (element == "campaign") ? "campaigns" : "tactics";
+        // this.selectedSectionObj[element] = true;
+      }
+    })
+
+    //enable next button
+    let isDisable = true;
+    for(let key in this.selectedSectionObj){
+      if(this.selectedSectionObj[key]){
+        isDisable = false;
+      }
+    }
+    this.disableNext = isDisable;
   }
 
   // showData(){
@@ -157,5 +193,189 @@ export class CampaignAnalyzerComponent implements OnInit {
   //
   //     this.showClearFilter = (totalFilters) ? true : false;
   // }
+  goNext(){
+    this.emptyData();
+    this.getData();
+  }
 
+  expandInsight(){
+    this.showInsightTable = true;
+  }
+
+  //close the expanded insight table
+  closeModal(){
+    this.showInsightTable = false;
+  }
+
+  setSelectedFilters(){
+    let index = 0;
+    this.filterList.forEach(element =>{
+      if(this.common.isEmpty(this.selectedFilters[element])){
+        this.selectedFilters[element] = [];
+      }
+      this.selectedFilters[element] = this.filterValueList[index];
+      index++;
+    });
+
+  }
+
+//get data for campaign analyzer
+  getData(){
+    this.showInsights = false;
+    this.headings = [];
+    this.insightTableData = [];
+    this.showMarketingLoader = true;
+    this.setSelectedFilters();
+
+    let newSelectedFilters = Object.assign(this.selectedFilters, this.selectedButtons);
+
+    let sendData = {};
+
+    if(localStorage.getItem('analyzerCriteria')){
+      sendData['analyzer_search_criteria'] = JSON.parse(localStorage.getItem('analyzerCriteria'));
+      this.section = sendData['analyzer_search_criteria']['section'];
+      this.disableBuildButton = false;
+      this.disableNext = false;
+    }
+
+    sendData['filters'] = newSelectedFilters;
+    sendData['section'] = this.section;
+
+    this.marketingService.sendAnalyzerRequest(sendData);
+
+    localStorage.removeItem('analyzerCriteria');
+
+    if(this.getAnalyzerSubscription){
+      this.getAnalyzerSubscription.unsubscribe();
+    }
+
+    this.getAnalyzerSubscription = this.marketingService.getAnalyzerData().subscribe(
+      (msg: any)  => {
+        console.log("amanyzer", msg);
+        this.showMarketingLoader = false;
+
+        if(!this.common.isEmpty(msg)){
+          this.marketingData = msg;//get data
+        }
+
+        //set filters
+        if(!this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.filters)){
+          this.createFilters(this.marketingData.marketing_view_data.filters, this.marketingData.marketing_view_data.selected_filters);
+        }
+
+        //set filter sections
+        if(this.marketingData && this.marketingData.marketing_view_data && this.marketingData.marketing_view_data.filter_section){
+          this.filterSection = Object.assign([], this.marketingData.marketing_view_data.filter_section);
+        }
+
+        //set insights
+        if(this.marketingData && this.marketingData.marketing_view_data && this.marketingData.marketing_view_data.analyzer_view && this.marketingData.marketing_view_data.analyzer_view.insights){
+          this.showInsights = true;
+          this.insights = Object.assign([], this.marketingData.marketing_view_data.analyzer_view.insights);
+        }
+
+        //data for insights table
+        if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view.analyzer_data)){
+          this.headings = Object.keys(this.marketingData.marketing_view_data.analyzer_view.analyzer_data[0]);
+          this.insightTableData = this.marketingData.marketing_view_data.analyzer_view.analyzer_data;
+        } else {
+          this.insightTableData = [];
+        }
+
+        //get account ids
+        if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view.analyzer_search_criteria)){
+          this.analyzerCriteria = this.marketingData.marketing_view_data.analyzer_view.analyzer_search_criteria;
+        } else {
+          this.analyzerCriteria = {};
+        }
+    });
+  }
+
+  //create filters
+  createFilters(data, selectedF){
+    let filters = [];
+    let cnt = 0;
+
+    for(let subrow in data) {
+        filters.push(subrow);
+    }
+
+    // this.openIndex = [];
+
+    this.filterList = Object.assign([], filters);
+
+    this.fitersObj = data;
+
+    if(!this.common.isEmpty(selectedF)){
+      for(let subrow in selectedF) {
+          let value = selectedF[subrow];
+          let index = this.filterList.indexOf(subrow);
+          if(index !== -1 && !this.common.isEmpty(value)){
+
+            if(!this.showClearFilter){
+              this.showClearFilter = true;
+            }
+
+            this.filterValueList[index] = value;
+            // this.disableFilters = false;
+          } else {
+
+            if(data[this.filterList[index]]) {
+              if(this.common.isEmpty(this.filterValueList[index])){
+                this.filterValueList[index] = [];
+              }
+            }
+          }
+      }
+    } else {
+
+      //set all for filters
+      if(!this.common.isEmpty(data)){
+        for(let i=0; i< this.filterList.length; i++){
+          if(this.common.isEmpty(this.filterValueList[i])){
+            this.filterValueList[i] = [];
+          }
+        }
+      }
+    }
+  }
+
+  //go to flow 1
+  goFlowOne(){
+    this.router.navigate(['/campaign-builder']);
+  }
+
+  //build campaign
+  goToBuildCampaign(){
+    let newSelectedFilters = Object.assign(this.selectedFilters, this.selectedButtons);
+    let sendData = {};
+    sendData['filters'] = newSelectedFilters;
+    sendData['section'] = "accounts";
+    sendData['step'] = 1;
+    sendData['flow_key'] = "campaign_builder";
+    sendData['flow_key_from'] = "campaign_analyzer";
+    // sendData['accounts_ids'] = this.accountIds;
+
+    // this.marketingService.sendAnalyzerRequest(sendData, false);
+    if(this.analyzerCriteria['section'] == 'campaigns'){
+      localStorage.setItem('step_count', '1');
+    }
+
+    localStorage.setItem('flow_key_from', 'campaign_analyzer');
+    localStorage.setItem('analyzerCriteria', JSON.stringify(this.analyzerCriteria));
+    this.router.navigate(['/campaign-builder']);
+  }
+
+  //click on back button
+  goBack(){
+    this.emptyData();
+  }
+
+  emptyData(){
+    this.filterSection = [];
+    this.filterList = [];
+    this.filterValueList = [];
+    this.selectedFilters = {};
+    this.selectedButtons = {};
+  }
 }

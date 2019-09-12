@@ -42,6 +42,10 @@ export class CampaignAnalyzerComponent implements OnInit {
   analyzerCriteria = {};
   disableBuildButton = true;
 
+  showTactic = false;
+  tacticsData = [];
+  activePercentage = {};
+
   constructor(public common : CommonServiceService, private marketingService: MarketingService, private router: Router) { }
 
   ngOnInit() {
@@ -59,7 +63,6 @@ export class CampaignAnalyzerComponent implements OnInit {
     }
 
     if(localStorage.getItem('analyzerCriteria')){
-      console.log("ddddddddddddddddddddd", localStorage.getItem('analyzerCriteria'))
       this.getData()
     }
   }
@@ -225,6 +228,7 @@ export class CampaignAnalyzerComponent implements OnInit {
     this.headings = [];
     this.insightTableData = [];
     this.showMarketingLoader = true;
+    this.showTactic = false;
     this.setSelectedFilters();
 
     let newSelectedFilters = Object.assign(this.selectedFilters, this.selectedButtons);
@@ -287,6 +291,19 @@ export class CampaignAnalyzerComponent implements OnInit {
           this.analyzerCriteria = this.marketingData.marketing_view_data.analyzer_view.analyzer_search_criteria;
         } else {
           this.analyzerCriteria = {};
+        }
+
+        //data for tactics
+        if(this.marketingData && this.marketingData.marketing_view_data && this.marketingData.marketing_view_data.tactics_view){
+          this.showTactic = true;
+
+          this.tacticsData = [];
+          this.activePercentage = {};
+          this.tacticsData = this.marketingData.marketing_view_data.tactics_view;
+          this.headings = Object.keys(this.tacticsData);
+
+        } else {
+          this.showTactic = false;
         }
     });
   }

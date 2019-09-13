@@ -83,6 +83,8 @@ export class CampaignAnalyzerComponent implements OnInit {
 
       this.setFilterValues();
 
+    } else {
+      this.filterValueList[i] = [value];
     }
 
     if(value.length){

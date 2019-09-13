@@ -36,10 +36,10 @@
             <div class="chart-select pull-left relative select-box-section" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}" *ngIf="sectionItem.filter_keys.indexOf(filters) != -1" style="width: 100%;">
 
               <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
-                [ngClass]="{'select-design': (section == 'tactics' && isArray(filterValueList[i]) && !common.isEmpty(filterValueList[i]) && filterValueList[i][0].length)}"
+                [ngClass]="{'select-design': !common.isEmpty(filterValueList[i])}"
                 [virtualScroll]="true"
-                [(ngModel)]="(section == 'tactics' && isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]"
-                [multiple]="(section == 'tactics') ? false : true"
+                [(ngModel)]="(isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]"
+                [multiple]="false"
                 [hideSelected]=true
                 placeholder="{{filters | removeUnderscore  }}"
                 (change)="changedMainValue($event, filters, i, parentIndex)" style="cursor: pointer">

@@ -124,3 +124,28 @@ span.round-tab-label{
   width: 100%;
   padding: 10px;
 }
+
+/************************start css for tactics table****************************/
+.legend-label{
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-touched-legend{
+  width: 10px;
+  height: 10px;
+  background-color: #535bad;
+  border-radius: 50%;
+  float: left;
+  margin-right: 10px;
+}
+
+.account-reached-legend{
+  width: 10px;
+  height: 10px;
+  background-color: #b2d8e0;
+  border-radius: 50%;
+  float: left;
+  margin-right: 10px;
+}
+/************************end css for tactics table****************************/

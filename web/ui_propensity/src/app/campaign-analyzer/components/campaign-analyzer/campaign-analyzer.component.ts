@@ -46,6 +46,8 @@ export class CampaignAnalyzerComponent implements OnInit {
   tacticsData = [];
   activePercentage = {};
 
+  stepCount = 1;
+
   constructor(public common : CommonServiceService, private marketingService: MarketingService, private router: Router) { }
 
   ngOnInit() {
@@ -199,6 +201,8 @@ export class CampaignAnalyzerComponent implements OnInit {
   //     this.showClearFilter = (totalFilters) ? true : false;
   // }
   goNext(){
+    this.stepCount++;
+    this.disableBuildButton = true;
     this.emptyData();
     this.getData();
   }
@@ -387,12 +391,18 @@ export class CampaignAnalyzerComponent implements OnInit {
 
   //click on back button
   goBack(){
+    this.stepCount--;
     this.emptyData();
   }
 
   emptyData(){
+    this.showInsights = false;
+    this.showInsightTable = false;
+    this.disableNext = true;
     this.filterSection = [];
     this.filterList = [];
+    this.insights = [];
+    this.headings = [];
     this.filterValueList = [];
     this.selectedFilters = {};
     this.selectedButtons = {};

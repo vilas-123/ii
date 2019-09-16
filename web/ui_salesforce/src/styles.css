@@ -474,6 +474,7 @@ html {
 
 .comanyinfo-section {
     margin-top: 2.2rem;
+    overflow: hidden;
 }
 
 #container {

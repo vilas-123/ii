@@ -100,11 +100,31 @@
         <!-----------------------start div for detail recommendation list---------------------------------->
         <div class="pull-left tip-icon" style="width: calc(100% - 38px);" *ngIf="insights.length">
           <div class="fix-step-text">Insights</div>
-          <div class="w-100 hottip-list">
+          <!-- <div class="w-100 hottip-list">
               <ul class="ui list custom-tooltiplist">
                   <li *ngFor="let insight of insights" class="read-more-label">{{insight}}</li>
               </ul>
+          </div> -->
+
+          <!-----------------------start div for detail product list---------------------------------->
+          <div class="ui doubling stackable grid container" *ngIf="insights.length">
+
+            <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" *ngFor="let item of insights">
+              <div class="card-header color-fff" style="padding-bottom: 16px;font-size: 16px !important;font-family: medium-font !important;">
+              {{item.heading}}
+              </div>
+              <div class="sharepoint-list ng-star-inserted">
+              <ol class="ui list color-fff">
+                  <li *ngFor="let product of item.values">
+                    <span class="product-list">{{product}}</span>
+                  </li>
+              </ol>
+              </div>
+            </div>
+
           </div>
+          <!-----------------------end div for detail product list---------------------------------->
+
         </div>
         <!-----------------------end div for detail recommendation list---------------------------------->
       </div>

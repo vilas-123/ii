@@ -2205,6 +2205,21 @@ socket.on("connected", function(data) {
               });
       });
 
+    // event to handle filters on campaign_analyzer widget at backend
+    socket.on('get_campaign_analyzer_data', function(data){
+        if(data) {
+          data['uId'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email;
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("campaign_analyzer", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+
     // event to handle ppt call on company page
     socket.on('generate_ppt_call', function(data){
         if(data) {

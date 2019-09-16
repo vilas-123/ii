@@ -2163,7 +2163,7 @@ socket.on("connected", function(data) {
         if(data) {
           data['uId'] = socket.id;
           data['userId'] = socket.request.session.user_id;
-          data['email'] = socket.request.session.email;
+          data['email'] = socket.request.session.email.toLowerCase();
           data['username'] = socket.request.session.username
         }
         var dataToSend = JSON.stringify(data);

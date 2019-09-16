@@ -105,7 +105,7 @@ export class CompanyinfoComponent implements OnInit {
    }
 
   ngOnInit() {
-
+    this.common.showHeader = false;
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;

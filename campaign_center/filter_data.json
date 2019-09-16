@@ -142,5 +142,20 @@
       }
       ]
     ]
+  },
+  "analyzer_campaigns": {
+    "default_yes_no_filters": {
+
+    },
+    "filter_section": [
+      [
+        {
+          "heading": "Please select the campaign you would like to go with",
+          "filter_keys": [
+            "campaign_names"
+          ]
+      }
+      ]
+    ]
   }
 }

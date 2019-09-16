@@ -427,6 +427,11 @@ html {
     min-height: 76px;
     background: #fff;
     border-bottom: 3px solid #29a1dc;
+    display: none;
+}
+
+.visible-header{
+  display: block !important;
 }
 
 /*---------cover css--------*/
@@ -474,6 +479,7 @@ html {
 
 .comanyinfo-section {
     margin-top: 2.2rem;
+    overflow: hidden;
 }
 
 #container {

@@ -18,7 +18,8 @@ class CampaignReceiver():
         self.gm_worker.register_task("propensity_marketing_view", self.main)
         self.flow_mapper = {
             "campaign_builder": "campaign_builder_call",
-            "campaign_history": "campaign_history_call"
+            "campaign_history": "campaign_history_call",
+            "campaign_analyzer": "campaign_analyzer_call"
             }
 
     def main(self, gjob, gdata):
@@ -59,21 +60,30 @@ class CampaignReceiver():
                         "flow_key": "campaign_builder"
                         })
 
-                    if self.campaigns_metadata.find_one({"email": email}):
+                    if self.campaigns_metadata.find_one({"email": email,'flow_key':'campaign_builder'}):
                         marketing_view_data["flow_questions"].append({
                             "question": "Analyze performance of past campaigns",
                             "flow_key": "campaign_history"
+                            })
+                    marketing_view_data["flow_questions"].append({
+                            "question": "Find the best TML for an upcoming marketing tactic",
+                            "flow_key": "campaign_analyzer"
                             })
 
                 data_to_send["marketing_view_data"] = marketing_view_data
                 socketIO.emit("campaign_flow_questions", data_to_send)
                 self.logger.info("Data send to ui")
-            elif flow_key == "campaign_builder":
+            else:
                 self.gm_client.submit_job(self.flow_mapper[flow_key], json.dumps(json_data), background=True)
                 self.logger.info("Gearman call to: " + self.flow_mapper[flow_key])
-            elif flow_key == "campaign_history":
-                self.gm_client.submit_job(self.flow_mapper[flow_key], json.dumps(json_data), background=True)
-                self.logger.info("Gearman call to: " + self.flow_mapper[flow_key])
+                
+            # elif flow_key == "campaign_builder":
+            #     self.gm_client.submit_job(self.flow_mapper[flow_key], json.dumps(json_data), background=True)
+            #     self.logger.info("Gearman call to: " + self.flow_mapper[flow_key])
+            # elif flow_key == "campaign_history":
+            #     self.gm_client.submit_job(self.flow_mapper[flow_key], json.dumps(json_data), background=True)
+            #     self.logger.info("Gearman call to: " + self.flow_mapper[flow_key])
+            
         except Exception as e:
             self.logger.exception("Error in main: {}".format(e), exc_info=1)
 

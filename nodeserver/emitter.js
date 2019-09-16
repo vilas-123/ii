@@ -336,6 +336,14 @@ io.sockets.on("connection", function(socket) {
          delete marketing_view_data.sId
          io_redis.to(socket_id).emit("marketing_view_data_to_ui", marketing_view_data);
      });
+     /*
+     * this event added to send campaign_analyzer data on platform
+     */
+     socket.on('campaign_analyzer', function(marketing_view_data){
+         var socket_id = marketing_view_data.sId
+         delete marketing_view_data.sId
+         io_redis.to(socket_id).emit("campaign_analyzer_data_to_ui", marketing_view_data);
+     });
 
      /*
      * this event added for send alexa OTP on platform

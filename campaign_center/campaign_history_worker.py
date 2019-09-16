@@ -45,7 +45,7 @@ class CampaignHistory():
     def get_campaign_history(self, email_id):
         campaign_history = []
         old_campaigns = list(self.campaign_builder_obj.campaigns_metadata.aggregate([
-            {"$match":{"email": email_id}},
+            {"$match":{"email": email_id,'flow_key':'campaign_builder'}},
             {"$project":{
                 "_id":0,
                 "accounts_count": {"$ifNull": ["$count_dist.accounts", 0]},

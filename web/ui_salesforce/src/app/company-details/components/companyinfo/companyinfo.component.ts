@@ -126,6 +126,8 @@ export class CompanyinfoComponent implements OnInit {
       //check limited flag present in url or not
       if(this.route.snapshot.queryParamMap.get("limited_view")){
         this.common.showHeader = false;
+      } else {
+        this.common.showHeader = true;
       }
 
       if(params['id']){

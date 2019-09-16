@@ -4,13 +4,15 @@
     <!-------------------------start Div for filters section---------------------------------------->
     <div class="six wide computer six wide tablet sixteen wide mobile column">
       <!-----------------------------start filters div----------------------------------------->
-      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg">
+      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg" [ngClass]="{'loading': showMarketingLoader}">
 
         <!-----------------------------------------start div for steper--------------------------------->
         <div class="stepper" style="overflow: hidden; height: 50px;">
           <ul class="nav nav-tabs" role="tablist" style="padding-top: 10px;">
             <li role="presentation" class="active">
-              <span class="round-tab-label">Tactics/Campaign</span>
+              <span class="round-tab-label" *ngIf="stepCount == 1">Tactics/Campaign</span>
+              <span class="round-tab-label" *ngIf="stepCount > 1 && (this.section == 'campaigns' || this.analyzerCriteria['section'] == 'campaigns')">Campaign</span>
+              <span class="round-tab-label" *ngIf="stepCount > 1 && (this.section == 'tactics' || this.analyzerCriteria['section'] == 'tactics')">Tactic</span>
               <a class="persistant-disabled" href="#stepper-step-1" data-toggle="tab" aria-controls="stepper-step-1" role="tab" title="Step 1">
                 <span class="round-tab">1</span>
               </a>
@@ -31,13 +33,13 @@
           <div class="filter-title">{{sectionItem.heading}}</div>
 
           <div *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': disableFilters}">
-            <div class="chart-select pull-left relative select-box-section" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}" *ngIf="sectionItem.filter_keys.indexOf(filters) != -1">
+            <div class="chart-select pull-left relative select-box-section" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}" *ngIf="sectionItem.filter_keys.indexOf(filters) != -1" style="width: 100%;">
 
               <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
-                [ngClass]="{'select-design': (section == 'tactics' && isArray(filterValueList[i]) && filterValueList[i][0].length) || (section == 'tactics' && filterValueList[i].length)}"
+                [ngClass]="{'select-design': !common.isEmpty(filterValueList[i])}"
                 [virtualScroll]="true"
-                [(ngModel)]="(section == 'tactics' && isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]"
-                [multiple]="(section == 'tactics') ? false : true"
+                [(ngModel)]="(isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]"
+                [multiple]="false"
                 [hideSelected]=true
                 placeholder="{{filters | removeUnderscore  }}"
                 (change)="changedMainValue($event, filters, i, parentIndex)" style="cursor: pointer">
@@ -49,7 +51,7 @@
 
             </div>
           </div>
-          <!-------------------------yes/no filters---------------------------------------------------->
+          <!-------------------------start div for yes/no filters---------------------------------------------------->
 
           <div class=" pull-left radio-section" *ngFor="let button of buttonList; let buttonIndex = index;" [ngClass]="{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}">
             <div class="W-100 color-fff-imp marketing-view-select">
@@ -60,9 +62,29 @@
               </label>
             </div>
           </div>
+          <!-------------------------end div for yes/no filters---------------------------------------------------->
         </div>
         <!----------------------------------------end div for dropdrawn filters----------------------------->
 
+        <!-------------------------display div when section is empty---------------------------------------------------->
+        <div class=" pull-left radio-section select-section" style="width: 100%;" *ngIf="!filterSection.length">
+
+          <div class="W-100 color-fff-imp marketing-view-select" *ngFor="let item of selectedSectionObj| keyvalue">
+            <label class="container1">{{item.key}}
+              <input type="checkbox" [(ngModel)]="selectedSectionObj[item.key]" (change)="changedSection(item)">
+              <span class="checkmark"></span>
+            </label>
+          </div>
+
+        </div>
+        <!-------------------------display div when section is empty---------------------------------------------------->
+        <div class="ui button headCustomBtn pull-right back-button" (click)="goNext()" style="margin-bottom: 10px;" [ngClass]="{'disable-back':(!section && disableNext)}" *ngIf="!filterSection.length">Next</div>
+
+        <div class="ui button headCustomBtn pull-left back-button" (click)="goFlowOne()" style="margin-bottom: 10px;" *ngIf="filterSection.length">Do you want campaign from scratch</div>
+
+        <div class="ui button headCustomBtn pull-left back-button" (click)="goToBuildCampaign()" style="margin-bottom: 10px;" [ngClass]="{'disable-back':disableBuildButton}" *ngIf="filterSection.length">Use this build campaign</div>
+
+        <div class="ui button headCustomBtn pull-right back-button" (click)="goBack()" style="margin-bottom: 10px;" *ngIf="filterSection.length">Back</div>
       </div>
       <!-----------------------------end filters div----------------------------------------->
     </div>
@@ -70,6 +92,102 @@
 
     <!-----------------------------start div for chart section--------------------------------------->
     <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;">
+      <div class="ui segment in dark-blue-bg hottip-list-div" style="overflow: hidden; color: #fff;" *ngIf="showInsights">
+        <div class="pull-left tip-icon text-center" *ngIf="insights.length">
+          <img [src]="starpath"  alt="">
+        </div>
+
+        <!-----------------------start div for detail recommendation list---------------------------------->
+        <div class="pull-left tip-icon" style="width: calc(100% - 38px);" *ngIf="insights.length">
+          <div class="fix-step-text">Insights</div>
+          <div class="w-100 hottip-list">
+              <ul class="ui list custom-tooltiplist">
+                  <li *ngFor="let insight of insights" class="read-more-label">{{insight}}</li>
+              </ul>
+          </div>
+        </div>
+        <!-----------------------end div for detail recommendation list---------------------------------->
+      </div>
+      <div class="ui button headCustomBtn pull-right back-button" (click)="expandInsight()" *ngIf="headings.length && !showTactic">Expand</div>
+
+      <!-- start div for top contacts table table -->
+      <div class="ui segment in segment-mt relative segment-min-ht" style="z-index: 1;" *ngIf="showInsightTable">
+
+        <div id="slideClick" class=" thumbnailShow h-100">
+          <div class="card-header head-common-padd" style="padding-bottom: 10px;">
+            <span>{{tableHeader}}</span>
+            <div class="close pointer color-fff absolute top-right" (click)="closeModal($event);" style="top: -10px;right: -10px;">&times;</div>
+          </div>
+          <div class="">
+            <table class="ui celled table">
+              <thead>
+                <tr>
+                  <th *ngFor="let heading of headings">
+                    <h5>{{heading | removeUnderscore}}</h5>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item1 of insightTableData; let i=index;">
+                  <td *ngFor="let heading of headings" >
+                    <span>{{item1[heading]}}</span>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+
+          </div>
+
+        </div>
+      </div>
+      <!-- end div for top contacts table table -->
+
+
+      <!-- start div for tactics -->
+      <div class="ui segment in segment-mt relative segment-min-ht" [ngClass]="{loading: showTacticLoader}" style="z-index: 1;" *ngIf="showTactic && headings.length">
+
+        <div id="slideClick" class=" thumbnailShow h-100">
+          <div class="card-header head-common-padd" style="padding-bottom: 10px;">
+            <span>Tactic Success Rate</span>
+          </div>
+          <div class="ui" style="overflow: auto;max-height: 400px;">
+            <div *ngFor="let item of headings; let pointIndex=index" style="width: 100%; overflow: hidden;">
+              <div style="width: 25%; float: left;font-size: 12px;text-align: right;padding-right: 10px;font-weight: 600;">{{item}}</div>
+              <sui-progress [value]="tacticsData[item]['touched_percent']" [maximum]="100" style="width: 70%; float: left;opacity: 1;margin: 0 0 10px !important;" class="tactic-bar" [ngClass] = "(tacticsData[item]['touched_percent'] > 0) ? 'active blue' : 'inactive'">
+              </sui-progress>
+            </div>
+
+            <!-----------------------------legends start------------------------>
+            <div class="ui tiny horizontal list" style="float: right;margin-top: 0px;margin-right: 40px;">
+
+              <div class="item">
+                <div class="content">
+                  <div class="legend-label">
+                    <div class="account-touched-legend"></div>
+                    Accounts Touched
+                  </div>
+                </div>
+              </div>
+
+              <div class="item">
+                <div class="content">
+                  <div class="legend-label">
+                    <div class="account-reached-legend"></div>
+                    Accounts Reached (left to touch)
+                  </div>
+                </div>
+              </div>
+
+            </div>
+            <!-----------------------------legends end------------------------>
+
+          </div>
+
+        </div>
+      </div>
+      <!-- end div for tactics -->
+
     </div>
     <!-----------------------------end div for chart section--------------------------------------->
 

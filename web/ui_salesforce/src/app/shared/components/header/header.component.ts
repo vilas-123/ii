@@ -86,7 +86,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.router.events.pipe(
              filter(event => event instanceof NavigationEnd)
          ).subscribe((event) => {
-          //  console.log("events", event);
+           // console.log("events111111111111111", event);
+
+           if(event['url'].indexOf('company-details') != -1){
+             this.common.showHeader = false;
+           } else {
+             this.common.showHeader = true;
+           }
+
         let userData: any = this.common.getLocalData(0);
         console.log("events",userData);
         if(!this.common.isEmpty(userData)) {

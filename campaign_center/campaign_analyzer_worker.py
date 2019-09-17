@@ -3,6 +3,7 @@ from common.logger import Logger
 from gearman import GearmanWorker
 from socketIO_client import SocketIO
 from campaign_center.campaign_builder_worker import CampaignBuilder
+import numpy as np
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class CampaignAnalyzer(object):
@@ -55,25 +56,30 @@ class CampaignAnalyzer(object):
                     {'$addFields':{'average':{'$divide': ['$reachedCount', '$totalCount']},'Name':{ '$arrayElemAt': [ '$Name', 0 ]},'AccountId':{ '$arrayElemAt': [ '$campaign.sfdc_id', 0 ]}}},
                     {'$sort':{'average':1}},
                     {'$project': {'AccountId':1,'Name':1,'average':1,'_id':0}}]))
-                sfdeals_data = list(self.campaign_builder_obj.sfdeals_collection.aggregate([
-                    {'$match':{'AccountId':{'$exists':True,'$ne':None},'Opportunity_Tag__c':{'$exists':True,'$ne':None}}},
-                    {'$addFields':{ "AccountManager": [{'$concat': [ "$CreatedDate", " || ", "$Account_Owner__c" ] }] } },
-                    {'$group': {'_id': '$AccountId','AccountManagerList': { '$push': '$AccountManager' },'AccountIdList': {'$push':'$AccountId'},'Deals': {'$push':'$$ROOT'}}},
-                    {'$unwind':'$Deals'},
-                    {'$match':{'Deals.AccountId':{'$in':[x["AccountId"] for x in campaign_data]},'Deals.Opportunity_Tag__c': {'$in':opportunities}}},
-                    {'$project': {'_id':0,'AccountId':{ '$arrayElemAt': ['$AccountIdList',0]},'Manager':{'$reduce':{'input': '$AccountManagerList','initialValue': [],'in':{'$concatArrays':["$$value","$$this"]}}}}},
-                ],allowDiskUse=True))
                 
-                sfdeals_data = {each["AccountId"]:each['Manager'] for each in sfdeals_data}
-                for each in campaign_data:
-                    if sfdeals_data.get(each["AccountId"],[]):
-                        each['Engagement Effectiveness'] = "Low" if each['average']<=0.2 else  "Medium" if each['average']<=0.8 else "High"
-                        each['Manager'] = sfdeals_data.get(each["AccountId"],[])
-                        if each not in data : data.append({k:v for k,v in each.items() if k != 'average'})
-            
+                if campaign_data:
+                    sfdeals_data = list(self.campaign_builder_obj.sfdeals_collection.aggregate([
+                        {'$match':{'AccountId':{'$exists':True,'$ne':None},'Opportunity_Tag__c':{'$exists':True,'$ne':None}}},
+                        {'$addFields':{ "AccountManager": [{'$concat': [ "$CreatedDate", " || ", "$Account_Owner__c" ] }] } },
+                        {'$group': {'_id': '$AccountId','AccountManagerList': { '$push': '$AccountManager' },'AccountIdList': {'$push':'$AccountId'},'Deals': {'$push':'$$ROOT'}}},
+                        {'$unwind':'$Deals'},
+                        {'$match':{'Deals.AccountId':{'$in':[x["AccountId"] for x in campaign_data]},'Deals.Opportunity_Tag__c': {'$in':opportunities}}},
+                        {'$project': {'_id':0,'AccountId':{ '$arrayElemAt': ['$AccountIdList',0]},'Manager':{'$reduce':{'input': '$AccountManagerList','initialValue': [],'in':{'$concatArrays':["$$value","$$this"]}}}}},
+                    ],allowDiskUse=True))
+                    
+                    perc_array = [each['average'] for each in campaign_data]
+                    lower_point,higher_point = np.percentile(perc_array, 20),np.percentile(perc_array, 80)
+                    
+                    sfdeals_data = {each["AccountId"]:each['Manager'] for each in sfdeals_data}
+                    for each in campaign_data:
+                        if sfdeals_data.get(each["AccountId"],[]):
+                            each['Engagement Effectiveness'] = "High" if each['average'] >= higher_point else "Medium" if each['average'] <= lower_point else "Low"
+                            each['Manager'] = sfdeals_data.get(each["AccountId"],[])
+                            if each not in data : data.append({k:v for k,v in each.items() if k != 'average'})
+                
             accountIds = list(set([each['AccountId'] for each in data]))
             if len(data)>5: data = data[:5]
-            final_result = [self.updateManager(x) for x in data]  if data and section in ['tactics','campaigns'] else []
+            final_result = [self.updateManager(x,) for x in data]  if data and section in ['tactics','campaigns'] else []
             analyzer_search_criteria = {'section':section,'value':filter_value}
 
             self.campaign_builder_obj.analyzer_collection.update(analyzer_search_criteria,{'$set': {'accountIds': accountIds}},upsert=True)
@@ -87,10 +93,9 @@ class CampaignAnalyzer(object):
             
         if final_result :
             # insights = ["{ins_val} are most enggaged account of {filter_value}".format(ins_val= ", ".join([each['Name'] for each in final_result]),filter_value = filter_value if isinstance(filter_value,str) else ", ".join(filter_value))]
-            insights = [{
-                'heading': "Top 5 account of {filter_value}.".format(filter_value = filter_value if isinstance(filter_value,str) else ", ".join(filter_value)),
-                'values':[each['Name'] for each in final_result]
-            }]
+            insights = {'values':[each['Name'] for each in final_result]}
+            insights['heading']= "Top {count} accounts of {filter_value}.".format(count=len(insights['values']),filter_value = filter_value if isinstance(filter_value,str) else ", ".join(filter_value)),
+            insights=[insights]
         return  {'analyzer_data':final_result,'insights':insights,'analyzer_search_criteria':analyzer_search_criteria}
             
     def main(self, gjob, gdata):
@@ -138,6 +143,7 @@ class CampaignAnalyzer(object):
                     marketing_view_data["filters"]["tactic"] = marketing_view_data["filters"]["tactic"][0] if marketing_view_data["filters"]["tactic"] and isinstance(marketing_view_data["filters"]["tactic"][0],list) else []
                     marketing_view_data["tactics_view"] = self.campaign_builder_obj.get_tactic_dist({},{})
                     if json_data.get('analyzer_search_criteria',{}): marketing_view_data["selected_filters"]["tactic"] = json_data.get('analyzer_search_criteria',{}).get("value",[])
+                
                 if section == "campaigns":
                     campaigns_filter = self.campaign_builder_obj.get_filter_section_keys('analyzer_campaigns', 0)
                     campaigns_filter = [each for each in campaigns_filter if each.get("filter_keys",[]) == ["campaign_names"]]

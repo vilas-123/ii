@@ -90,7 +90,7 @@
           <div class=" pull-left radio-section yes-no-filters" *ngFor="let button of buttonList; let buttonIndex = index;" [ngClass]="{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}">
               <div class="W-100 color-fff-imp">
                 <p *ngIf="section != 'campaigns'" class="yes-no-labels">{{button | removeUnderscore | titlecase}}</p>
-                <div class="yes-no-options">
+                <div [ngClass]="{'yes-no-options': section != 'campaigns'}">
                   <label class="container1" *ngFor="let buttonVal of buttonsObj[button]">{{buttonVal}}
                     <input type="checkbox" [(ngModel)]="checkedButton[button][buttonVal]" (change)="checkedRadio($event, button, buttonVal, parentIndex)">
                     <span class="checkmark"></span>

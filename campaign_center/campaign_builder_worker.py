@@ -611,6 +611,9 @@ class CampaignBuilder(object):
             data_to_send['marketing_view_data']["flow_key_from"]=json_data["flow_key_from"]
             data_to_send['marketing_view_data']["analyzer_search_criteria"] = json_data.get("analyzer_search_criteria",{})
             print  data_to_send['marketing_view_data']["analyzer_search_criteria"]
+        if json_data.get('clear',False) :
+            self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values."+section: {}}}, upsert=True)
+            data_to_send['marketing_view_data']["selected_filters"]={}
         socketIO.emit("marketing_view_data", data_to_send)
         self.logger.info("Data send to ui")
         self.logger.info("Total Time: " + str(time.time() - start_time) + " seconds")

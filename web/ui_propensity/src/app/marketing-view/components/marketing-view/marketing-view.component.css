@@ -559,7 +559,7 @@ button.mat-icon-button{
 }
 
 .yes-no-labels{
-  width: 40%;
+  width: 50%;
   float: left;
   padding-top: 6px;
 }
@@ -567,4 +567,5 @@ button.mat-icon-button{
 .yes-no-options{
   width: 50%;
   float: left;
+  text-align: right;
 }

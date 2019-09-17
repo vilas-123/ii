@@ -1158,7 +1158,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.showClearFilter = false;
 
-    if(this.section != "tactics"){
+    // if(this.section != "tactics"){
 
       if(this.common.isEmpty(this.oldMarketingData) && (!this.common.isEmpty(this.oldMarketingData) && !this.oldMarketingData.marketing_data.hasOwnProperty('account_insights'))){
         this.showMarketingLoader = true;
@@ -1169,9 +1169,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.showTableLoader = true;
       this.showTacticLoader = true;
       this.getMarketingData(this.selectedFilters, true);
-    } else {
-      this.showTacticLoader = false;
-    }
+    // } else {
+    //   this.showTacticLoader = false;
+    // }
 
   }
 

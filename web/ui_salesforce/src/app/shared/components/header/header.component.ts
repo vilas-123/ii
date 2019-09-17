@@ -78,21 +78,26 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
   ngOnInit() {
-
+    this.common.showHeader = false;
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
 
+    //check limited flag present in url or not
+    // if(this.route.snapshot.queryParamMap.get("limited_view")){
+    //   this.common.showHeader = false;
+    // } else {
+    //   this.common.showHeader = true;
+    // }
+
     this.router.events.pipe(
              filter(event => event instanceof NavigationEnd)
          ).subscribe((event) => {
-           // console.log("events111111111111111", event);
+          //  console.log("events", event);
 
-           if(event['url'].indexOf('company-details') != -1){
-             this.common.showHeader = false;
-           } else {
-             this.common.showHeader = true;
-           }
+          if(event['url'].indexOf('company-details') == -1){
+            this.common.showHeader = true;
+          }
 
         let userData: any = this.common.getLocalData(0);
         console.log("events",userData);

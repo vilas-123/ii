@@ -25,7 +25,7 @@ class CampaignAnalyzer(object):
         return updated_details
 
     def getInsights(self,json_data):       
-        data,insights = [],''
+        data,insights = [],{'values':[],'heading':''}
         section = json_data.get("section",'')
         
         if section == 'campaigns': filter_value = json_data['filters'].get('campaign_names',[])
@@ -54,7 +54,7 @@ class CampaignAnalyzer(object):
                     {'$match':{"Tactic Type":{'$in':filter_value},'sfdc_id':{'$exists':True,'$ne':None}}},
                     {'$group': {'_id': "$Account Name","campaign": { '$push': "$$ROOT" },"Name": { '$push': "$Account Name" },'reachedCount': {'$sum': {'$cond':[{'$eq':['$Reached/Touched','Reached']},1, 0]}},'totalCount': {'$sum':1}}},
                     {'$addFields':{'average':{'$divide': ['$reachedCount', '$totalCount']},'Name':{ '$arrayElemAt': [ '$Name', 0 ]},'AccountId':{ '$arrayElemAt': [ '$campaign.sfdc_id', 0 ]}}},
-                    {'$sort':{'average':1}},
+                    {'$sort':{'average':-1}},
                     {'$project': {'AccountId':1,'Name':1,'average':1,'_id':0}}]))
                 
                 if campaign_data:
@@ -69,7 +69,6 @@ class CampaignAnalyzer(object):
                     
                     perc_array = [each['average'] for each in campaign_data]
                     lower_point,higher_point = np.percentile(perc_array, 20),np.percentile(perc_array, 80)
-                    
                     sfdeals_data = {each["AccountId"]:each['Manager'] for each in sfdeals_data}
                     for each in campaign_data:
                         if sfdeals_data.get(each["AccountId"],[]):
@@ -83,7 +82,6 @@ class CampaignAnalyzer(object):
             analyzer_search_criteria = {'section':section,'value':filter_value}
 
             self.campaign_builder_obj.analyzer_collection.update(analyzer_search_criteria,{'$set': {'accountIds': accountIds}},upsert=True)
-            
             if section == 'campaigns' :
                 accName = {each_acc['Id']:each_acc['Name']for each_acc in list(self.campaign_builder_obj.sfaccounts_collection.find({"Id":{'$in':[each['Account Id'] for each in final_result]}},{'_id':0,'Id':1,'Name':1}))}
                 for each in final_result:each['Name'] = accName[each['Account Id']]        
@@ -92,9 +90,11 @@ class CampaignAnalyzer(object):
             data =[]
             
         if final_result :
-            # insights = ["{ins_val} are most enggaged account of {filter_value}".format(ins_val= ", ".join([each['Name'] for each in final_result]),filter_value = filter_value if isinstance(filter_value,str) else ", ".join(filter_value))]
-            insights = {'values':[each['Name'] for each in final_result]}
-            insights['heading']= "Top {count} accounts of {filter_value}.".format(count=len(insights['values']),filter_value = filter_value if isinstance(filter_value,str) else ", ".join(filter_value)),
+            insights['values'] =[each['Name'] for each in final_result]
+            insights['heading'] = "Top {count} accounts ".format(count=len(insights['values']))
+            if section == 'tactics' :insights['heading'] = insights['heading'] + "based on Engagement Effectiveness"
+            else : insights['heading'] = insights['heading'] + 'of ' + (filter_value if isinstance(filter_value,str) else ", ".join(filter_value))
+            
             insights=[insights]
         return  {'analyzer_data':final_result,'insights':insights,'analyzer_search_criteria':analyzer_search_criteria}
             

@@ -427,6 +427,11 @@ html {
     min-height: 76px;
     background: #fff;
     border-bottom: 3px solid #29a1dc;
+    visibility: hidden;
+}
+
+.visible-header{
+  visibility: visible !important;
 }
 
 /*---------cover css--------*/

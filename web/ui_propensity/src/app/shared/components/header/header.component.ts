@@ -490,6 +490,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
         // this.router.navigate(['/campaign-builder']).then(() => window.location.reload());
         this.router.navigate(['/campaign-builder']);
+      } else if(val == 'campaign_analyzer'){
+        this.router.navigate(['/campaign-analyzer']);
       }
       popup.close();
     }

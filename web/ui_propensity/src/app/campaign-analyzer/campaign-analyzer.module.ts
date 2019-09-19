@@ -5,6 +5,7 @@ import { CampaignAnalyzerComponent } from './components/campaign-analyzer/campai
 import { SharedModule } from '../shared/shared.module';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
+import {SuiModule} from 'ng2-semantic-ui';
 
 @NgModule({
   imports: [
@@ -12,7 +13,8 @@ import { FormsModule } from '@angular/forms';
     CampaignAnalyzerRoutingModule,
     SharedModule,
     NgSelectModule,
-    FormsModule
+    FormsModule,
+    SuiModule
   ],
   declarations: [CampaignAnalyzerComponent]
 })

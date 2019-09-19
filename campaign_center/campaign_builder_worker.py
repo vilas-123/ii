@@ -1445,7 +1445,7 @@ class CampaignBuilder(object):
             previous_section = self.get_previous_section(section)
             mongo_doc = self.campaigns_metadata.find_one(identifier_dict)
             account_mapping_dict = mongo_doc.get("accounts",{}) if mongo_doc else {}
-            if json_data.get('analyzer_search_criteria',{}) and json_data.get('flow_key_from','') == 'campaign_analyzer' and json_data["filters"].get('tactic',''):
+            if json_data.get('analyzer_search_criteria',{}) and json_data.get('flow_key_from','') == 'campaign_analyzer' and (json_data.get('analyzer_search_criteria',{}).get('section') or json_data["filters"].get('tactic','')):
                 if not json_data.get('back',False) and json_data.get('analyzer_search_criteria',{}).get("section","")=='campaigns':
                     self.campaigns_metadata.update(identifier_dict,{"$set":{"selected_values.tactics": json_data["filters"]}}, upsert=True)
                 if not account_mapping_dict:

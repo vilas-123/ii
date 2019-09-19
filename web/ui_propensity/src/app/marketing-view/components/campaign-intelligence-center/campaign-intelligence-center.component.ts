@@ -71,6 +71,8 @@ export class CampaignIntelligenceCenterComponent implements OnInit {
     } else if(key == 'account_enrichment'){
       this.showEnrichment = false;
       this.getUploadExcelCall();
+    } else if(key == 'campaign_analyzer'){
+      this.router.navigate(['/campaign-analyzer']);
     }
   }
 

@@ -1151,6 +1151,16 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     // this.buttonValueList = [];
     //set all for filters
     if(!this.common.isEmpty(this.buttonList)){
+
+      //deselect all radio buttons
+      for(let key in this.checkedButton){
+        let ele = this.checkedButton[key];
+
+        for(let subKey in ele){
+          ele[subKey] = false;
+        }
+      }
+
       for(let i=0; i< this.buttonList.length; i++){
         this.buttonValueList[i] = 'all';
       }
@@ -1158,7 +1168,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.showClearFilter = false;
 
-    // if(this.section != "tactics"){
+    if(this.section != "tactics"){
 
       if(this.common.isEmpty(this.oldMarketingData) && (!this.common.isEmpty(this.oldMarketingData) && !this.oldMarketingData.marketing_data.hasOwnProperty('account_insights'))){
         this.showMarketingLoader = true;
@@ -1169,9 +1179,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.showTableLoader = true;
       this.showTacticLoader = true;
       this.getMarketingData(this.selectedFilters, true);
-    // } else {
-    //   this.showTacticLoader = false;
-    // }
+    } else {
+      this.showTacticLoader = false;
+    }
 
   }
 

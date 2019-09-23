@@ -13,16 +13,16 @@ from worker import Runner
 from asmi_data_request.script.asmi_data_request_io import IO_Operation
 # from tatabot.extractor.company_identifier import CompanyIdentifier
 
-class SetRecipientWorker(IO_Operation):
+class MapAccount(IO_Operation):
     def __init__(self):
-        super(SetRecipientWorker, self).__init__()
+        super(MapAccount, self).__init__()
         # self.cln_obj = Cleaner()
         self.worker_obj = Runner()
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("asmi_data_request_set_recipient", self.main)
         self.gearman_admin_client =  gearman.GearmanAdminClient(["localhost:4730"])
-        print("SetRecipientWorker LOADED")
+        print("MapAccount LOADED")
 
     def generateCompanyData(self, query, query_variation,companies_list):
         if not companies_list:
@@ -112,23 +112,26 @@ class SetRecipientWorker(IO_Operation):
             print traceback.format_exc()
 
     def main(self,gjob,gdata):
-        print("CALL RECEIVED SET RECIPIENT...")
-        data = json.loads(gdata.data)
-        instant = data['instant']
-        diary = data['diary']
-        #import pdb; pdb.set_trace()
-        mongo_data = self.readData({"operation":"getAsmiRequestData","user_id": instant["user_id"],"unique_id" :instant["unique_id"],"request_type" : "get_data","collection_name":"asmi_user_request_collection"})
-        diary["ASMIAccounts"] = []
-        diary["SFAccounts"] = []
-        diary["Non_SFAccounts"] = []
-        diary["converted_data"] = mongo_data["converted_data"]
-        if instant.get("issue",False):
-            diary["SFAccounts"] = filter( lambda d : d["SFAccounts_Id"] not in mongo_data["ICPFitment_exist"], mongo_data["SFAccounts"])
-            diary["ASMIAccounts"] = filter( lambda d : d["SFAccounts_Id"] not in mongo_data["ICPFitment_exist"], mongo_data["ASMIAccounts"])
-        else:
-            self.mapping_interface(instant,diary)
+        print("CALL RECEIVED...")
+        try:
+            data = json.loads(gdata.data)
+            instant = data['instant']
+            diary = data['diary']
+            #import pdb; pdb.set_trace()
+            mongo_data = self.readData({"operation":"getAsmiRequestData","user_id": instant["user_id"],"unique_id" :instant["unique_id"],"request_type" : "get_data","collection_name":"asmi_user_request_collection"})
+            diary["ASMIAccounts"] = []
+            diary["SFAccounts"] = []
+            diary["Non_SFAccounts"] = []
+            diary["converted_data"] = mongo_data["converted_data"]
+            if instant.get("issue",False):
+                diary["SFAccounts"] = filter( lambda d : d["SFAccounts_Id"] not in mongo_data["ICPFitment_exist"], mongo_data["SFAccounts"])
+                diary["ASMIAccounts"] = filter( lambda d : d["SFAccounts_Id"] not in mongo_data["ICPFitment_exist"], mongo_data["ASMIAccounts"])
+            else:
+                self.mapping_interface(instant,diary)
+        except Exception:
+            print traceback.format_exc()
         print ("DONE WITH THE JOB")
         return ""
 
 if __name__ == '__main__':
-    SetRecipientWorker().gm_worker.work()
+    MapAccount().gm_worker.work()

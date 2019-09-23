@@ -46,7 +46,10 @@ class DataProcessing(IO_Operation):
                     for account in excel_data:
                         if account['account_id'] and str(account['account_id']).upper() not in ["NA","-","0",""] and account["account_id"] not in all_accounts_ids:
                             all_accounts_ids.append(account["account_id"])
-                            diary["converted_data"].append(account)
+                            diary["converted_data"].append({
+                                "account_id" : account["account_id"],
+                                "account_name" : account["account_name"]
+                            })
                 print json.dumps(all_accounts_ids)
             if diary["converted_data"] : diary["status"] = "Valid"
             diary["error_message"] = ""

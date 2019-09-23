@@ -18,18 +18,22 @@ from asmi_data_request.script.asmi_data_request_io import IO_Operation
 from gearman.errors import ConnectionError, ExceededConnectionAttempts, ServerUnavailable,InvalidClientState,InvalidAdminClientState
 
 
-class SFDCExcelCreator(object):
+class SFDCExcelCreator(IO_Operation):
     def __init__(self):
+        super(SFDCExcelCreator, self).__init__()
         self.client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("excel_creation_worker", self.interface)
+        with open("propensity/data/intent_mapping.json","r") as rf:
+           self.intent_mapping = json.load(rf)
         self.db = self.client["tata_company_data"]
         self.deals_collection =  self.client['tata_sfdc_data']['SFDeals']
         self.icp_fitment_backend_collection = self.client['tata_sfdc_data']['icp_fitment_backend']
         self.icp_fitment_collection = self.client['tata_sfdc_data']['icp_fitment']
         self.sf_accounts_coll = self.client['tata_sfdc_data']['SFAccounts']
         self.lob_mapping_collection = self.client["tata_sfdc_data"]["lob_mapping"]
+        self.contacts_collection = self.client["tata_sfdc_data"]["ContactsMasterData"]
         self.sfdc_search = self.db['tata_company_search_sfdc']
         self.ict_collection = self.db['tata_ict_collection']
         self.coverage_db = self.client["coverage_status"]
@@ -60,40 +64,12 @@ class SFDCExcelCreator(object):
             "ICP Products Details"          : self.ICPProductsDetails,
             "Vendor Details"                : self.VendorDetails,
             "Relationship Summary Details"  : self.RelationshipSummaryDetails,
-            "Firmographics Data"            : self.FirmographicsData
+            "Firmographics Data"            : self.FirmographicsData,
+            "Contacts Data"                 : self.ContactsData,
+            "Blended Intent"                : self.BlendedIntent
         }
         print ("LOADED SFDCExcelCreator")
 
-
-    def while_handler(self,while_loop, while_condition,exception_name_):
-        time.sleep(2)
-        if while_loop[exception_name_] > 5: while_condition = False
-        while_loop[exception_name_] += 1
-        return while_loop, while_condition
-
-    def gearman_job_handler(self,data_to_send, job_name):
-        while_condition = True
-        while_loop = {
-            "ExceededConnectionAttempts" : 0,
-            "InvalidClientState" : 0,
-            "InvalidAdminClientState" : 0
-        }
-        while while_condition:
-            try:
-                self.gm_client.submit_job(job_name, json.dumps(data_to_send), background= True)
-                while_condition = False
-            except ExceededConnectionAttempts:
-                while_loop, while_condition = self.while_handler(while_loop, while_condition,"ExceededConnectionAttempts")
-                if not  while_condition : print ("ExceededConnectionAttempts :: ", json.dumps(acc,indent=4))
-            except InvalidClientState:
-                while_loop, while_condition = self.while_handler(while_loop, while_condition,"InvalidClientState")
-                if not  while_condition : print ("InvalidClientState :: ", json.dumps(acc,indent=4))
-            except InvalidAdminClientState:
-                while_loop, while_condition = self.while_handler(while_loop, while_condition,"InvalidAdminClientState")
-                if not  while_condition : print ("InvalidAdminClientState :: ", json.dumps(acc,indent=4))
-            except Exception:
-                while_condition = False
-                print ("{} :: ".format(job_name),traceback.format_exc() ,json.dumps(acc,indent =4))
 
     def getUserMongoData(self, instant):
         mongo_data = {}
@@ -426,34 +402,6 @@ class SFDCExcelCreator(object):
             print("Exception in AddDealsData",traceback.format_exc(e))
         return opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present
 
-    def get_updated_lob(self,product_dict):
-        product_type, product_lob = product_dict.get("Product_Type__c",""),product_dict.get("Product_Line_of_Business__c",""),
-        lob_name = ""
-        mongo_doc = []
-        partial_match = []
-        try:
-            if  product_type and product_lob:
-                mongo_doc = self.lob_mapping_collection.find_one({
-                    "product_service_type":{"$regex":r"^" + re.escape(product_type) + r'$', "$options":"i"},
-                    "sfdc_lob":{"$regex":r"^" + re.escape(product_lob) + r'$', "$options":"i"}
-                    })
-            elif product_type: partial_match = self.lob_mapping_collection.find_one({"product_service_type":{"$regex":r"^" + re.escape(product_type) + r'$', "$options":"i"}})
-            if mongo_doc:
-                lob_name = mongo_doc["updated_lob"]
-            elif product_type and partial_match:
-                lob_name = partial_match["updated_lob"]
-            if lob_name in ["-"]:
-                lob_name = ""
-        except Exception as e:
-            print "Error in get_updated_lob:\n", traceback.format_exc(), e
-        return lob_name,product_type
-
-    def get_updated_stage(self, stagename):
-        stagename = unidecode(stagename.strip().lower())
-        stagename = self.stage_mapping[stagename]
-        stagename = stagename.replace(" ","_")
-        return stagename
-
     def processDicts(self,deals_data,sf_name,sf_id):
         product_dict = OrderedDict()
         product_dict['Account Name'] = sf_name
@@ -478,6 +426,77 @@ class SFDCExcelCreator(object):
         for k,val in product_dict.items():
             if k not in['Account Name','Account Id']:product_dict[k] = ','.join(val)
         return product_dict
+
+    def create_contacts_data(self, mongo_data, sfdc_dict):
+        temp_dict = OrderedDict()
+        try:
+            temp_dict["SFDC Account ID"] = sfdc_dict["account_id"]
+            temp_dict["SFDC Account Name"] = sfdc_dict["account_name"]
+            temp_dict["Segments"] = mongo_data.get("Segments","")
+            temp_dict["Prefix"] = mongo_data.get("PrefixDesc","")
+            temp_dict["First Name"] = mongo_data.get("FirstName","")
+            temp_dict["Middle Name"] = mongo_data.get("MiddleName","")
+            temp_dict["Last Name"] =  mongo_data.get("LastName","")
+            temp_dict["Designation"] = mongo_data.get("Designation","")
+            temp_dict["Designation Level"] = mongo_data.get("Desig_Level","")
+            temp_dict["Function Name"] = mongo_data.get("FunctionName","")
+            temp_dict["Email ID"] = mongo_data.get("Email ID","")
+            temp_dict["Building No"] = mongo_data.get("BuildingNo","")
+            temp_dict["Building Name"] = mongo_data.get("BuildingName","")
+            temp_dict["Street Name"] = mongo_data.get("StreetName","")
+            temp_dict["Locality"] = mongo_data.get("Locality","")
+            temp_dict["Pincode"] = mongo_data.get("PINCode","")
+            temp_dict["City"] = mongo_data.get("CityDesc","")
+            temp_dict["State"] = mongo_data.get("StateDesc","")
+            temp_dict["Country"] = mongo_data.get("Country","")
+            temp_dict["Region"] = mongo_data.get("Region","")
+            temp_dict["Mobile No"] = mongo_data.get("MobileNo","")
+            temp_dict["STD Access No"] = mongo_data.get("STDAccessNo","")
+            temp_dict["Office Direct Tel No"] = mongo_data.get("OfficeDirectTelNo","")
+            temp_dict["Tel 1"] = mongo_data.get("Tel1","")
+            temp_dict["Tel 2"] = mongo_data.get("Tel2","")
+            temp_dict["Tel 3"] = mongo_data.get("Tel3","")
+            temp_dict["Tel 4"] = mongo_data.get("Tel4","")
+            temp_dict["Tel 5"] = mongo_data.get("Tel5","")
+        except Exception:
+            print traceback.format_exc()
+        return temp_dict
+
+    def get_party_intent(self, intent_data):
+        final_status = first_party = third_party = "NO"
+        temp_intent_mapping = {
+               "Qualifying" : "Qualifying (High)",
+               "Engaging" : "Engaging (High)",
+               "Researching" : "Researching (High)",
+               "Focusing" : "Focusing (High)"
+               }
+        if intent_data:
+           for each_data in intent_data:
+               if each_data["Final_Category"] in ["Qualifying", "Engaging","Researching", "Focusing"]:
+                   each_data["Final_Category"] = temp_intent_mapping[each_data["Final_Category"]]
+               first_party = self.intent_mapping[each_data["Final_Category"]]["engagment_on_tcl_website"].title()
+               third_party = self.intent_mapping[each_data["Final_Category"]]["engagment_on_other websites/journals/review portals"].title()
+               final_status = each_data["Final_Category"]
+        #return final_status, first_party, third_party
+        return final_status
+
+    def get_product_lob_and_topic(self, sf_id):
+        product_intent_data = []
+        icp_fitment_data = self.icp_fitment_collection.find_one({"sfdc_id" : sf_id},{"_id":0})
+        if icp_fitment_data:
+           intent_data = icp_fitment_data["response"]["blended_intent"]["intent_data"]
+           for product_lob,product_data in intent_data.items():
+               for intent_topic,intent_data in product_data.items():
+                   temp_data = OrderedDict()
+                   temp_data["SFDC Account Name"] = icp_fitment_data["sfdc_name"]
+                   temp_data["Account Id"] = icp_fitment_data["sfdc_id"]
+                   temp_data["Product / LoB"] = product_lob
+                   temp_data["Topic"] = intent_topic
+                   temp_data["Status"] = self.get_party_intent(intent_data)
+                   #temp_data["First Party Intent (Yes / No)"], temp_data["3rd Party Intent (Yes / No)"] = self.get_party_intent(intent_data)
+                   product_intent_data.append(temp_data)
+
+        return product_intent_data
 
     def FirmographicsData(self, coverage_data, writer):
         """
@@ -587,9 +606,29 @@ class SFDCExcelCreator(object):
         if opps_drop_data:pd.DataFrame(opps_drop_data).fillna(value = "").to_excel(writer,sheet_name='Opportunities - Dropped',index = False)
         print "Opportunities Details Saved to Excel"
 
+    def ContactsData(self, coverage_data, writer):
+        final_contacts_data = []
+        for sfdc_dict in tqdm(coverage_data):
+            sfdc_name = sfdc_dict["account_name"]
+            for field_name in ["SFDC Account Name", "Company Name"]:
+                mongo_data = self.contacts_collection.find_one({field_name : sfdc_name},{"_id":0,"Company Name":0, "SFDC Account Name":0})
+                if mongo_data:
+                    final_contacts_data.append(self.create_contacts_data(mongo_data, sfdc_dict))
+                    break
+        if final_contacts_data : pd.DataFrame(final_contacts_data).fillna(value="").to_excel(writer, sheet_name='Contacts Data',index = False)
+        print "Contacts Sheet Saved in excel"
+
+    def BlendedIntent(self, coverage_data, writer):
+        blended_intent_data = []
+        for sfdc_dict in tqdm(coverage_data):
+            sf_id = sfdc_dict["account_id"]
+            blended_intent_data.extend(self.get_product_lob_and_topic(sf_id))
+        if blended_intent_data : pd.DataFrame(blended_intent_data).fillna(value="").to_excel(writer, sheet_name='Blended Intent Data',index = False)
+        print "Contacts Sheet Saved in excel"
+
+
     def generateExcel(self, instant):
         try:
-            #import pdb; pdb.set_trace()
             firmographics_data = []
             mongo_data = self.getUserMongoData(instant)
             self.asmi_data_request_status(mongo_data)
@@ -603,7 +642,6 @@ class SFDCExcelCreator(object):
 
             #STEP 3 - Loop Over All Sheets and call the respective function for data
             # Also Passing Excel writer object so each sheet can be written individually
-
             with pd.ExcelWriter(path) as writer:
                 for sheet_name in tqdm(sheets_required):
                     print sheet_name

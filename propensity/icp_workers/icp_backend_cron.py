@@ -21,6 +21,7 @@ class ICP_BACKEND():
         self.sfdc_db = self.client["tata_sfdc_data"]
         self.icp_fitment_no_sfdc_id_account  =self.sfdc_db["icp_fitment_no_sfdc_id_account"]
         self.ref_collection = self.sfdc_db[self.collection_name]
+        self.icp_fitment_backend_inprogress = self.sfdc_db["icp_fitment_backend_inprogress"]
         self.blended_intent = IntentData()
         print ("LOADED ICP_BACKEND")
 
@@ -201,24 +202,32 @@ class ICP_BACKEND():
                 for i in tqdm(range(sleep_time),ncols=80,desc="\tSleeping"):time.sleep(1)
                 pending_jobs = self.get_pending_jobs(blended_intent_call)
         except Exception:
-            print (traceback.format_exc())
+            print ("dynamicSleep :",traceback.format_exc())
 
     def get_pending_jobs(self,blended_intent):
         count = 0
-        try:
-            if blended_intent:
-                consider_jobs = ["get_blended_intent"]
-                job_threshold = 6
-            else:
-                consider_jobs = ["icp_prediction_sender"]
-                job_threshold = 2
-            status_response = filter(lambda x: x['task'] in consider_jobs and x['queued'], list(self.gearman_admin_client.get_status()))
-            count = sum(map(lambda x:x['queued'],status_response))
-            if count <= job_threshold: count = 0
-            # else:
-            #     print status_response
-        except Exception:
-            print (traceback.format_exc())
+        while_condition = True
+        while_loop = 0
+        if blended_intent:
+            consider_jobs = ["get_blended_intent"]
+            job_threshold = 6
+        else:
+            consider_jobs = ["icp_prediction_sender"]
+            job_threshold = 2
+        while while_condition:
+            try:
+                status_response = filter(lambda x: x['task'] in consider_jobs and x['queued'], list(self.gearman_admin_client.get_status()))
+                count = sum(map(lambda x:x['queued'],status_response)) if status_response else 0
+                while_condition = False
+            except Exception:
+                while_loop += 1
+                print (" :::::::::: GEARMAN_ADMIN_CLIENT GET_STATUS:::::::::: ")
+            if while_loop > 5 and while_condition:
+                while_condition,count = False,0
+                print (" :::::::::: IGNORED ::::::  GEARMAN_ADMIN_CLIENT GET_STATUS:::::::::: ")
+        if count <= job_threshold: count = 0
+        # else:
+        #     print status_response
         return count
 
     def assembleData(self,proc_num,_instant):
@@ -337,21 +346,25 @@ class ICP_BACKEND():
             4. Enterprise
         '''
         if True:
+            self.ref_collection.drop()
+            self.icp_fitment_backend_inprogress.drop()
+        
+        if True:
             mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                 "operation":"getICPALLData",
-                "collection_name" : "icp_5000_accounts",
+                "collection_name" : "icp_10000_accounts_25_apr",
                 "sheet_name" : ""
                 }),background = False).result)
             completed_account_ids = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                 "operation":"getICPALLData",
-                "collection_name" : "icp_fitment_data_assemble",
+                "collection_name" : self.collection_name,
                 "method" : "distinct",
                 "path" : "account_id",
                 "sheet_name" : ""
                 }),background = False).result)
             actual_count = len(mongo_data)
             mongo_data = filter(lambda d: d["account_id"] not in completed_account_ids, mongo_data)
-            # mongo_data,actual_count = mongo_data[:100] , 100
+            mongo_data,actual_count = mongo_data[:100] , 100
         else:
             mongo_data = [{"ict_spending__mn": "", "no_of_countries": "154", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000GqmKq", "no_of_offices_in_australia": "0", "global_250": "No", "hq_region": "Americas", "no_of_offices_in_france": "0", "no_of_offices_in_india": "8", "total_no_of_offices": "674", "no_of_offices_in_japan": "0", "sheet_name": "Enterprise", "hq_country": "USA", "no_of_offices_in_rest_of_apac": "0", "am_region": "Americas", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "0", "remarks": "34 Cases due to Delivery done in Global_India Research have told us to capture India Locations only", "no_of_offices_in_hongkong": "0", "local_region": "Americas", "account_name": "Deloitte", "account_rtm": "Direct", "salesgroup": "Deloitte LLP", "local_country": "USA", "segment": "Enterprise", "employees": "244400", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "36800", "et500_yes_no": "No", "filename": "Global_India Research_Merged_DeliveryFile_120218", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "0", "europe_region_presence_no_of_offices": "0", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "0", "industry": "Financial", "no_of_offices_in_germany": "0"}]
             actual_count = len(mongo_data)

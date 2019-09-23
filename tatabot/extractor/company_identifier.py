@@ -20,9 +20,10 @@ from tatabot.extractor.query_decider import Decider
 from common.mongo_get_store import MongoGetStore
 from unidecode import unidecode
 
+
 class CompanyIdentifier(FocusWord, CompanyNameFinder):
     def __init__(self):
-        print "loading..."
+        #print "loading..."
         super(CompanyIdentifier, self).__init__()
         self.cleaner_obj = Cleaner()
         self.city_comp_obj = CityCompResolution()
@@ -47,6 +48,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         self.sf_deals_collection = self.mongo_client["tata_sfdc_data"]["SFDeals"]
         with open('tatabot/extractor/company_abbreviations.json') as fr:
             self.company_abbreviations = json.load(fr)
+        print ("CompanyIdentifier LOADED")
 
     def to_nltk_tree(self, node):
         return Tree(node.orth_, [self.to_nltk_tree(child) for child in node.children])
@@ -394,7 +396,6 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             print "Error in getCompanyList:\n", traceback.format_exc()
         return company_list
 
-if __name__ == '__main__':
-    obj = CompanyIdentifier()
-    while True:
-        print obj.getCompany(raw_input("Query: "), "bot")
+# if __name__ == '__main__':
+#     obj = CompanyIdentifier()
+#     while True: print obj.getCompany(raw_input("Query: "), "bot")

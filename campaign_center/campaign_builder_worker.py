@@ -48,7 +48,7 @@ class CampaignBuilder(object):
         self.svc_data_collection = self.sfdc_db['svc_data']
         self.contacts_collection = self.sfdc_db['ContactsMasterData']
         self.marketing_touch_collection = self.sfdc_db['MarketingTouch']
-        self.camapigns_reached_touched_collection = self.sfdc_db['campaigns_reached_touched']
+        self.campaigns_reached_touched_collection = self.sfdc_db['campaigns_reached_touched']
         self.top_100_account_ids = self.sfdc_db['Top_accounts'].distinct("sfdc_id",{"Top100":"Yes"})
         self.top_800_account_ids = self.sfdc_db['Top_accounts'].distinct("sfdc_id",{"Top800":"Yes"})
 
@@ -606,7 +606,7 @@ class CampaignBuilder(object):
         except Exception as e:
             self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
         data_to_send["marketing_view_data"] = self.change_filter_keynames(marketing_view_data)
-        
+
         if json_data.get("flow_key_from","")=="campaign_analyzer" :
             data_to_send['marketing_view_data']["flow_key_from"]=json_data["flow_key_from"]
             data_to_send['marketing_view_data']["analyzer_search_criteria"] = json_data.get("analyzer_search_criteria",{})
@@ -848,9 +848,9 @@ class CampaignBuilder(object):
                 {"$match": match_condition},
                 {"$addFields":{"collection_name": self.marketing_touch_collection.name, "date":"$Touch Date"}},
                 {"$project": {"_id":0,"Touch Date":0, "Account ID":0}}], allowDiskUse=True))
-            reached_touch_data = list(self.camapigns_reached_touched_collection.aggregate([
+            reached_touch_data = list(self.campaigns_reached_touched_collection.aggregate([
                 {"$match": match_condition},
-                {"$addFields":{"collection_name": self.camapigns_reached_touched_collection.name, "date":"$Date"}},
+                {"$addFields":{"collection_name": self.campaigns_reached_touched_collection.name, "date":"$Date"}},
                 {"$project": {"_id":0,"Date":0, "AccountID":0}}], allowDiskUse=True))
 
             matched_fiels = ["First Name", "Last Name", "Account Name"]
@@ -1206,55 +1206,55 @@ class CampaignBuilder(object):
         except Exception as e:
             self.logger.error("Error in get_accounts: {0}\n{1}".format(traceback.format_exc(), e))
         return accounts_data
-    
+
     def get_tactic_dist(self,campaign_categories,match_condition):
         tactic_dist = {}
         try:
-            if not campaign_categories :campaign_categories = self.sfcampaigns_collection.distinct("Campain_Category__c")
+            if not campaign_categories: campaign_categories = self.sfcampaigns_collection.distinct("Campain_Category__c")
             if not match_condition: match_condition = {"Tactic Type":{"$in": campaign_categories}}
-            mongo_docs = list(self.camapigns_reached_touched_collection.aggregate([
-                    {"$match": match_condition},
-                    {"$group":{
-                        "_id":"$Tactic Type",
-                        "campaigns":{"$push":"$$ROOT"}
-                        }},
-                    {"$addFields":{
-                        "reached":{
-                            "$filter": {
-                                "input": "$campaigns",
-                                "as": "campaigns",
-                                "cond": {"$eq": ["$$campaigns.Reached/Touched", "Reached"]}
-                                }},
-                        "touched":{
-                            "$filter": {
-                                "input": "$campaigns",
-                                "as": "campaigns",
-                                "cond": {"$eq": ["$$campaigns.Reached/Touched", "Touched"]}
-                                }}
-                        }},
-                    {"$project":{
-                        "_id":0,
-                        "tactic":"$_id",
-                        "reached_count":{"$size":"$reached"},
-                        "touched_count":{"$size":"$touched"}
-                        }},
-                    {"$sort":{"tactic":1}}
-                    ],allowDiskUse=True))
-    
+            mongo_docs = list(self.campaigns_reached_touched_collection.aggregate([
+                {"$match": match_condition},
+                {"$group":{
+                    "_id":"$Tactic Type",
+                    "campaigns":{"$push":"$$ROOT"}
+                    }},
+                {"$addFields":{
+                    "reached":{
+                        "$filter": {
+                            "input": "$campaigns",
+                            "as": "campaigns",
+                            "cond": {"$eq": ["$$campaigns.Reached/Touched", "Reached"]}
+                            }},
+                    "touched":{
+                        "$filter": {
+                            "input": "$campaigns",
+                            "as": "campaigns",
+                            "cond": {"$eq": ["$$campaigns.Reached/Touched", "Touched"]}
+                            }}
+                    }},
+                {"$project":{
+                    "_id":0,
+                    "tactic":"$_id",
+                    "reached_count":{"$size":"$reached"},
+                    "touched_count":{"$size":"$touched"}
+                    }},
+                {"$sort":{"tactic":1}}
+                ],allowDiskUse=True))
+
             for each in mongo_docs:
-                total_count = float(each["reached_count"] + each["touched_count"])
+                total_count = float(each["reached_count"])
                 tactic_dist[each["tactic"]] = {
                     "total_count": int(total_count),
                     "reached_count": each["reached_count"],
                     "touched_count": each["touched_count"],
-                    "reached_percent": round((each["reached_count"] / total_count) * 100),
-                    "touched_percent": round((each["touched_count"] / total_count) * 100)
+                    "reached_percent": min(round((each["reached_count"] / total_count) * 100), 100.0),
+                    "touched_percent": min(round((each["touched_count"] / total_count) * 100), 100.0)
                     }
             tactic_dist = dict(filter(lambda x:x[1].get("touched_percent"), tactic_dist.items()))
         except Exception as e:
             self.logger.error("Error in get_tactics: {0}\n{1}".format(traceback.format_exc(), e))
         return tactic_dist
-    
+
     def get_tactics(self, json_data, box_values, key_to_save, identifier_dict):
         section = "tactics"
         self.logger.info("inside section: " + section)
@@ -1278,7 +1278,7 @@ class CampaignBuilder(object):
                     ],
                 "Tactic Type":{"$in": campaign_categories}
                 }
-            # mongo_docs = list(self.camapigns_reached_touched_collection.aggregate([
+            # mongo_docs = list(self.campaigns_reached_touched_collection.aggregate([
             #     {"$match": match_condition},
             #     {"$group":{
             #         "_id":"$Tactic Type",
@@ -1452,7 +1452,7 @@ class CampaignBuilder(object):
                     accounts_list = self.accountsView(key_to_save, box_values)
                     account_mapping_dict = self.get_account_mapping_dict(accounts_list)
                 self.campaigns_metadata.update(identifier_dict,{"$set":{"accounts": account_mapping_dict}})
-                
+
             include_exclude_keys = ["previous_campaign_contacts", "campaign_names", "tactic"]
             if json_data.get("back", False):
                 include_exclude_data = self.campaigns_metadata.find_one(identifier_dict).get("selected_values",{}).get(previous_section,{})

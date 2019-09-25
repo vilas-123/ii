@@ -1250,7 +1250,8 @@ class CampaignBuilder(object):
                     "reached_percent": min(round((each["reached_count"] / total_count) * 100), 100.0),
                     "touched_percent": min(round((each["touched_count"] / total_count) * 100), 100.0)
                     }
-            tactic_dist = dict(filter(lambda x:x[1].get("touched_percent"), tactic_dist.items()))
+            # tactic_dist = dict(filter(lambda x:x[1].get("touched_percent"), tactic_dist.items()))
+            tactic_dist = OrderedDict(sorted(tactic_dist.items(), key=lambda x:(x[1].get("touched_percent",0), x[1].get("total_count",0)), reverse=True))
         except Exception as e:
             self.logger.error("Error in get_tactics: {0}\n{1}".format(traceback.format_exc(), e))
         return tactic_dist

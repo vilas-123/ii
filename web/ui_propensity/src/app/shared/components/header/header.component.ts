@@ -99,6 +99,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showHistoryLoader = false;
   showDeleteHistoryPopup = false;
   deleteCampaignId = "";
+  listPopup: IPopup;
+  menuListPopup:IPopup;
 
   constructor(
     private  router: Router,
@@ -320,6 +322,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.uploadeExcelPopup = true;
   }
   getList(popup:IPopup) {
+    this.listPopup = popup;
     this.getUploadExcelCall();
     this.uploadeExcelPopup = false;
     this.mainLoader = true;
@@ -340,8 +343,16 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   hideMailerPopup(vall) {
-    this.uploadeExcelPopup = vall;
+    this.uploadeExcelPopup = vall.emailPopup;
+    if(vall.mainPopup){
+      if(this.listPopup){
+        this.listPopup.close();
+        this.menuListPopup.close();
+      }
+    }
   }
+
+
   generateReport() {
     this.showcheckbox = !this.showcheckbox;
     this.common.checkBoxType(this.showcheckbox);
@@ -439,9 +450,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
     //redirect to marketing page
-    showMarketingData(){
+    showMarketingData(popup:IPopup){
       // this.router.navigate(['/campaign-builder']);
-
+      this.menuListPopup = popup;
       this.opService.requestForCampaignMenu({'get_flow_questions': true});
 
       //get campaign builder menu list

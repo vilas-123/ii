@@ -134,7 +134,7 @@ class IctKableCrawler(Helper):
     def ictKableCrawler(self, job, gearman_job):
         json_data = json.loads(gearman_job.data)
         jsonFormat, jsonFormat_raw = {}, {}
-        crawler_data = {}
+        crawler_data = {"company_data": {}}
         json_data["crawler_name"] = "kable"
         json_data["module_name"] = "ict"
         json_data["fresh_data"] = True
@@ -145,7 +145,7 @@ class IctKableCrawler(Helper):
             company_id = company_info["id"]
             if pid:
                 #### Step -1 Scrap Data ########
-                jsonFormat, jsonFormat_raw = self.scrap(pid)
+                #jsonFormat, jsonFormat_raw = self.scrap(pid)
                 if jsonFormat or jsonFormat_raw : self.mongoStoreOperations(jsonFormat, jsonFormat_raw, company_info)
                 if not jsonFormat:
                     #IF there is no crawled data then

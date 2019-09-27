@@ -121,8 +121,8 @@ class CoverageMongoDumper(object):
             else:
                 document = self.createNewDocument(instant)
                 self.updateCoverageData(instant, document = document)
-            if channel in ["icp_prediction", "excel_interface"]:
-                self.updateAsmiExcelData(instant)
+            # if channel in ["icp_prediction", "excel_interface"]:
+            #     self.updateAsmiExcelData(instant)
         except Exception:
             print traceback.format_exc()
         print "DONE WITH THE JOB"

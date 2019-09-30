@@ -88,7 +88,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   'Saptarshi.Mitra@contractor.tatacommunications.com',
   'Shitij.Kakkar@contractor.tatacommunications.com',
   'Swati.Kumar@contractor.tatacommunications.com'];
-  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com'];
+  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com'];
 
   showTopAccounts = false;
 
@@ -347,8 +347,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
     if(vall.mainPopup){
       if(this.listPopup){
         this.listPopup.close();
+      }
+
+      if(this.menuListPopup){
         this.menuListPopup.close();
       }
+
     }
   }
 
@@ -453,12 +457,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
     showMarketingData(popup:IPopup){
       // this.router.navigate(['/campaign-builder']);
       this.menuListPopup = popup;
+
       this.opService.requestForCampaignMenu({'get_flow_questions': true});
 
       //get campaign builder menu list
       if(this.campaignListSubscription) {
         this.campaignListSubscription.unsubscribe();
       }
+
       this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.flow_questions)){
             this.campaignsMenu = msg.marketing_view_data.flow_questions;
@@ -485,6 +491,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //redirect to url
     redirectToUrl(popup:IPopup, val){
+
       if(val == 'campaign_builder'){
 
         //get history data

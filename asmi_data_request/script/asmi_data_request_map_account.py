@@ -64,19 +64,21 @@ class MapAccount(IO_Operation):
                     query = accounts["account_name"].strip().lower()
                     if isinstance(query,unicode): query = unidecode.unidecode(query)
                     query_variation = self.worker_obj.comp_extractor_obj.cleaner_obj.synonymsMatch(query, True)
-                    if account_id: self.mapAccounts(account_id,diary,query,query_variation)
-                    else: print "ACCOUNT ID NOT PRESENT" 
-                    # elif accounts["account_name"]:
-                    #     sfdc_company_data = self.generateCompanyData(query, query_variation,[])
-                    #     if sfdc_company_data:
-                    #         map(lambda d: self.mapAccounts(d.get('SFAccounts_Id',''),diary,query,query_variation) ,sfdc_company_data)
-                    #     else:
-                    #         diary["Non_SFAccounts"].append({
-                    #             "account_id" : "",
-                    #             "account_name":query,
-                    #             "stripped_name":query_variation,
-                    #             "search_term":query_variation
-                    #         })
+                    if account_id:
+                        self.mapAccounts(account_id,diary,query,query_variation)
+                    elif accounts["account_name"]:
+                        print "ACCOUNT ID NOT PRESENT" 
+                        sfdc_company_data = self.generateCompanyData(query, query_variation,[])
+                        if sfdc_company_data:
+                            map(lambda d: self.mapAccounts(d.get('SFAccounts_Id',''),diary,query,query_variation) ,sfdc_company_data)
+                        else:
+                            diary["Non_SFAccounts"].append({
+                                "account_id" : "",
+                                "account_name":query,
+                                "stripped_name":query_variation,
+                                "search_term":query_variation
+                            })
+                    else: print "ACCOUNT ID and NAME NOT PRESENT" 
                 except Exception:
                     print traceback.format_exc()
             

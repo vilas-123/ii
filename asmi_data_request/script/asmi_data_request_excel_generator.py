@@ -2,7 +2,6 @@
 containing sheets Firmographics Data,ICT Breakdown,Deals Data,ICP Data and Vendor Details for given Accounts"""
 
 import pandas as pd
-import pymongo
 import re
 import traceback
 from tqdm import tqdm
@@ -12,6 +11,9 @@ from unidecode import unidecode
 from collections import OrderedDict
 import urllib
 import gearman
+import multiprocessing
+from numpy import array_split,percentile
+from pymongo import MongoClient
 from opportunity.vendor_insights_worker import VendorInsights
 from opportunity.geography_insights import GeoInsights
 from asmi_data_request.script.asmi_data_request_io import IO_Operation
@@ -21,43 +23,34 @@ from gearman.errors import ConnectionError, ExceededConnectionAttempts, ServerUn
 class SFDCExcelCreator(IO_Operation):
     def __init__(self):
         super(SFDCExcelCreator, self).__init__()
-        self.client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("excel_creation_worker", self.interface)
         with open("propensity/data/intent_mapping.json","r") as rf:
            self.intent_mapping = json.load(rf)
-        self.db = self.client["tata_company_data"]
-        self.deals_collection =  self.client['tata_sfdc_data']['SFDeals']
-        self.icp_fitment_backend_collection = self.client['tata_sfdc_data']['icp_fitment_backend']
-        self.icp_fitment_collection = self.client['tata_sfdc_data']['icp_fitment']
-        self.sf_accounts_coll = self.client['tata_sfdc_data']['SFAccounts']
-        self.lob_mapping_collection = self.client["tata_sfdc_data"]["lob_mapping"]
-        self.contacts_collection = self.client["tata_sfdc_data"]["ContactsMasterData"]
-        self.sfdc_search = self.db['tata_company_search_sfdc']
-        self.ict_collection = self.db['tata_ict_collection']
-        self.coverage_db = self.client["coverage_status"]
-        self.geo_insights_obj = GeoInsights()
-        self.vendor_insights = VendorInsights()
+        client = self.getMongoConnection()
+        self.lob_mapping = client["tata_sfdc_data"]["lob_mapping"].find({},{"_id":0})
+        self.disconnectMongoConnection(client)
+        # self.geo_insights_obj = GeoInsights()
+        # self.vendor_insights = VendorInsights()
         self.pro_list = []
-        self.overview_collection = self.db['overview_collection']
         self.stage_mapping = {
-            'qualified opportunity': 'opportunities in pipelines',
-            'closed duplicate': 'closed duplicate',
-            'closed dropped': 'closed dropped',
-            'short listed': 'opportunities in pipelines',
-            'identified opportunity': 'opportunities in pipelines',
-            'verbal agreement': 'opportunities in pipelines',
-            'proposal sent': 'opportunities in pipelines',
-            'closed won - order accepted': 'closed won',
-            'closed lost': 'closed dropped',
-            'closed won- cof received': 'closed won',
-            'closed won - order accepted': 'closed won',
-            'closed won - cof received': 'closed won',
+            'qualified opportunity'        : 'opportunities in pipelines',
+            'closed duplicate'             : 'closed duplicate',
+            'closed dropped'               : 'closed dropped',
+            'short listed'                 : 'opportunities in pipelines',
+            'identified opportunity'       : 'opportunities in pipelines',
+            'verbal agreement'             : 'opportunities in pipelines',
+            'proposal sent'                :'opportunities in pipelines',
+            'closed won - order accepted'  : 'closed won',
+            'closed lost'                  : 'closed dropped',
+            'closed won- cof received'     : 'closed won',
+            'closed won - order accepted'  : 'closed won',
+            'closed won - cof received'    : 'closed won',
             'closed won - order processing': 'closed won',
-            'shortlisted': 'opportunities in pipelines',
-            'closed drop': 'closed dropped',
-            }
+            'shortlisted'                  : 'opportunities in pipelines',
+            'closed drop'                  : 'closed dropped',
+        }
         self.sheet_name_to_function = {
             "Opportunities Details"         : self.OpportunitiesDetails,
             "ICT Breakdown Details"         : self.ICTBreakdownDetails,
@@ -68,12 +61,33 @@ class SFDCExcelCreator(IO_Operation):
             "Contacts Data"                 : self.ContactsData,
             "Blended Intent"                : self.BlendedIntent
         }
+        self.operation_mapping = {
+        "add_deals_data" : self.AddDealsData
+        }
         print ("LOADED SFDCExcelCreator")
 
+    def getMongoConnection(self):
+        active = True
+        while active:
+            try:
+                client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db",connect = False)
+            except Exception:
+                print (traceback.format_exc())
+            if client:
+                active = False
+        return client
+
+    def disconnectMongoConnection(self,client):
+        try:
+            client.close()
+        except Exception:
+            print (traceback.format_exc())
 
     def getUserMongoData(self, instant):
         mongo_data = {}
-        mongo_data = self.coverage_db["asmi_user_request_collection"].find_one({"unique_id":instant["unique_id"]},{"_id":0})
+        client = self.getMongoConnection()
+        mongo_data = client["coverage_status"]["asmi_user_request_collection"].find_one({"unique_id":instant["unique_id"]},{"_id":0})
+        self.disconnectMongoConnection(client)
         return mongo_data
 
     def storeInMongo(self, instant, path, uploaded_file_name):
@@ -82,8 +96,10 @@ class SFDCExcelCreator(IO_Operation):
                           "task_status" : "ReportGenerated",
                           "asmi_report_name" : uploaded_file_name
                         }
-        self.coverage_db["asmi_user_request_collection"].update({"unique_id" : instant["unique_id"]},{"$set": data_to_update})
+        client = self.getMongoConnection()
+        client["coverage_status"]["asmi_user_request_collection"].update({"unique_id" : instant["unique_id"]},{"$set": data_to_update})
         print "Updated Status in Mongo"
+        self.disconnectMongoConnection(client)
 
     def asmi_data_request_status(self, mongo_data):
         data_to_send = {
@@ -114,11 +130,13 @@ class SFDCExcelCreator(IO_Operation):
         covergae_icp_data = coverage_data = [{'account_name':d['SFAccounts_Name'],'account_id':d['SFAccounts_Id']} for d in mongo_data.get('SFAccounts',[])+mongo_data.get('ASMIAccounts',[])]
         return covergae_icp_data
 
-    def add_firmographics(self,sfdc_dict):
+    def add_firmographics(self,sfdc_dict, client):
         try:
+            icp_fitment_collection = client['tata_sfdc_data']['icp_fitment']
+            icp_fitment_backend_collection = client['tata_sfdc_data']['icp_fitment_backend']
             firmographics_data = {}
             each_acc_data = OrderedDict()
-            for collection in [self.icp_fitment_collection,self.icp_fitment_backend_collection]:
+            for collection in [icp_fitment_collection, icp_fitment_backend_collection]:
                 mongo_doc = list(collection.aggregate([
                 {"$match":{"sfdc_id":sfdc_dict['account_id']}},
                 {"$replaceRoot":{"newRoot":"$icp_data"}},
@@ -163,7 +181,8 @@ class SFDCExcelCreator(IO_Operation):
     def prepareICTdata(self, ict_data_final, data_ict, column_mapping):
         for segment in  ["byFunction","byChannel"]:
             for function_dict in data_ict.get(segment,[]):
-                if function_dict["name"] == "Total ICT Expenditure" and ("Total ICT Expenditure", "") not in column_mapping and function_dict.get("value",""):
+                if function_dict["name"] == "Total ICT Expenditure":
+                    if not function_dict.get("value",""): continue
                     column_tuple = ("Total ICT Expenditure", "")
                     ict_data_key = "Total ICT Expenditure"
                 else:
@@ -180,13 +199,13 @@ class SFDCExcelCreator(IO_Operation):
                 if column_tuple not in column_mapping: column_mapping.append(column_tuple)
                 ict_data_final[ict_data_key] = function_dict.get("value", "")
 
-    def getICTdata(self, sfdc_dict, company_id, column_mapping):
+    def getICTdata(self, sfdc_dict, company_id, column_mapping, client):
         try:
             ict_data_final = OrderedDict()
             ict_data_final['Account Name'] = sfdc_dict['account_name']
             ict_data_final['Account Id'] = sfdc_dict['account_id']
             data_ict = {}
-            ict_data = list(self.ict_collection.find({"company_id":company_id},{"_id":0}))
+            ict_data = list(client["tata_company_data"]['tata_ict_collection'].find({"company_id":company_id},{"_id":0}))
             if ict_data:
                 kable_data =[ d for d in ict_data if d['source_name']=="kable"]
                 pivotal_data = [ d for d in ict_data if d['source_name']=="pivotal"]
@@ -211,58 +230,35 @@ class SFDCExcelCreator(IO_Operation):
         mongo_doc = []
         partial_match = []
         try:
-            if  product_type and product_lob:
-                mongo_doc = self.lob_mapping_collection.find_one({
-                    "product_service_type":{"$regex":r"^" + re.escape(product_type) + r'$', "$options":"i"},
-                    "sfdc_lob":{"$regex":r"^" + re.escape(product_lob) + r'$', "$options":"i"}
-                    })
-            elif product_type: partial_match = self.lob_mapping_collection.find_one({"product_service_type":{"$regex":r"^" + re.escape(product_type) + r'$', "$options":"i"}})
-            if mongo_doc:
-                lob_name = mongo_doc["updated_lob"]
-            elif product_type and partial_match:
-                lob_name = partial_match["updated_lob"]
-            if lob_name in ["-"]:
-                lob_name = ""
+            if product_type:
+                for each_dict in self.lob_mapping:
+                    if (product_type and product_lob) and (each_dict["product_service_type"].lower() == product_type.lower() and each_dict["sfdc_lob"].lower() ==  product_lob.lower()):
+                        lob_name = each_dict["updated_lob"]
+                        break
+                    elif product_type and each_dict["product_service_type"].lower() == product_type.lower():
+                        lob_name = each_dict["updated_lob"]
+                        break
+            # if product_type and product_lob:
+            #     mongo_doc = self.lob_mapping_collection.find_one({
+            #         "product_service_type":{"$regex":r"^" + re.escape(product_type) + r'$', "$options":"i"},
+            #         "sfdc_lob":{"$regex":r"^" + re.escape(product_lob) + r'$', "$options":"i"}
+            #         })
+            #     if mongo_doc: lob_name = mongo_doc["updated_lob"]
+            # elif product_type:
+            #     partial_match = self.lob_mapping_collection.find_one({"product_service_type":{"$regex":r"^" + re.escape(product_type) + r'$', "$options":"i"}})
+            #     if partial_match:
+            #         lob_name = partial_match["updated_lob"]
+            # if lob_name in ["-"]:
+            #     lob_name = ""
         except Exception as e:
             print "Error in get_updated_lob:\n", traceback.format_exc(), e
-        return lob_name,product_type
+        return lob_name, product_type
 
-    def get_updated_stage(self, stagename):
-        stagename = unidecode(stagename.strip().lower())
-        stagename = self.stage_mapping[stagename]
-        stagename = stagename.replace(" ","_")
-        return stagename
-
-    def processDicts(self,deals_data,sf_name,sf_id):
-        product_dict = OrderedDict()
-        product_dict['Account Name'] = sf_name
-        product_dict['Account Id'] = sf_id
-        try:
-            for each_deal in deals_data:
-                pro_d = each_deal.get('Products_Services__r',{})
-                if pro_d!=None:
-                    product_d = pro_d.get('records',[])
-                    if product_d:
-                        for each_rec in product_d:
-                            lob,product_type = self.get_updated_lob(each_rec)
-                            if lob!="":
-                                if lob not in product_dict:
-                                    product_dict[lob] =[]
-                                    product_dict[lob].append(str(product_type))
-                                else:
-                                    if not (str(product_type)) in product_dict[lob]:
-                                        product_dict[lob].append(str(product_type))
-        except Exception as e:
-            print traceback.format_exc(e)
-        for k,val in product_dict.items():
-            if k not in['Account Name','Account Id']:product_dict[k] = ','.join(val)
-        return product_dict
-
-    def getOverviewData(self,company_id):
+    def getOverviewData(self,company_id, client):
         source_priority = ['sfdc']
         employees_,website,tier,global_footprint = '','','',''
         try:
-            overview_data = self.overview_collection.find({"company_id":company_id})
+            overview_data = client["tata_company_data"]["overview_collection"].find({"company_id":company_id})
             if overview_data:
                 for source_ in source_priority:
                     data = [d for d in overview_data if d['source_name'] == source_]
@@ -287,11 +283,11 @@ class SFDCExcelCreator(IO_Operation):
             print e
         return employees_,website,tier,global_footprint
 
-    def AddICPData(self, final_data_icp, missing_grid, fitment_data_not_present, each, column_mapping_icp, company_id = ''):
+    def AddICPData(self, final_data_icp, missing_grid, fitment_data_not_present, each, column_mapping_icp, client, company_id = ''):
         try:
             icp_accounts_dict = {}
-            icp_accounts_dict = list(self.icp_fitment_collection.find({"sfdc_id":each['account_id']},{"_id":0}))
-            if not icp_accounts_dict:icp_accounts_dict = list(self.icp_fitment_backend_collection.find({"sfdc_id":each['account_id']},{"_id":0}))
+            icp_accounts_dict = list(client['tata_sfdc_data']['icp_fitment'].find({"sfdc_id":each['account_id']},{"_id":0}))
+            if not icp_accounts_dict:icp_accounts_dict = list(client['tata_sfdc_data']['icp_fitment_backend'].find({"sfdc_id":each['account_id']},{"_id":0}))
             if icp_accounts_dict:
                 icp_accounts_dict = icp_accounts_dict[0]
                 icp_data_flag = False
@@ -299,7 +295,7 @@ class SFDCExcelCreator(IO_Operation):
                 if icp_accounts_dict["response"]["product_propensity_grid"]:
                     grid_dict = icp_accounts_dict["response"]["product_propensity_grid"]
                     icp_data_flag = True
-                    final_data_icp = self.prepareICPdata(icp_data_flag, final_data_icp, icp_dict, icp_accounts_dict, column_mapping_icp, grid_dict, company_id)
+                    final_data_icp = self.prepareICPdata(icp_data_flag, final_data_icp, icp_dict, icp_accounts_dict, column_mapping_icp, client, grid_dict, company_id)
                 else:
                     final_data_icp = self.prepareICPdata(icp_data_flag, final_data_icp, icp_dict, icp_accounts_dict, column_mapping_icp)
             else:
@@ -308,9 +304,9 @@ class SFDCExcelCreator(IO_Operation):
             print traceback.format_exc(e)
         return final_data_icp, missing_grid, fitment_data_not_present
 
-    def prepareICPdata(self, icp_data_flag, data_list, icp_dict, account, column_mapping_icp, grid_dict={}, company_id = ''):
+    def prepareICPdata(self, icp_data_flag, data_list, icp_dict, account, column_mapping_icp, client, grid_dict={}, company_id = ''):
         try:
-            employees_,website_,tier,global_foot = self.getOverviewData(company_id)
+            employees_,website_,tier,global_foot = self.getOverviewData(company_id, client)
             website = account.get("response",{}).get("overview_header",{}).get('website','')
             temp_data = OrderedDict()
             temp_data["Account Name"] = account["sfdc_name"]
@@ -341,10 +337,10 @@ class SFDCExcelCreator(IO_Operation):
             print traceback.format_exc(e)
         return data_list
 
-    def addVendorData(self, sfdc_dict):
+    def addVendorData(self, sfdc_dict, vendor_insights):
         temp_vendor_data = []
         try:
-            vendor_data = self.vendor_insights.get_vendor_data({"company_data":[{"SFAccounts_Name":sfdc_dict['account_name']}]})
+            vendor_data = vendor_insights.get_vendor_data({"company_data":[{"SFAccounts_Name":sfdc_dict['account_name']}]})
             if vendor_data:
                 for key,value in vendor_data.items():
                     for each in value['accounts_info']:
@@ -359,11 +355,11 @@ class SFDCExcelCreator(IO_Operation):
             print traceback.format_exc(e)
         return temp_vendor_data
 
-    def addRelationshipSummary(self, sfdc_dict):
+    def addRelationshipSummary(self, sfdc_dict, geo_insights_obj):
         try:
             relationship_data_list = []
             account_id = sfdc_dict["account_id"]
-            relationship_data_list = self.geo_insights_obj.get_products_data(account_id, True).get("product_list",[])
+            relationship_data_list = geo_insights_obj.get_products_data(account_id, True).get("product_list",[])
             final_relationship_list = []
             for product_dict in relationship_data_list:
                 temp_prod_dict = OrderedDict()
@@ -380,51 +376,86 @@ class SFDCExcelCreator(IO_Operation):
 
         return final_relationship_list
 
-    def AddDealsData(self,sf_id,sf_name,opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present):
+    def multiprocessing_interface(self, coverage_data, operation_name, additional_data = {}):
+        print ("MULTIPROCESSING JOB NAME :",operation_name)
+        return_data = []
+        coverage_data_list = multiprocessing.Manager().list()
+        coverage_data_chuncks = list(map(lambda i: i.tolist(),array_split(coverage_data,multiprocessing.cpu_count()*3.5)))
+        proc_time = int(time.time())
+        procs = []
+        for i,c_d__chuncks in enumerate(coverage_data_chuncks):
+            proc = multiprocessing.Process(target = self.operation_mapping[operation_name], args=(i, {}, c_d__chuncks, coverage_data_list, additional_data))
+            if "daemon" in additional_data: proc.daemon = additional_data["daemon"]
+            procs.append(proc)
+            proc.start()
+        for proc in tqdm(procs,total=len(procs)) if "daemon" not in additional_data else procs:
+            proc.join()
+        # # FOR TESTING
+        # mp_data_list = []
+        # if "group_level_account_name" in mongo_data[0]: mongo_data = filter(lambda d : d["group_level_account_name"] in ["HUL","Tata Consultancy Services"] , mongo_data)
+        # print "mongo_data_lenght :" ,len(mongo_data)
+        # self.operation_mapping[operation_name](1,instant,mongo_data,mp_data_list,additional_data)
+        # # # ###############
+        return_data = list(coverage_data_list)
+        print("COMPLETED JOB IN :",int(time.time()) - proc_time," SECONDS")
+        return return_data
+
+    def AddDealsData(self, i, instant, c_d__chuncks, coverage_data_list, additional_data):
         try:
-            deals_data = list(self.deals_collection.find({"AccountId":sf_id}))
-            deals_data =  [x for x in deals_data if x is not None]
-            if not deals_data: deals_data_not_present.append({"account_name":sf_name,"account_id":sf_id})
+            client = self.getMongoConnection()
+            for sfdc_dict in c_d__chuncks:
+                temp_dict = {
+                    "closed_won" : {},
+                    "opportunities_in_pipelines" : {},
+                    "closed_dropped" : {}
+                    }
+                # closed_won  = OrderedDict()
+                # opportunities_in_pipelines = OrderedDict()
+                # closed_dropped = OrderedDict()
+                deals_data = list(client['tata_sfdc_data']['SFDeals'].find({"AccountId":sfdc_dict["account_id"]},{"_id":0}))
+                # deals_data =  [x for x in deals_data if x is not None]
+                # if not deals_data: deals_data_not_present.append({"account_name":sfdc_dict["account_name"],"account_id":sfdc_dict["account_id"]})
+                if deals_data:
+                    for each_deals_data in deals_data:
+                        product_dict = {}
+                        if each_deals_data.get('Products_Services__r',{}):
+                            if each_deals_data['Products_Services__r'].get("records",[]):
+                                product_data = each_deals_data['Products_Services__r']["records"]
+                                stage_name = self.stage_mapping[unidecode(each_deals_data["StageName"].strip().lower())].replace(" ","_")
+                                if stage_name == "closed_won":
+                                    temp_dict["closed_won"] = self.processDicts(product_data, temp_dict["closed_won"])
 
-            closed_opps = filter(lambda x:self.get_updated_stage(x["StageName"]) == "closed_won", deals_data)
-            product_dict_closed = self.processDicts(closed_opps,sf_name,sf_id)
-            closed_opp_data.append(product_dict_closed)
+                                elif stage_name == "opportunities_in_pipelines":
+                                    temp_dict["opportunities_in_pipelines"] = self.processDicts(product_data, temp_dict["opportunities_in_pipelines"])
 
-            opps_in_pipeline = filter(lambda x:self.get_updated_stage(x["StageName"]) == "opportunities_in_pipelines", deals_data)
-            product_dict  = self.processDicts(opps_in_pipeline,sf_name,sf_id)
-            opps_in_pipeline_data.append(product_dict)
+                                elif stage_name == "closed_dropped":
+                                    temp_dict["closed_dropped"] = self.processDicts(product_data, temp_dict["closed_dropped"])
 
-            closed_drop = filter(lambda x:self.get_updated_stage(x["StageName"]) == "closed_dropped",deals_data)
-            product_dict_drop  = self.processDicts(closed_drop,sf_name,sf_id)
-            opps_drop_data.append(product_dict_drop)
+                    for opp_stage, stage_dict in temp_dict.items():
+                        account_dict = OrderedDict()
+                        account_dict["Account Name"] = sfdc_dict["account_name"]
+                        account_dict["Account Id"] = sfdc_dict["account_id"]
+                        for key, value in stage_dict.items():
+                            account_dict[key] = ','.join(list(set(value)))
+                        coverage_data_list.append((opp_stage, account_dict))
 
         except Exception as e:
             print("Exception in AddDealsData",traceback.format_exc(e))
-        return opps_in_pipeline_data,closed_opp_data,opps_drop_data,deals_data_not_present
+        self.disconnectMongoConnection(client)
+        return coverage_data_list
 
-    def processDicts(self,deals_data,sf_name,sf_id):
-        product_dict = OrderedDict()
-        product_dict['Account Name'] = sf_name
-        product_dict['Account Id'] = sf_id
+    def processDicts(self, each_deals_data, product_dict):
         try:
-            for each_deal in deals_data:
-                pro_d = each_deal.get('Products_Services__r',{})
-                if pro_d!=None:
-                    product_d = pro_d.get('records',[])
-                    if product_d:
-                        for each_rec in product_d:
-                            lob,product_type = self.get_updated_lob(each_rec)
-                            if lob!="":
-                                if lob not in product_dict:
-                                    product_dict[lob] =[]
-                                    product_dict[lob].append(str(product_type))
-                                else:
-                                    if not (str(product_type)) in product_dict[lob]:
-                                        product_dict[lob].append(str(product_type))
+            for each_record in each_deals_data:
+                lob, product_type = self.get_updated_lob(each_record)
+                if lob:
+                    if lob not in product_dict:
+                        product_dict[lob] =[]
+                        product_dict[lob].append(str(product_type))
+                    else:
+                        product_dict[lob].append(str(product_type))
         except Exception as e:
             print traceback.format_exc(e)
-        for k,val in product_dict.items():
-            if k not in['Account Name','Account Id']:product_dict[k] = ','.join(val)
         return product_dict
 
     def create_contacts_data(self, mongo_data, sfdc_dict):
@@ -480,9 +511,9 @@ class SFDCExcelCreator(IO_Operation):
         #return final_status, first_party, third_party
         return final_status
 
-    def get_product_lob_and_topic(self, sf_id):
+    def get_product_lob_and_topic(self, sf_id, client):
         product_intent_data = []
-        icp_fitment_data = self.icp_fitment_collection.find_one({"sfdc_id" : sf_id},{"_id":0})
+        icp_fitment_data = client['tata_sfdc_data']['icp_fitment'].find_one({"sfdc_id" : sf_id},{"_id":0})
         if icp_fitment_data:
            intent_data = icp_fitment_data["response"]["blended_intent"]["intent_data"]
            for product_lob,product_data in intent_data.items():
@@ -502,11 +533,12 @@ class SFDCExcelCreator(IO_Operation):
         """
         This Function Adds Firmographics Data sheet To Excel
         """
+        client = self.getMongoConnection()
         final_firmographics_data = []
         for sfdc_dict in tqdm(coverage_data):
-            final_firmographics_data.append(self.add_firmographics(sfdc_dict))
-
+            final_firmographics_data.append(self.add_firmographics(sfdc_dict, client))
         ## Save data to Excel
+        self.disconnectMongoConnection(client)
         if final_firmographics_data:
             pd.DataFrame(final_firmographics_data).fillna(value = "").to_excel(writer,sheet_name = 'Firmographics Data',index = False)
             print "Firmographics Data Saved To Excel"
@@ -514,16 +546,18 @@ class SFDCExcelCreator(IO_Operation):
             print "Data Not Found"
 
     def ICTBreakdownDetails(self, coverage_data, writer):
+        client = self.getMongoConnection()
         final_ict_data = []
         column_mapping =  [('', 'Account Name'),
                            ('', 'Account Id')]
         for sfdc_dict in tqdm(coverage_data):
             company_id = ""
             company_dict = {}
-            if sfdc_dict["account_id"]: company_dict = self.sfdc_search.find_one({"SFAccounts_Id":sfdc_dict.get('account_id','')})
+            if sfdc_dict["account_id"]: company_dict = client["tata_company_data"]['tata_company_search_sfdc'].find_one({"SFAccounts_Id":sfdc_dict['account_id']})
             if company_dict: company_id = company_dict.get('id','')
-            if company_id: final_ict_data.append(self.getICTdata(sfdc_dict, company_id, column_mapping))
+            if company_id: final_ict_data.append(self.getICTdata(sfdc_dict, company_id, column_mapping, client))
         final_ict_data =  filter(lambda d: d,final_ict_data)
+        self.disconnectMongoConnection(client)
         if final_ict_data:
             rearrange_column_mapping = []
             ict_df = pd.DataFrame(final_ict_data)
@@ -540,6 +574,7 @@ class SFDCExcelCreator(IO_Operation):
             print "ICT Breakdown saved to Excel"
 
     def ICPProductsDetails(self,coverage_data, writer):
+        client = self.getMongoConnection()
         column_mapping_icp = [('', 'Account Name'),
                               ('', 'Account Id'),
                               ('','Segment'),
@@ -557,10 +592,11 @@ class SFDCExcelCreator(IO_Operation):
         for sfdc_dict in tqdm(coverage_data):
             company_id = ""
             company_dict = {}
-            if sfdc_dict["account_id"]: company_dict = self.sfdc_search.find_one({"SFAccounts_Id":sfdc_dict.get('account_id','')})
+            if sfdc_dict["account_id"]: company_dict = client["tata_company_data"]['tata_company_search_sfdc'].find_one({"SFAccounts_Id":sfdc_dict['account_id']},{"_id":0})
             if company_dict: company_id = company_dict.get('id','')
-            if company_id: final_data_icp, missing_grid, fitment_data_not_present = self.AddICPData(final_data_icp, missing_grid, fitment_data_not_present, sfdc_dict, column_mapping_icp, company_id)
+            if company_id: final_data_icp, missing_grid, fitment_data_not_present = self.AddICPData(final_data_icp, missing_grid, fitment_data_not_present, sfdc_dict, column_mapping_icp, client, company_id)
         final_data_icp = filter(lambda d: d, final_data_icp)
+        self.disconnectMongoConnection(client)
         if final_data_icp:
             rearrange_column_mapping = []
             final_data_icp_df = pd.DataFrame(final_data_icp)
@@ -577,29 +613,39 @@ class SFDCExcelCreator(IO_Operation):
             print "ICP Data Saved to excel"
 
     def VendorDetails(self, coverage_data, writer):
+        # client = self.getMongoConnection()
+        vendor_insights = VendorInsights()
         final_vendor_data = []
         for sfdc_dict in tqdm(coverage_data):
-            final_vendor_data.extend(self.addVendorData(sfdc_dict))
-
+            final_vendor_data.extend(self.addVendorData(sfdc_dict, vendor_insights))
+        # self.disconnectMongoConnection(client)
         if final_vendor_data:
             pd.DataFrame(final_vendor_data).fillna(value = "").to_excel(writer,sheet_name = 'Vendor Data',index = False)
             print "Vendor Details Saved to Excel"
 
     def RelationshipSummaryDetails(self, coverage_data, writer):
         relation_summary_data = []
+        geo_insights_obj = GeoInsights()
         for sfdc_dict in tqdm(coverage_data):
-            relation_summary_data.extend(self.addRelationshipSummary(sfdc_dict))
-
+            relation_summary_data.extend(self.addRelationshipSummary(sfdc_dict, geo_insights_obj))
         if relation_summary_data:
             pd.DataFrame(relation_summary_data).fillna(value = "").to_excel(writer,sheet_name = 'Relationship Summary',index=False)
             print "Replationship Summary Saved to Excel"
 
     def OpportunitiesDetails(self, coverage_data, writer):
         opps_in_pipeline_data, closed_opp_data, opps_drop_data, deals_data_not_present = [], [], [], []
-        for sfdc_dict in tqdm(coverage_data):
-            sf_id = sfdc_dict["account_id"]
-            sf_name = sfdc_dict["account_name"]
-            opps_in_pipeline_data, closed_opp_data, opps_drop_data, deals_data_not_present = self.AddDealsData(sf_id, sf_name, opps_in_pipeline_data, closed_opp_data,opps_drop_data, deals_data_not_present)
+        operation_name = "add_deals_data"
+        opportunities_data = self.multiprocessing_interface(coverage_data, operation_name)
+        # print json.dumps(opportunities_data)
+        for opp_stage, opp_data_dict in opportunities_data:
+            if opp_stage == "closed_won":
+                closed_opp_data.append(opp_data_dict)
+            elif opp_stage == "opportunities_in_pipelines":
+                opps_in_pipeline_data.append(opp_data_dict)
+            elif opp_stage == "closed_dropped":
+                opps_drop_data.append(opp_data_dict)
+        # for sfdc_dict in tqdm(coverage_data):
+            # opps_in_pipeline_data, closed_opp_data, opps_drop_data = self.AddDealsData(sfdc_dict, opps_in_pipeline_data, closed_opp_data, opps_drop_data)
 
         if closed_opp_data : pd.DataFrame(closed_opp_data).fillna(value="").to_excel(writer, sheet_name='Opportunities - Closed Won',index = False)
         if opps_in_pipeline_data : pd.DataFrame(opps_in_pipeline_data).fillna(value="").to_excel(writer, sheet_name='Opportunities - Pipeline',index = False)
@@ -607,25 +653,28 @@ class SFDCExcelCreator(IO_Operation):
         print "Opportunities Details Saved to Excel"
 
     def ContactsData(self, coverage_data, writer):
+        client = self.getMongoConnection()
         final_contacts_data = []
         for sfdc_dict in tqdm(coverage_data):
             sfdc_name = sfdc_dict["account_name"]
             for field_name in ["SFDC Account Name", "Company Name"]:
-                mongo_data = self.contacts_collection.find_one({field_name : sfdc_name},{"_id":0,"Company Name":0, "SFDC Account Name":0})
+                mongo_data = client["tata_sfdc_data"]["ContactsMasterData"].find_one({field_name : sfdc_name},{"_id":0,"Company Name":0, "SFDC Account Name":0})
                 if mongo_data:
                     final_contacts_data.append(self.create_contacts_data(mongo_data, sfdc_dict))
                     break
         if final_contacts_data : pd.DataFrame(final_contacts_data).fillna(value="").to_excel(writer, sheet_name='Contacts Data',index = False)
+        self.disconnectMongoConnection(client)
         print "Contacts Sheet Saved in excel"
 
     def BlendedIntent(self, coverage_data, writer):
+        client = self.getMongoConnection()
         blended_intent_data = []
         for sfdc_dict in tqdm(coverage_data):
             sf_id = sfdc_dict["account_id"]
-            blended_intent_data.extend(self.get_product_lob_and_topic(sf_id))
+            blended_intent_data.extend(self.get_product_lob_and_topic(sf_id, client))
         if blended_intent_data : pd.DataFrame(blended_intent_data).fillna(value="").to_excel(writer, sheet_name='Blended Intent Data',index = False)
+        self.disconnectMongoConnection(client)
         print "Contacts Sheet Saved in excel"
-
 
     def generateExcel(self, instant):
         try:
@@ -644,7 +693,7 @@ class SFDCExcelCreator(IO_Operation):
             # Also Passing Excel writer object so each sheet can be written individually
             with pd.ExcelWriter(path) as writer:
                 for sheet_name in tqdm(sheets_required):
-                    print sheet_name
+                    # print sheet_name
                     self.sheet_name_to_function[sheet_name](coverage_data, writer)
 
             ## Step 4 - Store status as Generated in Mongo

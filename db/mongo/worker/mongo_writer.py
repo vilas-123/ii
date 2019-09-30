@@ -273,9 +273,9 @@ class MongoWriter(object):
                 print("ACCOUNT ID INSERTED --->>>",json.dumps(search_by))
             elif request_type == "add_excel_path":
                 source_collection.update(search_by,{
-                      "$set":{"download_sheet":resp_obj["update_data"]["excel_path"],
+                      "$set":{"asmi_report_path":resp_obj["update_data"]["asmi_report_path"],
                               "task_status" : resp_obj["update_data"]["task_status"],
-                              "generated_file_name" : resp_obj["update_data"]["generated_file_name"]
+                              "asmi_report_name" : resp_obj["update_data"]["asmi_report_name"]
                               }})
             elif request_type == "update_job_status":
                 source_collection.update(search_by,{

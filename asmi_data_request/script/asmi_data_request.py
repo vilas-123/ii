@@ -27,15 +27,15 @@ class AsmiDataRequest(IO_Operation):
 
     def receptionist(self,instant,diary):
         if "user_id" not in instant: instant["user_id"] = "397"
-        
+
         if "uploaded_sheet_name" not in instant and "uploaded_file_name" in instant:
             instant["uploaded_sheet_name"] = instant["uploaded_file_name"]
             del instant["uploaded_file_name"]
 
-        if "uploaded_sheet_object" not in instant and "upload_sheet" in instant:            
+        if "uploaded_sheet_object" not in instant and "upload_sheet" in instant:
             instant["uploaded_sheet_object"] = instant["upload_sheet"]
             del instant["upload_sheet"]
-            
+
         instant["user_id"] = str(instant["user_id"])
         diary["user_id"] = instant["user_id"]
         diary["email"] = instant["email"]
@@ -64,13 +64,13 @@ class AsmiDataRequest(IO_Operation):
                     "asmi_report_path","status","task_status","uploaded_sheet_name","asmi_report_name"
                 ],each_record.items()))
 
-                #TEMP##              
+                #TEMP##
                 each_record["download_sheet"] = each_record["asmi_report_path"]
                 each_record["upload_sheet"] = each_record["uploaded_sheet_path"]
                 each_record["download_sheet"] = each_record["asmi_report_path"]
                 each_record["uploaded_file_name"] = each_record["uploaded_sheet_name"]
                 each_record["generated_file_name"] = each_record["asmi_report_name"]
-                #######                
+                #######
                 response.append(each_record)
         self.fmtEmits(instant,diary,response,"status")
 
@@ -80,8 +80,30 @@ class AsmiDataRequest(IO_Operation):
 
     def setRecipientGenerateReport(self,instant,diary):
         try:
-            self.gm_client.submit_job('asmi_data_request_set_recipient',json.dumps({'instant':instant,'diary':diary}),background= True)
-            print "CALL FORWARDED TO SET RECIPIENT GENERATE REPORT"
+            if instant.get("build_campaign", False):
+                ### Call To Campaign builder ###########
+                data_to_campaign_builder = {
+                    "unique_id" : instant["unique_id"],
+                    "build_campaign_account_enrichment" : True,
+                    "collection_name" : "asmi_user_request_collection",
+                    "uId" : instant["socket_id"],
+                    "userId" : instant["user_id"],
+                    "email" : instant["email"],
+                    "username" : instant["username"],
+                    "accounts_view": [],
+                    "filters": {},
+                    "offset": 0,
+                    "asmi_campaign_id": "",
+                    "section": "accounts",
+                    "step": 0,
+                    "flow_key": "campaign_builder"
+                 }
+                self.gm_client.submit_job('campaign_builder_call',json.dumps(data_to_campaign_builder),background= True)
+                print "CALL REDIRECTED TO CAMPAIGN BUILDER"
+            else:
+                #### Call To Generate report ###########
+                self.gm_client.submit_job('asmi_data_request_set_recipient',json.dumps({'instant':instant,'diary':diary}),background= True)
+                print "CALL FORWARDED TO SET RECIPIENT GENERATE REPORT"
         except Exception as ex:
             self.log_traceback(ex)
 

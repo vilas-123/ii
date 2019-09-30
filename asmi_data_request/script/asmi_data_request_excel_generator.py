@@ -636,7 +636,7 @@ class SFDCExcelCreator(IO_Operation):
         opps_in_pipeline_data, closed_opp_data, opps_drop_data, deals_data_not_present = [], [], [], []
         operation_name = "add_deals_data"
         opportunities_data = self.multiprocessing_interface(coverage_data, operation_name)
-        print json.dumps(opportunities_data)
+        # print json.dumps(opportunities_data)
         for opp_stage, opp_data_dict in opportunities_data:
             if opp_stage == "closed_won":
                 closed_opp_data.append(opp_data_dict)
@@ -693,7 +693,7 @@ class SFDCExcelCreator(IO_Operation):
             # Also Passing Excel writer object so each sheet can be written individually
             with pd.ExcelWriter(path) as writer:
                 for sheet_name in tqdm(sheets_required):
-                    print sheet_name
+                    # print sheet_name
                     self.sheet_name_to_function[sheet_name](coverage_data, writer)
 
             ## Step 4 - Store status as Generated in Mongo

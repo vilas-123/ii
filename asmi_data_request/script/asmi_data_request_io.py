@@ -128,7 +128,8 @@ class IO_Operation(object):
         while_loop = {
             "ExceededConnectionAttempts" : 0,
             "InvalidClientState" : 0,
-            "InvalidAdminClientState" : 0
+            "InvalidAdminClientState" : 0,
+            "ServerUnavailable" : 0
         }
         while while_condition:
             try:

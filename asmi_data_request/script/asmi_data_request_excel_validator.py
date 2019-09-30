@@ -50,7 +50,6 @@ class DataProcessing(IO_Operation):
                                 "account_id" : account["account_id"],
                                 "account_name" : account["account_name"]
                             })
-                print json.dumps(all_accounts_ids)
             if diary["converted_data"] : diary["status"] = "Valid"
             diary["error_message"] = ""
         except Exception:
@@ -72,7 +71,7 @@ class DataProcessing(IO_Operation):
             self.fmtEmits(instant,diary,"","data_status")
         except Exception:
             print "Error in Validate Report\n",traceback.format_exc()
-
+        print "DONE WITH THE JOB"
         return json.dumps({})
 
 if __name__ == "__main__":

@@ -107,14 +107,6 @@ class AsmiDataRequest(IO_Operation):
         except Exception as ex:
             self.log_traceback(ex)
 
-    def clientCoverage(self,instant,diary):
-        try:
-            data_to_send  = {"user_id" : diary["user_id"],"username" : diary["username"],"unique_id" : diary["unique_id"],"socket_id" : instant["socket_id"]}
-            self.gm_client.submit_job("", json.dumps(data_to_send), background= True)
-            print ("CALL SENT ON CLIENT COVERAGE")
-        except Exception:
-            print traceback.format_exc()
-
     def clientCoverageV1(self,instant,diary):
         try:
             print ("Client Coverage - V1 Job Received")
@@ -123,7 +115,9 @@ class AsmiDataRequest(IO_Operation):
             data_to_store["collection_name"] = "asmi_user_request_collection"
             data_to_store["request_type"] = "save_initial_status"
             self.storeData(instant,diary,data_to_store)
-            self.clientCoverage(instant,diary)
+            data_to_send  = {"user_id" : diary["user_id"],"username" : diary["username"],"unique_id" : diary["unique_id"],"socket_id" : instant["socket_id"]}
+            self.gm_client.submit_job("", json.dumps(data_to_send), background= True)
+            print ("CALL SENT ON CLIENT COVERAGE")
         except Exception:
             print traceback.format_exc()
 

@@ -144,6 +144,8 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   flowKeyFrom = "";
   analyzerCriteria = {};
 
+  campaign_name_list = [];
+
   constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
 
   ngOnInit() {
@@ -190,7 +192,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   ngDoCheck(){
     if(localStorage.getItem('isHeaderAction')){
       this.campaignId = "";
-      localStorage.removeItem('isHeaderAction');
       this.insights = [];
       this.stepCount = 0;
       this.showMarketingLoader = true;
@@ -204,6 +205,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.section = "accounts";
 
       this.getMarketingData(this.selectedFilters);
+
       // this.ngOnInit();
     }
 
@@ -337,6 +339,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       localStorage.removeItem("flow_key_from");
     }
 
+    //get campaign names list
+    if(localStorage.getItem("campaign_names")){
+      this.campaign_name_list = JSON.parse(localStorage.getItem('campaign_names'));
+      localStorage.removeItem("campaign_names");
+    }
+
     //get step count
     if(localStorage.getItem("step_count")){
       this.stepCount = parseInt(localStorage.getItem('step_count'));
@@ -363,11 +371,22 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       sendData['analyzer_search_criteria'] = this.analyzerCriteria;
     }
 
+    //redirection from campaign history
+    if(localStorage.getItem("unique_id")){
+      sendData['unique_id'] = localStorage.getItem("unique_id");
+      sendData['build_campaign'] = true;
+    }
+
     sendData['accounts_view'] = this.ratingArr;
     sendData['filters'] = newSelectedFilets;
     sendData['offset'] = this.recordOffset;
     sendData['asmi_campaign_id'] = this.campaignId;
     sendData['section'] = this.section;
+
+    //get campaign names list
+    if(this.campaign_name_list.length){
+      sendData['campaign_name_list'] = this.campaign_name_list;
+    }
 
     if(this.stepCount <= 3){
       sendData['step'] = this.stepCount;
@@ -400,8 +419,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     }
 
     // if(this.section != 'track' || this.sendInitCall){
-    this.marketingService.sendInit(sendData);
+    if(!localStorage.getItem('isHeaderAction')){
+      this.marketingService.sendInit(sendData);
+    }
+
     localStorage.removeItem("analyzerCriteria");
+    localStorage.removeItem("unique_id");
     this.flowKeyFrom = "";
 
     // } else {
@@ -440,6 +463,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
+          //remove header action
+          localStorage.removeItem('isHeaderAction');
+
           //get track key from localstorage
           if(localStorage.getItem("campaign_section")){
             this.section = localStorage.getItem('campaign_section');
@@ -1151,6 +1177,16 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     // this.buttonValueList = [];
     //set all for filters
     if(!this.common.isEmpty(this.buttonList)){
+
+      //deselect all radio buttons
+      for(let key in this.checkedButton){
+        let ele = this.checkedButton[key];
+
+        for(let subKey in ele){
+          ele[subKey] = false;
+        }
+      }
+
       for(let i=0; i< this.buttonList.length; i++){
         this.buttonValueList[i] = 'all';
       }
@@ -1158,7 +1194,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.showClearFilter = false;
 
-    // if(this.section != "tactics"){
+    if(this.section != "tactics"){
 
       if(this.common.isEmpty(this.oldMarketingData) && (!this.common.isEmpty(this.oldMarketingData) && !this.oldMarketingData.marketing_data.hasOwnProperty('account_insights'))){
         this.showMarketingLoader = true;
@@ -1169,9 +1205,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.showTableLoader = true;
       this.showTacticLoader = true;
       this.getMarketingData(this.selectedFilters, true);
-    // } else {
-    //   this.showTacticLoader = false;
-    // }
+    } else {
+      this.showTacticLoader = false;
+    }
 
   }
 

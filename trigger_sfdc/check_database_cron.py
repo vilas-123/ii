@@ -10,7 +10,7 @@ from datetime import date, timedelta
 class SFDCMongo(object):
 
     def __init__(self):
-        uri = "mongodb://ASMI:" + urllib.quote("KL5z2VnnfU") + "@52.170.90.238:27003/?authSource=admin"
+        uri = "mongodb://ASMI:" + urllib.quote("KL5z2VnnfU") + "@35.226.202.12:27003/?authSource=admin"
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.ASMI
         self.proxies = {
@@ -60,7 +60,7 @@ class SFDCMongo(object):
 
     def syncSFCampaign(self):
         print ("Exporting Campaign Collection...")
-        os.system('mongoexport --host 52.170.90.238 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection SFCampaigns --out trigger_sfdc/newDocumentsData/SFCampaigns.json')
+        os.system('mongoexport --host 35.226.202.12 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection SFCampaigns --out trigger_sfdc/newDocumentsData/SFCampaigns.json')
         print ("Importing Campaign Collection...")
         os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c SFCampaigns -d tata_sfdc_data --mode upsert --file trigger_sfdc/newDocumentsData/SFCampaigns.json')
         print ("SFCampaign synced")

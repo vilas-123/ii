@@ -17,6 +17,7 @@ import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
 import { RecommendationService } from '../../services/recommendation/recommendation.service';
 import { MarketingViewComponent } from '../../../marketing-view/components/marketing-view/marketing-view.component';
+import { MarketingService } from '../../../marketing-view/services/marketingService/marketing.service';
 
 declare function require(path: string);
 @Component({
@@ -88,7 +89,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   'Saptarshi.Mitra@contractor.tatacommunications.com',
   'Shitij.Kakkar@contractor.tatacommunications.com',
   'Swati.Kumar@contractor.tatacommunications.com'];
-  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com'];
+  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com'];
 
   showTopAccounts = false;
 
@@ -99,6 +100,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showHistoryLoader = false;
   showDeleteHistoryPopup = false;
   deleteCampaignId = "";
+  listPopup: IPopup;
+  menuListPopup:IPopup;
 
   constructor(
     private  router: Router,
@@ -109,7 +112,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private route: ActivatedRoute,
     public modalService:SuiModalService,
     private recommendationService: RecommendationService,
-    private globalConfig:SuiPopupConfig
+    private globalConfig:SuiPopupConfig,
+    private marketingService: MarketingService
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
@@ -320,6 +324,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.uploadeExcelPopup = true;
   }
   getList(popup:IPopup) {
+    this.listPopup = popup;
     this.getUploadExcelCall();
     this.uploadeExcelPopup = false;
     this.mainLoader = true;
@@ -340,8 +345,20 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   hideMailerPopup(vall) {
-    this.uploadeExcelPopup = vall;
+    this.uploadeExcelPopup = vall.emailPopup;
+    if(vall.mainPopup){
+      if(this.listPopup){
+        this.listPopup.close();
+      }
+
+      if(this.menuListPopup){
+        this.menuListPopup.close();
+      }
+
+    }
   }
+
+
   generateReport() {
     this.showcheckbox = !this.showcheckbox;
     this.common.checkBoxType(this.showcheckbox);
@@ -439,8 +456,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
     //redirect to marketing page
-    showMarketingData(){
+    showMarketingData(popup:IPopup){
       // this.router.navigate(['/campaign-builder']);
+      this.menuListPopup = popup;
 
       this.opService.requestForCampaignMenu({'get_flow_questions': true});
 
@@ -448,6 +466,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if(this.campaignListSubscription) {
         this.campaignListSubscription.unsubscribe();
       }
+
       this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.flow_questions)){
             this.campaignsMenu = msg.marketing_view_data.flow_questions;
@@ -474,6 +493,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //redirect to url
     redirectToUrl(popup:IPopup, val){
+
       if(val == 'campaign_builder'){
 
         //get history data
@@ -487,6 +507,16 @@ export class HeaderComponent implements OnInit, OnDestroy{
         this.common.accountsTableLoader = true;
 
         localStorage.setItem('isHeaderAction','true');
+
+        let sendData = {};
+        sendData['accounts_view'] = [];
+        sendData['filters'] = [];
+        sendData['offset'] = 0;
+        sendData['asmi_campaign_id'] = '';
+        sendData['section'] = 'accounts';
+        sendData['step'] = 0;
+        sendData['flow_key'] = 'campaign_builder';
+        this.marketingService.sendInit(sendData);
 
         // this.router.navigate(['/campaign-builder']).then(() => window.location.reload());
         this.router.navigate(['/campaign-builder']);
@@ -578,5 +608,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
     hideDeletePopup(){
       this.deleteCampaignId = "";
       this.showDeleteHistoryPopup = false;
+    }
+
+    //redirect to build campaign
+    buildCampaign(id){
+      localStorage.setItem('unique_id', id);
+      this.router.navigate(['/campaign-builder']);
     }
 }

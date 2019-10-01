@@ -27,7 +27,7 @@ class Runner(object):
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.ttl = 88000
-        print "waiting for call..."
+        print "Runner LOADED"
 
     def run(self, gearman_job, job):
         print "in chat_worker run"

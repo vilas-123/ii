@@ -1195,7 +1195,7 @@ var CampaignAnalyzerModule = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "span.round-tab.deactivate-stepper-point{\n  width: 18px;\n  height: 18px;\n  top: 4px;\n  text-indent: 100%;\n  overflow: hidden;\n}\n\n.nav-tabs > li:last-child{\n  width: 10%;\n}\n\n.nav-tabs > li{\n  width: 80%;\n}\n\n.nav-tabs > li::after{\n  left: 0;\n  width: 100%;\n}\n\nspan.round-tab-label{\n  top: -25px;\n  position: absolute;\n  color: #fff;\n  left: -25px;\n  font-size: 12px;\n  white-space: nowrap;\n}\n\n.round-tab{\n  border: 2px solid #fff;\n}\n\n/********************checkbox********************/\n\n/* Hide the browser's default checkbox */\n\n/* The container */\n\n.container1 {\n  display: inline-block;\n  position: relative;\n  padding: 0 30px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n}\n\n/* Hide the browser's default checkbox */\n\n.container1 input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n\n/* Create a custom checkbox */\n\n.checkmark {\n  position: absolute;\n  top: 6px;\n  left: 0;\n  height: 15px;\n  width: 15px;\n  background-color: #eee;\n  border-radius: 50%;\n}\n\n/* On mouse-over, add a grey background color */\n\n.container1:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n\n/* When the checkbox is checked, add a blue background */\n\n.container1 input:checked ~ .checkmark {\n  background-color: #0e9853;\n}\n\n/* Create the checkmark/indicator (hidden when not checked) */\n\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n\n/* Show the checkmark when checked */\n\n.container1 input:checked ~ .checkmark:after {\n  display: block;\n}\n\n/* Style the checkmark/indicator */\n\n.container1 .checkmark:after {\n  left: 4px;\n  top: 4px;\n  width: 7px;\n  height: 7px;\n  border: solid white;\n  /* border-width: 0 3px 3px 0; */\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n  border-radius: 50%;\n  background-color: #fff;\n}\n\n/**********************end checkmark design************************/\n\n.select-section{\n  margin-top: 20px;\n}\n\n.disable-back{\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n.filter-title{\n  width: 94%;\n  float:left;\n  font-weight: 600;\n  color: #fff;\n}\n\n.filter-div{\n  width: 100%;\n  padding: 10px;\n}\n\n/************************start css for tactics table****************************/\n\n.legend-label{\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.account-touched-legend{\n  width: 10px;\n  height: 10px;\n  background-color: #535bad;\n  border-radius: 50%;\n  float: left;\n  margin-right: 10px;\n}\n\n.account-reached-legend{\n  width: 10px;\n  height: 10px;\n  background-color: #b2d8e0;\n  border-radius: 50%;\n  float: left;\n  margin-right: 10px;\n}\n\n/************************end css for tactics table****************************/\n"
+module.exports = "span.round-tab.deactivate-stepper-point{\n  width: 18px;\n  height: 18px;\n  top: 4px;\n  text-indent: 100%;\n  overflow: hidden;\n}\n\n.nav-tabs > li:last-child{\n  width: 10%;\n}\n\n.nav-tabs > li{\n  width: 80%;\n}\n\n.nav-tabs > li::after{\n  left: 0;\n  width: 100%;\n}\n\nspan.round-tab-label{\n  top: -25px;\n  position: absolute;\n  color: #fff;\n  left: -25px;\n  font-size: 12px;\n  white-space: nowrap;\n}\n\n.round-tab{\n  border: 2px solid #fff;\n}\n\n/********************checkbox********************/\n\n/* Hide the browser's default checkbox */\n\n/* The container */\n\n.container1 {\n  display: inline-block;\n  position: relative;\n  padding: 0 30px;\n  margin-bottom: 12px;\n  cursor: pointer;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n}\n\n/* Hide the browser's default checkbox */\n\n.container1 input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n\n/* Create a custom checkbox */\n\n.checkmark {\n  position: absolute;\n  top: 6px;\n  left: 0;\n  height: 15px;\n  width: 15px;\n  background-color: #eee;\n  border-radius: 50%;\n}\n\n/* On mouse-over, add a grey background color */\n\n.container1:hover input ~ .checkmark {\n  background-color: #ccc;\n}\n\n/* When the checkbox is checked, add a blue background */\n\n.container1 input:checked ~ .checkmark {\n  background-color: #0e9853;\n}\n\n/* Create the checkmark/indicator (hidden when not checked) */\n\n.checkmark:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n}\n\n/* Show the checkmark when checked */\n\n.container1 input:checked ~ .checkmark:after {\n  display: block;\n}\n\n/* Style the checkmark/indicator */\n\n.container1 .checkmark:after {\n  left: 4px;\n  top: 4px;\n  width: 7px;\n  height: 7px;\n  border: solid white;\n  /* border-width: 0 3px 3px 0; */\n  -webkit-transform: rotate(45deg);\n  transform: rotate(45deg);\n  border-radius: 50%;\n  background-color: #fff;\n}\n\n/**********************end checkmark design************************/\n\n.select-section{\n  margin-top: 20px;\n}\n\n.disable-back{\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n.filter-title{\n  width: 94%;\n  float:left;\n  font-weight: 600;\n  color: #fff;\n}\n\n.filter-div{\n  width: 100%;\n  padding: 10px;\n}\n\n/************************start css for tactics table****************************/\n\n.legend-label{\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.account-touched-legend{\n  width: 10px;\n  height: 10px;\n  background-color: #535bad;\n  border-radius: 50%;\n  float: left;\n  margin-right: 10px;\n}\n\n.account-reached-legend{\n  width: 10px;\n  height: 10px;\n  background-color: #b2d8e0;\n  border-radius: 50%;\n  float: left;\n  margin-right: 10px;\n}\n\n/************************end css for tactics table****************************/\n\n.expand-insights{\n  overflow: hidden;\n  width: 20%;\n  float: left;\n  position: absolute;\n  bottom: 10%;\n  left: 70%;\n}\n\n.insights-sub-div{\n  overflow: hidden;\n  width: 100%;\n  padding-left: 10px;\n}\n\n.insight-list{\n  width: 70%;\n  float: left;\n  margin-bottom: 0px !important;\n}\n\n.ui.progress{\n  background-color: #b2d8e0;\n}\n\n.ui.pagination.menu .item{\n  height: 15px;\n}\n\n.insight-div{\n  border-bottom: 1px dotted #716d6d;\n}\n\n.insight-div:last-child{\n  border-bottom: none !important;\n}\n\nli:before{\n  background-color: #fff !important;\n}\n"
 
 /***/ }),
 
@@ -1206,7 +1206,7 @@ module.exports = "span.round-tab.deactivate-stepper-point{\n  width: 18px;\n  he
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"comanyinfo-section w-100 marketing-view-div\" [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n\n    <!-------------------------start Div for filters section---------------------------------------->\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\">\n      <!-----------------------------start filters div----------------------------------------->\n      <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\" [ngClass]=\"{'loading': showMarketingLoader}\">\n\n        <!-----------------------------------------start div for steper--------------------------------->\n        <div class=\"stepper\" style=\"overflow: hidden; height: 50px;\">\n          <ul class=\"nav nav-tabs\" role=\"tablist\" style=\"padding-top: 10px;\">\n            <li role=\"presentation\" class=\"active\">\n              <span class=\"round-tab-label\" *ngIf=\"stepCount == 1\">Tactics/Campaign</span>\n              <span class=\"round-tab-label\" *ngIf=\"stepCount > 1 && (this.section == 'campaigns' || this.analyzerCriteria['section'] == 'campaigns')\">Campaign</span>\n              <span class=\"round-tab-label\" *ngIf=\"stepCount > 1 && (this.section == 'tactics' || this.analyzerCriteria['section'] == 'tactics')\">Tactic</span>\n              <a class=\"persistant-disabled\" href=\"#stepper-step-1\" data-toggle=\"tab\" aria-controls=\"stepper-step-1\" role=\"tab\" title=\"Step 1\">\n                <span class=\"round-tab\">1</span>\n              </a>\n            </li>\n            <li role=\"presentation\">\n              <span class=\"round-tab-label\">Build Campaign</span>\n              <a class=\"persistant-disabled\" href=\"#stepper-step-2\" data-toggle=\"tab\" aria-controls=\"stepper-step-2\" role=\"tab\" title=\"Step 2\">\n                <span class=\"round-tab deactivate-stepper-point\">2</span>\n              </a>\n            </li>\n          </ul>\n        </div>\n        <!-----------------------------------------end div for steper--------------------------------->\n\n        <!----------------------------------------start div for dropdrawn filters--------------------------->\n        <div class=\"pull-left filter-div\" [ngClass]=\"{'disable-filters': showMarketingLoader}\" *ngFor=\"let sectionItem of filterSection; let parentIndex = index;\">\n\n          <div class=\"filter-title\">{{sectionItem.heading}}</div>\n\n          <div *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': disableFilters}\">\n            <div class=\"chart-select pull-left relative select-box-section\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\" *ngIf=\"sectionItem.filter_keys.indexOf(filters) != -1\" style=\"width: 100%;\">\n\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [ngClass]=\"{'select-design': !common.isEmpty(filterValueList[i])}\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"(isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]\"\n                [multiple]=\"false\"\n                [hideSelected]=true\n                placeholder=\"{{filters | removeUnderscore  }}\"\n                (change)=\"changedMainValue($event, filters, i, parentIndex)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n            </div>\n          </div>\n          <!-------------------------start div for yes/no filters---------------------------------------------------->\n\n          <div class=\" pull-left radio-section\" *ngFor=\"let button of buttonList; let buttonIndex = index;\" [ngClass]=\"{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <p *ngIf=\"section != 'campaigns'\">{{button | removeUnderscore | titlecase}}</p>\n              <label class=\"container1\" *ngFor=\"let buttonVal of buttonsObj[button]\">{{buttonVal}}\n                <input type=\"checkbox\" [(ngModel)]=\"checkedButton[button][buttonVal]\" (change)=\"checkedRadio($event, button, buttonVal, parentIndex)\">\n                <span class=\"checkmark\"></span>\n              </label>\n            </div>\n          </div>\n          <!-------------------------end div for yes/no filters---------------------------------------------------->\n        </div>\n        <!----------------------------------------end div for dropdrawn filters----------------------------->\n\n        <!-------------------------display div when section is empty---------------------------------------------------->\n        <div class=\" pull-left radio-section select-section\" style=\"width: 100%;\" *ngIf=\"!filterSection.length\">\n          <div class=\"filter-title\">What would you like to analyze?</div>\n          <div class=\"W-100 color-fff-imp marketing-view-select\" *ngFor=\"let item of selectedSectionObj| keyvalue\">\n            <label class=\"container1\">{{item.key}}\n              <input type=\"checkbox\" [(ngModel)]=\"selectedSectionObj[item.key]\" (change)=\"changedSection(item)\">\n              <span class=\"checkmark\"></span>\n            </label>\n          </div>\n\n        </div>\n        <!-------------------------display div when section is empty---------------------------------------------------->\n        <div class=\"ui button headCustomBtn pull-right back-button\" (click)=\"goNext()\" style=\"margin-bottom: 10px;\" [ngClass]=\"{'disable-back':(!section && disableNext)}\" *ngIf=\"!filterSection.length\">Next</div>\n\n        <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goFlowOne()\" style=\"margin-bottom: 10px;\" *ngIf=\"filterSection.length\">Build a campaign from scratch</div>\n\n        <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goToBuildCampaign()\" style=\"margin-bottom: 10px;\" [ngClass]=\"{'disable-back':disableBuildButton}\" *ngIf=\"filterSection.length\">Build a campaign using this</div>\n\n        <div class=\"ui button headCustomBtn pull-right back-button\" (click)=\"goBack()\" style=\"margin-bottom: 10px;\" *ngIf=\"filterSection.length\">Back</div>\n      </div>\n      <!-----------------------------end filters div----------------------------------------->\n    </div>\n    <!-------------------------end Div for filters section------------------------------------------>\n\n    <!-----------------------------start div for chart section--------------------------------------->\n    <div class=\"ten wide computer ten wide tablet sixteen wide mobile column\" style=\"padding-top: 1rem;\">\n      <div class=\"ui segment in dark-blue-bg hottip-list-div\" style=\"overflow: hidden; color: #fff;\" *ngIf=\"showInsights\">\n        <div class=\"pull-left tip-icon text-center\" *ngIf=\"insights.length\">\n          <img [src]=\"starpath\"  alt=\"\">\n        </div>\n\n        <!-----------------------start div for detail recommendation list---------------------------------->\n        <div class=\"pull-left tip-icon\" style=\"width: calc(100% - 38px);\" *ngIf=\"insights.length\">\n          <div class=\"fix-step-text\">Insights</div>\n          <!-- <div class=\"w-100 hottip-list\">\n              <ul class=\"ui list custom-tooltiplist\">\n                  <li *ngFor=\"let insight of insights\" class=\"read-more-label\">{{insight}}</li>\n              </ul>\n          </div> -->\n\n          <!-----------------------start div for detail product list---------------------------------->\n          <div class=\"ui doubling stackable grid container\" *ngIf=\"insights.length\">\n\n            <div class=\"sixteen wide computer eight wide tablet sixteen wide mobile column\" *ngFor=\"let item of insights\">\n              <div class=\"card-header color-fff\" style=\"padding-bottom: 16px;font-size: 16px !important;font-family: medium-font !important;\">\n              {{item.heading}}\n              </div>\n              <div class=\"sharepoint-list ng-star-inserted\">\n              <ol class=\"ui list color-fff\">\n                  <li *ngFor=\"let product of item.values\">\n                    <span class=\"product-list\">{{product}}</span>\n                  </li>\n              </ol>\n              </div>\n            </div>\n\n          </div>\n          <!-----------------------end div for detail product list---------------------------------->\n\n        </div>\n        <!-----------------------end div for detail recommendation list---------------------------------->\n      </div>\n      <div class=\"ui button headCustomBtn pull-right back-button\" (click)=\"expandInsight()\" *ngIf=\"headings.length && !showTactic\">Expand</div>\n\n      <!-- start div for top contacts table table -->\n      <div class=\"ui segment in segment-mt relative segment-min-ht\" style=\"z-index: 1;\" *ngIf=\"showInsightTable\">\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n          <div class=\"card-header head-common-padd\" style=\"padding-bottom: 10px;\">\n            <span>{{tableHeader}}</span>\n            <div class=\"close pointer color-fff absolute top-right\" (click)=\"closeModal($event);\" style=\"top: -10px;right: -10px;\">&times;</div>\n          </div>\n          <div class=\"\">\n            <table class=\"ui celled table\">\n              <thead>\n                <tr>\n                  <th *ngFor=\"let heading of headings\">\n                    <h5>{{heading | removeUnderscore}}</h5>\n                  </th>\n                </tr>\n              </thead>\n              <tbody>\n                <tr *ngFor=\"let item1 of insightTableData; let i=index;\">\n                  <td *ngFor=\"let heading of headings\" >\n                    <span>{{item1[heading]}}</span>\n                  </td>\n                </tr>\n\n              </tbody>\n            </table>\n\n          </div>\n\n        </div>\n      </div>\n      <!-- end div for top contacts table table -->\n\n\n      <!-- start div for tactics -->\n      <div class=\"ui segment in segment-mt relative segment-min-ht\" [ngClass]=\"{loading: showTacticLoader}\" style=\"z-index: 1;\" *ngIf=\"showTactic && headings.length\">\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n          <div class=\"card-header head-common-padd\" style=\"padding-bottom: 10px;\">\n            <span>Tactic Success Rate</span>\n          </div>\n          <div class=\"ui\" style=\"overflow: auto;max-height: 400px;\">\n            <div *ngFor=\"let item of headings; let pointIndex=index\" style=\"width: 100%; overflow: hidden;\">\n              <div style=\"width: 25%; float: left;font-size: 12px;text-align: right;padding-right: 10px;font-weight: 600;\">{{item}}</div>\n              <sui-progress [value]=\"tacticsData[item]['touched_percent']\" [maximum]=\"100\" style=\"width: 70%; float: left;opacity: 1;margin: 0 0 10px !important;\" class=\"tactic-bar\" [ngClass] = \"(tacticsData[item]['touched_percent'] > 0) ? 'active blue' : 'inactive'\">\n              </sui-progress>\n            </div>\n\n            <!-----------------------------legends start------------------------>\n            <div class=\"ui tiny horizontal list\" style=\"float: right;margin-top: 0px;margin-right: 40px;\">\n\n              <div class=\"item\">\n                <div class=\"content\">\n                  <div class=\"legend-label\">\n                    <div class=\"account-touched-legend\"></div>\n                    Accounts Touched\n                  </div>\n                </div>\n              </div>\n\n              <div class=\"item\">\n                <div class=\"content\">\n                  <div class=\"legend-label\">\n                    <div class=\"account-reached-legend\"></div>\n                    Accounts Reached (left to touch)\n                  </div>\n                </div>\n              </div>\n\n            </div>\n            <!-----------------------------legends end------------------------>\n\n          </div>\n\n        </div>\n      </div>\n      <!-- end div for tactics -->\n\n    </div>\n    <!-----------------------------end div for chart section--------------------------------------->\n\n  </div>\n</div>\n"
+module.exports = "<div class=\"comanyinfo-section w-100 marketing-view-div\" [style.padding-top.px]=\"headSpace\">\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n\n    <!-------------------------start Div for filters section---------------------------------------->\n    <div class=\"six wide computer six wide tablet sixteen wide mobile column\">\n      <!-----------------------------start filters div----------------------------------------->\n      <div class=\"ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg\" [ngClass]=\"{'loading': showMarketingLoader}\">\n\n        <!-----------------------------------------start div for steper--------------------------------->\n        <div class=\"stepper\" style=\"overflow: hidden; height: 50px;\">\n          <ul class=\"nav nav-tabs\" role=\"tablist\" style=\"padding-top: 10px;\">\n            <li role=\"presentation\" class=\"active\">\n              <span class=\"round-tab-label\" *ngIf=\"stepCount == 1\">Tactics/Campaign</span>\n              <span class=\"round-tab-label\" *ngIf=\"stepCount > 1 && (this.section == 'campaigns' || this.analyzerCriteria['section'] == 'campaigns')\">Campaign</span>\n              <span class=\"round-tab-label\" *ngIf=\"stepCount > 1 && (this.section == 'tactics' || this.analyzerCriteria['section'] == 'tactics')\">Tactic</span>\n              <a class=\"persistant-disabled\" href=\"#stepper-step-1\" data-toggle=\"tab\" aria-controls=\"stepper-step-1\" role=\"tab\" title=\"Step 1\">\n                <span class=\"round-tab\">1</span>\n              </a>\n            </li>\n            <li role=\"presentation\">\n              <span class=\"round-tab-label\">Build Campaign</span>\n              <a class=\"persistant-disabled\" href=\"#stepper-step-2\" data-toggle=\"tab\" aria-controls=\"stepper-step-2\" role=\"tab\" title=\"Step 2\">\n                <span class=\"round-tab deactivate-stepper-point\">2</span>\n              </a>\n            </li>\n          </ul>\n        </div>\n        <!-----------------------------------------end div for steper--------------------------------->\n\n        <!----------------------------------------start div for dropdrawn filters--------------------------->\n        <div class=\"pull-left filter-div\" [ngClass]=\"{'disable-filters': showMarketingLoader}\" *ngFor=\"let sectionItem of filterSection; let parentIndex = index;\">\n\n          <div class=\"filter-title\">{{sectionItem.heading}}</div>\n\n          <div *ngFor=\"let filters of filterList; let i = index;\" [ngClass]=\"{'disable-filters': disableFilters}\">\n            <div class=\"chart-select pull-left relative select-box-section\" [ngClass]=\"{'disable-filters': (fitersObj[filters].length == 0)}\" *ngIf=\"sectionItem.filter_keys.indexOf(filters) != -1\" style=\"width: 100%;\">\n\n              <ng-select class=\"W-100 color-fff-imp marketing-view-select\" [items]=\"fitersObj[filters]\"\n                [ngClass]=\"{'select-design': !common.isEmpty(filterValueList[i])}\"\n                [virtualScroll]=\"true\"\n                [(ngModel)]=\"(isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]\"\n                [multiple]=\"false\"\n                [hideSelected]=true\n                placeholder=\"{{filters | removeUnderscore  }}\"\n                (change)=\"changedMainValue($event, filters, i, parentIndex)\" style=\"cursor: pointer\">\n                <!---tooltip------->\n                <ng-template ng-option-tmp let-item=\"item\">\n                  <div title=\"{{item}}\">{{item}}</div>\n                </ng-template>\n              </ng-select>\n\n            </div>\n          </div>\n          <!-------------------------start div for yes/no filters---------------------------------------------------->\n\n          <div class=\" pull-left radio-section\" *ngFor=\"let button of buttonList; let buttonIndex = index;\" [ngClass]=\"{'hideRadio': (sectionItem.filter_keys.indexOf(button) == -1)}\">\n            <div class=\"W-100 color-fff-imp marketing-view-select\">\n              <p *ngIf=\"section != 'campaigns'\">{{button | removeUnderscore | titlecase}}</p>\n              <label class=\"container1\" *ngFor=\"let buttonVal of buttonsObj[button]\">{{buttonVal}}\n                <input type=\"checkbox\" [(ngModel)]=\"checkedButton[button][buttonVal]\" (change)=\"checkedRadio($event, button, buttonVal, parentIndex)\">\n                <span class=\"checkmark\"></span>\n              </label>\n            </div>\n          </div>\n          <!-------------------------end div for yes/no filters---------------------------------------------------->\n        </div>\n        <!----------------------------------------end div for dropdrawn filters----------------------------->\n\n        <!-------------------------display div when section is empty---------------------------------------------------->\n        <div class=\" pull-left radio-section select-section\" style=\"width: 100%;\" *ngIf=\"!filterSection.length\">\n          <div class=\"filter-title\">What would you like to analyze?</div>\n          <div class=\"W-100 color-fff-imp marketing-view-select\" *ngFor=\"let item of selectedSectionObj| keyvalue\">\n            <label class=\"container1\">{{item.key}}\n              <input type=\"checkbox\" [(ngModel)]=\"selectedSectionObj[item.key]\" (change)=\"changedSection(item)\">\n              <span class=\"checkmark\"></span>\n            </label>\n          </div>\n\n        </div>\n        <!-------------------------display div when section is empty---------------------------------------------------->\n        <div class=\"ui button headCustomBtn pull-right back-button\" (click)=\"goNext()\" style=\"margin-bottom: 10px;\" [ngClass]=\"{'disable-back':(!section && disableNext)}\" *ngIf=\"!filterSection.length\">Next</div>\n\n        <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goFlowOne()\" style=\"margin-bottom: 10px;\" *ngIf=\"filterSection.length\">Build a campaign from scratch</div>\n\n        <div class=\"ui button headCustomBtn pull-left back-button\" (click)=\"goToBuildCampaign()\" style=\"margin-bottom: 10px;\" [ngClass]=\"{'disable-back':disableBuildButton}\" *ngIf=\"filterSection.length\">Build a campaign using this</div>\n\n        <div class=\"ui button headCustomBtn pull-right back-button\" (click)=\"goBack()\" style=\"margin-bottom: 10px;\" *ngIf=\"filterSection.length\">Back</div>\n      </div>\n      <!-----------------------------end filters div----------------------------------------->\n    </div>\n    <!-------------------------end Div for filters section------------------------------------------>\n\n    <!-----------------------------start div for chart section--------------------------------------->\n    <div class=\"ten wide computer ten wide tablet sixteen wide mobile column\" style=\"padding-top: 1rem;\">\n      <div class=\"ui segment in dark-blue-bg hottip-list-div\" style=\"overflow: hidden; color: #fff;\" *ngIf=\"insights.length\" [ngClass]=\"{'loading': showMarketingLoader}\">\n        <div class=\"pull-left tip-icon text-center\">\n          <img [src]=\"starpath\"  alt=\"\">\n        </div>\n\n        <!-----------------------start div for detail recommendation list---------------------------------->\n        <div class=\"pull-left tip-icon\" style=\"width: calc(100% - 38px);height: 100%;\" *ngIf=\"insights.length\">\n          <div class=\"fix-step-text\">Insights</div>\n          <!-- <div class=\"w-100 hottip-list\">\n              <ul class=\"ui list custom-tooltiplist\">\n                  <li *ngFor=\"let insight of insights\" class=\"read-more-label\">{{insight}}</li>\n              </ul>\n          </div> -->\n\n          <!-----------------------start div for detail product list---------------------------------->\n          <div class=\"ui doubling stackable grid container\" *ngIf=\"insights.length\" style=\"height: 80%;\">\n\n            <div class=\"sixteen wide computer eight wide tablet sixteen wide mobile column insight-div\" *ngFor=\"let item of insights; let i = index\">\n              <div class=\"card-header color-fff\" style=\"padding-bottom: 16px;font-size: 16px !important;font-family: medium-font !important;\">\n              {{item.heading}}\n              </div>\n              <div class=\"sharepoint-list ng-star-inserted insights-sub-div\">\n                <ul class=\"ui list color-fff insight-list\">\n                  <li *ngFor=\"let product of item.values\">\n                    <span class=\"product-list\">{{product}}</span>\n                  </li>\n                </ul>\n                <div class=\"arrow forexpamd-bottom-left white pointer expand-insights\" (click)=\"expandInsight(item, i)\" *ngIf=\"item.table_view && item.table_view.length\">\n                  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"13\" viewBox=\"0 0 18 13\" style=\"float: right;\">\n                  <defs>\n                      <style>\n                      .cls-1 {\n                          fill: #4c4c4c;\n                          fill-rule: evenodd;\n                      }\n                      </style>\n                  </defs>\n                  <path id=\"Forma_1_copy_15\" data-name=\"Forma 1 copy 15\" class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\" />\n                  </svg>\n                </div>\n              </div>\n\n              <!-- start div for top contacts table table -->\n              <div class=\"ui segment in\" style=\"z-index: 1;\" *ngIf=\"showInsightTable[i]\" [ngClass]=\"{'loading': showTableLoader}\">\n\n                <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n                  <div class=\"card-header head-common-padd\" style=\"margin-bottom: 10px;\">\n                    <!-- <span>{{tableHeader}}</span> -->\n\n                    <div class=\"ui pagination menu pull-right\" *ngIf=\"paginationArray.length\" style=\"margin-right: 35px;margin-top: -5px;   min-height: 1.857143em !important;\">\n                      <a class=\"item\" (click)=\"setPagination('prev')\" [ngStyle]=\"(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret left icon\" [ngStyle]=\"(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                      <a *ngFor=\"let item of paginationArray; let pointIndex=index\" class=\"{{item.class}}\" (click)=\"changePage(item, pointIndex)\">{{item.name}}</a>\n\n                      <a class=\"item\" (click)=\"setPagination('next')\" [ngStyle]=\"(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}\"><i class=\"caret right icon\" [ngStyle]=\"(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}\"></i></a>\n                    </div>\n\n                    <div class=\"close pointer color-fff absolute top-right\" (click)=\"closeModal($event, i);\" style=\"top: -8px;right: -8px;\">&times;</div>\n                  </div>\n                  <div class=\"\">\n                    <table class=\"ui celled table\" style=\"font-size: 10px;\">\n                      <thead>\n                        <tr>\n                          <th *ngIf=\"section == 'tactics'\" class=\"table-checkbox\"></th>\n                          <th *ngFor=\"let heading of headings\">\n                            <h5>{{heading | removeUnderscore}}</h5>\n                          </th>\n                        </tr>\n                      </thead>\n                      <tbody>\n                        <tr *ngFor=\"let item1 of insightTableData; let i=index;\">\n\n                          <td class=\"table-checkbox\" *ngIf=\"section == 'tactics'\"><sui-checkbox style=\"top: 5px;\" [(ngModel)]=\"selectedAccounts[item1['Account Id']]\"></sui-checkbox></td>\n\n                          <td *ngFor=\"let heading of headings\" >\n                            <span>{{item1[heading]}}</span>\n                          </td>\n                        </tr>\n\n                      </tbody>\n                    </table>\n\n                  </div>\n\n                </div>\n              </div>\n              <!-- end div for top contacts table table -->\n\n            </div>\n\n          </div>\n          <!-----------------------end div for detail product list---------------------------------->\n\n        </div>\n        <!-----------------------end div for detail recommendation list---------------------------------->\n      </div>\n      <!-- <div class=\"ui button headCustomBtn pull-right back-button\" (click)=\"expandInsight()\" *ngIf=\"headings.length && !showTactic\">Expand</div> -->\n\n\n      <!-- start div for tactics -->\n      <div class=\"ui segment in segment-mt relative segment-min-ht\" [ngClass]=\"{loading: showTacticLoader}\" style=\"z-index: 1;\" *ngIf=\"showTactic && headings.length\">\n\n        <div id=\"slideClick\" class=\" thumbnailShow h-100\">\n          <div class=\"card-header head-common-padd\" style=\"padding-bottom: 10px;\">\n            <span>Tactic Success Rate</span>\n          </div>\n          <div class=\"ui\" style=\"overflow: auto;max-height: 400px;\">\n            <div *ngFor=\"let item of headings; let pointIndex=index\" style=\"width: 100%; overflow: hidden;\">\n              <div style=\"width: 25%; float: left;font-size: 12px;text-align: right;padding-right: 10px;font-weight: 600;\">{{item}}</div>\n              <sui-progress [value]=\"tacticsData[item]['touched_percent']\" [maximum]=\"100\" style=\"width: 70%; float: left;opacity: 1;margin: 0 0 10px !important;\" class=\"tactic-bar\" [ngClass] = \"(tacticsData[item]['touched_percent'] > 1) ? 'active blue' : 'inactive'\">\n                {{getRoundValue(tacticsData[item]['reached_percent'])}}\n              </sui-progress>\n            </div>\n\n            <!-----------------------------legends start------------------------>\n            <div class=\"ui tiny horizontal list\" style=\"float: right;margin-top: 0px;margin-right: 40px;\">\n\n              <div class=\"item\">\n                <div class=\"content\">\n                  <div class=\"legend-label\">\n                    <div class=\"account-touched-legend\"></div>\n                    Accounts Touched\n                  </div>\n                </div>\n              </div>\n\n              <div class=\"item\">\n                <div class=\"content\">\n                  <div class=\"legend-label\">\n                    <div class=\"account-reached-legend\"></div>\n                    Accounts Reached (left to touch)\n                  </div>\n                </div>\n              </div>\n\n            </div>\n            <!-----------------------------legends end------------------------>\n\n          </div>\n\n        </div>\n      </div>\n      <!-- end div for tactics -->\n\n    </div>\n    <!-----------------------------end div for chart section--------------------------------------->\n\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -1251,10 +1251,9 @@ var CampaignAnalyzerComponent = /** @class */ (function () {
         this.selectedFilters = {};
         this.marketingData = {};
         this.showMarketingLoader = false;
-        this.recordOffset = 0;
         this.selectedSectionObj = {};
         this.insights = [];
-        this.showInsightTable = false;
+        this.showInsightTable = [];
         this.tableHeader = "Insight Details";
         this.headings = [];
         this.insightTableData = [];
@@ -1267,6 +1266,22 @@ var CampaignAnalyzerComponent = /** @class */ (function () {
         this.tacticsData = [];
         this.activePercentage = {};
         this.stepCount = 1;
+        /*pagination variables*/
+        this.paginationArray = [];
+        this.pageNumber = 1;
+        this.disableNextArrow = false;
+        this.disablePrevArrow = false;
+        this.recordCount = 0;
+        this.recordOffset = 0;
+        this.recordLimit = 5;
+        this.showNumbers = 4;
+        this.checkPaginationFlag = "";
+        this.activeClassForPagination = "item active";
+        this.classForPagination = "item";
+        this.showTableLoader = false;
+        /*variable for checkbox*/
+        this.selectedAccounts = {};
+        this.paginationSection = "";
     }
     CampaignAnalyzerComponent.prototype.ngOnInit = function () {
         this.starpath = 'assets/images/star-icon.png';
@@ -1293,7 +1308,7 @@ var CampaignAnalyzerComponent = /** @class */ (function () {
     //when filter value changed
     CampaignAnalyzerComponent.prototype.changedMainValue = function (value, filterValue, i, parentIndex) {
         this.disableNext = false;
-        this.showInsightTable = false;
+        // this.showInsightTable = false;
         if (this.section != "campaigns") {
             this.filterValueList[i] = value;
             this.setFilterValues();
@@ -1419,12 +1434,33 @@ var CampaignAnalyzerComponent = /** @class */ (function () {
         this.emptyData();
         this.getData();
     };
-    CampaignAnalyzerComponent.prototype.expandInsight = function () {
-        this.showInsightTable = true;
+    CampaignAnalyzerComponent.prototype.expandInsight = function (item, index) {
+        var _this = this;
+        // console.log("jjjjjjjjjjjjjjjjjjjjjjj", item)
+        this.insightTableData = Object.assign([], item.table_view);
+        this.headings = Object.assign([], Object.keys(this.insightTableData[0]));
+        this.pageNumber = 1;
+        this.paginationSection = item.pagination_data.pagination_section;
+        //set array for campaign selected
+        this.insightTableData.forEach(function (element) {
+            _this.selectedAccounts[element['Account Id']] = false;
+        });
+        this.recordCount = item.pagination_data.total;
+        this.recordLimit = item.pagination_data.limit;
+        this.createPagination();
+        this.showInsightTable.forEach(function (element, i) {
+            if (i == index) {
+                _this.showInsightTable[i] = true;
+            }
+            else {
+                _this.showInsightTable[i] = false;
+            }
+        });
     };
     //close the expanded insight table
-    CampaignAnalyzerComponent.prototype.closeModal = function () {
-        this.showInsightTable = false;
+    CampaignAnalyzerComponent.prototype.closeModal = function (e, i) {
+        // this.showInsightTable = false;
+        this.showInsightTable[i] = false;
     };
     CampaignAnalyzerComponent.prototype.setSelectedFilters = function () {
         var _this = this;
@@ -1479,15 +1515,21 @@ var CampaignAnalyzerComponent = /** @class */ (function () {
             if (_this.marketingData && _this.marketingData.marketing_view_data && _this.marketingData.marketing_view_data.analyzer_view && _this.marketingData.marketing_view_data.analyzer_view.insights) {
                 _this.showInsights = true;
                 _this.insights = Object.assign([], _this.marketingData.marketing_view_data.analyzer_view.insights);
+                _this.insights.forEach(function (element, i) {
+                    _this.showInsightTable[i] = false;
+                });
             }
             //data for insights table
-            if (!_this.common.isEmpty(_this.marketingData) && !_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.analyzer_view) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.analyzer_view.analyzer_data)) {
-                _this.headings = Object.keys(_this.marketingData.marketing_view_data.analyzer_view.analyzer_data[0]);
-                _this.insightTableData = _this.marketingData.marketing_view_data.analyzer_view.analyzer_data;
-            }
-            else {
-                _this.insightTableData = [];
-            }
+            // if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view.analyzer_data)){
+            //   this.headings = Object.keys(this.marketingData.marketing_view_data.analyzer_view.analyzer_data[0]);
+            //   this.insightTableData = this.marketingData.marketing_view_data.analyzer_view.analyzer_data;
+            // } else {
+            //   this.insightTableData = [];
+            // }
+            //set array for campaign selected
+            // this.insightTableData.forEach((element) => {
+            //   this.selectedAccounts[element['Account Id']] = false;
+            // })
             //get account ids
             if (!_this.common.isEmpty(_this.marketingData) && !_this.common.isEmpty(_this.marketingData.marketing_view_data) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.analyzer_view) && !_this.common.isEmpty(_this.marketingData.marketing_view_data.analyzer_view.analyzer_search_criteria)) {
                 _this.analyzerCriteria = _this.marketingData.marketing_view_data.analyzer_view.analyzer_search_criteria;
@@ -1506,6 +1548,12 @@ var CampaignAnalyzerComponent = /** @class */ (function () {
             else {
                 _this.showTactic = false;
             }
+            //data for pagination
+            // if(this.marketingData && this.marketingData.marketing_view_data && this.marketingData.marketing_view_data.analyzer_view && this.marketingData.marketing_view_data.analyzer_view.analyzer_data_pagination){
+            //   this.recordCount = this.marketingData.marketing_view_data.analyzer_view.analyzer_data_pagination.total;
+            //   this.recordLimit = this.marketingData.marketing_view_data.analyzer_view.analyzer_data_pagination.limit;
+            //   this.createPagination();
+            // }
         });
     };
     //create filters
@@ -1562,13 +1610,31 @@ var CampaignAnalyzerComponent = /** @class */ (function () {
         sendData['step'] = 1;
         sendData['flow_key'] = "campaign_builder";
         sendData['flow_key_from'] = "campaign_analyzer";
+        sendData['offset'] = this.recordOffset;
         // sendData['accounts_ids'] = this.accountIds;
         // this.marketingService.sendAnalyzerRequest(sendData, false);
         if (this.analyzerCriteria['section'] == 'campaigns') {
             localStorage.setItem('step_count', '1');
         }
+        //send selected campaign names
+        var selectedCampigns = [];
+        for (var key in this.selectedAccounts) {
+            if (this.selectedAccounts[key]) {
+                // selectedCampigns.push(key);
+                //find index of account Id with value in insightTableData
+                var index = this.insightTableData.map(function (o) { return o['Account Id']; }).indexOf(key);
+                var campaign_names = Object.assign([], this.insightTableData[index]['Campaign']);
+                //push campaign names to send
+                if (!this.common.isEmpty(campaign_names)) {
+                    campaign_names.forEach(function (e) {
+                        selectedCampigns.push(e);
+                    });
+                }
+            }
+        }
         localStorage.setItem('flow_key_from', 'campaign_analyzer');
         localStorage.setItem('analyzerCriteria', JSON.stringify(this.analyzerCriteria));
+        localStorage.setItem('campaign_names', JSON.stringify(selectedCampigns));
         this.router.navigate(['/campaign-builder']);
     };
     //click on back button
@@ -1578,7 +1644,7 @@ var CampaignAnalyzerComponent = /** @class */ (function () {
     };
     CampaignAnalyzerComponent.prototype.emptyData = function () {
         this.showInsights = false;
-        this.showInsightTable = false;
+        // this.showInsightTable = false;
         this.disableNext = true;
         this.filterSection = [];
         this.filterList = [];
@@ -1587,6 +1653,142 @@ var CampaignAnalyzerComponent = /** @class */ (function () {
         this.filterValueList = [];
         this.selectedFilters = {};
         this.selectedButtons = {};
+    };
+    //pagination
+    CampaignAnalyzerComponent.prototype.resetPagination = function () {
+        this.recordOffset = 0;
+        this.pageNumber = 1;
+        this.paginationArray = [];
+    };
+    CampaignAnalyzerComponent.prototype.createPagination = function () {
+        var last_item = this.setPaginationSpan();
+        this.paginationArray = [];
+        if (this.recordCount) {
+            var j = last_item;
+            for (var i = 0; ((i < Math.ceil(this.recordCount / this.recordLimit)) && j <= Math.ceil(this.recordCount / this.recordLimit)); i++) {
+                if (i == 0 || (i % this.showNumbers != 0)) {
+                    var obj = { "name": j };
+                    if (j == this.pageNumber && (this.checkPaginationFlag == "" || this.checkPaginationFlag == "next")) {
+                        obj['class'] = this.activeClassForPagination;
+                    }
+                    else {
+                        obj['class'] = this.classForPagination;
+                    }
+                    this.paginationArray.push(obj);
+                    j++;
+                }
+                else {
+                    break;
+                }
+            }
+            //add active for last page when click on prev button
+            if (this.checkPaginationFlag == "prev") {
+                this.paginationArray[this.paginationArray.length - 1].class = this.activeClassForPagination;
+            }
+            //disable next arrow key
+            if (j > Math.ceil(this.recordCount / this.recordLimit)) {
+                this.disableNextArrow = true;
+            }
+            else {
+                this.disableNextArrow = false;
+            }
+            //disable previous arrow key
+            if (j <= (this.showNumbers + 1)) {
+                this.disablePrevArrow = true;
+            }
+            else {
+                this.disablePrevArrow = false;
+            }
+        }
+        this.checkPaginationFlag = "";
+    };
+    CampaignAnalyzerComponent.prototype.setPaginationSpan = function () {
+        var last_item = 1;
+        if (this.checkPaginationFlag != "prev" && this.checkPaginationFlag != "next") {
+            return this.paginationArray[0] ? this.paginationArray[0].name : 1;
+        }
+        if (!this.common.isEmpty(this.paginationArray)) {
+            if (this.checkPaginationFlag == "next") {
+                last_item = this.paginationArray[this.paginationArray.length - 1].name + 1;
+            }
+            else {
+                last_item = this.paginationArray[0].name;
+                if (last_item > this.showNumbers) {
+                    last_item = last_item - this.showNumbers;
+                }
+                else {
+                }
+            }
+        }
+        return last_item;
+    };
+    //set previous next
+    CampaignAnalyzerComponent.prototype.setPagination = function (flag) {
+        this.showTableLoader = true;
+        this.checkPaginationFlag = flag;
+        this.pageNumber = this.setPaginationSpan();
+        if (flag == "prev") {
+            this.recordOffset = (this.paginationArray[0].name - 2);
+        }
+        else {
+            this.recordOffset = (this.pageNumber == 1) ? 0 : (this.pageNumber - 1);
+        }
+        this.getInsightsData();
+    };
+    CampaignAnalyzerComponent.prototype.getInsightsData = function () {
+        var _this = this;
+        var newSelectedFilters = Object.assign(this.selectedFilters, this.selectedButtons);
+        var sendData = {};
+        sendData['filters'] = newSelectedFilters;
+        sendData['section'] = this.section;
+        sendData['offset'] = this.recordOffset;
+        sendData['pagination_section'] = this.paginationSection;
+        this.marketingService.sendAnalyzerRequest(sendData);
+        if (this.getTableDataSubscription) {
+            this.getTableDataSubscription.unsubscribe();
+        }
+        this.getTableDataSubscription = this.marketingService.getTableData().subscribe(function (msg) {
+            console.log("amanyzerrrrrrrrrrr", msg);
+            _this.showTableLoader = false;
+            //data for insights table
+            if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.marketing_view_data) && !_this.common.isEmpty(msg.marketing_view_data.analyzer_view) && !_this.common.isEmpty(msg.marketing_view_data.analyzer_view.insights)) {
+                // this.headings = Object.keys(msg.marketing_view_data.analyzer_view.analyzer_data[0]);
+                // this.insightTableData = msg.marketing_view_data.analyzer_view.analyzer_data;
+                // console.log("gggggggggggggg", msg.marketing_view_data.analyzer_view.insights[0])
+                if (!_this.common.isEmpty(msg.marketing_view_data.analyzer_view.insights[0].table_view)) {
+                    _this.insightTableData = Object.assign([], msg.marketing_view_data.analyzer_view.insights[0].table_view);
+                    _this.headings = Object.assign([], Object.keys(_this.insightTableData[0]));
+                }
+                // this.insightTableData = Object.assign([], msg.marketing_view_data.analyzer_view.insights.table_view);
+                // this.headings = Object.assign([], Object.keys(this.insightTableData[0]));
+            }
+            else {
+                _this.headings = [];
+                _this.insightTableData = [];
+            }
+        });
+    };
+    //change page number
+    CampaignAnalyzerComponent.prototype.changePage = function (item, index) {
+        console.log("kkkkkkkkkkkkkkkkkkkk");
+        this.showTableLoader = true;
+        index = parseInt(index);
+        if (!this.common.isEmpty(this.paginationArray)) {
+            for (var i = 0; i < this.paginationArray.length; i++) {
+                if (i == index) {
+                    this.paginationArray[i]['class'] = this.activeClassForPagination;
+                }
+                else {
+                    this.paginationArray[i]['class'] = this.classForPagination;
+                }
+            }
+        }
+        this.pageNumber = item.name;
+        this.recordOffset = (this.pageNumber == 1) ? 0 : this.pageNumber - 1;
+        this.getInsightsData();
+    };
+    CampaignAnalyzerComponent.prototype.getRoundValue = function (val) {
+        return Math.round(val) + "%";
     };
     CampaignAnalyzerComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({

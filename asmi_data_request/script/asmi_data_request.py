@@ -60,8 +60,10 @@ class AsmiDataRequest(IO_Operation):
             for each_record in filter(lambda x : x["task_status"] not in ["FileValidated","Terminated"] and x["socket_id"] not in ["client_coverage_v1"],mongo_data["mongo_data"]):
                 each_record["asmi_report_path"] = each_record["asmi_report_path"].replace("web/","")  if each_record["asmi_report_path"] else ""
                 each_record["uploaded_sheet_path"] = each_record["uploaded_sheet_path"].replace("web/","") if each_record["uploaded_sheet_path"] else ""
+                if each_record.get("client_coverage_v2",{}):
+                    each_record["build_campaign"] = each_record["client_coverage_v2"].get("build_campaign", False)
                 each_record = dict(filter(lambda (key,value): key in ["user_id","unique_id","user_email","recipient_email","username","date","uploaded_sheet_path",
-                    "asmi_report_path","status","task_status","uploaded_sheet_name","asmi_report_name"
+                    "asmi_report_path","status","task_status","uploaded_sheet_name","asmi_report_name","build_campaign"
                 ],each_record.items()))
 
                 #TEMP##
@@ -80,30 +82,8 @@ class AsmiDataRequest(IO_Operation):
 
     def setRecipientGenerateReport(self,instant,diary):
         try:
-            if instant.get("build_campaign", False):
-                ### Call To Campaign builder ###########
-                data_to_campaign_builder = {
-                    "unique_id" : instant["unique_id"],
-                    "build_campaign_account_enrichment" : True,
-                    "collection_name" : "asmi_user_request_collection",
-                    "uId" : instant["socket_id"],
-                    "userId" : instant["user_id"],
-                    "email" : instant["email"],
-                    "username" : instant["username"],
-                    "accounts_view": [],
-                    "filters": {},
-                    "offset": 0,
-                    "asmi_campaign_id": "",
-                    "section": "accounts",
-                    "step": 0,
-                    "flow_key": "campaign_builder"
-                 }
-                self.gm_client.submit_job('campaign_builder_call',json.dumps(data_to_campaign_builder),background= True)
-                print "CALL REDIRECTED TO CAMPAIGN BUILDER"
-            else:
-                #### Call To Generate report ###########
-                self.gm_client.submit_job('asmi_data_request_set_recipient',json.dumps({'instant':instant,'diary':diary}),background= True)
-                print "CALL FORWARDED TO SET RECIPIENT GENERATE REPORT"
+            self.gm_client.submit_job('asmi_data_request_set_recipient',json.dumps({'instant':instant,'diary':diary}),background= True)
+            print "CALL FORWARDED TO SET RECIPIENT GENERATE REPORT"
         except Exception as ex:
             self.log_traceback(ex)
 

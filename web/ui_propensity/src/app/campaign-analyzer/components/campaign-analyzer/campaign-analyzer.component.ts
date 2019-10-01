@@ -25,18 +25,18 @@ export class CampaignAnalyzerComponent implements OnInit {
   selectedFilters = {};
   marketingData = <any>{};
   showMarketingLoader = false;
-  recordOffset = 0;
 
   selectedSectionObj = {};
   insights = [];
   starpath: any;
-  showInsightTable = false;
+  showInsightTable = [];
   tableHeader = "Insight Details";
   headings = [];
   insightTableData = [];
   selectedButtons: any={};
 
   getAnalyzerSubscription : Subscription;
+  getTableDataSubscription : Subscription;
   showClearFilter = false;
   showInsights = false;
   analyzerCriteria = {};
@@ -47,6 +47,24 @@ export class CampaignAnalyzerComponent implements OnInit {
   activePercentage = {};
 
   stepCount = 1;
+
+  /*pagination variables*/
+  paginationArray = [];
+  pageNumber = 1;
+  disableNextArrow = false;
+  disablePrevArrow = false;
+  recordCount = 0;
+  recordOffset = 0;
+  recordLimit = 5;
+  showNumbers = 4;
+  checkPaginationFlag: String = "";
+  activeClassForPagination = "item active";
+  classForPagination = "item";
+  showTableLoader = false;
+
+  /*variable for checkbox*/
+  selectedAccounts = {};
+  paginationSection = "";
 
   constructor(public common : CommonServiceService, private marketingService: MarketingService, private router: Router) { }
 
@@ -77,7 +95,7 @@ export class CampaignAnalyzerComponent implements OnInit {
   //when filter value changed
   changedMainValue(value, filterValue, i, parentIndex) {
     this.disableNext = false;
-    this.showInsightTable = false;
+    // this.showInsightTable = false;
 
     if(this.section != "campaigns"){
 
@@ -207,13 +225,37 @@ export class CampaignAnalyzerComponent implements OnInit {
     this.getData();
   }
 
-  expandInsight(){
-    this.showInsightTable = true;
+  expandInsight(item, index){
+    // console.log("jjjjjjjjjjjjjjjjjjjjjjj", item)
+    this.insightTableData = Object.assign([], item.table_view);
+    this.headings =  Object.assign([],Object.keys(this.insightTableData[0]));
+    this.pageNumber = 1;
+
+    this.paginationSection = item.pagination_data.pagination_section;
+
+    //set array for campaign selected
+    this.insightTableData.forEach((element) => {
+      this.selectedAccounts[element['Account Id']] = false;
+    });
+
+    this.recordCount = item.pagination_data.total;
+    this.recordLimit = item.pagination_data.limit;
+    this.createPagination();
+
+    this.showInsightTable.forEach((element, i) => {
+      if(i == index){
+        this.showInsightTable[i] = true;
+      } else {
+        this.showInsightTable[i] = false;
+      }
+    })
+
   }
 
   //close the expanded insight table
-  closeModal(){
-    this.showInsightTable = false;
+  closeModal(e, i){
+    // this.showInsightTable = false;
+    this.showInsightTable[i] = false;
   }
 
   setSelectedFilters(){
@@ -282,15 +324,25 @@ export class CampaignAnalyzerComponent implements OnInit {
         if(this.marketingData && this.marketingData.marketing_view_data && this.marketingData.marketing_view_data.analyzer_view && this.marketingData.marketing_view_data.analyzer_view.insights){
           this.showInsights = true;
           this.insights = Object.assign([], this.marketingData.marketing_view_data.analyzer_view.insights);
+
+          this.insights.forEach((element, i)=>{
+            this.showInsightTable[i] = false;
+          });
+
         }
 
         //data for insights table
-        if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view.analyzer_data)){
-          this.headings = Object.keys(this.marketingData.marketing_view_data.analyzer_view.analyzer_data[0]);
-          this.insightTableData = this.marketingData.marketing_view_data.analyzer_view.analyzer_data;
-        } else {
-          this.insightTableData = [];
-        }
+        // if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view.analyzer_data)){
+        //   this.headings = Object.keys(this.marketingData.marketing_view_data.analyzer_view.analyzer_data[0]);
+        //   this.insightTableData = this.marketingData.marketing_view_data.analyzer_view.analyzer_data;
+        // } else {
+        //   this.insightTableData = [];
+        // }
+
+        //set array for campaign selected
+        // this.insightTableData.forEach((element) => {
+        //   this.selectedAccounts[element['Account Id']] = false;
+        // })
 
         //get account ids
         if(!this.common.isEmpty(this.marketingData) && !this.common.isEmpty(this.marketingData.marketing_view_data) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view) && !this.common.isEmpty(this.marketingData.marketing_view_data.analyzer_view.analyzer_search_criteria)){
@@ -311,6 +363,13 @@ export class CampaignAnalyzerComponent implements OnInit {
         } else {
           this.showTactic = false;
         }
+
+        //data for pagination
+        // if(this.marketingData && this.marketingData.marketing_view_data && this.marketingData.marketing_view_data.analyzer_view && this.marketingData.marketing_view_data.analyzer_view.analyzer_data_pagination){
+        //   this.recordCount = this.marketingData.marketing_view_data.analyzer_view.analyzer_data_pagination.total;
+        //   this.recordLimit = this.marketingData.marketing_view_data.analyzer_view.analyzer_data_pagination.limit;
+        //   this.createPagination();
+        // }
     });
   }
 
@@ -377,6 +436,7 @@ export class CampaignAnalyzerComponent implements OnInit {
     sendData['step'] = 1;
     sendData['flow_key'] = "campaign_builder";
     sendData['flow_key_from'] = "campaign_analyzer";
+    sendData['offset'] = this.recordOffset;
     // sendData['accounts_ids'] = this.accountIds;
 
     // this.marketingService.sendAnalyzerRequest(sendData, false);
@@ -384,8 +444,30 @@ export class CampaignAnalyzerComponent implements OnInit {
       localStorage.setItem('step_count', '1');
     }
 
+    //send selected campaign names
+    let selectedCampigns = [];
+    for(let key in this.selectedAccounts){
+      if(this.selectedAccounts[key]){
+        // selectedCampigns.push(key);
+
+        //find index of account Id with value in insightTableData
+        let index = this.insightTableData.map(function(o) { return o['Account Id']; }).indexOf(key);
+        let campaign_names = Object.assign([], this.insightTableData[index]['Campaign'])
+
+        //push campaign names to send
+        if(!this.common.isEmpty(campaign_names)){
+          campaign_names.forEach((e)=>{
+            selectedCampigns.push(e);
+          });
+        }
+
+      }
+    }
+
+
     localStorage.setItem('flow_key_from', 'campaign_analyzer');
     localStorage.setItem('analyzerCriteria', JSON.stringify(this.analyzerCriteria));
+    localStorage.setItem('campaign_names', JSON.stringify(selectedCampigns));
     this.router.navigate(['/campaign-builder']);
   }
 
@@ -397,7 +479,7 @@ export class CampaignAnalyzerComponent implements OnInit {
 
   emptyData(){
     this.showInsights = false;
-    this.showInsightTable = false;
+    // this.showInsightTable = false;
     this.disableNext = true;
     this.filterSection = [];
     this.filterList = [];
@@ -407,4 +489,162 @@ export class CampaignAnalyzerComponent implements OnInit {
     this.selectedFilters = {};
     this.selectedButtons = {};
   }
+
+  //pagination
+  resetPagination(){
+    this.recordOffset = 0;
+    this.pageNumber = 1;
+    this.paginationArray = [];
+  }
+
+  createPagination(){
+    let last_item = this.setPaginationSpan();
+    this.paginationArray = [];
+
+    if(this.recordCount){
+      let j=last_item;
+      for(let i=0; ((i< Math.ceil(this.recordCount/this.recordLimit)) && j <= Math.ceil(this.recordCount/this.recordLimit)); i++){
+        if(i == 0 || (i% this.showNumbers != 0) ){
+          let obj = {"name": j};
+          if(j == this.pageNumber && (this.checkPaginationFlag == "" || this.checkPaginationFlag == "next")){
+            obj['class'] = this.activeClassForPagination;
+          } else {
+            obj['class'] = this.classForPagination;
+          }
+
+          this.paginationArray.push(obj);
+          j++;
+        } else {
+          break;
+        }
+
+      }
+
+      //add active for last page when click on prev button
+      if(this.checkPaginationFlag == "prev"){
+        this.paginationArray[this.paginationArray.length - 1].class = this.activeClassForPagination;
+      }
+
+      //disable next arrow key
+      if(j > Math.ceil(this.recordCount/this.recordLimit)){
+        this.disableNextArrow = true;
+      } else {
+        this.disableNextArrow = false;
+      }
+
+      //disable previous arrow key
+      if(j <= (this.showNumbers + 1)){
+        this.disablePrevArrow = true;
+      } else {
+        this.disablePrevArrow = false;
+      }
+    }
+    this.checkPaginationFlag = "";
+  }
+
+  setPaginationSpan(){
+
+    let last_item = 1;
+    if(this.checkPaginationFlag != "prev" && this.checkPaginationFlag != "next"){
+      return this.paginationArray[0] ? this.paginationArray[0].name : 1;
+    }
+
+    if(!this.common.isEmpty(this.paginationArray)){
+      if(this.checkPaginationFlag == "next"){
+        last_item = this.paginationArray[this.paginationArray.length - 1].name + 1;
+
+      } else{
+        last_item = this.paginationArray[0].name;
+
+        if(last_item > this.showNumbers){
+           last_item = last_item - this.showNumbers;
+        } else {
+
+        }
+      }
+    }
+    return last_item;
+  }
+
+  //set previous next
+  setPagination(flag){
+    this.showTableLoader = true;
+    this.checkPaginationFlag = flag;
+    this.pageNumber = this.setPaginationSpan();
+
+    if(flag == "prev"){
+      this.recordOffset = (this.paginationArray[0].name - 2);
+    } else {
+      this.recordOffset = (this.pageNumber == 1) ? 0 : (this.pageNumber -1 );
+    }
+    this.getInsightsData();
+  }
+
+  getInsightsData(){
+    let newSelectedFilters = Object.assign(this.selectedFilters, this.selectedButtons);
+
+    let sendData = {};
+
+    sendData['filters'] = newSelectedFilters;
+    sendData['section'] = this.section;
+    sendData['offset'] = this.recordOffset;
+    sendData['pagination_section'] = this.paginationSection;
+
+    this.marketingService.sendAnalyzerRequest(sendData);
+
+    if(this.getTableDataSubscription){
+      this.getTableDataSubscription.unsubscribe();
+    }
+
+    this.getTableDataSubscription = this.marketingService.getTableData().subscribe(
+      (msg: any)  => {
+        console.log("amanyzerrrrrrrrrrr", msg);
+
+        this.showTableLoader = false;
+
+        //data for insights table
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.analyzer_view) && !this.common.isEmpty(msg.marketing_view_data.analyzer_view.insights)){
+          // this.headings = Object.keys(msg.marketing_view_data.analyzer_view.analyzer_data[0]);
+          // this.insightTableData = msg.marketing_view_data.analyzer_view.analyzer_data;
+          // console.log("gggggggggggggg", msg.marketing_view_data.analyzer_view.insights[0])
+          if(!this.common.isEmpty(msg.marketing_view_data.analyzer_view.insights[0].table_view)){
+            this.insightTableData = Object.assign([], msg.marketing_view_data.analyzer_view.insights[0].table_view);
+            this.headings = Object.assign([], Object.keys(this.insightTableData[0]));
+          }
+          // this.insightTableData = Object.assign([], msg.marketing_view_data.analyzer_view.insights.table_view);
+          // this.headings = Object.assign([], Object.keys(this.insightTableData[0]));
+        } else {
+          this.headings = [];
+          this.insightTableData = [];
+        }
+
+    });
+  }
+
+  //change page number
+  changePage(item,index){
+    console.log("kkkkkkkkkkkkkkkkkkkk")
+    this.showTableLoader = true;
+
+    index=parseInt(index);
+    if(!this.common.isEmpty(this.paginationArray)){
+      for(let i=0; i< this.paginationArray.length; i++){
+        if(i == index){
+          this.paginationArray[i]['class'] = this.activeClassForPagination;
+        } else {
+          this.paginationArray[i]['class'] = this.classForPagination;
+        }
+      }
+    }
+
+    this.pageNumber = item.name;
+
+    this.recordOffset = (this.pageNumber == 1) ? 0 : this.pageNumber -1;
+    this.getInsightsData();
+  }
+
+  getRoundValue(val){
+    return Math.round(val)+"%";
+  }
+
 }

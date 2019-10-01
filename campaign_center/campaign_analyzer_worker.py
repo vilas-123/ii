@@ -24,7 +24,7 @@ class CampaignAnalyzer(object):
             account["Manager"].sort(reverse = True)
             updated_details["Account Id"] = account["AccountId"]
             if 'Campaign' in account : updated_details["Campaign Name"] = account["Campaign"]
-            if 'Name' in account : updated_details["Account Name"] = account["Name"]
+            if "Account Name" not in account and 'Name' in account : updated_details["Account Name"] = account["Name"]
             updated_details["Account Manager"] =  account["Manager"][0].split(" || ")[1] if account["Manager"] else ""
         except Exception as e:
            self.logger.error("Error in updateManager: {0}\n{1}".format(traceback.format_exc(),e))
@@ -61,10 +61,10 @@ class CampaignAnalyzer(object):
             if accountIds:
                 sfaccounts_data = list(self.campaign_builder_obj.sfaccounts_collection.aggregate([{'$match':{'Id':{'$exists':True,'$in':accountIds}}},{'$project': {'_id':0,'Id':1,"Name":{ '$ifNull': ['$Name','']}}},],allowDiskUse=True))
                 sfaccounts_data = {each["Id"]:each['Name'] for each in sfaccounts_data if each["Id"]}
-                for each in final_result: each['Name'] = sfaccounts_data.get(each['Account Id'])
+                for each in final_result: each['Account Name'] = sfaccounts_data.get(each['Account Id'])
         except Exception as e:
             self.logger.error("Error in getCampaigns: {0}\n{1}".format(traceback.format_exc(),e))
-
+        
         return accountIds,final_result,analyzer_search_criteria
         
     def getTactics(self,filter_value,section):
@@ -130,16 +130,16 @@ class CampaignAnalyzer(object):
         final_data=[]
         try:
             order = ['Account Id','Account Name','Account Manager','Total Mrc', 'Opportunity','Engagement Effectiveness', 'Campaign Name']
-            final_data = [OrderedDict([(k,v if k != 'Opportunity' else ', '.join([e['opportunity_name'] for e in v if e.get('opportunity_tag','')])) for k,v in each.items() if k in order]) for each in data]           
+            final_data = [OrderedDict([(k,v if k != 'Opportunity' else ', '.join([e['opportunity_name'] for e in v if e.get('opportunity_name','')])) for k,v in each.items() if k in order]) for each in data]           
         except Exception as e:
             self.logger.error("Error in formatFinalData: {0}\n{1}".format(traceback.format_exc(),e))
         return final_data
     
     def getInsightsStatements(self,final_result,section='',total=0,filter_value='') :
-        insights = {'values':[],'heading':'','table_view':[],'pagination_data':{}}
+        insights = {'values':[],'heading':'','table_view':[],'pagination_data':{},'select_campaign':False}
         try:
             if section in ['campaigns','tactics']:
-                insights['values'] = [each['Name'] for each in final_result]
+                insights['values'] = [each.get('Name',each.get('Account Name','')) for each in final_result]
                 count=len(insights['values'])
                 insights['heading'] = "Top {count} Accounts ".format(count=count) if count >1  else "Top Account "
                 if section == 'tactics':insights['heading'] = insights['heading'] + "based on Engagement Effectiveness (Touched to Reached Ratio)"
@@ -153,10 +153,11 @@ class CampaignAnalyzer(object):
                 final_result.reverse()
                 insights['values'] = [each[0] for each in (final_result if len(final_result)<2 else final_result[:2])]
                 count = len(insights['values'])
-                insights['heading']= "Top {count} ".format(count=count) if count >1 else "Top "
+                # insights['heading']= "Top {count} ".format(count=count) if count >1 else "Top "
+                insights['heading']= "Top "
                 if section == 'products' :insights['heading'] = insights['heading'] + ("Products" if count >1 else "Product")
                 if section == 'designation' :
-                    insights['heading'] = insights['heading'] + "{desig} that respond positively.".format(desig='Designations' if count >1 else 'Designation')
+                    insights['heading'] = insights['heading'] + "{desig} that responded positively".format(desig='Designations' if count >1 else 'Designation')
         except Exception as e:
             self.logger.error("Error in getInsightsStatements: {0}\n{1}".format(traceback.format_exc(),e))
             
@@ -234,7 +235,9 @@ class CampaignAnalyzer(object):
                     accountIds, final_result, dataToSend['analyzer_search_criteria'], products = self.getTactics(campaign_fillter,section)
                     if final_result:
                         insight = self.getInsightsStatements(final_result if len(final_result)<5 else final_result[:5],section,len(final_result),filter_value)
-                        if insight: dataToSend['insights'].append(insight)
+                        if insight:
+                            insight['select_campaign'] = True
+                            dataToSend['insights'].append(insight)
                         
                     other_insight,other_data = self.getOtherInsights(campaign_fillter,section,other_section)
                     if other_insight :dataToSend['insights'].append(other_insight)
@@ -248,7 +251,6 @@ class CampaignAnalyzer(object):
             
         except Exception as e:
             self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
-        print json.dumps(dataToSend['insights'])
         return  dataToSend
     
     def getRedisData(self,offset,pagination_section,redis_key) :

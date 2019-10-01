@@ -463,8 +463,7 @@ export class CampaignAnalyzerComponent implements OnInit {
 
         //find index of account Id with value in insightTableData
         let index = this.insightTableData.map(function(o) { return o['Account Id']; }).indexOf(key);
-        let campaign_names = Object.assign([], this.insightTableData[index]['Campaign'])
-
+        let campaign_names = Object.assign([], this.insightTableData[index]['Campaign Name'])
         //push campaign names to send
         if(!this.common.isEmpty(campaign_names)){
           campaign_names.forEach((e)=>{
@@ -474,6 +473,7 @@ export class CampaignAnalyzerComponent implements OnInit {
 
       }
     }
+
     return arr;
   }
 

@@ -598,14 +598,14 @@ class CampaignBuilder(object):
 
             identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
             self.logger.info("Campaign identifier: {}".format(identifier_dict))
-            
-            if json_data.get('build_campaign_account_enrichment',False): json_data['accounts_from_flow'] = self.getAccountEnrichmentData(json_data)
+            if json_data.get('build_campaign',False):
+                json_data['accounts_from_flow'] = self.getAccountEnrichmentData(json_data)
             else :
                 campaigns_identifier = {'accounts_from_flow':{'$exists':True},'flow_key':'account_enrichment','email':identifier_dict['email'],'asmi_campaign_id':identifier_dict['asmi_campaign_id']}
                 mongo_doc = self.campaigns_metadata.find_one(campaigns_identifier)
-                if mongo_doc:json_data['accounts_from_flow'] = mongo_doc.get("accounts_from_flow",[])
+                if mongo_doc:
+                    json_data['accounts_from_flow'] = mongo_doc.get("accounts_from_flow",[])
             if 'accounts_from_flow' in  json_data: json_data['flow_key_from'] = 'account_enrichment'
-            print json.dumps(json_data)
             json_data = self.change_filter_keynames(json_data, True)
             json_data = self.get_stepwise_filters(json_data, section, identifier_dict)
             box_values = json_data.get("accounts_view", {})
@@ -614,7 +614,7 @@ class CampaignBuilder(object):
         except Exception as e:
             self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
         data_to_send["marketing_view_data"] = self.change_filter_keynames(marketing_view_data)
-        
+
         if json_data.get("flow_key_from","")=="campaign_analyzer" :
             data_to_send['marketing_view_data']["flow_key_from"]=json_data["flow_key_from"]
             data_to_send['marketing_view_data']["analyzer_search_criteria"] = json_data.get("analyzer_search_criteria",{})
@@ -1163,10 +1163,10 @@ class CampaignBuilder(object):
                 default_yes_no_filters = self.filter_data[section]["default_yes_no_filters"] if step == 3 else {}
                 input_filters, multiselect_filters = self.handle_filters(json_data, default_yes_no_filters)
                 match_condition = self.get_match_query(input_filters, multiselect_filters, section)
-                
+
                 if json_data.get('flow_key_from','') == 'account_enrichment':
                     match_condition['sfdc_id'] = {'$in':json_data.get('accounts_from_flow',[])}
-                    
+
                 if json_data.get('analyzer_search_criteria',{}) and json_data.get('flow_key_from','') == 'campaign_analyzer':
                     match_condition['sfdc_id'] = {'$in':self.analyzer_collection.find_one(json_data.get('analyzer_search_criteria',{})).get('accountIds',[])}
                 accounts_data["filters"] = self.update_account_filters(match_condition, step)
@@ -1194,10 +1194,10 @@ class CampaignBuilder(object):
                     "accounts": len(distinct_account_names),
                     "contacts": self.get_contacts_count(distinct_account_names)
                     }
-                
+
                 variable = {"count_dist": accounts_data["count_dist"],"flow_key":json_data.get('flow_key_from','campaign_builder')}
                 if json_data.get('flow_key_from','')=='account_enrichment': variable["accounts_from_flow"]=json_data.get('accounts_from_flow',[])
-                
+
                 self.campaigns_metadata.update(
                     identifier_dict, {
                         "$set": variable,
@@ -1220,7 +1220,7 @@ class CampaignBuilder(object):
                     accounts_data["excel_path"] = self.export_excel(json_data, accounts_list, section, identifier_dict)
         except Exception as e:
             self.logger.error("Error in get_accounts: {0}\n{1}".format(traceback.format_exc(), e))
-        
+
         return accounts_data
 
     def get_tactic_dist(self,campaign_categories,match_condition):
@@ -1570,18 +1570,16 @@ class CampaignBuilder(object):
         except Exception as e:
             self.logger.error("Error in track_campaigns: {0}\n{1}".format(traceback.format_exc(), e))
         return tracking_data
-    
+
     def getAccountEnrichmentData(self, json_data):
         coverage_account_ids = []
         socket_id = ""
         unique_id = json_data["unique_id"]
-        collection_name = json_data["collection_name"]
-        coverage_data = self.coverage_status[collection_name].find_one({"unique_id":unique_id},{"_id":0})
+        coverage_data = self.coverage_status['asmi_user_request_collection'].find_one({"unique_id":unique_id},{"_id":0})
         if coverage_data:
             socket_id = coverage_data["socket_id"]
-            sheet_data = coverage_data["converted_data"]
-            coverage_account_ids = [acc["account_id"] for acc in sheet_data]
-        # coverage_account_ids = ["00120000014C1C7AAK","0012000001Qv0KFAAZ","0012000000VdDNsAAN","0012000000OpgTwAAJ","0010O00001kX4qTQAS","0012000000BSot1AAD","0012000000bJxQpAAK","0012000000bJxPrAAK","0012000000ybWcoAAE","0012000000QtVU2AAN","0012000001Zo7VLAAZ","0012000000SJiIHAA1","0012000000GshD7AAJ","0012000000poSqOAAU","0012000001d6WvhAAE","0010O00001lq6TpQAI","0012000001ZnegQAAR","0010O00001vSQ0tQAG","0010O00001zoWQLQA2","0012000000OBne3AAD","0012000001aku0kAAA","0010O00001mcfQDQAY","0012000000Hr2MSAAZ","0010O000022r3zdQAA","0012000001dPQaiAAG","0012000000BSphpAAD","0012000000MO2JKAA1","0012000001XQEPrAAP","00120000014C1U0AAK"]
+            sheet_data = coverage_data["ASMIAccounts"] + coverage_data["SFAccounts"]
+            coverage_account_ids = [acc["SFAccounts_Id"] for acc in sheet_data]
         return coverage_account_ids
 
 if __name__ == '__main__':

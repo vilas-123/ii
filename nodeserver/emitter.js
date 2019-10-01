@@ -344,7 +344,31 @@ io.sockets.on("connection", function(socket) {
          delete marketing_view_data.sId
          io_redis.to(socket_id).emit("campaign_analyzer_data_to_ui", marketing_view_data);
      });
-
+     /*
+     * this event added to send campaign_analyzer_pagination data on platform
+     */
+     socket.on('campaign_analyzer_pagination', function(marketing_view_data){
+         console.log('campaign_analyzer_pagination')
+         var socket_id = marketing_view_data.sId
+         delete marketing_view_data.sId
+         io_redis.to(socket_id).emit("campaign_analyzer_pagination_data_to_ui", marketing_view_data);
+     });
+     /*
+     * this event added to send competition_view_dashboard data on platform
+     */
+     socket.on('competition_view_dashboard', function(competition_view_dashboard_data){
+         var socket_id = competition_view_dashboard_data.sId
+         delete competition_view_dashboard_data.sId
+         io_redis.to(socket_id).emit("competition_view_dashboard_data_to_ui", competition_view_dashboard_data);
+     });
+     /*
+     * this event added to send competition_view_dashboard_pagination data on platform
+     */
+     socket.on('competition_view_dashboard_pagination', function(competition_view_dashboard_data){
+         var socket_id = competition_view_dashboard_data.sId
+         delete competition_view_dashboard_data.sId
+         io_redis.to(socket_id).emit("twitter_view_dashboard_data_to_ui", competition_view_dashboard_data);
+     });
      /*
      * this event added for send alexa OTP on platform
      */

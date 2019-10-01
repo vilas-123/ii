@@ -30,7 +30,7 @@ class CampaignAnalyzer(object):
            self.logger.error("Error in updateManager: {0}\n{1}".format(traceback.format_exc(),e))
         return updated_details
     
-    def getCampaigns(self,filter_value,section):
+    def getCampaigns(self,filter_value,section,db_update):
         try:
             data = list(self.campaign_builder_obj.sfdeals_collection.aggregate([
                 {'$match':{'AccountId':{'$exists':True,'$ne':None},'Opportunity_Tag__c':{'$exists':True,'$ne':None}}},
@@ -57,7 +57,7 @@ class CampaignAnalyzer(object):
                 {'$sort':{'Total Mrc':-1}}
                 ],allowDiskUse=True))
             
-            accountIds,final_result,analyzer_search_criteria = self.processData(data,section,filter_value)
+            accountIds,final_result,analyzer_search_criteria = self.processData(data,section,filter_value,db_update)
             if accountIds:
                 sfaccounts_data = list(self.campaign_builder_obj.sfaccounts_collection.aggregate([{'$match':{'Id':{'$exists':True,'$in':accountIds}}},{'$project': {'_id':0,'Id':1,"Name":{ '$ifNull': ['$Name','']}}},],allowDiskUse=True))
                 sfaccounts_data = {each["Id"]:each['Name'] for each in sfaccounts_data if each["Id"]}
@@ -67,7 +67,7 @@ class CampaignAnalyzer(object):
         
         return accountIds,final_result,analyzer_search_criteria
         
-    def getTactics(self,filter_value,section):
+    def getTactics(self,filter_value,section,db_update,tatic_filter_value):
         data,accountIds,products=[],[],[]
         try:
             campaign_data = list(self.campaign_builder_obj.campaigns_reached_touched_collection.aggregate([
@@ -108,20 +108,19 @@ class CampaignAnalyzer(object):
                         if produ:products.extend(produ)
                         
         except Exception as e:
-            self.logger.error("Error in getTactics: {0}\n{1}".format(traceback.format_exc(),e))
-            
-        accountIds,data,analyzer_search_criteria = self.processData(data,section,filter_value)
+            self.logger.error("Error in getTactics: {0}\n{1}".format(traceback.format_exc(),e))  
+        accountIds,data,analyzer_search_criteria = self.processData(data,section,tatic_filter_value,db_update)
         return accountIds,data,analyzer_search_criteria,list(set(products))
     
-    def processData(self,data,section,filter_value):
+    def processData(self,data,section,filter_value,db_update):
         accountIds,final_result = [],[]
         try:
             for each in data:
-                accountIds.append(each['AccountId'])
+                accountIds.append(each.get('AccountId',each.get('Account Id','')))
                 final_result.append(self.updateManager(each))
     
             analyzer_search_criteria = {'section':section,'value':filter_value}
-            self.campaign_builder_obj.analyzer_collection.update(analyzer_search_criteria,{'$set': {'accountIds': accountIds}},upsert=True)
+            if db_update :self.campaign_builder_obj.analyzer_collection.update(analyzer_search_criteria,{'$set': {'accountIds': accountIds}},upsert=True)
         except Exception as e:
             self.logger.error("Error in processData: {0}\n{1}".format(traceback.format_exc(),e))
         return accountIds,final_result,analyzer_search_criteria
@@ -194,9 +193,9 @@ class CampaignAnalyzer(object):
         data,final_dict=[],{}
         try:            
             if section == 'tactics' :
-                _,data,_ = self.getCampaigns(filter_value,other_section)
+                _,data,_ = self.getCampaigns(filter_value,other_section,False)
                 filter_value = ''
-            if section == 'campaigns' : _,data,_, _ = self.getTactics(filter_value,other_section)
+            if section == 'campaigns' : _,data,_, _ = self.getTactics(filter_value,other_section,False,'')
             final_dict = self.getInsightsStatements(data if len(data)<5 else data[:5],other_section,len(data),filter_value) if data else {}
         except Exception as e:
             self.logger.error("Error in getOtherInsights: {0}\n{1}".format(traceback.format_exc(),e))
@@ -214,7 +213,7 @@ class CampaignAnalyzer(object):
         self.logger.info("inside section: " + section)
         try:
             if section == 'campaigns' :
-                accountIds, final_result, dataToSend['analyzer_search_criteria'] = self.getCampaigns(filter_value,section)
+                accountIds, final_result, dataToSend['analyzer_search_criteria'] = self.getCampaigns(filter_value,section,True)
                 accName = {each_acc['Id']:each_acc['Name']for each_acc in list(self.campaign_builder_obj.sfaccounts_collection.find({"Id":{'$in':accountIds}},{'_id':0,'Id':1,'Name':1}))}
                 for each in final_result:
                     each['Name'] = accName[each['Account Id']]
@@ -232,7 +231,7 @@ class CampaignAnalyzer(object):
             if section == 'tactics' :
                 campaign_fillter = self.campaign_builder_obj.campaigns_reached_touched_collection.distinct("Campaign Name",{"Tactic Type":{"$exists":True,'$in':filter_value}})
                 if campaign_fillter:
-                    accountIds, final_result, dataToSend['analyzer_search_criteria'], products = self.getTactics(campaign_fillter,section)
+                    accountIds, final_result, dataToSend['analyzer_search_criteria'], products = self.getTactics(campaign_fillter,section,True,filter_value)
                     if final_result:
                         insight = self.getInsightsStatements(final_result if len(final_result)<5 else final_result[:5],section,len(final_result),filter_value)
                         if insight:
@@ -256,7 +255,8 @@ class CampaignAnalyzer(object):
     def getRedisData(self,offset,pagination_section,redis_key) :
         redis_data = json.loads(self.redis_obj.get(redis_key).decode('utf-8')) if self.redis_obj.exists(redis_key) else []
         redis_data =  redis_data.get(pagination_section,[])
-        return {"insights":[{'pagination_data':{'pagination_section':pagination_section},'table_view':redis_data[offset] if redis_data and offset < len(redis_data)+1 else []}]}
+        total = (len(redis_data)*self.page_limit) - (self.page_limit- len(redis_data[-1])) if len(redis_data)>1 else len(redis_data[1])
+        return {"insights":[{'pagination_data':{'total':total,'limit':self.page_limit,'pagination_section':pagination_section},'table_view':redis_data[offset] if redis_data and offset < len(redis_data)+1 else []}]}
     
     def main(self, gjob, gdata):
         start_time = time.time()
@@ -327,8 +327,8 @@ class CampaignAnalyzer(object):
         if data_to_send['marketing_view_data'].get("analyzer_view",{}).get('insights',[]):
             for each in data_to_send['marketing_view_data'].get("analyzer_view",{}).get('insights',[]):
                 if each['table_view'] :each['table_view'] = self.formatFinalData(each['table_view'])
-        
-        print json.dumps(data_to_send['marketing_view_data'].get("analyzer_view",{}).get('insights',[]))        
+        print json.dumps(data_to_send['marketing_view_data'].get("analyzer_view",{}).get('analyzer_search_criteria',[]),indent=4)
+        # print json.dumps(data_to_send['marketing_view_data'].get("analyzer_view",{}).get('insights',[]))        
         socketIO.emit(socket_event, data_to_send)
         self.logger.info("Data send to ui "+ socket_event)
         self.logger.info("Total Time: " + str(time.time() - start_time) + " seconds")

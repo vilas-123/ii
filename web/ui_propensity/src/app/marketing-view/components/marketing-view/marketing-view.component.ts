@@ -192,7 +192,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   ngDoCheck(){
     if(localStorage.getItem('isHeaderAction')){
       this.campaignId = "";
-      localStorage.removeItem('isHeaderAction');
       this.insights = [];
       this.stepCount = 0;
       this.showMarketingLoader = true;
@@ -206,6 +205,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.section = "accounts";
 
       this.getMarketingData(this.selectedFilters);
+
       // this.ngOnInit();
     }
 
@@ -371,6 +371,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       sendData['analyzer_search_criteria'] = this.analyzerCriteria;
     }
 
+    //redirection from campaign history
+    if(localStorage.getItem("unique_id")){
+      sendData['unique_id'] = localStorage.getItem("unique_id");
+      sendData['build_campaign'] = true;
+    }
+
     sendData['accounts_view'] = this.ratingArr;
     sendData['filters'] = newSelectedFilets;
     sendData['offset'] = this.recordOffset;
@@ -413,8 +419,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     }
 
     // if(this.section != 'track' || this.sendInitCall){
-    this.marketingService.sendInit(sendData);
+    if(!localStorage.getItem('isHeaderAction')){
+      this.marketingService.sendInit(sendData);
+    }
+
     localStorage.removeItem("analyzerCriteria");
+    localStorage.removeItem("unique_id");
     this.flowKeyFrom = "";
 
     // } else {
@@ -453,6 +463,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
+          //remove header action
+          localStorage.removeItem('isHeaderAction');
+
           //get track key from localstorage
           if(localStorage.getItem("campaign_section")){
             this.section = localStorage.getItem('campaign_section');

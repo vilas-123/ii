@@ -208,7 +208,7 @@
                                 <td></td>
                                 <td class="gray-title">DOWNLOAD REPORT</td>
                                 <td></td>
-                                <td></td>
+                                <td style="padding-top: 5px;"><button class="ui button pull-left BuildCampaignButton addbtn" (click)="buildCampaign(item.unique_id)" *ngIf="item.build_campaign">Build Campaign</button></td>
                               </tr>
                               <tr>
                                 <td><span class="dot"></span></td>
@@ -224,7 +224,7 @@
                               </tr>
                               <tr>
                                 <td></td>
-                                <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank">{{item.uploaded_file_name}}</a></td>
+                                <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank" suiPopup popupText="{{item.upload_sheet}}" popupPlacement="bottom">{{item.uploaded_file_name | truncate : 20 : '...'}}</a></td>
                                 <td>{{item.date}}</td>
                                 <td>{{item.task_status}}</td>
                               </tr>

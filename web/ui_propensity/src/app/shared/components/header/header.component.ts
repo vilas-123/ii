@@ -506,20 +506,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
         }
         this.common.accountsTableLoader = true;
 
-        localStorage.setItem('isHeaderAction','true');
-
-        let sendData = {};
-        sendData['accounts_view'] = [];
-        sendData['filters'] = [];
-        sendData['offset'] = 0;
-        sendData['asmi_campaign_id'] = '';
-        sendData['section'] = 'accounts';
-        sendData['step'] = 0;
-        sendData['flow_key'] = 'campaign_builder';
-        this.marketingService.sendInit(sendData);
-
-        // this.router.navigate(['/campaign-builder']).then(() => window.location.reload());
-        this.router.navigate(['/campaign-builder']);
+        this.sendCampaignRequest();
       } else if(val == 'campaign_analyzer'){
         this.router.navigate(['/campaign-analyzer']);
       }
@@ -612,7 +599,38 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //redirect to build campaign
     buildCampaign(id){
-      localStorage.setItem('unique_id', id);
+      if(this.listPopup){
+        this.listPopup.close();
+      }
+
+      if(this.menuListPopup){
+        this.menuListPopup.close();
+      }
+
+      this.sendCampaignRequest(id);
+    }
+
+    //send campaign request
+    sendCampaignRequest(id = ""){
+      localStorage.setItem('isHeaderAction','true');
+
+      let sendData = {};
+      sendData['accounts_view'] = [];
+      sendData['filters'] = {};
+      sendData['offset'] = 0;
+      sendData['asmi_campaign_id'] = '';
+      sendData['section'] = 'accounts';
+      sendData['step'] = 0;
+      sendData['flow_key'] = 'campaign_builder';
+
+      if(id){
+        sendData['unique_id'] = id;
+        sendData['build_campaign'] = true;
+      }
+
+      this.marketingService.sendInit(sendData);
+
+      // this.router.navigate(['/campaign-builder']).then(() => window.location.reload());
       this.router.navigate(['/campaign-builder']);
     }
 }

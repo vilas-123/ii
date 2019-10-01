@@ -371,12 +371,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       sendData['analyzer_search_criteria'] = this.analyzerCriteria;
     }
 
-    //redirection from campaign history
-    if(localStorage.getItem("unique_id")){
-      sendData['unique_id'] = localStorage.getItem("unique_id");
-      sendData['build_campaign'] = true;
-    }
-
     sendData['accounts_view'] = this.ratingArr;
     sendData['filters'] = newSelectedFilets;
     sendData['offset'] = this.recordOffset;
@@ -424,7 +418,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     }
 
     localStorage.removeItem("analyzerCriteria");
-    localStorage.removeItem("unique_id");
     this.flowKeyFrom = "";
 
     // } else {

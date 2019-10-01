@@ -154,7 +154,7 @@
                     <table class="ui celled table" style="font-size: 10px;">
                       <thead>
                         <tr>
-                          <th *ngIf="section == 'tactics'" class="table-checkbox"></th>
+                          <th *ngIf="item.select_campaign" class="table-checkbox"></th>
                           <th *ngFor="let heading of headings">
                             <h5>{{heading | removeUnderscore}}</h5>
                           </th>
@@ -163,7 +163,7 @@
                       <tbody>
                         <tr *ngFor="let item1 of insightTableData; let i=index;">
 
-                          <td class="table-checkbox" *ngIf="section == 'tactics'"><sui-checkbox style="top: 5px;" [(ngModel)]="selectedAccounts[item1['Account Id']]"></sui-checkbox></td>
+                          <td class="table-checkbox" *ngIf="item.select_campaign"><sui-checkbox style="top: 5px;" [(ngModel)]="selectedAccounts[item1['Account Id']]"></sui-checkbox></td>
 
                           <td *ngFor="let heading of headings" >
                             <span>{{item1[heading]}}</span>

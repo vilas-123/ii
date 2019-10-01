@@ -445,7 +445,18 @@ export class CampaignAnalyzerComponent implements OnInit {
     }
 
     //send selected campaign names
-    let selectedCampigns = [];
+    let selectedCampigns = Object.assign([], this.createSelectedCampaigns());
+    this.analyzerCriteria['selected_campaign'] = selectedCampigns;
+
+    localStorage.setItem('flow_key_from', 'campaign_analyzer');
+    localStorage.setItem('analyzerCriteria', JSON.stringify(this.analyzerCriteria));
+    localStorage.setItem('campaign_names', JSON.stringify(selectedCampigns));
+    this.router.navigate(['/campaign-builder']);
+  }
+
+  //create selected campaign names array
+  createSelectedCampaigns(){
+    let arr = [];
     for(let key in this.selectedAccounts){
       if(this.selectedAccounts[key]){
         // selectedCampigns.push(key);
@@ -457,18 +468,13 @@ export class CampaignAnalyzerComponent implements OnInit {
         //push campaign names to send
         if(!this.common.isEmpty(campaign_names)){
           campaign_names.forEach((e)=>{
-            selectedCampigns.push(e);
+            arr.push(e);
           });
         }
 
       }
     }
-
-
-    localStorage.setItem('flow_key_from', 'campaign_analyzer');
-    localStorage.setItem('analyzerCriteria', JSON.stringify(this.analyzerCriteria));
-    localStorage.setItem('campaign_names', JSON.stringify(selectedCampigns));
-    this.router.navigate(['/campaign-builder']);
+    return arr;
   }
 
   //click on back button
@@ -610,7 +616,11 @@ export class CampaignAnalyzerComponent implements OnInit {
           if(!this.common.isEmpty(msg.marketing_view_data.analyzer_view.insights[0].table_view)){
             this.insightTableData = Object.assign([], msg.marketing_view_data.analyzer_view.insights[0].table_view);
             this.headings = Object.assign([], Object.keys(this.insightTableData[0]));
+
+            //for pagination
+            this.createPagination();
           }
+
           // this.insightTableData = Object.assign([], msg.marketing_view_data.analyzer_view.insights.table_view);
           // this.headings = Object.assign([], Object.keys(this.insightTableData[0]));
         } else {

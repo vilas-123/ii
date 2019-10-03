@@ -597,6 +597,7 @@ class CampaignBuilder(object):
                 asmi_campaign_id = self.get_asmi_campaign_id(email, socket_id)
 
             identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
+            
             self.logger.info("Campaign identifier: {}".format(identifier_dict))
             if json_data.get('build_campaign',False):
                 json_data['accounts_from_flow'] = self.getAccountEnrichmentData(json_data)
@@ -1168,7 +1169,12 @@ class CampaignBuilder(object):
                     match_condition['sfdc_id'] = {'$in':json_data.get('accounts_from_flow',[])}
 
                 if json_data.get('analyzer_search_criteria',{}) and json_data.get('flow_key_from','') == 'campaign_analyzer':
+                    selected_campaign = list(set(json_data.get('analyzer_search_criteria',{}).get('selected_campaign',[])))
+                    if 'selected_campaign' in json_data['analyzer_search_criteria'] : del json_data['analyzer_search_criteria']['selected_campaign']
                     match_condition['sfdc_id'] = {'$in':self.analyzer_collection.find_one(json_data.get('analyzer_search_criteria',{})).get('accountIds',[])}
+                    if selected_campaign and match_condition['sfdc_id'] :
+                        match_condition['sfdc_id']['$in'] = self.campaigns_reached_touched_collection.distinct("sfdc_id",{"sfdc_id":match_condition['sfdc_id'],"Campaign Name":{"$in":selected_campaign}})
+                
                 accounts_data["filters"] = self.update_account_filters(match_condition, step)
 
                 if step:
@@ -1261,10 +1267,10 @@ class CampaignBuilder(object):
                 total_count = float(each["reached_count"])
                 tactic_dist[each["tactic"]] = {
                     "total_count": int(total_count),
-                    "reached_count": each["reached_count"],
+                    "reached_count": int(total_count - each["touched_count"]),
                     "touched_count": each["touched_count"],
-                    "reached_percent": min(round((each["reached_count"] / total_count) * 100), 100.0),
-                    "touched_percent": min(round((each["touched_count"] / total_count) * 100), 100.0)
+                    "reached_percent": min(round((int(total_count - each["touched_count"]) / total_count) * 100, 2), 100.0),
+                    "touched_percent": min(round((each["touched_count"] / total_count) * 100, 2), 100.0)
                     }
             # tactic_dist = dict(filter(lambda x:x[1].get("touched_percent"), tactic_dist.items()))
             tactic_dist = OrderedDict(sorted(tactic_dist.items(), key=lambda x:(x[1].get("touched_percent",0), x[1].get("total_count",0)), reverse=True))

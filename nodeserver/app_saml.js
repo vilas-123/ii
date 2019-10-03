@@ -2172,7 +2172,34 @@ socket.on("connected", function(data) {
                console.log(error.message);
             });
     });
-
+    // event to handle filters on campaign_analyzer widget at backend
+    socket.on('get_campaign_analyzer_data', function(data){
+        if(data) {
+          data['uId'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email;
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("campaign_analyzer", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+    // event to handle filters on campaign_analyzer widget at backend
+    socket.on('get_competition_view_dashboard_data', function(data){
+        if(data) {
+          data['socket_id'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email;
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("competition_view_dashboard", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
     //marketing dependency call
     socket.on('marketing_dependency_call', function(data){
         //console.log("data====>", data);

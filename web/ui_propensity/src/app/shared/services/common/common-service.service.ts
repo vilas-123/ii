@@ -120,6 +120,9 @@ export class CommonServiceService {
     return this.AccReqData;
   }
 
+  getRoundValue(val){
+    return Math.round(val)+"%";
+  }
   // dispose(){
   //   this.subscriptions.forEach(subscription =>subscription.unsubscribe());
   // }

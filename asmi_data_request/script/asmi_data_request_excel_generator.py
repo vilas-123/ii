@@ -297,7 +297,7 @@ class SFDCExcelCreator(IO_Operation):
                     icp_data_flag = True
                     final_data_icp = self.prepareICPdata(icp_data_flag, final_data_icp, icp_dict, icp_accounts_dict, column_mapping_icp, client, grid_dict, company_id)
                 else:
-                    final_data_icp = self.prepareICPdata(icp_data_flag, final_data_icp, icp_dict, icp_accounts_dict, column_mapping_icp)
+                    final_data_icp = self.prepareICPdata(icp_data_flag, final_data_icp, icp_dict, icp_accounts_dict, column_mapping_icp, client)
             else:
                 fitment_data_not_present.append(each['account_name'])
         except Exception as e:

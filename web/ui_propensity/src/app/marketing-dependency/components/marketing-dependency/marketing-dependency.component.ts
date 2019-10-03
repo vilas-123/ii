@@ -367,6 +367,25 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
     }
   }
 
+  sendRequest(playRequest = false){
+    let requestType = (playRequest) ? "marketing_dependency_data_to_play" : "get_marketing_dependence_data";
+
+    if(this.newMinValue && this.newMaxValue){
+
+      let dateArr = [];
+      dateArr[0] = this.newMinValue;
+      dateArr[1] = this.newMaxValue;
+
+      this.marketingDependencyService.sendDataRequest({"request_type":requestType, "filters": this.selectedFilters, 'Date': dateArr, 'Play': playRequest});
+
+      this.newMinValue = "";
+      this.newMaxValue = "";
+
+    } else {
+      this.marketingDependencyService.sendDataRequest({"request_type":requestType, "filters": this.selectedFilters, 'Play': playRequest});
+    }
+  }
+
   //get chartData
   getChartData(playRequest = false){
     this.disablePlay = false;
@@ -385,22 +404,7 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
     this.showHealthPopup = false;
     this.exportLoaderText = "";
 
-    let requestType = (playRequest) ? "marketing_dependency_data_to_play" : "get_marketing_dependence_data";
-
-    if(this.newMinValue && this.newMaxValue){
-
-      let dateArr = [];
-      dateArr[0] = this.newMinValue;
-      dateArr[1] = this.newMaxValue;
-
-      this.marketingDependencyService.sendDataRequest({"request_type":requestType, "filters": this.selectedFilters, 'Date': dateArr, 'Play': playRequest});
-
-      this.newMinValue = "";
-      this.newMaxValue = "";
-
-    } else {
-      this.marketingDependencyService.sendDataRequest({"request_type":requestType, "filters": this.selectedFilters, 'Play': playRequest});
-    }
+    this.sendRequest(playRequest);
 
 
     if(this.getChartDataSubscription){
@@ -853,6 +857,11 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
         }, x * 2500);
       }
     }
+  }
+
+  goToCampaignBuilder(){
+    this.sendRequest();
+    this.router.navigate(['/campaign-builder']);
   }
 
 }

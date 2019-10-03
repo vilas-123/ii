@@ -33,4 +33,10 @@ export class MarketingService {
         .fromEvent("campaign_analyzer_data_to_ui")
         .pipe(map( data => { return data; } ));
   }
+
+  getTableData(){
+    return this.socket
+        .fromEvent("campaign_analyzer_pagination_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
 }

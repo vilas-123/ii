@@ -143,6 +143,8 @@
 
         <div class="w-100 pull-left">
 
+            <!-- <button class="ui button pull-left SaveandPreviewbtn addbtn" (click)="submitEmail(true)" [disabled]="(to_email.length == 0)" *ngIf="showEmail">Build Campaign</button> -->
+
             <div class="mailer-headlist-section w-100 pull-left">
               <!--------------selected widgets-------------->
               <div class="w-100 pull-left" *ngIf="sheets_in_report.length" style="margin-top: 30px;">
@@ -160,7 +162,7 @@
             </div>
           </div>
 
-          <button class="ui button pull-left SaveandPreviewbtn addbtn" (click)="submitEmail()" [disabled]="(to_email.length == 0)" *ngIf="showEmail">Save</button>
+          <button class="ui button pull-left SaveandPreviewbtn addbtn" (click)="submitEmail(false)" [disabled]="(to_email.length == 0)" *ngIf="showEmail">Save</button>
 
       </div>
     </div>

@@ -17,6 +17,8 @@ import { AbstractControl } from '@angular/forms';
 import { FormGroup } from '@angular/forms';
 import { FormBuilder } from '@angular/forms';
 import { Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import {IPopup} from "ng2-semantic-ui";
 
 
 @Component({
@@ -62,7 +64,8 @@ export class UploadExcelComponent implements OnInit, OnChanges {
     private common: CommonServiceService,
     private opService : OpportunitiesService,
     public modalService:ModalService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private router: Router
   ) { }
 
   onFileChange(event) {
@@ -94,7 +97,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
       }
   }
 
-  submitEmail(){
+  submitEmail(flag){
     this.fileName = "No file chosen....";
     let sendFileName = (this.fileName == "No file chosen....") ? "" : this.fileName;
 
@@ -103,10 +106,16 @@ export class UploadExcelComponent implements OnInit, OnChanges {
 
     // this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText, "sheets_in_report": uploaded_sheets_arr});
 
-    this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.to_email, "sheets_in_report": uploaded_sheets_arr});
+    this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.to_email, "sheets_in_report": uploaded_sheets_arr, 'build_campaign': flag});
 
-    this.hideMailerPopup();
-    this.getUploadHistory();
+    if(flag){
+      this.hideMailerPopup(true);
+      this.router.navigate(['/campaign-builder']);
+    } else {
+      this.hideMailerPopup(false);
+      this.getUploadHistory();
+    }
+
   }
 
   //set filtered data
@@ -189,8 +198,11 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   ngOnChanges(){
 
   }
-  hideMailerPopup() {
-    this.valueChange.emit(false);
+  hideMailerPopup(flag = false) {
+    let obj = {};
+    obj['emailPopup'] = false;
+    obj['mainPopup'] = flag;
+    this.valueChange.emit(obj);
   }
 
   private isValidFiles(files) {

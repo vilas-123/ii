@@ -1245,10 +1245,10 @@ class CampaignBuilder(object):
                 total_count = float(each["reached_count"])
                 tactic_dist[each["tactic"]] = {
                     "total_count": int(total_count),
-                    "reached_count": each["reached_count"],
+                    "reached_count": int(total_count - each["touched_count"]),
                     "touched_count": each["touched_count"],
-                    "reached_percent": min(round((each["reached_count"] / total_count) * 100), 100.0),
-                    "touched_percent": min(round((each["touched_count"] / total_count) * 100), 100.0)
+                    "reached_percent": min(round((int(total_count - each["touched_count"]) / total_count) * 100, 2), 100.0),
+                    "touched_percent": min(round((each["touched_count"] / total_count) * 100, 2), 100.0)
                     }
             # tactic_dist = dict(filter(lambda x:x[1].get("touched_percent"), tactic_dist.items()))
             tactic_dist = OrderedDict(sorted(tactic_dist.items(), key=lambda x:(x[1].get("touched_percent",0), x[1].get("total_count",0)), reverse=True))

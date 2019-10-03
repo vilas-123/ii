@@ -633,7 +633,6 @@ export class CampaignAnalyzerComponent implements OnInit {
 
   //change page number
   changePage(item,index){
-    console.log("kkkkkkkkkkkkkkkkkkkk")
     this.showTableLoader = true;
 
     index=parseInt(index);
@@ -651,10 +650,6 @@ export class CampaignAnalyzerComponent implements OnInit {
 
     this.recordOffset = (this.pageNumber == 1) ? 0 : this.pageNumber -1;
     this.getInsightsData();
-  }
-
-  getRoundValue(val){
-    return Math.round(val)+"%";
   }
 
 }

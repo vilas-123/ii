@@ -451,6 +451,7 @@
             <div *ngFor="let item of headings; let pointIndex=index" style="width: 100%; overflow: hidden;">
               <div style="width: 25%; float: left;font-size: 12px;text-align: right;padding-right: 10px;font-weight: 600;">{{item}}</div>
               <sui-progress [value]="tacticsData[item]['touched_percent']" [maximum]="100" style="width: 70%; float: left;opacity: 1;margin: 0 0 10px !important;" class="tactic-bar" [ngClass] = "(tacticsData[item]['touched_percent'] > 0) ? 'active blue' : 'inactive'">
+                {{common.getRoundValue(tacticsData[item]['reached_percent'])}}
               </sui-progress>
             </div>
 

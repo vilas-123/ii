@@ -102,10 +102,10 @@ class Sender(object):
             for each_search_term in sfdc_dict.get("search_names",[]):
                 searched_comp_city = self.wikipedia_obj.get_headquarter(each_search_term)
                 if searched_comp_city:
-                    print "For ",each_search_term," ::: headquater city : ",searched_comp_city
+                    # print "For ",each_search_term," ::: headquater city : ",searched_comp_city
                     break
-                else:
-                    print "Missed to get headquarter city : ",each_search_term
+                # else:
+                    # print "Missed to get headquarter city : ",each_search_term
             priority_order = ["company_name","SFAccounts_Name","country_present_stripped","wiki_headquarter","headquarter","stripped_name"]
             kable_ict_all = self.mongo_obj.client["tata_crawlers_data"]["kable_ict"]
             for search_dict in search_results:
@@ -130,7 +130,7 @@ class Sender(object):
             if SFAccounts_Name.strip().lower() == stripped_name: priority_order.remove("SFAccounts_Name")
             for key in priority_order:
                 if priority_dict[key]:
-                    print "\t\tMatched via ", key
+                    # print "\t\tMatched via ", key
                     final_dict = deepcopy(priority_dict[key][0])
                     break
             if not final_dict:
@@ -692,7 +692,7 @@ class Sender(object):
                         del matched_search_dict_["unique_ids"]
                     # self.mongo_obj.save_company_dict(matched_search_dict_)
                     #######################FAILED NAME RESOLUTION START##############
-                    affected_account = self.mongo_obj.get_company_dict(matched_search_dict['SFAccounts_Id'])
+                    affected_account = self.mongo_obj.get_company_dict(matched_search_dict['SFAccounts_Id']) if matched_search_dict and "SFAccounts_Id" in matched_search_dict else {}
                     if affected_account:
                         print "AFFECTED ACCOUNT FOUND"
                         account_update = self.merge_sfdc_data(affected_account,matched_search_dict_,int(time.time()))

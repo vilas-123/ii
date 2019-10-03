@@ -45,20 +45,6 @@
       <div class="modal-background"></div>
   </modal> -->
 
-  <!-- <modal id="custom-modal-2">
-      <div class="modal">
-          <div class="modal-body">
-
-              <p>
-                  Hiiii
-              </p>
-              <button (click)="closeModal('custom-modal-2')" class="ui button headCustomBtn addbtn" style="float: right;">Close</button>
-              <button (click)="submitEmail()" class="ui button headCustomBtn addbtn" style="float: right;margin-right: 10px !important;">Ok</button>
-          </div>
-      </div>
-      <div class="modal-background"></div>
-  </modal> -->
-
   <div class=""  id="container">
     <div class="ui active dimmer" *ngIf="tableLoader">
         <div class="ui text loader">Uploading File...</div>
@@ -87,7 +73,7 @@
               </div>
               <button class="ui button headCustomBtn addbtn pointer ng-star-inserted" (click)="uploadFile()" [disabled]="disableSubmit" style="padding: 9px 18px !important;margin-top: 5px !important;">Upload</button>
           </div>
-            <span style="color:#e41111;" *ngIf="showErrorMsg">Invalid File</span>
+            <span style="color:#e41111;display: none;" *ngIf="showErrorMsg">Invalid File</span>
       </div>
 
       <div class="w-100 pull-left" style="padding-bottom: 15px;" *ngIf="!showEmail">

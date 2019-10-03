@@ -57,16 +57,24 @@ class CronDataRequest(IO_Operation):
             mongo_data = list(self.coverage_db['asmi_user_request_collection'].find({"task_status":"InProgress", "client_coverage_v2.completed":False},{"_id":0}))
             unique_id_completed = []
             unique_id_with_issue = []
+            each_unique_id = []
             if mongo_data:
                 for each_record in mongo_data:
                     unique_id = each_record["unique_id"]
+                    each_unique_id.append(unique_id)
                     record_account_id = []
                     for each_account in each_record['SFAccounts'] + each_record['ASMIAccounts']:
                         account_id = each_account["SFAccounts_Id"]
                         record_account_id.append(account_id)
-                        if account_id in pending_ids: pending_jobs[pending_ids[account_id]]["associated_unique_id"].append(unique_id)
-                        elif account_id in processing_ids: processing_jobs[processing_ids[account_id]]["associated_unique_id"].append(unique_id)
-                        elif account_id in processed_ids : processed_jobs[processed_ids[account_id]]["associated_unique_id"].append(unique_id)
+                        if account_id in pending_ids:
+                            if unique_id not in pending_jobs[pending_ids[account_id]]["associated_unique_id"] :
+                                pending_jobs[pending_ids[account_id]]["associated_unique_id"].append(unique_id)
+                        elif account_id in processing_ids:
+                            if unique_id not in processing_jobs[processing_ids[account_id]]["associated_unique_id"] :
+                                processing_jobs[processing_ids[account_id]]["associated_unique_id"].append(unique_id)
+                        elif account_id in processed_ids :
+                            if unique_id not in processed_jobs[processed_ids[account_id]]["associated_unique_id"] :
+                                processed_jobs[processed_ids[account_id]]["associated_unique_id"].append(unique_id)
                         else:
                             pending_jobs.append({
                                 "account_id" : account_id,
@@ -79,6 +87,9 @@ class CronDataRequest(IO_Operation):
                     considered_completed,issue = self.considered_completed(record_account_id,each_record)
                     if considered_completed: unique_id_completed.append(unique_id)
                     if issue: unique_id_with_issue.append(unique_id)
+                if each_unique_id: print "UNIQUE_ID_PICKED : ",json.dumps(each_unique_id,indent =4)
+                if unique_id_completed: print "UNIQUE_ID_COMPLETED : ",json.dumps(unique_id_completed,indent =4)
+                if unique_id_with_issue: print "UNIQUE_ID_WITH_ISSUE : ",json.dumps(unique_id_with_issue,indent =4)
                 self.update_job_status_call_excel_interface(unique_id_completed,unique_id_with_issue)
         except Exception: print traceback.format_exc()
 
@@ -86,7 +97,7 @@ class CronDataRequest(IO_Operation):
         if unique_id_completed:
             self.coverage_db["asmi_user_request_collection"].update_many({"unique_id":{"$in":unique_id_completed}},{"$set": {"client_coverage_v2.completed": True, "task_status":"Generation"}})
             self.gearman_job_handler(unique_id_completed, 'excel_creation_worker')
-            print ("Call To Excel Generator For Unquie Ids:",unique_id_completed)
+            print "Call To Excel Generator For Unquie Ids:",unique_id_completed
         if unique_id_with_issue:
             self.coverage_db["asmi_user_request_collection"].update_many({"unique_id":{"$in":unique_id_with_issue}},{"$set": {"client_coverage_v2.issue": True}})
 

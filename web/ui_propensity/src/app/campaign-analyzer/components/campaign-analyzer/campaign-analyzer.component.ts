@@ -152,6 +152,8 @@ export class CampaignAnalyzerComponent implements OnInit {
   }
 
   changedSection(item){
+    this.tacticsHeadings = [];
+    this.tacticsData = [];
     let keys = Object.keys(this.selectedSectionObj);
     keys.forEach((element)=>{
       if(element != item.key){

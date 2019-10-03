@@ -9,7 +9,9 @@ from tqdm import tqdm
 from datetime import datetime
 from pprint import pprint
 # from helper.cleaner import Cleaner
+from pymongo import MongoClient
 from worker import Runner
+from numpy import array_split
 from asmi_data_request.script.asmi_data_request_io import IO_Operation
 # from tatabot.extractor.company_identifier import CompanyIdentifier
 
@@ -22,6 +24,8 @@ class MapAccount(IO_Operation):
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("asmi_data_request_set_recipient", self.main)
         self.gearman_admin_client =  gearman.GearmanAdminClient(["localhost:4730"])
+        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        self.sfdc_db = self.client["tata_sfdc_data"]
         print("MapAccount LOADED")
 
     def generateCompanyData(self, query, query_variation,companies_list):
@@ -55,6 +59,19 @@ class MapAccount(IO_Operation):
         except Exception as e:
             print traceback.format_exc(e)
 
+    def campaign_bulider_check(self, diary):
+        mongo_data = []
+        campaign_builder_flag = False
+        all_account_ids = [acc["SFAccounts_Id"] for acc in diary["SFAccounts"] + diary["ASMIAccounts"]]
+        account_id_chunks = list(map(lambda i: i.tolist(),array_split(all_account_ids,20)))
+        for i, id_chunks in enumerate(account_id_chunks):
+            mongo_data = self.sfdc_db["campaign_intelligence_center"].find_one({"sfdc_id":{"$in":id_chunks}},{"_id":0})
+            if mongo_data:
+                campaign_builder_flag = True
+                break
+
+        return campaign_builder_flag
+
     def mapping_interface(self,instant,diary):
         try:
             print ("LINKING TO ACCOUNTs")
@@ -64,22 +81,25 @@ class MapAccount(IO_Operation):
                     query = accounts["account_name"].strip().lower()
                     if isinstance(query,unicode): query = unidecode.unidecode(query)
                     query_variation = self.worker_obj.comp_extractor_obj.cleaner_obj.synonymsMatch(query, True)
-                    if account_id: self.mapAccounts(account_id,diary,query,query_variation)
-                    else: print "ACCOUNT ID NOT PRESENT" 
-                    # elif accounts["account_name"]:
-                    #     sfdc_company_data = self.generateCompanyData(query, query_variation,[])
-                    #     if sfdc_company_data:
-                    #         map(lambda d: self.mapAccounts(d.get('SFAccounts_Id',''),diary,query,query_variation) ,sfdc_company_data)
-                    #     else:
-                    #         diary["Non_SFAccounts"].append({
-                    #             "account_id" : "",
-                    #             "account_name":query,
-                    #             "stripped_name":query_variation,
-                    #             "search_term":query_variation
-                    #         })
+                    if account_id:
+                        self.mapAccounts(account_id,diary,query,query_variation)
+                    elif accounts["account_name"]:
+                        print "ACCOUNT ID NOT PRESENT"
+                        sfdc_company_data = self.generateCompanyData(query, query_variation,[])
+                        if sfdc_company_data:
+                            map(lambda d: self.mapAccounts(d.get('SFAccounts_Id',''),diary,query,query_variation) ,sfdc_company_data)
+                        else:
+                            diary["Non_SFAccounts"].append({
+                                "account_id" : "",
+                                "account_name":query,
+                                "stripped_name":query_variation,
+                                "search_term":query_variation
+                            })
+                    else: print "ACCOUNT ID and NAME NOT PRESENT"
                 except Exception:
                     print traceback.format_exc()
-            
+            ######### Campaign Builder Flow ############
+            build_campaign = self.campaign_bulider_check(diary)
             self.storeData(instant,diary,{
                 "operation" : "setAsmiRequestData",
                 "collection_name" : "asmi_user_request_collection",
@@ -93,7 +113,7 @@ class MapAccount(IO_Operation):
                     "Non_SFAccounts": diary["Non_SFAccounts"],
                     "recipient_email" : instant["recipient_email"],
                     "sheets_in_report" : instant["sheets_in_report"],
-                    "client_coverage_v2" : {"completed" : False, "timestamp" : int(time.time()*1000)}
+                    "client_coverage_v2" : {"completed" : False, "timestamp" : int(time.time()*1000),"build_campaign":build_campaign}
                 }
             })
             self.gm_client.submit_job('asmi_data_request',json.dumps({

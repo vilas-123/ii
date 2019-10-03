@@ -27,15 +27,15 @@ class AsmiDataRequest(IO_Operation):
 
     def receptionist(self,instant,diary):
         if "user_id" not in instant: instant["user_id"] = "397"
-        
+
         if "uploaded_sheet_name" not in instant and "uploaded_file_name" in instant:
             instant["uploaded_sheet_name"] = instant["uploaded_file_name"]
             del instant["uploaded_file_name"]
 
-        if "uploaded_sheet_object" not in instant and "upload_sheet" in instant:            
+        if "uploaded_sheet_object" not in instant and "upload_sheet" in instant:
             instant["uploaded_sheet_object"] = instant["upload_sheet"]
             del instant["upload_sheet"]
-            
+
         instant["user_id"] = str(instant["user_id"])
         diary["user_id"] = instant["user_id"]
         diary["email"] = instant["email"]
@@ -60,17 +60,19 @@ class AsmiDataRequest(IO_Operation):
             for each_record in filter(lambda x : x["task_status"] not in ["FileValidated","Terminated"] and x["socket_id"] not in ["client_coverage_v1"],mongo_data["mongo_data"]):
                 each_record["asmi_report_path"] = each_record["asmi_report_path"].replace("web/","")  if each_record["asmi_report_path"] else ""
                 each_record["uploaded_sheet_path"] = each_record["uploaded_sheet_path"].replace("web/","") if each_record["uploaded_sheet_path"] else ""
+                if each_record.get("client_coverage_v2",{}):
+                    each_record["build_campaign"] = each_record["client_coverage_v2"].get("build_campaign", False)
                 each_record = dict(filter(lambda (key,value): key in ["user_id","unique_id","user_email","recipient_email","username","date","uploaded_sheet_path",
-                    "asmi_report_path","status","task_status","uploaded_sheet_name","asmi_report_name"
+                    "asmi_report_path","status","task_status","uploaded_sheet_name","asmi_report_name","build_campaign"
                 ],each_record.items()))
 
-                #TEMP##              
+                #TEMP##
                 each_record["download_sheet"] = each_record["asmi_report_path"]
                 each_record["upload_sheet"] = each_record["uploaded_sheet_path"]
                 each_record["download_sheet"] = each_record["asmi_report_path"]
                 each_record["uploaded_file_name"] = each_record["uploaded_sheet_name"]
                 each_record["generated_file_name"] = each_record["asmi_report_name"]
-                #######                
+                #######
                 response.append(each_record)
         self.fmtEmits(instant,diary,response,"status")
 
@@ -85,14 +87,6 @@ class AsmiDataRequest(IO_Operation):
         except Exception as ex:
             self.log_traceback(ex)
 
-    def clientCoverage(self,instant,diary):
-        try:
-            data_to_send  = {"user_id" : diary["user_id"],"username" : diary["username"],"unique_id" : diary["unique_id"],"socket_id" : instant["socket_id"]}
-            self.gm_client.submit_job("", json.dumps(data_to_send), background= True)
-            print ("CALL SENT ON CLIENT COVERAGE")
-        except Exception:
-            print traceback.format_exc()
-
     def clientCoverageV1(self,instant,diary):
         try:
             print ("Client Coverage - V1 Job Received")
@@ -101,7 +95,9 @@ class AsmiDataRequest(IO_Operation):
             data_to_store["collection_name"] = "asmi_user_request_collection"
             data_to_store["request_type"] = "save_initial_status"
             self.storeData(instant,diary,data_to_store)
-            self.clientCoverage(instant,diary)
+            data_to_send  = {"user_id" : diary["user_id"],"username" : diary["username"],"unique_id" : diary["unique_id"],"socket_id" : instant["socket_id"]}
+            self.gm_client.submit_job("", json.dumps(data_to_send), background= True)
+            print ("CALL SENT ON CLIENT COVERAGE")
         except Exception:
             print traceback.format_exc()
 

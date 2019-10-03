@@ -50,12 +50,16 @@ class IO_Operation(object):
                 "unique_id" : diary["unique_id"]
                 }
             if diary["status"].lower() == "valid":
-                data_to_send["data"]["sheets_in_report"] = ["Firmographics Data",
+                data_to_send["data"]["sheets_in_report"] = [
+                    "Firmographics Data",
                     "ICT Breakdown Details",
                     "ICP Products Details",
                     "Opportunities Details",
                     "Vendor Details",
-                    "Relationship Summary Details"]
+                    "Contacts Data",
+                    "Blended Intent",
+                    "Relationship Summary Details"
+                ]
         self.uiEmits(instant,data_to_send)
 
     def storeData(self,instant,diary,data_to_mongo):
@@ -67,7 +71,7 @@ class IO_Operation(object):
                 print ("FAILED TO SAVE IN MONGO")
         except Exception:
             print traceback.format_exc()
-    
+
     def getADRData(self,instant,diary,data = {"return_data" : OrderedDict()},operation_name= "get_initial_data"):
         try:
             if operation_name == "get_initial_data":
@@ -102,7 +106,7 @@ class IO_Operation(object):
         except Exception:
             print traceback.format_exc()
         return data
-    
+
     def format_timestamp(self,timestamp):
         timestamp = str(timestamp)[:10]
         if "." in timestamp:
@@ -112,7 +116,7 @@ class IO_Operation(object):
             timestamp = str(int(timestamp) * (10 ** len_diff))
         timestamp = int(timestamp)
         return timestamp
-    
+
     def while_handler(self,while_loop, while_condition,exception_name_):
         time.sleep(2)
         if while_loop[exception_name_] > 5: while_condition = False
@@ -124,7 +128,8 @@ class IO_Operation(object):
         while_loop = {
             "ExceededConnectionAttempts" : 0,
             "InvalidClientState" : 0,
-            "InvalidAdminClientState" : 0
+            "InvalidAdminClientState" : 0,
+            "ServerUnavailable" : 0
         }
         while while_condition:
             try:

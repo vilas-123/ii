@@ -147,3 +147,10 @@ table.account-enriched tbody tr td a:hover{
 .noSubheading {margin-bottom: 10px;}
 .button-parent {margin-top: 20px;}
 /************  MODAL STYLE END ********/
+
+
+.BuildCampaignButton{
+  background-color: #fff !important;
+  font-size: 12px;
+  padding: 7px;
+}

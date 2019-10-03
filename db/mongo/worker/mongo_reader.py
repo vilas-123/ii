@@ -483,6 +483,8 @@ class MongoReader(object):
             id_chunks = param_dict["id_chunks"]
             SFAccounts_collection = self.sfdc_db["SFAccounts"]
             response = SFAccounts_collection.find_one({"Id":{"$in":id_chunks}},{"_id":0})
+            if not response:
+                response = SFAccounts_collection.find_one({"Account_ID__c":{"$in":id_chunks}},{"_id":0})
        except Exception as e:
            self.log_traceback(e)
        return response

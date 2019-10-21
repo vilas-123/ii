@@ -19,6 +19,7 @@ from pymongo import MongoClient, ASCENDING
 from collections import OrderedDict, defaultdict, Counter
 from opportunity.opportunity_worker import Opportunity
 from campaign_center.pyexcelerate_export import PyExcelerate
+from openpyxl import load_workbook
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class CampaignBuilder(object):
@@ -483,7 +484,40 @@ class CampaignBuilder(object):
     def sampling(self, data_list, limit, offset):
         offset = offset * limit
         return list(islice(islice(data_list, offset, None), limit))
+    
+    def get_filter_excel_dump(self,identifier_dict,path,section):
+        try:
+            selected_values = self.campaigns_metadata.find_one(identifier_dict,{'_id':0,'selected_values':1})
+            # df = pd.io.json.json_normalize(selected_values.get('selected_values',{}).get('accounts',{}) if section=='accounts' else selected_values.get('selected_values',{}))
+            df = pd.io.json.json_normalize(selected_values.get('selected_values',{}))
+            df = df.fillna('')
+            data=[]
+            for column in df:
+                print (column)
+                val=df[column].tolist()
+                val = val[0] if val else []
+                if isinstance(val,str) or isinstance(val,unicode):val=[val]
+                selection_type=column.split('.')
+                if (section=='accounts' and column.startswith('accounts.')) or section=='contacts':
+                    data.append({
+                        'Value':','.join([ech for ech in val]),
+                        'Section':selection_type[0].title() if len(selection_type) >0 else '' ,
+                        'Key':selection_type[1].title()  if len(selection_type)>0 else ''
+                        })
+            df = pd.DataFrame(data,columns=["Section","Key","Value"])
+            df = df[["Section","Key","Value"]]
 
+            book = load_workbook(path)
+            with pd.ExcelWriter(path, engine='openpyxl') as writer:
+                writer.book = book
+                writer.sheets = dict((ws.title, ws) for ws in book.worksheets)    
+                df.to_excel(writer, 'Filter_By')  
+                writer.save()
+                writer.close()
+        except Exception as e:
+            self.logger.error("Error in get_filter_excel_dump: {0}\n{1}".format(traceback.format_exc(),e))
+
+            
     def export_excel(self, json_data, data, section, identifier_dict, campaign_contacts=[]):
         excel_name = ""
         try:
@@ -519,6 +553,7 @@ class CampaignBuilder(object):
                 #         worksheet.set_column(i, i, width)
                 # excel_writer.save()
                 pyexecel_wb.save(directory_path + excel_name)
+                self.get_filter_excel_dump(identifier_dict,directory_path + excel_name,section)
                 excel_name = "../../" + directory_path.lstrip("./web/") + excel_name
                 self.logger.info("Excel File genrated Succesfully.. {}".format(excel_name))
         except Exception as e:
@@ -608,7 +643,7 @@ class CampaignBuilder(object):
                     json_data['accounts_from_flow'] = mongo_doc.get("accounts_from_flow",[])
             if 'accounts_from_flow' in  json_data: json_data['flow_key_from'] = 'account_enrichment'
             json_data = self.change_filter_keynames(json_data, True)
-            json_data = self.get_stepwise_filters(json_data, section, identifier_dict)
+            if not json_data.get("table_view",False) and not json_data.get("export",False) : json_data = self.get_stepwise_filters(json_data, section, identifier_dict)
             box_values = json_data.get("accounts_view", {})
             marketing_view_data = self.section_mapping[section](json_data, box_values, key_to_save, identifier_dict)
             marketing_view_data["asmi_campaign_id"] = asmi_campaign_id

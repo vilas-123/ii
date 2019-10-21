@@ -1,0 +1,90 @@
+<div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
+  <div class="ui doubling stackable grid container"  id="container">
+
+    <!----------------------------------------start div for menu----------------------------------------->
+    <div class="ui secondary pointing menu w-100" [ngClass]="{'disable-filters': showLoader}">
+      <a class="item" *ngFor="let menu of menuArr;let menuIndex=index" [ngClass]="{'active': activeMenuArr[menuIndex]}" (click)="setActiveMenu(menuIndex)">
+        {{menu}}
+      </a>
+    </div>
+    <!----------------------------------------end div for menu----------------------------------------->
+
+    <!----------------------------------------start div for filters----------------------------------------->
+    <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
+        <div class="pull-left" >
+            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
+                <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+
+                <ng-select class="W-100 color-fff-imp" [items]="fitersObj[filters]"
+                  [virtualScroll]="true"
+                  [(ngModel)]="filterValueList[i]"
+                  (change)="changedMainValue($event, filters)">
+                </ng-select>
+
+              </div>
+
+            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+              <img class="filtericon" [src]="filtericon" alt="">
+            </button>
+
+        </div>
+      </div>
+    </div>
+    <!----------------------------------------end div for filters----------------------------------------->
+
+    <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;padding: 10px;height: 350px;" [ngClass]="{loading: showLoader}">
+      <div class="common-chart-div">
+        <canvas id="first_chart"></canvas>
+      </div>
+    </div>
+
+    <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;height: 350px;" [ngClass]="{loading: showLoader}">
+      <div class="chart-header">
+        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;"><span>Twitter Analysis</span></div>
+      </div>
+
+      <div class="common-chart-div">
+        <canvas id="analysis_chart" ></canvas>
+      </div>
+    </div>
+
+    <!-------------------------------------------tweets chart----------------------------------------------------->
+    <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;height: 350px;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
+      <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
+        <div class="ui doubling stackable grid container" id="container" style="height: 100%; margin-top: auto !important;">
+
+          <div class="chart-header">
+            <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;"><span>Tweets</span></div>
+          </div>
+
+          <div class="ui segment h-100 full-bg in" style="overflow: auto;border: none;padding: 0px !important;box-shadow: none;padding-left: 20px !important;height: 80%;" (scroll)="onScroll($event)">
+
+            <div class="tweet-list-div">
+              <div *ngFor="let tweet of recent_tweets; let i = index;" style="overflow: hidden;margin-bottom: 15px;">
+                  <div style="float: left;width: 10%;" *ngIf="tweet.profile_image_url"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
+
+                  <div style="float: left;width: 90%;">
+                    <ul style="list-style: none;padding: 0px;margin: 0px;">
+                      <li class="tweet-name" *ngIf="tweet.name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
+                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a></li>
+                      <li class="tweet-text" *ngIf="tweet.tweet_text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
+                      <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
+                      <li class="tweet-screen-name">{{tweet.tweet_date}}</li>
+                    </ul>
+                    <div></div>
+                  </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;height: 350px;" [ngClass]="{loading: showLoader}">
+      <img src="{{imgBasePath+wordCloudImg}}" width="100%" height="100%">
+    </div>
+
+  </div>
+</div>

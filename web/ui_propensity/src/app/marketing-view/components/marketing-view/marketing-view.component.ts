@@ -1487,7 +1487,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     this.showData();
     this.sendBack = true;
 
-    console.log("in 111111111111", this.section, this.stepCount)
     if(this.flowKeyFrom && ((this.section == "campaigns") || (this.section == "accounts" && this.stepCount == 2))){
       this.goBack();
     } else if(this.flowKeyFrom && (this.analyzerCriteria['section'] == 'tactics') && (this.section == 'tactics' || this.section == 'campaigns')){
@@ -1694,29 +1693,29 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   }
 
   //enable or disable next for campaign
-  checkedVal(val){
-    if(val){
-      for(let key in this.selectedButtons){
-        if(!this.selectedButtons[key]){
-          this.disableNext = true;
+  checkedVal(item1){
+    if(this.selectedCampaignNames[item1['Id']]){
+      if(this.common.isEmpty(this.selectedButtons)){
+        this.disableNext = true;
+      } else {
+
+        let checkedFlag = true;
+        for(let key in this.selectedButtons){
+          if(this.selectedButtons[key]){
+            checkedFlag = false;
+          }
         }
+
+        this.disableNext = checkedFlag;
       }
-    } else {
+    } else if(!this.selectedCampaignNames[item1['Id']]){
       let checkedFlag = false;
-      //checked campaign selected or not
       for(let key in this.selectedCampaignNames){
         if(this.selectedCampaignNames[key]){
           checkedFlag = true;
         }
       }
-      //checked filter selected or not
-      for(let key in this.selectedButtons){
-        if(!this.selectedButtons[key] && checkedFlag){
-          this.disableNext = true;
-        } else {
-          this.disableNext = false;
-        }
-      }
+      this.disableNext = checkedFlag;
     }
   }
 }

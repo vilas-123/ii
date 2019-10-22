@@ -422,7 +422,7 @@
               </thead>
               <tbody>
                 <tr *ngFor="let item1 of accountsData; let i=index;">
-                  <td *ngIf="section == 'campaigns'" class="table-checkbox"><sui-checkbox style="top: 5px;" [(ngModel)]="selectedCampaignNames[item1['Id']]" (click)="checkedVal(selectedCampaignNames[item1['Id']])"></sui-checkbox></td>
+                  <td *ngIf="section == 'campaigns'" class="table-checkbox" (click)="checkedVal(item1)"><sui-checkbox style="top: 5px;" [(ngModel)]="selectedCampaignNames[item1['Id']]"></sui-checkbox></td>
                   <td *ngFor="let heading of headings" >
                     <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'High'" style="color: green;">{{item1[heading]}}</span>
                     <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'Medium'" style="color: blue;">{{item1[heading]}}</span>

@@ -487,11 +487,15 @@ class CampaignBuilder(object):
 
     def get_filter_excel_dump(self, identifier_dict, path, section):
         try:
-            mongo_data = self.campaigns_metadata.find_one(identifier_dict,{'_id':0,'selected_values':1})
+            mongo_data = self.campaigns_metadata.find_one(identifier_dict,{'_id':0})
             # df = pd.io.json.json_normalize(selected_values.get('selected_values',{}).get('accounts',{}) if section=='accounts' else selected_values.get('selected_values',{}))
             selected_values = mongo_data.get('selected_values',{})
             if selected_values:
                 final_data = []
+                user_data = OrderedDict()
+                user_data["Email Id"] = mongo_data["email"]
+                user_data["Date"] = datetime.utcfromtimestamp(int(time.time())).strftime('%d/%b/%Y')
+                user_data["Time"] = datetime.utcfromtimestamp(int(time.time())).strftime("%I:%M %p")
                 for section_type, section_filters in selected_values.items():
                     if section_filters:
                         for field_name, field_value_list in section_filters.items():
@@ -504,12 +508,18 @@ class CampaignBuilder(object):
                 if final_data:
                     if section == "accounts":
                         final_data = list(filter(lambda x:x["Section"] in ["Accounts"],final_data))
-                    final_df = pd.DataFrame(final_data).fillna(value = "")
+                    else:
+                        section_order = [section[0].title() for section in self.section_steps]
+                        final_data = sorted(final_data, key = lambda x : section_order.index(x["Section"]))
+
+                    final_df1 = pd.DataFrame().from_dict({"":user_data})
+                    final_df2 = pd.DataFrame(final_data).fillna(value = "").set_index(["Section","Selected Field Name"])
                     book = load_workbook(path)
                     with pd.ExcelWriter(path, engine='openpyxl') as writer:
                         writer.book = book
                         writer.sheets = dict((ws.title, ws) for ws in book.worksheets)
-                        final_df.to_excel(writer, sheet_name = 'Applied Filters',index = False)
+                        final_df1.to_excel(writer, sheet_name = 'Applied Filters',startrow = 0 , startcol=0)
+                        final_df2.to_excel(writer, sheet_name = 'Applied Filters',startrow = final_df1.shape[0] + 3 , startcol=0)
                         writer.save()
         except Exception as e:
             self.logger.error("Error in get_filter_excel_dump: {0}\n{1}".format(traceback.format_exc(),e))

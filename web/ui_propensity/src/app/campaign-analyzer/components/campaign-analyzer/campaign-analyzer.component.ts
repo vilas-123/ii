@@ -44,6 +44,7 @@ export class CampaignAnalyzerComponent implements OnInit {
 
   showTactic = false;
   tacticsData = [];
+  tacticsHeadings = [];
   activePercentage = {};
 
   stepCount = 1;
@@ -151,6 +152,8 @@ export class CampaignAnalyzerComponent implements OnInit {
   }
 
   changedSection(item){
+    this.tacticsHeadings = [];
+    this.tacticsData = [];
     let keys = Object.keys(this.selectedSectionObj);
     keys.forEach((element)=>{
       if(element != item.key){
@@ -161,6 +164,7 @@ export class CampaignAnalyzerComponent implements OnInit {
       }
     })
 
+
     //enable next button
     let isDisable = true;
     for(let key in this.selectedSectionObj){
@@ -168,6 +172,7 @@ export class CampaignAnalyzerComponent implements OnInit {
         isDisable = false;
       }
     }
+
     this.disableNext = isDisable;
   }
 
@@ -284,6 +289,7 @@ export class CampaignAnalyzerComponent implements OnInit {
     let sendData = {};
 
     if(localStorage.getItem('analyzerCriteria')){
+      this.stepCount += 1;
       sendData['analyzer_search_criteria'] = JSON.parse(localStorage.getItem('analyzerCriteria'));
       this.section = sendData['analyzer_search_criteria']['section'];
       this.disableBuildButton = false;
@@ -356,10 +362,10 @@ export class CampaignAnalyzerComponent implements OnInit {
           this.showTactic = true;
 
           this.tacticsData = [];
+          this.tacticsHeadings = [];
           this.activePercentage = {};
           this.tacticsData = this.marketingData.marketing_view_data.tactics_view;
-          this.headings = Object.keys(this.tacticsData);
-
+          this.tacticsHeadings = Object.assign([], Object.keys(this.tacticsData));
         } else {
           this.showTactic = false;
         }
@@ -480,6 +486,7 @@ export class CampaignAnalyzerComponent implements OnInit {
   //click on back button
   goBack(){
     this.stepCount--;
+    this.section = "";
     this.emptyData();
   }
 

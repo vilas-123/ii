@@ -19,6 +19,7 @@ from pymongo import MongoClient, ASCENDING
 from collections import OrderedDict, defaultdict, Counter
 from opportunity.opportunity_worker import Opportunity
 from campaign_center.pyexcelerate_export import PyExcelerate
+from openpyxl import load_workbook
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class CampaignBuilder(object):
@@ -484,6 +485,46 @@ class CampaignBuilder(object):
         offset = offset * limit
         return list(islice(islice(data_list, offset, None), limit))
 
+    def get_filter_excel_dump(self, identifier_dict, path, section):
+        try:
+            mongo_data = self.campaigns_metadata.find_one(identifier_dict,{'_id':0})
+            # df = pd.io.json.json_normalize(selected_values.get('selected_values',{}).get('accounts',{}) if section=='accounts' else selected_values.get('selected_values',{}))
+            selected_values = mongo_data.get('selected_values',{})
+            if selected_values:
+                final_data = []
+                user_data = OrderedDict()
+                user_data["Email Id"] = mongo_data["email"]
+                user_data["Date"] = datetime.utcfromtimestamp(int(time.time())).strftime('%d/%b/%Y')
+                user_data["Time"] = datetime.utcfromtimestamp(int(time.time())).strftime("%I:%M %p")
+                for section_type, section_filters in selected_values.items():
+                    if section_filters:
+                        for field_name, field_value_list in section_filters.items():
+                            temp_dict = OrderedDict()
+                            temp_dict["Section"] = section_type.title()
+                            mapped_field_name = unidecode(self.filter_data["field_names_mapping"].get(field_name,""))
+                            temp_dict["Selected Field Name"] = mapped_field_name if mapped_field_name else " ".join(field_name.split("_")).title()
+                            temp_dict["Applied Filters"] = ", ".join(field_value_list) if isinstance(field_value_list,list) else field_value_list
+                            final_data.append(temp_dict)
+                if final_data:
+                    if section == "accounts":
+                        final_data = list(filter(lambda x:x["Section"] in ["Accounts"],final_data))
+                    else:
+                        section_order = [section[0].title() for section in self.section_steps]
+                        final_data = sorted(final_data, key = lambda x : section_order.index(x["Section"]))
+
+                    final_df1 = pd.DataFrame().from_dict({"":user_data})
+                    final_df2 = pd.DataFrame(final_data).fillna(value = "").set_index(["Section","Selected Field Name"])
+                    book = load_workbook(path)
+                    with pd.ExcelWriter(path, engine='openpyxl') as writer:
+                        writer.book = book
+                        writer.sheets = dict((ws.title, ws) for ws in book.worksheets)
+                        final_df1.to_excel(writer, sheet_name = 'Applied Filters',startrow = 0 , startcol=0)
+                        final_df2.to_excel(writer, sheet_name = 'Applied Filters',startrow = final_df1.shape[0] + 3 , startcol=0)
+                        writer.save()
+        except Exception as e:
+            self.logger.error("Error in get_filter_excel_dump: {0}\n{1}".format(traceback.format_exc(),e))
+
+
     def export_excel(self, json_data, data, section, identifier_dict, campaign_contacts=[]):
         excel_name = ""
         try:
@@ -504,7 +545,7 @@ class CampaignBuilder(object):
                 # excel_writer = pd.ExcelWriter(directory_path + excel_name, engine='xlsxwriter')
                 # df.to_excel(excel_writer, index=False, sheet_name=section)
                 pyexecel_wb = self.pyexcelerate_obj.get_workbook()
-                self.pyexcelerate_obj.convert_to_excel(pyexecel_wb, df, sheet_name=section)
+                self.pyexcelerate_obj.convert_to_excel(pyexecel_wb, df, sheet_name=section.title())
                 if campaign_contacts:
                     ordered_columns = ["FirstName", "LastName", "Title", "Type", "CompanyOrAccount", "LeadSource"]
                     campaign_contacts = map(lambda x:OrderedDict(filter(lambda val:val[1], map(lambda k:(k, x.get(k)), ordered_columns))), campaign_contacts)
@@ -519,6 +560,7 @@ class CampaignBuilder(object):
                 #         worksheet.set_column(i, i, width)
                 # excel_writer.save()
                 pyexecel_wb.save(directory_path + excel_name)
+                self.get_filter_excel_dump(identifier_dict, directory_path + excel_name, section)
                 excel_name = "../../" + directory_path.lstrip("./web/") + excel_name
                 self.logger.info("Excel File genrated Succesfully.. {}".format(excel_name))
         except Exception as e:
@@ -597,7 +639,7 @@ class CampaignBuilder(object):
                 asmi_campaign_id = self.get_asmi_campaign_id(email, socket_id)
 
             identifier_dict = {"email": email,"asmi_campaign_id": asmi_campaign_id}
-            
+
             self.logger.info("Campaign identifier: {}".format(identifier_dict))
             if json_data.get('build_campaign',False):
                 json_data['accounts_from_flow'] = self.getAccountEnrichmentData(json_data)
@@ -608,7 +650,7 @@ class CampaignBuilder(object):
                     json_data['accounts_from_flow'] = mongo_doc.get("accounts_from_flow",[])
             if 'accounts_from_flow' in  json_data: json_data['flow_key_from'] = 'account_enrichment'
             json_data = self.change_filter_keynames(json_data, True)
-            json_data = self.get_stepwise_filters(json_data, section, identifier_dict)
+            if not json_data.get("table_view",False) and not json_data.get("export",False) : json_data = self.get_stepwise_filters(json_data, section, identifier_dict)
             box_values = json_data.get("accounts_view", {})
             marketing_view_data = self.section_mapping[section](json_data, box_values, key_to_save, identifier_dict)
             marketing_view_data["asmi_campaign_id"] = asmi_campaign_id
@@ -807,7 +849,8 @@ class CampaignBuilder(object):
         return selected_filters
 
     def process_contacts_list(self, contacts_list, export=False):
-        ordered_all_fields = ["Desig_Level","Designation", "engagement", "FunctionName","Region","Company Name","Email ID", "OfficeDirectTelNo", "MobileNo","Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
+        #ordered_all_fields = ["Desig_Level","Designation", "engagement", "FunctionName","Region","Company Name","Email ID", "OfficeDirectTelNo", "MobileNo","Tel1", "Tel2", "Tel3", "Tel4", "Tel5", "Tel6"]
+        ordered_all_fields = ["Desig_Level","Designation", "engagement", "FunctionName","Region","Company Name"]
         person_name_keys = ["PrefixDesc", "FirstName", "MiddleName", "LastName"]
         ordered_all_fields.insert(0, "Name")
 
@@ -1174,7 +1217,7 @@ class CampaignBuilder(object):
                     match_condition['sfdc_id'] = {'$in':self.analyzer_collection.find_one(json_data.get('analyzer_search_criteria',{})).get('accountIds',[])}
                     if selected_campaign and match_condition['sfdc_id'] :
                         match_condition['sfdc_id']['$in'] = self.campaigns_reached_touched_collection.distinct("sfdc_id",{"sfdc_id":match_condition['sfdc_id'],"Campaign Name":{"$in":selected_campaign}})
-                
+
                 accounts_data["filters"] = self.update_account_filters(match_condition, step)
 
                 if step:

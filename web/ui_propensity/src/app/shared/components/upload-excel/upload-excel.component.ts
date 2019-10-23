@@ -92,6 +92,7 @@ export class UploadExcelComponent implements OnInit, OnChanges {
               this.showErrorMsg = false;
           }
       } else {
+        // this.openModal('custom-modal-2');
         this.disableSubmit = true; //file is not valid
         this.showErrorMsg = true;
       }
@@ -109,10 +110,10 @@ export class UploadExcelComponent implements OnInit, OnChanges {
     this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.to_email, "sheets_in_report": uploaded_sheets_arr, 'build_campaign': flag});
 
     if(flag){
-      this.hideMailerPopup(true);
+      this.hideMailerPopup(true, false, false, '');
       this.router.navigate(['/campaign-builder']);
     } else {
-      this.hideMailerPopup(false);
+      this.hideMailerPopup(false, true, false, 'success');
       this.getUploadHistory();
     }
 
@@ -186,6 +187,10 @@ export class UploadExcelComponent implements OnInit, OnChanges {
             // this.openModal('custom-modal-1') //open email model
 
           } else {
+            // this.openModal('custom-modal-2');
+
+            this.hideMailerPopup(false, true, true, 'error');
+
             this.showErrorMsg = true;
             this.showEmail = false;
             this.showUpload = true;
@@ -198,10 +203,12 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   ngOnChanges(){
 
   }
-  hideMailerPopup(flag = false) {
+  hideMailerPopup(flag = false, errorPopup = false, emailPopup, msgType = '') {
     let obj = {};
-    obj['emailPopup'] = false;
+    obj['emailPopup'] = emailPopup;
     obj['mainPopup'] = flag;
+    obj['showErrorModal'] = errorPopup; //to show/hide file upload error modal
+    obj['msgType'] = msgType;
     this.valueChange.emit(obj);
   }
 

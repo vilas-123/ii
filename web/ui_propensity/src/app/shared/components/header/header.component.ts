@@ -18,6 +18,7 @@ import { AfterViewInit } from '@angular/core';
 import { RecommendationService } from '../../services/recommendation/recommendation.service';
 import { MarketingViewComponent } from '../../../marketing-view/components/marketing-view/marketing-view.component';
 import { MarketingService } from '../../../marketing-view/services/marketingService/marketing.service';
+import { ModalService } from '../../services/modal-service/modal.service';
 
 declare function require(path: string);
 @Component({
@@ -103,6 +104,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
   listPopup: IPopup;
   menuListPopup:IPopup;
 
+  disableHeader = false;
+  modalType = '';
+  modalMsg = '';
+
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -113,7 +118,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     public modalService:SuiModalService,
     private recommendationService: RecommendationService,
     private globalConfig:SuiPopupConfig,
-    private marketingService: MarketingService
+    private marketingService: MarketingService,
+    public customModalService:ModalService,
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
@@ -139,6 +145,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   ngOnInit() {
     this.AccessReqData = [];
     this.tableData = [];
+    this.modalType = '';
+    this.modalMsg = '';
     this.AccessReqInterval = setInterval(() => {
       this.AccessReqData = this.common.getAccesReqData();
       if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
@@ -328,6 +336,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.getUploadExcelCall();
     this.uploadeExcelPopup = false;
     this.mainLoader = true;
+    this.listPopup.open();
     // this.opService.requestEmailerList(this.common.opportunityId);
     this.sendTrackStatus();
   }
@@ -355,6 +364,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
         this.menuListPopup.close();
       }
 
+    } else if(vall.showErrorModal){
+      this.disableHeader = true;
+
+      if(vall.msgType == 'error'){
+        this.modalType = 'error';
+        this.modalMsg = 'Invalid File';
+      } else if(vall.msgType == 'success'){
+        this.modalType = 'success';
+        this.modalMsg = 'You will receive a mail after some time';
+      }
+
+      this.openModal('custom-modal-2');
     }
   }
 
@@ -466,6 +487,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if(this.campaignListSubscription) {
         this.campaignListSubscription.unsubscribe();
       }
+
+      this.menuListPopup.open();
 
       this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.flow_questions)){
@@ -632,5 +655,16 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       // this.router.navigate(['/campaign-builder']).then(() => window.location.reload());
       this.router.navigate(['/campaign-builder']);
+    }
+
+    //open custom modal
+    openModal(id: string) {
+        this.customModalService.open(id);
+    }
+
+    //close custom modal
+    closeModal(id: string) {
+      this.disableHeader = false;
+      this.customModalService.close(id);
     }
 }

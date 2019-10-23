@@ -119,9 +119,12 @@
 
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
 
-              <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" popupTrigger="outsideClick" #popup="suiPopup">Campaign Intelligence Center</a>
+              <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" popupTrigger="manual" #popup="suiPopup">Campaign Intelligence Center</a>
 
               <ng-template let-popup #menuTemplate>
+
+                <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+
                 <div class="content">
                   <div class="item menu-item" *ngFor="let item of campaignsMenu; let parentIndex = index;">
                     <span (click)="redirectToUrl(popup, item.flow_key)" *ngIf="item.flow_key != 'campaign_history' && item.flow_key != 'account_enrichment'">{{item.question}}</span>
@@ -187,7 +190,7 @@
                     </ng-template>
                     <!---------------end popup for history-------------------------->
 
-                    <span suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst' && item.flow_key == 'account_enrichment'">{{item.question}}</span>
+                    <span suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="manual" popupPlacement="bottom right" *ngIf="userType === 'analyst' && item.flow_key == 'account_enrichment'">{{item.question}}</span>
 
                     <!----------------start popup for account enrichment---------------------->
                     <ng-template let-popup #popupTemplate1>
@@ -212,7 +215,7 @@
                               </tr>
                               <tr>
                                 <td><span class="dot"></span></td>
-                                <td><a href="{{'../../'+item.download_sheet}}" target="_blank">{{item.generated_file_name}}</a></td>
+                                <td><a href="{{'../../'+item.download_sheet}}" target="_blank" suiPopup popupText="{{item.download_sheet}}" popupPlacement="bottom">{{item.generated_file_name | truncate : 20 : '...'}}</a></td>
                                 <td></td>
                                 <td></td>
                               </tr>
@@ -311,5 +314,22 @@
     </div>
   </div>
   <!-------------------popup for delete tweet------------------------->
+
+<!-------------------start error modal for invalid file------------------------->
+  <modal id="custom-modal-2">
+      <div class="modal error-modal">
+          <div class="modal-body" [ngClass]="{'modal-success': (modalType == 'success')}">
+              <h2 *ngIf="modalType == 'error'" style="margin-bottom: 5px !important;">Error</h2>
+              <a class="modal-close" (click)="closeModal('custom-modal-2')">&times;</a>
+              <div class="content" style="color: #000;text-align: center;">
+                  {{modalMsg}}
+              </div>
+              <!-- <a (click)="closeModal('custom-modal-2')" class="ui button headCustomBtn addbtn" style="float: right;">Ok</a> -->
+
+          </div>
+      </div>
+      <div class="modal-background"></div>
+  </modal>
+  <!-------------------end error modal for invalid file------------------------->
 
 <!-- <app-upload-excel *ngIf="uploadeExcelPopup" [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->

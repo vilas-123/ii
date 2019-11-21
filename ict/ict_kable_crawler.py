@@ -145,7 +145,7 @@ class IctKableCrawler(Helper):
             company_id = company_info["id"]
             if pid:
                 #### Step -1 Scrap Data ########
-                #jsonFormat, jsonFormat_raw = self.scrap(pid)
+                jsonFormat, jsonFormat_raw = self.scrap(pid)
                 if jsonFormat or jsonFormat_raw : self.mongoStoreOperations(jsonFormat, jsonFormat_raw, company_info)
                 if not jsonFormat:
                     #IF there is no crawled data then

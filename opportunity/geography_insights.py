@@ -615,6 +615,7 @@ class GeoInsights(object):
         return locations
 
     def get_products_data(self, account_id, propensity_page=False):
+        # import pdb; pdb.set_trace()
         products_data = {}
         try:
             mongo_docs = list(self.sfdeals_collection.aggregate([
@@ -630,6 +631,7 @@ class GeoInsights(object):
                                 "stage_name":{"$ifNull":["$StageName",""]},
                                 "opportunity_owner_region":{"$ifNull":["$Opportunity_Owner_s_Region__c",""]},
                                 "product": "$$product_info.Product_Type__c",
+                                "product_lob": {"$ifNull":["$$product_info.Product_Line_of_Business__c",""]},
                                 "mrc":{"$ifNull":["$$product_info.Product_Total_MRC__c",0]}
                                 }
                             }
@@ -640,18 +642,20 @@ class GeoInsights(object):
                 {"$replaceRoot": {"newRoot": "$product_list"}}
                 ]))
 
-            product_list = self.add_mrc_values(mongo_docs, ["product","stage_name","opportunity_owner_region","financial_year","opportunity_type"])
+            product_list = self.add_mrc_values(mongo_docs, ["product","stage_name","opportunity_owner_region","financial_year","opportunity_type","product_lob"])
             if not propensity_page:
                 # data needed for opportunity page
                 product_list = filter(lambda x:x["stage_name"] == "closed won", product_list)
 
             if product_list:
+
                 products_data["product_list"] = sorted(product_list, key=lambda x:-x.get("mrc",0))
                 products_data["filters"] = {
                     "stage_name": list(set(map(lambda x:x["stage_name"],product_list))),
                     "opportunity_owner_region": list(set(map(lambda x:x["opportunity_owner_region"],product_list))),
                     "financial_year": sorted(filter(None,list(set(map(lambda x:x["financial_year"],product_list))))),
-                    "opportunity_type": sorted(filter(None,list(set(map(lambda x:x["opportunity_type"],product_list)))))
+                    "opportunity_type": sorted(filter(None,list(set(map(lambda x:x["opportunity_type"],product_list))))),
+                    "product_lob": sorted(filter(None,list(set(map(lambda x:x["product_lob"],product_list)))))
                     }
 
             if mongo_docs and products_data and propensity_page:
@@ -676,7 +680,10 @@ class GeoInsights(object):
                 prod_info["stage_name"] = self.opportunity_obj.get_updated_stage(prod_info["stage_name"]).replace("_"," ")
                 prod_info["opportunity_owner_region"] = self.opportunity_obj.region_mapping[prod_info["opportunity_owner_region"]]
                 prod_info["financial_year"] = self.get_financial_year(prod_info["created_date"].split("T")[0])
+                dict_to_send = {"Product_Type__c" : prod_info["product"] , "Product_Line_of_Business__c" : prod_info["product_lob"]}
+                prod_info["product_lob"] = self.opportunity_obj.get_updated_lob(dict_to_send)
                 key_name = "_".join(map(lambda x:prod_info[x].strip().lower(),common_columns))
+                # print key_name
                 modified_data.setdefault(key_name,[]).append(prod_info)
 
         for same_products in modified_data.values():
@@ -890,7 +897,7 @@ class GeoInsights(object):
         try:
             filters_inputs = dict(filter(lambda x:filter(None,list(set(map(lambda y:y.strip().lower() != "all", x[1])))),filters_inputs.items()))
             print "\tGeo Filters: ", filters_inputs
-            common_columns = ["product","stage_name","opportunity_owner_region","financial_year","opportunity_type"]
+            common_columns = ["product","stage_name","opportunity_owner_region","financial_year","opportunity_type","product_lob"]
             common_columns.extend([i for i in filters_inputs.keys() if i not in common_columns])
             if not products_data:
                 products_data = json.loads(self.cache_obj.redis_obj.get(account_id + "_propensity_relationship_summary"))

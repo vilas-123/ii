@@ -48,27 +48,29 @@ class CampaignReceiver():
             ]
         try:
             if json_data.get("get_flow_questions", False):
-                marketing_view_data["flow_questions"] = [
-                    {
-                        "question": "Enrich and analyze a list of uploaded accounts",
-                        "flow_key": "account_enrichment"
-                        }
-                    ]
                 if email in valid_mail_ids:
-                    marketing_view_data["flow_questions"].append({
-                        "question": "Build campaign TML from scratch",
-                        "flow_key": "campaign_builder"
-                        })
-
-                    if self.campaigns_metadata.find_one({"email": email,'flow_key':'campaign_builder'}):
-                        marketing_view_data["flow_questions"].append({
-                            "question": "Analyze performance of past campaigns",
-                            "flow_key": "campaign_history"
-                            })
-                    marketing_view_data["flow_questions"].append({
+                    marketing_view_data["flow_questions"]=[
+                        {
+                            "question": "Build campaign TML from scratch",
+                            "flow_key": "campaign_builder"
+                        },
+                        {
                             "question": "Find the best TML for an upcoming marketing tactic",
                             "flow_key": "campaign_analyzer"
-                            })
+                        }
+                    ]
+                else : marketing_view_data=[]
+                marketing_view_data["flow_questions"].append({
+                    "question": "Enrich and analyze a list of uploaded accounts",
+                    "flow_key": "account_enrichment"
+                })
+                
+                if email in valid_mail_ids and self.campaigns_metadata.find_one({"email": email,'flow_key':'campaign_builder'}):
+                    marketing_view_data["flow_questions"].append({
+                    "question": "Analyze performance of past campaigns",
+                    "flow_key": "campaign_history"
+                    })
+                    
 
                 data_to_send["marketing_view_data"] = marketing_view_data
                 socketIO.emit("campaign_flow_questions", data_to_send)

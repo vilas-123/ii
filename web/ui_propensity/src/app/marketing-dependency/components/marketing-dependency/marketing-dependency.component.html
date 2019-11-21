@@ -86,6 +86,7 @@
           <div style="width: 50%;float: left;">
             <button class="ui button headCustomBtn date-submit" (click)="onUserChangeStart($event)" *ngIf="showSubmit">Submit</button>
             <button class="ui button headCustomBtn date-submit" (click)="playBubbleRequest()" [ngClass]="{'disable': disablePlay}" *ngIf="showPlay">Play</button>
+            <button class="ui button headCustomBtn date-submit" (click)="goToCampaignBuilder()">Build Campaign</button>
           </div>
         </div>
 
@@ -114,6 +115,10 @@
           <div *ngIf="showHealthMsg" style="margin-top: 10px;">
             <h5 (click)="openHealthPopup()" style="cursor: pointer;color: #f13770;">{{healthHeading}}</h5>
           </div>
+
+          <!-- <div style="margin-top: 10px;">
+            <h5 (click)="goToCampaignBuilder()" style="cursor: pointer;color: #f13770;">Redirect to campaign builder</h5>
+          </div> -->
 
         </div>
       </div>

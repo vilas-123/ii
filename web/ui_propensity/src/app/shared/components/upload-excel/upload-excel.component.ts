@@ -17,6 +17,8 @@ import { AbstractControl } from '@angular/forms';
 import { FormGroup } from '@angular/forms';
 import { FormBuilder } from '@angular/forms';
 import { Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import {IPopup} from "ng2-semantic-ui";
 
 
 @Component({
@@ -62,7 +64,8 @@ export class UploadExcelComponent implements OnInit, OnChanges {
     private common: CommonServiceService,
     private opService : OpportunitiesService,
     public modalService:ModalService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private router: Router
   ) { }
 
   onFileChange(event) {
@@ -89,12 +92,13 @@ export class UploadExcelComponent implements OnInit, OnChanges {
               this.showErrorMsg = false;
           }
       } else {
+        // this.openModal('custom-modal-2');
         this.disableSubmit = true; //file is not valid
         this.showErrorMsg = true;
       }
   }
 
-  submitEmail(){
+  submitEmail(flag){
     this.fileName = "No file chosen....";
     let sendFileName = (this.fileName == "No file chosen....") ? "" : this.fileName;
 
@@ -103,10 +107,16 @@ export class UploadExcelComponent implements OnInit, OnChanges {
 
     // this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.emailText, "sheets_in_report": uploaded_sheets_arr});
 
-    this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.to_email, "sheets_in_report": uploaded_sheets_arr});
+    this.opService.uploadExcel({"request_type": "set_recipient_and_generate_report", "upload_sheet": this.uploadedFile, "uploaded_file_name": sendFileName, "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime(), "recipient_email": this.to_email, "sheets_in_report": uploaded_sheets_arr, 'build_campaign': flag});
 
-    this.hideMailerPopup();
-    this.getUploadHistory();
+    if(flag){
+      this.hideMailerPopup(true, false, false, '');
+      this.router.navigate(['/campaign-builder']);
+    } else {
+      this.hideMailerPopup(false, true, false, 'success');
+      this.getUploadHistory();
+    }
+
   }
 
   //set filtered data
@@ -177,6 +187,10 @@ export class UploadExcelComponent implements OnInit, OnChanges {
             // this.openModal('custom-modal-1') //open email model
 
           } else {
+            // this.openModal('custom-modal-2');
+
+            this.hideMailerPopup(false, true, true, 'error');
+
             this.showErrorMsg = true;
             this.showEmail = false;
             this.showUpload = true;
@@ -189,8 +203,13 @@ export class UploadExcelComponent implements OnInit, OnChanges {
   ngOnChanges(){
 
   }
-  hideMailerPopup() {
-    this.valueChange.emit(false);
+  hideMailerPopup(flag = false, errorPopup = false, emailPopup, msgType = '') {
+    let obj = {};
+    obj['emailPopup'] = emailPopup;
+    obj['mainPopup'] = flag;
+    obj['showErrorModal'] = errorPopup; //to show/hide file upload error modal
+    obj['msgType'] = msgType;
+    this.valueChange.emit(obj);
   }
 
   private isValidFiles(files) {

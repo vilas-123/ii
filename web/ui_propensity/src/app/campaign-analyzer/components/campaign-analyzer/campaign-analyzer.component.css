@@ -149,3 +149,43 @@ span.round-tab-label{
   margin-right: 10px;
 }
 /************************end css for tactics table****************************/
+.expand-insights{
+  overflow: hidden;
+  width: 20%;
+  float: left;
+  position: absolute;
+  bottom: 10%;
+  left: 70%;
+}
+
+.insights-sub-div{
+  overflow: hidden;
+  width: 100%;
+  padding-left: 10px;
+}
+
+.insight-list{
+  width: 70%;
+  float: left;
+  margin-bottom: 0px !important;
+}
+
+.ui.progress{
+  background-color: #b2d8e0;
+}
+
+.ui.pagination.menu .item{
+  height: 15px;
+}
+
+.insight-div{
+  border-bottom: 1px dotted #716d6d;
+}
+
+.insight-div:last-child{
+  border-bottom: none !important;
+}
+
+li:before{
+  background-color: #fff !important;
+}

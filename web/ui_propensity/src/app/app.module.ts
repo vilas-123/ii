@@ -20,6 +20,7 @@ import { TwitterModule } from './twitter/twitter.module';
 import { MarketingDependencyModule } from './marketing-dependency/marketing-dependency.module';
 import { ExportContactsModule } from './export-contacts/export-contacts.module';
 import { CampaignAnalyzerModule } from './campaign-analyzer/campaign-analyzer.module';
+import { CompetitorDashboardModule } from './competitor-dashboard/competitor-dashboard.module';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -46,7 +47,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     TwitterModule,
     MarketingDependencyModule,
     ExportContactsModule,
-    CampaignAnalyzerModule
+    CampaignAnalyzerModule,
+    CompetitorDashboardModule
   ],
   providers: [],
   bootstrap: [AppComponent]

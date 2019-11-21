@@ -147,3 +147,55 @@ table.account-enriched tbody tr td a:hover{
 .noSubheading {margin-bottom: 10px;}
 .button-parent {margin-top: 20px;}
 /************  MODAL STYLE END ********/
+
+
+.BuildCampaignButton{
+  background-color: #fff !important;
+  font-size: 12px;
+  padding: 7px;
+}
+
+modal .modal{
+  z-index: 999999 !important;
+  overflow: inherit !important;
+}
+
+modal .modal .modal-body {
+  box-shadow: 20px 20px 50px 0px grey !important;
+  width: 300px;
+  border-radius: 5px;
+}
+
+.error-modal{
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: (50, -50);
+}
+
+.disable-header{
+  z-index: 900 !important;
+}
+
+.modal-close{
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  transition: all 200ms;
+  font-size: 30px;
+  font-weight: bold;
+  text-decoration: none;
+  color: #333;
+  cursor: pointer;
+}
+
+.modal-body h2{
+  margin-top: 0;
+  color: #333;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.modal-success .content{
+  margin-top: 20px;
+}

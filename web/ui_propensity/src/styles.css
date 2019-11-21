@@ -4752,6 +4752,18 @@ modal .modal-background {
   background-color: #b2d8e0 !important;
 }
 
+.ui.inactive .progress{
+  display: none;
+}
+
+.ui.progress>.label{
+  width: auto !important;
+  top: 0 !important;
+  right: 10px !important;
+  left: auto !important;
+  color: #6b6767;
+}
+
 /****** Excel File Upload Design CODE ******/
 
 .file-upload{display:block;text-align:center;font-family: Helvetica, Arial, sans-serif;font-size: 12px;}

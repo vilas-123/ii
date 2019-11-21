@@ -144,6 +144,8 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   flowKeyFrom = "";
   analyzerCriteria = {};
 
+  campaign_name_list = [];
+
   constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
 
   ngOnInit() {
@@ -190,7 +192,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   ngDoCheck(){
     if(localStorage.getItem('isHeaderAction')){
       this.campaignId = "";
-      localStorage.removeItem('isHeaderAction');
       this.insights = [];
       this.stepCount = 0;
       this.showMarketingLoader = true;
@@ -204,6 +205,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       this.section = "accounts";
 
       this.getMarketingData(this.selectedFilters);
+
       // this.ngOnInit();
     }
 
@@ -337,6 +339,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       localStorage.removeItem("flow_key_from");
     }
 
+    //get campaign names list
+    if(localStorage.getItem("campaign_names")){
+      this.campaign_name_list = JSON.parse(localStorage.getItem('campaign_names'));
+      localStorage.removeItem("campaign_names");
+    }
+
     //get step count
     if(localStorage.getItem("step_count")){
       this.stepCount = parseInt(localStorage.getItem('step_count'));
@@ -369,6 +377,11 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     sendData['asmi_campaign_id'] = this.campaignId;
     sendData['section'] = this.section;
 
+    //get campaign names list
+    if(this.campaign_name_list.length){
+      sendData['campaign_name_list'] = this.campaign_name_list;
+    }
+
     if(this.stepCount <= 3){
       sendData['step'] = this.stepCount;
     }
@@ -400,7 +413,10 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     }
 
     // if(this.section != 'track' || this.sendInitCall){
-    this.marketingService.sendInit(sendData);
+    if(!localStorage.getItem('isHeaderAction')){
+      this.marketingService.sendInit(sendData);
+    }
+
     localStorage.removeItem("analyzerCriteria");
     this.flowKeyFrom = "";
 
@@ -440,6 +456,9 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
     this.getMarketingSubscription = this.marketingService.getMarketingViewData().subscribe(
         (msg: any)  => {
+          //remove header action
+          localStorage.removeItem('isHeaderAction');
+
           //get track key from localstorage
           if(localStorage.getItem("campaign_section")){
             this.section = localStorage.getItem('campaign_section');
@@ -1468,7 +1487,6 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
     this.showData();
     this.sendBack = true;
 
-    console.log("in 111111111111", this.section, this.stepCount)
     if(this.flowKeyFrom && ((this.section == "campaigns") || (this.section == "accounts" && this.stepCount == 2))){
       this.goBack();
     } else if(this.flowKeyFrom && (this.analyzerCriteria['section'] == 'tactics') && (this.section == 'tactics' || this.section == 'campaigns')){
@@ -1675,29 +1693,29 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   }
 
   //enable or disable next for campaign
-  checkedVal(val){
-    if(val){
-      for(let key in this.selectedButtons){
-        if(!this.selectedButtons[key]){
-          this.disableNext = true;
+  checkedVal(item1){
+    if(this.selectedCampaignNames[item1['Id']]){
+      if(this.common.isEmpty(this.selectedButtons)){
+        this.disableNext = true;
+      } else {
+
+        let checkedFlag = true;
+        for(let key in this.selectedButtons){
+          if(this.selectedButtons[key]){
+            checkedFlag = false;
+          }
         }
+
+        this.disableNext = checkedFlag;
       }
-    } else {
+    } else if(!this.selectedCampaignNames[item1['Id']]){
       let checkedFlag = false;
-      //checked campaign selected or not
       for(let key in this.selectedCampaignNames){
         if(this.selectedCampaignNames[key]){
           checkedFlag = true;
         }
       }
-      //checked filter selected or not
-      for(let key in this.selectedButtons){
-        if(!this.selectedButtons[key] && checkedFlag){
-          this.disableNext = true;
-        } else {
-          this.disableNext = false;
-        }
-      }
+      this.disableNext = checkedFlag;
     }
   }
 }

@@ -822,14 +822,14 @@ class HtmlCreater(object):
             print "MISSED TO ALERT :",json.dumps(miss_newsletter,indent = 4)
         return ""
 
-    def ExcelmailStructure(self,email_id,excel_path,file_name='',user_name=''):
+    def ExcelmailStructure(self,email_id,excel_path,icp_backend_excel,file_name='',user_name=''):
         text = ""
         if excel_path:
             try:
                 msg = MIMEMultipart()
                 msg["From"] = formataddr((str(Header('ASMI', 'utf-8')), self.fromaddr))
                 msg['To'] = email_id
-                msg['Subject'] = "Enriched Data Report"
+                msg['Subject'] = "ICP FITMENT REPORT" if icp_backend_excel else "Enriched Data Report" 
                 part = MIMEBase('application', "octet-stream")
                 with open(excel_path, 'rb') as file_e:
                     part.set_payload(file_e.read())
@@ -837,7 +837,8 @@ class HtmlCreater(object):
                 part.add_header('Content-Disposition',
                                 'attachment; filename="{}"'.format(os.path.basename(file_name)))
                 greeting = str("Hi " + user_name+",") if user_name else "Hi There,"
-                body = str(greeting+"\n\n Please find attached coverage report for "+ file_name if file_name else "uploaded accounts")
+                if icp_backend_excel: body = str(greeting+"\n\n Please find the attached Report.")
+                else: body = str(greeting+"\n\n Please find attached coverage report for "+ file_name if file_name else "uploaded accounts")
                 msg.attach(MIMEText(body,'plain'))
                 msg.attach(part)
                 text = msg.as_string()
@@ -853,10 +854,9 @@ class HtmlCreater(object):
                 print "Notified to : ",email_id
                 self.reLoginStatus()
                 self.server.sendmail(self.fromaddr, email_id, text)
-                if email_id not in ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"]:
-                    print "-----Copy To :", ["vishwvir@lightinfosys.com","pavan@lightinfosys.com"]
+                if email_id not in ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com","heena@lightinfosys.com"]:
+                    print "-----Copy To :", ["vishwvir@lightinfosys.com"]
                     self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", text)
-                    self.server.sendmail(self.fromaddr, "pavan@lightinfosys.com", text)
             else:
                 print "Skipped : ",email_id
                 self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", self.ExcelmailStructure(email_id,"MAIL NOT SENT TO : "+email_id))
@@ -868,18 +868,22 @@ class HtmlCreater(object):
         return status
 
     def ExcelInterface(self,g_j,g_d):
+        print "Coverage Excel Request.........."
         excel_sheet = json.loads(g_d.data)
         email_id_list = excel_sheet.get('recipient_email',[])
         excel_sheet_path = excel_sheet.get('path','')
         user_name = excel_sheet.get("username","")
         file_name = excel_sheet.get("uploaded_file_name","")
-        print "Coverage Excel Request.........."
+        icp_backend_excel = excel_sheet.get("icp_backend_excel",False)
         self.login()
         try:
             for email_id in email_id_list:
                 miss_excel = True
+                if icp_backend_excel :
+                    user_name = email_id["username"]
+                    email_id = email_id["email_id"]
                 if excel_sheet_path:
-                    text = self.ExcelmailStructure(email_id,excel_sheet_path,file_name,user_name)
+                    text = self.ExcelmailStructure(email_id,excel_sheet_path,icp_backend_excel,file_name,user_name)
                     miss_excel = self.mailCoverageExcel(email_id,text)
                 if miss_excel:
                     print "MISSED TO NOTIFY :",str(email_id)

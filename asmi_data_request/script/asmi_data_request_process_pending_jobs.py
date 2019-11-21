@@ -1,8 +1,10 @@
 import json
+import re
 import traceback
 import redis
 import time
 from tqdm import tqdm
+from unidecode import unidecode
 from gearman import GearmanClient,GearmanWorker,GearmanAdminClient
 
 
@@ -23,8 +25,8 @@ class PendingJobFilter(object):
         self.redis_obj.setex(str(account_id)+"_accountId_data_request",self.ttl,json.dumps(each_instant))
 
     def while_sleep_time(self,sleep_time,pending_jobs):
-        if not pending_jobs: sleep_time += 100
-        elif sleep_time >= self.sleep_threshold or pending_jobs: sleep_time = 100
+        if sleep_time >= self.sleep_threshold or pending_jobs: sleep_time = 100
+        elif not pending_jobs: sleep_time += 100
         else: sleep_time += 100
         print ("SLEEPING FOR : ",sleep_time," seconds")
         time.sleep(sleep_time)
@@ -170,7 +172,7 @@ class PendingJobFilter(object):
                     "timestamp": timestamp,
                     "coverage_unique_id": each_instant["account_id"] + "__" + timestamp + "__"+ str(index),
                     "companies_list": [each_instant["data"]],
-                    "query": each_instant["data"]["SFAccounts_Name"]
+                    "query": re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(each_instant["data"]["SFAccounts_Name"]))).strip()
                 }
                 data_to_send["unique_id"] = each_instant["account_id"] + "__" + str(index) + "__" + timestamp
                 self.gm_client.submit_job("tata_search_list_provider", json.dumps(data_to_send), background= True)

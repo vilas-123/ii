@@ -615,7 +615,6 @@ class GeoInsights(object):
         return locations
 
     def get_products_data(self, account_id, propensity_page=False):
-        # import pdb; pdb.set_trace()
         products_data = {}
         try:
             mongo_docs = list(self.sfdeals_collection.aggregate([
@@ -682,6 +681,8 @@ class GeoInsights(object):
                 prod_info["financial_year"] = self.get_financial_year(prod_info["created_date"].split("T")[0])
                 dict_to_send = {"Product_Type__c" : prod_info["product"] , "Product_Line_of_Business__c" : prod_info["product_lob"]}
                 prod_info["product_lob"] = self.opportunity_obj.get_updated_lob(dict_to_send)
+                if not prod_info["product_lob"]:
+                    prod_info["product_lob"] = "---"
                 key_name = "_".join(map(lambda x:prod_info[x].strip().lower(),common_columns))
                 # print key_name
                 modified_data.setdefault(key_name,[]).append(prod_info)

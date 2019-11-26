@@ -41,6 +41,9 @@ class ICP_DATA(object):
         #     self.product_name_map = product_name_map
         with open("./propensity/data/sfdc_products_mapped_to_icp_5_july.json", "r") as f:
             self.product_name_map = json.load(f)
+
+        with open("./propensity/data/product_content_map.json", "r") as f:
+            self.product_content_map = json.load(f)
         print ("LOADED ICP_DATA_FUNCT")
 
     def blended_category_operation(self,blended_intent_data):
@@ -551,6 +554,7 @@ class ICP_DATA(object):
                     { "key":"degree_of_account's_focus", "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + (": " + blended_category["description"] if blended_category["description"] else "")},
                     { "key":"account_engaging_above_threshold", "value": self.get_relative_threshold(diary, erg_product)},
                     { "key":"related_qualified_lead?", "value": self.related_qualified_opportunity_lead(diary, erg_product)},
+                    { "key":"Want to see Product related content?", "value": self.get_product_content(diary, erg_product)},
                 ]
 
                 box_type_vals, sfdeals_stage_info, sfdc_product_names = self.get_box_type_value(diary, erg_product, icp_rules_score)
@@ -710,6 +714,41 @@ class ICP_DATA(object):
             self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
         except Exception:
             print traceback.format_exc()
+
+    def get_product_content(self ,instant,diary ,data_to_send,values_to_search):
+
+        status = "No"
+        data_to_send["product_content"] = {}
+        data_to_send["product_content"]["data"] = []
+        data_to_send["product_content"]["filter"] =  OrderedDict()
+        values_to_send = [self.product_content_map[each] for each in values_to_search if each in self.product_content_map]
+        mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+            "operation":"getFilteredProducts",
+            "ASMI": instant.get("filters",{}).get("asmi",[]),
+            "Product Categories": instant.get("filters",{}).get("prod_category",[]),
+            "Official spots": instant.get("filters",{}).get("spots",[]),
+            "values_to_search": values_to_send
+        }),background=False).result)
+
+        data_to_send["product_content"]["filter"] = mongo_data["filter"]
+        if mongo_data:
+            temp_list = []
+            for each in mongo_data["data"]:
+                temp = OrderedDict()
+                temp["ASMI"] = each["ASMI"]
+                temp["Product Categories"] = each["Product Categories"]
+                temp["Official spots"] = each["Official spots"]
+                temp["Access links"] = each["Access links"]
+                temp["Customer Ready Mailers"] = each["Customer Ready Mailers"]
+                temp_list.append(temp)
+            data_to_send["product_content"]["data"] = temp_list
+
+        if mongo_data["status"] :
+            status = "Yes"
+            diary["widget"].extend(["product_content"])
+        return status
+
+
 
 class ICP_RULES_HELPER(object):
     def __init__(self):
@@ -1763,7 +1802,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             'propensity_grid_insights': [],
             'propensity_grid_matrix' : {},
             'insights' : [],
-            'overview_header': {}
+            'overview_header': {},
+            'product_content' : {}
         }
         if diary["ASMI_FLOW_CALL"]:
             print json.dumps({
@@ -1782,8 +1822,11 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 "sfdc_name" :  instant["sfdc_name"],
                 "sfdc_id" : instant["sfdc_id"],
             },indent=4)
-        if diary["icp_prediction"].get("calculated_icp"):
+        if instant.get("ui_operation") == "icp_product_content_ui":
+            diary["score_sheet"] = diary["icp_prediction"].get("score_sheet",{})
+        elif diary["icp_prediction"].get("calculated_icp"):
             data_to_send = diary["icp_prediction"].get("calculated_icp")
+            diary["score_sheet"] = diary["icp_prediction"].get("score_sheet",{})
         elif diary["endmost"]:
             if diary["ASMI_FLOW_CALL"]: self.storeAsmiDataInMongo(diary,instant.get('sources',[]))
             if diary["MARKETING_VIEW_PAGE"] or diary["ASMI_FLOW_CALL"]: self.modify_blended_intent(diary, data_to_send)
@@ -1801,17 +1844,31 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                     print "ACCOUNT ENRICHEMENT CALL CONSIDERD"
                 else:
                     print "ACCOUNT ENRICHEMENT CALL IGNORED"
+
             elif diary["ASMI_FLOW_CALL"] and not diary["skip_emit"]:
+                self.get_product_content(instant,diary , data_to_send ,diary["score_sheet"].keys())
                 if "product_propensity_grid" in diary["widget"]:
                     diary["widget"].extend(["all_product_names","propensity_grid_insights","insights","propensity_grid_matrix"])
                 for key in list(data_to_send.keys()):
                     if key not in diary["widget"]: del data_to_send[key]
-                for user_data in [instant] if "response_to" not in instant else instant["response_to"]:
-                    data_to_send["account_id"] = user_data["sfdc_id"]
-                    data_to_send = self.get_data_requests(user_data, data_to_send)
-                    data_to_send["sId"] = user_data["socket_id"]
-                    socketIO.emit('propensity_grid_data', data_to_send)
-                    print "Emitted to UI..!!", user_data["socket_id"]
+
+                if instant.get("ui_operation") == "icp_product_content_ui" and instant.get("type") == "product content":
+                    data_to_send["account_id"] = instant["sfdc_id"]
+                    data_to_send["sId"] = instant["socket_id"]
+                    socketIO.emit('icp_product_content_data', data_to_send)
+
+                elif instant.get("ui_operation") == "icp_product_content_ui":
+                    data_to_send["account_id"] = instant["sfdc_id"]
+                    data_to_send["sId"] = instant["socket_id"]
+                    socketIO.emit('icp_product_content_ui_data', data_to_send)
+
+                else:
+                    for user_data in [instant] if "response_to" not in instant else instant["response_to"]:
+                        data_to_send["account_id"] = user_data["sfdc_id"]
+                        data_to_send = self.get_data_requests(user_data, data_to_send)
+                        data_to_send["sId"] = user_data["socket_id"]
+                        socketIO.emit('propensity_grid_data', data_to_send)
+                print "Emitted to UI..!!", data_to_send["sId"]
         except Exception:
             print traceback.format_exc()
         print "DONE WITH THE JOB"

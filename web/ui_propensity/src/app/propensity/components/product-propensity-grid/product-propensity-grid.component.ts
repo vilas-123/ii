@@ -60,7 +60,9 @@ export class ProductPropensityGridComponent implements OnInit {
   vendorHasData: boolean = false;
   contractHasData: boolean = false;
   marketingHasData: boolean = false;
+  productContentHasData: boolean = false;
   marketingData: any = {};
+  productData: any ={};
   companiesArr: any = [{ "name": "Legend1", "class": this.activeProductCategory }, { "name": "Legend2", "class": this.activeProductCategory }];
 
 
@@ -94,6 +96,7 @@ export class ProductPropensityGridComponent implements OnInit {
   mqlloader: boolean = true;
   overviewloader: boolean = true;
   productPropensityGridLoader: boolean =true;
+  productContentLoader: boolean =true;
   showVendorLandscapeLoader: boolean = true;
   mqlhasdata: boolean = false;
   overviewhasdata: boolean = false;
@@ -137,6 +140,7 @@ export class ProductPropensityGridComponent implements OnInit {
   @ViewChild('marketingyTag') marketingyTag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
   @ViewChild('overViewTag') overViewTag: ElementRef;
+  @ViewChild('productContentTag') productContentTag: ElementRef;
 
   currentId: string = '';
 
@@ -611,6 +615,19 @@ export class ProductPropensityGridComponent implements OnInit {
                 }
               }
 
+              // to get product content data
+              if(msg.hasOwnProperty('product_content')){
+                if (!this.common.isEmpty(msg.product_content)) {
+                  this.productContentHasData = true;
+                  this.productData = msg.product_content;
+                  this.checkReqData('Product Content');
+                  this.productContentLoader = false;
+                } else {
+                  this.productContentHasData = false;
+                  this.newDataReqArr.push({ name: 'Product Content', key: 'product_content', newArray: [] });
+                }
+              }
+
               if (!this.hidevender || !this.hidecontractict) {
                 this.contractsinfoHasData = true;
               } else {
@@ -1047,6 +1064,12 @@ export class ProductPropensityGridComponent implements OnInit {
             this.expandanim(this.overViewTag.nativeElement, 'open', this.tabName);
           }
           break;
+
+          case "productContentTag":
+            if (!this.productContentTag) {
+              this.expandanim(this.overViewTag.nativeElement, 'open', this.tabName);
+            }
+            break;
 
       default:
         break;

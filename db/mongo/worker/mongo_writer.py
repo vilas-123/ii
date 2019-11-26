@@ -4,7 +4,6 @@ import json
 import time
 from python3_gearman import GearmanClient,GearmanWorker
 
-
 class MongoWriter(object):
 
     def __init__(self):
@@ -32,7 +31,8 @@ class MongoWriter(object):
             "setAsmiRequestData" : self.setAsmiRequestData,
             "updateAsmiCoverageData" : self.updateAsmiCoverageData,
             "setIcpFitmentCoverageData" : self.setIcpFitmentCoverageData,
-            "ICTKableDataOperations" : self.ICTKableDataOperations
+            "ICTKableDataOperations" : self.ICTKableDataOperations,
+            "ICTKableCompanyDataOps" : self.ICTKableCompanyDataOps
         }
         print ("LOADED")
 
@@ -348,7 +348,28 @@ class MongoWriter(object):
                 print("Data updated in Kable ICT Data")
         except Exception as e:
             self.log_traceback(e)
+        return dump_status
 
+    def ICTKableCompanyDataOps(self, resp_obj):
+        dump_status = False
+        search_by = {"company_id" : resp_obj["company_id"]}
+        tab_name = resp_obj["tab"]
+        data_status = resp_obj["data_status"]
+        data_request_id = resp_obj["data_request_id"]
+        if "tab" in resp_obj:del resp_obj["tab"]
+        if "operation" in resp_obj: del resp_obj["operation"]
+        if "data_status" in resp_obj:del resp_obj["data_status"]
+        if "data_request_id" in resp_obj : del resp_obj["data_request_id"]
+        try:
+            resp_obj["tab_information"][tab_name] = {"timestamp":resp_obj["timestamp"],"data_status":data_status}
+            self.coverage_db["kable_company_coverage"].update(search_by,resp_obj,upsert = True)
+            ######## Updating Company Id in Kable Data Request Collection ########
+            if data_status:
+                self.coverage_db["kable_data_request_collection"].update({"data_request_id":data_request_id},{"$addToSet":{"ICT_data_exists":resp_obj["company_id"]}})
+            dump_status = True
+            print("DATA UPDATED IN Kable Company Data")
+        except Exception as e:
+            self.log_traceback(e)
         return dump_status
 
     def interface(self,_,g_d):

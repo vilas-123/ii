@@ -13,6 +13,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ChartsModule } from 'ng2-charts/ng2-charts';
 import { PropensityHomeComponent } from './components/propensity-home/propensity-home.component';//imported for chart
 import { TruncateModule } from 'ng2-truncate';
+import { ProductContentComponent } from './components/product-content/product-content.component';
 
 
 
@@ -34,7 +35,8 @@ import { TruncateModule } from 'ng2-truncate';
     RelationshipComponent,
     VendorLandscapeComponent,
     MarketingCampaignComponent,
-    PropensityHomeComponent
+    PropensityHomeComponent,
+    ProductContentComponent
   ]
 })
 export class PropensityModule { }

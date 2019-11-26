@@ -1,6 +1,7 @@
 import json
 import traceback
 import time
+# from gearman import GearmanClient, GearmanWorker
 from python3_gearman import GearmanClient, GearmanWorker
 
 class icpReceiver():
@@ -129,10 +130,17 @@ class icpReceiver():
                 "sfdc_id" : instant["company_data"][0]["SFAccounts_Id"],
                 "saved_data_check" : True
                 }),background = False).result)
+
+
             if mongo_status and mongo_status["calculated_icp"] and not self.check_crawl_timestamp(mongo_status):
                 instant["icp_prediction"] = {
-                    "calculated_icp" :mongo_status["calculated_icp"]["response"]
+                    "calculated_icp" :mongo_status["calculated_icp"]["response"],
+                    "score_sheet" : mongo_status["calculated_icp"].get("score_sheet",{})
                 }
+                if instant.get("ui_operation",None) == "icp_product_content_ui": # TODO: confirm
+                    instant["sfdc_name"]= mongo_status["calculated_icp"]["sfdc_name"]
+                    instant["sfdc_id"] = mongo_status["calculated_icp"]["sfdc_id"]
+                    instant["company_data"][0]["SFAccounts_Name"] = instant["sfdc_name"]
             else:
                 instant["icp_prediction"] = {
                     "icp_data" : {},
@@ -191,16 +199,24 @@ class icpReceiver():
     def interface(self, _,gd):
         print ("in interface")
         instant = json.loads(gd.data)
-        self.receptionist(instant)
-        self.mongo_interface(instant)
-        if not instant["icp_prediction"].get("calculated_icp"):
-            self.authority(instant)
-            if self.confirm_crawl_status(instant):
-                self.crawler_interface(instant)
-                self.set_crawl_status(instant)
-            self.accumulator_interface(instant)
-        else:
+        if instant.get("ui_operation") == "icp_product_content_ui":
+            instant["coverage_task"] = False
+            instant["company_data"] = [{"SFAccounts_Id":"","SFAccounts_Name":""}]
+            instant["company_data"][0]["SFAccounts_Id"] = instant["account_id"]
+            instant["company_data"][0]["SFAccounts_Name"] = ""
+            self.mongo_interface(instant)
             self.sender_interface(instant)
+        else:
+            self.receptionist(instant)
+            self.mongo_interface(instant)
+            if not instant["icp_prediction"].get("calculated_icp"):
+                self.authority(instant)
+                if self.confirm_crawl_status(instant):
+                    self.crawler_interface(instant)
+                    self.set_crawl_status(instant)
+                self.accumulator_interface(instant)
+            else:
+                self.sender_interface(instant)
         print ("DONE WITH THE JOB")
         return ""
 

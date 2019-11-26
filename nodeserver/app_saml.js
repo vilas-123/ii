@@ -2063,6 +2063,24 @@ socket.on("connected", function(data) {
 
     });
     // excel interface end
+    
+    socket.on("icp_product_content_from_ui", function(data){
+     //console.log("icp_product_content_from_ui")
+       data['socket_id'] = socket.id;
+       data['user_id'] = socket.request.session.user_id;
+       data['email'] = socket.request.session.email;
+       data['username'] = socket.request.session.username;
+       data['ui_operation'] = 'icp_product_content_ui';
+       data["account_id"] = data["accountId"]
+       delete data["accountId"]
+       var date = new Date();
+       var input_timestamp = date.getTime()
+       data["timestamp"] = input_timestamp.toString();
+       dataToSend = JSON.stringify(data);
+       //console.log(dataToSend)
+       gearman_client.submitJob("icp_prediction_receiver", dataToSend, background=true);
+  
+    });
 
   // emailer events
   // send call to emailer worker

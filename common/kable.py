@@ -222,18 +222,21 @@ class KableLogin(Helper):
                 if company_entity["SFAccounts_Name"] not in result:
                     result[company_entity["SFAccounts_Name"]] = intermediate_results
                     self.mongo_obj.save_crawlers_search("kable", company_entity["SFAccounts_Name"], intermediate_results)
-
             print "printing first 5 search results..."
             pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"],x["revenue"]),values[:5]) for key, values in result.items()})
         except Exception,e:
             print "Error While reaching sources :: ", traceback.print_exc()
             self.telegramAlert(e)
-        data["search_resources"]["kable"] = result
         data["crawler_name"] = "kable"
-        self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
-        print "Data sent"
-        print "------"*20
-        return json.dumps({})
+        if data.get("kable_ict_call",False):
+            data_to_return = result
+        else:
+            data_to_return =  {}
+            data["search_resources"]["kable"] = result
+            self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
+            print "Data sent"
+            print "------"*20
+        return json.dumps(data_to_return)
 
 if __name__=='__main__':
     obj = KableLogin()

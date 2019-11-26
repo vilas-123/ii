@@ -3,6 +3,7 @@ import json
 import traceback
 import gearman
 import pymongo
+import time
 from unidecode import unidecode
 from socketIO_client import SocketIO
 from ict.ict_analyzer import IctAnalyzer
@@ -258,6 +259,26 @@ class IctSender(object):
             print "Error in get_source_data_info:\n", traceback.format_exc(), e
         return data_info_kable, data_info_pivotal
 
+    def kable_mongo_interface(self, json_data, data_status, data_request_id):
+        data_to_save = {
+            "operation" : "ICTKableCompanyDataOps",
+            "kable_id" : json_data["kable_data"]["kable_id"],
+            "pid" : json_data["kable_data"]["pid"],
+            "company_id" : str(json_data["company_data"][0]["id"]),
+            "kable_company_name" : json_data["kable_data"]["kable_company_name"],
+            "company_name" : json_data["company_data"][0]["company_name"],
+            "tab" : "ict",
+            "data_status": data_status,
+            "timestamp" : int(time.time()*1000),
+            "tab_information" : {},
+            "data_request_id" :data_request_id
+            }
+        status = self.gm_client.submit_job('mongo_writer',json.dumps(data_to_save),background= True)
+        if status:
+            print "DATA Saved Successfully"
+        else:
+            print "Failed to save DATA"
+
     def main(self, job, gearman_job):
         print "Call received"
         try:
@@ -345,6 +366,7 @@ class IctSender(object):
                         if not no_compr and data_changed[0]:
                             if dict_blank:
                                 self.storeBlankInMongo(json_data,dict_blank)
+                    if 'bySegment' in  data_Visualize_dict : data_Visualize_dict['bySegment'] = {key:value for key,value in data_Visualize_dict['bySegment'].items() if value.get('subSegment',[])}
                     if not skip_receiver_to_sender:
                         self.cache_obj.storeTabData("ict", comp_id, data_Visualize_dict, replica_dict, crawled_timestamp_dict,[],data_info)
                 else:
@@ -464,7 +486,7 @@ class IctSender(object):
                                  }
                                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                                 print ":::::::::::::::::Call to Heatmap::::::::::::::::::"
-                 
+
                 if (endmost or receiver_to_sender) and not skip_receiver_to_sender and comp_id and json_data["channel"] in ["ui","excel_interface"]:
                     data_status = True if filter(None,(data_Visualize_dict.values())) else False
                     coverage_data= {
@@ -475,18 +497,24 @@ class IctSender(object):
                         'data_status': data_status,
                         'channel' : json_data["channel"],
                         'source_file_name': json_data.get("source_file_name","") ,
-                        'sfdc_id':json_data['company_data'][0].get('SFAccounts_Id', ''),
+                        'sfdc_id': json_data['company_data'][0].get('SFAccounts_Id', ''),
                         'sfdc_name':json_data['company_data'][0].get('SFAccounts_Name', ''),
                         'user_id': json_data.get('user_id', ''),
                         'email_id': json_data.get('email_id', ''),
-                        'coverage_unique_id':json_data.get('coverage_unique_id', '')
+                        'coverage_unique_id':json_data.get('coverage_unique_id', ''),
                         }
-                    print json.dumps(coverage_data,indent=4)
+
                     # if json_data.get('company_coverage',False) :
                     #     coverage_data['channel'] ='coverage'
                     #     coverage_data['source_file_name'] = json_data.get("source_file_name","")
-                    print "coverage call sent ......"
-                    self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
+                    if json_data.get("kable_ict_call",False):
+                        print "Call to Mongo Writer for kable ict data operations ....."
+                        data_request_id = json_data["data_request_id"]
+                        self.kable_mongo_interface(json_data, data_status, data_request_id)
+                    else:
+                        print json.dumps(coverage_data,indent=4)
+                        print "coverage call sent ......"
+                        self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
 
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()

@@ -194,10 +194,24 @@ class SFDCExcelCreator(IO_Operation):
         if "bySegment" in data_ict:
             segment = "bySegment"
             for function_name, function_dict in data_ict[segment].items():
-                column_tuple = (segment, function_name)
                 ict_data_key = segment + "___" + function_name
-                if column_tuple not in column_mapping: column_mapping.append(column_tuple)
-                ict_data_final[ict_data_key] = function_dict.get("value", "")
+                subSegment=function_dict.get('subSegment',[])
+                if subSegment:
+                    total_function_name = "Total "+function_name
+                    column_tuple = (segment, function_name,total_function_name)
+                    if column_tuple not in column_mapping: column_mapping.append(column_tuple)
+                    ict_data_final[ict_data_key+ "___" +total_function_name] = function_dict.get("value", "")
+                    for each in subSegment:
+                        subSegment_name = each.get('name','')
+                        subSegment_value = each.get('value','')
+                        if subSegment_name and subSegment_value:
+                            column_tuple = (segment, function_name, subSegment_name)
+                            if column_tuple not in column_mapping: column_mapping.append(column_tuple)
+                            ict_data_final[ict_data_key+ "___" + subSegment_name] = subSegment_value
+                else:
+                    column_tuple = (segment, function_name)
+                    if column_tuple not in column_mapping: column_mapping.append(column_tuple)
+                    ict_data_final[ict_data_key] = function_dict.get("value", "")
 
     def getICTdata(self, sfdc_dict, company_id, column_mapping, client):
         try:
@@ -449,11 +463,8 @@ class SFDCExcelCreator(IO_Operation):
             for each_record in each_deals_data:
                 lob, product_type = self.get_updated_lob(each_record)
                 if lob:
-                    if lob not in product_dict:
-                        product_dict[lob] =[]
-                        product_dict[lob].append(str(product_type))
-                    else:
-                        product_dict[lob].append(str(product_type))
+                    if lob not in product_dict: product_dict[lob] =[]
+                    product_dict[lob].append(str(product_type))
         except Exception as e:
             print traceback.format_exc(e)
         return product_dict
@@ -564,8 +575,11 @@ class SFDCExcelCreator(IO_Operation):
             ict_df = ict_df[sorted(ict_df.columns.tolist(), key = lambda a: a.split("___")[0])]
 
             for col_name in ict_df.columns.tolist():
-                if "___" in col_name: column_to_add = tuple(col_name.split("___"))
-                else: column_to_add = ("",col_name)
+                if "___" in col_name: 
+                    column_to_add = col_name.split("___")
+                    if len(column_to_add)==2:column_to_add.append('')
+                    column_to_add = tuple(column_to_add)
+                else: column_to_add = ("","",col_name)
                 rearrange_column_mapping.append(column_to_add)
             ict_df.columns = pd.MultiIndex.from_tuples(rearrange_column_mapping)
             ict_df = ict_df.fillna(value="")

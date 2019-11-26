@@ -1,7 +1,6 @@
 <div class="w-100 pull-left" id="custom-padd">
   <div class="card-header color-black head-common-padd"
-    style="padding-bottom:0px !important"><span class="color-light-red">Relationship
-      Summary</span></div>
+    style="padding-bottom:0px !important"><span class="color-light-red">Relationship Summary</span></div>
 </div>
 <div class="ui segment in w-100 pull-left" style="padding:12px !important">
 
@@ -10,8 +9,7 @@
   </div>
 
   <div class="w-100 pull-left relative" id="custom-padd">
-    <div class="chart-select relative pull-left relative" style="min-width:
-      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
+    <div class="chart-select relative pull-left relative" style="min-width:14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
       *ngIf="financiaArr.length">
       <ng-select class="W-100"
         [virtualScroll]="true"
@@ -27,9 +25,9 @@
       </ng-select>
     </div>
 
-    <div class="chart-select relative pull-left relative" style="min-width:
-      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
+    <div class="chart-select relative pull-left relative" style="min-width:14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
       *ngIf="stageArr.length">
+
       <ng-select class="W-100 opportunity_stage"
         [virtualScroll]="true"
         [items]="stageArr"
@@ -44,8 +42,7 @@
       </ng-select>
     </div>
 
-    <div class="chart-select relative pull-left relative" style="min-width:
-      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
+    <div class="chart-select relative pull-left relative" style="min-width:14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
       *ngIf="regionArr.length">
       <ng-select class="W-100"
         [virtualScroll]="true"
@@ -62,8 +59,7 @@
 
     </div>
 
-    <div class="chart-select relative pull-left relative" style="min-width:
-      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
+    <div class="chart-select relative pull-left relative" style="min-width:14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
       *ngIf="opportunityTypeArr.length">
       <ng-select class="W-100"
         [virtualScroll]="true"
@@ -79,7 +75,21 @@
       </ng-select>
     </div>
 
-
+    <div class="chart-select relative pull-left relative" style="min-width:14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
+      *ngIf="productLobArr.length">
+      <ng-select class="W-100"
+        [virtualScroll]="true"
+        [items]="productLobArr"
+        [multiple]="true"
+        [closeOnSelect]="true"
+        [searchable]="false"
+        bindLabel="Type"
+        [(ngModel)]="productLobSelected"
+        (change)="createTable()"
+        [hideSelected]="true"
+        placeholder="LOB">
+      </ng-select>
+    </div>
 
 
     <div class="filterIcon pointer" (click)="resetAllFilter()"
@@ -107,17 +117,20 @@
             <table class="ui celled table">
               <thead>
                 <tr>
-                  <th width="22.3%">
+                  <th width="17.5%">
                     <h5>Product</h5>
                   </th>
-                  <th width="20%">
+                  <th width="15%">
                     <h5>Opportunity Owner Region</h5>
                   </th>
-                  <th width="20%">
+                  <th width="15%">
                     <h5>Stage Name</h5>
                   </th>
-                  <th width="20%">
+                  <th width="15%">
                     <h5>Opportunity Type</h5>
+                  </th>
+                  <th width="15%">
+                    <h5>LOB</h5>
                   </th>
                   <th width="17.5%" style="display:none;">
                     <h5>MRC <span style="font-size:10px">(USD Converted)</span></h5>
@@ -137,6 +150,9 @@
                   </td>
                   <td style="text-transform: capitalize;">
                     {{item.opportunity_type }}
+                  </td>
+                  <td style="text-transform: capitalize;">
+                    {{item.product_lob }}
                   </td>
                   <td style="display:none;">
                     <span *ngIf="showMrcColumn">{{item.mrc}}</span>

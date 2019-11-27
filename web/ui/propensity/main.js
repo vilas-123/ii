@@ -11259,9 +11259,16 @@ var ProductContentComponent = /** @class */ (function () {
         });
         this.filterIcon = (totalFilters) ? true : false;
     };
+    ProductContentComponent.prototype.resetValues = function () {
+        this.filterList = [];
+        this.filtersData = {};
+        this.fitersObj = {};
+        this.filterValueList = [];
+    };
     ProductContentComponent.prototype.createTable = function () {
         var _this = this;
         this.tableLoader = true;
+        this.resetValues();
         this.tableHeaders = [];
         this.tableData = [];
         this.showHideClearFilters();
@@ -11275,9 +11282,9 @@ var ProductContentComponent = /** @class */ (function () {
         this.filterSub = this.propservice.getProductContentFilterData().subscribe(function (msg) {
             // console.log('msg===>',msg);
             if (!_this.common.isEmpty(msg.product_content)) {
-                //     if (!this.common.isEmpty(msg.propensity_data.filters)) {
-                //       this.createfilters(msg.propensity_data.filters);
-                //     }
+                if (!_this.common.isEmpty(msg.product_content.filter)) {
+                    _this.createfilters(msg.product_content.filter);
+                }
                 //
                 //     if (!this.common.isEmpty(msg.propensity_data.selected_filters)) {
                 //       this.selectedFilters = msg.propensity_data.selected_filters;

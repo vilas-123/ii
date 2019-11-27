@@ -11183,10 +11183,9 @@ var ProductContentComponent = /** @class */ (function () {
             filters.push(subrow);
         }
         this.filterList = Object.assign([], filters);
-        // this.filterList = Object.assign([], filter_order);
-        // let dataList = Object.assign([], data_order);
         this.fitersObj = data;
         if (!this.common.isEmpty(this.selectedFilters)) {
+            console.log("fffffffffffdddddddddddddddd", this.selectedFilters);
             for (var subrow in this.selectedFilters) {
                 var value = this.selectedFilters[subrow];
                 var index = this.filterList.indexOf(subrow);
@@ -11215,14 +11214,13 @@ var ProductContentComponent = /** @class */ (function () {
         }
     };
     ProductContentComponent.prototype.resetAllFilter = function () {
-        //get filter keys
-        var keys = Object.keys(this.selectedFilters);
         this.selectedFilters = {};
         this.filterValueList = [];
         this.createTable();
     };
     //when filter value changed
     ProductContentComponent.prototype.changedMainValue = function (value, filterValue, i) {
+        console.log("gggggggggggggggggggggggggggggg", this.filterValueList);
         this.filterValueList[i] = value;
         this.tableLoader = true;
         this.setFilterValues();
@@ -11231,14 +11229,16 @@ var ProductContentComponent = /** @class */ (function () {
     //set filters
     ProductContentComponent.prototype.setFilterValues = function () {
         var _this = this;
-        this.selectedFilters = {};
-        console.log("hhhhhhhhhhhh", this.filtersData, this.filterValueList);
+        // this.selectedFilters = {};
+        console.log("jjjjjjjjjjjjjjjjjjj1", this.filterValueList);
         if (!this.common.isEmpty(this.filtersData)) {
             var allFilters = this.filtersData;
             var index = 0;
             var _loop_1 = function (key) {
+                console.log("jjjjjjjjjjjjjjjjjjj3", this_1.selectedFilters);
                 if (!this_1.common.isEmpty(this_1.filterValueList[index])) {
                     this_1.filterValueList[index].forEach(function (variable) {
+                        console.log("jjjjjjjjjjjjjjjjjjj2", _this.selectedFilters);
                         if (_this.common.isEmpty(_this.selectedFilters[key])) {
                             _this.selectedFilters[key] = [];
                         }
@@ -11258,6 +11258,7 @@ var ProductContentComponent = /** @class */ (function () {
                 _loop_1(key);
             }
         }
+        console.log("jjjjjjjjjjjjjjjjjjj4", this.selectedFilters);
     };
     //show or hide clear filters button
     ProductContentComponent.prototype.showHideClearFilters = function () {
@@ -11279,7 +11280,7 @@ var ProductContentComponent = /** @class */ (function () {
     ProductContentComponent.prototype.createTable = function () {
         var _this = this;
         this.tableLoader = true;
-        this.resetValues();
+        // this.resetValues();
         this.tableHeaders = [];
         this.tableData = [];
         this.showHideClearFilters();
@@ -11293,9 +11294,9 @@ var ProductContentComponent = /** @class */ (function () {
         this.filterSub = this.propservice.getProductContentFilterData().subscribe(function (msg) {
             // console.log('msg===>',msg);
             if (!_this.common.isEmpty(msg.product_content)) {
-                if (!_this.common.isEmpty(msg.product_content.filter)) {
-                    _this.createfilters(msg.product_content.filter);
-                }
+                // if (!this.common.isEmpty(msg.product_content.filter)) {
+                //   this.createfilters(msg.product_content.filter);
+                // }
                 //
                 //     if (!this.common.isEmpty(msg.propensity_data.selected_filters)) {
                 //       this.selectedFilters = msg.propensity_data.selected_filters;

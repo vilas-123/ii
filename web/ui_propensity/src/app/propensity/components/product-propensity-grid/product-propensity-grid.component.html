@@ -598,7 +598,7 @@
 
          <!-- ======================= Product Content ================ -->
          <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
-         id="custom-padd" #productContentTag *ngIf="marketingHasData">
+         id="custom-padd" #productContentTag *ngIf="productContentHasData">
            <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;" [ngClass]="{loading: productContentLoader}">
              <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(productContentTag,'open', 'productContentTag')">
                <div class="card-header color-black head-common-padd">

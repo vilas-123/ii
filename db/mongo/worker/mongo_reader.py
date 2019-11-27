@@ -543,8 +543,10 @@ class MongoReader(object):
         condn = {}
         if asmi_filter or spot_filter or  prod_filter or values_to_search:
             condn = {"$and":[]}
-            if asmi_filter or values_to_search:
-                condn["$and"].append({"ASMI":{"$in":list(set(asmi_filter).union(set(values_to_search)))}})
+            if asmi_filter:
+                condn["$and"].append({"ASMI":{"$in":asmi_filter}})
+            elif values_to_search:
+                condn["$and"].append({"ASMI":{"$in":values_to_search}})
             if spot_filter: condn["$and"].append({"Official spots":{"$in":spot_filter}})
             if prod_filter: condn["$and"].append({"Product Categories":{"$in":prod_filter}})
 

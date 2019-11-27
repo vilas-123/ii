@@ -503,7 +503,7 @@ class MongoReader(object):
 
 
     def getFilteredProducts(self, data):
-        result = {"data":{},"filter":OrderedDict(),"status" : False}
+        result = {"data":{},"filter":{},"status" : False}
         condn = {}
         asmi_filter = data.get("ASMI" , [])
         prod_filter =  data.get("Product Categories" , [])
@@ -551,7 +551,7 @@ class MongoReader(object):
             if prod_filter: condn["$and"].append({"Product Categories":{"$in":prod_filter}})
 
         result["data"] = list(self.source_db["chase_spot_link"].find(condn , {"_id" : 0}))
-        if result["data"]: result["status"] = True
+        if values_to_search and result["data"]: result["status"] = True
         return result
 
     def interface(self,_,g_d):

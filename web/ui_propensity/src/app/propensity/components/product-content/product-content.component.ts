@@ -64,8 +64,10 @@ export class ProductContentComponent implements OnInit, OnChanges {
     }
 
     this.filterList = Object.assign([], filters);
+
     this.fitersObj = data;
     if(!this.common.isEmpty(this.selectedFilters)){
+      console.log("fffffffffffdddddddddddddddd", this.selectedFilters)
       for(let subrow in this.selectedFilters) {
           let value = this.selectedFilters[subrow];
           let index = this.filterList.indexOf(subrow);
@@ -96,8 +98,6 @@ export class ProductContentComponent implements OnInit, OnChanges {
   }
 
   resetAllFilter(){
-    //get filter keys
-    let keys = Object.keys(this.selectedFilters);
 
     this.selectedFilters = {};
     this.filterValueList = [];
@@ -107,7 +107,7 @@ export class ProductContentComponent implements OnInit, OnChanges {
 
   //when filter value changed
   changedMainValue(value, filterValue, i) {
-
+    console.log("gggggggggggggggggggggggggggggg", this.filterValueList)
     this.filterValueList[i]= value;
     this.tableLoader = true;
     this.setFilterValues();
@@ -117,13 +117,17 @@ export class ProductContentComponent implements OnInit, OnChanges {
 
   //set filters
   setFilterValues(){
-    this.selectedFilters = {};
+    // this.selectedFilters = {};
+    console.log("jjjjjjjjjjjjjjjjjjj1", this.filterValueList)
     if(!this.common.isEmpty(this.filtersData)) {
       let allFilters = this.filtersData;
       let index = 0;
       for(let key in allFilters){
+        console.log("jjjjjjjjjjjjjjjjjjj3", this.selectedFilters)
         if(!this.common.isEmpty(this.filterValueList[index])){
           this.filterValueList[index].forEach(variable => {
+              console.log("jjjjjjjjjjjjjjjjjjj2", this.selectedFilters)
+
               if(this.common.isEmpty(this.selectedFilters[key])){
                 this.selectedFilters[key] = [];
               }
@@ -141,7 +145,7 @@ export class ProductContentComponent implements OnInit, OnChanges {
         index++;
       }
     }
-
+    console.log("jjjjjjjjjjjjjjjjjjj4", this.selectedFilters)
   }
 
   //show or hide clear filters button
@@ -157,8 +161,18 @@ export class ProductContentComponent implements OnInit, OnChanges {
       this.filterIcon = (totalFilters) ? true : false;
   }
 
+  resetValues(){
+    this.filterList = [];
+    this.filtersData = {};
+    this.fitersObj = {};
+    this.filterValueList = [];
+  }
+
   createTable() {
     this.tableLoader = true;
+
+    // this.resetValues();
+
     this.tableHeaders = [];
     this.tableData = [];
     this.showHideClearFilters();
@@ -176,9 +190,9 @@ export class ProductContentComponent implements OnInit, OnChanges {
     this.filterSub = this.propservice.getProductContentFilterData().subscribe((msg: any) => {
       // console.log('msg===>',msg);
       if (!this.common.isEmpty(msg.product_content)) {
-      //     if (!this.common.isEmpty(msg.propensity_data.filters)) {
-      //       this.createfilters(msg.propensity_data.filters);
-      //     }
+          // if (!this.common.isEmpty(msg.product_content.filter)) {
+          //   this.createfilters(msg.product_content.filter);
+          // }
       //
       //     if (!this.common.isEmpty(msg.propensity_data.selected_filters)) {
       //       this.selectedFilters = msg.propensity_data.selected_filters;

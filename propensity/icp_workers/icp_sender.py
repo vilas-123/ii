@@ -554,7 +554,7 @@ class ICP_DATA(object):
                     { "key":"degree_of_account's_focus", "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + (": " + blended_category["description"] if blended_category["description"] else "")},
                     { "key":"account_engaging_above_threshold", "value": self.get_relative_threshold(diary, erg_product)},
                     { "key":"related_qualified_lead?", "value": self.related_qualified_opportunity_lead(diary, erg_product)},
-                    { "key":"Want to see Product related content?", "value": self.get_product_content(diary, erg_product)},
+                    { "key":"Want to see Product related content?", "value": self.get_product_content({},{},{},[erg_product["Product"]])},
                 ]
 
                 box_type_vals, sfdeals_stage_info, sfdc_product_names = self.get_box_type_value(diary, erg_product, icp_rules_score)
@@ -716,12 +716,12 @@ class ICP_DATA(object):
             print traceback.format_exc()
 
     def get_product_content(self ,instant,diary ,data_to_send,values_to_search):
-
         status = "No"
         data_to_send["product_content"] = {}
         data_to_send["product_content"]["data"] = []
         data_to_send["product_content"]["filter"] =  OrderedDict()
         values_to_send = [self.product_content_map[each] for each in values_to_search if each in self.product_content_map]
+        # print values_to_search , values_to_send
         mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
             "operation":"getFilteredProducts",
             "ASMI": instant.get("filters",{}).get("asmi",[]),
@@ -745,7 +745,7 @@ class ICP_DATA(object):
 
         if mongo_data["status"] :
             status = "Yes"
-            diary["widget"].extend(["product_content"])
+            if "widget" in diary : diary["widget"].extend(["product_content"])
         return status
 
 

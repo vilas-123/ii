@@ -11161,7 +11161,7 @@ var ProductContentComponent = /** @class */ (function () {
             //create filters
             if (!this.common.isEmpty(this.totalProductData.filter)) {
                 this.filtersData = Object.assign({}, this.totalProductData.filter);
-                this.createfilters(this.totalProductData.filter, this.totalProductData.filter_order, this.totalProductData.data_order);
+                this.createfilters(this.totalProductData.filter);
             }
             if (!this.common.isEmpty(this.totalProductData.data)) {
                 this.tableData = this.totalProductData.data;
@@ -11176,16 +11176,15 @@ var ProductContentComponent = /** @class */ (function () {
             }
         }
     };
-    ProductContentComponent.prototype.createfilters = function (data, filter_order, data_order) {
-        // let filters = [];
-        // let cnt = 0;
-        // for(let subrow in data) {
-        //   filters.push(subrow);
-        // }
-        //
-        // this.filterList = Object.assign([], filters);
-        this.filterList = Object.assign([], filter_order);
-        var dataList = Object.assign([], data_order);
+    ProductContentComponent.prototype.createfilters = function (data) {
+        var filters = [];
+        var cnt = 0;
+        for (var subrow in data) {
+            filters.push(subrow);
+        }
+        this.filterList = Object.assign([], filters);
+        // this.filterList = Object.assign([], filter_order);
+        // let dataList = Object.assign([], data_order);
         this.fitersObj = data;
         if (!this.common.isEmpty(this.selectedFilters)) {
             for (var subrow in this.selectedFilters) {
@@ -11207,7 +11206,7 @@ var ProductContentComponent = /** @class */ (function () {
         else {
             //set all for filters
             if (!this.common.isEmpty(data)) {
-                for (var i = 0; i < dataList.length; i++) {
+                for (var i = 0; i < this.filterList.length; i++) {
                     if (this.common.isEmpty(this.filterValueList[i])) {
                         this.filterValueList[i] = [];
                     }
@@ -11233,6 +11232,7 @@ var ProductContentComponent = /** @class */ (function () {
     ProductContentComponent.prototype.setFilterValues = function () {
         var _this = this;
         this.selectedFilters = {};
+        console.log("hhhhhhhhhhhh", this.filtersData, this.filterValueList);
         if (!this.common.isEmpty(this.filtersData)) {
             var allFilters = this.filtersData;
             var index = 0;
@@ -11294,7 +11294,7 @@ var ProductContentComponent = /** @class */ (function () {
             // console.log('msg===>',msg);
             if (!_this.common.isEmpty(msg.product_content)) {
                 if (!_this.common.isEmpty(msg.product_content.filter)) {
-                    _this.createfilters(msg.product_content.filter, msg.product_content.filter_order, msg.product_content.data_order);
+                    _this.createfilters(msg.product_content.filter);
                 }
                 //
                 //     if (!this.common.isEmpty(msg.propensity_data.selected_filters)) {

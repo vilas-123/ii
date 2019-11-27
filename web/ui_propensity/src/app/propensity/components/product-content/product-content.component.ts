@@ -39,7 +39,7 @@ export class ProductContentComponent implements OnInit, OnChanges {
       //create filters
       if (!this.common.isEmpty(this.totalProductData.filter)) {
         this.filtersData = Object.assign({}, this.totalProductData.filter);
-        this.createfilters(this.totalProductData.filter, this.totalProductData.filter_order, this.totalProductData.data_order);
+        this.createfilters(this.totalProductData.filter);
       }
 
       if (!this.common.isEmpty(this.totalProductData.data)) {
@@ -56,16 +56,16 @@ export class ProductContentComponent implements OnInit, OnChanges {
     }
   }
 
-  createfilters(data, filter_order, data_order) {
-    // let filters = [];
-    // let cnt = 0;
-    // for(let subrow in data) {
-    //   filters.push(subrow);
-    // }
-    //
-    // this.filterList = Object.assign([], filters);
-    this.filterList = Object.assign([], filter_order);
-    let dataList = Object.assign([], data_order);
+  createfilters(data) {
+    let filters = [];
+    let cnt = 0;
+    for(let subrow in data) {
+      filters.push(subrow);
+    }
+
+    this.filterList = Object.assign([], filters);
+    // this.filterList = Object.assign([], filter_order);
+    // let dataList = Object.assign([], data_order);
 
     this.fitersObj = data;
     if(!this.common.isEmpty(this.selectedFilters)){
@@ -88,7 +88,7 @@ export class ProductContentComponent implements OnInit, OnChanges {
 
       //set all for filters
       if(!this.common.isEmpty(data)){
-        for(let i=0; i< dataList.length; i++){
+        for(let i=0; i< this.filterList.length; i++){
           if(this.common.isEmpty(this.filterValueList[i])){
             this.filterValueList[i] = [];
           }
@@ -121,6 +121,9 @@ export class ProductContentComponent implements OnInit, OnChanges {
   //set filters
   setFilterValues(){
     this.selectedFilters = {};
+
+    console.log("hhhhhhhhhhhh", this.filtersData, this.filterValueList)
+
     if(!this.common.isEmpty(this.filtersData)) {
       let allFilters = this.filtersData;
       let index = 0;
@@ -190,7 +193,7 @@ export class ProductContentComponent implements OnInit, OnChanges {
       // console.log('msg===>',msg);
       if (!this.common.isEmpty(msg.product_content)) {
           if (!this.common.isEmpty(msg.product_content.filter)) {
-            this.createfilters(msg.product_content.filter, msg.product_content.filter_order, msg.product_content.data_order);
+            this.createfilters(msg.product_content.filter);
           }
       //
       //     if (!this.common.isEmpty(msg.propensity_data.selected_filters)) {

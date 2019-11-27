@@ -157,8 +157,18 @@ export class ProductContentComponent implements OnInit, OnChanges {
       this.filterIcon = (totalFilters) ? true : false;
   }
 
+  resetValues(){
+    this.filterList = [];
+    this.filtersData = {};
+    this.fitersObj = {};
+    this.filterValueList = [];
+  }
+
   createTable() {
     this.tableLoader = true;
+
+    this.resetValues();
+
     this.tableHeaders = [];
     this.tableData = [];
     this.showHideClearFilters();
@@ -176,9 +186,9 @@ export class ProductContentComponent implements OnInit, OnChanges {
     this.filterSub = this.propservice.getProductContentFilterData().subscribe((msg: any) => {
       // console.log('msg===>',msg);
       if (!this.common.isEmpty(msg.product_content)) {
-      //     if (!this.common.isEmpty(msg.propensity_data.filters)) {
-      //       this.createfilters(msg.propensity_data.filters);
-      //     }
+          if (!this.common.isEmpty(msg.product_content.filter)) {
+            this.createfilters(msg.product_content.filter);
+          }
       //
       //     if (!this.common.isEmpty(msg.propensity_data.selected_filters)) {
       //       this.selectedFilters = msg.propensity_data.selected_filters;

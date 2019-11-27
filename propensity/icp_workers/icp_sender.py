@@ -554,7 +554,7 @@ class ICP_DATA(object):
                     { "key":"degree_of_account's_focus", "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + (": " + blended_category["description"] if blended_category["description"] else "")},
                     { "key":"account_engaging_above_threshold", "value": self.get_relative_threshold(diary, erg_product)},
                     { "key":"related_qualified_lead?", "value": self.related_qualified_opportunity_lead(diary, erg_product)},
-                    { "key":"Want to see Product related content?", "value": self.get_product_content({},{},{},[erg_product["Product"]])},
+                    { "key":"Want to see Product related content?", "value": self.get_product_content({},{},{},[erg_product["Product"]]), "perform_operation" : "pop_up"},
                 ]
 
                 box_type_vals, sfdeals_stage_info, sfdc_product_names = self.get_box_type_value(diary, erg_product, icp_rules_score)
@@ -718,9 +718,8 @@ class ICP_DATA(object):
     def get_product_content(self ,instant,diary ,data_to_send,values_to_search):
         status = "No"
         data_to_send["product_content"] = {}
-        data_to_send["product_content"]["data"] = []
-        data_to_send["product_content"]["filter"] =  OrderedDict()
         values_to_send = [self.product_content_map[each] for each in values_to_search if each in self.product_content_map]
+        filter_dict = OrderedDict()
         # print values_to_search , values_to_send
         mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
             "operation":"getFilteredProducts",
@@ -730,8 +729,12 @@ class ICP_DATA(object):
             "values_to_search": values_to_send
         }),background=False).result)
 
-        data_to_send["product_content"]["filter"] = mongo_data["filter"]
-        if mongo_data:
+        filter_dict["asmi"] =  mongo_data["filter"]["asmi"]
+        filter_dict["prod_category"] = mongo_data["filter"]["prod_category"]
+        filter_dict["spots"] = mongo_data["filter"]["spots"]
+        data_to_send["product_content"]["filter"] = filter_dict
+
+        if mongo_data["data"]:
             temp_list = []
             for each in mongo_data["data"]:
                 temp = OrderedDict()
@@ -743,9 +746,8 @@ class ICP_DATA(object):
                 temp_list.append(temp)
             data_to_send["product_content"]["data"] = temp_list
 
-        if mongo_data["status"] :
-            status = "Yes"
-            if "widget" in diary : diary["widget"].extend(["product_content"])
+        if mongo_data["status"] : status = "Yes"
+        if "widget" in diary  and mongo_data["data"]: diary["widget"].extend(["product_content"])
         return status
 
 
@@ -1802,8 +1804,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             'propensity_grid_insights': [],
             'propensity_grid_matrix' : {},
             'insights' : [],
-            'overview_header': {},
-            'product_content' : {}
+            'overview_header': {}
         }
         if diary["ASMI_FLOW_CALL"]:
             print json.dumps({
@@ -1822,9 +1823,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 "sfdc_name" :  instant["sfdc_name"],
                 "sfdc_id" : instant["sfdc_id"],
             },indent=4)
-        if instant.get("ui_operation") == "icp_product_content_ui":
-            diary["score_sheet"] = diary["icp_prediction"].get("score_sheet",{})
-        elif diary["icp_prediction"].get("calculated_icp"):
+        
+        if diary["icp_prediction"].get("calculated_icp") : # or instant.get("ui_operation") == "icp_product_content_ui":
             data_to_send = diary["icp_prediction"].get("calculated_icp")
             diary["score_sheet"] = diary["icp_prediction"].get("score_sheet",{})
         elif diary["endmost"]:
@@ -1846,7 +1846,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                     print "ACCOUNT ENRICHEMENT CALL IGNORED"
 
             elif diary["ASMI_FLOW_CALL"] and not diary["skip_emit"]:
-                self.get_product_content(instant,diary , data_to_send ,diary["score_sheet"].keys())
+                self.get_product_content(instant,diary,data_to_send ,diary["score_sheet"].keys())
                 if "product_propensity_grid" in diary["widget"]:
                     diary["widget"].extend(["all_product_names","propensity_grid_insights","insights","propensity_grid_matrix"])
                 for key in list(data_to_send.keys()):

@@ -63,7 +63,7 @@
                     </td> -->
 
                   </tr>
-                  <tr *ngIf="tableData.length == 0">
+                  <tr *ngIf="tableData.length == 0 && !tableLoader">
                     <td colspan="4" style="text-align: center;">No Data Found</td>
                   </tr>
                 </tbody>

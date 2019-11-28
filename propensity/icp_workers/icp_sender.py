@@ -554,7 +554,7 @@ class ICP_DATA(object):
                     { "key":"degree_of_account's_focus", "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + (": " + blended_category["description"] if blended_category["description"] else "")},
                     { "key":"account_engaging_above_threshold", "value": self.get_relative_threshold(diary, erg_product)},
                     { "key":"related_qualified_lead?", "value": self.related_qualified_opportunity_lead(diary, erg_product)},
-                    { "key":"Want to see Product related content?", "value": self.get_product_content({},{},{},[erg_product["Product"]]), "perform_operation" : "pop_up"},
+                    { "key":"Want to see Product related content?", "value": self.get_product_content({},diary,{},[erg_product["Product"]]), "perform_operation" : "pop_up"},
                 ]
 
                 box_type_vals, sfdeals_stage_info, sfdc_product_names = self.get_box_type_value(diary, erg_product, icp_rules_score)
@@ -608,7 +608,11 @@ class ICP_DATA(object):
                 "user_type": instant.get("user_type","analyst"),
                 "data_dict": data_to_send,
                 }),background=False).result, object_pairs_hook=OrderedDict)
-            if data_to_send_: data_to_send = data_to_send_
+            if data_to_send_:
+                # done to maintain the order of keys in data_to_send[product_content] 
+                temp = data_to_send['product_content']
+                data_to_send = data_to_send_
+                data_to_send['product_content'] = temp
         except Exception:
             print traceback.format_exc()
         return data_to_send
@@ -716,22 +720,40 @@ class ICP_DATA(object):
             print traceback.format_exc()
 
     def get_product_content(self ,instant,diary ,data_to_send,values_to_search):
+        """Output format:
+         data_to_send[product_content] = { data : [{ ASMI:'',
+                                                    Product categories:'',
+                                                    Official Spots:'',
+                                                    Access Links:'',
+                                                    Customer Ready Mailers: ''
+                                                    }],
+                                            filter: { ASMI:[],
+                                                    Product categories:[],
+                                                    Official Spots:[]
+                                                    }
+                                            }
+        """
+        # both data anf filter are OrderedDict
+
         status = "No"
         data_to_send["product_content"] = {}
+        call_type = diary.get("icp_product_content_grid","")
+        product_name = instant.get("product_name","")
+        if call_type : values_to_search = [product_name]
         values_to_send = [self.product_content_map[each] for each in values_to_search if each in self.product_content_map]
         filter_dict = OrderedDict()
-        # print values_to_search , values_to_send
         mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
             "operation":"getFilteredProducts",
-            "ASMI": instant.get("filters",{}).get("asmi",[]),
-            "Product Categories": instant.get("filters",{}).get("prod_category",[]),
-            "Official spots": instant.get("filters",{}).get("spots",[]),
+            "ASMI": list(set(instant.get("filters",{}).get("ASMI",[]))),
+            "Product Categories": list(set(instant.get("filters",{}).get("Product Categories",[]))),
+            "Official spots": list(set(instant.get("filters",{}).get("Official spots",[]))),
             "values_to_search": values_to_send
         }),background=False).result)
 
-        filter_dict["asmi"] =  mongo_data["filter"]["asmi"]
-        filter_dict["prod_category"] = mongo_data["filter"]["prod_category"]
-        filter_dict["spots"] = mongo_data["filter"]["spots"]
+        filter_dict["ASMI"] =  mongo_data["filter"]["asmi"]
+        filter_dict["Product Categories"] = mongo_data["filter"]["prod_category"]
+        filter_dict["Official spots"] = mongo_data["filter"]["spots"]
+        if call_type == "product content grid" : filter_dict = {}
         data_to_send["product_content"]["filter"] = filter_dict
 
         if mongo_data["data"]:
@@ -1794,7 +1816,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             "execution_type" : "",
             "endmost": bool(instant.get("accumulator_endmost",False) or instant.get("icp_backend_job",False)) ,
             "skip_emit" : instant.get("skip_emit",False),
-            "widget" : instant.get("widget",["product_propensity_grid","overview_header","mql_data","contracts_info","blended_intent", "vendor_data", "logo_path"])
+            "widget" : instant.get("widget",["product_propensity_grid","overview_header","mql_data","contracts_info","blended_intent", "vendor_data", "logo_path"]),
+            "icp_product_content_grid" : instant.get("type","")
         }
         data_to_send = {
             'product_propensity_grid': {},
@@ -1823,7 +1846,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 "sfdc_name" :  instant["sfdc_name"],
                 "sfdc_id" : instant["sfdc_id"],
             },indent=4)
-        
+
         if diary["icp_prediction"].get("calculated_icp") : # or instant.get("ui_operation") == "icp_product_content_ui":
             data_to_send = diary["icp_prediction"].get("calculated_icp")
             diary["score_sheet"] = diary["icp_prediction"].get("score_sheet",{})
@@ -1852,7 +1875,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 for key in list(data_to_send.keys()):
                     if key not in diary["widget"]: del data_to_send[key]
 
-                if instant.get("ui_operation") == "icp_product_content_ui" and instant.get("type") == "product content":
+                if instant.get("ui_operation") == "icp_product_content_ui" and instant.get("type") == "product content" or instant.get("type") == "product content grid":
                     data_to_send["account_id"] = instant["sfdc_id"]
                     data_to_send["sId"] = instant["socket_id"]
                     socketIO.emit('icp_product_content_data', data_to_send)

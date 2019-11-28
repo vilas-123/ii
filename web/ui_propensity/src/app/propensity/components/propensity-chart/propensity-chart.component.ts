@@ -65,7 +65,7 @@ export class PropensityChartComponent implements OnInit {
   onClickTd(product){
     this.productData = {};
     let accountData = this.propservice.getAccountData();
-    let sendfilterData = { accountId: accountData.account_id, filters: {"ASMI": [product]}, type: 'product content grid' };
+    let sendfilterData = { accountId: accountData.account_id, product_name: product, type: 'product content grid' };
     this.propservice.productContentFilterData(sendfilterData);
 
     if (this.filterSub) {

@@ -12518,7 +12518,7 @@ var PropensityChartComponent = /** @class */ (function () {
         var _this = this;
         this.productData = {};
         var accountData = this.propservice.getAccountData();
-        var sendfilterData = { accountId: accountData.account_id, filters: { "ASMI": [product] }, type: 'product content grid' };
+        var sendfilterData = { accountId: accountData.account_id, product_name: product, type: 'product content grid' };
         this.propservice.productContentFilterData(sendfilterData);
         if (this.filterSub) {
             this.filterSub.unsubscribe();

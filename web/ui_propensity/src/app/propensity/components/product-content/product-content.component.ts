@@ -24,10 +24,12 @@ export class ProductContentComponent implements OnInit, OnChanges {
   tableHeaders: any = [];
   tableStyle: any = {};
   noData = false;
+  filterImg: any;
 
   constructor(private common: CommonServiceService, private propservice: ProductPropensityGridService) { }
 
   ngOnInit() {
+    this.filterImg = 'assets/images/filter.svg';
   }
 
   ngOnChanges(changes: SimpleChanges) {

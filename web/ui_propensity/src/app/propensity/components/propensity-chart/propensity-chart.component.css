@@ -92,3 +92,18 @@
 .count-number{
   cursor: pointer;
 }
+
+#customtootip .highlight{
+  cursor: pointer;
+}
+
+#customtootip .highlight:hover{
+  color: blue;
+}
+
+.product-content-parent{
+  width: 730px;
+  padding: 0px !important;
+  border: none;
+  margin-top: 0px;
+}

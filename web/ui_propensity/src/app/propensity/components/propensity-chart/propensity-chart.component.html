@@ -435,7 +435,7 @@
                                                     <h4 class="ui image header"><div
                                                             class="content">{{subRow.key}}</div></h4>
                                                 </td>
-                                                <td width="40%" *ngIf="subRow.perform_operation && subRow.value == 'Yes'" (click)=" onClickTd(row.product)" suiPopup #popup="suiPopup" [popupTemplate]="productContentTemplate" popupTrigger="outsideClick" popupPlacement="bottom right"><div class="sub header">{{subRow.value}}</div></td>
+                                                <td width="40%" *ngIf="subRow.perform_operation && subRow.value == 'Yes'" (click)=" onClickTd(row.product)" suiPopup #popup="suiPopup" [popupTemplate]="productContentTemplate" popupTrigger="outsideClick" popupPlacement="bottom right"><div class="sub header highlight">{{subRow.value}}</div></td>
                                                 <td width="40%" *ngIf="!subRow.perform_operation"><div class="sub header">{{subRow.value}}</div></td>
                                             </tr>
                                         </tbody>
@@ -444,12 +444,12 @@
                                     <!----------------start popup for history---------------------->
                                     <ng-template let-popup #productContentTemplate>
 
-                                      <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+                                      <div class="close pointer absolute top-right" style="font-size: 35px;top: 14px;right: 10px;" (click)="popup.close()">&times;</div>
 
-                                      <div class="ui segment h-100 full-bg in w-100" style="width: 730px;margin-top: 30px;padding: 0px !important;border: none;">
+                                      <div class="ui segment h-100 full-bg in w-100 product-content-parent">
 
-                                      <div class="content fixht">
-                                          <div>
+                                      <div class="content" style="overflow: hidden; margin-top: 0px;padding-right: 4px; height: 200px;">
+                                          <div style="width: 100%; height: 100%;">
                                             <app-product-content [productData]="productData"></app-product-content>
                                           </div>
                                       </div>

@@ -4997,3 +4997,6 @@ modal .modal-background {
         display: none;
     }
 /******************end css for stepper****************************/
+.ui.popup .product-content-parent{
+  width: 500px !important;
+}

@@ -342,13 +342,13 @@ class IctSender(object):
                     if "kable" in json_data["data"] and "pivotal" in json_data["data"]:
                         source_name, source_data = self.sortData(json_data["data"])
                         if source_name and source_data:
-                            source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] else source_data
+                            source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] and not json_data.get("data_from_mongo",False) else source_data
                             data_Visualize_dict, replica_dict  = self.cleanData(source_data, source_name)
 
                     elif "kable" in json_data["data"] or "pivotal" in json_data["data"]:
                         source_name, source_data = ("kable",json_data["data"]["kable"]) if "kable" in json_data["data"] else ("pivotal" ,json_data["data"]["pivotal"])
                         if source_name and source_data:
-                            source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] else source_data
+                            source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] and not json_data.get("data_from_mongo",False) else source_data
                             data_Visualize_dict, replica_dict  = self.cleanData(source_data, source_name)
 
 

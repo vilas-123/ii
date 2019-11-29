@@ -24,10 +24,12 @@ export class ProductContentComponent implements OnInit, OnChanges {
   tableHeaders: any = [];
   tableStyle: any = {};
   noData = false;
+  filterImg: any;
 
   constructor(private common: CommonServiceService, private propservice: ProductPropensityGridService) { }
 
   ngOnInit() {
+    this.filterImg = 'assets/images/filter.svg';
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -107,7 +109,6 @@ export class ProductContentComponent implements OnInit, OnChanges {
 
   //when filter value changed
   changedMainValue(value, filterValue, i) {
-    console.log("gggggggggggggggggggggggggggggg", this.filterValueList)
     this.filterValueList[i]= value;
     this.tableLoader = true;
     this.setFilterValues();
@@ -117,16 +118,13 @@ export class ProductContentComponent implements OnInit, OnChanges {
 
   //set filters
   setFilterValues(){
-    // this.selectedFilters = {};
-    console.log("jjjjjjjjjjjjjjjjjjj1", this.filterValueList)
+    this.selectedFilters = {};
     if(!this.common.isEmpty(this.filtersData)) {
       let allFilters = this.filtersData;
       let index = 0;
       for(let key in allFilters){
-        console.log("jjjjjjjjjjjjjjjjjjj3", this.selectedFilters)
         if(!this.common.isEmpty(this.filterValueList[index])){
           this.filterValueList[index].forEach(variable => {
-              console.log("jjjjjjjjjjjjjjjjjjj2", this.selectedFilters)
 
               if(this.common.isEmpty(this.selectedFilters[key])){
                 this.selectedFilters[key] = [];
@@ -190,9 +188,9 @@ export class ProductContentComponent implements OnInit, OnChanges {
     this.filterSub = this.propservice.getProductContentFilterData().subscribe((msg: any) => {
       // console.log('msg===>',msg);
       if (!this.common.isEmpty(msg.product_content)) {
-          // if (!this.common.isEmpty(msg.product_content.filter)) {
-          //   this.createfilters(msg.product_content.filter);
-          // }
+          if (!this.common.isEmpty(msg.product_content.filter)) {
+            this.createfilters(msg.product_content.filter);
+          }
       //
       //     if (!this.common.isEmpty(msg.propensity_data.selected_filters)) {
       //       this.selectedFilters = msg.propensity_data.selected_filters;

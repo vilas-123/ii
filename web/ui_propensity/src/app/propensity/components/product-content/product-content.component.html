@@ -4,13 +4,13 @@
     <span class="color-light-red">Product Content</span>
   </div>
 </div>
-<div class="ui segment in w-100 pull-left" style="padding:12px !important">
+<div class="ui segment in w-100 pull-left" style="padding:5px !important; height: 80%; width: 100%;">
 
     <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="tableLoader">
       <div class="ui text loader" style="top: 110px !important; color: #333 !important;">Loading</div>
     </div>
 
-    <div class="w-100 pull-left relative" id="custom-padd">
+    <div class="w-100 pull-left relative" id="custom-padd" [ngClass]="{'hideFilters': !filterList.length}">
         <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" *ngFor="let filters of filterList; let i = index;" [ngClass]="{'disable-filters': (fitersObj[filters].length == 0)}">
           <ng-select class="W-100" [items]="fitersObj[filters]"
             [virtualScroll]="true"
@@ -27,12 +27,12 @@
 
       </div>
 
-      <div class="filterIcon pointer" (click)="resetAllFilter()" *ngIf="filterIcon" suiPopup popupText="Clear filter" popupPlacement="right"><img src="../../../../assets/images/filter.svg" alt=""></div>
+      <div class="filterIcon pointer" (click)="resetAllFilter()" *ngIf="filterIcon" suiPopup popupText="Clear filter" popupPlacement="right"><img [src]="filterImg" alt=""></div>
     </div>
 
-    <div class="w-100 pull-left" id="custom-padd">
-      <div>
-        <div content style="overflow: scroll;height: 500px;">
+    <div class="w-100 pull-left" id="custom-padd" style="height: 100%;">
+      <div style="height: 100%;overflow: scroll;">
+        <div content style="height: 200px;">
           <div class="ui one column grid">
             <div class="column">
 
@@ -63,7 +63,7 @@
                     </td> -->
 
                   </tr>
-                  <tr *ngIf="tableData.length == 0">
+                  <tr *ngIf="tableData.length == 0 && !tableLoader">
                     <td colspan="4" style="text-align: center;">No Data Found</td>
                   </tr>
                 </tbody>

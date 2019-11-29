@@ -184,6 +184,7 @@ export class ProductPropensityGridComponent implements OnInit {
     console.log("in propensity grid");
     let localData = <any>{};
     this.allNewsData = {};
+    this.productData = {};
     localData = this.common.getLocalData(0);
     this.userType = localData.usertype;
 

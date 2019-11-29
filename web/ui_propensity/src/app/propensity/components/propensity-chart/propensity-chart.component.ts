@@ -49,15 +49,36 @@ export class PropensityChartComponent implements OnInit {
   checkRatingArr = <any>[];
   checkedBoxArr = <any>[];
   chatBlockStyle = {};
+  productData = {};
+  filterSub: Subscription;
 
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
                private propensityService:ProductPropensityGridService,
                private route: ActivatedRoute,
                private opService: OpportunitiesService,
-               private marketingService: MarketingService) { }
+               private marketingService: MarketingService, private propservice: ProductPropensityGridService) { }
 
   ngOnInit() {
+  }
+
+  onClickTd(product){
+    this.productData = {};
+    let accountData = this.propservice.getAccountData();
+    let sendfilterData = { accountId: accountData.account_id, product_name: product, type: 'product content grid' };
+    this.propservice.productContentFilterData(sendfilterData);
+
+    if (this.filterSub) {
+      this.filterSub.unsubscribe();
+    }
+
+
+    this.filterSub = this.propservice.getProductContentFilterData().subscribe((msg: any) => {
+      if (!this.common.isEmpty(msg.product_content)) {
+        this.productData = Object.assign({}, msg.product_content);
+      }
+    });
+
   }
 
   sendTrackStatus(e,tag){

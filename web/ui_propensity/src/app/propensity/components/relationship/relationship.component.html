@@ -94,7 +94,7 @@
 
     <div class="filterIcon pointer" (click)="resetAllFilter()"
       *ngIf="filterIcon" suiPopup popupText="Clear filter"
-      popupPlacement="right"><img src="../../../../assets/images/filter.svg"
+      popupPlacement="right"><img [src]="filterImg"
         alt=""></div>
 
         <div class="ui secondary pointing pull-right mrc-mask-cutom-css relative" *ngIf="!showMrcColumn">

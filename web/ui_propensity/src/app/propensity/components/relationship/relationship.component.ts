@@ -32,10 +32,12 @@ export class RelationshipComponent implements OnInit {
   selectedfinancial: any = [];
   tableLoader: boolean = true;
   showMrcColumn = false;
+  filterImg: any;
 
   constructor(private common: CommonServiceService, private propservice: ProductPropensityGridService) { }
 
   ngOnInit() {
+    this.filterImg = "assets/images/filter.svg";
   }
 
   ngOnChanges(changes: SimpleChanges) {

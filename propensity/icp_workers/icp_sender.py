@@ -734,14 +734,12 @@ class ICP_DATA(object):
                                             }
         """
         # both data anf filter are OrderedDict
-
         status = "No"
         data_to_send["product_content"] = {}
         call_type = diary.get("icp_product_content_grid","")
         product_name = instant.get("product_name","")
-        if call_type : values_to_search = [product_name]
+        if call_type == "product content grid": values_to_search = [product_name]
         values_to_send = [self.product_content_map[each] for each in values_to_search if each in self.product_content_map]
-        print values_to_search, values_to_send
         filter_dict = OrderedDict()
         mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
             "operation":"getFilteredProducts",
@@ -756,7 +754,6 @@ class ICP_DATA(object):
         filter_dict["Official Spot"] = mongo_data["filter"]["spots"]
         if call_type == "product content grid" : filter_dict = {}
         data_to_send["product_content"]["filter"] = filter_dict
-
         if mongo_data["data"]:
             temp_list = []
             for each in mongo_data["data"]:
@@ -770,7 +767,6 @@ class ICP_DATA(object):
             data_to_send["product_content"]["data"] = temp_list
 
         if mongo_data["status"] : status = "Yes"
-        print status
         if "widget" in diary  and mongo_data["data"]: diary["widget"].extend(["product_content"])
         return status
 

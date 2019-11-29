@@ -503,6 +503,20 @@ class MongoReader(object):
 
 
     def getFilteredProducts(self, data):
+        """Output format :
+        result = data : { ASMI:'',
+                          Product categories:'',
+                          Official Spots:'',
+                          Access Links:'',
+                          Customer Ready Mailers: ''
+                          }
+                filter: { asmi:[],
+                          prod_category:[],
+                          spots:[]
+                          },
+                status : Boolean
+                }
+        """
         result = {"data":{},"filter":{},"status" : False}
         condn = {}
         asmi_filter = data.get("ASMI" , [])
@@ -510,6 +524,7 @@ class MongoReader(object):
         spot_filter = data.get("Official spots", [])
         values_to_search = data.get("values_to_search",[])
 
+        # filter drop down values calculated according to other columns except itself
         # for asmi
         condn = {}
         if spot_filter  and prod_filter:
@@ -519,23 +534,22 @@ class MongoReader(object):
         elif spot_filter :
             condn = {"Official spots":{"$in":spot_filter}}
         result["filter"]["asmi"] = self.source_db["chase_spot_link"].distinct("ASMI" ,condn )
-        # result_data = self.source_db["chase_spot_link"].find(condn )
 
         # for prod
         condn = {}
-        if asmi_filter and spot_filter:
+        if (asmi_filter or values_to_search ) and spot_filter:
             condn = {"$and":[{"ASMI":{"$in":asmi_filter}},{"Official spots":{"$in":spot_filter}}]}
-        elif asmi_filter:
-            condn = {"ASMI":{"$in":asmi_filter}}
+        elif (asmi_filter or values_to_search ):
+            condn = {"ASMI":{"$in":asmi_filter}} if asmi_filter else {"ASMI":{"$in": values_to_search}}
         elif spot_filter:
             condn = {"Official spots":{"$in":spot_filter}}
         result["filter"]["prod_category"] = self.source_db["chase_spot_link"].distinct("Product Categories",condn)
 
         #for spot
-        if asmi_filter and prod_filter:
+        if (asmi_filter or values_to_search )and prod_filter:
             condn = {"$and":[{"ASMI":{"$in":asmi_filter}},{"Product Categories":{"$in":prod_filter}}]}
-        elif asmi_filter:
-            condn = {"ASMI":{"$in": asmi_filter}}
+        elif (asmi_filter or values_to_search ):
+            condn = {"ASMI":{"$in": asmi_filter}} if asmi_filter else {"ASMI":{"$in": values_to_search}}
         elif prod_filter :
             condn = {"Product Categories":{"$in": prod_filter}}
         result["filter"]["spots"] = self.source_db["chase_spot_link"].distinct("Official spots" , condn )
@@ -551,6 +565,7 @@ class MongoReader(object):
             if prod_filter: condn["$and"].append({"Product Categories":{"$in":prod_filter}})
 
         result["data"] = list(self.source_db["chase_spot_link"].find(condn , {"_id" : 0}))
+        # status is true only for the data found for values to search
         if values_to_search and result["data"]: result["status"] = True
         return result
 

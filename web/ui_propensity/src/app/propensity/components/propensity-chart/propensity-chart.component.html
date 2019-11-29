@@ -436,7 +436,7 @@
                                                             class="content">{{subRow.key}}</div></h4>
                                                 </td>
                                                 <td width="40%" *ngIf="subRow.perform_operation && subRow.value == 'Yes'" (click)=" onClickTd(row.product)" suiPopup #popup="suiPopup" [popupTemplate]="productContentTemplate" popupTrigger="outsideClick" popupPlacement="bottom right"><div class="sub header highlight">{{subRow.value}}</div></td>
-                                                <td width="40%" *ngIf="subRow.perform_operation && subRow.value == 'No'"><div class="sub header">{{subRow.value}}</div></td>
+                                                <td width="40%" *ngIf="subRow.perform_operation && subRow.value != 'Yes'"><div class="sub header">{{subRow.value}}</div></td>
                                             </tr>
                                         </tbody>
                                     </table>

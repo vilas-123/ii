@@ -564,7 +564,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         temp['r'] = round((record['marketing_dependence_calculation']['radius'] if record['marketing_dependence_calculation']['radius'] and record['marketing_dependence_calculation']['radius'] > 1.5 else 1.5) * 2, 4)
         temp["account_category"],temp["insight"] = self.getAccountCategory(temp)
         temp['tooltip']['Account Name'] = record['group_level_account_name']
-        temp['tooltip']['No of "Not-Attempted" Opportunities'] = record['marketing_dependence_calculation']['no_of_4']
+        temp['tooltip']['No of "Not-Attempted" Products'] = record['marketing_dependence_calculation']['no_of_4']
         temp['tooltip']['Marketing Dependency Index'] = round(record['marketing_dependence_calculation']['marketing_dependence_index'], 4)
         temp["tooltip"]["Projection Value ($M)"] = round(record['marketing_dependence_calculation']['radius']*2, 4)
         temp["tooltip"]["Intent Focus"] = record['marketing_dependence_calculation']['intent_status']
@@ -590,7 +590,7 @@ class MARKETING_DEPENDENCY_DATA_PROCESSING(object):
         for e_md_data in top_accounts_data:
             temp_mdi_data = OrderedDict()
             temp_mdi_data["Account Name"] = e_md_data['tooltip']["Account Name"]
-            temp_mdi_data['No of "Not-Attempted" Opportunities'] = e_md_data['tooltip']['No of "Not-Attempted" Opportunities']
+            temp_mdi_data['No of "Not-Attempted" Products'] = e_md_data['tooltip']['No of "Not-Attempted" Products']
             temp_mdi_data["Projection Value ($M)"] = e_md_data['tooltip']["Projection Value ($M)"]
             temp_mdi_data["Marketing Dependency Index"] = e_md_data['tooltip']["Marketing Dependency Index"]
             for each_account in e_md_data["tooltip"]["account_details"]["accounts"]:

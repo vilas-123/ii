@@ -610,9 +610,12 @@ class ICP_DATA(object):
                 }),background=False).result, object_pairs_hook=OrderedDict)
             if data_to_send_:
                 # done to maintain the order of keys in data_to_send[product_content]
-                temp = data_to_send['product_content']
-                data_to_send = data_to_send_
-                data_to_send['product_content'] = temp
+                if "product_content" in data_to_send:
+                    temp = data_to_send['product_content']
+                    data_to_send = data_to_send_
+                    data_to_send['product_content'] = temp
+                else:
+                    data_to_send = data_to_send_
         except Exception:
             print traceback.format_exc()
         return data_to_send
@@ -734,40 +737,41 @@ class ICP_DATA(object):
                                             }
         """
         # both data anf filter are OrderedDict
+
         status = "No"
         data_to_send["product_content"] = {}
         call_type = diary.get("icp_product_content_grid","")
         product_name = instant.get("product_name","")
         if call_type == "product content grid": values_to_search = [product_name]
         values_to_send = [self.product_content_map[each] for each in values_to_search if each in self.product_content_map]
-        filter_dict = OrderedDict()
-        mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
-            "operation":"getFilteredProducts",
-            "ASMI": list(set(instant.get("filters",{}).get("Product",[]))),
-            "Product Categories": list(set(instant.get("filters",{}).get("Product Category",[]))),
-            "Official spots": list(set(instant.get("filters",{}).get("Official Spot",[]))),
-            "values_to_search": values_to_send
-        }),background=False).result)
+        if values_to_send:
+            filter_dict = OrderedDict()
+            mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                "operation":"getFilteredProducts",
+                "ASMI": list(set(instant.get("filters",{}).get("Product",[]))),
+                "Product Categories": list(set(instant.get("filters",{}).get("Product Category",[]))),
+                "Official spots": list(set(instant.get("filters",{}).get("Official Spot",[]))),
+                "values_to_search": values_to_send
+            }),background=False).result)
 
-        filter_dict["Product"] =  mongo_data["filter"]["asmi"]
-        filter_dict["Product Category"] = mongo_data["filter"]["prod_category"]
-        filter_dict["Official Spot"] = mongo_data["filter"]["spots"]
-        if call_type == "product content grid" : filter_dict = {}
-        data_to_send["product_content"]["filter"] = filter_dict
-        if mongo_data["data"]:
-            temp_list = []
-            for each in mongo_data["data"]:
-                temp = OrderedDict()
-                temp["Product"] = each["ASMI"]
-                temp["Product Category"] = each["Product Categories"]
-                temp["Official Spot"] = each["Official spots"]
-                temp["Access Link"] = each["Access links"]
-                temp["Customer Ready Mailer"] = each["Customer Ready Mailers"]
-                temp_list.append(temp)
-            data_to_send["product_content"]["data"] = temp_list
-
-        if mongo_data["status"] : status = "Yes"
-        if "widget" in diary  and mongo_data["data"]: diary["widget"].extend(["product_content"])
+            filter_dict["Product"] =  mongo_data["filter"]["asmi"]
+            filter_dict["Product Category"] = mongo_data["filter"]["prod_category"]
+            filter_dict["Official Spot"] = mongo_data["filter"]["spots"]
+            if call_type == "product content grid" : filter_dict = {}
+            data_to_send["product_content"]["filter"] = filter_dict
+            if mongo_data["data"]:
+                temp_list = []
+                for each in mongo_data["data"]:
+                    temp = OrderedDict()
+                    temp["Product"] = each["ASMI"]
+                    temp["Product Category"] = each["Product Categories"]
+                    temp["Official Spot"] = each["Official spots"]
+                    temp["Access Link"] = each["Access links"]
+                    temp["Customer Ready Mailer"] = each["Customer Ready Mailers"]
+                    temp_list.append(temp)
+                data_to_send["product_content"]["data"] = temp_list
+            if mongo_data["status"] : status = "Yes"
+            if "widget" in diary  and mongo_data["data"]: diary["widget"].extend(["product_content"])
         return status
 
 

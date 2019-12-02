@@ -55,6 +55,20 @@ export class ProductPropensityGridService {
     this.socket.emit("get_propensity_filter_data", data);
   }
 
+  //send request get product content filter data
+  productContentFilterData(data){
+    this.socket.emit("icp_product_content_from_ui", data);
+  }
+
+  //get FilterData Data
+  getProductContentFilterData() {
+    return this.socket
+    .fromEvent("icp_product_content_data_to_ui")
+      .pipe(map( data => {
+          return data;
+      } ));
+  }
+
   //get FilterData Data
   getpropensityFilterData() {
     return this.socket

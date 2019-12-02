@@ -271,6 +271,13 @@ io.sockets.on("connection", function(socket) {
          delete asmi_data.sId
          io_redis.to(socket_id).emit("asmi_data_request_to_ui", asmi_data.data);
      });
+     
+     socket.on('icp_product_content_data', function(asmi_data){
+         //console.log("icp_product_content_data", asmi_data);
+         socket_id = asmi_data.sId
+         delete asmi_data.sId
+         io_redis.to(socket_id).emit("icp_product_content_data_to_ui", asmi_data);
+     });
 
      /*
      * this event added to send intent data on salesforce

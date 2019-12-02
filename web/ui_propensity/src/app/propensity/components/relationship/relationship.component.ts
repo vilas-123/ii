@@ -16,11 +16,13 @@ export class RelationshipComponent implements OnInit {
   regionArr: any = [];
   financiaArr: any = [];
   opportunityTypeArr: any = [];
+  productLobArr: any = [];
   tableData: any = [];
   stageSelected: any = [];
   regionSelected: any = [];
   financiaSelected: any = [];
   opptypeSelected: any = [];
+  productLobSelected: any = [];
   noData = false;
   filterIcon = false;
 
@@ -30,17 +32,19 @@ export class RelationshipComponent implements OnInit {
   selectedfinancial: any = [];
   tableLoader: boolean = true;
   showMrcColumn = false;
+  filterImg: any;
 
   constructor(private common: CommonServiceService, private propservice: ProductPropensityGridService) { }
 
   ngOnInit() {
+    this.filterImg = "assets/images/filter.svg";
   }
 
   ngOnChanges(changes: SimpleChanges) {
     this.tableLoader = true;
     this.relationshipData = this.relationshipDataTable
     if (!this.common.isEmpty(this.relationshipData)) {
-      // console.log('mane-data==>',this.relationshipData);
+      console.log('mane-data==>',this.relationshipData);
 
       //show hide mrc column
       this.showMrcColumn = (this.relationshipData.hasOwnProperty('access')) ? this.relationshipData.access : false;
@@ -69,7 +73,7 @@ export class RelationshipComponent implements OnInit {
   }
 
   checkFilterIcon() {
-    if ((this.stageSelected.length > 0) || (this.regionSelected.length > 0) || (this.financiaSelected.length > 0) || this.opptypeSelected.length > 0) {
+    if ((this.stageSelected.length > 0) || (this.regionSelected.length > 0) || (this.financiaSelected.length > 0) || (this.opptypeSelected.length > 0) || (this.productLobSelected.length > 0)) {
       this.filterIcon = true;
     } else {
       this.filterIcon = false;
@@ -81,6 +85,7 @@ export class RelationshipComponent implements OnInit {
     this.regionSelected = [];
     this.financiaSelected = this.selectedfinancial;
     this.opptypeSelected = [];
+    this.productLobSelected = [];
     this.createTable()
   }
 
@@ -90,6 +95,7 @@ export class RelationshipComponent implements OnInit {
     this.regionArr = [];
     this.financiaArr = [];
     this.opportunityTypeArr = [];
+    this.productLobArr = [];
     for (const key in data) {
       if (data.hasOwnProperty(key)) {
         const vall = data[key];
@@ -106,6 +112,9 @@ export class RelationshipComponent implements OnInit {
         if (key == 'opportunity_type') {
           this.opportunityTypeArr = vall;
         }
+        if(key == 'product_lob'){
+          this.productLobArr = vall;
+        }
       }
     }
   }
@@ -115,7 +124,7 @@ export class RelationshipComponent implements OnInit {
     this.tableLoader = true;
     this.checkFilterIcon();
     let accountData = this.propservice.getAccountData();
-    let filterData = { stage_name: this.stageSelected, opportunity_owner_region: this.regionSelected, financial_year: this.financiaSelected, opportunity_type: this.opptypeSelected };
+    let filterData = { stage_name: this.stageSelected, opportunity_owner_region: this.regionSelected, financial_year: this.financiaSelected, opportunity_type: this.opptypeSelected, product_lob: this.productLobSelected };
     let sendfilterData = { accountId: accountData.account_id, filters: filterData, type: 'relationship' };
 
     this.propservice.propensityRelationshipFilterData(sendfilterData);
@@ -157,12 +166,19 @@ export class RelationshipComponent implements OnInit {
               this.opptypeSelected = [];
             }
 
+            if(!this.common.isEmpty(msg.propensity_data.selected_filters.product_lob)){
+              this.productLobSelected = msg.propensity_data.selected_filters.product_lob;
+            } else {
+              this.productLobSelected = [];
+            }
+
           } else {
             this.stageSelected = [];
             this.regionSelected = [];
             this.financiaSelected = [];
             this.opptypeSelected = [];
             this.financiaSelected = [];
+            this.productLobSelected = [];
           }
           if (!this.common.isEmpty(msg.propensity_data.product_list)) {
             this.tableData = msg.propensity_data.product_list;

@@ -3,6 +3,7 @@ import traceback
 import json
 import urllib.parse
 from datetime import datetime
+from collections import OrderedDict
 from python3_gearman import GearmanClient,GearmanWorker
 
 class MongoReader(object):
@@ -50,7 +51,8 @@ class MongoReader(object):
           "getAsmiRequestData"          :   self.getAsmiRequestData,
           "getAsmiCoverageData"         :   self.getAsmiCoverageData,
           "getSFAccountsEnrichment"     :   self.getSFAccountsEnrichment,
-          "getKableRawData"             :   self.getKableRawData
+          "getKableRawData"             :   self.getKableRawData,
+          "getFilteredProducts"         :   self.getFilteredProducts
         }
         print ("LOADED")
 
@@ -498,6 +500,64 @@ class MongoReader(object):
            print("\t\t Exception in getKableRawData: ", traceback.format_exc())
            raw_data = {}
         return raw_data
+
+
+    def getFilteredProducts(self, data):
+        """Output format :
+        result = data : { ASMI:'',
+                          Product categories:'',
+                          Official Spots:'',
+                          Access Links:'',
+                          Customer Ready Mailers: ''
+                          }
+                filter: { asmi:[],
+                          prod_category:[],
+                          spots:[]
+                          },
+                status : Boolean
+                }
+        """
+        result = {"data":{},"filter":{},"status" : False}
+        condn = {}
+        asmi_filter = data.get("ASMI" , [])
+        prod_filter =  data.get("Product Categories" , [])
+        spot_filter = data.get("Official spots", [])
+        values_to_search = data.get("values_to_search",[])
+        if not asmi_filter : asmi_filter = values_to_search
+        # filter drop down values calculated according to other columns except itself
+        # for asmi
+        condn = {"$and":[{"ASMI":{"$in": asmi_filter}}]}
+        if spot_filter and prod_filter:
+            condn = {"$and":[{"Official spots":{"$in":spot_filter}},{"Product Categories":{"$in":prod_filter}},{"ASMI":{"$in": values_to_search}}]}
+        elif prod_filter :
+            condn = {"$and":[{"Product Categories":{"$in": prod_filter}},{"ASMI":{"$in": values_to_search}}]}
+        elif spot_filter :
+            condn = {"$and":[{"Official spots":{"$in":spot_filter}},{"ASMI":{"$in": values_to_search}}]}
+        result["filter"]["asmi"] = self.source_db["chase_spot_link"].distinct("ASMI" ,condn )
+
+        # for prod
+        condn = {"$and":[{"ASMI":{"$in": asmi_filter}}]}
+        if asmi_filter and spot_filter:
+            condn = {"$and":[{"ASMI":{"$in":asmi_filter}},{"Official spots":{"$in":spot_filter}}]}
+        result["filter"]["prod_category"] = self.source_db["chase_spot_link"].distinct("Product Categories",condn)
+
+        #for spot
+        condn = {"$and":[{"ASMI":{"$in": asmi_filter}}]}
+        if asmi_filter and prod_filter:
+            condn = {"$and":[{"ASMI":{"$in":asmi_filter}},{"Product Categories":{"$in":prod_filter}}]}
+        result["filter"]["spots"] = self.source_db["chase_spot_link"].distinct("Official spots" , condn )
+
+        condn = {}
+        if asmi_filter or spot_filter or  prod_filter :
+            condn = {"$and":[]}
+            if asmi_filter: condn["$and"].append({"ASMI":{"$in":asmi_filter}})
+            if spot_filter: condn["$and"].append({"Official spots":{"$in":spot_filter}})
+            if prod_filter: condn["$and"].append({"Product Categories":{"$in":prod_filter}})
+
+        result["data"] = list(self.source_db["chase_spot_link"].find(condn , {"_id" : 0}))
+        # status is true only for the data found for values to search
+        if values_to_search and result["data"]: result["status"] = True
+        return result
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

@@ -523,44 +523,34 @@ class MongoReader(object):
         prod_filter =  data.get("Product Categories" , [])
         spot_filter = data.get("Official spots", [])
         values_to_search = data.get("values_to_search",[])
-
+        if not asmi_filter : asmi_filter = values_to_search
         # filter drop down values calculated according to other columns except itself
         # for asmi
-        condn = {}
-        if spot_filter  and prod_filter:
-            condn = {"$and":[{"Official spots":{"$in":spot_filter}},{"Product Categories":{"$in":prod_filter}}]}
-        elif prod_filter:
-            condn = {"Product Categories":{"$in": prod_filter}}
+        condn = {"$and":[{"ASMI":{"$in": values_to_search}}]}
+        if spot_filter and prod_filter:
+            condn = {"$and":[{"Official spots":{"$in":spot_filter}},{"Product Categories":{"$in":prod_filter}},{"ASMI":{"$in": values_to_search}}]}
+        elif prod_filter :
+            condn = {"$and":[{"Product Categories":{"$in": prod_filter}},{"ASMI":{"$in": values_to_search}}]}
         elif spot_filter :
-            condn = {"Official spots":{"$in":spot_filter}}
+            condn = {"$and":[{"Official spots":{"$in":spot_filter}},{"ASMI":{"$in": values_to_search}}]}
         result["filter"]["asmi"] = self.source_db["chase_spot_link"].distinct("ASMI" ,condn )
 
         # for prod
-        condn = {}
-        if (asmi_filter or values_to_search ) and spot_filter:
+        condn = {"$and":[{"ASMI":{"$in": asmi_filter}}]}
+        if asmi_filter and spot_filter:
             condn = {"$and":[{"ASMI":{"$in":asmi_filter}},{"Official spots":{"$in":spot_filter}}]}
-        elif (asmi_filter or values_to_search ):
-            condn = {"ASMI":{"$in":asmi_filter}} if asmi_filter else {"ASMI":{"$in": values_to_search}}
-        elif spot_filter:
-            condn = {"Official spots":{"$in":spot_filter}}
         result["filter"]["prod_category"] = self.source_db["chase_spot_link"].distinct("Product Categories",condn)
 
         #for spot
-        if (asmi_filter or values_to_search )and prod_filter:
+        condn = {"$and":[{"ASMI":{"$in": asmi_filter}}]}
+        if asmi_filter and prod_filter:
             condn = {"$and":[{"ASMI":{"$in":asmi_filter}},{"Product Categories":{"$in":prod_filter}}]}
-        elif (asmi_filter or values_to_search ):
-            condn = {"ASMI":{"$in": asmi_filter}} if asmi_filter else {"ASMI":{"$in": values_to_search}}
-        elif prod_filter :
-            condn = {"Product Categories":{"$in": prod_filter}}
         result["filter"]["spots"] = self.source_db["chase_spot_link"].distinct("Official spots" , condn )
 
         condn = {}
-        if asmi_filter or spot_filter or  prod_filter or values_to_search:
+        if asmi_filter or spot_filter or  prod_filter :
             condn = {"$and":[]}
-            if asmi_filter:
-                condn["$and"].append({"ASMI":{"$in":asmi_filter}})
-            elif values_to_search:
-                condn["$and"].append({"ASMI":{"$in":values_to_search}})
+            if asmi_filter: condn["$and"].append({"ASMI":{"$in":asmi_filter}})
             if spot_filter: condn["$and"].append({"Official spots":{"$in":spot_filter}})
             if prod_filter: condn["$and"].append({"Product Categories":{"$in":prod_filter}})
 

@@ -47,7 +47,7 @@
                 <tbody>
                   <tr *ngFor="let item of tableData; let i=index;">
                       <td *ngFor="let key of tableHeaders;" [ngStyle]="(tableStyle) ? tableStyle : {}">
-                          <a *ngIf="(key == 'Access Link' && item[key] && item[key] != '---') || (key == 'Customer Ready Mailer' && item[key] && item[key] != '---')" [href]="item[key]">{{item[key]}}</a>
+                          <a *ngIf="(key == 'Access Link' && item[key] && item[key] != '---') || (key == 'Customer Ready Mailer' && item[key] && item[key] != '---')" [href]="item[key]" target="_blank">{{item[key]}}</a>
                           <span *ngIf="(key != 'Access Link' && key != 'Customer Ready Mailer')">{{item[key]}}</span>
                         </td>
                     <!-- <td>

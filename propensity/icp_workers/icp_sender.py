@@ -554,7 +554,7 @@ class ICP_DATA(object):
                     { "key":"degree_of_account's_focus", "value" : re.sub(r'\(.*?\)','', blended_category["final_category"]).strip() + (": " + blended_category["description"] if blended_category["description"] else "")},
                     { "key":"account_engaging_above_threshold", "value": self.get_relative_threshold(diary, erg_product)},
                     { "key":"related_qualified_lead?", "value": self.related_qualified_opportunity_lead(diary, erg_product)},
-                    { "key":"Want to see Product related content?", "value": self.get_product_content({},diary,{},[erg_product["Product"]]), "perform_operation" : "pop_up"},
+                    { "key":"Product related content?", "value": self.get_product_content({},diary,{},[erg_product["Product"]]), "perform_operation" : "pop_up"},
                 ]
 
                 box_type_vals, sfdeals_stage_info, sfdc_product_names = self.get_box_type_value(diary, erg_product, icp_rules_score)

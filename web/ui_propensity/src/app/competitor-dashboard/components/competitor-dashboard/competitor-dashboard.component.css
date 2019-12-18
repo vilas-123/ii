@@ -86,3 +86,24 @@
   float: left;
   overflow: hidden;
 }
+/* .bubble-chart-div{
+  overflow-y: scroll;
+} */
+#chartjs-tooltip {
+  border: 1px solid rgb(152, 147, 147)!important;
+  background-color: rgb(232, 222, 222);
+    width: 150px;
+    padding: 10px;
+    text-align: center;
+    z-index: 999;
+}
+.tweets-title{
+  font-weight: 700; 
+}
+.date-submit {
+  padding: 8px 17px!important;
+  /* color: #291f5c!important; */
+  /* border: 1px solid #291f5c!important; */
+  margin-top: 40px!important;
+  margin-left: 35px!important;
+}

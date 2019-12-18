@@ -2,11 +2,11 @@
   <div class="ui doubling stackable grid container"  id="container">
 
     <!----------------------------------------start div for menu----------------------------------------->
-    <div class="ui secondary pointing menu w-100" [ngClass]="{'disable-filters': showLoader}">
+    <!-- <div class="ui secondary pointing menu w-100" [ngClass]="{'disable-filters': showLoader}">
       <a class="item" *ngFor="let menu of menuArr;let menuIndex=index" [ngClass]="{'active': activeMenuArr[menuIndex]}" (click)="setActiveMenu(menuIndex)">
         {{menu}}
       </a>
-    </div>
+    </div> -->
     <!----------------------------------------end div for menu----------------------------------------->
 
     <!----------------------------------------start div for filters----------------------------------------->
@@ -18,6 +18,7 @@
 
                 <ng-select class="W-100 color-fff-imp" [items]="fitersObj[filters]"
                   [virtualScroll]="true"
+                  [multiple]="multiSelectFilter[i]"
                   [(ngModel)]="filterValueList[i]"
                   (change)="changedMainValue($event, filters)">
                 </ng-select>
@@ -31,16 +32,30 @@
         </div>
       </div>
     </div>
+    <div class="custom-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;" *ngIf = "showDateRange">
+      <div style="width: 48%;float: left;padding-top: 20px;padding-bottom: 10px;">
+        <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
+      </div>
+      <div style="width: 52%;float: left;" *ngIf = "showDateRangeSubmitBtn">
+        <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()">Submit</button>
+      </div>
+    </div>
     <!----------------------------------------end div for filters----------------------------------------->
 
     <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;padding: 10px;height: 350px;" [ngClass]="{loading: showLoader}">
-      <div class="common-chart-div">
+      <div class="chart-header">
+        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;"><span>Themes</span></div>
+      </div>
+      <div class="common-chart-div bubble-chart-div" id="bubble-chart-div" *ngIf="!showWordcloudChart">
         <canvas id="first_chart"></canvas>
+      </div>
+      <div class="propensity-chart-section" *ngIf="showWordcloudChart">
+          <app-themes-wordcloud [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId" [matrixXLabels]="matrixXLabels" [matrixYLabels]="matrixYLabels"></app-themes-wordcloud>
       </div>
     </div>
 
     <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;height: 350px;" [ngClass]="{loading: showLoader}">
-      <div class="chart-header">
+      <div class="chart-header" id="twitter-analysis">
         <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;"><span>Twitter Analysis</span></div>
       </div>
 
@@ -72,7 +87,11 @@
                       <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
                       <li class="tweet-screen-name">{{tweet.tweet_date}}</li>
                     </ul>
-                    <div></div>
+                    <div>
+                      <mat-chip-list aria-label="Fish selection">
+                        <mat-chip color="primary" selected *ngFor="let tag of tweet.tags">{{tag}}</mat-chip>
+                      </mat-chip-list>
+                    </div>
                   </div>
               </div>
             </div>
@@ -81,10 +100,11 @@
         </div>
       </div>
     </div>
-
     <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;height: 350px;" [ngClass]="{loading: showLoader}">
-      <img src="{{imgBasePath+wordCloudImg}}" width="100%" height="100%">
+      <!-- <img src="{{imgBasePath+wordCloudImg}}" width="100%" height="100%"> -->
+      <angular-tag-cloud [config]="wordCloudOptions" [data]="wordCloudImg"></angular-tag-cloud>
     </div>
-
   </div>
 </div>
+
+

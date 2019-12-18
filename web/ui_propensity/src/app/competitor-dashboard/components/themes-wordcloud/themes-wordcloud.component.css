@@ -1,0 +1,12 @@
+.x-axis .chat-td{border-right: none}
+/* .customdiv span{color:red} */
+.chat-td, .absolute.row-num{color: black}
+/* .customdiv {width: auto;} */
+.absolute.row-num{left: -78px;}
+.chat-block{padding-left: 40px}
+.chat-table::before, .chat-table::after{
+    content: none;
+}
+.chat-tr:not(:last-child){
+    border-left: 1px dashed #625892;
+}

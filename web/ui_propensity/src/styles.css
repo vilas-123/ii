@@ -6,6 +6,8 @@ html {
     color: #333;
     line-height: 24px;
     font-size: 14px;
+    /* height: auto; */
+    overflow: initial!important;
     font-weight: normal;
     font-family: regular-font !important;
     background: #262d7d;
@@ -4530,6 +4532,15 @@ input[type=radio]:checked.rarioInput + label {
     border: 1px solid #fd5555 !important;
     cursor: not-allowed !important;
 }
+/* Wordcloud tooltip */
+.tooltip .tooltiptext{
+    background-color: rgb(57, 58, 59);
+    width: 26px;
+    font-size: 12px;
+    z-index: 99;
+    padding: 5px;
+  }
+/* End wordcloud tooltip*/  
 
 @media only screen and (max-width: 768px) {
     .search-result-block {
@@ -4785,7 +4796,7 @@ modal .modal-background {
 }
 
 /****************************css for custom date slider in top account view********************/
-.custom-slider .ng5-slider .ng5-slider-selection {
+.custom-slider .ng5-slider .ng5-slider-selection{
     background: #36a748;
   }
 
@@ -4797,7 +4808,6 @@ modal .modal-background {
   padding: 5px;
   margin-bottom: 3px;
 }
-
 /* .custom-slider .ng5-slider .ng5-slider-model-high:after, .custom-slider .ng5-slider .ng5-slider-model-high:before, .custom-slider .ng5-slider .ng5-slider-model-value:before, .custom-slider .ng5-slider .ng5-slider-model-value:after {
 	top: 100%;
 	left: 50%;
@@ -4837,7 +4847,7 @@ modal .modal-background {
   /* left: 790px !important; */
 }
 
-.custom-slider .ng5-slider .ng5-slider-bubble{
+.custom-slider .ng5-slider .ng5-slider-bubble, .custom-competitor-slide .ng5-slider .ng5-slider-bubble{
   font-size: 10px;
 }
 
@@ -4999,4 +5009,32 @@ modal .modal-background {
 /******************end css for stepper****************************/
 .ui.popup .product-content-parent{
   width: 500px !important;
+}
+.wordcloud-tooltip {	
+    position: absolute;			
+    text-align: center;			
+    width: auto;					
+    height: auto;					
+    padding: 7px;				
+    font: 12px sans-serif;		
+    background: rgb(57, 58, 59);	
+    border: 0px;		
+    border-radius: 8px;			
+    pointer-events: none;
+    color: #fff;			
+}
+.chart-select .ng-select .ng-select-container{
+    padding-bottom: 0px;
+}
+.ng-has-value {
+    transform: none;
+}
+.competitor-slider .ng5-slider .ng5-slider-pointer{
+    background-color: #36a748;
+}
+.competitor-slider .ng5-slider .ng5-slider-pointer:after{
+    background: #fff;
+}
+.competitor-slider .ng5-slider .ng5-slider-bubble.ng5-slider-limit{
+    color: #d8d5d5a6;
 }

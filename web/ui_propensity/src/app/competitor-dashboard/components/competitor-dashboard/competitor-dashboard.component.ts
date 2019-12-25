@@ -330,7 +330,7 @@ export class CompetitorDashboardComponent implements OnInit {
       .words(words)
       .rotate(function() { return ~~(Math.random() * 2) * 90; })
       .font("Impact")
-      .fontSize(function(d) { return d.tooltip; })
+      .fontSize(function(d) { return d.size; })
       .on("end", this.draw)
       .start();
   }
@@ -351,7 +351,7 @@ export class CompetitorDashboardComponent implements OnInit {
           .data(words)
         .enter().append("text")
           .style("font-size", function(d) { 
-            return d['tooltip'] + "px"; }
+            return d.size + "px"; }
           )
           .style("font-family", "Impact")
           .style("fill", function(d, i) { 

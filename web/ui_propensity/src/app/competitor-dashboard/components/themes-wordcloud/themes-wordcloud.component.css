@@ -1,6 +1,6 @@
 .x-axis .chat-td{border-right: none}
 /* .customdiv span{color:red} */
-.chat-td, .absolute.row-num{color: black}
+.chat-td, .absolute.row-num{color: #333 ;font-size: 12px;}
 /* .customdiv {width: auto;} */
 .absolute.row-num{left: -78px;}
 .chat-block{padding-left: 40px}
@@ -10,3 +10,14 @@
 .chat-tr:not(:last-child){
     border-left: 1px dashed #625892;
 }
+.chat-table{
+    padding: 27px 20px 0 20px;
+}
+.chat-tr{
+    height: 76px;
+}
+.chat-td{
+    width: 33.3%;
+    overflow: hidden;
+}
+

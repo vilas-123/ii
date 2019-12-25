@@ -3,10 +3,11 @@ import { Chart } from 'chart.js';
 import { CompetitorDashboardService } from '../../services/competitor-dashboard.service';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
-import { CloudData, CloudOptions } from 'angular-tag-cloud-module';
 import { reduce } from 'rxjs/operators';
 import { Options, LabelType } from 'ng5-slider';
 import { ChartsModule } from 'ng2-charts';
+import * as d3 from 'd3';
+import * as d3Cloud from "d3-cloud";
 
 @Component({
   selector: 'app-competitor-dashboard',
@@ -34,9 +35,7 @@ export class CompetitorDashboardComponent implements OnInit {
   analyticsToolTipData:any = [];
   multiSelectFilter: any = [];
   showWordcloudChart: boolean =false;
-  all_product_names: any = ['test1','test2','test3'];
   matrixOf: any = { y: 3, x: 3 };
-  accId = '123';
   chartData = [];
   matrixXLabels:any = []
   matrixYLabels:any = []
@@ -45,7 +44,7 @@ export class CompetitorDashboardComponent implements OnInit {
   showDateRange: boolean = false;
   showDateRangeSubmitBtn: boolean = false;
   basepath: any;
-  
+  filterType = [];
   //variables for filters
   filterList: any = [];
   filterValueList: any = [];
@@ -53,7 +52,6 @@ export class CompetitorDashboardComponent implements OnInit {
   dashboardData = {};
   showClearFilter = false;
   filtericon:string;
-
   //variables for scroll twitter
   totalCount = 100;
   offset= 0;
@@ -61,13 +59,6 @@ export class CompetitorDashboardComponent implements OnInit {
   showTwitterLoader = false;
   imgBasePath = "http://192.168.1.190:7054/";
   quarterRange: any = [];
-
-  wordCloudOptions: CloudOptions = {
-    width: 570,
-    height: 300,
-    overflow: true,
-  };
-
   rangeOptions: Options = {
     floor: 0,
     ceil: 10,
@@ -76,7 +67,6 @@ export class CompetitorDashboardComponent implements OnInit {
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2) { }
 
   ngOnInit() {
-    
     this.filtericon = 'assets/images/filter-icon.svg';
     this.emptyData();
     this.getData();
@@ -84,7 +74,6 @@ export class CompetitorDashboardComponent implements OnInit {
   
   //get twitter data after scroll
   getTwitterData(){
-    
     this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters, 'offset': this.offset});
     if(this.getTwitterDataSubscription){
       this.getTwitterDataSubscription.unsubscribe();
@@ -104,16 +93,13 @@ export class CompetitorDashboardComponent implements OnInit {
       }
     )
   }
-
   //get all dashboard data
   getData(){
     
     this.competitorDashboardService.sendRequest({'filters': this.selectedFilters, 'offset': this.offset});
-    
     if(this.getDataSubscription){
       this.getDataSubscription.unsubscribe();
     }
-    
     this.emptyData();
     this.getDataSubscription = this.competitorDashboardService.getDashboardData().subscribe(
       (msg: any)  => {
@@ -133,23 +119,36 @@ export class CompetitorDashboardComponent implements OnInit {
               this.showWordcloudChart = false;
               this.createChart(this.themesData);
             }else{
+              this.chartData = [];
               this.matrixXLabels = this.themesData['x_label'];
               this.matrixYLabels = this.themesData['y_label'];;
               this.themesData['data'].map(result=>{
               if (result.x != 0 && result.y != 0){
-                var product_propensity_grid = {};
-                product_propensity_grid['box_type'] = 3;
-                product_propensity_grid['engagment_rating'] = result.x - 1;
-                product_propensity_grid['icp_rating'] = result.y;
-                
-                for (let key in result['tooltip_data']['competitors_sub_theme_count']){
-                  for (let i in result['tooltip_data']['competitors_sub_theme_count'][key]){
-                    console.log("Tooltip Data ",i);
-                    console.log("Tooltip Data ",result['tooltip_data']['competitors_sub_theme_count'][key][i]);
-                    product_propensity_grid['tooltip_data'] = i+" : "+result['tooltip_data']['competitors_sub_theme_count'][key][i];
+                if (!this.common.isEmpty(result['tooltip_data']['competitors_sub_theme_count'])){
+                  var product_propensity_grid = {};
+                  
+                  var product = [];
+                  product_propensity_grid['box_type'] = 3;
+                  product_propensity_grid['engagment_rating'] = result.x;
+                  product_propensity_grid['icp_rating'] = result.y;
+                  var productName = "";
+                  for (let key in result['tooltip_data']['competitors_sub_theme_count']){
+                    var wordData = {};
+                    productName = key;
+                    wordData['text'] = productName;
+                    wordData['size'] = result['tooltip_data']['sub_themes'][key];
+                    wordData['custIndex'] = '0';
+                    var tooltipStr = ""; 
+                    for (let i in result['tooltip_data']['competitors_sub_theme_count'][key]){
+                        tooltipStr += i+" : "+result['tooltip_data']['competitors_sub_theme_count'][key][i]+', ';
+                    }
+                    tooltipStr = tooltipStr.slice(0, -2);
+                    wordData['tooltip_data'] = tooltipStr;
+                    product.push(wordData);
+                    product_propensity_grid['product'] = product;
                   }
-
-                  this.chartData[key] = product_propensity_grid;
+                  if (productName != "")
+                    this.chartData[productName] = product_propensity_grid;
                   this.chartData['flag'] = "propensity_grid";
                 }
               }
@@ -164,6 +163,7 @@ export class CompetitorDashboardComponent implements OnInit {
         //get wordcloud img
         if(!this.common.isEmpty(msg.competition_view_data.wordcloud)){
           this.wordCloudImg = msg.competition_view_data.wordcloud;
+          this.createWordCloud(this.wordCloudImg);
         }
         //get analysis chart data
         if(!this.common.isEmpty(msg.competition_view_data.twitter_analysis)){
@@ -203,6 +203,7 @@ export class CompetitorDashboardComponent implements OnInit {
             }
           };
         }
+        //setFilters Auto
         //set filters
         if(!this.common.isEmpty(msg.competition_view_data.filters)){
           //set theme filters
@@ -224,6 +225,10 @@ export class CompetitorDashboardComponent implements OnInit {
             }
           }
           //create filters
+          if(!this.common.isEmpty(msg.competition_view_data.multiselect_filters)){
+            this.multiSelectFilter = [];
+            this.filterType = msg.competition_view_data.multiselect_filters;
+          }
           this.createFilters(msg.competition_view_data.filters);
           }
         }
@@ -233,20 +238,19 @@ export class CompetitorDashboardComponent implements OnInit {
   
   //create filters
   createFilters(data){
-    
     let filters = [];
     if(!this.common.isEmpty(data)){
       let cnt = 0;
       for(let subrow in data) {
+        
         if(!this.common.isEmpty(data[subrow]) && subrow != 'theme') {
           filters.push(subrow);
+          this.multiSelectFilter.push(this.filterType[subrow]);
         }
       }
     }
     this.filterList = Object.assign([], filters);
-    // this.filterValueList = Object.assign([], filters);
     this.fitersObj = Object.assign({}, data);
-    this.multiSelectFilter = [true,false];
     for(let i=0; i<this.filterList.length; i++){
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
     }
@@ -270,9 +274,10 @@ export class CompetitorDashboardComponent implements OnInit {
 
   //create analysis chart colors
   createAnalysisBarColors(){
-    for (let i = 0; i < this.analysisChartData.length; i++) {
-      this.generateColorsArr();
-    }
+    // for (let i = 0; i < this.analysisChartData.length; i++) {
+    //   this.generateColorsArr();
+    // }
+    this.analysisColors = ['#4cdc54','#8c62de','#14a0c1','#f65b95'];
   }
 
   //create dynamic color array
@@ -296,7 +301,6 @@ export class CompetitorDashboardComponent implements OnInit {
 
   //clear all elements
   emptyData(){
-    
     this.recent_tweets = [];
     this.themesData = [];
     this.wordCloudImg = [];
@@ -314,9 +318,65 @@ export class CompetitorDashboardComponent implements OnInit {
     this.selectedFilters['theme'] = this.menuArr[index];
     this.getData();
   }
+  createWordCloud(words){
+    var competitorWordCloud = document.getElementById('competitor-word-cloud');
+    var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
+    
+    competitorWordCloud.innerHTML = "";
+    d3Cloud().size([600, 300])
+      .words(words)
+      .rotate(function() { return ~~(Math.random() * 2) * 90; })
+      .font("Impact")
+      .fontSize(function(d) { return d.tooltip; })
+      .on("end", this.draw)
+      .start();
+  }
+
+  draw(words) {
+
+    if (words.length > 0){
+      var index = words[0].custIndex;
+      var tooltipDiv = d3.select("body").append("div") 
+                .attr("class", "wordcloud-tooltip");
+      
+      d3.select("#competitor-word-cloud").append("svg")
+          .attr("width", 600)
+          .attr("height", 300)
+        .append("g")
+          .attr("transform", "translate(280,150)")
+        .selectAll("text")
+          .data(words)
+        .enter().append("text")
+          .style("font-size", function(d) { 
+            return d['tooltip'] + "px"; }
+          )
+          .style("font-family", "Impact")
+          .style("fill", function(d, i) { 
+            var color = ['#1f77b4','#aec7e8','#ff7f0e','#ffbb78'];
+            return d['color']; 
+          })
+          .attr("text-anchor", "middle")
+          .attr("transform", function(d) {
+            return "translate(" + [d['x'], d['y']] + ")rotate(" + d['rotate'] + ")";
+          })
+          .text(function(d) { return d['text']; })
+          .on("mouseover", function(d){
+            tooltipDiv.transition()    
+                .duration(200)    
+                .style("opacity", .9);    
+            tooltipDiv.html(d['text']+': '+d['tooltip'])  
+                .style("left", (d3.event.pageX) + "px")   
+                .style("top", (d3.event.pageY - 28) + "px");
+          // return d.text;
+        })
+        .on("mouseout",function(d){
+          tooltipDiv.transition()
+            .style("opacity",0);
+        });
+      }
+  }
   //create chart
   createChart(themesData){
-    
     if (this.bubbleChart) {
       this.bubbleChart.destroy();
     }
@@ -385,9 +445,9 @@ export class CompetitorDashboardComponent implements OnInit {
         legend: { display: false },
         layout: {
           padding: {
-            left: 0,
+            left: 22,
             right: 50,
-            top: 50,
+            top: 25,
             bottom: 0
           }
         },
@@ -436,7 +496,7 @@ export class CompetitorDashboardComponent implements OnInit {
             tweetsTitle.innerHTML = "Tweets";
             tweetsTitle.style.fontWeight = "700";
             tweetsTitle.style.textAlign = 'center';
-            tweetsTitle.style.borderBottom = "1px solid #fff";
+            tweetsTitle.style.borderBottom = "1px solid #ffffff29";
             tweetsDiv.appendChild(tweetsTitle);
 
             var closeDiv = document.createElement('div');
@@ -535,17 +595,19 @@ export class CompetitorDashboardComponent implements OnInit {
                 if (xLabels[value]){
                   return xLabels[value];
                 }
-              }
+              },
+              fontColor: "#333"
             }
           }],
           yAxes: [{
             ticks: {
+              fontColor: "#333",
               callback: function(value, index, values) {
                 if (yLabels[value]){
                   return yLabels[value];
                 }
               }
-            }
+            }
           }]
         }
       }
@@ -588,11 +650,18 @@ export class CompetitorDashboardComponent implements OnInit {
           xAxes: [{
             ticks: {
                 min: 0,
-                max: 100
+                max: 100,
+                fontColor: "#333"
             },
             scaleLabel:{
               display:true,
-                labelString: 'Percentage'
+                labelString: 'Percentage',
+                fontColor: "#333"
+            }
+          }],
+          yAxes:[{
+            ticks:{
+              fontColor: "#333"
             }
           }]
         },
@@ -600,7 +669,8 @@ export class CompetitorDashboardComponent implements OnInit {
           padding: {
               left: 10,
               bottom: 10,
-              right: 10
+              right: 10,
+              top: 25
           }
         },
         tooltips: {
@@ -635,7 +705,8 @@ export class CompetitorDashboardComponent implements OnInit {
                 // Display, position, and set styles for font
                 tooltipEl.style.opacity = 1;
                 tooltipEl.style.position = 'absolute';
-                tooltipEl.style.left = position.left + window.pageXOffset + tooltipModel.caretX + 'px';
+                var left = position.left - 100;
+                tooltipEl.style.left = left + window.pageXOffset + tooltipModel.caretX + 'px';
                 tooltipEl.style.top = position.top + window.pageYOffset + tooltipModel.caretY + 'px';
                 tooltipEl.style.fontFamily = tooltipModel._bodyFontFamily;
                 tooltipEl.style.fontSize = tooltipModel.bodyFontSize + 'px';
@@ -702,10 +773,10 @@ export class CompetitorDashboardComponent implements OnInit {
     let theme = newSelectedFilters['theme'];
     this.selectedFilters = {};
     this.setFilterValues();
+    this.filterValueList = [];
     this.selectedFilters['theme'] = theme;
     this.getData();
   }
-
   setFilterValues(){
     if(!this.common.isEmpty(this.dashboardData['filters'])) {
       let allFilters = {};
@@ -767,7 +838,7 @@ export class CompetitorDashboardComponent implements OnInit {
       var lobArr = lobData.split(':');
       var item = lobArr[0].trim();
       this.selectedFilters['lob'] = item;
-      this.selectedFilters['competitior'] = [];
+      this.selectedFilters['competitor'] = [];
       this.selectedFilters['theme'] = '';
       this.showClearFilter = true;
       this.getData();

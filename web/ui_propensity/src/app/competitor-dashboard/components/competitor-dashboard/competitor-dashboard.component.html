@@ -15,14 +15,12 @@
         <div class="pull-left" >
             <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
                 <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
-
-                <ng-select class="W-100 color-fff-imp" [items]="fitersObj[filters]"
+                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
                   [virtualScroll]="true"
-                  [multiple]="multiSelectFilter[i]"
+                  [multiple]=multiSelectFilter[i]
                   [(ngModel)]="filterValueList[i]"
                   (change)="changedMainValue($event, filters)">
                 </ng-select>
-
               </div>
 
             <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
@@ -32,7 +30,7 @@
         </div>
       </div>
     </div>
-    <div class="custom-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;" *ngIf = "showDateRange">
+    <div class="custom-slider competitor-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;" *ngIf = "showDateRange">
       <div style="width: 48%;float: left;padding-top: 20px;padding-bottom: 10px;">
         <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
       </div>
@@ -44,19 +42,19 @@
 
     <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;padding: 10px;height: 350px;" [ngClass]="{loading: showLoader}">
       <div class="chart-header">
-        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;"><span>Themes</span></div>
+        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 25px;"><span>Themes</span></div>
       </div>
       <div class="common-chart-div bubble-chart-div" id="bubble-chart-div" *ngIf="!showWordcloudChart">
         <canvas id="first_chart"></canvas>
       </div>
       <div class="propensity-chart-section" *ngIf="showWordcloudChart">
-          <app-themes-wordcloud [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId" [matrixXLabels]="matrixXLabels" [matrixYLabels]="matrixYLabels"></app-themes-wordcloud>
+          <app-themes-wordcloud [chartData]='chartData' [matrixOf]="matrixOf" [matrixXLabels]="matrixXLabels" [matrixYLabels]="matrixYLabels"></app-themes-wordcloud>
       </div>
     </div>
 
     <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;height: 350px;" [ngClass]="{loading: showLoader}">
       <div class="chart-header" id="twitter-analysis">
-        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;"><span>Twitter Analysis</span></div>
+        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 25px;"><span>Twitter Analysis</span></div>
       </div>
 
       <div class="common-chart-div">
@@ -70,22 +68,22 @@
         <div class="ui doubling stackable grid container" id="container" style="height: 100%; margin-top: auto !important;">
 
           <div class="chart-header">
-            <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 50px;"><span>Tweets</span></div>
+            <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 25px;"><span>Tweets</span></div>
           </div>
 
           <div class="ui segment h-100 full-bg in" style="overflow: auto;border: none;padding: 0px !important;box-shadow: none;padding-left: 20px !important;height: 80%;" (scroll)="onScroll($event)">
 
             <div class="tweet-list-div">
-              <div *ngFor="let tweet of recent_tweets; let i = index;" style="overflow: hidden;margin-bottom: 15px;">
+              <div *ngFor="let tweet of recent_tweets; let i = index;" style="overflow: hidden;margin-bottom: 20px;">
                   <div style="float: left;width: 10%;" *ngIf="tweet.profile_image_url"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
 
                   <div style="float: left;width: 90%;">
                     <ul style="list-style: none;padding: 0px;margin: 0px;">
                       <li class="tweet-name" *ngIf="tweet.name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
-                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a></li>
+                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a> <span>{{tweet.tweet_date}}</span></li>
                       <li class="tweet-text" *ngIf="tweet.tweet_text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
                       <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
-                      <li class="tweet-screen-name">{{tweet.tweet_date}}</li>
+                      <!-- <li class="tweet-screen-name">{{tweet.tweet_date}}</li> -->
                     </ul>
                     <div>
                       <mat-chip-list aria-label="Fish selection">
@@ -101,8 +99,10 @@
       </div>
     </div>
     <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;height: 350px;" [ngClass]="{loading: showLoader}">
-      <!-- <img src="{{imgBasePath+wordCloudImg}}" width="100%" height="100%"> -->
-      <angular-tag-cloud [config]="wordCloudOptions" [data]="wordCloudImg"></angular-tag-cloud>
+      <div class="chart-header">
+        <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 25px;"><span>Wordcloud</span></div>
+      </div>
+      <div id="competitor-word-cloud"></div>
     </div>
   </div>
 </div>

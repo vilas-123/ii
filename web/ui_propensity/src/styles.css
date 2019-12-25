@@ -6,6 +6,8 @@ html {
     color: #333;
     line-height: 24px;
     font-size: 14px;
+    /* height: auto; */
+    overflow: initial!important;
     font-weight: normal;
     font-family: regular-font !important;
     background: #262d7d;
@@ -5007,4 +5009,32 @@ modal .modal-background {
 /******************end css for stepper****************************/
 .ui.popup .product-content-parent{
   width: 500px !important;
+}
+.wordcloud-tooltip {	
+    position: absolute;			
+    text-align: center;			
+    width: auto;					
+    height: auto;					
+    padding: 7px;				
+    font: 12px sans-serif;		
+    background: rgb(57, 58, 59);	
+    border: 0px;		
+    border-radius: 8px;			
+    pointer-events: none;
+    color: #fff;			
+}
+.chart-select .ng-select .ng-select-container{
+    padding-bottom: 0px;
+}
+.ng-has-value {
+    transform: none;
+}
+.competitor-slider .ng5-slider .ng5-slider-pointer{
+    background-color: #36a748;
+}
+.competitor-slider .ng5-slider .ng5-slider-pointer:after{
+    background: #fff;
+}
+.competitor-slider .ng5-slider .ng5-slider-bubble.ng5-slider-limit{
+    color: #d8d5d5a6;
 }

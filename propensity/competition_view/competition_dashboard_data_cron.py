@@ -1,0 +1,180 @@
+import json
+import time
+from pymongo import MongoClient
+from collections import OrderedDict
+from tqdm import tqdm
+import traceback
+from datetime import datetime,timedelta
+from dateutil.relativedelta import relativedelta
+
+class PrepareCompetitionData():
+    def __init__(self):
+        with open("propensity/competition_view/twitter_handles.json","r") as rf:
+            self.twitter_handles = json.load(rf)
+        client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        self.sfdc_db = client["tata_sfdc_data"]
+
+    def storeData(self, final_tweets_data):
+        ## First drop the collection
+        print "Dropping Collection"
+        self.sfdc_db["competition_tweets_processed"].drop()
+        ## Then insert the new values in collection
+        print "Inserting Data..."
+        self.sfdc_db["competition_tweets_processed"].insert_many(final_tweets_data)
+
+    def get_objective(self, tweet_data):
+        objective = ""
+        if tweet_data.get("classification_results",{}).get("objective",{}):
+            objective = tweet_data["classification_results"]["objective"].keys()[0]
+
+        return objective
+
+    def get_themes_data(self, tweet_data):
+        themes_data = []
+        if tweet_data.get("classification_results",{}).get("primary_theme",{}):
+            for theme, sub_themes in tweet_data["classification_results"]["primary_theme"].items():
+                temp_data = OrderedDict()
+                temp_data["type"] = "primary theme"
+                temp_data["theme"] = theme
+                temp_data["sub_themes"] = sub_themes
+                themes_data.append(temp_data)
+        if tweet_data.get("classification_results",{}).get("secondary_theme",{}):
+            for sec_theme,sec_subtheme in tweet_data["classification_results"]["secondary_theme"].items():
+                temp_data = OrderedDict()
+                temp_data["type"] = "secondary theme"
+                temp_data["theme"] = sec_theme
+                temp_data["sub_themes"] = sec_subtheme
+                themes_data.append(temp_data)
+        return themes_data
+
+    def get_lob_data(self, tweet_data):
+        lob_data = []
+        if tweet_data.get("classification_results",{}).get("lob",{}):
+            for lob, sub_lob in tweet_data["classification_results"]["lob"].items():
+                temp_data = OrderedDict()
+                temp_data["lob"] = lob
+                temp_data["sub_lob"] = sub_lob
+                lob_data.append(temp_data)
+        return lob_data
+
+    def get_tweets_timestamp(self, tweet_data):
+        timestamp = 0
+        created_date = ""
+        try:
+            mongo_data = self.sfdc_db["competition_tweets"].find_one({"id_str":tweet_data["tweet_id_str"]},{"_id":0})
+            if mongo_data:
+                created_date = str(mongo_data["tweet_date"])
+                date_str, time_str = created_date.split()
+                year, mon,day = date_str.split("-")
+                hr,min,sec = time_str.split(":")
+                tstamp = datetime(int(year),int(mon),int(day),int(hr),int(min),int(sec))
+                timestamp = int((tstamp-datetime(1970, 1, 1)).total_seconds())
+        except Exception:
+            print traceback.format_exc()
+
+        return timestamp ,mongo_data["tweet_date"]
+
+    def get_tweet_tags(self, each_data):
+        tags = []
+        if each_data["objective"]:
+            tags.append(each_data["objective"].title())
+        if each_data["themes"]:
+            for each_theme in each_data["themes"]:
+                tags.append(each_theme["theme"].title())
+                if each_theme["sub_themes"]:
+                    tags.extend([s_theme.title() for s_theme in each_theme["sub_themes"]])
+        if each_data["lob"]:
+            for each_lob in each_data["lob"]:
+                tags.append(each_lob["lob"].title())
+                if each_lob["sub_lob"]:
+                    tags.extend([s_lob.title() for s_lob in each_lob["sub_lob"]])
+        return tags
+
+    def get_mentions_data(self, competition_tweets_data):
+        mentions_data = []
+        if competition_tweets_data["entities"]["user_mentions"]:
+            for each_user in competition_tweets_data["entities"]["user_mentions"]:
+                temp_data = OrderedDict()
+                temp_data["user_name"] = each_user["name"]
+                temp_data["screen_name"] = each_user["screen_name"]
+                temp_data["source_type"] = self.get_source_handle_type(temp_data)
+                mentions_data.append(temp_data)
+        return mentions_data
+
+    def get_source_handle_type(self, competition_tweets_data):
+        source_type = ""
+        handle_name = competition_tweets_data["screen_name"]
+        for handle_type,handle_values in self.twitter_handles.items():
+            if handle_name in handle_values:
+                source_type = handle_type
+                break
+        return source_type
+
+    def prepare_data(self, all_tweets_data, date_range, weekly_range):
+        final_data = []
+        print "Preparing Tweets Data\n"
+        for tweet_data in tqdm(all_tweets_data):
+            temp_data = OrderedDict()
+            competition_tweets_data = self.sfdc_db["competition_tweets"].find_one({"id_str":tweet_data["tweet_id_str"]},{"_id":0})
+            temp_data["tweet_id"] = tweet_data["tweet_id"]
+            temp_data["tweet_id_str"] = tweet_data["tweet_id_str"]
+            temp_data["verified"] = competition_tweets_data["user"]["verified"]
+            temp_data["name"] = competition_tweets_data["user"]["name"]
+            temp_data["screen_name"] = competition_tweets_data["user"]["screen_name"]
+            temp_data["tweet_text"] = tweet_data["tweet_text"]
+            temp_data["objective"] = self.get_objective(tweet_data)
+            temp_data["themes"] = self.get_themes_data(tweet_data)
+            temp_data["lob"] = self.get_lob_data(tweet_data)
+            temp_data["tags"] = self.get_tweet_tags(temp_data)
+            temp_data["timestamp"] = int(time.time())
+            temp_data["tweet_timestamp"],temp_data["tweet_date"] = self.get_tweets_timestamp(tweet_data)
+            temp_data["profile_image_url"] = competition_tweets_data["user"]["profile_image_url"]
+            temp_data["likes"] = competition_tweets_data["favorite_count"]
+            temp_data["retweet_count"] = competition_tweets_data["retweet_count"]
+            temp_data["mentions_count"] = len(competition_tweets_data["entities"]["user_mentions"])
+            temp_data["mentions_data"] = self.get_mentions_data(competition_tweets_data)
+            temp_data["source_type"] = self.get_source_handle_type(temp_data)
+            temp_data["date_range"] = date_range
+            temp_data["week_range"] = weekly_range
+            final_data.append(temp_data)
+        return final_data
+
+    def get_weekwise_range(self, date_range):
+        week_range = []
+        date_format = "%d-%m-%Y"
+        start_date = datetime.strptime(date_range[0], date_format).date()
+        end_date = datetime.strptime(date_range[1], date_format).date()
+        new_date = start_date
+        step = timedelta(days=7)
+        while new_date <= end_date:
+            week_range.append(new_date.strftime(date_format))
+            new_date += step
+        return week_range
+
+    def main(self):
+        all_tweets_data = []
+        competition_tweets_data = []
+        current_date = datetime.today()
+        start_date = datetime.today() + relativedelta(months=-3)
+        competition_tweets_data = list(self.sfdc_db["competition_tweets"].aggregate([{"$match":{"tweet_date":{"$gte" : start_date,"$lte": current_date}}}]))
+        print "Getting Tweets Data....."
+        for each_tweet_data in tqdm(competition_tweets_data):
+            id_str = each_tweet_data["id_str"]
+            correction_tweets_data = self.sfdc_db["competition_tweets_corrections"].find_one({"tweet_id_str":id_str},{"_id":0})
+            if correction_tweets_data:
+                all_tweets_data.append(correction_tweets_data)
+            else:
+                classification_data = self.sfdc_db["competition_tweets_classification"].find_one({"tweet_id_str":id_str},{"_id":0})
+                if classification_data:
+                    all_tweets_data.append(classification_data)
+        print "Tweets Data Found --> {}".format(len(all_tweets_data))
+        date_range = [start_date.strftime("%d-%m-%Y"), current_date.strftime("%d-%m-%Y")]
+        weekly_range = self.get_weekwise_range(date_range)
+        # import pdb; pdb.set_trace()
+        final_tweets_data = self.prepare_data(all_tweets_data, date_range, weekly_range)
+        # print json.dumps(final_tweets_data)
+        # print len(all_tweets_data)
+        self.storeData(final_tweets_data)
+
+if __name__ == '__main__':
+    PrepareCompetitionData().main()

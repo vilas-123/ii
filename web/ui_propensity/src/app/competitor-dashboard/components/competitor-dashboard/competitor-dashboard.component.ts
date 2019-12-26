@@ -167,6 +167,9 @@ export class CompetitorDashboardComponent implements OnInit {
         }
         //get analysis chart data
         if(!this.common.isEmpty(msg.competition_view_data.twitter_analysis)){
+          this.analysisChartLabels = [];
+          this.analysisChartData = [];
+          this.tweetsCount = [];
           this.createAnalysisChartData(msg.competition_view_data.twitter_analysis);
           this.createAnalysisBarColors();
           this.createAnlysisChart();
@@ -327,7 +330,7 @@ export class CompetitorDashboardComponent implements OnInit {
       .words(words)
       .rotate(function() { return ~~(Math.random() * 2) * 90; })
       .font("Impact")
-      .fontSize(function(d) { return d.tooltip; })
+      .fontSize(function(d) { return d.size; })
       .on("end", this.draw)
       .start();
   }
@@ -348,7 +351,7 @@ export class CompetitorDashboardComponent implements OnInit {
           .data(words)
         .enter().append("text")
           .style("font-size", function(d) { 
-            return d['tooltip'] + "px"; }
+            return d.size + "px"; }
           )
           .style("font-family", "Impact")
           .style("fill", function(d, i) { 
@@ -505,7 +508,7 @@ export class CompetitorDashboardComponent implements OnInit {
             closeDiv.style.top = "-5px";
             closeDiv.style.right = "-5px";
             closeDiv.style.cursor = "pointer";
-            closeDiv.innerHTML = "<img src='/assets/images/de-select.png'>";
+            closeDiv.innerHTML = "<img src='/ui_propensity/src/assets/images/de-select.png'>";
             
             myThis.renderer.listen(closeDiv, 'click', (event) => {
               myThis.closeBubbleTooltip();
@@ -568,7 +571,8 @@ export class CompetitorDashboardComponent implements OnInit {
             tooltipEl.style.fontFamily = "Helvetica Neue, Helvetica, Arial, sans-serif";
             tooltipEl.style.fontSize = '12px';  
             tooltipEl.style.position = 'absolute';
-            tooltipEl.style.left = left +'px';
+            left = left - 100;
+            tooltipEl.style.left = left +'px';
             tooltipEl.style.top = top + 'px';
             tooltipEl.style.padding = '10px';
             tooltipEl.style.marginTop = '2px';
@@ -622,6 +626,7 @@ export class CompetitorDashboardComponent implements OnInit {
     var tweetsCount = this.tweetsCount;
     let chartObject : Chart;
     if (this.analysisChart) {
+      console.log("Destroy");
       this.analysisChart.destroy();
     }
     const el = <HTMLCanvasElement> document.getElementById(divId);

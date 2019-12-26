@@ -4550,6 +4550,9 @@ var CompetitorDashboardComponent = /** @class */ (function () {
                 }
                 //get analysis chart data
                 if (!_this.common.isEmpty(msg.competition_view_data.twitter_analysis)) {
+                    _this.analysisChartLabels = [];
+                    _this.analysisChartData = [];
+                    _this.tweetsCount = [];
                     _this.createAnalysisChartData(msg.competition_view_data.twitter_analysis);
                     _this.createAnalysisBarColors();
                     _this.createAnlysisChart();
@@ -4700,7 +4703,7 @@ var CompetitorDashboardComponent = /** @class */ (function () {
             .words(words)
             .rotate(function () { return ~~(Math.random() * 2) * 90; })
             .font("Impact")
-            .fontSize(function (d) { return d.tooltip; })
+            .fontSize(function (d) { return d.size; })
             .on("end", this.draw)
             .start();
     };
@@ -4718,7 +4721,7 @@ var CompetitorDashboardComponent = /** @class */ (function () {
                 .data(words)
                 .enter().append("text")
                 .style("font-size", function (d) {
-                return d['tooltip'] + "px";
+                return d.size + "px";
             })
                 .style("font-family", "Impact")
                 .style("fill", function (d, i) {
@@ -4864,7 +4867,7 @@ var CompetitorDashboardComponent = /** @class */ (function () {
                         closeDiv.style.top = "-5px";
                         closeDiv.style.right = "-5px";
                         closeDiv.style.cursor = "pointer";
-                        closeDiv.innerHTML = "<img src='/assets/images/de-select.png'>";
+                        closeDiv.innerHTML = "<img src='/ui_propensity/src/assets/images/de-select.png'>";
                         myThis.renderer.listen(closeDiv, 'click', function (event) {
                             myThis.closeBubbleTooltip();
                         });
@@ -4920,6 +4923,7 @@ var CompetitorDashboardComponent = /** @class */ (function () {
                         tooltipEl.style.fontFamily = "Helvetica Neue, Helvetica, Arial, sans-serif";
                         tooltipEl.style.fontSize = '12px';
                         tooltipEl.style.position = 'absolute';
+                        left = left - 100;
                         tooltipEl.style.left = left + 'px';
                         tooltipEl.style.top = top + 'px';
                         tooltipEl.style.padding = '10px';
@@ -4973,6 +4977,7 @@ var CompetitorDashboardComponent = /** @class */ (function () {
         var tweetsCount = this.tweetsCount;
         var chartObject;
         if (this.analysisChart) {
+            console.log("Destroy");
             this.analysisChart.destroy();
         }
         var el = document.getElementById(divId);

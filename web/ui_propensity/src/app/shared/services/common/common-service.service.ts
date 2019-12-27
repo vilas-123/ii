@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { map,} from 'rxjs/operators';
 import { Observable ,BehaviorSubject} from 'rxjs';
 import { Subscription } from 'rxjs';
+import * as introJs from 'intro.js/intro.js';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -18,6 +20,11 @@ export class CommonServiceService {
   selectedMatrixValue = [];
   subscriptions: Subscription[]=[];
   currentCampaignId = "";
+  showHelpTourCount=1;
+  intro=introJs();
+  headerStyle = false;
+  showHelpTour = false;
+  enableTour = false;
 
   constructor() {
     this.opportunityPageDataStatus = [];
@@ -25,6 +32,25 @@ export class CommonServiceService {
     this.vendorRecommendations = [];
     this.contractsInfoRecommendations = [];
     this.relationshipRecommendations = [];
+
+    this.intro.setOptions({
+              showBullets:false,
+              doneLabel:'Done',
+              showStepNumbers:false,
+              exitOnOverlayClick: false
+            });
+
+    this.intro.oncomplete(function() {
+      // this.headerStyle = false;
+      let body = document.getElementsByTagName('body')[0];
+      body.classList.add("landing-page");
+
+      let headerClass = document.getElementsByClassName('header-section')[0];
+      headerClass.classList.add("header-class");
+
+      localStorage.setItem('showHelpTour', 'false');
+      localStorage.setItem('enableTour', 'false')
+    });
   }
 
   // changing value for loader

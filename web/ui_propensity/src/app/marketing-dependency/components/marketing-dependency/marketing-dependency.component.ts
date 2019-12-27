@@ -278,7 +278,7 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
           xAxes: [{
             scaleLabel: {
               display: true,
-              labelString: 'Count of “Not Attempted” Opportunities'
+              labelString: 'Count of “Not Attempted” Products'
             },
             ticks: {
               max: this.xAxisMax,

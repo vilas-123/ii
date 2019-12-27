@@ -76,6 +76,7 @@ export class PropensityChartComponent implements OnInit {
     this.filterSub = this.propservice.getProductContentFilterData().subscribe((msg: any) => {
       if (!this.common.isEmpty(msg.product_content)) {
         this.productData = Object.assign({}, msg.product_content);
+        this.productData['isPopup'] = true;
       }
     });
 
@@ -175,7 +176,7 @@ export class PropensityChartComponent implements OnInit {
     // if (!this.common.isEmpty(this.setChartData)) {
       this.chartinIt(this.setChartData);
     // }
-
+      
   }
 
 

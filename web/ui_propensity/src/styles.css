@@ -13,6 +13,14 @@ html {
     background: linear-gradient(to left, #262d7d, #5c368d);
 }
 
+.landing-page{
+  overflow: auto;
+}
+
+.header-class{
+  position: fixed !important;
+}
+
 @font-face {
     font-family: semibold-font;
     src: url(./assets/font/NotoSans-SemiBold.ttf);
@@ -421,7 +429,8 @@ html {
 }
 
 .header-section {
-    position: fixed;
+    /* position: fixed; */
+    position: static;
     top: 0;
     left: 0;
     z-index: 99999;
@@ -4633,7 +4642,7 @@ input[type=radio]:checked.rarioInput + label {
 html,
 body {
     height: 100%;
-    overflow: auto;
+    /* overflow: auto; */
 }
 
 /* body { margin: 0; font-family: 'Roboto', sans-serif; } */
@@ -4999,4 +5008,31 @@ modal .modal-background {
 /******************end css for stepper****************************/
 .ui.popup .product-content-parent{
   width: 500px !important;
+}
+
+/****************** css for help component****************************/
+.introjs-tooltiptext{
+    font-size: 10px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.introjs-tooltiptext h4{
+    color: #1870b7;
+    margin-bottom: 0px;
+    margin-left: 5px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+}
+
+.introjs-tooltiptext ul{
+    margin-left: -20px;
+    margin-top: 5px;line-height: 1.2;
+}
+
+.introjs-tooltipbuttons{
+    border-top: 1px solid lightgrey;
+}
+/*for mat autocomplete css*/
+.cdk-overlay-container{
+    z-index: 1011111;
 }

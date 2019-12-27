@@ -398,7 +398,7 @@ sendQuery1(queryC){
       {  answer:[formData.toggleValue,formData.mobileNo], question: this.questions[4].question },
     ];
      // console.log("received answer",this.received_ans);
-     if (formData.account!= '' && formData.industry!='' && formData.lob!='' && formData.competition!='' && (formData.mobileNo != '' || formData.toggleValue == "No") {
+     if (formData.account!= '' && formData.industry!='' && formData.lob!='' && formData.competition!='' && (formData.mobileNo != '' || formData.toggleValue == "No")) {
         this.common.enableTour = false;
     }
     else {

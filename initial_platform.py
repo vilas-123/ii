@@ -14,6 +14,7 @@ from common.mongo_get_store import MongoGetStore
 from helper.company_logo_crawler import LogoCrawler
 from opportunity.opportunity_worker import Opportunity
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
+from collections import OrderedDict
 
 class InitialPlatform(object):
 
@@ -33,6 +34,11 @@ class InitialPlatform(object):
         self.sfdc_hierarchy_level_ranking = self.mongo_obj.client["tata_sfdc_data"]["sfdc_hierarchy_level_ranking"]
         self.resolution_collection = self.mongo_obj.client["tata_compname_resolution"]["tata_sfdc_companies"]
         self.all_icp_companies = self.mongo_obj.client["tata_sfdc_data"]["icp_5000_accounts"].distinct("account_name")
+        self.icp_fitment_collection = self.mongo_obj.client["tata_sfdc_data"]["icp_fitment"]
+        self.icp_fitment_backend_collection = self.mongo_obj.client["tata_sfdc_data"]["icp_fitment_backend"]
+        self.lob_mapping_collection = self.mongo_obj.client["tata_sfdc_data"]["lob_mapping"]
+        self.asmi_intro_data_collection = self.mongo_obj.client["User_db"]["asmi_intro_data"]
+
         self.filters_mapping = {
             "opportunity_owner_regions": "Opportunity_Owner_s_Region__c",
             "opportunity_owner_names": "Opportunity_Owner_Name__c",
@@ -44,6 +50,7 @@ class InitialPlatform(object):
         self.cursor = self.db.cursor()
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("landing_page_data",self.get_insights)
+        self.gm_worker.register_task("asmi_intro_data",self.asmi_intro_data)
 
     def get_insights(self, gjob, gdata):
         self.logger.info("Call received")
@@ -51,6 +58,7 @@ class InitialPlatform(object):
         person_email = json_data["email_id"]
         insights_data = {}
         try:
+
             self.logger.info("Email: " + person_email)
             self.logger.info("Type: " + json_data["user_type"])
 
@@ -70,12 +78,94 @@ class InitialPlatform(object):
                     i["logo_path"] = "../../../" + i["logo_path"]
 
                 insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""), "home_page":True})
+                insights_data["asmi_intro"] = self.get_intro_data(json_data)
+                print json.dumps(insights_data, indent=4)
                 socketIO.emit('landing_page_data', insights_data)
                 self.logger.info("Landing page data emitted..!!")
                 print "-------"*10
         except Exception as e:
             self.logger.error("Error in get_insights: {}".format(e), exc_info=True)
         return json.dumps({})
+
+    def get_intro_data(self, json_data):
+        """asmi_intro:[
+                    {
+                    question:xyz,
+                    suggestions:[],
+                    link:http,
+                    }
+
+        ] """
+        try:
+            ind_icp = self.icp_fitment_collection.distinct("response.overview_header.industry")
+            ind_icp_backend = self.icp_fitment_backend_collection.distinct("response.overview_header.industry")
+            industry_data = list(set(ind_icp + ind_icp_backend))
+            lob_data = self.lob_mapping_collection.distinct("updated_lob")
+            check_answers_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})
+            """check_answers_present = {"received_ans":[{"question":"Would you like whatsapp updates in the future?","answer":"Yes"}] , "user_id":"1234"}"""
+
+        except Exception as e:
+            print("error in fetching data")
+            self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
+
+        if industry_data and lob_data :
+            asmi_intro = [
+            {"question":"What accounts would you like to follow?",
+            "link":"https://asmiuat.com/autocomplete",
+            "suggestion":[]},
+            {"question":"What industries would you like to focus on?",
+            "suggestion":industry_data,
+            "link":""},
+            {"question":"Which LOB would you like to focus on?",
+            "suggestion":lob_data,
+            "link":""},
+            {"question":"Which all competitions have you faced in the past?",
+            "link":"https://asmiuat.com/autocomplete",
+            "suggestion":[]},
+            {"question":"Would you like whatsapp updates in the future?",
+            "suggestion":["Yes","No"],
+            "link":""}
+            ]
+
+        if check_answers_present :
+            questions = check_answers_present.get("received_ans",[])
+            if questions:
+                asmi_intro = []
+            # for each in asmi_intro:
+            #     for eve in questions:
+            #         if each["question"] in eve["question"]:
+            #             each["question"] = ""
+        try:
+            if asmi_intro:
+                data_to_store = { "user_id" : json_data["user_id"] , "user_name" : json_data["username"] , "timestamp":json_data["timestamp"] , "email_id" : json_data["email_id"],  "asked_questions":asmi_intro}
+                self.asmi_intro_data_collection.update({"user_id" : json_data["user_id"]} , data_to_store, upsert =True)
+        except Exception as e:
+            print("error in fetching data")
+            self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
+        return asmi_intro
+
+
+    def asmi_intro_data(self,gjob, gdata):
+        self.logger.info("Call received in store to mongo")
+        json_data = json.loads(gdata.data)
+        data_to_send = {"operation":"storeAsmiIntroData",
+             "user_id" : json_data["user_id"] ,
+             "user_name" : json_data["username"] ,
+             "timestamp":json_data["timestamp"] ,
+             "email_id" : json_data["email"],
+             "received_ans":json_data["received_ans"]}
+
+        try:
+            result = self.gm_client.submit_job('mongo_writer', json.dumps(data_to_send))
+            if result:
+                result_dict = json.loads(result.result)
+                if 'dump' in result_dict and not result_dict['dump']:
+                    print ("FAILED TO SAVE IN MONGO")
+                    return ""
+        except Exception as e:
+            self.logger.error("Error in asmi_intro_data : {}".format(e), exc_info=True)
+        return "success"
+
 
     def get_propensity_companies(self, json_data):
         person_email = json_data["email_id"]
@@ -529,5 +619,5 @@ class InitialPlatform(object):
 
 if __name__ == '__main__':
     obj = InitialPlatform()
-    obj.logger.info("Waiting for call..")
+    obj.logger.info("Waiting for call at initial_platform..")
     obj.gm_worker.work()

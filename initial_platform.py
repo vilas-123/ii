@@ -76,8 +76,7 @@ class InitialPlatform(object):
                     if not i["logo_path"]:
                         i["logo_path"] = "logo_images/company.jpg"
                     i["logo_path"] = "../../../" + i["logo_path"]
-
-                insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""), "home_page":True})
+                insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"], "home_page":True})
                 insights_data["asmi_intro"] = self.get_intro_data(json_data)
                 print json.dumps(insights_data, indent=4)
                 socketIO.emit('landing_page_data', insights_data)

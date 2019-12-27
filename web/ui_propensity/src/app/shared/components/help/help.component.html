@@ -10,7 +10,7 @@
   </div>
 </div> -->
 <form [formGroup]="helpForm" (submit)='saveSetting(helpForm.value)' style="width: 100%; height: 100%;" *ngIf="questions.length">
-  <div class="ui hidden horizontal segments parent-div" style="opacity: 1;display: block;border:none;width: 100%;padding-top: 50px; position: relative;">
+  <div class="ui hidden horizontal segments parent-div" style="opacity: 1;display: block;border:none;width: 100%;padding-top: 50px; position: relative;" *ngIf="questions.length">
   
     <div class="ui segment" style="opacity: 1;width: 45%;float: left;" *ngIf="currentSlideNumber == 1">
       <img [src]="sampleImg" style="width: 100%;">
@@ -79,7 +79,7 @@
                 </mat-chip>
                 <input
                   placeholder="Enter here..."
-                  #fruitInput
+                  #fruitInput autocomplete="off"
                   formControlName="account"
                   [formControl]="fruitCtrl"
                   [matAutocomplete]="auto"
@@ -109,7 +109,7 @@
               </mat-chip>
               <input type="text" id="search-box" #query placeholder="Search by company" name="query"
                 [value]="search"
-                [taApi]="'http'"
+                [taApi]="'http'" autocomplete="off"
                 formControlName="account"
                 [taQueryParam] ="'query'"
                 ngxTypeahead
@@ -151,7 +151,7 @@
               </mat-chip>
               <input
                 placeholder="Enter here..."
-                #fruitInput1
+                #fruitInput1 autocomplete="off"
                 [formControl]="fruitCtrl1"
                 formControlName="industry"
                 [matAutocomplete]="auto1"
@@ -188,7 +188,7 @@
             </mat-chip>
             <input
               placeholder="Enter here..."
-              #fruitInput2
+              #fruitInput2 autocomplete="off"
               formControlName="lob"
               [formControl]="fruitCtrl2"
               [matAutocomplete]="auto2"
@@ -223,7 +223,7 @@
             </mat-chip>
             <input
               placeholder="Enter here..."
-              #fruitInput3
+              #fruitInput3 autocomplete="off"
               formControlName="competition"
               [formControl]="fruitCtrl3"
               [matAutocomplete]="auto3"
@@ -252,7 +252,7 @@
                 <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
               </mat-chip>
               <input type="text" id="search-box1" #queryC placeholder="Search by company" name="queryC"
-                
+              autocomplete="off"
                 [taApi]="'http'"
                 formControlName="competition"
                 [taQueryParam] ="'query'"

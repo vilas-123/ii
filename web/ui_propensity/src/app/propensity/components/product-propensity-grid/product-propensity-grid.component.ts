@@ -625,6 +625,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 if (!this.common.isEmpty(msg.product_content)) {
                   this.productContentHasData = true;
                   this.productData = msg.product_content;
+                  this.productData['isPopup'] = false;
                   this.checkReqData('Product Content');
                   this.productContentLoader = false;
                 } else {

@@ -526,7 +526,7 @@ class MongoReader(object):
         if not asmi_filter : asmi_filter = values_to_search
         # filter drop down values calculated according to other columns except itself
         # for asmi
-        condn = {"$and":[{"ASMI":{"$in": asmi_filter}}]}
+        condn = {"$and":[{"ASMI":{"$in": values_to_search}}]}
         if spot_filter and prod_filter:
             condn = {"$and":[{"Official spots":{"$in":spot_filter}},{"Product Categories":{"$in":prod_filter}},{"ASMI":{"$in": values_to_search}}]}
         elif prod_filter :

@@ -25,6 +25,7 @@ export class ProductContentComponent implements OnInit, OnChanges {
   tableStyle: any = {};
   noData = false;
   filterImg: any;
+  showOffset = true;
 
   constructor(private common: CommonServiceService, private propservice: ProductPropensityGridService) { }
 
@@ -37,6 +38,8 @@ export class ProductContentComponent implements OnInit, OnChanges {
     this.tableLoader = true;
     this.totalProductData = this.productData;
     if (!this.common.isEmpty(this.totalProductData)) {
+
+      this.showOffset = this.totalProductData['isPopup'];
 
       //create filters
       if (!this.common.isEmpty(this.totalProductData.filter)) {

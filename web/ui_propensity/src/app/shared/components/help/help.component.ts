@@ -60,8 +60,11 @@ export class HelpComponent implements OnInit {
   @ViewChild('auto1') matAutocomplete: MatAutocomplete;
   @ViewChild('auto2') matAutocomplete2: MatAutocomplete;
   @ViewChild('auto3') matAutocomplete3: MatAutocomplete;
-  @ViewChild('query') queryInput: ElementRef;
-  @ViewChild('queryC') queryInput1: ElementRef;
+  // @ViewChild('query') queryInput: ElementRef;
+  // @ViewChild('queryC') queryInput: ElementRef;
+  @ViewChild('query') queryInput;
+  @ViewChild('queryC') queryInput1;
+  
   post: any;
 
   accId = 0;
@@ -94,7 +97,7 @@ export class HelpComponent implements OnInit {
     private render:Renderer,
     private route: ActivatedRoute,
     private http: HttpClient,
-    private socket: Socket) {
+    private socket: Socket, private elRef:ElementRef) {
       this.createForm();
       
   }
@@ -148,11 +151,10 @@ export class HelpComponent implements OnInit {
     this.answers.push(query);
     console.log("query answer ary",this.answers);
     this.helpForm.controls.account.setValue(this.answers);
+    this.elRef.nativeElement.querySelector('#search-box').value = ""
+    // this.queryInput 
 
-    console.log("pppppppppppppppppppppppp", this.queryInput.element.nativeElement.value);
-    this.queryInput.element.nativeElement.value = "";
-
-    // this.queryInput.nativeElement.nativeElement.value='';
+    // this.queryInput.nativeElement.value='';
     //this.helpForm.controls.account.reset();
   //   if(query) {
   //     console.log('send_query===>');
@@ -181,8 +183,11 @@ sendQuery1(queryC){
     
     console.log("query answer ary",this.answers3);
     this.helpForm.controls.competition.setValue(this.answers3);
-    this.queryInput1.element.nativeElement.value = "";
-    //this.helpForm.controls.competition.reset();
+    // this.queryInput1.nativeElement.value = "";
+
+    this.elRef.nativeElement.querySelector('#search-box1').value = "";
+
+        //this.helpForm.controls.competition.reset();
 //   if(queryC) {
 //     console.log('send_query===>');
 //     // this.headerService.setSendInit('searchCall');

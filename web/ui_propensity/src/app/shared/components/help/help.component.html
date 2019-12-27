@@ -107,15 +107,15 @@
                 {{search}}
                 <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
               </mat-chip>
-              <input type="text" id="search-box" #query placeholder="Search by company" 
-                
+              <input type="text" id="search-box" #query placeholder="Search by company" name="query"
+                [value]="search"
                 [taApi]="'http'"
                 formControlName="account"
                 [taQueryParam] ="'query'"
                 ngxTypeahead
                 [taDebounce]="'20'"
                 [taUrl]="questions[0].link"
-                (taSelected)="sendQuery($event)" [formControl]="fruitCtrl" style="color: #333;" [matChipInputFor]="chipList"
+                (taSelected)="sendQuery($event)" style="color: #333;" [matChipInputFor]="chipList"
                 [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                 [matChipInputAddOnBlur]="addOnBlur" required
                 > 
@@ -251,7 +251,7 @@
                 {{search1}}
                 <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
               </mat-chip>
-              <input type="text" id="search-box" #queryC placeholder="Search by company"
+              <input type="text" id="search-box1" #queryC placeholder="Search by company" name="queryC"
                 
                 [taApi]="'http'"
                 formControlName="competition"

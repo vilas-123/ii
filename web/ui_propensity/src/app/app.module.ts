@@ -21,6 +21,7 @@ import { MarketingDependencyModule } from './marketing-dependency/marketing-depe
 import { ExportContactsModule } from './export-contacts/export-contacts.module';
 import { CampaignAnalyzerModule } from './campaign-analyzer/campaign-analyzer.module';
 import { CompetitorDashboardModule } from './competitor-dashboard/competitor-dashboard.module';
+import {MatSelectModule} from '@angular/material/select';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -48,7 +49,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     MarketingDependencyModule,
     ExportContactsModule,
     CampaignAnalyzerModule,
-    CompetitorDashboardModule
+    CompetitorDashboardModule,
+    MatSelectModule
   ],
   providers: [],
   bootstrap: [AppComponent]

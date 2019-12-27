@@ -1,0 +1,58 @@
+import { Injectable } from '@angular/core';
+import { Observable, Observer, of } from 'rxjs';
+import { Socket } from 'ngx-socket-io';
+import { map, take } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root'
+})
+
+export class HelpService {
+
+  
+  constructor(private socket: Socket) { }
+  AddaccountData:any= {}
+  sendInit(query){
+    this.socket.emit("send_query", query);
+    this.AddaccountData  = query
+  }
+
+  getAccountData(){
+    return this.AddaccountData;
+  }
+
+  //get Propensity Data
+  getHelpData() {
+    return this.socket
+        .fromEvent("propensity_page_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
+  //check valid company id or not
+  checkPage() {
+    return this.socket
+        .fromEvent("page_not_found")
+        .pipe(map( data => { return data; } ));
+  }
+
+  //get Propensity Data
+  getIctData() {
+    return this.socket
+        .fromEvent("tata_ict_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
+  
+  sentProductFeedBack(data){
+    console.log("--->", data);
+
+    this.socket.emit("save_user_inputs", data);
+  }
+
+  //get company recent development data
+  getRecentDevelopmentData(){
+   return this.socket
+       .fromEvent("tata_recent_development_data_to_ui")
+       .pipe(map( data => { return data; } ));
+ }
+}

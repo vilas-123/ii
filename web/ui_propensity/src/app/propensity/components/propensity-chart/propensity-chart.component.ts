@@ -176,7 +176,7 @@ export class PropensityChartComponent implements OnInit {
     // if (!this.common.isEmpty(this.setChartData)) {
       this.chartinIt(this.setChartData);
     // }
-
+      
   }
 
 

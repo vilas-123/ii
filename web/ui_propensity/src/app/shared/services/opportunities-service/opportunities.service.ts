@@ -136,4 +136,8 @@ export class OpportunitiesService {
              .fromEvent("campaign_history_data_to_ui")
              .pipe(map( data => { return data; } ));
        }
+
+      sendData(data: any){
+        this.socket.emit("asmi_intro_data", data);
+      } 
 }

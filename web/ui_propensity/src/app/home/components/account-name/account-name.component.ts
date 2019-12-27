@@ -4,7 +4,7 @@ import { Input } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
-
+import * as introJs from 'intro.js/intro.js';
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
@@ -44,6 +44,7 @@ export class AccountNameComponent implements OnInit {
     this.cover = document.getElementById('cover');
     this.companyIcon = 'assets/images/company-icon.png';
     this.selectedPage = 1;
+    
   }
   ngOnChanges(changes: SimpleChanges) {
     this.title = this.headingText;
@@ -89,7 +90,6 @@ export class AccountNameComponent implements OnInit {
         this.newCompaniersData.push(newObjectData);
         // console.log('newCompaniersData',this.newCompaniersData);
       });
-
     }
 
     this.followLabel=[];
@@ -127,6 +127,7 @@ export class AccountNameComponent implements OnInit {
   noAccessClick(tag){
     tag.classList.add('ShowPopUP');
     // console.dir(tag.classList);
+     //introJs().clear();
   }
 
   sendReq(e,data,i){

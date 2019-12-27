@@ -1,0 +1,50 @@
+.parent-div{
+  height: 100%;
+  width: 100%;
+  border: none;
+  box-shadow: none;
+}
+
+.first-slide{
+  width: 50% !important;
+}
+
+.other-slide{
+  width: 100%;
+}
+
+.demo-chip-list{
+  width: 100%;
+}
+
+.disable-div{
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.welcomeMsg{
+  color: #2c6eb4;
+  font-size: 16px;
+}
+
+.question{
+  color: #2c6eb4;
+}
+
+.tourEndMsg{
+  padding: 30% 0;
+}
+
+.enable-div{
+  pointer-events: visible;
+}
+.disable-div{
+  pointer-events: visibleStroke;
+}
+#search-box{
+  width: 100%;border: none !important;
+  height: 15px !important;
+}
+.introjs-showElement #search-box:focus{
+  color: black; border: none !important;
+}

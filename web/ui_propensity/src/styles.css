@@ -13,6 +13,14 @@ html {
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
+} 
+
+.landing-page{
+  overflow: auto;
+}
+
+.header-class{
+  position: fixed !important;
 }
 
 @font-face {
@@ -423,7 +431,8 @@ html {
 }
 
 .header-section {
-    position: fixed;
+    /* position: fixed; */
+    position: static;
     top: 0;
     left: 0;
     z-index: 99999;
@@ -4644,7 +4653,7 @@ input[type=radio]:checked.rarioInput + label {
 html,
 body {
     height: 100%;
-    overflow: auto;
+    /* overflow: auto; */
 }
 
 /* body { margin: 0; font-family: 'Roboto', sans-serif; } */
@@ -4808,6 +4817,7 @@ modal .modal-background {
   padding: 5px;
   margin-bottom: 3px;
 }
+
 /* .custom-slider .ng5-slider .ng5-slider-model-high:after, .custom-slider .ng5-slider .ng5-slider-model-high:before, .custom-slider .ng5-slider .ng5-slider-model-value:before, .custom-slider .ng5-slider .ng5-slider-model-value:after {
 	top: 100%;
 	left: 50%;
@@ -5037,4 +5047,7 @@ modal .modal-background {
 }
 .competitor-slider .ng5-slider .ng5-slider-bubble.ng5-slider-limit{
     color: #d8d5d5a6;
+}
+.cdk-overlay-container{
+    z-index: 10000011 !important;
 }

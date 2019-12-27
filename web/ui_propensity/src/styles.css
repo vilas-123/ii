@@ -5048,3 +5048,6 @@ modal .modal-background {
 .competitor-slider .ng5-slider .ng5-slider-bubble.ng5-slider-limit{
     color: #d8d5d5a6;
 }
+.cdk-overlay-container{
+    z-index: 10000011 !important;
+}

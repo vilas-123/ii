@@ -76,8 +76,7 @@ class InitialPlatform(object):
                     if not i["logo_path"]:
                         i["logo_path"] = "logo_images/company.jpg"
                     i["logo_path"] = "../../../" + i["logo_path"]
-
-                insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""), "home_page":True})
+                insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"], "home_page":True})
                 insights_data["asmi_intro"] = self.get_intro_data(json_data)
                 print json.dumps(insights_data, indent=4)
                 socketIO.emit('landing_page_data', insights_data)
@@ -96,6 +95,7 @@ class InitialPlatform(object):
                     }
 
         ] """
+        asmi_intro = []
         try:
             ind_icp = self.icp_fitment_collection.distinct("response.overview_header.industry")
             ind_icp_backend = self.icp_fitment_backend_collection.distinct("response.overview_header.industry")
@@ -108,34 +108,28 @@ class InitialPlatform(object):
             print("error in fetching data")
             self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
 
-        if industry_data and lob_data :
+        if industry_data and lob_data and not  (check_answers_present and check_answers_present.get("received_ans",[])):
             asmi_intro = [
-            {"question":"What accounts would you like to follow?",
-            "link":"https://asmiuat.com/autocomplete",
-            "suggestion":[]},
-            {"question":"What industries would you like to focus on?",
-            "suggestion":industry_data,
-            "link":""},
-            {"question":"Which LOB would you like to focus on?",
-            "suggestion":lob_data,
-            "link":""},
-            {"question":"Which all competitions have you faced in the past?",
-            "link":"https://asmiuat.com/autocomplete",
-            "suggestion":[]},
-            {"question":"Would you like whatsapp updates in the future?",
-            "suggestion":["Yes","No"],
-            "link":""}
+                {"question":"What accounts would you like to follow?",
+                "link":"https://asmiuat.com/autocomplete",
+                "suggestion":[]},
+                {"question":"What industries would you like to focus on?",
+                "suggestion":industry_data,
+                "link":""},
+                {"question":"Which LOB would you like to focus on?",
+                "suggestion":lob_data,
+                "link":""},
+                {"question":"Which all competitions have you faced in the past?",
+                "link":"https://asmiuat.com/autocomplete",
+                "suggestion":[]},
+                {"question":"Would you like whatsapp updates in the future?",
+                "suggestion":["Yes","No"],
+                "link":""}
             ]
-
-        if check_answers_present :
-            questions = check_answers_present.get("received_ans",[])
-            if questions:
-                asmi_intro = []
-            # for each in asmi_intro:
-            #     for eve in questions:
-            #         if each["question"] in eve["question"]:
-            #             each["question"] = ""
         try:
+            # if check_answers_present and check_answers_present.get("received_ans",[]):
+            #    for answer in check_answers_present.get("received_ans",[]):
+            #        if answer["answer"]: asmi_intro = filter(lambda q : q["question"].lower() != answer["question"].lower(),asmi_intro)
             if asmi_intro:
                 data_to_store = { "user_id" : json_data["user_id"] , "user_name" : json_data["username"] , "timestamp":json_data["timestamp"] , "email_id" : json_data["email_id"],  "asked_questions":asmi_intro}
                 self.asmi_intro_data_collection.update({"user_id" : json_data["user_id"]} , data_to_store, upsert =True)

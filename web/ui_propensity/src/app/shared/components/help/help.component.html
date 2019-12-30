@@ -9,7 +9,7 @@
     <p>Help us understand</p>
   </div>
 </div> -->
-<form [formGroup]="helpForm" (submit)='saveSetting(helpForm.value)' style="width: 100%; height: 100%;" *ngIf="questions.length">
+<form [formGroup]="helpForm" (submit)='saveSetting(helpForm.value)' style="width: 100%; height: 100%;" >
   <div class="ui hidden horizontal segments parent-div" style="opacity: 1;display: block;border:none;width: 100%;padding-top: 50px; position: relative;" *ngIf="questions.length">
   
     <div class="ui segment" style="opacity: 1;width: 45%;float: left;" *ngIf="currentSlideNumber == 1">
@@ -27,7 +27,7 @@
     <div class="ui segment" style="opacity: 1;float: left;width: 100%;border-left: none;" [ngClass]="{'first-slide' : (currentSlideNumber == 1 || currentSlideNumber == 7)}">
       <div *ngIf="currentSlideNumber == 1">
           <p class="welcomeMsg" style="margin-bottom: 0;line-height: 1.3;">Welcome to ASMI,</p>
-          <p class="welcomeMsg" >{{userName}},</p><hr>
+          <p class="welcomeMsg" style="text-transform: capitalize">{{userName}},</p><hr>
           <p style="margin-top: 1em;">ASMI is an auto sourced Market Insight Platform With Information Of 11000+ accounts!</p>
           <p style="font-size: 10px;">Help us understand you better so that ASMI can provide you with thew just right insights you need</p>
       </div>
@@ -107,7 +107,7 @@
                 {{search}}
                 <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
               </mat-chip>
-              <input type="text" id="search-box" #query placeholder="Search by company" name="query"
+              <input type="text" id="search-boxH" #query placeholder="Search by company" name="query"
                 [value]="search"
                 [taApi]="'http'" autocomplete="off"
                 formControlName="account"
@@ -115,7 +115,7 @@
                 ngxTypeahead
                 [taDebounce]="'20'"
                 [taUrl]="questions[0].link"
-                (taSelected)="sendQuery($event)" style="color: #333;" [matChipInputFor]="chipList"
+                (taSelected)="sendQueryH($event)" style="color: #333;" [matChipInputFor]="chipList"
                 [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                 [matChipInputAddOnBlur]="addOnBlur" required
                 > 
@@ -161,8 +161,8 @@
                 (matChipInputTokenEnd)="addItem1($event,type)" required
                 >
             </mat-chip-list>
-            <mat-autocomplete #auto1="matAutocomplete" (optionSelected)="selected1($event)">
-              <mat-option *ngFor="let suggestion of questions[1].suggestion" [value]="suggestion">
+            <mat-autocomplete #auto1="matAutocomplete" (optionSelected)="selected1($event,suggestion)">
+              <mat-option *ngFor="let suggestion of questions[1].suggestion" [value]="suggestion" [disabled]="isDisabled" (click)="onClicked(suggestion)">
                 {{suggestion}}
               </mat-option>
             </mat-autocomplete>
@@ -198,7 +198,7 @@
               (matChipInputTokenEnd)="addItem2($event, lob)" required>
           </mat-chip-list>
           <mat-autocomplete #auto2="matAutocomplete" (optionSelected)="selected2($event)">
-            <mat-option *ngFor="let suggestion of questions[2].suggestion" [value]="suggestion">
+            <mat-option *ngFor="let suggestion of questions[2].suggestion" [value]="suggestion" (click)="onClickedLob(suggestion)">
               {{suggestion}}
             </mat-option>
           </mat-autocomplete>

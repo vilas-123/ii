@@ -108,7 +108,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   listPopup: IPopup;
   menuListPopup:IPopup;
   sPopup: IPopup;
-
+  questions : any;
   disableHeader = false;
   modalType = '';
   modalMsg = '';
@@ -116,6 +116,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   @ViewChild('samplePopup') samplePopup: ElementRef;
   @ViewChild('query') queryInput: ElementRef;
   CommonServiceService: boolean;
+  feedbackPopup: boolean;
+  helpInfo: any;
 
   constructor(
     private  router: Router,
@@ -168,7 +170,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.tableData = [];
     this.modalType = '';
     this.modalMsg = '';
-
+    this.opService.getInit();
+    this.opSubscription = this.opService.getInit().subscribe(
+      (msg: any)  => {
+        this.helpInfo =msg;
+        this.questions = msg.asmi_intro;
+        console.log("header",this.questions)
+        });
     this.AccessReqInterval = setInterval(() => {
       this.AccessReqData = this.common.getAccesReqData();
       if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
@@ -282,23 +290,84 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       //set excel upload history data
       this.getUploadExcelCall();
-
+ this.opSubscription = this.opService.getInit().subscribe(
+      (msg: any)  => {
+        this.helpInfo =msg;
+        this.questions = msg.asmi_intro;
+        console.log("header",this.questions)
+        });
+    setTimeout(() => {
+      // this.openDialog();
+      this.common.headerStyle = true;
+      this.opSubscription = this.opService.getInit().subscribe(
+        (msg: any)  => {
+          this.helpInfo =msg;
+          this.questions = msg.asmi_intro;
+          console.log("header",this.questions)
+          });
+      //this.questions.question = ''
+      console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
+      localStorage.setItem('showHelpTour', 'true');
+      if(this.questions != '')
+      {
+        this.openModal('helpModal');
+      }
+      else
+      {
+        if(window.location.href.indexOf("company-info") == -1){
+          this.common.intro.start();
+          setTimeout(() => {
+            this.feedbackPopup = false;
+          }, 3000);
+     }
+        }
+    });
 
   }
 
   ngAfterViewInit(){
+    this.opSubscription = this.opService.getInit().subscribe(
+      (msg: any)  => {
+        this.helpInfo =msg;
+        this.questions = msg.asmi_intro;
+        console.log("header",this.questions)
+        });
     setTimeout(() => {
       // this.openDialog();
       this.common.headerStyle = true;
+      this.opSubscription = this.opService.getInit().subscribe(
+        (msg: any)  => {
+          this.helpInfo =msg;
+          this.questions = msg.asmi_intro;
+          console.log("header",this.questions)
+          });
+      //this.questions.question = ''
+      console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
       localStorage.setItem('showHelpTour', 'true');
-      this.openModal('helpModal');
+      if(this.questions != '')
+      {
+        this.openModal('helpModal');
+      }
+      else
+      {
+        if(window.location.href.indexOf("company-info") == -1){
+          this.common.intro.start();
+          setTimeout(() => {
+            this.feedbackPopup = false;
+          }, 3000);
+     }
+        }
     });
   }
 
   openHelpTour(event){
     //helptourbutton click
-    if(this.common.enableTour == true)
-      { this.openModal('helpModal'); }
+    if(window.location.href.indexOf("company-info") == -1){
+      this.common.intro.start();
+      setTimeout(() => {
+        this.feedbackPopup = false;
+      }, 3000);
+ }
   }
 
   //get list of uploaded excel
@@ -306,9 +375,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "uploaded_file_name":"", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.opSubscription = this.opService.getUploadedExcelData().subscribe(
       (data: any) => {
-        console.log("hhhh")
+        console.log("hhhh",data)
         this.mainLoader = false;
-
+        
         this.uniqueId = (data.unique_id) ? data.unique_id : "";
         // this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
         // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
@@ -453,7 +522,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   sendQuery(query){
 
     if(query) {
-      console.log('send_query===>');
+      console.log('send_query===>',query);
       this.headerService.setSendInit('searchCall');
       // console.log("headerpath",this.common.tourHeaderWindow);
       // if(this.common.tourHeaderWindow == false){
@@ -461,7 +530,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       //     element: '#custom-padd',
       //     intro: 'Get it, use it.'
       //   });}
-        console.log("currentstep",introJs._currentStep);
+        
       console.log('initial_call ====>\n');
       this.search = query;
       this.common.changeMsgType(false);

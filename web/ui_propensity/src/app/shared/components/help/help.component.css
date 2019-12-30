@@ -44,7 +44,11 @@
 #search-box{
   width: 100%;border: none !important;
   height: 15px !important;
+  color: black !important;
 }
-.introjs-showElement #search-box:focus{
-  color: black; border: none !important;
+ #search-box:focus{
+  color: black !important; border: none !important;
+}
+.hidep{
+  display: none;
 }

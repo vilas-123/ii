@@ -108,7 +108,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   listPopup: IPopup;
   menuListPopup:IPopup;
   sPopup: IPopup;
-  questions : any;
+  questions = <any>[];
   disableHeader = false;
   modalType = '';
   modalMsg = '';
@@ -118,6 +118,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   CommonServiceService: boolean;
   feedbackPopup: boolean;
   helpInfo: any;
+  sampleImg: string;
 
   constructor(
     private  router: Router,
@@ -166,17 +167,17 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
 
   ngOnInit() {
-    this.AccessReqData = [];
-    this.tableData = [];
-    this.modalType = '';
-    this.modalMsg = '';
-    this.opService.getInit();
+    this.sampleImg = '/images/helpIcon.png';
     this.opSubscription = this.opService.getInit().subscribe(
       (msg: any)  => {
         this.helpInfo =msg;
         this.questions = msg.asmi_intro;
         console.log("header",this.questions)
         });
+    this.AccessReqData = [];
+    this.tableData = [];
+    this.modalType = '';
+    this.modalMsg = '';
     this.AccessReqInterval = setInterval(() => {
       this.AccessReqData = this.common.getAccesReqData();
       if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
@@ -290,73 +291,40 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       //set excel upload history data
       this.getUploadExcelCall();
- this.opSubscription = this.opService.getInit().subscribe(
-      (msg: any)  => {
-        this.helpInfo =msg;
-        this.questions = msg.asmi_intro;
-        console.log("header",this.questions)
-        });
-    setTimeout(() => {
-      // this.openDialog();
-      this.common.headerStyle = true;
-      this.opSubscription = this.opService.getInit().subscribe(
-        (msg: any)  => {
-          this.helpInfo =msg;
-          this.questions = msg.asmi_intro;
-          console.log("header",this.questions)
-          });
-      //this.questions.question = ''
-      console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
-      localStorage.setItem('showHelpTour', 'true');
-      if(this.questions != '')
-      {
-        this.openModal('helpModal');
-      }
-      else
-      {
-        if(window.location.href.indexOf("company-info") == -1){
-          this.common.intro.start();
-          setTimeout(() => {
-            this.feedbackPopup = false;
-          }, 3000);
-     }
-        }
-    });
+      
+   
 
   }
 
   ngAfterViewInit(){
-    this.opSubscription = this.opService.getInit().subscribe(
-      (msg: any)  => {
-        this.helpInfo =msg;
-        this.questions = msg.asmi_intro;
-        console.log("header",this.questions)
-        });
+    
     setTimeout(() => {
       // this.openDialog();
       this.common.headerStyle = true;
-      this.opSubscription = this.opService.getInit().subscribe(
-        (msg: any)  => {
-          this.helpInfo =msg;
-          this.questions = msg.asmi_intro;
-          console.log("header",this.questions)
-          });
+      
       //this.questions.question = ''
       console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
       localStorage.setItem('showHelpTour', 'true');
-      if(this.questions != '')
-      {
-        this.openModal('helpModal');
-      }
-      else
-      {
-        if(window.location.href.indexOf("company-info") == -1){
-          this.common.intro.start();
-          setTimeout(() => {
-            this.feedbackPopup = false;
-          }, 3000);
-     }
-        }
+      this.opSubscription = this.opService.getInit().subscribe(
+        (msg: any)  => {
+           console.log('homecall',msg);
+          console.log('questiuon',msg.asmi_intro);
+          this.helpInfo =msg;
+          this.questions = msg.asmi_intro;
+          console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
+          if(this.questions != '')
+          {
+            this.openModal('helpModal');
+          }
+          else
+          {
+            if(window.location.href.indexOf("company-info") == -1){
+                
+                this.common.intro.start().goToStep(1);
+             
+         }
+            }
+          });
     });
   }
 

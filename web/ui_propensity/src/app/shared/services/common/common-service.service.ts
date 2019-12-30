@@ -25,6 +25,7 @@ export class CommonServiceService {
   headerStyle = false;
   showHelpTour = false;
   enableTour = false;
+  questions = <any>[];
 
   constructor() {
     this.opportunityPageDataStatus = [];

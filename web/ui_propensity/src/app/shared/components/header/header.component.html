@@ -254,9 +254,9 @@
               <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">Top Account<br> View</a>
 
               <a class="relative"
-                  style="margin-right: 12px !important;color: #ab9dc7;padding-top: 12px;left: 5px;top: 8px;" (click)="openHelpTour($event)"
+                  style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px;" (click)="openHelpTour($event)"
                  >
-                 <img src="assets/images/helpIcon.png" >
+                 <img [src]="sampleImg" >
             </a>
               <!-- <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
                 Account Enrichment

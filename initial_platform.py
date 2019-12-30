@@ -101,6 +101,7 @@ class InitialPlatform(object):
             ind_icp_backend = self.icp_fitment_backend_collection.distinct("response.overview_header.industry")
             industry_data = list(set(ind_icp + ind_icp_backend))
             lob_data = self.lob_mapping_collection.distinct("updated_lob")
+            if "-" in lob_data: lob_data.remove("-")
             check_answers_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})
             """check_answers_present = {"received_ans":[{"question":"Would you like whatsapp updates in the future?","answer":"Yes"}] , "user_id":"1234"}"""
 

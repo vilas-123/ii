@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, SkipSelf, ViewChild, Renderer, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ValidatorFn, AbstractControl, FormControl } from '@angular/forms';
 import {COMMA, ENTER} from '@angular/cdk/keycodes';
-import { MatChipInputEvent, MatChipList, MatAutocompleteSelectedEvent, MatAutocomplete} from '@angular/material';
+import { MatChipInputEvent, MatChipList, MatAutocompleteSelectedEvent, MatAutocomplete, MatChipInput} from '@angular/material';
 import * as introJs from 'intro.js/intro.js';
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { CommonServiceService } from '../../services/common/common-service.service';
@@ -16,6 +16,7 @@ import { HeaderService } from '../../services/header-service/header.service';
 import { HttpClient } from '@angular/common/http';
 import { Socket } from 'ngx-socket-io';
 import { invalid } from '@angular/compiler/src/render3/view/util';
+import { t } from '@angular/core/src/render3';
 
 
 @Component({
@@ -31,6 +32,7 @@ export class HelpComponent implements OnInit {
   public fruitCtrl4 = new FormControl();
   public filteredFruits: Observable<string[]>;
   visible = true;
+  private isDisabled = false;
   selectable = true;
   addOnBlur = true;
   sampleImg = ""
@@ -43,7 +45,7 @@ export class HelpComponent implements OnInit {
   industries = <any>[];
   lobs = <any>[];
   competitions = <any>[];
-  userName = "Raunaq";
+  userName = '';
 
   removable: boolean = true;
   separatorKeysCodes = [ENTER, COMMA];
@@ -88,6 +90,11 @@ export class HelpComponent implements OnInit {
   typesOptionsArray: string[][] = [];
   public search = '';
   public search1 = '';
+  temp: any;
+  renderer: any;
+  helpInfo: any;
+  feedbackPopup: boolean;
+  qry: any;
   constructor(private fb: FormBuilder,
     private  router: Router, 
     private common: CommonServiceService,
@@ -109,16 +116,17 @@ export class HelpComponent implements OnInit {
       (msg: any)  => {
          console.log('homecall',msg);
         console.log('questiuon',msg.asmi_intro);
+        this.helpInfo =msg;
         this.questions = msg.asmi_intro;
         this.suggestions = msg.asmi_intro;
         this.accounts = msg.asmi_intro.link;
-
+        this.userName = msg.user_name;
         });
   }
 
   createForm(){
     this.helpForm = this.fb.group({
-      account: ['',[Validators.required, this.chipRequired],this.checkValidEmail],
+      account: ['',[Validators.required, this.chipRequired]],
       industry: ['',[Validators.required]],
       lob: ['',[Validators.required]],
       competition: ['',[Validators.required]],
@@ -127,16 +135,7 @@ export class HelpComponent implements OnInit {
       mobileNo: ['',[Validators.required]]
     });
   }
-  checkValidEmail(control: AbstractControl) {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        if (control.value === '') {
-            resolve({ emailIsTaken: true })
-        } else {resolve(null)}
-      }, 2000)
-    })
-
-  }
+  
   chipRequired(){
     
     // this.helpForm.get('account').valueChanges.subscribe(
@@ -146,35 +145,14 @@ export class HelpComponent implements OnInit {
     
   }
 
-  sendQuery(query){
+  sendQueryH(query){
     console.log('query===>',query);
+    this.qry= query;
     this.answers.push(query);
     console.log("query answer ary",this.answers);
     this.helpForm.controls.account.setValue(this.answers);
-    this.elRef.nativeElement.querySelector('#search-box').value = ""
-    // this.queryInput 
-
-    // this.queryInput.nativeElement.value='';
-    //this.helpForm.controls.account.reset();
-  //   if(query) {
-  //     console.log('send_query===>');
-  //     // this.headerService.setSendInit('searchCall');
-  //     // // console.log("headerpath",this.common.tourHeaderWindow);
-  //     // // if(this.common.tourHeaderWindow == false){
-  //     // //   introJs.addStep({
-  //     // //     element: '#custom-padd',
-  //     // //     intro: 'Get it, use it.'
-  //     // //   });}
-  //     //   console.log("currentstep",introJs._currentStep);
-  //     // console.log('initial_call ====>\n');
-  //     this.search = query;
-  //     console.log('searh',this.search);
-  //     //this.answers.push(query);
-  //     this.helpForm.controls.account.setValue(this.answers);
-  //     // this.common.changeMsgType(false);
-  //     // this.common.changeType(true);
-
-  // }
+    this.elRef.nativeElement.querySelector('#search-boxH').value = ""
+   
 }
 
 sendQuery1(queryC){
@@ -187,30 +165,8 @@ sendQuery1(queryC){
 
     this.elRef.nativeElement.querySelector('#search-box1').value = "";
 
-        //this.helpForm.controls.competition.reset();
-//   if(queryC) {
-//     console.log('send_query===>');
-//     // this.headerService.setSendInit('searchCall');
-//     // // console.log("headerpath",this.common.tourHeaderWindow);
-//     // // if(this.common.tourHeaderWindow == false){
-//     // //   introJs.addStep({
-//     // //     element: '#custom-padd',
-//     // //     intro: 'Get it, use it.'
-//     // //   });}
-//     //   console.log("currentstep",introJs._currentStep);
-//     // console.log('initial_call ====>\n');
-//     this.search1 = queryC;
-//     console.log('searh',this.search1);
-//     this.helpForm.controls.competition.setValue(this.search1);
-//     // this.common.changeMsgType(false);
-//     // this.common.changeType(true);
-
-// }
 }
 
-  get accountIds() { 
-    return this.helpForm.get('account');
-}
   // setChangeValidate() {
   //   this.helpForm.get('mobileNo').valueChanges.subscribe(
   //     (mobileNo) => {
@@ -242,6 +198,7 @@ sendQuery1(queryC){
       this.slideNumber.emit(this.currentSlideNumber);
         if(window.location.href.indexOf("company-info") == -1){
              this.common.intro.start();
+             this.feedbackPopup = false;
         }
 
       }
@@ -268,17 +225,27 @@ sendQuery1(queryC){
 
   remove(item, type){
     const index = this.answers1.indexOf(item);
-
+    this.typesOptionsArray = this.questions[1].suggestion;
     if (index >= 0) {
       this.answers1.splice(index, 1);
+      for (let i = this.typesOptionsArray.length; i > index; i--) { 
+        this.typesOptionsArray[i] = this.typesOptionsArray[i - 1]; 
     }
+      this.typesOptionsArray[index]=item;
+    }
+
+    
   }
 
   remove1(item, type){
     const index = this.answers2.indexOf(item);
-
+    this.typesOptionsArray = this.questions[2].suggestion;
     if (index >= 0) {
       this.answers2.splice(index, 1);
+      for (let i = this.typesOptionsArray.length; i > index; i--) { 
+        this.typesOptionsArray[i] = this.typesOptionsArray[i - 1]; 
+    }
+      this.typesOptionsArray[index]=item;
     }
   }
 
@@ -299,9 +266,8 @@ sendQuery1(queryC){
     this.fruitInput.nativeElement.blur();}
   }
 
-  public selected1(event: MatAutocompleteSelectedEvent): void {
+  public selected1(event: MatAutocompleteSelectedEvent,suggestion): void {
     this.answers1.push(event.option.viewValue);
-    console.log("newselected1",this.answers1);
     this.fruitInput1.nativeElement.value = '';
     this.fruitCtrl1.setValue(null);
     this.fruitInput1.nativeElement.blur();
@@ -322,7 +288,29 @@ sendQuery1(queryC){
     this.fruitCtrl3.setValue(null);
     this.fruitInput3.nativeElement.blur();
   }
+  
 
+  onClicked(suggestion) {
+    this.temp = this.questions[1].suggestion;
+    let index = this.temp.indexOf(suggestion);
+    let element = this.temp[index];
+    console.log(index)
+    if (index >= 0) {
+      this.temp.splice(index, 1);
+    }
+    
+  }
+
+  onClickedLob(suggestion) {
+    this.temp = this.questions[2].suggestion;
+    let index = this.temp.indexOf(suggestion);
+    let element = this.temp[index];
+    console.log(index)
+    if (index >= 0) {
+      this.temp.splice(index, 1);
+    }
+    
+  }
 
   addItem2(event: MatChipInputEvent,type){
     const input = event.input;
@@ -342,16 +330,20 @@ sendQuery1(queryC){
   }
 
   addItem1(event: MatChipInputEvent,type): void {
+    console.log("event",event)
     const input = event.input;
     const value = event.value;
+    
     if ((value || '').trim()) {
       this.answers1.push(value.trim());
       console.log("answer1 value",this.answers1)
+      // this.fruitInput1.nativeElement.hidden = true;
     }
     // Reset the input value
     if (input) {
       input.value = '';
     }
+    
     this.helpForm.controls.industry.setValue(this.answers1);
     console.log("fruitctrl1",this.fruitCtrl1);
   }
@@ -404,21 +396,24 @@ sendQuery1(queryC){
     ];
      // console.log("received answer",this.received_ans);
      if (formData.account!= '' && formData.industry!='' && formData.lob!='' && formData.competition!='' && (formData.mobileNo != '' || formData.toggleValue == "No")) {
-        this.common.enableTour = false;
+      localStorage.setItem('enableTour', 'false')
     }
     else {
-      this.common.enableTour = true;
+      localStorage.setItem('enableTour', 'true')
     }
       this.solutions = {
          "received_ans": this.received_ans,
           "email":userData.email,
           "user_name":userData.username,
           "user_type":userData.usertype,
-          "enableTour":this.common.enableTour
+          "enableTour":this.common.enableTour,
+          "user_id":this.helpInfo.user_id
         }
      
       console.log("submitted form",this.solutions);
       this.opService.sendData(this.solutions);
+      // localStorage.setItem('enableTour', 'false');
+      // localStorage.setItem('showHelpTour', 'false');
      }
 
      

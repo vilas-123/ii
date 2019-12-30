@@ -708,7 +708,12 @@ export class ProductPropensityGridComponent implements OnInit {
 
   ngDoCheck(): void{
     // show  feedback popup
-    if ((this.chartDataLoaded) && (this.ictDataLoaded) && (this.headerDataLoaded) && (this.cnt == 0)) {
+    if ((localStorage.getItem('showHelpTour') == 'true')){
+      this.clearTime = setTimeout(() => {
+        this.feedbackPopup = false;
+      }, 120000);
+    }
+    else if ((this.chartDataLoaded) && (this.ictDataLoaded) && (this.headerDataLoaded) && (this.cnt == 0)) {
       clearTimeout(this.clearTime);
       this.clearTime = setTimeout(() => {
         this.feedbackPopup = true;

@@ -378,7 +378,7 @@ html {
     background: none !important;
     border: 0 !important;
     border-radius: 0 !important;
-    color: #fff;
+    color: #7e7dc7;
     font-size: 18px !important;
     height: 44px !important;
     border-bottom: 2px solid #72638a !important;
@@ -394,6 +394,7 @@ html {
 
 #search-box:focus {
     border-bottom: 2px solid #72638a !important;
+    
 }
 
 .user-detail {
@@ -5050,4 +5051,10 @@ modal .modal-background {
 }
 .cdk-overlay-container{
     z-index: 10000011 !important;
+}
+.introjs-tooltip h4{
+    color: steelblue;
+}
+.introjs-showElement #search{
+    color: steelblue !important;
 }

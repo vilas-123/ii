@@ -121,7 +121,11 @@ export class HelpComponent implements OnInit {
         this.suggestions = msg.asmi_intro;
         this.accounts = msg.asmi_intro.link;
         this.userName = msg.user_name;
+        
+        
         });
+    
+    
   }
 
   createForm(){
@@ -197,6 +201,10 @@ sendQuery1(queryC){
     if(this.currentSlideNumber == 8){
       this.slideNumber.emit(this.currentSlideNumber);
         if(window.location.href.indexOf("company-info") == -1){
+          this.common.intro.setOptions({
+            doneLabel:''
+          });
+          
              this.common.intro.start();
              this.feedbackPopup = false;
         }
@@ -381,7 +389,8 @@ sendQuery1(queryC){
       //this.currentSlideNumber += 1;
       this.goToNextSlide();
       //this.post=post;
-      
+      //this.common.setHiddenValue('false');
+      this.common.setHideHelpIconValue('false');
       let formData = this.helpForm.value;
       //console.log("submittedform", formData);
       
@@ -416,6 +425,6 @@ sendQuery1(queryC){
       // localStorage.setItem('showHelpTour', 'false');
      }
 
-     
+    
 
 }

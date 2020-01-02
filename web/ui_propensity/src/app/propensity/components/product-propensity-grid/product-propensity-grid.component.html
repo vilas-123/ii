@@ -114,7 +114,7 @@
 
          <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
          <div  class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="!chartHasData">
-            <div data-step="3" data-intro="<h4>Product Affinity Matrix</h4><ul><li>With the right analysis of the Ideal
+            <div data-step="3" data-tooltipClass="step3" data-intro="<h4>Product Affinity Matrix</h4><ul><li>With the right analysis of the Ideal
               Customer Profile fit rating and the Weekly
               Intent of the customer, find out the best
               product to sell to your account</li><li>Click on the products to see the relevant
@@ -494,14 +494,14 @@
 
         <!-- ======================= News section================ -->
 
-        <div data-step="9" data-intro="<h4>News</h4><ul><li>Check out the latest buzz about your account</li><li>Follow news category wise to stay up to date
+        <!-- <div  data-intro="<h4>News</h4><ul><li>Check out the latest buzz about your account</li><li>Follow news category wise to stay up to date
           about your account</li></ul>" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{Hidethis: newHasData}">
           <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" [ngClass]="{loading: newsLoader}" style="overflow:hidden">
             <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open', 'newstag')">
                 <div class="card-header color-fff head-common-padd">News</div>
                 <div class="news-list"><div class="center-statement"> Checkout the latest buzz on this account </div></div>
                 <!-- <div class="menu-icon absolute forexpamd-top-right white"><i></i></div> -->
-                <div class="arrow bottom-left-0 absolute white " >
+                <!-- <div class="arrow bottom-left-0 absolute white " >
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                     <defs>
                       <style>
@@ -521,11 +521,11 @@
             </div>
           </div>
 
-        </div>
+        </div> --> 
 
         <!-- ======================= SWAT analysi section================ -->
 
-        <div data-step="10" data-intro="<h4>SWOT</h4><ul><li>View insights on key company attributes</li><li>Use their Strengths, Weaknesses,
+        <div data-step="9" data-intro="<h4>SWOT</h4><ul><li>View insights on key company attributes</li><li>Use their Strengths, Weaknesses,
           Opportunities and Threats to solve a problem
           for them or present to them with a solution of
           exploring a new opportunity</li><li>Understand customer pain points and
@@ -557,7 +557,7 @@
         </div>
 
         <!-- ======================= Geo section================ -->
-        <div data-step="11" data-intro="<h4>Geographical Presence</h4><ul><li>View company footprint across the globe</li><li>Get a better understanding of company
+        <div data-step="10" data-intro="<h4>Geographical Presence</h4><ul><li>View company footprint across the globe</li><li>Get a better understanding of company
           presence in different regions</li></ul>" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{Hidethis: locationHasData}">
             <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !showLocationData}" style="overflow:hidden">
                 <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag')">
@@ -589,7 +589,7 @@
           </div>
 
           <!-- ======================= Firmographics section================ -->
-          <div data-step="12" data-intro="<h4>Firmographics</h4><ul><li>Get a quick view of the account’s firmographics</li><li>Before working on a new account browse
+          <div data-step="11" data-intro="<h4>Firmographics</h4><ul><li>Get a quick view of the account’s firmographics</li><li>Before working on a new account browse
             through them to get to know the account</li><li>Get information like-</li></ul><p>Number of employees, HQ country, Client sites,
 
               Description, Tier1/2/3, and Turnover of the
@@ -625,7 +625,7 @@
          </div>
 
          <!-- ======================= Product Content ================ -->
-         <div data-step="13" data-intro="Product Content" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+         <div data-step="12" data-intro="Product Content" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
          id="custom-padd" #productContentTag *ngIf="productContentHasData">
            <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;" [ngClass]="{loading: productContentLoader}">
              <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(productContentTag,'open', 'productContentTag')">

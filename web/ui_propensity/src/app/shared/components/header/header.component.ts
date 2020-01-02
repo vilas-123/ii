@@ -97,7 +97,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com'];
 
   showTopAccounts = false;
-
+  hidden: boolean;
+  hide = '';
   showLearningDashboard = false;
   campaignsMenu = [];
   historyData = [{'name' : 'aaaa aaaa', 'tactic': 'Insights', 'created_date': '02/04/2019', 'download': 'sssssss', 'tracking_status': 'Track'}]
@@ -108,7 +109,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   listPopup: IPopup;
   menuListPopup:IPopup;
   sPopup: IPopup;
-  questions : any;
+  questions = <any>[];
   disableHeader = false;
   modalType = '';
   modalMsg = '';
@@ -118,6 +119,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   CommonServiceService: boolean;
   feedbackPopup: boolean;
   helpInfo: any;
+  sampleImg: string;
+  hideVal: boolean;
 
   constructor(
     private  router: Router,
@@ -166,17 +169,20 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
 
   ngOnInit() {
+    this.sampleImg = 'assets/images/helpIcon.png';
     this.AccessReqData = [];
     this.tableData = [];
     this.modalType = '';
     this.modalMsg = '';
-    this.opService.getInit();
-    this.opSubscription = this.opService.getInit().subscribe(
-      (msg: any)  => {
-        this.helpInfo =msg;
-        this.questions = msg.asmi_intro;
-        console.log("header",this.questions)
-        });
+    this.hideVal = this.common.getHideHelpIconValue();
+    console.log('hederflag',this.hideVal)
+    if (this.hideVal == true ){
+      this.hide= 'hidden';
+    }
+    else {
+      this.hide = '';
+    }
+    
     this.AccessReqInterval = setInterval(() => {
       this.AccessReqData = this.common.getAccesReqData();
       if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
@@ -188,7 +194,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
         }
       };
     }, 500);
-
+    // let hiddenVal =this.common.getHiddenValue();
+    // this.hidden = hiddenVal;
+    // console.log("hide",this.hidden);
     // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
 
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
@@ -290,84 +298,64 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       //set excel upload history data
       this.getUploadExcelCall();
- this.opSubscription = this.opService.getInit().subscribe(
-      (msg: any)  => {
-        this.helpInfo =msg;
-        this.questions = msg.asmi_intro;
-        console.log("header",this.questions)
-        });
-    setTimeout(() => {
-      // this.openDialog();
-      this.common.headerStyle = true;
-      this.opSubscription = this.opService.getInit().subscribe(
-        (msg: any)  => {
-          this.helpInfo =msg;
-          this.questions = msg.asmi_intro;
-          console.log("header",this.questions)
-          });
-      //this.questions.question = ''
-      console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
-      localStorage.setItem('showHelpTour', 'true');
-      if(this.questions != '')
-      {
-        this.openModal('helpModal');
-      }
-      else
-      {
-        if(window.location.href.indexOf("company-info") == -1){
-          this.common.intro.start();
-          setTimeout(() => {
-            this.feedbackPopup = false;
-          }, 3000);
-     }
-        }
-    });
+      
+   
 
   }
 
   ngAfterViewInit(){
-    this.opSubscription = this.opService.getInit().subscribe(
-      (msg: any)  => {
-        this.helpInfo =msg;
-        this.questions = msg.asmi_intro;
-        console.log("header",this.questions)
-        });
+    
     setTimeout(() => {
       // this.openDialog();
       this.common.headerStyle = true;
-      this.opSubscription = this.opService.getInit().subscribe(
-        (msg: any)  => {
-          this.helpInfo =msg;
-          this.questions = msg.asmi_intro;
-          console.log("header",this.questions)
-          });
+      
       //this.questions.question = ''
       console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
       localStorage.setItem('showHelpTour', 'true');
-      if(this.questions != '')
-      {
-        this.openModal('helpModal');
-      }
-      else
-      {
-        if(window.location.href.indexOf("company-info") == -1){
-          this.common.intro.start();
-          setTimeout(() => {
-            this.feedbackPopup = false;
-          }, 3000);
-     }
-        }
-    });
+      
+      // this.opSubscription = this.opService.getInit().subscribe(
+      //   (msg: any)  => {
+      //      console.log('homecall',msg);
+      //     console.log('questiuon',msg.asmi_intro);
+      //     this.helpInfo =msg;
+      //     this.questions = msg.asmi_intro;
+      //     console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
+      console.log("mmmmmmmmm",this.common.getQuestionsArr())
+      
+      this.questions = this.common.getQuestionsArr();
+
+      if(this.questions.length != 0)
+            {
+              this.openModal('helpModal');
+            }
+
+            this.hideVal = this.common.getHideHelpIconValue();
+    console.log('hederflag',this.hideVal)
+    if (this.hideVal == true ){
+      this.hide= 'hidden';
+    }
+    else {
+      this.hide = '';this.common.setHideHelpIconValue('false');
+    }
+    },3000);
   }
 
   openHelpTour(event){
     //helptourbutton click
+    this.common.setHiddenValue(true);
     if(window.location.href.indexOf("company-info") == -1){
+      
       this.common.intro.start();
       setTimeout(() => {
         this.feedbackPopup = false;
       }, 3000);
- }
+    }
+    else {
+      this.common.intro.setOptions({
+        doneLabel:'Done'
+      });
+      this.common.intro.start().goToStep(2);
+    }
   }
 
   //get list of uploaded excel
@@ -782,7 +770,16 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //close custom modal
     closeModal(id: string) {
       this.disableHeader = false;
+      this.hide = "";
       this.customModalService.close(id);
+    }
+
+    closeSecondTour(){
+      this.common.setHideHelpIconValue(false);
+      this.hide = '';
+        this.common.setHiddenValue(false);
+      
+     
     }
 
     openDialog(): void {

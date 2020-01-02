@@ -182,7 +182,9 @@ export class ProductPropensityGridComponent implements OnInit {
 
   ngOnInit() {
     console.log("in propensity grid");
-     this.common.intro.exit();
+    let x= this.common.getHiddenValue();
+    if( x == false){
+     this.common.intro.exit();}
     this.CommonServiceService=false;
     let localData = <any>{};
     this.allNewsData = {};
@@ -686,7 +688,18 @@ export class ProductPropensityGridComponent implements OnInit {
   // introJs().start().goToStep(3);
     setTimeout(()=>{
     if(localStorage.getItem('showHelpTour') == 'true'){
-      this.common.intro.start().goToStep(2);
+      const showM = this.common.getHiddenValue();
+      console.log("showval",showM);
+      if(showM == true)
+
+        {
+          this.common.intro.setOptions({
+            doneLabel:'Done'
+          });
+          this.common.intro.start().goToStep(2);}
+        else{
+          this.common.intro.exit();
+        }
     }
 
   }, 6000)

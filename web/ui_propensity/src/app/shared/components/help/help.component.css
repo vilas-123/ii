@@ -52,3 +52,6 @@
 .hidep{
   display: none;
 }
+.introjs-donebutton{
+  display: none !important;
+}

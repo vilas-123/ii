@@ -9,7 +9,7 @@
     <p>Help us understand</p>
   </div>
 </div> -->
-<form [formGroup]="helpForm" (submit)='saveSetting(helpForm.value)' style="width: 100%; height: 100%;" >
+<form [formGroup]="helpForm" (submit)='saveSetting(helpForm.value)' style="width: 100%; height: 100%;" *ngIf="questions.length">
   <div class="ui hidden horizontal segments parent-div" style="opacity: 1;display: block;border:none;width: 100%;padding-top: 50px; position: relative;" *ngIf="questions.length">
   
     <div class="ui segment" style="opacity: 1;width: 45%;float: left;" *ngIf="currentSlideNumber == 1">

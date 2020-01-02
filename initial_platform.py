@@ -51,6 +51,7 @@ class InitialPlatform(object):
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("landing_page_data",self.get_insights)
         self.gm_worker.register_task("asmi_intro_data",self.asmi_intro_data)
+        self.gm_worker.register_task("update_asmi_intro_data",self.update_asmi_intro_form)
 
     def get_insights(self, gjob, gdata):
         self.logger.info("Call received")
@@ -106,11 +107,11 @@ class InitialPlatform(object):
             check_answers_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})
             """check_answers_present = {"received_ans":[{"question":"Would you like whatsapp updates in the future?","answer":"Yes"}] , "user_id":"1234"}"""
 
-            if check_answers_present:
-                flag = False
-                chk_ans = check_answers_present.get("received_ans",[])
-                chk_ans_present = [d for d in chk_ans if not d['answer']]
-                if not chk_ans_present: flag = True
+            # if check_answers_present:
+            #     flag = False
+            #     chk_ans = check_answers_present.get("received_ans",[])
+            #     chk_ans_present = [d for d in chk_ans if not d['answer']]
+            #     if not chk_ans_present: flag = True
 
 
 
@@ -118,6 +119,7 @@ class InitialPlatform(object):
             print("error in fetching data")
             self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
         if industry_data and lob_data and not  (check_answers_present and check_answers_present.get("received_ans",[]) and flag):
+        if industry_data and lob_data and not  (check_answers_present and check_answers_present.get("received_ans",[])):
             asmi_intro = [
                 {"question":"What accounts would you like to follow?",
                 "link":"https://asmiuat.com/autocomplete",
@@ -170,6 +172,23 @@ class InitialPlatform(object):
             self.logger.error("Error in asmi_intro_data : {}".format(e), exc_info=True)
         return "success"
 
+    # def update_asmi_intro_form(self ,gjob, gdata):
+    #     self.logger.info("Call received in store to mongo")
+    #     json_data = json.loads(gdata.data)
+    #     # if "ui_action" == "edit":
+    #     asmi_intro_user_form = {}
+    #     asmi_intro = {}
+    #     try:
+    #         answer_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})
+    #         if answer_present:
+    #             asmi_intro = answer_present["received_ans"]
+    #     except Exception as e:
+    #         print("error in fetching data")
+    #         self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
+    #     asmi_intro_user_form.update({"asmi_intro":asmi_intro,"sId":json_data["uId"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"]})
+    #     socketIO.emit('asmi_intro_user_form', asmi_intro_user_form)
+    #     self.logger.info("asmi user form data data emitted..!!")
+    #     return json.dumps({})
 
     def get_propensity_companies(self, json_data):
         person_email = json_data["email_id"]

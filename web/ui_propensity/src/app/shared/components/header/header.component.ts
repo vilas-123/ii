@@ -179,7 +179,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     if (this.hideVal == true ){
       this.hide= 'hidden';
     }
-    else {
+    else (this.hideVal == false || this.questions == [] ){
       this.hide = '';
     }
     
@@ -337,7 +337,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     else {
       this.hide = '';this.common.setHideHelpIconValue('false');
     }
-    },3000);
+    },2000);
   }
 
   openHelpTour(event){

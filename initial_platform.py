@@ -102,14 +102,22 @@ class InitialPlatform(object):
             industry_data = list(set(ind_icp + ind_icp_backend))
             lob_data = self.lob_mapping_collection.distinct("updated_lob")
             if "-" in lob_data: lob_data.remove("-")
+            if "-" in industry_data: industry_data.remove("-")
             check_answers_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})
             """check_answers_present = {"received_ans":[{"question":"Would you like whatsapp updates in the future?","answer":"Yes"}] , "user_id":"1234"}"""
+
+            if check_answers_present:
+                flag = False
+                chk_ans = check_answers_present.get("received_ans",[])
+                chk_ans_present = [d for d in chk_ans if not d['answer']]
+                if not chk_ans_present: flag = True
+
+
 
         except Exception as e:
             print("error in fetching data")
             self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
-
-        if industry_data and lob_data and not  (check_answers_present and check_answers_present.get("received_ans",[])):
+        if industry_data and lob_data and not  (check_answers_present and check_answers_present.get("received_ans",[]) and flag):
             asmi_intro = [
                 {"question":"What accounts would you like to follow?",
                 "link":"https://asmiuat.com/autocomplete",
@@ -130,7 +138,8 @@ class InitialPlatform(object):
         try:
             # if check_answers_present and check_answers_present.get("received_ans",[]):
             #    for answer in check_answers_present.get("received_ans",[]):
-            #        if answer["answer"]: asmi_intro = filter(lambda q : q["question"].lower() != answer["question"].lower(),asmi_intro)
+            #        if answer["answer"]:
+            #            pass
             if asmi_intro:
                 data_to_store = { "user_id" : json_data["user_id"] , "user_name" : json_data["username"] , "timestamp":json_data["timestamp"] , "email_id" : json_data["email_id"],  "asked_questions":asmi_intro}
                 self.asmi_intro_data_collection.update({"user_id" : json_data["user_id"]} , data_to_store, upsert =True)

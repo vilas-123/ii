@@ -179,7 +179,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     if (this.hideVal == true ){
       this.hide= 'hidden';
     }
-    else (this.hideVal == false || this.questions == [] ){
+    else if (this.hideVal == false || (this.questions == []) ){
       this.hide = '';
     }
     

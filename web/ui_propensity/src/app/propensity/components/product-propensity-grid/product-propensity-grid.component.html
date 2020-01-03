@@ -42,9 +42,13 @@
 
                         </div>
                     </div>
+                    
                 </div>
             </div>
-            <div class="ui segment blue-bg segment-mt segment-min-ht relative in" style="min-height: calc(60% - 10px);" *ngIf="propensityinsights.length !== 0">
+            <div data-step="3" data-tooltipClass="step3" data-intro="<h4>Insights:</h4><ul><li>ASMI provides few quick
+              insights regarding the account
+              that are ready for instant use
+              in any sales conversation</li></ul>" class="ui segment blue-bg segment-mt segment-min-ht relative in" style="min-height: calc(60% - 10px);" *ngIf="propensityinsights.length !== 0">
                 <div class="ui grid" >
                     <div class="sixteen wide column" id="custom-padd">
                         <div class="pull-left w-100">
@@ -62,7 +66,9 @@
 
         <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"  id="custom-padd">
 
-            <div class="ui segment h-100 blue-bg in" [ngClass]="{loading: mqlloader}" >
+            <div class="ui segment h-100 blue-bg in" [ngClass]="{loading: mqlloader}" data-step="4" data-tooltipClass="step4" data-intro="<h4>Qualified Leads:</h4><ul><li>See if your account has existing qualified leads
+              from Marketing</li><li>View who has logged the lead to find the right
+                person for future conversations</li></ul>" >
                 <div class="card-header color-fff head-common-padd" style="padding-bottom: 16px;font-size: 16px !important;font-family: medium-font !important;">
                 Qualified Leads From Marketing
                 <span *ngIf="mqlArr">
@@ -114,7 +120,7 @@
 
          <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
          <div  class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="!chartHasData">
-            <div data-step="3" data-tooltipClass="step3" data-intro="<h4>Product Affinity Matrix</h4><ul><li>With the right analysis of the Ideal
+            <div data-step="5" data-tooltipClass="step5" data-intro="<h4>Product Affinity Matrix</h4><ul><li>With the right analysis of the Ideal
               Customer Profile fit rating and the Weekly
               Intent of the customer, find out the best
               product to sell to your account</li><li>Click on the products to see the relevant
@@ -155,7 +161,7 @@
 
         <!-- ======================= Relationship Summary ================ -->
 
-        <div data-step="4" data-intro="<h4>Relationship Summary</h4><ul><li>See the past products sold for your chosen account</li><li>Leverage products sold in one region to start a
+        <div data-step="6" data-tooltipClass="step6" data-intro="<h4>Relationship Summary</h4><ul><li>See the past products sold for your chosen account</li><li>Leverage products sold in one region to start a
           conversation in another region</li><li>Filter products on the basis of–<ol><li>Financial Year</li><li>Opportunity Stage</li><li>Opportunity Owner Region</li><li>Opportunity Type</li></ol></li></ul>" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
             id="custom-padd" #relationshipTag *ngIf="RelationshipHasdata">
             <div class="ui segment in h-100 dark-blue-bg full-bg"  style="overflow:hidden">
@@ -195,7 +201,7 @@
 
         <!-- <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
          #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}"> -->
-         <div data-step="5" data-intro="<h4>IT Spends & Priorities of this Account</h4><ul><li>View the IT spend of your account and analyze
+         <div data-step="7" data-tooltipClass="step7" data-intro="<h4>IT Spends & Priorities of this Account</h4><ul><li>View the IT spend of your account and analyze
           it’s expenditure on the basis of-</li><ol><li>Segment</li><li>Function</li><li>Cahnnel</li></ol></ul>" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
           #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}">
             <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden" [ngClass]="{loading: ICTloader}">
@@ -232,7 +238,7 @@
         <!-- ======================= weekly chart section================ -->
 
 
-        <div data-step="6" data-intro="<h4>Weekly Intent chart</h4><ul><li>Find out what your customer is searching for
+        <div data-step="8" data-tooltipClass="step8" data-intro="<h4>Weekly Intent chart</h4><ul><li>Find out what your customer is searching for
           on a weekly basis</li><li>Use the intent to find the right solution to sell</li><li>Close in on a customer by understanding which
             one is researching directly on Tata
             Communication’s website</li></ul>" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
@@ -273,7 +279,7 @@
 
         <!-- <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
         id="custom-padd"  #contracts_info_dataTag [ngClass]="{Hidethis: !contractsinfoHasData}"> -->
-        <div data-step="7" data-intro="<h4>Vendor Landscape</h4><ul><li>See your customer’s software installed by
+        <div data-step="9" data-tooltipClass="step9" data-intro="<h4>Vendor Landscape</h4><ul><li>See your customer’s software installed by
           other vendors</li><li>See ICT contracts of your customer and when
             the contract is going to expire</li><li>Leverage vendor information for a well
               informed conversation</li></ul>" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
@@ -455,7 +461,7 @@
       </div>
 
         <!-- ======================= Marketing campaigns Influencing the Account ================ -->
-        <div data-step="8" data-intro="<h4>Marketing campaigns</h4><ul><li>Get a list of Marketing Campaigns influencing
+        <div data-step="10" data-tooltipClass="step10" data-intro="<h4>Marketing campaigns</h4><ul><li>Get a list of Marketing Campaigns influencing
           the account</li><li>Find out the status of engagement and the
             name of a contact</li><li>Filter Marketing Tactics to find out the
               performance of a particular campaign to help
@@ -525,7 +531,7 @@
 
         <!-- ======================= SWAT analysi section================ -->
 
-        <div data-step="9" data-intro="<h4>SWOT</h4><ul><li>View insights on key company attributes</li><li>Use their Strengths, Weaknesses,
+        <div data-step="11" data-tooltipClass="step11" data-intro="<h4>SWOT</h4><ul><li>View insights on key company attributes</li><li>Use their Strengths, Weaknesses,
           Opportunities and Threats to solve a problem
           for them or present to them with a solution of
           exploring a new opportunity</li><li>Understand customer pain points and
@@ -557,7 +563,7 @@
         </div>
 
         <!-- ======================= Geo section================ -->
-        <div data-step="10" data-intro="<h4>Geographical Presence</h4><ul><li>View company footprint across the globe</li><li>Get a better understanding of company
+        <div data-step="12" data-tooltipClass="step12" data-intro="<h4>Geographical Presence</h4><ul><li>View company footprint across the globe</li><li>Get a better understanding of company
           presence in different regions</li></ul>" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{Hidethis: locationHasData}">
             <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !showLocationData}" style="overflow:hidden">
                 <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag')">
@@ -589,7 +595,7 @@
           </div>
 
           <!-- ======================= Firmographics section================ -->
-          <div data-step="11" data-intro="<h4>Firmographics</h4><ul><li>Get a quick view of the account’s firmographics</li><li>Before working on a new account browse
+          <div data-step="13" data-tooltipClass="step13" data-intro="<h4>Firmographics</h4><ul><li>Get a quick view of the account’s firmographics</li><li>Before working on a new account browse
             through them to get to know the account</li><li>Get information like-</li></ul><p>Number of employees, HQ country, Client sites,
 
               Description, Tier1/2/3, and Turnover of the
@@ -625,7 +631,10 @@
          </div>
 
          <!-- ======================= Product Content ================ -->
-         <div data-step="12" data-intro="Product Content" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+         <div data-step="14" data-tooltipClass="step14" data-intro="<h4>Product Content</h4><ul><li>Easily access Product related Chase content to start customer conversations</li>
+          <li>Filter out information on the basis of Product, Product Category and their spot on Chase</li>
+          <li>Find customer ready emailers for products you are selling</li></ul>"
+           data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
          id="custom-padd" #productContentTag *ngIf="productContentHasData">
            <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;" [ngClass]="{loading: productContentLoader}">
              <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(productContentTag,'open', 'productContentTag')">

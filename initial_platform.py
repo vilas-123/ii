@@ -51,6 +51,7 @@ class InitialPlatform(object):
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("landing_page_data",self.get_insights)
         self.gm_worker.register_task("asmi_intro_data",self.asmi_intro_data)
+        self.gm_worker.register_task("update_asmi_intro_data",self.update_asmi_intro_form)
 
     def get_insights(self, gjob, gdata):
         self.logger.info("Call received")
@@ -78,6 +79,7 @@ class InitialPlatform(object):
                     i["logo_path"] = "../../../" + i["logo_path"]
                 insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"], "home_page":True})
                 insights_data["asmi_intro"] = self.get_intro_data(json_data)
+                # import pdb; pdb.set_trace()
                 print json.dumps(insights_data, indent=4)
                 socketIO.emit('landing_page_data', insights_data)
                 self.logger.info("Landing page data emitted..!!")
@@ -87,6 +89,7 @@ class InitialPlatform(object):
         return json.dumps({})
 
     def get_intro_data(self, json_data):
+        # import pdb; pdb.set_trace()
         """asmi_intro:[
                     {
                     question:xyz,
@@ -100,26 +103,34 @@ class InitialPlatform(object):
             ind_icp = self.icp_fitment_collection.distinct("response.overview_header.industry")
             ind_icp_backend = self.icp_fitment_backend_collection.distinct("response.overview_header.industry")
             industry_data = list(set(ind_icp + ind_icp_backend))
+
             lob_data = self.lob_mapping_collection.distinct("updated_lob")
             if "-" in lob_data: lob_data.remove("-")
+            if "Healthcare" in lob_data: lob_data.remove("Healthcare")
             if "-" in industry_data: industry_data.remove("-")
             check_answers_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})
             """check_answers_present = {"received_ans":[{"question":"Would you like whatsapp updates in the future?","answer":"Yes"}] , "user_id":"1234"}"""
 
+            flag = False
             if check_answers_present:
-                flag = False
+                chk_ans_present = []
                 chk_ans = check_answers_present.get("received_ans",[])
-                chk_ans_present = [d for d in chk_ans if not d['answer']]
-                if not chk_ans_present: flag = True
+                for d in chk_ans:
+                    if not d['answer']:chk_ans_present.append(d)
+                    elif isinstance(d['answer'], list):
+                        if not d['answer'][0]:
+                            chk_ans_present.append(d)
+                # chk_ans_present = [d for d in chk_ans if not d['answer']]
+                if len(chk_ans_present) == len(check_answers_present['asked_questions']): flag = True
 
 
 
         except Exception as e:
             print("error in fetching data")
             self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
-        if industry_data and lob_data and not  (check_answers_present and check_answers_present.get("received_ans",[]) and flag):
+        if industry_data and lob_data or flag or json_data.get("update_intro_data_flag",""):
             asmi_intro = [
-                {"question":"What accounts would you like to follow?",
+                {"question":"What accounts do you sell to?",
                 "link":"https://asmiuat.com/autocomplete",
                 "suggestion":[]},
                 {"question":"What industries would you like to focus on?",
@@ -128,8 +139,8 @@ class InitialPlatform(object):
                 {"question":"Which LOB would you like to focus on?",
                 "suggestion":lob_data,
                 "link":""},
-                {"question":"Which all competitions have you faced in the past?",
-                "link":"https://asmiuat.com/autocomplete",
+                {"question":"What all competitors have you faced in the past?",
+                "link":"https://tatastaging.lightinfosys.com/autocomplete_asmi_into_competitors",
                 "suggestion":[]},
                 {"question":"Would you like whatsapp updates in the future?",
                 "suggestion":["Yes","No"],
@@ -140,7 +151,9 @@ class InitialPlatform(object):
             #    for answer in check_answers_present.get("received_ans",[]):
             #        if answer["answer"]:
             #            pass
-            if asmi_intro:
+            if not json_data.get("update_intro_data_flag","") and check_answers_present and check_answers_present.get("received_ans",[]) and not flag:
+                asmi_intro = []
+            if asmi_intro and not (check_answers_present and check_answers_present.get("received_ans",[]) and json_data.get("update_intro_data_flag","")):
                 data_to_store = { "user_id" : json_data["user_id"] , "user_name" : json_data["username"] , "timestamp":json_data["timestamp"] , "email_id" : json_data["email_id"],  "asked_questions":asmi_intro}
                 self.asmi_intro_data_collection.update({"user_id" : json_data["user_id"]} , data_to_store, upsert =True)
         except Exception as e:
@@ -170,6 +183,23 @@ class InitialPlatform(object):
             self.logger.error("Error in asmi_intro_data : {}".format(e), exc_info=True)
         return "success"
 
+    def update_asmi_intro_form(self ,gjob, gdata):
+        self.logger.info("Call received in update_asmi_intro_form")
+        json_data = json.loads(gdata.data)
+        asmi_intro_user_form = {}
+        asmi_intro_user_form["question_ans_asmi_intro"] = self.get_intro_data(json_data)
+        try:
+            answer_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})
+            if answer_present:
+                asmi_intro = answer_present["received_ans"]
+        except Exception as e:
+            # {u'username': u'sanjeev', u'user_id': 4, u'socket_id': u'E9dmFXXjfT1HcXl5AAAD', u'email': u'sanjeev.nair2@contractor.tatacommunications.com', u'timestamp': u'1577974044742'}
+            print("error in fetching data")
+            self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
+        asmi_intro_user_form.update({"old_asmi_intro":asmi_intro,"sId":json_data["socket_id"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"], "uId":json_data["user_id"]})
+        socketIO.emit('asmi_intro_user_form', asmi_intro_user_form)
+        self.logger.info("asmi user form data data emitted..!!")
+        return "success"
 
     def get_propensity_companies(self, json_data):
         person_email = json_data["email_id"]

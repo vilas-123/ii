@@ -2054,7 +2054,7 @@ socket.on("connected", function(data) {
         });
   });
     
-  /Asmi Introduction to the user data
+  //Asmi Introduction to the user data
    socket.on('update_asmi_intro_data', function(data){
 
    data['socket_id'] = socket.id;

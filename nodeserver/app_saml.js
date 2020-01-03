@@ -2161,7 +2161,7 @@ socket.on("connected", function(data) {
     var input_timestamp = date.getTime()
     data["timestamp"] = input_timestamp.toString();
     dataToSend = JSON.stringify(data);
-    console.log("asmi intro data--------------",dataToSend);
+    //console.log("asmi intro data--------------",dataToSend);
     var job = gearman_client.submitJob("asmi_intro_data", dataToSend, background = true);
         job.on("error", function(error){
            console.log(error.message);
@@ -2179,7 +2179,7 @@ socket.on("connected", function(data) {
    var input_timestamp = date.getTime()
    data["timestamp"] = input_timestamp.toString();
    dataToSend = JSON.stringify(data);
-   console.log("USER FORM asmi intro data--------------",dataToSend);
+   //console.log("USER FORM asmi intro data--------------",dataToSend);
    var job = gearman_client.submitJob("update_asmi_intro_data", dataToSend, background = true);
        job.on("error", function(error){
           console.log(error.message);

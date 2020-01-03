@@ -1933,7 +1933,7 @@ socket.on("connected", function(data) {
 
     data['socket_id'] = socket.id;
     data['user_id'] = socket.request.session.user_id;
-    data['email'] = socket.request.session.email;
+    data['email_id'] = socket.request.session.email;
     data['username'] = socket.request.session.username;
     var date = new Date();
     var input_timestamp = date.getTime()
@@ -1941,6 +1941,24 @@ socket.on("connected", function(data) {
     dataToSend = JSON.stringify(data);
     console.log("asmi intro data--------------",dataToSend);
     var job = gearman_client.submitJob("asmi_intro_data", dataToSend, background = true);
+        job.on("error", function(error){
+           console.log(error.message);
+        });
+  });
+
+  //Asmi Introduction to the user data
+    socket.on('update_asmi_intro_data', function(data){
+
+    data['socket_id'] = socket.id;
+    data['user_id'] = socket.request.session.user_id;
+    data['email_id'] = socket.request.session.email;
+    data['username'] = socket.request.session.username;
+    var date = new Date();
+    var input_timestamp = date.getTime()
+    data["timestamp"] = input_timestamp.toString();
+    dataToSend = JSON.stringify(data);
+    console.log("USER FORM asmi intro data--------------",dataToSend);
+    var job = gearman_client.submitJob("update_asmi_intro_data", dataToSend, background = true);
         job.on("error", function(error){
            console.log(error.message);
         });

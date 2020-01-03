@@ -252,3 +252,6 @@ modal .modal .modal-body {
   }
 }
 
+.helpIcon:hover{
+  cursor: pointer;
+}

@@ -5071,7 +5071,10 @@ modal .modal-background {
 .hidep{
   display: none;
 }
-.step2 .introjs-donebutton, .step3 .introjs-prevbutton{
+.step2 .introjs-donebutton, .step3 .introjs-prevbutton ,.step1 .introjs-skipbutton ,.step3 .introjs-skipbutton ,.step4 .introjs-skipbutton ,
+.step5 .introjs-skipbutton ,.step6 .introjs-skipbutton ,.step7 .introjs-skipbutton ,.step8 .introjs-skipbutton ,
+.step9 .introjs-skipbutton ,.step10 .introjs-skipbutton ,.step11 .introjs-skipbutton ,.step12 .introjs-skipbutton ,
+.step13 .introjs-skipbutton{
     display: none;
 }
 .ta-results{

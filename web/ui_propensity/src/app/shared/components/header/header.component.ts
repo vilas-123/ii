@@ -22,6 +22,7 @@ import { ModalService } from '../../services/modal-service/modal.service';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { HelpComponent } from '../help/help.component';
 import * as introJs from 'intro.js/intro.js';
+import {SettingformComponent} from '../settingform/settingform.component';
 
 declare function require(path: string);
 @Component({
@@ -113,6 +114,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   disableHeader = false;
   modalType = '';
   modalMsg = '';
+  settingPopup:IPopup;
 
   @ViewChild('samplePopup') samplePopup: ElementRef;
   @ViewChild('query') queryInput: ElementRef;
@@ -120,6 +122,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   feedbackPopup: boolean;
   helpInfo: any;
   sampleImg: string;
+  settingIconImg: string;
   hideVal: boolean;
 
   constructor(
@@ -170,6 +173,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   ngOnInit() {
     this.sampleImg = 'assets/images/helpIcon.png';
+    this.settingIconImg = 'assets/images/gearIcon.png';
     this.AccessReqData = [];
     this.tableData = [];
     this.modalType = '';
@@ -298,9 +302,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       //set excel upload history data
       this.getUploadExcelCall();
-      
-   
-
   }
 
   ngAfterViewInit(){
@@ -323,7 +324,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       console.log("mmmmmmmmm",this.common.getQuestionsArr())
       
       this.questions = this.common.getQuestionsArr();
-
+      
       if(this.questions.length != 0)
             {
               this.openModal('helpModal');
@@ -337,6 +338,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     else {
       this.hide = '';this.common.setHideHelpIconValue('false');
     }
+
     },3000);
   }
 
@@ -793,5 +795,27 @@ export class HeaderComponent implements OnInit, OnDestroy{
         console.log('The dialog was closed');
         // this.animal = result;
       });
+    }
+    openSettingPopup(popup:IPopup){
+      this.settingPopup = popup;
+      this.settingPopup.open();
+    }
+    openEditSettingForm(){
+      
+      this.opService.getOldAsmiIntroData();
+      
+      if(this.settingPopup){
+        this.settingPopup.close();
+      }
+      const dialogRef = this.dialog.open(SettingformComponent, {
+        width: '600px',
+        disableClose: true,
+        data: {}
+      });
+
+      // dialogRef.afterClosed().subscribe(result => {
+      //   console.log('openEditSettingForm The dialog was closed',result);
+      // });
+
     }
 }

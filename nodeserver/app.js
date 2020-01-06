@@ -2259,11 +2259,29 @@ socket.on("connected", function(data) {
     });
     // event to handle filters on campaign_analyzer widget at backend
     socket.on('get_competition_view_dashboard_data', function(data){
+        console.log("inside competition view dashboard")
         if(data) {
           data['socket_id'] = socket.id;
           data['userId'] = socket.request.session.user_id;
           data['email'] = socket.request.session.email;
-          data['username'] = socket.request.session.username
+          data['username'] = socket.request.session.username;
+          data["get_tweets_data"] = false
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("competition_view_dashboard", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+    // event to handle tweets data
+    socket.on('get_twitter_view_dashboard_data', function(data){
+        console.log("inside competition tweets view")
+        if(data) {
+          data['socket_id'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email;
+          data['username'] = socket.request.session.username;
+          data["get_tweets_data"] = true
         }
         var dataToSend = JSON.stringify(data);
         var job = gearman_client.submitJob("competition_view_dashboard", dataToSend, background = true);

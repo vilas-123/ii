@@ -4455,6 +4455,7 @@ var CompetitorDashboardComponent = /** @class */ (function () {
             floor: 0,
             ceil: 10,
         };
+        this.isScroll = true;
     }
     CompetitorDashboardComponent.prototype.ngOnInit = function () {
         this.filtericon = 'assets/images/filter-icon.svg';
@@ -4655,9 +4656,6 @@ var CompetitorDashboardComponent = /** @class */ (function () {
     };
     //create analysis chart colors
     CompetitorDashboardComponent.prototype.createAnalysisBarColors = function () {
-        // for (let i = 0; i < this.analysisChartData.length; i++) {
-        //   this.generateColorsArr();
-        // }
         this.analysisColors = ['#4cdc54', '#8c62de', '#14a0c1', '#f65b95'];
     };
     //create dynamic color array
@@ -4695,7 +4693,7 @@ var CompetitorDashboardComponent = /** @class */ (function () {
         this.activeMenuArr.forEach(function (element, i) {
             _this.activeMenuArr[i] = (i == index) ? true : false;
         });
-        this.selectedFilters['theme'] = this.menuArr[index];
+        // this.selectedFilters['theme'] = this.menuArr[index];
         this.getData();
     };
     CompetitorDashboardComponent.prototype.createWordCloud = function (words) {
@@ -4756,222 +4754,224 @@ var CompetitorDashboardComponent = /** @class */ (function () {
         if (this.bubbleChart) {
             this.bubbleChart.destroy();
         }
-        var themeData = themesData.data;
-        var bubbleData = [];
-        var xLabels = themesData.x_label;
-        var yLabels = themesData.y_label;
-        this.matrixXLabels = xLabels;
-        this.matrixYLabels = yLabels;
-        var xMax = xLabels.length - 1;
-        var yMax = yLabels.length - 1;
-        var myThis = this;
-        var lob_count = [];
-        var isXLast = false;
-        var isYLast = false;
-        themeData.map(function (result) {
-            var final = {};
-            var coordinates = {};
-            var color = {};
-            if (result.x == xMax) {
-                isXLast = true;
-            }
-            if (result.y == yMax) {
-                isYLast = true;
-            }
-            coordinates['x'] = result.x;
-            coordinates['y'] = result.y;
-            coordinates['r'] = result.r;
-            final = { data: [coordinates], backgroundColor: result.color };
-            bubbleData.push(final);
-        });
-        if (!isXLast) {
-            var coordinates = {};
-            var final = {};
-            coordinates['x'] = xMax;
-            coordinates['y'] = yMax;
-            coordinates['r'] = '0';
-            final = { data: [coordinates] };
-            bubbleData.push(final);
-        }
-        if (!isYLast) {
-            var coordinates = {};
-            var final = {};
-            coordinates['x'] = xMax;
-            coordinates['y'] = yMax;
-            coordinates['r'] = '0';
-            final = { data: [coordinates] };
-            bubbleData.push(final);
-        }
-        var e2 = document.getElementById('first_chart');
-        var ctx = e2.getContext('2d');
-        var bubbleObject = new chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"](ctx, {
-            // The type of chart we want to create
-            type: 'bubble',
-            // The data for our dataset
-            data: {
-                datasets: bubbleData
-            },
-            // Configuration options go here
-            options: {
-                legend: { display: false },
-                layout: {
-                    padding: {
-                        left: 22,
-                        right: 50,
-                        top: 25,
-                        bottom: 0
-                    }
-                },
-                onClick: function (e) {
-                    var tooltipEl;
-                    tooltipEl = document.getElementById('chartjs-tooltip');
-                    if (tooltipEl) {
-                        tooltipEl.remove();
-                    }
-                    var element = this.getElementAtEvent(e);
-                    if (element.length > 0) {
-                        var lobItems = [];
-                        var subThemesItems = [];
-                        var datasetLabel = this.config.data.datasets[element[0]._datasetIndex].label;
-                        var data = this.config.data.datasets[element[0]._datasetIndex].data[element[0]._index];
-                        var xLabel = data.x;
-                        var yLabel = data.y;
-                        themeData.map(function (result) {
-                            if (result.x == xLabel && result.y == yLabel) {
-                                for (var lob in result.tooltip_data.lob_count) {
-                                    lobItems.push(lob + ': ' + result.tooltip_data.lob_count[lob]);
-                                }
-                                for (var subThemes in result.tooltip_data.sub_themes) {
-                                    subThemesItems.push(subThemes + ': ' + result.tooltip_data.sub_themes[subThemes]);
-                                }
-                            }
-                        });
-                        var left = element[0]._model.x;
-                        var top = element[0]._model.y;
-                        var myId = document.getElementById('bubble-chart-div');
-                        tooltipEl = document.createElement('div');
-                        tooltipEl.id = 'chartjs-tooltip';
-                        tooltipEl.style = 'background-color: #393A3B;color:#fff; padding: 10px;';
-                        tooltipEl.innerHTML = '<div class="themes-bubble-tooltip"></div>';
-                        myId.appendChild(tooltipEl);
-                        var innerHtml = '';
-                        var tweetsDiv = document.createElement('div');
-                        tooltipEl.appendChild(tweetsDiv);
-                        var tweetsTitle = document.createElement('div');
-                        tweetsTitle.className = "tweets-title";
-                        tweetsTitle.innerHTML = "Tweets";
-                        tweetsTitle.style.fontWeight = "700";
-                        tweetsTitle.style.textAlign = 'center';
-                        tweetsTitle.style.borderBottom = "1px solid #ffffff29";
-                        tweetsDiv.appendChild(tweetsTitle);
-                        var closeDiv = document.createElement('div');
-                        closeDiv.className = "close";
-                        closeDiv.style.position = "absolute";
-                        closeDiv.style.top = "-5px";
-                        closeDiv.style.right = "-5px";
-                        closeDiv.style.cursor = "pointer";
-                        closeDiv.innerHTML = "<img src='/ui_propensity/src/assets/images/de-select.png'>";
-                        myThis.renderer.listen(closeDiv, 'click', function (event) {
-                            myThis.closeBubbleTooltip();
-                        });
-                        tweetsDiv.appendChild(closeDiv);
-                        var tweetsSubsectionDiv = document.createElement('div');
-                        tweetsSubsectionDiv.className = "tweets-subsection";
-                        tweetsSubsectionDiv.style.marginTop = '10px';
-                        tweetsSubsectionDiv.style.marginBottom = '10px';
-                        tweetsDiv.appendChild(tweetsSubsectionDiv);
-                        var lobTitle = document.createElement('p');
-                        lobTitle.innerHTML = 'Lob Count';
-                        lobTitle.style.textAlign = 'left';
-                        lobTitle.style.margin = '0px';
-                        lobTitle.style.fontWeight = '600';
-                        tweetsSubsectionDiv.appendChild(lobTitle);
-                        var lobDiv = document.createElement('div');
-                        lobDiv.className = "lob-div";
-                        tweetsSubsectionDiv.appendChild(lobDiv);
-                        lobItems.map(function (item) {
-                            var lobData = document.createElement('span');
-                            var myItem = item;
-                            lobData.innerHTML = '<a href="javascript:void(0);" style="color:#fff">' + item + '</a>';
-                            lobData.style.cursor = "pointer";
-                            lobData.style.padding = '1px 6px';
-                            lobData.style.backgroundColor = '#615b5b';
-                            lobData.style.borderRadius = '15px';
-                            lobData.style.marginRight = '5px';
-                            lobData.style.marginTop = '5px';
-                            lobData.style.display = 'inline-block';
-                            lobDiv.appendChild(lobData);
-                        });
-                        myThis.renderer.listen(tweetsSubsectionDiv, 'click', function (event) {
-                            myThis.showWordCloud(event);
-                        });
-                        var tweetsSubsectionSub = document.createElement('div');
-                        tweetsSubsectionSub.className = "tweets-subsection-sub";
-                        tweetsSubsectionSub.style.marginTop = "15px";
-                        tweetsDiv.appendChild(tweetsSubsectionSub);
-                        var subThemesTitle = document.createElement('p');
-                        subThemesTitle.innerHTML = 'Sub Themes';
-                        subThemesTitle.style.textAlign = 'left';
-                        subThemesTitle.style.fontWeight = '600';
-                        subThemesTitle.style.marginBottom = '0px';
-                        tweetsSubsectionSub.appendChild(subThemesTitle);
-                        subThemesItems.map(function (item) {
-                            var subThemeData = document.createElement('span');
-                            subThemeData.innerHTML = item;
-                            subThemeData.style.marginRight = '10px';
-                            tweetsSubsectionSub.appendChild(subThemeData);
-                        });
-                        var tableRoot = tooltipEl.querySelector('.themes-bubble-tooltip');
-                        tableRoot.innerHTML = innerHtml;
-                        tooltipEl.style.fontFamily = "Helvetica Neue, Helvetica, Arial, sans-serif";
-                        tooltipEl.style.fontSize = '12px';
-                        tooltipEl.style.position = 'absolute';
-                        left = left - 100;
-                        tooltipEl.style.left = left + 'px';
-                        tooltipEl.style.top = top + 'px';
-                        tooltipEl.style.padding = '10px';
-                        tooltipEl.style.marginTop = '2px';
-                        tooltipEl.style.marginLeft = '-135px';
-                        tooltipEl.style.width = '325px';
-                        tooltipEl.style.height = '161px';
-                        tooltipEl.style.overflowY = 'auto';
-                        tooltipEl.style.overflowX = 'hidden';
-                        tooltipEl.style.zIndex = 999;
-                    }
-                },
-                tooltips: {
-                    enabled: false,
-                },
-                scales: {
-                    xAxes: [{
-                            gridLines: {
-                                lineWidth: 0,
-                                drawTicks: false,
-                                zeroLineWidth: 0
-                            },
-                            ticks: {
-                                callback: function (value, index, values) {
-                                    if (xLabels[value]) {
-                                        return xLabels[value];
-                                    }
-                                },
-                                fontColor: "#333"
-                            }
-                        }],
-                    yAxes: [{
-                            ticks: {
-                                fontColor: "#333",
-                                callback: function (value, index, values) {
-                                    if (yLabels[value]) {
-                                        return yLabels[value];
-                                    }
-                                }
-                            }
-                        }]
+        if (!this.common.isEmpty(themesData['data'])) {
+            var themeData = themesData.data;
+            var bubbleData = [];
+            var xLabels = themesData.x_label;
+            var yLabels = themesData.y_label;
+            this.matrixXLabels = xLabels;
+            this.matrixYLabels = yLabels;
+            var xMax = xLabels.length - 1;
+            var yMax = yLabels.length - 1;
+            var myThis = this;
+            var lob_count = [];
+            var isXLast = false;
+            var isYLast = false;
+            themeData.map(function (result) {
+                var final = {};
+                var coordinates = {};
+                var color = {};
+                if (result.x == xMax) {
+                    isXLast = true;
                 }
+                if (result.y == yMax) {
+                    isYLast = true;
+                }
+                coordinates['x'] = result.x;
+                coordinates['y'] = result.y;
+                coordinates['r'] = result.r;
+                final = { data: [coordinates], backgroundColor: result.color };
+                bubbleData.push(final);
+            });
+            if (!isXLast) {
+                var coordinates = {};
+                var final = {};
+                coordinates['x'] = xMax;
+                coordinates['y'] = yMax;
+                coordinates['r'] = '0';
+                final = { data: [coordinates] };
+                bubbleData.push(final);
             }
-        });
-        this.bubbleChart = bubbleObject;
+            if (!isYLast) {
+                var coordinates = {};
+                var final = {};
+                coordinates['x'] = xMax;
+                coordinates['y'] = yMax;
+                coordinates['r'] = '0';
+                final = { data: [coordinates] };
+                bubbleData.push(final);
+            }
+            var e2 = document.getElementById('first_chart');
+            var ctx = e2.getContext('2d');
+            var bubbleObject = new chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"](ctx, {
+                // The type of chart we want to create
+                type: 'bubble',
+                // The data for our dataset
+                data: {
+                    datasets: bubbleData
+                },
+                // Configuration options go here
+                options: {
+                    legend: { display: false },
+                    layout: {
+                        padding: {
+                            left: 22,
+                            right: 50,
+                            top: 25,
+                            bottom: 0
+                        }
+                    },
+                    onClick: function (e) {
+                        var tooltipEl;
+                        tooltipEl = document.getElementById('chartjs-tooltip');
+                        if (tooltipEl) {
+                            tooltipEl.remove();
+                        }
+                        var element = this.getElementAtEvent(e);
+                        if (element.length > 0) {
+                            var lobItems = [];
+                            var subThemesItems = [];
+                            var datasetLabel = this.config.data.datasets[element[0]._datasetIndex].label;
+                            var data = this.config.data.datasets[element[0]._datasetIndex].data[element[0]._index];
+                            var xLabel = data.x;
+                            var yLabel = data.y;
+                            themeData.map(function (result) {
+                                if (result.x == xLabel && result.y == yLabel) {
+                                    for (var lob in result.tooltip_data.lob_count) {
+                                        lobItems.push(lob + ': ' + result.tooltip_data.lob_count[lob]);
+                                    }
+                                    for (var subThemes in result.tooltip_data.sub_themes) {
+                                        subThemesItems.push(subThemes + ': ' + result.tooltip_data.sub_themes[subThemes]);
+                                    }
+                                }
+                            });
+                            var left = element[0]._model.x;
+                            var top = element[0]._model.y;
+                            var myId = document.getElementById('bubble-chart-div');
+                            tooltipEl = document.createElement('div');
+                            tooltipEl.id = 'chartjs-tooltip';
+                            tooltipEl.style = 'background-color: #393A3B;color:#fff; padding: 10px;';
+                            tooltipEl.innerHTML = '<div class="themes-bubble-tooltip"></div>';
+                            myId.appendChild(tooltipEl);
+                            var innerHtml = '';
+                            var tweetsDiv = document.createElement('div');
+                            tooltipEl.appendChild(tweetsDiv);
+                            var tweetsTitle = document.createElement('div');
+                            tweetsTitle.className = "tweets-title";
+                            tweetsTitle.innerHTML = "Tweets";
+                            tweetsTitle.style.fontWeight = "700";
+                            tweetsTitle.style.textAlign = 'center';
+                            tweetsTitle.style.borderBottom = "1px solid #ffffff29";
+                            tweetsDiv.appendChild(tweetsTitle);
+                            var closeDiv = document.createElement('div');
+                            closeDiv.className = "close";
+                            closeDiv.style.position = "absolute";
+                            closeDiv.style.top = "-5px";
+                            closeDiv.style.right = "-5px";
+                            closeDiv.style.cursor = "pointer";
+                            closeDiv.innerHTML = "<img src='/assets/images/de-select.png'>";
+                            myThis.renderer.listen(closeDiv, 'click', function (event) {
+                                myThis.closeBubbleTooltip();
+                            });
+                            tweetsDiv.appendChild(closeDiv);
+                            var tweetsSubsectionDiv = document.createElement('div');
+                            tweetsSubsectionDiv.className = "tweets-subsection";
+                            tweetsSubsectionDiv.style.marginTop = '10px';
+                            tweetsSubsectionDiv.style.marginBottom = '10px';
+                            tweetsDiv.appendChild(tweetsSubsectionDiv);
+                            var lobTitle = document.createElement('p');
+                            lobTitle.innerHTML = 'Lob Count';
+                            lobTitle.style.textAlign = 'left';
+                            lobTitle.style.margin = '0px';
+                            lobTitle.style.fontWeight = '600';
+                            tweetsSubsectionDiv.appendChild(lobTitle);
+                            var lobDiv = document.createElement('div');
+                            lobDiv.className = "lob-div";
+                            tweetsSubsectionDiv.appendChild(lobDiv);
+                            lobItems.map(function (item) {
+                                var lobData = document.createElement('span');
+                                var myItem = item;
+                                lobData.innerHTML = '<a href="javascript:void(0);" style="color:#fff">' + item + '</a>';
+                                lobData.style.cursor = "pointer";
+                                lobData.style.padding = '1px 6px';
+                                lobData.style.backgroundColor = '#615b5b';
+                                lobData.style.borderRadius = '15px';
+                                lobData.style.marginRight = '5px';
+                                lobData.style.marginTop = '5px';
+                                lobData.style.display = 'inline-block';
+                                lobDiv.appendChild(lobData);
+                            });
+                            myThis.renderer.listen(tweetsSubsectionDiv, 'click', function (event) {
+                                myThis.showWordCloud(event);
+                            });
+                            var tweetsSubsectionSub = document.createElement('div');
+                            tweetsSubsectionSub.className = "tweets-subsection-sub";
+                            tweetsSubsectionSub.style.marginTop = "15px";
+                            tweetsDiv.appendChild(tweetsSubsectionSub);
+                            var subThemesTitle = document.createElement('p');
+                            subThemesTitle.innerHTML = 'Sub Themes';
+                            subThemesTitle.style.textAlign = 'left';
+                            subThemesTitle.style.fontWeight = '600';
+                            subThemesTitle.style.marginBottom = '0px';
+                            tweetsSubsectionSub.appendChild(subThemesTitle);
+                            subThemesItems.map(function (item) {
+                                var subThemeData = document.createElement('span');
+                                subThemeData.innerHTML = item;
+                                subThemeData.style.marginRight = '10px';
+                                tweetsSubsectionSub.appendChild(subThemeData);
+                            });
+                            var tableRoot = tooltipEl.querySelector('.themes-bubble-tooltip');
+                            tableRoot.innerHTML = innerHtml;
+                            tooltipEl.style.fontFamily = "Helvetica Neue, Helvetica, Arial, sans-serif";
+                            tooltipEl.style.fontSize = '12px';
+                            tooltipEl.style.position = 'absolute';
+                            left = left - 100;
+                            tooltipEl.style.left = left + 'px';
+                            tooltipEl.style.top = top + 'px';
+                            tooltipEl.style.padding = '10px';
+                            tooltipEl.style.marginTop = '2px';
+                            tooltipEl.style.marginLeft = '-135px';
+                            tooltipEl.style.width = '325px';
+                            tooltipEl.style.height = '161px';
+                            tooltipEl.style.overflowY = 'auto';
+                            tooltipEl.style.overflowX = 'hidden';
+                            tooltipEl.style.zIndex = 999;
+                        }
+                    },
+                    tooltips: {
+                        enabled: false,
+                    },
+                    scales: {
+                        xAxes: [{
+                                gridLines: {
+                                    lineWidth: 0,
+                                    drawTicks: false,
+                                    zeroLineWidth: 0
+                                },
+                                ticks: {
+                                    callback: function (value, index, values) {
+                                        if (xLabels[value]) {
+                                            return xLabels[value];
+                                        }
+                                    },
+                                    fontColor: "#333"
+                                }
+                            }],
+                        yAxes: [{
+                                ticks: {
+                                    fontColor: "#333",
+                                    callback: function (value, index, values) {
+                                        if (yLabels[value]) {
+                                            return yLabels[value];
+                                        }
+                                    }
+                                }
+                            }]
+                    }
+                }
+            });
+            this.bubbleChart = bubbleObject;
+        }
     };
     //for twitter analysis chart
     CompetitorDashboardComponent.prototype.createAnlysisChart = function () {
@@ -5114,24 +5114,25 @@ var CompetitorDashboardComponent = /** @class */ (function () {
         event.preventDefault();
         if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
             this.showTwitterLoader = true;
-            if (((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount) {
+            if (((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount && this.isScroll) {
                 this.offset++;
+                console.log("on scroll");
                 this.getTwitterData();
             }
         }
         else {
-            // console.log("not end");
+            this.isScroll = true;
         }
     };
     //when filter value changed
     CompetitorDashboardComponent.prototype.changedMainValue = function (value, filterValue) {
         this.showLoader = true;
+        this.offset = 0;
+        this.isScroll = false;
         var newSelectedFilters = Object.assign({}, this.selectedFilters);
-        var theme = newSelectedFilters['theme'];
         this.selectedFilters = {};
         this.setFilterValues();
         this.filterValueList = [];
-        this.selectedFilters['theme'] = theme;
         this.getData();
     };
     CompetitorDashboardComponent.prototype.setFilterValues = function () {
@@ -5164,16 +5165,17 @@ var CompetitorDashboardComponent = /** @class */ (function () {
     //clear filters
     CompetitorDashboardComponent.prototype.clearFilters = function () {
         var newSelectedFilters = {};
-        var theme = this.selectedFilters['theme'];
         this.selectedFilters = {};
         //clear all filter values
         for (var i = 0; i < this.filterList.length; i++) {
             this.filterValueList[i] = "";
         }
-        this.selectedFilters['theme'] = theme;
+        this.offset = 0;
+        this.isScroll = false;
         this.showClearFilter = false;
         this.showLoader = true;
         this.showWordcloudChart = false;
+        this.showDateRangeSubmitBtn = false;
         this.getData();
     };
     CompetitorDashboardComponent.prototype.onUserChange = function () {
@@ -5193,8 +5195,7 @@ var CompetitorDashboardComponent = /** @class */ (function () {
             var lobArr = lobData.split(':');
             var item = lobArr[0].trim();
             this.selectedFilters['lob'] = item;
-            this.selectedFilters['competitor'] = [];
-            this.selectedFilters['theme'] = '';
+            console.log("Selected Filters ", this.selectedFilters);
             this.showClearFilter = true;
             this.getData();
         }
@@ -5236,7 +5237,7 @@ module.exports = ".x-axis .chat-td{border-right: none}\n/* .customdiv span{color
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"h-100 w-100 relative\">\n    \n    <div class=\"chat-block\" *ngIf=\"chartFlag == 'propensity_grid' else test\">\n\n        <div class=\"chat-table\">\n            <!-- <span class=\"icp_rating\" *ngIf=\"(showYaxisLable || chartFlag == 'marketing_view')\">ICP Fit Rating</span> -->\n            <div class=\"chat-tr relative\" *ngFor=\"let item of yAxis;index as i\">\n                <div class=\"absolute row-num\" *ngIf=\"(showYaxisLable || chartFlag == 'marketing_view')\">{{matrixYLabels[item]}}</div>\n                <div class=\"chat-td\" *ngFor=\"let item1 of xAxis;index as j\">\n                    <div *ngFor=\"let row of matrixData[item][item1]\">\n                        <div id=\"word-cloud-{{item}}{{item1}}\"></div>\n                    </div>\n                </div>\n            </div>\n            <div class=\"chat-tr x-axis relative\">\n                <div class=\"chat-td\" *ngFor=\"let item of xAxis;index as i\">\n                    <span>{{matrixXLabels[item]}}</span>\n                </div>\n            </div>\n        </div>\n    </div>\n    <ng-template #test>Lob data not found</ng-template>\n</div>\n"
+module.exports = "<div class=\"h-100 w-100 relative\">\n    \n    <div class=\"chat-block\" *ngIf=\"chartFlag == 'propensity_grid' else test\">\n\n        <div class=\"chat-table\">\n            <!-- <span class=\"icp_rating\" *ngIf=\"(showYaxisLable || chartFlag == 'marketing_view')\">ICP Fit Rating</span> -->\n            <div class=\"chat-tr relative\" *ngFor=\"let item of yAxis;index as i\">\n                <div class=\"absolute row-num\" *ngIf=\"(showYaxisLable || chartFlag == 'marketing_view')\">{{matrixYLabels[item]}}</div>\n                <div class=\"chat-td\" *ngFor=\"let item1 of xAxis;index as j\">\n                    <div *ngFor=\"let row of matrixData[item][item1]\">\n                        <div id=\"word-cloud-{{item}}{{item1}}\"></div>\n                    </div>\n                </div>\n            </div>\n            <div class=\"chat-tr x-axis relative\">\n                <div class=\"chat-td\" *ngFor=\"let item of xAxis;index as i\">\n                    <span>{{matrixXLabels[item]}}</span>\n                </div>\n            </div>\n        </div>\n    </div>\n    <ng-template #test></ng-template>\n</div>\n"
 
 /***/ }),
 
@@ -6454,6 +6455,7 @@ var AccountNameComponent = /** @class */ (function () {
                 _this.animateCoverUp(_this.currentCard);
             }, 200);
             setTimeout(function () {
+                _this.common.intro.exit();
                 _this.router.navigate(['/company-info/' + accountData.account_id]);
                 _this.common.setAccountId(accountData.account_id);
             }, 500);
@@ -14147,7 +14149,7 @@ module.exports = "table.account-enriched {\n  border-collapse: collapse;\n  widt
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\" >\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\" data-step=\"1\"\n              data-tooltipClass=\"step1\" data-intro=\"<h4>Search</h4><ul ><li>Get started with your account research by\n                choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>\" data-position='right' >\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\" autocomplete=\"off\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n\n\n\n\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n                \n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData(popup)\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\" suiPopup [popupTemplate]=\"menuTemplate\" popupTrigger=\"manual\" #popup=\"suiPopup\">Campaign Intelligence Center</a>\n\n              <ng-template let-popup #menuTemplate>\n\n                <div class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 3px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                <div class=\"content\">\n                  <div class=\"item menu-item\" *ngFor=\"let item of campaignsMenu; let parentIndex = index;\">\n                    <span (click)=\"redirectToUrl(popup, item.flow_key)\" *ngIf=\"item.flow_key != 'campaign_history' && item.flow_key != 'account_enrichment'\">{{item.question}}</span>\n\n                    <span *ngIf=\"item.flow_key == 'campaign_history'\" suiPopup #popup=\"suiPopup\" [popupTemplate]=\"historyTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" (click)=\"loadHistory()\">{{item.question}}</span>\n                    <!----------------start popup for history---------------------->\n                    <ng-template let-popup #historyTemplate>\n\n                      <div class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 3px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                      <div class=\"ui segment h-100 full-bg in w-100\" style=\"width: 730px;margin-top: 30px;padding: 0px !important;border: none;\" [ngClass]=\"{'loading': showHistoryLoader}\">\n\n                      <div class=\"content fixht\" *ngIf=\"historyData.length > 0\" >\n                          <div>\n                            <table class=\"ui celled table\" style=\"width: 100%;\">\n                              <thead>\n                                <tr>\n                                  <th style=\"width: 20%;\"><h5>Campaign Name</h5></th>\n                                  <th style=\"width: 20%;\"><h5>Tactic</h5></th>\n                                  <th style=\"width: 25%;\"><h5>Created Date</h5></th>\n                                  <th style=\"width: 30%;\"><h5>Download Excel</h5></th>\n                                  <th style=\"width: 5%;\"><h5>Tracking Status</h5></th>\n                                </tr>\n                              </thead>\n                              <tbody>\n                                <tr *ngFor=\"let item1 of historyData; let i=index;\">\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;\">{{item1.campaign_name}}</td>\n\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;\">{{item1.tactic}}</td>\n\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 25%;\">{{item1.created_date}}</td>\n\n                                  <td style=\"width: 30%;\">\n\n                                    <span>\n                                      <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.accounts_count == 0)}\" (click)=\"downloadExcel('accounts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.accounts_count + ' Accounts'}}\">Accounts</div>\n                                    </span>\n\n                                    <span>\n                                      <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.contacts_count == 0)}\" (click)=\"downloadExcel('contacts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.contacts_count + ' Contacts'}}\">Contacts</div>\n                                    </span>\n\n                                  </td>\n\n                                  <td style=\"text-transform: capitalize;width: 5%;\">\n                                    <span class=\"green\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'completed'\">{{item1.tracking_status}}</span>\n\n                                    <span class=\"blue\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'in progress'\">{{item1.tracking_status}}</span>\n\n                                    <span class=\"red\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'incomplete'\">{{item1.tracking_status}}</span>\n\n                                    <div class=\"ui button headCustomBtn pull-left back-button track-button\" *ngIf=\"item1.tracking_status == 'track'\" (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'track')\">Track</div>\n\n                                    <i class=\"trash icon\" (click)=\"openDeleteDialog(item1.asmi_campaign_id)\" [ngClass]=\"{'add-trash-padding': (item1.tracking_status == 'track')}\"></i>\n                                  </td>\n                                </tr>\n\n                              </tbody>\n                            </table>\n                          </div>\n                      </div>\n                      </div>\n                    </ng-template>\n                    <!---------------end popup for history-------------------------->\n\n                    <span suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"manual\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst' && item.flow_key == 'account_enrichment'\">{{item.question}}</span>\n\n                    <!----------------start popup for account enrichment---------------------->\n                    <ng-template let-popup #popupTemplate1>\n\n                      <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                      <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                        <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                      </div>\n\n                      <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                      <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                      <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                          <div *ngFor=\"let item of tableData; let i=index;\">\n                            <table class=\"account-enriched\">\n                              <tr>\n                                <td></td>\n                                <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                                <td></td>\n                                <td style=\"padding-top: 5px;\"><button class=\"ui button pull-left BuildCampaignButton addbtn\" (click)=\"buildCampaign(item.unique_id)\" *ngIf=\"item.build_campaign\">Build Campaign</button></td>\n                              </tr>\n                              <tr>\n                                <td><span class=\"dot\"></span></td>\n                                <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\" suiPopup popupText=\"{{item.download_sheet}}\" popupPlacement=\"bottom\">{{item.generated_file_name | truncate : 20 : '...'}}</a></td>\n                                <td></td>\n                                <td></td>\n                              </tr>\n                              <tr>\n                                <td></td>\n                                <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                                <td class=\"gray-title\">DATE</td>\n                                <td class=\"gray-title\">STATUS</td>\n                              </tr>\n                              <tr>\n                                <td></td>\n                                <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\" suiPopup popupText=\"{{item.upload_sheet}}\" popupPlacement=\"bottom\">{{item.uploaded_file_name | truncate : 20 : '...'}}</a></td>\n                                <td>{{item.date}}</td>\n                                <td>{{item.task_status}}</td>\n                              </tr>\n                            </table>\n                          </div>\n                      </div>\n                      </div>\n                    </ng-template>\n                    <!---------------end popup for account enrichment-------------------------->\n\n\n                  </div>\n                </div>\n              </ng-template>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\" *ngIf=\"showLearningDashboard\">Learning Dashboard</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAccountView()\" *ngIf=\"showLearningDashboard || showTopAccounts\">Top Account<br> View</a>\n\n              <a class=\"relative helpIcon\"\n                  style=\"margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px;\" \n                   (click)=\"openHelpTour($event)\" [hidden]=\"hide\" \n                 >\n                 <img [src]=\"sampleImg\" >\n            </a>\n              <!-- <a [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst'\">\n                Account Enrichment\n              </a>\n\n              <ng-template let-popup #popupTemplate1>\n\n                <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                  <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                </div>\n\n                <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                    <div *ngFor=\"let item of tableData; let i=index;\">\n                      <table class=\"account-enriched\">\n                        <tr>\n                          <td></td>\n                          <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                          <td></td>\n                          <td></td>\n                        </tr>\n                        <tr>\n                          <td><span class=\"dot\"></span></td>\n                          <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                          <td></td>\n                          <td></td>\n                        </tr>\n                        <tr>\n                          <td></td>\n                          <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                          <td class=\"gray-title\">DATE</td>\n                          <td class=\"gray-title\">STATUS</td>\n                        </tr>\n                        <tr>\n                          <td></td>\n                          <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                          <td>{{item.date}}</td>\n                          <td>{{item.task_status}}</td>\n                        </tr>\n                      </table>\n                    </div>\n                </div>\n                </div>\n              </ng-template> -->\n\n\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<!-------------------popup for delete tweet------------------------->\n<div class=\"modalPopUp prompt\" *ngIf=\"showDeleteHistoryPopup\">\n    <div class=\"modal_body\" style=\"text-align: center;\">\n      <div class=\"prompt_info pdf\">\n        Are you sure you want to delete it?\n        <br/>\n        <a href=\"javascript:void(0)\" (click)=\"confirmDelete()\" class=\"ui button\">Yes</a>\n        <a href=\"javascript:void(0)\" (click)=\"hideDeletePopup()\" class=\"ui button\">Cancel</a>\n      </div>\n    </div>\n  </div>\n  <!-------------------popup for delete tweet------------------------->\n\n<!-------------------start error modal for invalid file------------------------->\n  <modal id=\"custom-modal-2\">\n      <div class=\"modal error-modal\">\n          <div class=\"modal-body\" [ngClass]=\"{'modal-success': (modalType == 'success')}\">\n              <h2 *ngIf=\"modalType == 'error'\" style=\"margin-bottom: 5px !important;\">Error</h2>\n              <a class=\"modal-close\" (click)=\"closeModal('custom-modal-2')\">&times;</a>\n              <div class=\"content\" style=\"color: #000;text-align: center;\">\n                  {{modalMsg}}\n              </div>\n              <!-- <a (click)=\"closeModal('custom-modal-2')\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;\">Ok</a> -->\n\n          </div>\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal>\n  <!-------------------end error modal for invalid file------------------------->\n\n\n  <modal id=\"helpModal\" *ngIf=\"this.questions\">\n      <div class=\"modal help-modal mfp-newspaper\" style=\"background-color: #fff;max-width: 600px;height:350px;top: 20%; left: 25%;\">\n          <!-- <div class=\"comanyinfo-section w-100\"> -->\n            <div class=\"doubling stackable container\"  id=\"container\" style=\"height: 90%;\">\n              <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;\" (click)=\"closeModal('helpModal'); closeSecondTour();\">&times;</div>\n              <app-help (slideNumber)=\"openHelpPopup($event);\"></app-help>\n            <!-- </div> -->\n          </div>\n\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal>\n\n<!-- <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->\n"
+module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom pointer\" (click)=\"goToHome()\" >\n              <img [src]=\"logo_path\">\n            </div>\n\n            <!-- // only for Propensity -->\n            <!-- <div class=\"custom-search-box d-inline-block\" *ngIf=\"showSearchBar\"> -->\n                <div class=\"custom-search-box d-inline-block\">\n\n            <!-- /////////// -->\n              <div class=\"ui left icon input  search-block d-inline-block w-100 relative search-results\" [ngClass]=\"{loading: type}\" data-step=\"1\"\n              data-tooltipClass=\"step1\" data-intro=\"<h4>Search</h4><ul ><li>Get started with your account research by\n                choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>\" data-position='right' >\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\"\n                [value]=\"search\" autocomplete=\"off\"\n                [(ngModel)]=\"search\"\n                ngxTypeahead\n                [taUrl]=\"url\"\n                [taQueryParam] =\"'query'\"\n                [taApi]=\"'http'\"\n                [taDebounce]=\"'20'\"\n                (taSelected)=\"sendQuery($event)\">\n                <i class=\"search icon menu-search-icon\"></i>\n                <div class=\"searchmsg\" *ngIf=\"showmsg\"> Company Not Found For \"{{ search }}\"</div>\n\n\n\n\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n\n                <button class=\"ui button headCustomBtn relative\"\n                  style=\"margin-right: 12px !important;\"\n                  suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AccessReq\"\n                  popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\"\n                  *ngIf=\"AccessReqDatatype\">\n                    Access Requests\n                    <a class=\"ui red circular label customlablecircle\" *ngIf=\"requestedCount\">{{requestedCount}}</a>\n                </button>\n                \n                <ng-template let-popup #AccessReq>\n                    <div class=\"content fixht\" *ngIf=\"AccessReqData.length > 0\" style=\"margin-top: 30px;\">\n                        <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n                        <table  class=\"ui small table headsticky\" style=\"width:535px;margin-top: 1px !important\" >\n                          <thead>\n                            <tr>\n                              <th>Email Id </th>\n                              <th>Account Name</th>\n                              <th>Day & Time</th>\n                              <th style=\"text-align:center\">Action</th>\n                            </tr>\n                          </thead>\n                          <tbody>\n                            <tr *ngFor=\"let row of AccessReqData; index as i;\">\n                              <td>\n                                  <span suiPopup popupText=\"{{row.email_id}}\" popupPlacement=\"bottom\">{{row.email_id | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span suiPopup popupText=\"{{row.account_name}}\" popupPlacement=\"bottom\">{{row.account_name | truncate:15 }}</span>\n                              </td>\n                              <td>\n                                  <span>{{row.time | date :'medium'}}</span>\n                              </td>\n                              <td>\n                                <div class=\"w-100 customBtngroup grouped fields\" #parentdiv>\n                                  <!-- {{row.access}} -->\n                                    <span *ngIf=\"!(row.access == 'granted' && row.access !== 'requested');else AllowChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\">Allow </label>\n                                    </span>\n\n                                    <ng-template let-popup #AllowChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Allow\" id=\"Allow{{i}}\" hidden\n                                      [checked]=\"row.access == 'granted' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'granted')\">\n                                      <label class=\"ui button mini\" for=\"Allow{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"AllowBY\"\n                                      popupPlacement=\"bottom right\">Allow </label>\n                                      <ng-template let-popup #AllowBY>\n                                        Granted by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n                                    <span *ngIf=\"!(row.access == 'denied' && row.access !== 'requested');else DenyChecked\">\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\">Deny</label>\n                                    </span>\n                                    <ng-template let-popup #DenyChecked>\n                                      <input type=\"radio\" class=\"rarioInput\"\n                                      value=\"Deny\" id=\"Deny{{i}}\" hidden\n                                      [checked]=\"row.access == 'denied' && row.access !== 'requested'\"\n                                      (change)=\"onAllowChange(i,row,'denied')\">\n                                      <label class=\"ui button mini\" for=\"Deny{{i}}\"\n                                      suiPopup #popup=\"suiPopup\" [popupTemplate]=\"DenyBY\"\n                                      popupPlacement=\"bottom right\">Deny</label>\n                                      <ng-template let-popup #DenyBY >\n                                        Denied by {{row.resolved_by.email_id}} on {{row.resolved_by.time | date :'medium'}}\n                                      </ng-template>\n                                    </ng-template>\n\n\n\n                                </div>\n                              </td>\n                            </tr>\n\n                          </tbody>\n                        </table>\n                      </div>\n                </ng-template>\n\n\n\n              <!-- <a class=\"ui button headCustomBtn\" href=\"https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u\" target=\"blank\">UAT Feedback Link</a> -->\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showMarketingData(popup)\" *ngIf=\"showMarketingViewButton && userType == 'analyst'\" suiPopup [popupTemplate]=\"menuTemplate\" popupTrigger=\"manual\" #popup=\"suiPopup\">Campaign Intelligence Center</a>\n\n              <ng-template let-popup #menuTemplate>\n\n                <div class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 3px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                <div class=\"content\">\n                  <div class=\"item menu-item\" *ngFor=\"let item of campaignsMenu; let parentIndex = index;\">\n                    <span (click)=\"redirectToUrl(popup, item.flow_key)\" *ngIf=\"item.flow_key != 'campaign_history' && item.flow_key != 'account_enrichment'\">{{item.question}}</span>\n\n                    <span *ngIf=\"item.flow_key == 'campaign_history'\" suiPopup #popup=\"suiPopup\" [popupTemplate]=\"historyTemplate\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" (click)=\"loadHistory()\">{{item.question}}</span>\n                    <!----------------start popup for history---------------------->\n                    <ng-template let-popup #historyTemplate>\n\n                      <div class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 3px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                      <div class=\"ui segment h-100 full-bg in w-100\" style=\"width: 730px;margin-top: 30px;padding: 0px !important;border: none;\" [ngClass]=\"{'loading': showHistoryLoader}\">\n\n                      <div class=\"content fixht\" *ngIf=\"historyData.length > 0\" >\n                          <div>\n                            <table class=\"ui celled table\" style=\"width: 100%;\">\n                              <thead>\n                                <tr>\n                                  <th style=\"width: 20%;\"><h5>Campaign Name</h5></th>\n                                  <th style=\"width: 20%;\"><h5>Tactic</h5></th>\n                                  <th style=\"width: 25%;\"><h5>Created Date</h5></th>\n                                  <th style=\"width: 30%;\"><h5>Download Excel</h5></th>\n                                  <th style=\"width: 5%;\"><h5>Tracking Status</h5></th>\n                                </tr>\n                              </thead>\n                              <tbody>\n                                <tr *ngFor=\"let item1 of historyData; let i=index;\">\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;\">{{item1.campaign_name}}</td>\n\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 20%;\">{{item1.tactic}}</td>\n\n                                  <td (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'default')\" class=\"cell-click\" style=\"width: 25%;\">{{item1.created_date}}</td>\n\n                                  <td style=\"width: 30%;\">\n\n                                    <span>\n                                      <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.accounts_count == 0)}\" (click)=\"downloadExcel('accounts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.accounts_count + ' Accounts'}}\">Accounts</div>\n                                    </span>\n\n                                    <span>\n                                      <div class=\"ui button headCustomBtn pull-left back-button list-button\" [ngClass]=\"{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.contacts_count == 0)}\" (click)=\"downloadExcel('contacts', item1.asmi_campaign_id)\" suiPopup popupText=\"{{item1.contacts_count + ' Contacts'}}\">Contacts</div>\n                                    </span>\n\n                                  </td>\n\n                                  <td style=\"text-transform: capitalize;width: 5%;\">\n                                    <span class=\"green\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'completed'\">{{item1.tracking_status}}</span>\n\n                                    <span class=\"blue\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'in progress'\">{{item1.tracking_status}}</span>\n\n                                    <span class=\"red\" *ngIf=\"item1.tracking_status != 'track' && item1.tracking_status == 'incomplete'\">{{item1.tracking_status}}</span>\n\n                                    <div class=\"ui button headCustomBtn pull-left back-button track-button\" *ngIf=\"item1.tracking_status == 'track'\" (click)=\"trackCampaign(popup,item1.asmi_campaign_id, 'track')\">Track</div>\n\n                                    <i class=\"trash icon\" (click)=\"openDeleteDialog(item1.asmi_campaign_id)\" [ngClass]=\"{'add-trash-padding': (item1.tracking_status == 'track')}\"></i>\n                                  </td>\n                                </tr>\n\n                              </tbody>\n                            </table>\n                          </div>\n                      </div>\n                      </div>\n                    </ng-template>\n                    <!---------------end popup for history-------------------------->\n\n                    <span suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"manual\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst' && item.flow_key == 'account_enrichment'\">{{item.question}}</span>\n\n                    <!----------------start popup for account enrichment---------------------->\n                    <ng-template let-popup #popupTemplate1>\n\n                      <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                      <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                        <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                      </div>\n\n                      <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                      <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                      <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                          <div *ngFor=\"let item of tableData; let i=index;\">\n                            <table class=\"account-enriched\">\n                              <tr>\n                                <td></td>\n                                <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                                <td></td>\n                                <td style=\"padding-top: 5px;\"><button class=\"ui button pull-left BuildCampaignButton addbtn\" (click)=\"buildCampaign(item.unique_id)\" *ngIf=\"item.build_campaign\">Build Campaign</button></td>\n                              </tr>\n                              <tr>\n                                <td><span class=\"dot\"></span></td>\n                                <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\" suiPopup popupText=\"{{item.download_sheet}}\" popupPlacement=\"bottom\">{{item.generated_file_name | truncate : 20 : '...'}}</a></td>\n                                <td></td>\n                                <td></td>\n                              </tr>\n                              <tr>\n                                <td></td>\n                                <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                                <td class=\"gray-title\">DATE</td>\n                                <td class=\"gray-title\">STATUS</td>\n                              </tr>\n                              <tr>\n                                <td></td>\n                                <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\" suiPopup popupText=\"{{item.upload_sheet}}\" popupPlacement=\"bottom\">{{item.uploaded_file_name | truncate : 20 : '...'}}</a></td>\n                                <td>{{item.date}}</td>\n                                <td>{{item.task_status}}</td>\n                              </tr>\n                            </table>\n                          </div>\n                      </div>\n                      </div>\n                    </ng-template>\n                    <!---------------end popup for account enrichment-------------------------->\n\n\n                  </div>\n                </div>\n              </ng-template>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAnalysisData()\" *ngIf=\"showLearningDashboard\">Learning Dashboard</a>\n\n              <a class=\"ui button headCustomBtn\" (click)=\"showAccountView()\" *ngIf=\"showLearningDashboard || showTopAccounts\">Top Account<br> View</a>\n\n              <a class=\"relative helpIcon\"\n                  style=\"margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px;\" \n                   (click)=\"openHelpTour($event)\" [hidden]=\"hide\" \n                 >\n                 <img [src]=\"sampleImg\" >\n            </a>\n            <!-- ADDED BY SUNITA 2-1-2020 START -->\n            <a class=\"relative\" style=\"margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px; cursor: pointer; height: 42px;\" (click)=\"openSettingPopup(popup)\" suiPopup #popup=\"suiPopup\" [popupTemplate]=\"settingTemplate\" popupTrigger=\"manual\" popupPlacement=\"bottom right\" >\n                 <img [src]=\"settingIconImg\" width=\"32\" height=\"32\">                 \n            </a>\n            <ng-template let-popup #settingTemplate>\n              <div class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 3px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n              <div class=\"content\">\n                <div class=\"item\">\n                  <div style=\"margin:10px; width: 150px;\">\n                    <p>ASMI Intro Guide</p>\n                    <p><a (click)=\"openEditSettingForm($event)\" style=\"cursor:pointer;\" class=\"ui\">EDIT</a></p>\n                  </div>\n                </div>\n              </div>\n            </ng-template>\n            <!-- ADDED BY SUNITA 2-1-2020 END -->\n            \n              <!-- <a [ngClass]=\"mainBtnClases\" suiPopup #popup=\"suiPopup\" (click)=\"getList(popup);\" [popupTemplate]=\"popupTemplate1\" popupTrigger=\"outsideClick\" popupPlacement=\"bottom right\" *ngIf=\"userType === 'analyst'\">\n                Account Enrichment\n              </a>\n\n              <ng-template let-popup #popupTemplate1>\n\n                <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer absolute top-right\" style=\"font-size: 26px;top: 10px;right: 10px;\" (click)=\"popup.close()\">&times;</div>\n\n                <div *ngIf=\"uploadeExcelPopup\" style=\"width: 540px\">\n                  <app-upload-excel [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel>\n                </div>\n\n                <div class=\"w-100\" *ngIf=\"!uploadeExcelPopup\"  style=\"width: 540px\">\n                <button [ngClass]=\"btnClases\" (click)=\"addExcel(popup)\" style=\"margin-right: 25px !important;\">Upload Excel</button>\n\n                <div class=\"content fixht\" *ngIf=\"tableData.length > 0\" >\n                    <div *ngFor=\"let item of tableData; let i=index;\">\n                      <table class=\"account-enriched\">\n                        <tr>\n                          <td></td>\n                          <td class=\"gray-title\">DOWNLOAD REPORT</td>\n                          <td></td>\n                          <td></td>\n                        </tr>\n                        <tr>\n                          <td><span class=\"dot\"></span></td>\n                          <td><a href=\"{{'../../'+item.download_sheet}}\" target=\"_blank\">{{item.generated_file_name}}</a></td>\n                          <td></td>\n                          <td></td>\n                        </tr>\n                        <tr>\n                          <td></td>\n                          <td class=\"gray-title\" style=\"width:45%;\">UPLOADED FILE</td>\n                          <td class=\"gray-title\">DATE</td>\n                          <td class=\"gray-title\">STATUS</td>\n                        </tr>\n                        <tr>\n                          <td></td>\n                          <td style=\"width:45%;\"><a href=\"{{'../../'+item.upload_sheet}}\" target=\"_blank\">{{item.uploaded_file_name}}</a></td>\n                          <td>{{item.date}}</td>\n                          <td>{{item.task_status}}</td>\n                        </tr>\n                      </table>\n                    </div>\n                </div>\n                </div>\n              </ng-template> -->\n\n\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n\n<!-------------------popup for delete tweet------------------------->\n<div class=\"modalPopUp prompt\" *ngIf=\"showDeleteHistoryPopup\">\n    <div class=\"modal_body\" style=\"text-align: center;\">\n      <div class=\"prompt_info pdf\">\n        Are you sure you want to delete it?\n        <br/>\n        <a href=\"javascript:void(0)\" (click)=\"confirmDelete()\" class=\"ui button\">Yes</a>\n        <a href=\"javascript:void(0)\" (click)=\"hideDeletePopup()\" class=\"ui button\">Cancel</a>\n      </div>\n    </div>\n  </div>\n  <!-------------------popup for delete tweet------------------------->\n\n<!-------------------start error modal for invalid file------------------------->\n  <modal id=\"custom-modal-2\">\n      <div class=\"modal error-modal\">\n          <div class=\"modal-body\" [ngClass]=\"{'modal-success': (modalType == 'success')}\">\n              <h2 *ngIf=\"modalType == 'error'\" style=\"margin-bottom: 5px !important;\">Error</h2>\n              <a class=\"modal-close\" (click)=\"closeModal('custom-modal-2')\">&times;</a>\n              <div class=\"content\" style=\"color: #000;text-align: center;\">\n                  {{modalMsg}}\n              </div>\n              <!-- <a (click)=\"closeModal('custom-modal-2')\" class=\"ui button headCustomBtn addbtn\" style=\"float: right;\">Ok</a> -->\n\n          </div>\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal>\n  <!-------------------end error modal for invalid file------------------------->\n\n\n  <modal id=\"helpModal\" *ngIf=\"this.questions\">\n      <div class=\"modal help-modal mfp-newspaper\" style=\"background-color: #fff;max-width: 600px;height:350px;top: 20%; left: 25%;\">\n          <!-- <div class=\"comanyinfo-section w-100\"> -->\n            <div class=\"doubling stackable container\"  id=\"container\" style=\"height: 90%;\">\n              <div suiPopup popupText=\"close\" popupPlacement=\"left\" class=\"close pointer color-fff absolute top-right\" style=\"color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;\" (click)=\"closeModal('helpModal'); closeSecondTour();\">&times;</div>\n              <app-help (slideNumber)=\"openHelpPopup($event);\"></app-help>\n            <!-- </div> -->\n          </div>\n\n      </div>\n      <div class=\"modal-background\"></div>\n  </modal>\n\n<!-- <app-upload-excel *ngIf=\"uploadeExcelPopup\" [emailer]=\"allEmailerData\" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->\n"
 
 /***/ }),
 
@@ -14175,6 +14177,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../services/modal-service/modal.service */ "./src/app/shared/services/modal-service/modal.service.ts");
 /* harmony import */ var _angular_material_dialog__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @angular/material/dialog */ "./node_modules/@angular/material/esm5/dialog.es5.js");
 /* harmony import */ var _help_help_component__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../help/help.component */ "./src/app/shared/components/help/help.component.ts");
+/* harmony import */ var _settingform_settingform_component__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../settingform/settingform.component */ "./src/app/shared/components/settingform/settingform.component.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -14184,6 +14187,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 var __metadata = (undefined && undefined.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+
 
 
 
@@ -14305,6 +14309,7 @@ var HeaderComponent = /** @class */ (function () {
     HeaderComponent.prototype.ngOnInit = function () {
         var _this = this;
         this.sampleImg = 'assets/images/helpIcon.png';
+        this.settingIconImg = 'assets/images/gearIcon.png';
         this.AccessReqData = [];
         this.tableData = [];
         this.modalType = '';
@@ -14837,6 +14842,24 @@ var HeaderComponent = /** @class */ (function () {
             console.log('The dialog was closed');
             // this.animal = result;
         });
+    };
+    HeaderComponent.prototype.openSettingPopup = function (popup) {
+        this.settingPopup = popup;
+        this.settingPopup.open();
+    };
+    HeaderComponent.prototype.openEditSettingForm = function () {
+        this.opService.getOldAsmiIntroData();
+        if (this.settingPopup) {
+            this.settingPopup.close();
+        }
+        var dialogRef = this.dialog.open(_settingform_settingform_component__WEBPACK_IMPORTED_MODULE_14__["SettingformComponent"], {
+            width: '600px',
+            disableClose: true,
+            data: {}
+        });
+        // dialogRef.afterClosed().subscribe(result => {
+        //   console.log('openEditSettingForm The dialog was closed',result);
+        // });
     };
     __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])(_mailer_mailer_component__WEBPACK_IMPORTED_MODULE_8__["MailerComponent"]),
@@ -16940,6 +16963,372 @@ var RecommendationComponent = /** @class */ (function () {
 
 /***/ }),
 
+/***/ "./src/app/shared/components/settingform/settingform.component.css":
+/*!*************************************************************************!*\
+  !*** ./src/app/shared/components/settingform/settingform.component.css ***!
+  \*************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = ".settingFormWrapper{\n    position: relative;\n}\n.question{\n    color: #2c6eb4;\n}\n#search-box{\n    width: 100%;border: none !important;\n    height: 15px !important;\n    color: black !important;\n}\n#search-box:focus{\n    color: black !important; border: none !important;\n}\n.settingFormWrapper .mat-form-field{\n    width: 100%;\n}\n.settingFormWrapper .form-group {\n    margin-bottom: 30px;\n}\n"
+
+/***/ }),
+
+/***/ "./src/app/shared/components/settingform/settingform.component.html":
+/*!**************************************************************************!*\
+  !*** ./src/app/shared/components/settingform/settingform.component.html ***!
+  \**************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "  <div *ngIf=\"formLoader\">Loading Please wait...</div>\n  <div mat-dialog-content class=\"settingFormWrapper\" *ngIf=\"formLoader == false\">\n      <div mat-dialog-close class=\"pointer absolute top-right\" style=\"font-size: 26px;top: 3px;right: 10px;text-align: right;\" (click)=\"closeDialog()\">&times;</div>\n      <form style=\"width: 100%; height: 100%;\" [formGroup]=\"settingIntroForm\" (submit)='saveSetting(settingIntroForm.value)'>\n        <div class=\"ui hidden horizontal segments parent-div\" style=\"opacity: 1;display: block;border:none;width: 100%;padding-top: 0px; position: relative;box-shadow: none;\">\n            <!-- 1st question -->\n            <div class=\"row form-group\">\n                <div class=\"row\">\n                  <p class=\"question\">*1) {{questionList[0].question}}</p>\n                </div>\n                <div class=\"row\" *ngIf=\"questionList[0].suggestion != ''\">\n                  <mat-form-field class=\"demo-chip-list\">\n                   <mat-chip-list #chipList aria-label=\"Answer selection\">\n                    <mat-chip\n                      *ngFor=\"let suggestion of answers\"\n                      [selectable]=\"selectable\"\n                      [removable]=\"removable\"\n                      (removed)=\"remove(suggestion,answers)\">\n                      {{suggestion}}\n                      <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\n                    </mat-chip>\n                      <input\n                        placeholder=\"Enter here...\"\n                        #fruitInput autocomplete=\"off\"\n                        formControlName=\"account\"\n                        [formControl]=\"fruitCtrl\"\n                        [matAutocomplete]=\"auto\"\n                        [matChipInputFor]=\"chipList\"\n                        [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                        [matChipInputAddOnBlur]=\"addOnBlur\"\n                        (matChipInputTokenEnd)=\"addItem($event, suggestion)\" required>\n                    </mat-chip-list>\n                    <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event)\">\n                      <mat-option *ngFor=\"let suggestion of questionList[index].suggestion\" [value]=\"suggestion\">\n                        {{suggestion}}\n                      </mat-option>\n                    </mat-autocomplete>\n                  </mat-form-field>\n                </div>\n    \n              <div class=\"row\" *ngIf=\"questionList[0].link != ''\">\n                <mat-form-field class=\"demo-chip-list\">\n                  <mat-chip-list #chipList aria-label=\"Answers selection\">\n                    <mat-chip\n                      *ngFor=\"let search of answers\"\n                      [selectable]=\"selectable\"\n                      [removable]=\"removable\"\n                      (removed)=\"removeF(search)\">\n                      {{search}}\n                      <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\n                    </mat-chip>\n                    <input type=\"text\" id=\"search-boxH\" #query placeholder=\"Search by company\" name=\"query\"\n                      [value]=\"search\"\n                      [taApi]=\"'http'\" autocomplete=\"off\" formControlName=\"account\"\n                      [taQueryParam] =\"'query'\"\n                      ngxTypeahead\n                      [taDebounce]=\"'20'\"\n                      [taUrl]=\"questionList[0].link\"\n                      (taSelected)=\"sendQueryH($event)\" style=\"color: #333;\" [matChipInputFor]=\"chipList\"\n                      [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                      [matChipInputAddOnBlur]=\"addOnBlur\" required\n                      > \n                  </mat-chip-list>\n                </mat-form-field>\n              </div>\n            </div>\n            <!-- 2nd question -->\n            <div class=\"row form-group\">\n                <div class=\"row\">\n                  <p class=\"question\">*2) {{questionList[1].question}} </p>\n                </div>\n                <div class=\"row\">\n                <mat-form-field class=\"demo-chip-list\">\n                  <mat-chip-list #chipList1 >\n                    <mat-chip\n                      *ngFor=\"let suggestion of answers1\"\n                      [selectable]=\"selectable\"\n                      [removable]=\"removable\"\n                      (removed)=\"remove(suggestion)\">\n                      {{suggestion}}\n                      <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\n                    </mat-chip>\n                    <input\n                      placeholder=\"Enter here...\"\n                      #fruitInput1 autocomplete=\"off\"\n                      [formControl]=\"fruitCtrl1\"\n                      formControlName=\"industry\"\n                      [matAutocomplete]=\"auto1\"\n                      [matChipInputFor]=\"chipList1\"\n                      [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                      [matChipInputAddOnBlur]=\"addOnBlur\"\n                      (matChipInputTokenEnd)=\"addItem1($event,type)\" required\n                      >\n                  </mat-chip-list>\n                  <mat-autocomplete #auto1=\"matAutocomplete\" (optionSelected)=\"selected1($event,suggestion)\">\n                    <mat-option *ngFor=\"let suggestion of questionList[1].suggestion\" [value]=\"suggestion\" [disabled]=\"isDisabled\" (click)=\"onClicked(suggestion)\">\n                      {{suggestion}}\n                    </mat-option>\n                  </mat-autocomplete>\n                </mat-form-field>\n        \n              </div>\n            </div>\n            <!-- 3rd question -->\n            <div class=\"row form-group\">\n                <div class=\"row\">\n                  <p class=\"question\">*3) {{questionList[2].question}} </p>\n                </div>\n                <div class=\"row\">\n                <mat-form-field class=\"demo-chip-list\">\n                  <mat-chip-list #chipList2>\n                    <mat-chip\n                      *ngFor=\"let suggestion of answers2\"\n                      [selectable]=\"selectable\"\n                      [removable]=\"removable\"\n                      (removed)=\"remove1(suggestion)\">\n                      {{suggestion}}\n                      <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\n                    </mat-chip>\n                    <input\n                      placeholder=\"Enter here...\"\n                      #fruitInput2 autocomplete=\"off\"\n                      formControlName=\"lob\"\n                      [formControl]=\"fruitCtrl2\"\n                      [matAutocomplete]=\"auto2\"\n                      [matChipInputFor]=\"chipList2\"\n                      [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                      [matChipInputAddOnBlur]=\"addOnBlur\"\n                      (matChipInputTokenEnd)=\"addItem2($event, lob)\" required>\n                  </mat-chip-list>\n                  <mat-autocomplete #auto2=\"matAutocomplete\" (optionSelected)=\"selected2($event)\">\n                    <mat-option *ngFor=\"let suggestion of questionList[2].suggestion\" [value]=\"suggestion\" (click)=\"onClickedLob(suggestion)\">\n                      {{suggestion}}\n                    </mat-option>\n                  </mat-autocomplete>\n                  </mat-form-field>\n                </div>\n            </div>\n            <!-- 4th question -->\n            <div class=\"row form-group\">\n                <div class=\"row\">\n                  <p class=\"question\">*4) {{questionList[3].question}} </p>\n                </div>\n                <div class=\"row\" *ngIf=\"questionList[3].suggestion != ''\">\n                  <mat-form-field class=\"demo-chip-list\">\n                  <mat-chip-list #chipList3>\n                    <mat-chip\n                      *ngFor=\"let suggestion of answers3\"\n                      [selectable]=\"selectable\"\n                      [removable]=\"removable\"\n                      (removed)=\"remove(suggestion,answers3)\">\n                      {{suggestion}}\n                      <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\n                    </mat-chip>\n                    <input\n                      placeholder=\"Enter here...\"\n                      #fruitInput3 autocomplete=\"off\"\n                      formControlName=\"competition\"\n                      [formControl]=\"fruitCtrl3\"\n                      [matAutocomplete]=\"auto3\"\n                      [matChipInputFor]=\"chipList3\"\n                      [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                      [matChipInputAddOnBlur]=\"addOnBlur\"\n                      (matChipInputTokenEnd)=\"addItem3($event, competition)\" required>\n                  </mat-chip-list>\n                  <mat-autocomplete #auto3=\"matAutocomplete\" (optionSelected)=\"selected3($event)\">\n                    <mat-option *ngFor=\"let suggestion of questionList[3].suggestion\" [value]=\"suggestion\">\n                      {{suggestion}}\n                    </mat-option>\n                  </mat-autocomplete>\n                  </mat-form-field>\n          \n                </div>\n                <div *ngIf=\"questionList[3].link != ''\">\n                  <mat-form-field class=\"demo-chip-list\">\n                    <mat-chip-list #chipList3 aria-label=\"Enter here...\">\n                      <mat-chip\n                        *ngFor=\"let search1 of answers3\"\n                        [selectable]=\"selectable\"\n                        [removable]=\"removable\"\n                        (removed)=\"remove3(search1,answers3)\">\n                        {{search1}}\n                        <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\n                      </mat-chip>\n                      <input type=\"text\" id=\"search-box1\" #queryC placeholder=\"Search by company\" name=\"queryC\"\n                      autocomplete=\"off\"\n                        [taApi]=\"'http'\"\n                        formControlName=\"competition\"\n                        [taQueryParam] =\"'query'\"\n                        ngxTypeahead\n                        [taDebounce]=\"'20'\"\n                        [taUrl]=\"questionList[3].link\"\n                        (taSelected)=\"sendQuery1($event)\" [formControl]=\"fruitCtrl3\" style=\"color: #333;\" [matChipInputFor]=\"chipList3\"\n                        [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\"\n                        [matChipInputAddOnBlur]=\"addOnBlur\" required\n                        > \n                    </mat-chip-list>\n                    \n                  </mat-form-field>\n                </div>\n              </div>\n            <!-- 5th question -->\n            <div class=\"row form-group\">\n                <div class=\"row\">\n                  <p class=\"question\">*5) {{questionList[4].question}} </p>\n                </div>\n                <div class=\"row\">\n                  <mat-button-toggle-group #group=\"matButtonToggleGroup\" appearance=\"legacy\" name=\"fontStyle\" aria-label=\"Font Style\" style=\"box-shadow: none;\" formControlName=\"toggleValue\" [value]=\"selectedVal\" (change)=\"onValChange(group.value)\">\n                    <mat-button-toggle value=\"Yes\" style=\"border: 1px solid; margin: 10px;\"> {{questionList[4].suggestion[0]}}</mat-button-toggle>\n                    <mat-button-toggle value=\"No\" style=\"border: 1px solid; margin: 10px;\"> {{questionList[4].suggestion[1]}}</mat-button-toggle>\n                  </mat-button-toggle-group>\n                </div>\n                <div class=\"row\" *ngIf=\"group.value == 'Yes'\">\n                  <mat-form-field class=\"demo-chip-list\">\n                    <label style=\"color: #2c6eb4;font-size:10px\">Mobile No</label>\n                    <input matInput type=\"text\" class=\"validate\" formControlName=\"mobileNo\" maxlength=\"10\" minlength=\"10\" required>\n                      <mat-error *ngIf=\"settingIntroForm.get('mobileNo').touched && settingIntroForm.get('mobileNo').invalid\" class=\"alert alert-danger\" style=\"padding-top: 15px;\">\n                          <mat-error>\n                              Mobile Number invalid!!\n                          </mat-error>\n                      </mat-error>\n                  </mat-form-field>\n                </div>\n            </div>\n          \n            <!-- SUBMIT BUTTON -->\n            <div mat-dialog-actions>\n                <button mat-button mat-flat-button type=\"submit\" >Submit</button>\n                <!-- <button mat-button (click)=\"closeDialog()\" type=\"button\" cdkFocusInitial>Cancel</button> -->\n            </div>\n            \n        </div>\n    </form>\n  </div>\n\n  "
+
+/***/ }),
+
+/***/ "./src/app/shared/components/settingform/settingform.component.ts":
+/*!************************************************************************!*\
+  !*** ./src/app/shared/components/settingform/settingform.component.ts ***!
+  \************************************************************************/
+/*! exports provided: SettingformComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "SettingformComponent", function() { return SettingformComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_material__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/material */ "./node_modules/@angular/material/esm5/material.es5.js");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
+/* harmony import */ var _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/cdk/keycodes */ "./node_modules/@angular/cdk/esm5/keycodes.es5.js");
+/* harmony import */ var _services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (undefined && undefined.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+
+
+
+
+
+var SettingformComponent = /** @class */ (function () {
+    function SettingformComponent(fb, elRef, opService, dialogRef, data) {
+        this.fb = fb;
+        this.elRef = elRef;
+        this.opService = opService;
+        this.dialogRef = dialogRef;
+        this.fruitCtrl = new _angular_forms__WEBPACK_IMPORTED_MODULE_2__["FormControl"]();
+        this.fruitCtrl1 = new _angular_forms__WEBPACK_IMPORTED_MODULE_2__["FormControl"]();
+        this.fruitCtrl2 = new _angular_forms__WEBPACK_IMPORTED_MODULE_2__["FormControl"]();
+        this.fruitCtrl3 = new _angular_forms__WEBPACK_IMPORTED_MODULE_2__["FormControl"]();
+        this.fruitCtrl4 = new _angular_forms__WEBPACK_IMPORTED_MODULE_2__["FormControl"]();
+        this.selectable = true;
+        this.addOnBlur = true;
+        this.account = new _angular_forms__WEBPACK_IMPORTED_MODULE_2__["FormControl"]();
+        this.accounts = [];
+        this.industries = [];
+        this.lobs = [];
+        this.competitions = [];
+        this.removable = true;
+        this.separatorKeysCodes = [_angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_3__["ENTER"], _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_3__["COMMA"]];
+        this.selectedVal = "No";
+        this.questionList = [];
+        this.oldQuestionValue = [];
+        this.formAnswers = [];
+        this.received_ans = [];
+        this.answers = [];
+        this.answers1 = [];
+        this.answers2 = [];
+        this.answers3 = [];
+        this.answers4 = [];
+        this.suggestions = [];
+        this.index = 0;
+        this.i = 0;
+        this.typesOptionsArray = [];
+        this.search = '';
+        this.search1 = '';
+        this.formLoader = true;
+        this.createForm();
+    }
+    SettingformComponent.prototype.ngOnInit = function () {
+        var _this = this;
+        this.opSubscription = this.opService.getAsmiIntroData().subscribe(function (data) {
+            console.log('data============================>', data);
+            _this.response = data;
+            _this.questionList = data.question_ans_asmi_intro;
+            _this.oldQuestionValue = data.old_asmi_intro;
+            //console.log('questionList===>',this.questionList);
+            _this.formLoader = false;
+            if (_this.oldQuestionValue[0].answer.length) {
+                _this.answers = _this.oldQuestionValue[0].answer;
+                _this.settingIntroForm.controls.account.setValue(_this.answers);
+            }
+            if (_this.oldQuestionValue[1].answer.length) {
+                _this.answers1 = _this.oldQuestionValue[1].answer;
+                _this.answers1.map(function (item) {
+                    _this.onClicked(item);
+                });
+                _this.settingIntroForm.controls.industry.setValue(_this.answers1);
+            }
+            if (_this.oldQuestionValue[2].answer.length) {
+                _this.answers2 = _this.oldQuestionValue[2].answer;
+                _this.answers2.map(function (item) {
+                    _this.onClickedLob(item);
+                });
+                _this.settingIntroForm.controls.lob.setValue(_this.answers2);
+            }
+            if (_this.oldQuestionValue[3].answer.length) {
+                _this.answers3 = _this.oldQuestionValue[3].answer;
+                _this.settingIntroForm.controls.competition.setValue(_this.answers3);
+            }
+            if (_this.oldQuestionValue[4].answer.length) {
+                _this.answers4 = _this.oldQuestionValue[4].answer;
+                _this.settingIntroForm.controls.toggleValue.setValue(_this.answers4[0]);
+                _this.settingIntroForm.controls.mobileNo.setValue(_this.answers4[1]);
+                _this.selectedVal = _this.answers4[0];
+            }
+        }, function (err) { return console.error(err); }, function () {
+            console.log('doneeeeeeeeeeeeee');
+        });
+    };
+    SettingformComponent.prototype.createForm = function () {
+        this.settingIntroForm = this.fb.group({
+            account: ['', [_angular_forms__WEBPACK_IMPORTED_MODULE_2__["Validators"].required]],
+            industry: ['', [_angular_forms__WEBPACK_IMPORTED_MODULE_2__["Validators"].required]],
+            lob: ['', [_angular_forms__WEBPACK_IMPORTED_MODULE_2__["Validators"].required]],
+            competition: ['', [_angular_forms__WEBPACK_IMPORTED_MODULE_2__["Validators"].required]],
+            needUpdate: '',
+            toggleValue: '',
+            mobileNo: ['', [_angular_forms__WEBPACK_IMPORTED_MODULE_2__["Validators"].required]]
+        });
+    };
+    SettingformComponent.prototype.sendQueryH = function (query) {
+        console.log('query===>', query);
+        this.qry = query;
+        this.answers.push(query);
+        console.log("query answer ary", this.answers);
+        this.settingIntroForm.controls.account.setValue(this.answers);
+        this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+    };
+    SettingformComponent.prototype.sendQuery1 = function (queryC) {
+        console.log('query===>', queryC);
+        this.answers3.push(queryC);
+        console.log("query answer ary", this.answers3);
+        this.settingIntroForm.controls.competition.setValue(this.answers3);
+        this.elRef.nativeElement.querySelector('#search-box1').value = "";
+    };
+    SettingformComponent.prototype.removeF = function (item, type) {
+        var index = this.answers.indexOf(item);
+        if (index >= 0) {
+            this.answers.splice(index, 1);
+        }
+    };
+    SettingformComponent.prototype.remove = function (item, type) {
+        var index = this.answers1.indexOf(item);
+        this.typesOptionsArray = this.questionList[1].suggestion;
+        if (index >= 0) {
+            this.answers1.splice(index, 1);
+            for (var i = this.typesOptionsArray.length; i > index; i--) {
+                this.typesOptionsArray[i] = this.typesOptionsArray[i - 1];
+            }
+            this.typesOptionsArray[index] = item;
+        }
+    };
+    SettingformComponent.prototype.remove1 = function (item, type) {
+        var index = this.answers2.indexOf(item);
+        this.typesOptionsArray = this.questionList[2].suggestion;
+        if (index >= 0) {
+            this.answers2.splice(index, 1);
+            for (var i = this.typesOptionsArray.length; i > index; i--) {
+                this.typesOptionsArray[i] = this.typesOptionsArray[i - 1];
+            }
+            this.typesOptionsArray[index] = item;
+        }
+    };
+    SettingformComponent.prototype.remove3 = function (item, type) {
+        var index = this.answers3.indexOf(item);
+        if (index >= 0) {
+            this.answers3.splice(index, 1);
+        }
+    };
+    SettingformComponent.prototype.selected = function (event) {
+        this.answers.push(event.option.viewValue);
+        console.log("answres", this.answers);
+        if (this.index == 0) {
+            this.fruitInput.nativeElement.value = '';
+            this.fruitCtrl.setValue(null);
+            this.fruitInput.nativeElement.blur();
+        }
+    };
+    SettingformComponent.prototype.selected1 = function (event, suggestion) {
+        this.answers1.push(event.option.viewValue);
+        this.fruitInput1.nativeElement.value = '';
+        this.fruitCtrl1.setValue(null);
+        this.fruitInput1.nativeElement.blur();
+    };
+    SettingformComponent.prototype.selected2 = function (event) {
+        this.answers2.push(event.option.viewValue);
+        console.log("newselected2", this.answers2);
+        this.fruitInput2.nativeElement.value = '';
+        this.fruitCtrl2.setValue(null);
+        this.fruitInput2.nativeElement.blur();
+    };
+    SettingformComponent.prototype.selected3 = function (event) {
+        this.answers3.push(event.option.viewValue);
+        console.log("newselected3", this.answers3);
+        this.fruitInput3.nativeElement.value = '';
+        this.fruitCtrl3.setValue(null);
+        this.fruitInput3.nativeElement.blur();
+    };
+    SettingformComponent.prototype.onClicked = function (suggestion) {
+        this.temp = this.questionList[1].suggestion;
+        var index = this.temp.indexOf(suggestion);
+        var element = this.temp[index];
+        if (index >= 0) {
+            this.temp.splice(index, 1);
+        }
+    };
+    SettingformComponent.prototype.onClickedLob = function (suggestion) {
+        this.temp = this.questionList[2].suggestion;
+        var index = this.temp.indexOf(suggestion);
+        var element = this.temp[index];
+        if (index >= 0) {
+            this.temp.splice(index, 1);
+        }
+    };
+    SettingformComponent.prototype.addItem2 = function (event, type) {
+        var input = event.input;
+        var value = event.value;
+        if (this.index == 2) {
+            if ((value || '').trim()) {
+                this.answers2.push(value.trim());
+                console.log("answer2 value", this.answers2);
+            }
+            // Reset the input value
+            if (input) {
+                input.value = '';
+            }
+            this.fruitCtrl2.setValue(null);
+            this.settingIntroForm.controls.lob.setValue(this.answers2);
+        }
+    };
+    SettingformComponent.prototype.addItem1 = function (event, type) {
+        var input = event.input;
+        var value = event.value;
+        if ((value || '').trim()) {
+            this.answers1.push(value.trim());
+            console.log("answer1 value", this.answers1);
+            // this.fruitInput1.nativeElement.hidden = true;
+        }
+        // Reset the input value
+        if (input) {
+            input.value = '';
+        }
+        this.settingIntroForm.controls.industry.setValue(this.answers1);
+    };
+    SettingformComponent.prototype.onValChange = function (val) {
+        this.settingIntroForm.controls['toggleValue'].setValue(val);
+        this.selectedVal = val;
+    };
+    SettingformComponent.prototype.saveSetting = function (post) {
+        var formData = this.settingIntroForm.value;
+        console.log('value--------------------->', formData);
+        if (formData.toggleValue == 'No') {
+            formData.mobileNo = '';
+        }
+        this.received_ans = [
+            { answer: formData.account, question: this.questionList[0].question },
+            { answer: formData.industry, question: this.questionList[1].question },
+            { answer: formData.lob, question: this.questionList[2].question },
+            { answer: formData.competition, question: this.questionList[3].question },
+            { answer: [formData.toggleValue, formData.mobileNo], question: this.questionList[4].question },
+        ];
+        var updateData = {
+            "received_ans": this.received_ans
+        };
+        console.log('Submited DATA =========>', updateData);
+        this.opService.sendData(updateData);
+        this.dialogRef.close();
+    };
+    SettingformComponent.prototype.closeDialog = function () {
+        this.dialogRef.close();
+    };
+    SettingformComponent.prototype.ngOnDestroy = function () {
+        this.opSubscription.unsubscribe();
+    };
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('accountList'),
+        __metadata("design:type", _angular_material__WEBPACK_IMPORTED_MODULE_1__["MatChipList"])
+    ], SettingformComponent.prototype, "accountList", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('fruitInput'),
+        __metadata("design:type", _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"])
+    ], SettingformComponent.prototype, "fruitInput", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('fruitInput1'),
+        __metadata("design:type", _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"])
+    ], SettingformComponent.prototype, "fruitInput1", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('fruitInput2'),
+        __metadata("design:type", _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"])
+    ], SettingformComponent.prototype, "fruitInput2", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('fruitInput3'),
+        __metadata("design:type", _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"])
+    ], SettingformComponent.prototype, "fruitInput3", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('fruitInput4'),
+        __metadata("design:type", _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"])
+    ], SettingformComponent.prototype, "fruitInput4", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('fruitInput5'),
+        __metadata("design:type", _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"])
+    ], SettingformComponent.prototype, "fruitInput5", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('auto1'),
+        __metadata("design:type", _angular_material__WEBPACK_IMPORTED_MODULE_1__["MatAutocomplete"])
+    ], SettingformComponent.prototype, "matAutocomplete", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('auto2'),
+        __metadata("design:type", _angular_material__WEBPACK_IMPORTED_MODULE_1__["MatAutocomplete"])
+    ], SettingformComponent.prototype, "matAutocomplete2", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('auto3'),
+        __metadata("design:type", _angular_material__WEBPACK_IMPORTED_MODULE_1__["MatAutocomplete"])
+    ], SettingformComponent.prototype, "matAutocomplete3", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('query'),
+        __metadata("design:type", Object)
+    ], SettingformComponent.prototype, "queryInput", void 0);
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ViewChild"])('queryC'),
+        __metadata("design:type", Object)
+    ], SettingformComponent.prototype, "queryInput1", void 0);
+    SettingformComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-settingform',
+            template: __webpack_require__(/*! ./settingform.component.html */ "./src/app/shared/components/settingform/settingform.component.html"),
+            styles: [__webpack_require__(/*! ./settingform.component.css */ "./src/app/shared/components/settingform/settingform.component.css")]
+        }),
+        __param(4, Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Inject"])(_angular_material__WEBPACK_IMPORTED_MODULE_1__["MAT_DIALOG_DATA"])),
+        __metadata("design:paramtypes", [_angular_forms__WEBPACK_IMPORTED_MODULE_2__["FormBuilder"],
+            _angular_core__WEBPACK_IMPORTED_MODULE_0__["ElementRef"],
+            _services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_4__["OpportunitiesService"],
+            _angular_material__WEBPACK_IMPORTED_MODULE_1__["MatDialogRef"], Object])
+    ], SettingformComponent);
+    return SettingformComponent;
+}());
+
+
+
+/***/ }),
+
 /***/ "./src/app/shared/components/upload-excel/upload-excel.component.css":
 /*!***************************************************************************!*\
   !*** ./src/app/shared/components/upload-excel/upload-excel.component.css ***!
@@ -17800,6 +18189,14 @@ var OpportunitiesService = /** @class */ (function () {
     OpportunitiesService.prototype.sendData = function (data) {
         this.socket.emit("asmi_intro_data", data);
     };
+    OpportunitiesService.prototype.getAsmiIntroData = function () {
+        return this.socket.fromEvent("asmi_intro_user_form").pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    OpportunitiesService.prototype.getOldAsmiIntroData = function () {
+        var data = {};
+        data.update_intro_data_flag = true;
+        this.socket.emit("update_asmi_intro_data", data);
+    };
     OpportunitiesService = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Injectable"])({
             providedIn: 'root'
@@ -17914,6 +18311,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_help_help_component__WEBPACK_IMPORTED_MODULE_36__ = __webpack_require__(/*! ./components/help/help.component */ "./src/app/shared/components/help/help.component.ts");
 /* harmony import */ var _angular_material_icon__WEBPACK_IMPORTED_MODULE_37__ = __webpack_require__(/*! @angular/material/icon */ "./node_modules/@angular/material/esm5/icon.es5.js");
 /* harmony import */ var _angular_material_button_toggle__WEBPACK_IMPORTED_MODULE_38__ = __webpack_require__(/*! @angular/material/button-toggle */ "./node_modules/@angular/material/esm5/button-toggle.es5.js");
+/* harmony import */ var _components_settingform_settingform_component__WEBPACK_IMPORTED_MODULE_39__ = __webpack_require__(/*! ./components/settingform/settingform.component */ "./src/app/shared/components/settingform/settingform.component.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -17960,6 +18358,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 
+
 var SharedModule = /** @class */ (function () {
     function SharedModule() {
     }
@@ -17988,9 +18387,9 @@ var SharedModule = /** @class */ (function () {
                 _angular_material_button_toggle__WEBPACK_IMPORTED_MODULE_38__["MatButtonToggleModule"],
                 _angular_material__WEBPACK_IMPORTED_MODULE_29__["MatAutocompleteModule"]
             ],
-            declarations: [_components_header_header_component__WEBPACK_IMPORTED_MODULE_2__["HeaderComponent"], _components_opportunities_opportunities_component__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesComponent"], _company_details_components_weekly_chart_weekly_chart_component__WEBPACK_IMPORTED_MODULE_4__["WeeklyChartComponent"], _components_news_news_component__WEBPACK_IMPORTED_MODULE_5__["NewsComponent"], _components_map_map_component__WEBPACK_IMPORTED_MODULE_8__["MapComponent"], _pipes_removenderscore_pipe__WEBPACK_IMPORTED_MODULE_9__["RemoveUnderscorePipe"], _components_mailer_mailer_component__WEBPACK_IMPORTED_MODULE_10__["MailerComponent"], _components_recommendation_recommendation_component__WEBPACK_IMPORTED_MODULE_12__["RecommendationComponent"], _home_components_account_name_account_name_component__WEBPACK_IMPORTED_MODULE_23__["AccountNameComponent"], _components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"], _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__["PdfViewerComponent"], _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__["IctComponent"], _propensity_components_propensity_chart_propensity_chart_component__WEBPACK_IMPORTED_MODULE_24__["PropensityChartComponent"], _components_notfound_notfound_component__WEBPACK_IMPORTED_MODULE_25__["NotfoundComponent"], _company_details_components_swotanalysi_swotanalysi_component__WEBPACK_IMPORTED_MODULE_26__["SWOTAnalysiComponent"], _company_details_components_overview_overview_component__WEBPACK_IMPORTED_MODULE_27__["OverviewComponent"], _components_upload_excel_upload_excel_component__WEBPACK_IMPORTED_MODULE_28__["UploadExcelComponent"], _components_modal_modal_component__WEBPACK_IMPORTED_MODULE_30__["ModalComponent"], _propensity_components_product_content_product_content_component__WEBPACK_IMPORTED_MODULE_34__["ProductContentComponent"], _components_help_help_component__WEBPACK_IMPORTED_MODULE_36__["HelpComponent"]],
-            exports: [_components_header_header_component__WEBPACK_IMPORTED_MODULE_2__["HeaderComponent"], _components_opportunities_opportunities_component__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesComponent"], _company_details_components_weekly_chart_weekly_chart_component__WEBPACK_IMPORTED_MODULE_4__["WeeklyChartComponent"], _components_news_news_component__WEBPACK_IMPORTED_MODULE_5__["NewsComponent"], _components_map_map_component__WEBPACK_IMPORTED_MODULE_8__["MapComponent"], _pipes_removenderscore_pipe__WEBPACK_IMPORTED_MODULE_9__["RemoveUnderscorePipe"], _components_recommendation_recommendation_component__WEBPACK_IMPORTED_MODULE_12__["RecommendationComponent"], _components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"], _home_components_account_name_account_name_component__WEBPACK_IMPORTED_MODULE_23__["AccountNameComponent"], _components_mailer_mailer_component__WEBPACK_IMPORTED_MODULE_10__["MailerComponent"], _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__["PdfViewerComponent"], _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__["IctComponent"], _propensity_components_propensity_chart_propensity_chart_component__WEBPACK_IMPORTED_MODULE_24__["PropensityChartComponent"], _company_details_components_swotanalysi_swotanalysi_component__WEBPACK_IMPORTED_MODULE_26__["SWOTAnalysiComponent"], _company_details_components_overview_overview_component__WEBPACK_IMPORTED_MODULE_27__["OverviewComponent"], _components_upload_excel_upload_excel_component__WEBPACK_IMPORTED_MODULE_28__["UploadExcelComponent"], _angular_material_chips__WEBPACK_IMPORTED_MODULE_14__["MatChipsModule"], _components_modal_modal_component__WEBPACK_IMPORTED_MODULE_30__["ModalComponent"], _propensity_components_product_content_product_content_component__WEBPACK_IMPORTED_MODULE_34__["ProductContentComponent"], _components_help_help_component__WEBPACK_IMPORTED_MODULE_36__["HelpComponent"]],
-            entryComponents: [_components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"], _components_help_help_component__WEBPACK_IMPORTED_MODULE_36__["HelpComponent"]],
+            declarations: [_components_header_header_component__WEBPACK_IMPORTED_MODULE_2__["HeaderComponent"], _components_opportunities_opportunities_component__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesComponent"], _company_details_components_weekly_chart_weekly_chart_component__WEBPACK_IMPORTED_MODULE_4__["WeeklyChartComponent"], _components_news_news_component__WEBPACK_IMPORTED_MODULE_5__["NewsComponent"], _components_map_map_component__WEBPACK_IMPORTED_MODULE_8__["MapComponent"], _pipes_removenderscore_pipe__WEBPACK_IMPORTED_MODULE_9__["RemoveUnderscorePipe"], _components_mailer_mailer_component__WEBPACK_IMPORTED_MODULE_10__["MailerComponent"], _components_recommendation_recommendation_component__WEBPACK_IMPORTED_MODULE_12__["RecommendationComponent"], _home_components_account_name_account_name_component__WEBPACK_IMPORTED_MODULE_23__["AccountNameComponent"], _components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"], _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__["PdfViewerComponent"], _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__["IctComponent"], _propensity_components_propensity_chart_propensity_chart_component__WEBPACK_IMPORTED_MODULE_24__["PropensityChartComponent"], _components_notfound_notfound_component__WEBPACK_IMPORTED_MODULE_25__["NotfoundComponent"], _company_details_components_swotanalysi_swotanalysi_component__WEBPACK_IMPORTED_MODULE_26__["SWOTAnalysiComponent"], _company_details_components_overview_overview_component__WEBPACK_IMPORTED_MODULE_27__["OverviewComponent"], _components_upload_excel_upload_excel_component__WEBPACK_IMPORTED_MODULE_28__["UploadExcelComponent"], _components_modal_modal_component__WEBPACK_IMPORTED_MODULE_30__["ModalComponent"], _propensity_components_product_content_product_content_component__WEBPACK_IMPORTED_MODULE_34__["ProductContentComponent"], _components_help_help_component__WEBPACK_IMPORTED_MODULE_36__["HelpComponent"], _components_settingform_settingform_component__WEBPACK_IMPORTED_MODULE_39__["SettingformComponent"]],
+            exports: [_components_header_header_component__WEBPACK_IMPORTED_MODULE_2__["HeaderComponent"], _components_opportunities_opportunities_component__WEBPACK_IMPORTED_MODULE_3__["OpportunitiesComponent"], _company_details_components_weekly_chart_weekly_chart_component__WEBPACK_IMPORTED_MODULE_4__["WeeklyChartComponent"], _components_news_news_component__WEBPACK_IMPORTED_MODULE_5__["NewsComponent"], _components_map_map_component__WEBPACK_IMPORTED_MODULE_8__["MapComponent"], _pipes_removenderscore_pipe__WEBPACK_IMPORTED_MODULE_9__["RemoveUnderscorePipe"], _components_recommendation_recommendation_component__WEBPACK_IMPORTED_MODULE_12__["RecommendationComponent"], _components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"], _home_components_account_name_account_name_component__WEBPACK_IMPORTED_MODULE_23__["AccountNameComponent"], _components_mailer_mailer_component__WEBPACK_IMPORTED_MODULE_10__["MailerComponent"], _components_pdfviewer_pdf_viewer_component__WEBPACK_IMPORTED_MODULE_19__["PdfViewerComponent"], _company_details_components_ict_ict_component__WEBPACK_IMPORTED_MODULE_21__["IctComponent"], _propensity_components_propensity_chart_propensity_chart_component__WEBPACK_IMPORTED_MODULE_24__["PropensityChartComponent"], _company_details_components_swotanalysi_swotanalysi_component__WEBPACK_IMPORTED_MODULE_26__["SWOTAnalysiComponent"], _company_details_components_overview_overview_component__WEBPACK_IMPORTED_MODULE_27__["OverviewComponent"], _components_upload_excel_upload_excel_component__WEBPACK_IMPORTED_MODULE_28__["UploadExcelComponent"], _angular_material_chips__WEBPACK_IMPORTED_MODULE_14__["MatChipsModule"], _components_modal_modal_component__WEBPACK_IMPORTED_MODULE_30__["ModalComponent"], _propensity_components_product_content_product_content_component__WEBPACK_IMPORTED_MODULE_34__["ProductContentComponent"], _components_help_help_component__WEBPACK_IMPORTED_MODULE_36__["HelpComponent"], _components_settingform_settingform_component__WEBPACK_IMPORTED_MODULE_39__["SettingformComponent"]],
+            entryComponents: [_components_modal_popup_modal_popup_component__WEBPACK_IMPORTED_MODULE_11__["ModalPopupComponent"], _components_help_help_component__WEBPACK_IMPORTED_MODULE_36__["HelpComponent"], _components_settingform_settingform_component__WEBPACK_IMPORTED_MODULE_39__["SettingformComponent"]],
             providers: [
                 _services_modal_service_modal_service__WEBPACK_IMPORTED_MODULE_31__["ModalService"]
             ],

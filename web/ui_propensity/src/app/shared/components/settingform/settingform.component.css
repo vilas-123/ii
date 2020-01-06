@@ -1,0 +1,23 @@
+.settingFormWrapper{
+    position: relative;
+}
+.question{
+    color: #2c6eb4;
+}
+
+#search-box{
+    width: 100%;border: none !important;
+    height: 15px !important;
+    color: black !important;
+}
+#search-box:focus{
+    color: black !important; border: none !important;
+}
+
+.settingFormWrapper .mat-form-field{
+    width: 100%;
+}
+
+.settingFormWrapper .form-group {
+    margin-bottom: 30px;
+}

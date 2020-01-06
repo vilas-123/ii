@@ -15,3 +15,6 @@
 .addpadd{
     padding-top: 17px;
 }
+::ng-deep #data-step2 .introjs-donebutton{
+    display: none !important;
+  }

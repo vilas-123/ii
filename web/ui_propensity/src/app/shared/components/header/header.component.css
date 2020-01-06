@@ -199,3 +199,59 @@ modal .modal .modal-body {
 .modal-success .content{
   margin-top: 20px;
 }
+
+/* .help-modal{
+  animation-name: spin;
+  animation-duration: 500ms;
+  animation-iteration-count: 1;
+  animation-timing-function: linear;
+}
+
+@keyframes spin {
+    from {
+        opacity: 0;
+        transform:rotate(0deg);
+    }
+    to {
+        opacity: 1;
+        transform:rotate(150deg);
+    }
+} */
+
+.mfp-newspaper {
+  .mfp-with-anim {
+    opacity: 0;
+    -webkit-transition: all 0.2s ease-in-out;
+    transition: all 0.5s;
+    transform: scale(0) rotate(500deg);
+  }
+
+  &.mfp-bg {
+    opacity: 0;
+	  transition: all 0.5s;
+  }
+
+  &.mfp-ready {
+    .mfp-with-anim {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+    &.mfp-bg {
+      opacity: 0.8;
+    }
+  }
+
+  &.mfp-removing {
+    .mfp-with-anim {
+      transform: scale(0) rotate(500deg);
+      opacity: 0;
+    }
+    &.mfp-bg {
+      opacity: 0;
+    }
+  }
+}
+
+.helpIcon:hover{
+  cursor: pointer;
+}

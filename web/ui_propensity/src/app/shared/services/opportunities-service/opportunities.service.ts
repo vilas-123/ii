@@ -136,4 +136,18 @@ export class OpportunitiesService {
              .fromEvent("campaign_history_data_to_ui")
              .pipe(map( data => { return data; } ));
        }
+
+      sendData(data: any){
+        this.socket.emit("asmi_intro_data", data);
+      } 
+
+      getAsmiIntroData(){
+        return this.socket.fromEvent("asmi_intro_user_form").pipe(map( data => { return data; } ));
+        
+      }
+      getOldAsmiIntroData(){
+        var data:any = {};
+        data.update_intro_data_flag = true;
+        this.socket.emit("update_asmi_intro_data",  data );
+      }
 }

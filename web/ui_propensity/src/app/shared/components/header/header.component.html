@@ -2,7 +2,7 @@
     <div class="ui container" id="container">
       <div id="custom-padd">
           <div class="custom-menu-style w-100 text-center">
-            <div class="pull-left logo-custom pointer" (click)="goToHome()">
+            <div class="pull-left logo-custom pointer" (click)="goToHome()" >
               <img [src]="logo_path">
             </div>
 
@@ -11,9 +11,11 @@
                 <div class="custom-search-box d-inline-block">
 
             <!-- /////////// -->
-              <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}">
+              <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}" data-step="1"
+              data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
+                choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>" data-position='right' >
                 <input type="text" id="search-box" #query placeholder="Search by company"
-                [value]="search"
+                [value]="search" autocomplete="off"
                 [(ngModel)]="search"
                 ngxTypeahead
                 [taUrl]="url"
@@ -23,6 +25,10 @@
                 (taSelected)="sendQuery($event)">
                 <i class="search icon menu-search-icon"></i>
                 <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
+
+
+
+
               </div>
             </div>
             <div class="pull-right user-detail">
@@ -35,7 +41,7 @@
                     Access Requests
                     <a class="ui red circular label customlablecircle" *ngIf="requestedCount">{{requestedCount}}</a>
                 </button>
-
+                
                 <ng-template let-popup #AccessReq>
                     <div class="content fixht" *ngIf="AccessReqData.length > 0" style="margin-top: 30px;">
                         <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
@@ -247,6 +253,29 @@
 
               <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">Top Account<br> View</a>
 
+              <a class="relative helpIcon"
+                  style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px;" 
+                   (click)="openHelpTour($event)" [hidden]="hide" 
+                 >
+                 <img [src]="sampleImg" >
+            </a>
+            <!-- ADDED BY SUNITA 2-1-2020 START -->
+            <a class="relative" style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px; cursor: pointer; height: 42px;" (click)="openSettingPopup(popup)" suiPopup #popup="suiPopup" [popupTemplate]="settingTemplate" popupTrigger="manual" popupPlacement="bottom right" >
+                 <img [src]="settingIconImg" width="32" height="32">                 
+            </a>
+            <ng-template let-popup #settingTemplate>
+              <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+              <div class="content">
+                <div class="item">
+                  <div style="margin:10px; width: 150px;">
+                    <p>ASMI Intro Guide</p>
+                    <p><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">EDIT</a></p>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+            <!-- ADDED BY SUNITA 2-1-2020 END -->
+            
               <!-- <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
                 Account Enrichment
               </a>
@@ -331,5 +360,19 @@
       <div class="modal-background"></div>
   </modal>
   <!-------------------end error modal for invalid file------------------------->
+
+
+  <modal id="helpModal" *ngIf="this.questions">
+      <div class="modal help-modal mfp-newspaper" style="background-color: #fff;max-width: 600px;height:350px;top: 20%; left: 25%;">
+          <!-- <div class="comanyinfo-section w-100"> -->
+            <div class="doubling stackable container"  id="container" style="height: 90%;">
+              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;" (click)="closeModal('helpModal'); closeSecondTour();">&times;</div>
+              <app-help (slideNumber)="openHelpPopup($event);"></app-help>
+            <!-- </div> -->
+          </div>
+
+      </div>
+      <div class="modal-background"></div>
+  </modal>
 
 <!-- <app-upload-excel *ngIf="uploadeExcelPopup" [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->

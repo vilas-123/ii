@@ -8,8 +8,7 @@ import { NgForm } from '@angular/forms';
 import { CompanyDetailsService } from 'src/app/company-details/services/company-details.service';
 import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
-
-
+import * as introJs from 'intro.js/intro.js';
 @Component({
   selector: 'app-product-propensity-grid',
   templateUrl: './product-propensity-grid.component.html',
@@ -168,6 +167,7 @@ export class ProductPropensityGridComponent implements OnInit {
   showLocationData:boolean = false;
   following = false;
   followLabel = "Following";
+  CommonServiceService: boolean;
 
   constructor(
     private scrollService: ScrollToService,
@@ -178,16 +178,19 @@ export class ProductPropensityGridComponent implements OnInit {
     private recommendationService: RecommendationService,
     private opService: OpportunitiesService,
     private router: Router,
-  ) { }
+  ) {}
 
   ngOnInit() {
     console.log("in propensity grid");
+    let x= this.common.getHiddenValue();
+    if( x == false){
+     this.common.intro.exit();}
+    this.CommonServiceService=false;
     let localData = <any>{};
     this.allNewsData = {};
     this.productData = {};
     localData = this.common.getLocalData(0);
     this.userType = localData.usertype;
-
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
         let data = {};
@@ -477,9 +480,12 @@ export class ProductPropensityGridComponent implements OnInit {
           });
 
         //get chart data
+
+
         this.charReq = this.opSubscription = this.propensityService.getChartData().subscribe(
           (data: any) => {
             let msg;
+
             msg = Object.assign({}, data);
             this.commonLoader = false;
             this.chartDataLoaded = true;
@@ -670,12 +676,57 @@ export class ProductPropensityGridComponent implements OnInit {
       } else {
         this.currentId = localStorage.getItem('account_id');
       }
+
     })
+
+  //   introJs().setOptions({
+  //   showBullets:false,
+  //   doneLabel:'Done',
+  //   showStepNumbers:false,
+  //   position:'bottom',
+  // });
+  // introJs().start().goToStep(3);
+    setTimeout(()=>{
+    if(localStorage.getItem('showHelpTour') == 'true'){
+      const showM = this.common.getHiddenValue();
+      console.log("showval",showM);
+      if(showM == true)
+
+        {
+          this.common.intro.setOptions({
+            doneLabel:'Done'
+          });
+          this.common.intro.start().goToStep(2);}
+        else{
+          this.common.intro.exit();
+        }
+    }
+
+  }, 6000)
+
+
+    // if (this.router.url === '/company-info/0012000000BSqMpAAL'){
+    //   introJs.start();
+    // }
+    // introJs().setOptions({
+    //   showBullets:false,
+    //   doneLabel:'Done',
+    //   showStepNumbers:false,
+    //   position:'bottom',
+    // });
+    // introJs().start().nextStep();
+
+
   }
 
   ngDoCheck(): void{
     // show  feedback popup
-    if ((this.chartDataLoaded) && (this.ictDataLoaded) && (this.headerDataLoaded) && (this.cnt == 0)) {
+    if ((localStorage.getItem('showHelpTour') == 'true')){
+      this.clearTime = setTimeout(() => {
+        this.feedbackPopup = false;
+      }, 120000);
+    }
+    else if ((this.chartDataLoaded) && (this.ictDataLoaded) && (this.headerDataLoaded) && (this.cnt == 0)) {
       clearTimeout(this.clearTime);
       this.clearTime = setTimeout(() => {
         this.feedbackPopup = true;
@@ -683,6 +734,7 @@ export class ProductPropensityGridComponent implements OnInit {
         this.showFromMsg = false;
       }, 120000);
       this.cnt++;
+
     }
   }
 
@@ -773,6 +825,7 @@ export class ProductPropensityGridComponent implements OnInit {
       this.feedbackPopup = false;
     }, 3000);
   }
+
 
 
 

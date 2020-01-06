@@ -147,7 +147,7 @@ class CampaignBuilder(object):
                     "deals_info":1,
                     "sfdc_product_names":{"$ifNull":["$related_score_sheet.v.sfdc_product_names",[]]},
                     "past_success_in_the_product?":{"$cond":{'if':{"$gte": [{"$size":{"$ifNull":["$deals_info.closed_won",[]]}}, 1]}, 'then':"yes", "else": "no"}},
-                    "related_opportunity_in_the_pipeline?":{"$cond":{"if":{"$gte": [{"$size":{"$ifNull":["$opportunities_in_pipelines",[]]}}, 1]}, "then":"yes", "else": "no"}},
+                    "related_opportunity_in_the_pipeline?":{"$cond":{"if":{"$gte": [{"$size":{"$ifNull":["$deals_info.opportunities_in_pipelines",[]]}}, 1]}, "then":"yes", "else": "no"}},
                     }}]))
 
             for each in fitment_data:

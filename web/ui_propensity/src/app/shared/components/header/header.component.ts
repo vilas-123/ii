@@ -1,4 +1,4 @@
-import { Component, OnInit,SimpleChanges } from '@angular/core';
+import { Component, OnInit,SimpleChanges, Inject } from '@angular/core';
 import { Router, ActivatedRoute ,NavigationEnd ,UrlTree , UrlSegmentGroup,UrlSegment,PRIMARY_OUTLET} from '@angular/router';
 import { HeaderService } from '../../services/header-service/header.service'
 import { CommonServiceService } from '../../services/common/common-service.service';
@@ -11,7 +11,7 @@ import { OnDestroy } from '@angular/core';
 import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 
 import { ConfirmModal } from '../modal-popup/modal-popup.component';
-import { ViewChild } from '@angular/core';
+import { ViewChild, ElementRef } from '@angular/core';
 import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 import { MailerComponent } from '../mailer/mailer.component';
 import { AfterViewInit } from '@angular/core';
@@ -19,6 +19,10 @@ import { RecommendationService } from '../../services/recommendation/recommendat
 import { MarketingViewComponent } from '../../../marketing-view/components/marketing-view/marketing-view.component';
 import { MarketingService } from '../../../marketing-view/services/marketingService/marketing.service';
 import { ModalService } from '../../services/modal-service/modal.service';
+import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+import { HelpComponent } from '../help/help.component';
+import * as introJs from 'intro.js/intro.js';
+import {SettingformComponent} from '../settingform/settingform.component';
 
 declare function require(path: string);
 @Component({
@@ -58,6 +62,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // public url = 'http://35.230.19.148:7054/autocomplete';
   // public url = 'http://192.168.1.186:7054/autocomplete';
   public url = 'https://asmiuat.com/autocomplete';
+  //public url = 'http://192.168.1.195:7054/autocomplete';
   // public url = 'http://115.110.89.110:7054/autocomplete';
   public search = '';
   public size:ModalSize = ModalSize.Normal;
@@ -93,7 +98,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com'];
 
   showTopAccounts = false;
-
+  hidden: boolean;
+  hide = '';
   showLearningDashboard = false;
   campaignsMenu = [];
   historyData = [{'name' : 'aaaa aaaa', 'tactic': 'Insights', 'created_date': '02/04/2019', 'download': 'sssssss', 'tracking_status': 'Track'}]
@@ -103,16 +109,27 @@ export class HeaderComponent implements OnInit, OnDestroy{
   deleteCampaignId = "";
   listPopup: IPopup;
   menuListPopup:IPopup;
-
+  sPopup: IPopup;
+  questions = <any>[];
   disableHeader = false;
   modalType = '';
   modalMsg = '';
+  settingPopup:IPopup;
+
+  @ViewChild('samplePopup') samplePopup: ElementRef;
+  @ViewChild('query') queryInput: ElementRef;
+  CommonServiceService: boolean;
+  feedbackPopup: boolean;
+  helpInfo: any;
+  sampleImg: string;
+  settingIconImg: string;
+  hideVal: boolean;
 
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
     private headerService : HeaderService,
-    private common : CommonServiceService,
+    public common : CommonServiceService,
     private opService : OpportunitiesService,
     private route: ActivatedRoute,
     public modalService:SuiModalService,
@@ -120,10 +137,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private globalConfig:SuiPopupConfig,
     private marketingService: MarketingService,
     public customModalService:ModalService,
+    public dialog: MatDialog
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
       this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
+      // this.common.tourHeaderWindow = true;
     }
 
     ngOnDestroy(): void {
@@ -140,13 +159,34 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
 
+    openHelpPopup(e){
+      this.closeModal('helpModal');
+      setTimeout(()=>{ // this will make the execution after the above boolean has changed
+        // this.queryInput.nativeElement.focus();
+      },0);
+      // this.samplePopup.nativeElement.open();
+      // this.sPopup = this.samplePopup.nativeElement;
+      // this.sPopup.open();
+      // console.log("jkkkkkkkkkkkkkkkkkkkkkk", this.samplePopup.nativeElement)
+    }
 
 
   ngOnInit() {
+    this.sampleImg = 'assets/images/helpIcon.png';
+    this.settingIconImg = 'assets/images/gearIcon.png';
     this.AccessReqData = [];
     this.tableData = [];
     this.modalType = '';
     this.modalMsg = '';
+    this.hideVal = this.common.getHideHelpIconValue();
+    console.log('hederflag',this.hideVal)
+    if (this.hideVal == true ){
+      this.hide= 'hidden';
+    }
+    else if (this.hideVal == false || (this.questions == []) ){
+      this.hide = '';
+    }
+    
     this.AccessReqInterval = setInterval(() => {
       this.AccessReqData = this.common.getAccesReqData();
       if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
@@ -158,7 +198,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
         }
       };
     }, 500);
-
+    // let hiddenVal =this.common.getHiddenValue();
+    // this.hidden = hiddenVal;
+    // console.log("hide",this.hidden);
     // console.log("dsgf sdfg ksdjhfksjd skdfhsdjf");
 
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
@@ -262,14 +304,69 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.getUploadExcelCall();
   }
 
+  ngAfterViewInit(){
+    
+    setTimeout(() => {
+      // this.openDialog();
+      this.common.headerStyle = true;
+      
+      //this.questions.question = ''
+      console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
+      localStorage.setItem('showHelpTour', 'true');
+      
+      // this.opSubscription = this.opService.getInit().subscribe(
+      //   (msg: any)  => {
+      //      console.log('homecall',msg);
+      //     console.log('questiuon',msg.asmi_intro);
+      //     this.helpInfo =msg;
+      //     this.questions = msg.asmi_intro;
+      //     console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
+      console.log("mmmmmmmmm",this.common.getQuestionsArr())
+      
+      this.questions = this.common.getQuestionsArr();
+      
+      if(this.questions.length != 0)
+            {
+              this.openModal('helpModal');
+            }
+
+            this.hideVal = this.common.getHideHelpIconValue();
+    console.log('hederflag',this.hideVal)
+    if (this.hideVal == true ){
+      this.hide= 'hidden';
+    }
+    else {
+      this.hide = '';this.common.setHideHelpIconValue('false');
+    }
+    },2000);
+  }
+
+  openHelpTour(event){
+    //helptourbutton click
+    this.common.setHiddenValue(true);
+    if(window.location.href.indexOf("company-info") == -1){
+      
+      this.common.intro.start();
+      setTimeout(() => {
+        this.feedbackPopup = false;
+      }, 3000);
+    }
+    else {
+      this.common.intro.setOptions({
+        doneLabel:'Done'
+      });
+      this.common.intro.start().goToStep(2);
+    }
+  }
+
   //get list of uploaded excel
   getUploadExcelCall(){
     this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "uploaded_file_name":"", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.opSubscription = this.opService.getUploadedExcelData().subscribe(
       (data: any) => {
-        console.log("hhhh")
+        console.log("hhhh",data)
         this.mainLoader = false;
-
+        
         this.uniqueId = (data.unique_id) ? data.unique_id : "";
         // this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
         // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
@@ -352,7 +449,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     data['emailerId'] = "";
     this.opService.saveTrcking(data);
   }
-
+  // exit(){
+  //   introJs().exit();
+  // }
   hideMailerPopup(vall) {
     this.uploadeExcelPopup = vall.emailPopup;
     if(vall.mainPopup){
@@ -412,18 +511,24 @@ export class HeaderComponent implements OnInit, OnDestroy{
   sendQuery(query){
 
     if(query) {
-      console.log('send_query===>');
+      console.log('send_query===>',query);
       this.headerService.setSendInit('searchCall');
+      // console.log("headerpath",this.common.tourHeaderWindow);
+      // if(this.common.tourHeaderWindow == false){
+      //   introJs.addStep({
+      //     element: '#custom-padd',
+      //     intro: 'Get it, use it.'
+      //   });}
+        
       console.log('initial_call ====>\n');
       this.search = query;
-      this.common.changeMsgType(false)
-      this.common.changeType(true)
+      this.common.changeMsgType(false);
+      this.common.changeType(true);
       let data = {"query": query,"page": 'propensity_page'};
       this.headerService.sendQuery(data);
       this.router.navigate(['/']);
 
-    }
-  }
+  }}
 
   //normal go to home
   // goToHome(){
@@ -441,6 +546,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   goToHome(){
       this.headerService.setSendInit('logoCall')
       this.router.navigate(['/']);
+      // this.common.tourHeaderWindow = true;
   }
 
 
@@ -665,6 +771,50 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //close custom modal
     closeModal(id: string) {
       this.disableHeader = false;
+      this.hide = "";
       this.customModalService.close(id);
+    }
+
+    closeSecondTour(){
+      this.common.setHideHelpIconValue(false);
+      this.hide = '';
+        this.common.setHiddenValue(false);
+      
+     
+    }
+
+    openDialog(): void {
+      const dialogRef = this.dialog.open(HelpComponent, {
+        width: '250px',
+        disableClose: true,
+        data: {}
+      });
+
+      dialogRef.afterClosed().subscribe(result => {
+        console.log('The dialog was closed');
+        // this.animal = result;
+      });
+    }
+    openSettingPopup(popup:IPopup){
+      this.settingPopup = popup;
+      this.settingPopup.open();
+    }
+    openEditSettingForm(){
+      
+      this.opService.getOldAsmiIntroData();
+      
+      if(this.settingPopup){
+        this.settingPopup.close();
+      }
+      const dialogRef = this.dialog.open(SettingformComponent, {
+        width: '600px',
+        disableClose: true,
+        data: {}
+      });
+
+      // dialogRef.afterClosed().subscribe(result => {
+      //   console.log('openEditSettingForm The dialog was closed',result);
+      // });
+
     }
 }

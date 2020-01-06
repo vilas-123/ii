@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { map,} from 'rxjs/operators';
 import { Observable ,BehaviorSubject} from 'rxjs';
 import { Subscription } from 'rxjs';
+import * as introJs from 'intro.js/intro.js';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -18,6 +20,14 @@ export class CommonServiceService {
   selectedMatrixValue = [];
   subscriptions: Subscription[]=[];
   currentCampaignId = "";
+  showHelpTourCount=1;
+  intro=introJs();
+  headerStyle = false;
+  showHelpTour = false;
+  enableTour = false;
+  questions: any[];
+  hidden :boolean = true;
+  hideHelpButtonFlag = true;
 
   constructor() {
     this.opportunityPageDataStatus = [];
@@ -25,6 +35,36 @@ export class CommonServiceService {
     this.vendorRecommendations = [];
     this.contractsInfoRecommendations = [];
     this.relationshipRecommendations = [];
+    this.intro.setOptions({
+              showBullets:false,
+              doneLabel:'Done',
+              showStepNumbers:false,
+              exitOnOverlayClick: false,hidePrev:true
+            });
+
+    this.intro.oncomplete(function() {
+      // this.headerStyle = false;
+      let body = document.getElementsByTagName('body')[0];
+      body.classList.add("landing-page");
+
+      let headerClass = document.getElementsByClassName('header-section')[0];
+      headerClass.classList.add("header-class");
+      
+      localStorage.setItem('showHelpTour', 'false');
+      localStorage.setItem('enableTour', 'false');
+      
+    });
+  //   introJs().onbeforechange(function(targetElement) {
+  //     switch (targetElement.getAttribute("data-step"))
+  //     {
+  //         case "2":
+  //             //change CSS styling only for the first box
+  //            $(".introjs-doneButton").css("display", "none");
+  
+  //         break;
+  //     }
+  // });
+  
   }
 
   // changing value for loader
@@ -120,6 +160,33 @@ export class CommonServiceService {
     return this.AccReqData;
   }
 
+ setQuestionsArr(Data){
+  
+   this.questions = Data;
+   
+ }
+
+ getQuestionsArr(){
+  
+  return this.questions;
+  
+}
+
+setHiddenValue(data){
+  this.hidden = data;
+}
+
+getHiddenValue(){ this.hideHelpButtonFlag
+  return this.hidden;
+}
+
+setHideHelpIconValue(data){this.hideHelpButtonFlag = true;
+  this.hideHelpButtonFlag = data;console.log("hooooo",this.hideHelpButtonFlag)
+}
+
+getHideHelpIconValue(){ console.log("hgetcall",this.hideHelpButtonFlag)
+  return this.hideHelpButtonFlag;
+}
   getRoundValue(val){
     return Math.round(val)+"%";
   }

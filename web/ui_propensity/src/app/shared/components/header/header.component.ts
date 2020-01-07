@@ -339,10 +339,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
   openHelpTour(event){
     //helptourbutton click
     this.common.setHiddenValue(true);
+    this.common.setNextIntroValue(true);
+    localStorage.setItem('enableTour','true');
     if(window.location.href.indexOf("company-info") == -1){
       
       this.common.intro.start();
-     
+      
         this.feedbackPopup = false;
       
     }

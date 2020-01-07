@@ -51,8 +51,6 @@ export class CommonServiceService {
       let headerClass = document.getElementsByClassName('header-section')[0];
       headerClass.classList.add("header-class");
       
-      
-          
       localStorage.setItem('showHelpTour', 'false');
       localStorage.setItem('enableTour', 'false');
       

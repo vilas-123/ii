@@ -53,6 +53,8 @@ export class AccountNameComponent implements OnInit {
       this.companieDataLoading = false;
     }
     if(!this.common.isEmpty(this.companies)){
+      //console.log("pooooooo")
+      
       this.newCompaniersData = [];
       this.companies.forEach(obj => {
         let account_access = true;

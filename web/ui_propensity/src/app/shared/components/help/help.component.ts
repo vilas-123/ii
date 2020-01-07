@@ -204,6 +204,7 @@ sendQuery1(queryC){
           
           
              this.common.intro.start();
+            
              document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
               this.common.setNextIntroValue('false');
               localStorage.setItem('enableTour','false');

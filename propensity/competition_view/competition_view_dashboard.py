@@ -224,7 +224,7 @@ class CompetitionViewDashboard():
                 for word, count in word_count.items():
                     temp_dict = {}
                     temp_dict["text"] = word
-                    if filters and not min_count == max_count:
+                    if not min_count == max_count:
                         temp_dict["size"] = int(round(self.re_range(count,min_count,max_count,10,90)))
                     else:
                         if min_count == max_count and count <5:temp_dict["size"] =count *20

@@ -44,7 +44,7 @@ export class AccountNameComponent implements OnInit {
     this.cover = document.getElementById('cover');
     this.companyIcon = 'assets/images/company-icon.png';
     this.selectedPage = 1;
-    
+
   }
   ngOnChanges(changes: SimpleChanges) {
     this.title = this.headingText;
@@ -156,6 +156,8 @@ export class AccountNameComponent implements OnInit {
       }, 200)
 
       setTimeout (() => {
+          this.common.intro.exit();
+
           this.router.navigate(['/company-info/'+accountData.account_id]);
           this.common.setAccountId(accountData.account_id);
       }, 500);

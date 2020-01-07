@@ -115,17 +115,17 @@ export class HelpComponent implements OnInit {
     this.opSubscription = this.opService.getInit().subscribe(
       (msg: any)  => {
          console.log('homecall',msg);
-        console.log('questiuon',msg.asmi_intro);
-        this.helpInfo =msg;
-        this.questions = msg.asmi_intro;
-        this.suggestions = msg.asmi_intro;
-        this.accounts = msg.asmi_intro.link;
-        this.userName = msg.user_name;
+         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.asmi_intro)){
+            console.log('questiuon',msg.asmi_intro);
+            this.helpInfo =msg;
+            this.questions = msg.asmi_intro;
+            this.suggestions = msg.asmi_intro;
+            //this.accounts = msg.asmi_intro.link;
+            this.userName = msg.user_name;
+         }
         
         
         });
-    
-    
   }
 
   createForm(){
@@ -201,11 +201,17 @@ sendQuery1(queryC){
     if(this.currentSlideNumber == 8){
       this.slideNumber.emit(this.currentSlideNumber);
         if(window.location.href.indexOf("company-info") == -1){
-          this.common.intro.setOptions({
-            doneLabel:''
-          });
+          
           
              this.common.intro.start();
+             document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
+              this.common.setNextIntroValue('false');
+              localStorage.setItem('enableTour','false');
+              this.common.setHideHelpIconValue('false');
+              console.log("poo",this.common.setNextIntroValue)
+              this.common.intro.exit();
+            })
+             
              this.feedbackPopup = false;
         }
 
@@ -391,6 +397,7 @@ sendQuery1(queryC){
       //this.post=post;
       //this.common.setHiddenValue('false');
       this.common.setHideHelpIconValue('false');
+    
       let formData = this.helpForm.value;
       //console.log("submittedform", formData);
       
@@ -426,5 +433,12 @@ sendQuery1(queryC){
      }
 
     
+  ngOnDestroy() {
+
+    if (this.opSubscription ) {
+      this.opSubscription.unsubscribe();
+    }
+
+  }
 
 }

@@ -4,15 +4,19 @@ import time
 import os
 import urllib
 from pymongo import MongoClient
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
 
 
 class SFDCMongo(object):
 
     def __init__(self):
-        uri = "mongodb://ASMI:" + urllib.quote("KL5z2VnnfU") + "@35.226.202.12:27003/?authSource=admin"
+        uri = "mongodb://ASMI:" + urllib.quote("KL5z2VnnfU") + "@104.197.195.24:27003/?authSource=admin"
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.ASMI
+
+        local_uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
+        self.local_client = MongoClient(local_uri)
+        self.local_sfdc_database = self.local_client.tata_sfdc_data
         self.proxies = {
             "http":"",
             "https":""
@@ -60,10 +64,28 @@ class SFDCMongo(object):
 
     def syncSFCampaign(self):
         print ("Exporting Campaign Collection...")
-        os.system('mongoexport --host 35.226.202.12 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection SFCampaigns --out trigger_sfdc/newDocumentsData/SFCampaigns.json')
+        os.system('mongoexport --host 104.197.195.24 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection SFCampaigns --out trigger_sfdc/newDocumentsData/SFCampaigns.json')
         print ("Importing Campaign Collection...")
         os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c SFCampaigns -d tata_sfdc_data --mode upsert --file trigger_sfdc/newDocumentsData/SFCampaigns.json')
         print ("SFCampaign synced")
+
+    def syncMaroonData(self):
+        print ("Exporting maroonScore_New Collection From Maroon DB...")
+        if not os.path.exists("trigger_sfdc/newDocumentsData"):
+            os.mkdir("trigger_sfdc/newDocumentsData")
+        os.system('mongoexport --host 104.197.195.24 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection predictive --out trigger_sfdc/newDocumentsData/NewDocs_maroonScore.json')
+        if not os.path.exists("trigger_sfdc/maroonScore_backup"):
+            os.mkdir("trigger_sfdc/maroonScore_backup")
+        print ("Creating backup maroonScore Collection...")
+        maroon_file_name = 'maroonScore_' + str(datetime.strftime(datetime.now(),"%d_%m_%Y"))
+        os.system('mongoexport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin --db tata_sfdc_data --collection maroonScore --out trigger_sfdc/maroonScore_backup/' + maroon_file_name  + '.json')
+        print ("Importing maroonScore_New Collection...")
+        os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c maroonScore_New -d tata_sfdc_data --file trigger_sfdc/newDocumentsData/NewDocs_maroonScore.json')
+        print ("Renaming maroonScore Collection to " + maroon_file_name)
+        self.local_sfdc_database.get_collection("maroonScore").rename(maroon_file_name)
+        print ("Renaming maroonScore_New Collection to maroonScore")
+        self.local_sfdc_database.get_collection("maroonScore_New").rename("maroonScore")
+        print ("maroonScore synced")
 
     # def batch(self,iterable, n=1):
     #     l = len(iterable)
@@ -136,8 +158,9 @@ class SFDCMongo(object):
         data = self.getByCollection()
         for collection, record in data.iteritems():
             self.saveData(record, collection)
+        self.syncMaroonData()
         self.syncSFCampaign()
-        print "done"
+        print ("Done ::: Check Database Cron")
 
 
 if __name__ == '__main__':

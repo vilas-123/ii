@@ -10,12 +10,12 @@
   </div>
 </div> -->
 <form [formGroup]="helpForm" (submit)='saveSetting(helpForm.value)' style="width: 100%; height: 100%;" *ngIf="questions.length">
-  <div class="ui hidden horizontal segments parent-div" style="opacity: 1;display: block;border:none;width: 100%;padding-top: 50px; position: relative;" *ngIf="questions.length">
-  
+  <div class="ui hidden horizontal segments parent-div" style="opacity: 1;display: block;border:none;width: 100%;padding-top: 50px; position: relative;" >
+
     <div class="ui segment" style="opacity: 1;width: 45%;float: left;" *ngIf="currentSlideNumber == 1">
       <img [src]="sampleImg" style="width: 100%;">
     </div>
-  
+
     <div class="ui segment" style="opacity: 1;width: 40%;float: left;" *ngIf="currentSlideNumber == 7">
       <div class="tourEndMsg">
         <p class="welcomeMsg" >Get Started with your Sales Journey!</p>
@@ -23,7 +23,7 @@
         <p style="font-size: 12px;margin-top: 2em;">-Insightfully, yours ASMI</p>
       </div>
     </div>
-  
+
     <div class="ui segment" style="opacity: 1;float: left;width: 100%;border-left: none;" [ngClass]="{'first-slide' : (currentSlideNumber == 1 || currentSlideNumber == 7)}">
       <div *ngIf="currentSlideNumber == 1">
           <p class="welcomeMsg" style="margin-bottom: 0;line-height: 1.3;">Welcome to ASMI,</p>
@@ -31,11 +31,11 @@
           <p style="margin-top: 1em;">ASMI is an auto sourced Market Insight Platform With Information Of 11000+ accounts!</p>
           <p style="font-size: 10px;">Help us understand you better so that ASMI can provide you with just the right insights you need</p>
       </div>
-  
+
       <div *ngIf="currentSlideNumber == 7">
         <img [src]="sampleImg" style="width: 100%;">
       </div>
-  
+
         <!-- <form [formGroup]="helpForm" (submit)='saveSetting($event)' *ngIf="currentSlideNumber > 1"> -->
           <div class="row" [ngStyle]="(currentSlideNumber >1 && currentSlideNumber == 2) ? {'display' : 'block'} : {'display' : 'none'}">
             <div class="row">
@@ -44,7 +44,7 @@
             <div class="row" *ngIf="questions[0].suggestion != ''">
               <mat-form-field class="demo-chip-list">
                <!-- <mat-chip-list #accountList >
-                  <mat-chip 
+                  <mat-chip
                   [selectable]="selectable"
                   [removable]="removable"
                   (removed)="removeChips(accountlist, 'account')" *ngFor="let suggestion of questions[index].suggestion; "
@@ -60,7 +60,7 @@
                   [matChipInputFor]="accountList"
                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                   [matChipInputAddOnBlur]="addOnBlur"
-                  (matChipInputTokenEnd)="addItem($event, 'account')" 
+                  (matChipInputTokenEnd)="addItem($event, 'account')"
                   />
                </mat-chip-list>
                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)">
@@ -118,9 +118,9 @@
                 (taSelected)="sendQueryH($event)" style="color: #333;" [matChipInputFor]="chipList"
                 [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                 [matChipInputAddOnBlur]="addOnBlur" required
-                > 
+                >
             </mat-chip-list>
-            
+
           </mat-form-field>
           <!-- <input type="text" id="search-box" #query placeholder="Search by company"
                 [value]="search"
@@ -133,7 +133,7 @@
                 (taSelected)="sendQuery($event)" style="color: #333;"> -->
         </div>
         </div>
-  
+
         <div class="row" [ngStyle]="(currentSlideNumber == 3) ? {'display' : 'block'} : {'display' : 'none'}">
           <div class="row">
             <p class="question">*2) {{questions[1].question}} </p>
@@ -167,10 +167,10 @@
               </mat-option>
             </mat-autocomplete>
           </mat-form-field>
-  
+
         </div>
       </div>
-  
+
       <div class="row" [ngStyle]="(currentSlideNumber == 4) ? {'display' : 'block'} : {'display' : 'none'}">
         <div class="row">
           <p class="question">*3) {{questions[2].question}} </p>
@@ -205,7 +205,7 @@
           </mat-form-field>
         </div>
       </div>
-  
+
       <div class="row" [ngStyle]="(currentSlideNumber == 5) ? {'display' : 'block'} : {'display' : 'none'}">
         <div class="row">
           <p class="question">*4) {{questions[3].question}} </p>
@@ -238,7 +238,7 @@
             </mat-option>
           </mat-autocomplete>
           </mat-form-field>
-  
+
         </div>
         <div *ngIf="questions[3].link != ''">
           <mat-form-field class="demo-chip-list">
@@ -262,9 +262,9 @@
                 (taSelected)="sendQuery1($event)" [formControl]="fruitCtrl3" style="color: #333;" [matChipInputFor]="chipList3"
                 [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                 [matChipInputAddOnBlur]="addOnBlur" required
-                > 
+                >
             </mat-chip-list>
-            
+
           </mat-form-field>
           <!-- <input type="text" id="search-box" #query placeholder="Search by company"
                 [value]="search1"
@@ -277,23 +277,23 @@
                 (taSelected)="sendQuery1($event)" style="color: #333;"> -->
         </div>
       </div>
-  
+
       <div class="row" [ngStyle]="(currentSlideNumber == 6) ? {'display' : 'block'} : {'display' : 'none'}">
         <div class="row">
           <p class="question">*5) {{questions[4].question}} </p>
         </div>
         <!-- <div class="row">
-  
+
           <mat-button-toggle-group #group="matButtonToggleGroup" appearance="legacy" name="fontStyle" aria-label="Font Style" style="box-shadow: none;" [value]="selectedVal" (change)="onValChange(group.value)">
             <mat-button-toggle value="yes" style="border: 1px solid; margin: 10px;">Yes</mat-button-toggle>
             <mat-button-toggle value="no" style="border: 1px solid; margin: 10px;">No</mat-button-toggle>
           </mat-button-toggle-group>
-  
+
         </div>
         <div class="row">
           <mat-form-field class="demo-chip-list">
             <input matInput placeholder="Mobile No" type="text" class="validate" formControlName="mobileNo" maxlength="10" >
-  
+
               <mat-error *ngIf="helpForm.get('mobileNo').touched && helpForm.get('mobileNo').invalid && (group.value == 'yes')" class="alert alert-danger">
                   <mat-error *ngIf="helpForm.get('mobileNo').hasError('required')">
                       Mobile Number required!!
@@ -318,21 +318,20 @@
               </mat-error>
           </mat-form-field>
         </div>
-      </div> 
-  
+      </div>
+
       <!-- </form> -->
-  
+
     </div>
-  
+
     <div class="ui animated button" tabindex="0" style="float: right; position: absolute; right: 8px; bottom: 8px;" (click)="goToNextSlide();" *ngIf="(currentSlideNumber <= 5 || currentSlideNumber > 6)">
       <div class="visible content">Next</div>
       <div class="hidden content">
         <i class="right arrow icon"></i>
       </div>
     </div>
-  
+
     <button mat-button mat-flat-button type="submit" style="float: right; position: absolute; right: 8px; bottom: 8px;" *ngIf="(currentSlideNumber == 6)">Submit</button>
-  
+
   </div>
   </form>
-  

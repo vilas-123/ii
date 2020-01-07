@@ -115,17 +115,17 @@ export class HelpComponent implements OnInit {
     this.opSubscription = this.opService.getInit().subscribe(
       (msg: any)  => {
          console.log('homecall',msg);
-        console.log('questiuon',msg.asmi_intro);
-        this.helpInfo =msg;
-        this.questions = msg.asmi_intro;
-        this.suggestions = msg.asmi_intro;
-        this.accounts = msg.asmi_intro.link;
-        this.userName = msg.user_name;
+         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.asmi_intro)){
+            console.log('questiuon',msg.asmi_intro);
+            this.helpInfo =msg;
+            this.questions = msg.asmi_intro;
+            this.suggestions = msg.asmi_intro;
+            //this.accounts = msg.asmi_intro.link;
+            this.userName = msg.user_name;
+         }
         
         
         });
-    
-    
   }
 
   createForm(){
@@ -206,13 +206,12 @@ sendQuery1(queryC){
              this.common.intro.start();
              document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
               this.common.setNextIntroValue('false');
+              localStorage.setItem('enableTour','false');
               this.common.setHideHelpIconValue('false');
               console.log("poo",this.common.setNextIntroValue)
               this.common.intro.exit();
             })
-            //  this.common.intro.onskip(function () {
-            //  this.common.setNextIntroValue=false;
-            // });
+             
              this.feedbackPopup = false;
         }
 
@@ -434,5 +433,12 @@ sendQuery1(queryC){
      }
 
     
+  ngOnDestroy() {
+
+    if (this.opSubscription ) {
+      this.opSubscription.unsubscribe();
+    }
+
+  }
 
 }

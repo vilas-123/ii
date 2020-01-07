@@ -253,12 +253,12 @@
 
               <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">Top Account<br> View</a>
 
-              <a class="relative helpIcon"
+              <!-- <a class="relative helpIcon"
                   style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px;" 
                    (click)="openHelpTour($event)" 
                  >
                  <img [src]="sampleImg" >
-            </a>
+            </a> -->
             <!-- ADDED BY SUNITA 2-1-2020 START -->
             <a class="relative" style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px; cursor: pointer; height: 42px;" (click)="openSettingPopup(popup)" suiPopup #popup="suiPopup" [popupTemplate]="settingTemplate" popupTrigger="manual" popupPlacement="bottom right" >
                  <img [src]="settingIconImg" width="32" height="32">                 
@@ -268,7 +268,7 @@
               <div class="content">
                 <div class="item">
                   <div style="margin:10px; width: 150px;">
-                    <p>ASMI Intro Guide</p>
+                    <p><a (click)="openHelpTour($event)" style="cursor:pointer;" class="ui">ASMI Intro Guide</a></p>
                     <p><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">EDIT</a></p>
                   </div>
                 </div>

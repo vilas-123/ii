@@ -58,9 +58,7 @@ export class CommonServiceService {
       
     })
     
-    this.intro.onskip(function () {
-      introJs().exit();
-     });
+    
 
      
     

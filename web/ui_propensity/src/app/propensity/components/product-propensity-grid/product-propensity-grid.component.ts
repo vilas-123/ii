@@ -568,17 +568,6 @@ export class ProductPropensityGridComponent implements OnInit {
                 }
               }
 
-               //propensity grid insights
-               if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_grid_insights)) {
-                this.InsightsData="<h4>Insights:</h4><ul><li>ASMI provides few quick insights regarding the account that are ready for instant use in any sales conversation</li></ul>"
-                this.propensity_grid_insights = msg.propensity_grid_insights;
-                this.ClassStep4 = "step4"
-              } else {
-                this.propensity_grid_insights = [];
-                
-              }
-
-              
               if(msg.hasOwnProperty('mql_data')){
                
 
@@ -706,7 +695,15 @@ export class ProductPropensityGridComponent implements OnInit {
               }
 
 
-             
+              //propensity grid insights
+              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_grid_insights)) {
+                this.InsightsData="<h4>Insights:</h4><ul><li>ASMI provides few quick insights regarding the account that are ready for instant use in any sales conversation</li></ul>"
+                this.propensity_grid_insights = msg.propensity_grid_insights;
+                this.ClassStep4 = "step4"
+              } else {
+                this.propensity_grid_insights = [];
+                
+              }
 
               if (!this.common.isEmpty(msg.propensity_grid_matrix)) {
                 this.matrixOf = msg.propensity_grid_matrix;
@@ -740,22 +737,26 @@ export class ProductPropensityGridComponent implements OnInit {
     setTimeout(()=>{
     if(localStorage.getItem('showHelpTour') == 'true'){
       const showM = this.common.getHiddenValue();
+      console.log("showm",showM);
       const nextintroval = this.common.getNextIntroValue();
       const poonam= this.common.getQuestionsArr();
       console.log("inprop",nextintroval);
-      document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
-        this.common.setNextIntroValue('false');
-        this.common.intro.exit();
-      })
-      
-      if(showM == true && nextintroval == true)
+     
+      console.log("inprop2",nextintroval);
+      if(showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true')
         {
-          
           this.common.intro.start().goToStep(2);
           }
-        else {
+        else if(showM == false && nextintroval == false && localStorage.getItem('enableTour') == 'false'){
           this.common.intro.exit();
         }
+        document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
+          let check= this.common.getNextIntroValue();
+          
+          this.common.intro.exit();
+          localStorage.setItem('enableTour','false');
+          
+        })
     }
 
   }, 6000)

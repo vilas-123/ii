@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2 } from '@angular/core';
+import { Component, OnInit, Renderer2, ViewChild, ElementRef } from '@angular/core';
 import { Chart } from 'chart.js';
 import { CompetitorDashboardService } from '../../services/competitor-dashboard.service';
 import { Subscription } from 'rxjs';
@@ -63,7 +63,7 @@ export class CompetitorDashboardComponent implements OnInit {
     floor: 0,
     ceil: 10,
   }
-
+  isScroll:boolean =  true;
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2) { }
 
   ngOnInit() {
@@ -71,7 +71,6 @@ export class CompetitorDashboardComponent implements OnInit {
     this.emptyData();
     this.getData();
   }
-  
   //get twitter data after scroll
   getTwitterData(){
     this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters, 'offset': this.offset});
@@ -277,9 +276,6 @@ export class CompetitorDashboardComponent implements OnInit {
 
   //create analysis chart colors
   createAnalysisBarColors(){
-    // for (let i = 0; i < this.analysisChartData.length; i++) {
-    //   this.generateColorsArr();
-    // }
     this.analysisColors = ['#4cdc54','#8c62de','#14a0c1','#f65b95'];
   }
 
@@ -318,7 +314,7 @@ export class CompetitorDashboardComponent implements OnInit {
     this.activeMenuArr.forEach((element,i)=>{
       this.activeMenuArr[i] = (i == index) ? true : false;
     })
-    this.selectedFilters['theme'] = this.menuArr[index];
+    // this.selectedFilters['theme'] = this.menuArr[index];
     this.getData();
   }
   createWordCloud(words){
@@ -383,240 +379,244 @@ export class CompetitorDashboardComponent implements OnInit {
     if (this.bubbleChart) {
       this.bubbleChart.destroy();
     }
-    var themeData = themesData.data;
-    var bubbleData = []
-    var xLabels = themesData.x_label;
-    var yLabels = themesData.y_label;
-    this.matrixXLabels = xLabels;
-    this.matrixYLabels = yLabels;
-    var xMax = xLabels.length - 1;
-    var yMax = yLabels.length - 1;
-    var myThis = this;
     
-    var lob_count = [];
-    var isXLast = false;
-    var isYLast = false;
-
-    themeData.map(result=>{
-      var final = {};
-      var coordinates = {};
-      var color = {};
+    if (!this.common.isEmpty(themesData['data'])){
       
-      if (result.x == xMax){
-        isXLast = true;
+      var themeData = themesData.data;
+      var bubbleData = []
+      var xLabels = themesData.x_label;
+      var yLabels = themesData.y_label;
+      this.matrixXLabels = xLabels;
+      this.matrixYLabels = yLabels;
+      var xMax = xLabels.length - 1;
+      var yMax = yLabels.length - 1;
+      var myThis = this;
+      
+      var lob_count = [];
+      var isXLast = false;
+      var isYLast = false;
+
+      themeData.map(result=>{
+        var final = {};
+        var coordinates = {};
+        var color = {};
+        
+        if (result.x == xMax){
+          isXLast = true;
+        }
+        if (result.y == yMax){
+          isYLast = true;
+        }
+        coordinates['x'] = result.x;
+        coordinates['y'] = result.y 
+        coordinates['r'] =  result.r;
+        final = {data:[coordinates],backgroundColor:result.color}
+        bubbleData.push(final);
+      })
+      if (!isXLast){
+        var coordinates = {}
+        var final = {}
+        coordinates['x'] = xMax;
+        coordinates['y'] = yMax; 
+        coordinates['r'] =  '0';
+        final = {data:[coordinates]}
+        bubbleData.push(final);
       }
-      if (result.y == yMax){
-        isYLast = true;
+      if (!isYLast){
+        var coordinates = {}
+        var final = {}
+        coordinates['x'] = xMax;
+        coordinates['y'] = yMax; 
+        coordinates['r'] =  '0';
+        final = {data:[coordinates]}
+        bubbleData.push(final);
       }
-      coordinates['x'] = result.x;
-      coordinates['y'] = result.y 
-      coordinates['r'] =  result.r;
-      final = {data:[coordinates],backgroundColor:result.color}
-      bubbleData.push(final);
-    })
-    if (!isXLast){
-      var coordinates = {}
-      var final = {}
-      coordinates['x'] = xMax;
-      coordinates['y'] = yMax; 
-      coordinates['r'] =  '0';
-      final = {data:[coordinates]}
-      bubbleData.push(final);
-    }
-    if (!isYLast){
-      var coordinates = {}
-      var final = {}
-      coordinates['x'] = xMax;
-      coordinates['y'] = yMax; 
-      coordinates['r'] =  '0';
-      final = {data:[coordinates]}
-      bubbleData.push(final);
-    }
-    
-    const e2 = <HTMLCanvasElement> document.getElementById('first_chart');
-    var ctx = e2.getContext('2d');
+      
+      const e2 = <HTMLCanvasElement> document.getElementById('first_chart');
+      var ctx = e2.getContext('2d');
 
-    var bubbleObject = new Chart(ctx, {
-      // The type of chart we want to create
-      type: 'bubble',
-      // The data for our dataset
-      data: {
-          datasets: bubbleData
-      },
-      // Configuration options go here
-      options: {
-        legend: { display: false },
-        layout: {
-          padding: {
-            left: 22,
-            right: 50,
-            top: 25,
-            bottom: 0
-          }
+      var bubbleObject = new Chart(ctx, {
+        // The type of chart we want to create
+        type: 'bubble',
+        // The data for our dataset
+        data: {
+            datasets: bubbleData
         },
-        onClick:function(e) {
-          var tooltipEl: any;
-          tooltipEl = document.getElementById('chartjs-tooltip');
-          if (tooltipEl){
-            tooltipEl.remove();
-          }
-          var element = this.getElementAtEvent(e);
-          if (element.length > 0) {
-            var lobItems:any = [];
-            var subThemesItems: any = [];
+        // Configuration options go here
+        options: {
+          legend: { display: false },
+          layout: {
+            padding: {
+              left: 22,
+              right: 50,
+              top: 25,
+              bottom: 0
+            }
+          },
+          onClick:function(e) {
+            var tooltipEl: any;
+            tooltipEl = document.getElementById('chartjs-tooltip');
+            if (tooltipEl){
+              tooltipEl.remove();
+            }
+            var element = this.getElementAtEvent(e);
+            if (element.length > 0) {
+              var lobItems:any = [];
+              var subThemesItems: any = [];
 
-            var datasetLabel = this.config.data.datasets[element[0]._datasetIndex].label;
-            var data = this.config.data.datasets[element[0]._datasetIndex].data[element[0]._index];
-            var xLabel = data.x;
-            var yLabel = data.y;
+              var datasetLabel = this.config.data.datasets[element[0]._datasetIndex].label;
+              var data = this.config.data.datasets[element[0]._datasetIndex].data[element[0]._index];
+              var xLabel = data.x;
+              var yLabel = data.y;
 
-            themeData.map(result=>{
-              if (result.x == xLabel && result.y == yLabel){
-                for (var lob in result.tooltip_data.lob_count){
-                  lobItems.push(lob+': '+result.tooltip_data.lob_count[lob]);
+              themeData.map(result=>{
+                if (result.x == xLabel && result.y == yLabel){
+                  for (var lob in result.tooltip_data.lob_count){
+                    lobItems.push(lob+': '+result.tooltip_data.lob_count[lob]);
+                  }
+                  for (var subThemes in result.tooltip_data.sub_themes){
+                    subThemesItems.push(subThemes+': '+result.tooltip_data.sub_themes[subThemes]);
+                  }
                 }
-                for (var subThemes in result.tooltip_data.sub_themes){
-                  subThemesItems.push(subThemes+': '+result.tooltip_data.sub_themes[subThemes]);
-                }
-              }
-            })
-            var left = element[0]._model.x;
-            var top = element[0]._model.y;
-            var myId = document.getElementById('bubble-chart-div');
-            
-            tooltipEl = document.createElement('div');
-            tooltipEl.id = 'chartjs-tooltip';
-            tooltipEl.style = 'background-color: #393A3B;color:#fff; padding: 10px;';
-            tooltipEl.innerHTML = '<div class="themes-bubble-tooltip"></div>';
-            myId.appendChild(tooltipEl);
-            
-            var innerHtml = '';
-            var tweetsDiv = document.createElement('div');
-            
-            tooltipEl.appendChild(tweetsDiv);
-            var tweetsTitle = document.createElement('div');
-            tweetsTitle.className = "tweets-title";
-            tweetsTitle.innerHTML = "Tweets";
-            tweetsTitle.style.fontWeight = "700";
-            tweetsTitle.style.textAlign = 'center';
-            tweetsTitle.style.borderBottom = "1px solid #ffffff29";
-            tweetsDiv.appendChild(tweetsTitle);
+              })
+              var left = element[0]._model.x;
+              var top = element[0]._model.y;
+              var myId = document.getElementById('bubble-chart-div');
+              
+              tooltipEl = document.createElement('div');
+              tooltipEl.id = 'chartjs-tooltip';
+              tooltipEl.style = 'background-color: #393A3B;color:#fff; padding: 10px;';
+              tooltipEl.innerHTML = '<div class="themes-bubble-tooltip"></div>';
+              myId.appendChild(tooltipEl);
+              
+              var innerHtml = '';
+              var tweetsDiv = document.createElement('div');
+              
+              tooltipEl.appendChild(tweetsDiv);
+              var tweetsTitle = document.createElement('div');
+              tweetsTitle.className = "tweets-title";
+              tweetsTitle.innerHTML = "Tweets";
+              tweetsTitle.style.fontWeight = "700";
+              tweetsTitle.style.textAlign = 'center';
+              tweetsTitle.style.borderBottom = "1px solid #ffffff29";
+              tweetsDiv.appendChild(tweetsTitle);
 
-            var closeDiv = document.createElement('div');
-            closeDiv.className = "close";
-            closeDiv.style.position = "absolute";
-            closeDiv.style.top = "-5px";
-            closeDiv.style.right = "-5px";
-            closeDiv.style.cursor = "pointer";
-            closeDiv.innerHTML = "<img src='/ui_propensity/src/assets/images/de-select.png'>";
-            
-            myThis.renderer.listen(closeDiv, 'click', (event) => {
-              myThis.closeBubbleTooltip();
-            })
-            tweetsDiv.appendChild(closeDiv);
-            var tweetsSubsectionDiv = document.createElement('div');
-            tweetsSubsectionDiv.className = "tweets-subsection";
-            tweetsSubsectionDiv.style.marginTop = '10px';
-            tweetsSubsectionDiv.style.marginBottom = '10px';
-            tweetsDiv.appendChild(tweetsSubsectionDiv);
+              var closeDiv = document.createElement('div');
+              closeDiv.className = "close";
+              closeDiv.style.position = "absolute";
+              closeDiv.style.top = "-5px";
+              closeDiv.style.right = "-5px";
+              closeDiv.style.cursor = "pointer";
+              closeDiv.innerHTML = "<img src='/assets/images/de-select.png'>";
+              
+              myThis.renderer.listen(closeDiv, 'click', (event) => {
+                myThis.closeBubbleTooltip();
+              })
+              tweetsDiv.appendChild(closeDiv);
+              var tweetsSubsectionDiv = document.createElement('div');
+              tweetsSubsectionDiv.className = "tweets-subsection";
+              tweetsSubsectionDiv.style.marginTop = '10px';
+              tweetsSubsectionDiv.style.marginBottom = '10px';
+              tweetsDiv.appendChild(tweetsSubsectionDiv);
 
-            var lobTitle = document.createElement('p')
-            lobTitle.innerHTML = 'Lob Count';
-            lobTitle.style.textAlign = 'left';
-            lobTitle.style.margin = '0px';
-            lobTitle.style.fontWeight = '600';
-            tweetsSubsectionDiv.appendChild(lobTitle);
-            var lobDiv = document.createElement('div');
-            lobDiv.className = "lob-div";
-            tweetsSubsectionDiv.appendChild(lobDiv);
-            lobItems.map(item=>{
-              var lobData = document.createElement('span');
-              var myItem = item;
-                
-              lobData.innerHTML = '<a href="javascript:void(0);" style="color:#fff">'+item+'</a>';
-              lobData.style.cursor = "pointer";
-              lobData.style.padding = '1px 6px';
-              lobData.style.backgroundColor = '#615b5b';
-              lobData.style.borderRadius = '15px';
-              lobData.style.marginRight = '5px';
-              lobData.style.marginTop = '5px';
-              lobData.style.display = 'inline-block';
-              lobDiv.appendChild(lobData);
-            });
-            myThis.renderer.listen(tweetsSubsectionDiv, 'click', (event) => {
-              myThis.showWordCloud(event);
-            })
-            var tweetsSubsectionSub = document.createElement('div');
-            tweetsSubsectionSub.className = "tweets-subsection-sub";
-            tweetsSubsectionSub.style.marginTop = "15px";
-            tweetsDiv.appendChild(tweetsSubsectionSub);
+              var lobTitle = document.createElement('p')
+              lobTitle.innerHTML = 'Lob Count';
+              lobTitle.style.textAlign = 'left';
+              lobTitle.style.margin = '0px';
+              lobTitle.style.fontWeight = '600';
+              tweetsSubsectionDiv.appendChild(lobTitle);
+              var lobDiv = document.createElement('div');
+              lobDiv.className = "lob-div";
+              tweetsSubsectionDiv.appendChild(lobDiv);
+              lobItems.map(item=>{
+                var lobData = document.createElement('span');
+                var myItem = item;
+                  
+                lobData.innerHTML = '<a href="javascript:void(0);" style="color:#fff">'+item+'</a>';
+                lobData.style.cursor = "pointer";
+                lobData.style.padding = '1px 6px';
+                lobData.style.backgroundColor = '#615b5b';
+                lobData.style.borderRadius = '15px';
+                lobData.style.marginRight = '5px';
+                lobData.style.marginTop = '5px';
+                lobData.style.display = 'inline-block';
+                lobDiv.appendChild(lobData);
+              });
+              myThis.renderer.listen(tweetsSubsectionDiv, 'click', (event) => {
+                myThis.showWordCloud(event);
+              })
+              var tweetsSubsectionSub = document.createElement('div');
+              tweetsSubsectionSub.className = "tweets-subsection-sub";
+              tweetsSubsectionSub.style.marginTop = "15px";
+              tweetsDiv.appendChild(tweetsSubsectionSub);
 
-            var subThemesTitle = document.createElement('p');
-            subThemesTitle.innerHTML = 'Sub Themes';
-            subThemesTitle.style.textAlign = 'left';
-            subThemesTitle.style.fontWeight = '600';
-            subThemesTitle.style.marginBottom = '0px';
-            tweetsSubsectionSub.appendChild(subThemesTitle);
-            
-            subThemesItems.map(item => {
-              var subThemeData = document.createElement('span'); 
-              subThemeData.innerHTML = item;
-              subThemeData.style.marginRight = '10px';
-              tweetsSubsectionSub.appendChild(subThemeData);
-            });
-            
-            var tableRoot = tooltipEl.querySelector('.themes-bubble-tooltip');
-            tableRoot.innerHTML = innerHtml;
+              var subThemesTitle = document.createElement('p');
+              subThemesTitle.innerHTML = 'Sub Themes';
+              subThemesTitle.style.textAlign = 'left';
+              subThemesTitle.style.fontWeight = '600';
+              subThemesTitle.style.marginBottom = '0px';
+              tweetsSubsectionSub.appendChild(subThemesTitle);
+              
+              subThemesItems.map(item => {
+                var subThemeData = document.createElement('span'); 
+                subThemeData.innerHTML = item;
+                subThemeData.style.marginRight = '10px';
+                tweetsSubsectionSub.appendChild(subThemeData);
+              });
+              
+              var tableRoot = tooltipEl.querySelector('.themes-bubble-tooltip');
+              tableRoot.innerHTML = innerHtml;
 
-            tooltipEl.style.fontFamily = "Helvetica Neue, Helvetica, Arial, sans-serif";
-            tooltipEl.style.fontSize = '12px';  
-            tooltipEl.style.position = 'absolute';
-            left = left - 100;
-            tooltipEl.style.left = left +'px';
-            tooltipEl.style.top = top + 'px';
-            tooltipEl.style.padding = '10px';
-            tooltipEl.style.marginTop = '2px';
-            tooltipEl.style.marginLeft = '-135px';
-            tooltipEl.style.width = '325px';
-            tooltipEl.style.height = '161px';
-            tooltipEl.style.overflowY = 'auto';
-            tooltipEl.style.overflowX = 'hidden';
-            tooltipEl.style.zIndex = 999;
-          }
-        },
-        tooltips: {
-        	 enabled: false,
-        },
-        scales: {
-          xAxes: [{
-            gridLines:{
-              lineWidth: 0,
-              drawTicks: false,
-              zeroLineWidth: 0
-            },
-            ticks: {
-              callback: function(value, index, values) {
-                if (xLabels[value]){
-                  return xLabels[value];
-                }
+              tooltipEl.style.fontFamily = "Helvetica Neue, Helvetica, Arial, sans-serif";
+              tooltipEl.style.fontSize = '12px';  
+              tooltipEl.style.position = 'absolute';
+              left = left - 100;
+              tooltipEl.style.left = left +'px';
+              tooltipEl.style.top = top + 'px';
+              tooltipEl.style.padding = '10px';
+              tooltipEl.style.marginTop = '2px';
+              tooltipEl.style.marginLeft = '-135px';
+              tooltipEl.style.width = '325px';
+              tooltipEl.style.height = '161px';
+              tooltipEl.style.overflowY = 'auto';
+              tooltipEl.style.overflowX = 'hidden';
+              tooltipEl.style.zIndex = 999;
+            }
+          },
+          tooltips: {
+          	 enabled: false,
+          },
+          scales: {
+            xAxes: [{
+              gridLines:{
+                lineWidth: 0,
+                drawTicks: false,
+                zeroLineWidth: 0
               },
-              fontColor: "#333"
-            }
-          }],
-          yAxes: [{
-            ticks: {
-              fontColor: "#333",
-              callback: function(value, index, values) {
-                if (yLabels[value]){
-                  return yLabels[value];
+              ticks: {
+                callback: function(value, index, values) {
+                  if (xLabels[value]){
+                    return xLabels[value];
+                  }
+                },
+                fontColor: "#333"
+              }
+            }],
+            yAxes: [{
+              ticks: {
+                fontColor: "#333",
+                callback: function(value, index, values) {
+                  if (yLabels[value]){
+                    return yLabels[value];
+                  }
                 }
               }
-            }
-          }]
-        }
-      }
-    });
-    this.bubbleChart = bubbleObject;
+            }]
+          }
+        }
+      });
+      this.bubbleChart = bubbleObject;
+    }
   }
   
   //for twitter analysis chart
@@ -762,24 +762,26 @@ export class CompetitorDashboardComponent implements OnInit {
     event.preventDefault();
     if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
       this.showTwitterLoader = true;
-      if(((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount){
+      if(((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount && this.isScroll){
         this.offset++;
+        console.log("on scroll");
         this.getTwitterData();
       }
     }  else {
-      // console.log("not end");
+      this.isScroll = true;
     }
   }
   
   //when filter value changed
   changedMainValue(value, filterValue) {
+    
     this.showLoader = true;
+    this.offset = 0;
+    this.isScroll = false;
     let newSelectedFilters = Object.assign({}, this.selectedFilters)
-    let theme = newSelectedFilters['theme'];
     this.selectedFilters = {};
     this.setFilterValues();
     this.filterValueList = [];
-    this.selectedFilters['theme'] = theme;
     this.getData();
   }
   setFilterValues(){
@@ -811,16 +813,17 @@ export class CompetitorDashboardComponent implements OnInit {
   //clear filters
   clearFilters(){
     let newSelectedFilters = {};
-    let theme = this.selectedFilters['theme'];
     this.selectedFilters = {};
     //clear all filter values
     for(let i=0; i< this.filterList.length; i++){
       this.filterValueList[i] = "";
     }
-    this.selectedFilters['theme'] = theme;
+    this.offset = 0;
+    this.isScroll = false;
     this.showClearFilter = false;
     this.showLoader = true;
     this.showWordcloudChart = false;
+    this.showDateRangeSubmitBtn = false;
     this.getData();
   }
   
@@ -843,8 +846,7 @@ export class CompetitorDashboardComponent implements OnInit {
       var lobArr = lobData.split(':');
       var item = lobArr[0].trim();
       this.selectedFilters['lob'] = item;
-      this.selectedFilters['competitor'] = [];
-      this.selectedFilters['theme'] = '';
+      console.log("Selected Filters ",this.selectedFilters);
       this.showClearFilter = true;
       this.getData();
     }

@@ -36,6 +36,17 @@ class CompetitionViewDashboard():
         self.redis_ttl = 86400
         print ("Running CompetitionViewDashboard !!!")
 
+    def emit_data_to_ui(self, instant, data_to_ui):
+        try:
+            if instant.get("get_tweets_data",False):
+                socketIO.emit("competition_view_dashboard_pagination", data_to_ui)
+            else:
+                socketIO.emit("competition_view_dashboard", data_to_ui)
+            print "DATA EMITTED TO UI"
+        except Exception:
+            print "Error in Emitting Data\n",traceback.format_exc()
+
+
     def convert_date_range(self, date_range,dmy_format=False):
         converted_range = []
         if dmy_format:
@@ -208,10 +219,16 @@ class CompetitionViewDashboard():
                 tags_to_ignore = ["PRP","PRP$","RB","RBR","RBS","WRB","VB","VBD","VBG","VBN","VBP","VBZ","WP","WP$","JJ"]
                 final_words = [each_word[0] for each_word in tagged_words if each_word[1] not in tags_to_ignore]
                 word_count = OrderedDict(sorted(Counter(final_words).items(),key = lambda kv:kv[1],reverse=True))
+                min_count = min(word_count.values())
+                max_count = max(word_count.values())
                 for word, count in word_count.items():
                     temp_dict = {}
                     temp_dict["text"] = word
-                    temp_dict["weight"] = count
+                    if filters and not min_count == max_count:
+                        temp_dict["size"] = int(round(self.re_range(count,min_count,max_count,10,90)))
+                    else:
+                        if min_count == max_count and count <5:temp_dict["size"] =count *20
+                        else: temp_dict["size"] =count
                     temp_dict["tooltip"] = str(count)
                     temp_dict["color"] = random_color.generate()[0]
                     wordcloud_data.append(temp_dict)
@@ -429,6 +446,7 @@ class CompetitionViewDashboard():
         return themes_graph_data
 
     def twitter_analysis_data(self, tweets_mongo_data):
+        print "Preparing Analysis Data..."
         analysis_dict = OrderedDict()
         likes,retweets,mentions = 0,0,0
         total_tweets = len(tweets_mongo_data)
@@ -437,7 +455,7 @@ class CompetitionViewDashboard():
         mentions_theme_count = {}
         retweet_theme_count = {}
         if tweets_mongo_data:
-            for each_tweet_data in tweets_mongo_data:
+            for each_tweet_data in tqdm(tweets_mongo_data):
                 try:
                     if each_tweet_data["likes"]:likes += 1
                     if each_tweet_data["retweet_count"]:retweets += 1
@@ -595,24 +613,23 @@ class CompetitionViewDashboard():
     def prepare_dashboard_data(self,tweets_mongo_data, data_to_ui, offset, instant, selected_date, wordcloud_flow = False):
         try:
             socket_id = instant["socket_id"]
-            if tweets_mongo_data:
-                tweets_data,tweets_text = self.prepare_tweets_data(tweets_mongo_data)
-                tweet_chunks = list(self.divide_chunks(tweets_data,10))
-                if len(tweet_chunks) > offset:
-                    data_to_ui["competition_view_data"]["tweets"] = tweet_chunks[offset]
-                else:
-                    data_to_ui["competition_view_data"]["tweets"] = []
+            tweets_data,tweets_text = self.prepare_tweets_data(tweets_mongo_data)
+            tweet_chunks = list(self.divide_chunks(tweets_data,10))
+            if len(tweet_chunks) > offset:
+                data_to_ui["competition_view_data"]["tweets"] = tweet_chunks[offset]
+            else:
+                data_to_ui["competition_view_data"]["tweets"] = []
 
-                data_to_ui["competition_view_data"]["wordcloud"] = self.generate_word_cloud(tweets_text,socket_id,instant["filters"])
-                # data_to_ui["competition_view_data"]["wordcloud"] = "/tweets_word_cloud/initial_word_cloud.png"
-                data_to_ui["competition_view_data"]["twitter_analysis"] = self.twitter_analysis_data(tweets_mongo_data)
-                data_to_ui["competition_view_data"]["filters"],data_to_ui["competition_view_data"]["multiselect_filters"] = self.get_filters(instant)
-                data_to_ui["competition_view_data"]["date_range"] = self.get_complete_date_range(instant)
-                data_to_ui["competition_view_data"]["selected_date"] = selected_date
-                if wordcloud_flow:
-                    data_to_ui["competition_view_data"]["themes"] = self.create_themes_graph_data(tweets_mongo_data,wordcloud_graph = True)
-                else:
-                    data_to_ui["competition_view_data"]["themes"] = self.create_themes_graph_data(tweets_mongo_data)
+            data_to_ui["competition_view_data"]["wordcloud"] = self.generate_word_cloud(tweets_text,socket_id,instant["filters"])
+            # data_to_ui["competition_view_data"]["wordcloud"] = "/tweets_word_cloud/initial_word_cloud.png"
+            data_to_ui["competition_view_data"]["twitter_analysis"] = self.twitter_analysis_data(tweets_mongo_data)
+            data_to_ui["competition_view_data"]["filters"],data_to_ui["competition_view_data"]["multiselect_filters"] = self.get_filters(instant)
+            data_to_ui["competition_view_data"]["date_range"] = self.get_complete_date_range(instant)
+            data_to_ui["competition_view_data"]["selected_date"] = selected_date
+            if wordcloud_flow:
+                data_to_ui["competition_view_data"]["themes"] = self.create_themes_graph_data(tweets_mongo_data,wordcloud_graph = True)
+            else:
+                data_to_ui["competition_view_data"]["themes"] = self.create_themes_graph_data(tweets_mongo_data)
                 # print json.dumps(data_to_ui["competition_view_data"]["themes"]["data"])
                 # print json.dumps(data_to_ui)
 
@@ -650,8 +667,7 @@ class CompetitionViewDashboard():
             else:
                 data_to_ui = self.prepare_dashboard_data(tweets_mongo_data, data_to_ui, offset, instant, selected_date, wordcloud_flow =True)
             # print json.dumps(data_to_ui)
-            socketIO.emit("competition_view_dashboard", data_to_ui)
-            print "DATA EMITTED TO UI"
+            self.emit_data_to_ui(instant, data_to_ui)
         except Exception :
             print "Error in main\n",traceback.format_exc()
 
@@ -670,9 +686,9 @@ if __name__ == '__main__':
         "socket_id": "842y-HLdd2UEkHwjAAAF",
         "userId": 4,
         "filters": {
-            "lob": "UCC",
-            "competitior": [],
-            "theme": ""
+            "lob": "",
+            "competitor": ["airtelindia"],
+            "sources": ""
             },
         # "filters":{},
         "offset": 0,

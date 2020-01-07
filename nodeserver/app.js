@@ -1233,6 +1233,73 @@ function autocomplete(query, cb){
     });
 }
 
+function autocomplete_asmi_into_competitors(query, cb){
+    // query = auto_re[Symbol.replace](query, ' ');
+    var suggestions = [];
+    auto_req('http://localhost:8983/solr/asmi_into_competitors/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&wt=json', function (error, status,response ) {
+        if(error) {
+          return cb(error, null);
+        }
+        if (!error && status.statusCode == 200) {
+            response = JSON.parse(response);
+            if ((response.hasOwnProperty("response")) && (response["response"].hasOwnProperty("numFound")) && (response["response"]["numFound"] >0)){
+                for (comp in response["response"]["docs"]){
+                    suggest_name = response["response"]["docs"][comp]["company_name"];
+                    if (suggestions.indexOf(suggest_name) == -1){
+                        suggestions.push(suggest_name)
+                    }
+                }
+                //console.log("|||---YES---->>>" ,suggestions);
+                cb(null,suggestions);
+            }else{
+          //console.log("|||---NO----->>>" ,suggestions);
+          cb(null,suggestions);
+         }
+         }else{
+          //console.log("|||---NO----->>>" ,suggestions);
+          cb(null,suggestions);
+         }
+    });
+}
+
+
+
+
+function autocomplete_with_account_id(query, cb){
+    // query = auto_re[Symbol.replace](query, ' ');
+    var suggestions_name_list = [];
+    var suggestions = [];
+    auto_req('http://localhost:8983/solr/asmi_v2/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=Count_Opportunity__c+desc&sort=Total_TCV_Closed__c+desc&wt=json', function (error, status,response ) {
+        if(error) {
+          return cb(error, null);
+        }
+        if (!error && status.statusCode == 200) {
+            response = JSON.parse(response);
+            if ((response.hasOwnProperty("response")) && (response["response"].hasOwnProperty("numFound")) && (response["response"]["numFound"] >0)){
+                for (comp in response["response"]["docs"]){
+                    suggest_name = response["response"]["docs"][comp]["Name"];
+                    suggest_name_id = response["response"]["docs"][comp]["Id"];
+                    if (suggestions_name_list.indexOf(suggest_name) == -1){
+                        suggestions_name_list.push(suggest_name)
+                        suggestions.push({
+                          "account_name" : suggest_name,
+                          "account_id" : suggest_name_id
+                        })
+                    }
+                }
+                //console.log("|||---YES---->>>" ,suggestions);
+                cb(null,suggestions);
+            }else{
+          //console.log("|||---NO----->>>" ,suggestions);
+          cb(null,suggestions);
+         }
+         }else{
+          //console.log("|||---NO----->>>" ,suggestions);
+          cb(null,suggestions);
+         }
+    });
+}
+
 app.get('/open_mail_tracker', function(req, res) {
     console.log("---open_mail_tracker-->", req.query);
     if (req.query.emailerId) {
@@ -1303,6 +1370,47 @@ app.get('/autocompleteuser', function(req, res) {
 
 
 });
+
+
+app.get('/autocomplete_asmi_into_competitors', function(req, res) {
+    if (req.query.query) {
+     autocomplete_asmi_into_competitors(req.query.query, function(err, data){
+        if(err){
+          console.log("error in get query suggestions");
+          res.send([]);
+         } else {
+            if(data) {
+              res.send(JSON.stringify(data));
+            } else {
+               res.send(JSON.stringify([]));
+            }
+         }
+      });
+    }
+
+
+});
+
+
+app.get('/autocomplete_with_account_id', function(req, res) {
+    if (req.query.query) {
+     autocomplete_with_account_id(req.query.query, function(err, data){
+        if(err){
+          console.log("error in get query suggestions");
+          res.send([]);
+         } else {
+            if(data) {
+              res.send(JSON.stringify(data));
+            } else {
+               res.send(JSON.stringify([]));
+            }
+         }
+      });
+    }
+
+
+});
+
 
 /*
 * added for people page
@@ -1933,18 +2041,36 @@ socket.on("connected", function(data) {
 
     data['socket_id'] = socket.id;
     data['user_id'] = socket.request.session.user_id;
-    data['email'] = socket.request.session.email;
+    data['email_id'] = socket.request.session.email;
     data['username'] = socket.request.session.username;
     var date = new Date();
     var input_timestamp = date.getTime()
     data["timestamp"] = input_timestamp.toString();
     dataToSend = JSON.stringify(data);
-    console.log("asmi intro data--------------",dataToSend);
+    //console.log("asmi intro data--------------",dataToSend);
     var job = gearman_client.submitJob("asmi_intro_data", dataToSend, background = true);
         job.on("error", function(error){
            console.log(error.message);
         });
   });
+    
+  //Asmi Introduction to the user data
+   socket.on('update_asmi_intro_data', function(data){
+
+   data['socket_id'] = socket.id;
+   data['user_id'] = socket.request.session.user_id;
+   data['email_id'] = socket.request.session.email;
+   data['username'] = socket.request.session.username;
+   var date = new Date();
+   var input_timestamp = date.getTime()
+   data["timestamp"] = input_timestamp.toString();
+   dataToSend = JSON.stringify(data);
+   //console.log("USER FORM asmi intro data--------------",dataToSend);
+   var job = gearman_client.submitJob("update_asmi_intro_data", dataToSend, background = true);
+       job.on("error", function(error){
+          console.log(error.message);
+       });
+ });
 
   // asmi v2 event end
 
@@ -1952,7 +2078,7 @@ socket.on("connected", function(data) {
   // this event added for feedback funtionality
   socket.on("asmi_data_request", function(data){
 	  console.log("inside asmi excel data req")
-     console.log("DATA REQUEST ------- :",data,socket.request.session.user_id);
+     //console.log("DATA REQUEST ------- :",data,socket.request.session.user_id);
      // console.log("asmi_data_request",data)
      data['socket_id'] = socket.id;
      data['user_id'] = socket.request.session.user_id;
@@ -2111,7 +2237,6 @@ socket.on("connected", function(data) {
           data['username'] = socket.request.session.username
         }
         var dataToSend = JSON.stringify(data);
-	console.log(dataToSend)
         var job = gearman_client.submitJob("propensity_marketing_view", dataToSend, background = true);
         job.on("error", function(error){
                console.log(error.message);
@@ -2134,11 +2259,29 @@ socket.on("connected", function(data) {
     });
     // event to handle filters on campaign_analyzer widget at backend
     socket.on('get_competition_view_dashboard_data', function(data){
+        console.log("inside competition view dashboard")
         if(data) {
           data['socket_id'] = socket.id;
           data['userId'] = socket.request.session.user_id;
           data['email'] = socket.request.session.email;
-          data['username'] = socket.request.session.username
+          data['username'] = socket.request.session.username;
+          data["get_tweets_data"] = false
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("competition_view_dashboard", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+    // event to handle tweets data
+    socket.on('get_twitter_view_dashboard_data', function(data){
+        console.log("inside competition tweets view")
+        if(data) {
+          data['socket_id'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email;
+          data['username'] = socket.request.session.username;
+          data["get_tweets_data"] = true
         }
         var dataToSend = JSON.stringify(data);
         var job = gearman_client.submitJob("competition_view_dashboard", dataToSend, background = true);

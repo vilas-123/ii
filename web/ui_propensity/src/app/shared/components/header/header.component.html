@@ -259,6 +259,23 @@
                  >
                  <img [src]="sampleImg" >
             </a>
+            <!-- ADDED BY SUNITA 2-1-2020 START -->
+            <a class="relative" style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px; cursor: pointer; height: 42px;" (click)="openSettingPopup(popup)" suiPopup #popup="suiPopup" [popupTemplate]="settingTemplate" popupTrigger="manual" popupPlacement="bottom right" >
+                 <img [src]="settingIconImg" width="32" height="32">                 
+            </a>
+            <ng-template let-popup #settingTemplate>
+              <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+              <div class="content">
+                <div class="item">
+                  <div style="margin:10px; width: 150px;">
+                    <p>ASMI Intro Guide</p>
+                    <p><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">EDIT</a></p>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+            <!-- ADDED BY SUNITA 2-1-2020 END -->
+            
               <!-- <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
                 Account Enrichment
               </a>

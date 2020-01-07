@@ -3,6 +3,7 @@ import { map,} from 'rxjs/operators';
 import { Observable ,BehaviorSubject} from 'rxjs';
 import { Subscription } from 'rxjs';
 import * as introJs from 'intro.js/intro.js';
+import { element } from 'protractor';
 
 @Injectable({
   providedIn: 'root'
@@ -28,7 +29,7 @@ export class CommonServiceService {
   questions: any[];
   hidden :boolean = true;
   hideHelpButtonFlag = true;
-
+  setNextIntro = true;
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";
@@ -50,21 +51,20 @@ export class CommonServiceService {
       let headerClass = document.getElementsByClassName('header-section')[0];
       headerClass.classList.add("header-class");
       
+      
+          
       localStorage.setItem('showHelpTour', 'false');
       localStorage.setItem('enableTour', 'false');
       
-    });
-  //   introJs().onbeforechange(function(targetElement) {
-  //     switch (targetElement.getAttribute("data-step"))
-  //     {
-  //         case "2":
-  //             //change CSS styling only for the first box
-  //            $(".introjs-doneButton").css("display", "none");
-  
-  //         break;
-  //     }
-  // });
-  
+    })
+    
+    this.intro.onskip(function () {
+      introJs().exit();
+     });
+
+     
+    
+     
   }
 
   // changing value for loader
@@ -186,6 +186,14 @@ setHideHelpIconValue(data){this.hideHelpButtonFlag = true;
 
 getHideHelpIconValue(){ console.log("hgetcall",this.hideHelpButtonFlag)
   return this.hideHelpButtonFlag;
+}
+
+setNextIntroValue(data){this.setNextIntro = true;
+  this.setNextIntro = data;console.log("next1",this.setNextIntro)
+}
+
+getNextIntroValue(){ console.log("next2",this.setNextIntro)
+  return this.setNextIntro;
 }
   getRoundValue(val){
     return Math.round(val)+"%";

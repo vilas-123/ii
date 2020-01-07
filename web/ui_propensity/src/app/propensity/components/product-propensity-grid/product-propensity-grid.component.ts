@@ -168,6 +168,21 @@ export class ProductPropensityGridComponent implements OnInit {
   following = false;
   followLabel = "Following";
   CommonServiceService: boolean;
+  poo: any;
+  ITspend: string;
+  RelSum: string;
+  ProChart: any;
+  QualifiedLeads: any;
+  WeekIntentChrt: any;
+  Vendor: any;
+  MarCampaign: any;
+  NewsSec: any;
+  SwotD: any;
+  GeoPresence: any;
+  ProductContent: any;
+  InsightsData: any;
+  FirmoGraph: any;
+  ClassStep4: any;
 
   constructor(
     private scrollService: ScrollToService,
@@ -183,8 +198,12 @@ export class ProductPropensityGridComponent implements OnInit {
   ngOnInit() {
     console.log("in propensity grid");
     let x= this.common.getHiddenValue();
-    if( x == false){
+    // const nextintroval = this.common.getNextIntroValue();
+    //   console.log("nxtval",nextintroval)
+    if( x == false ){
      this.common.intro.exit();}
+    //  if( nextintroval == false){
+    //   this.common.intro.exit();}
     this.CommonServiceService=false;
     let localData = <any>{};
     this.allNewsData = {};
@@ -281,8 +300,11 @@ export class ProductPropensityGridComponent implements OnInit {
                   }
                   if (!this.common.isEmpty(msg.propensity_data.marketing_touch_data)) {
                     this.marketingHasData = true;
+                    this.MarCampaign = "<h4>Marketing campaigns</h4><ul><li>Get a list of Marketing Campaigns influencing the account</li><li>Find out the status of engagement and the name of a contact</li><li>Filter Marketing Tactics to find out the performance of a particular campaign to help you build a focused campaign for the future</li></ul>"
+
                     this.marketingData = msg.propensity_data.marketing_touch_data;
                     this.checkReqData('Marketing Campaings');
+                        
                   } else {
                     this.marketingHasData = false;
                     this.newDataReqArr.push({ name: 'Marketing Campaigns', key: 'marketing_touch_data', newArray: [] });
@@ -340,6 +362,8 @@ export class ProductPropensityGridComponent implements OnInit {
                   if (!this.common.isEmpty(msg.propensity_data.products_sold_data) && this.common.checkOnlyContainsRequest(msg.propensity_data.products_sold_data)) {
                     this.RelationshipHasdata = true;
                     // debugger;
+                    this.RelSum="<h4>Relationship Summary</h4><ul><li>See the past products sold for your chosen account</li><li>Leverage products sold in one region to start a conversation in another region</li><li>Filter products on the basis of–<ol><li>Financial Year</li><li>Opportunity Stage</li><li>Opportunity Owner Region</li><li>Opportunity Type</li></ol></li></ul>"
+
                     this.relationshipDataTable = msg.propensity_data.products_sold_data;
 
                     this.checkReqData('Relationship Summary');
@@ -353,8 +377,6 @@ export class ProductPropensityGridComponent implements OnInit {
                       this.toRequestSentDataArrFun({ name: 'Relationship Summary', key: 'products_sold_data', 'newArray': [] });
                     }
                   }
-
-
                 } else {
                   this.AccountHasData = false;
 
@@ -368,7 +390,7 @@ export class ProductPropensityGridComponent implements OnInit {
           (data: any) => {
             let msg;
               msg = Object.assign({},data);
-
+              
             if(!this.common.isEmpty(msg)
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
@@ -376,15 +398,17 @@ export class ProductPropensityGridComponent implements OnInit {
                 let dataId = msg.account_id;
                 if(this.currentId == dataId){
                   this.newsLoader = false;
+                  this.NewsSec = "<h4>News</h4><ul><li>Check out the latest buzz about your account</li><li>Follow news category wise to stay up to date about your account</li></ul>"
                   this.allNewsData = msg.recent_development_data.company_data.data;
                   this.allNewsData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                   this.newslist =  msg.recent_development_data.company_data.widget_data;
                   this.checkReqData('News');
+                  
                   this.newHasData = false;
                 }
               } else {
                 this.newHasData = true;
-
+                
                 //incomplete
                 this.toRequestSentDataArrFun({ name: 'News', key: 'recent_development_data', 'newArray': [] });
 
@@ -402,12 +426,15 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.mapData = {};
                  if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.geographic_presence_data) && !this.common.isEmpty(msg.geographic_presence_data.company_data_v2)){
                   let dataId = msg.account_id;
+                  this.GeoPresence="<h4>Geographical Presence</h4><ul><li>View company footprint across the globe</li><li>Get a better understanding of company presence in different regions</li></ul>"
+
                   if(this.currentId == dataId){
                     this.mapData.key = "";
                     this.mapData.data = msg.geographic_presence_data['company_data_v2'];
                     this.showLocationData = true;
                     this.locationHasData = false;
                     this.checkReqData('Geographic Presence');
+                    
                   }
                  }else {
                     this.mapData.key = "";
@@ -428,6 +455,8 @@ export class ProductPropensityGridComponent implements OnInit {
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
               let dataId = msg.account_id;
               if(this.currentId == dataId){
+                this.SwotD = "<h4>SWOT</h4><ul><li>View insights on key company attributes</li><li>Use their Strengths, Weaknesses,Opportunities and Threats to solve a problem for them or present to them with a solution of exploring a new opportunity</li><li>Understand customer pain points and customer strength pillars</li></ul>"
+
                 this.swotData = msg.company_data;
                 this.ShowswotData = true;
                 this.swothasdata = false;
@@ -435,8 +464,10 @@ export class ProductPropensityGridComponent implements OnInit {
               }
             } else {
               this.swothasdata = true;
-              this.ShowswotData = true;
-
+              this.ShowswotData = true; 
+              this.poo = 'hidep'
+              console.log('attri',this.poo)
+              
               //incomplete
               this.toRequestSentDataArrFun({ name: 'SWOT Analysis', key: 'swotData', 'newArray': [] });
 
@@ -459,6 +490,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 && (!this.common.isEmpty(msg.ict_data.company_data.byChannel)
                   || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                   || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
+                    this.ITspend="<h4>IT Spends & Priorities of this Account</h4><ul><li>View the IT spend of your account and analyze it’s expenditure on the basis of-</li><ol><li>Segment</li><li>Function</li><li>Channel</li></ol></ul>"
 
                 this.ictData = Object.assign({}, msg.ict_data);
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
@@ -466,6 +498,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.ICThasdata = false;
                 this.ICTloader = false;
                 this.checkReqData('IT Spends & Priorities');
+                
               } else {
                 this.ICThasdata = true;
                 // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
@@ -500,11 +533,14 @@ export class ProductPropensityGridComponent implements OnInit {
               if(msg.hasOwnProperty('blended_intent') && msg.blended_intent.hasOwnProperty('intent_data')){
                 if (!this.common.isEmpty(msg.blended_intent)
                   && !this.common.isEmpty(msg.blended_intent.intent_data) && this.common.checkOnlyContainsRequest(msg.blended_intent)) {
+                    this.WeekIntentChrt = "<h4>Weekly Intent chart</h4><ul><li>Find out what your customer is searching for on a weekly basis</li><li>Use the intent to find the right solution to sell</li><li>Close in on a customer by understanding which  one is researching directly on Tata Communication’s website</li></ul>"
 
                   this.intentChart = msg.blended_intent;
                   this.weeklyHasData = false;
                   this.checkReqData('Weekly Intent Chart');
                   this.weeklyloader = false
+                
+                    
                 } else {
                   this.weeklyHasData = true;
                   // this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
@@ -520,6 +556,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
               //get overview data
               if(msg.hasOwnProperty('overview_header')){
+                this.FirmoGraph = "<h4>Firmographics</h4><ul><li>Get a quick view of the account’s firmographics</li><li>Before working on a new account browse through them to get to know the account</li><li>Get information like-Number of employees, HQ country, Client sites, Description, Tier1/2/3, and Turnover of the company.</li></ul>"
                 if (!this.common.isEmpty(msg.overview_header)) {
                   this.overviewDataLength = (100 / Object.keys(msg.overview_header).length) + "%";
                   this.overviewData = Object.assign({}, msg.overview_header);
@@ -531,13 +568,30 @@ export class ProductPropensityGridComponent implements OnInit {
                 }
               }
 
+               //propensity grid insights
+               if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_grid_insights)) {
+                this.InsightsData="<h4>Insights:</h4><ul><li>ASMI provides few quick insights regarding the account that are ready for instant use in any sales conversation</li></ul>"
+                this.propensity_grid_insights = msg.propensity_grid_insights;
+                this.ClassStep4 = "step4"
+              } else {
+                this.propensity_grid_insights = [];
+                
+              }
+
+              
               if(msg.hasOwnProperty('mql_data')){
+               
+
                 if (!this.common.isEmpty(msg.mql_data) && this.common.checkOnlyContainsRequest(msg.mql_data)) {
                   this.mqlData = Object.assign({}, msg.mql_data);
+                 
+
                   this.setMQLData(this.mqlData);
                   this.mqlloader = false;
                   this.mqlhasdata = false;
                   this.checkReqData('Qualified Leads By Marketing');
+                
+                  
                 } else {
                   this.mqlhasdata = true;
                   this.mqlloader = false;
@@ -551,14 +605,18 @@ export class ProductPropensityGridComponent implements OnInit {
                   }
 
                 }
+                
               }
 
               if(msg.hasOwnProperty('product_propensity_grid')){
+                
                 if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
                   this.chartHasData = false;
+                  this.ProChart="<h4>Product Affinity Matrix</h4><ul><li>With the right analysis of the Ideal Customer Profile fit rating and the Weekly Intent of the customer, find out the best product to sell to your account</li><li>Click on the products to see the relevant action to take</li><li>A product with a high ICP rating on the right most corner will be the perfect product to sell</li></ul>"
                   this.chartData = msg.product_propensity_grid;
                   this.chartData['flag'] = "propensity_grid";
                   this.productPropensityGridLoader = false;
+                  
                 } else {
                   this.chartHasData = true;
                   this.checkReqData('Product Propensity Grid');
@@ -579,6 +637,7 @@ export class ProductPropensityGridComponent implements OnInit {
               // to get vendor_data data
               if(msg.hasOwnProperty('vendor_data')){
                 if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.vendor_data) && this.common.checkOnlyContainsRequest(msg.vendor_data)) {
+                  this.Vendor="<h4>Vendor Landscape</h4><ul><li>See your customer’s software installed by  other vendors</li><li>See ICT contracts of your customer and when the contract is going to expire</li><li>Leverage vendor information for a well informed conversation</li></ul>"
                   this.vendorData = msg.vendor_data;
                   this.setVendorData(this.vendorData, false);
                   //show recommendation
@@ -586,6 +645,8 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.showVendorLandscapeLoader = false;
                   this.vendorHasData = false;
                   this.checkReqData('Vendor Landscape');
+                  
+                     
                 } else {
                   this.hidevender = true;
                   this.vendorHasData = true;
@@ -626,9 +687,11 @@ export class ProductPropensityGridComponent implements OnInit {
               if(msg.hasOwnProperty('product_content')){
                 if (!this.common.isEmpty(msg.product_content)) {
                   this.productContentHasData = true;
+                  this.ProductContent= "<h4>Product Content</h4><ul><li>Easily access Product related Chase content to start customer conversations</li><li>Filter out information on the basis of Product, Product Category and their spot on Chase</li><li>Find customer ready emailers for products you are selling</li></ul>"
                   this.productData = msg.product_content;
                   this.productData['isPopup'] = false;
                   this.checkReqData('Product Content');
+                  
                   this.productContentLoader = false;
                 } else {
                   this.productContentHasData = false;
@@ -643,12 +706,7 @@ export class ProductPropensityGridComponent implements OnInit {
               }
 
 
-              //propensity grid insights
-              if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_grid_insights)) {
-                this.propensity_grid_insights = msg.propensity_grid_insights;
-              } else {
-                this.propensity_grid_insights = [];
-              }
+             
 
               if (!this.common.isEmpty(msg.propensity_grid_matrix)) {
                 this.matrixOf = msg.propensity_grid_matrix;
@@ -679,25 +737,23 @@ export class ProductPropensityGridComponent implements OnInit {
 
     })
 
-  //   introJs().setOptions({
-  //   showBullets:false,
-  //   doneLabel:'Done',
-  //   showStepNumbers:false,
-  //   position:'bottom',
-  // });
-  // introJs().start().goToStep(3);
     setTimeout(()=>{
     if(localStorage.getItem('showHelpTour') == 'true'){
       const showM = this.common.getHiddenValue();
-      console.log("showval",showM);
-      if(showM == true)
-
+      const nextintroval = this.common.getNextIntroValue();
+      const poonam= this.common.getQuestionsArr();
+      console.log("inprop",nextintroval);
+      document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
+        this.common.setNextIntroValue('false');
+        this.common.intro.exit();
+      })
+      
+      if(showM == true && nextintroval == true)
         {
-          this.common.intro.setOptions({
-            doneLabel:'Done'
-          });
-          this.common.intro.start().goToStep(2);}
-        else{
+          
+          this.common.intro.start().goToStep(2);
+          }
+        else {
           this.common.intro.exit();
         }
     }

@@ -313,13 +313,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
       localStorage.setItem('showHelpTour', 'true');
       
-      // this.opSubscription = this.opService.getInit().subscribe(
-      //   (msg: any)  => {
-      //      console.log('homecall',msg);
-      //     console.log('questiuon',msg.asmi_intro);
-      //     this.helpInfo =msg;
-      //     this.questions = msg.asmi_intro;
-      //     console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
+      
       console.log("mmmmmmmmm",this.common.getQuestionsArr())
       
       this.questions = this.common.getQuestionsArr();
@@ -328,16 +322,17 @@ export class HeaderComponent implements OnInit, OnDestroy{
             {
               this.openModal('helpModal');
             }
-
-            this.hideVal = this.common.getHideHelpIconValue();
-    console.log('hederflag',this.hideVal)
-    if (this.hideVal == true ){
-      this.hide= 'hidden';
-    }
-    else {
-      this.hide = '';this.common.setHideHelpIconValue('false');
-    }
-    },2000);
+      const nextintroval = this.common.getNextIntroValue()
+      this.hideVal = this.common.getHideHelpIconValue();
+      // console.log('hederflag',this.hideVal);
+      // console.log('headerintro',nextintroval)
+      // if (this.hideVal == true && nextintroval == false){
+      //   this.hide= 'hidden';
+      // }
+      // else if(this.hideVal == false ){
+      //   this.hide = '';this.common.setHideHelpIconValue('false');
+      // }
+    },1500);
   }
 
   openHelpTour(event){
@@ -346,9 +341,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     if(window.location.href.indexOf("company-info") == -1){
       
       this.common.intro.start();
-      setTimeout(() => {
+     
         this.feedbackPopup = false;
-      }, 3000);
+      
     }
     else {
       this.common.intro.setOptions({

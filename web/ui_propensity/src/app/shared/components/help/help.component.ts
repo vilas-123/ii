@@ -201,11 +201,18 @@ sendQuery1(queryC){
     if(this.currentSlideNumber == 8){
       this.slideNumber.emit(this.currentSlideNumber);
         if(window.location.href.indexOf("company-info") == -1){
-          this.common.intro.setOptions({
-            doneLabel:''
-          });
+          
           
              this.common.intro.start();
+             document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
+              this.common.setNextIntroValue('false');
+              this.common.setHideHelpIconValue('false');
+              console.log("poo",this.common.setNextIntroValue)
+              this.common.intro.exit();
+            })
+            //  this.common.intro.onskip(function () {
+            //  this.common.setNextIntroValue=false;
+            // });
              this.feedbackPopup = false;
         }
 
@@ -391,6 +398,7 @@ sendQuery1(queryC){
       //this.post=post;
       //this.common.setHiddenValue('false');
       this.common.setHideHelpIconValue('false');
+    
       let formData = this.helpForm.value;
       //console.log("submittedform", formData);
       

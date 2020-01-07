@@ -48,18 +48,16 @@ class CampaignReceiver():
             ]
         try:
             if json_data.get("get_flow_questions", False):
-                if email in valid_mail_ids:
-                    marketing_view_data["flow_questions"]=[
-                        {
-                            "question": "Build campaign TML from scratch",
-                            "flow_key": "campaign_builder"
-                        },
-                        {
-                            "question": "Find the best TML for an upcoming marketing tactic",
-                            "flow_key": "campaign_analyzer"
-                        }
-                    ]
-                else : marketing_view_data=[]
+                marketing_view_data["flow_questions"]=[
+                    {
+                        "question": "Build campaign TML from scratch",
+                        "flow_key": "campaign_builder"
+                    },
+                    {
+                        "question": "Find the best TML for an upcoming marketing tactic",
+                        "flow_key": "campaign_analyzer"
+                    }
+                ]
                 marketing_view_data["flow_questions"].append({
                     "question": "Enrich and analyze a list of uploaded accounts",
                     "flow_key": "account_enrichment"

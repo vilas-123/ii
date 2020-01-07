@@ -140,7 +140,7 @@ class InitialPlatform(object):
                 "suggestion":lob_data,
                 "link":""},
                 {"question":"What all competitors have you faced in the past?",
-                "link":"https://tatastaging.lightinfosys.com/autocomplete_asmi_into_competitors",
+                "link":"https://asmiuat.com/autocomplete_asmi_into_competitors",
                 "suggestion":[]},
                 {"question":"Would you like whatsapp updates in the future?",
                 "suggestion":["Yes","No"],

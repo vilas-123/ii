@@ -98,8 +98,10 @@ class BlendedIntent(object):
         file_name = file_path.split("/")[-1]
         xls_file = pd.ExcelFile(file_path)
         df = xls_file.parse("Intent Report")
+        df = xls_file.parse("Intent Report", skiprows=1)
         df = df.rename(columns=lambda x: x.strip())
         column_name_list = list(df.columns)
+        week_list = []
         for col in column_name_list:
             date_str = re.search(self.re_pattern,str(col).strip())
             if date_str:
@@ -121,7 +123,7 @@ class BlendedIntent(object):
             start_date_year = (end_date - timedelta(days=28)).year
             start_date = datetime.strptime(start_day+"-"+start_month+"-"+str(start_date_year), "%d-%b-%Y")
 
-        week_list = self.get_week_list(start_date,end_date)
+            week_list = self.get_week_list(start_date,end_date)
         common_key = ["Account Name", "Domain", "Account ID", "Account RTM", "Region Owner", "HQ Country", "HQ Region", "Project ID", "Intent Category", "Intent Topic",'Category', 'Website Intent Locations (city,  state,  country)','B2B Intent Locations (city,  state,  country)']
         # ***************************        ***************************
         try:

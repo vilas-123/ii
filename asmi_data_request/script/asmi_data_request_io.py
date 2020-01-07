@@ -30,7 +30,6 @@ class IO_Operation(object):
 
     def uiEmits(self,instant,data_to_send):
         socketIO.emit('asmi_data_request', data_to_send)
-        print json.dumps(data_to_send,indent =4)
         print "USER DATA EMITTED"
 
     def fmtEmits(self,instant, diary, response, job_type):

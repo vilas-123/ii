@@ -736,7 +736,6 @@ export class ProductPropensityGridComponent implements OnInit {
 
     setTimeout(()=>{
     if(localStorage.getItem('showHelpTour') == 'true'){
-      console.log("shwhlptr", localStorage.getItem('showHelpTour'))
       const showM = this.common.getHiddenValue();
       console.log("showm",showM);
       const nextintroval = this.common.getNextIntroValue();

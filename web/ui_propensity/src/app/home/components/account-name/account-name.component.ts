@@ -54,7 +54,7 @@ export class AccountNameComponent implements OnInit {
     }
     if(!this.common.isEmpty(this.companies)){
       //console.log("pooooooo")
-      
+
       this.newCompaniersData = [];
       this.companies.forEach(obj => {
         let account_access = true;
@@ -159,7 +159,8 @@ export class AccountNameComponent implements OnInit {
 
       setTimeout (() => {
           this.common.intro.exit();
-
+          localStorage.setItem('showHelpTour', 'true');
+          localStorage.setItem('enableTour','true');
           this.router.navigate(['/company-info/'+accountData.account_id]);
           this.common.setAccountId(accountData.account_id);
       }, 500);

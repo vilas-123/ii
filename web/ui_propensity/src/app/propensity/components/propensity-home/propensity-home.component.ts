@@ -75,11 +75,6 @@ export class PropensityHomeComponent implements OnInit {
              //msg.asmi_intro=[];
              this.common.setQuestionsArr(msg.asmi_intro);
 
-             //questions are empty then run help tour
-             if(this.common.isEmpty(msg.asmi_intro)){
-               this.common.intro.start().goToStep(2);
-             }
-
              if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
 
               this.common.changeMsgType(false);
@@ -122,6 +117,14 @@ export class PropensityHomeComponent implements OnInit {
                 },3000);
                 this.common.changeType(false)
               }
+
+              //questions are empty then run help tour
+              setTimeout(()=>{
+                if(this.common.isEmpty(msg.asmi_intro)){
+                  this.common.intro.start().goToStep(2);
+                }
+              }, 500)
+
            }
         );
     }

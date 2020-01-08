@@ -522,6 +522,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.search = query;
       this.common.changeMsgType(false);
       this.common.changeType(true);
+      //stop tour
+      this.common.intro.exit();
       let data = {"query": query,"page": 'propensity_page'};
       this.headerService.sendQuery(data);
       this.router.navigate(['/']);

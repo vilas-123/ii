@@ -41,7 +41,7 @@
                     Access Requests
                     <a class="ui red circular label customlablecircle" *ngIf="requestedCount">{{requestedCount}}</a>
                 </button>
-                
+
                 <ng-template let-popup #AccessReq>
                     <div class="content fixht" *ngIf="AccessReqData.length > 0" style="margin-top: 30px;">
                         <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
@@ -254,14 +254,14 @@
               <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">Top Account<br> View</a>
 
               <!-- <a class="relative helpIcon"
-                  style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px;" 
-                   (click)="openHelpTour($event)" 
+                  style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px;"
+                   (click)="openHelpTour($event)"
                  >
                  <img [src]="sampleImg" >
             </a> -->
             <!-- ADDED BY SUNITA 2-1-2020 START -->
             <a class="relative" style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px; cursor: pointer; height: 42px;" (click)="openSettingPopup(popup)" suiPopup #popup="suiPopup" [popupTemplate]="settingTemplate" popupTrigger="manual" popupPlacement="bottom right" >
-                 <img [src]="settingIconImg" width="32" height="32">                 
+                 <img [src]="settingIconImg" width="32" height="32">
             </a>
             <ng-template let-popup #settingTemplate>
               <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
@@ -275,7 +275,7 @@
               </div>
             </ng-template>
             <!-- ADDED BY SUNITA 2-1-2020 END -->
-            
+
               <!-- <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
                 Account Enrichment
               </a>
@@ -366,7 +366,7 @@
       <div class="modal help-modal mfp-newspaper" style="background-color: #fff;max-width: 600px;height:350px;top: 20%; left: 25%;">
           <!-- <div class="comanyinfo-section w-100"> -->
             <div class="doubling stackable container"  id="container" style="height: 90%;">
-              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;" (click)="closeModal('helpModal'); closeSecondTour();">&times;</div>
+              <!-- <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;" (click)="closeModal('helpModal'); closeSecondTour();">&times;</div> -->
               <app-help (slideNumber)="openHelpPopup($event);"></app-help>
             <!-- </div> -->
           </div>

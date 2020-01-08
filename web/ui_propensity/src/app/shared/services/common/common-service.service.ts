@@ -50,17 +50,26 @@ export class CommonServiceService {
 
       let headerClass = document.getElementsByClassName('header-section')[0];
       headerClass.classList.add("header-class");
-      
+
       localStorage.setItem('showHelpTour', 'false');
       localStorage.setItem('enableTour', 'false');
-      
-    })
-    
-    
 
-     
-    
-     
+    })
+
+
+    this.intro.onexit(function () {
+      let body = document.getElementsByTagName('body')[0];
+      body.classList.remove("landing-page");
+
+      let headerClass = document.getElementsByClassName('header-section')[0];
+      headerClass.classList.remove("header-class");
+
+    });
+
+
+
+
+
   }
 
   // changing value for loader
@@ -157,15 +166,15 @@ export class CommonServiceService {
   }
 
  setQuestionsArr(Data){
-  
+
    this.questions = Data;
-   
+
  }
 
  getQuestionsArr(){
-  
+
   return this.questions;
-  
+
 }
 
 setHiddenValue(data){

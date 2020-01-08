@@ -185,6 +185,10 @@ sendQuery1(queryC){
   //   )
   // }
 
+  goToPrevSlide(){
+    this.currentSlideNumber -= 1;
+  }
+
   goToNextSlide(){
     this.currentSlideNumber += 1;
     if (this.currentSlideNumber > 2){
@@ -204,6 +208,7 @@ sendQuery1(queryC){
           
           
              this.common.intro.start();
+            
              document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
               this.common.setNextIntroValue('false');
               localStorage.setItem('enableTour','false');
@@ -389,6 +394,8 @@ sendQuery1(queryC){
     // }
 
   }
+
+ 
 
   //submit help form
   saveSetting(post){

@@ -21,11 +21,13 @@ class TwitterCron():
         auth = tweepy.OAuthHandler(consumer_key, consumer_secret)
         auth.set_access_token(access_token, access_token_secret)
         self.api = tweepy.API(auth, wait_on_rate_limit=True, wait_on_rate_limit_notify=True)
-        with open("./propensity/competition_view/twitter_handles.json") as f:
-            self.twitter_handles = json.load(f)
+        # with open("./propensity/competition_view/twitter_handles.json") as f:
+        #     self.twitter_handles = json.load(f)
+
 
     def main(self):
-        tracking_handles = sum(self.twitter_handles.values(),[])
+        # tracking_handles = sum(self.twitter_handles.values(),[])
+        tracking_handles = self.twitter_collection.distinct("user.screen_name")
         try:
             for screen_name in tracking_handles:
                 self.extract_tweets(screen_name)

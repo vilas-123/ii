@@ -130,21 +130,29 @@ class InitialPlatform(object):
             self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
         if industry_data and lob_data or flag or json_data.get("update_intro_data_flag",""):
             asmi_intro = [
-                {"question":"What accounts do you sell to?",
-                "link":"https://asmiuat.com/autocomplete",
-                "suggestion":[]},
-                {"question":"What industries would you like to focus on?",
-                "suggestion":industry_data,
-                "link":""},
-                {"question":"Which LOB would you like to focus on?",
-                "suggestion":lob_data,
-                "link":""},
-                {"question":"What all competitors have you faced in the past?",
-                "link":"https://tatastaging.lightinfosys.com/autocomplete_asmi_into_competitors",
-                "suggestion":[]},
-                {"question":"Would you like whatsapp updates in the future?",
-                "suggestion":["Yes","No"],
-                "link":""}
+                {
+                    "question":"What accounts do you sell to?",
+                    "link":"https://asmiuat.com/autocomplete",
+                    "suggestion":[]
+                },
+                {
+                    "question":"What industries would you like to focus on?",
+                    "suggestion":industry_data,
+                    "link":""
+                },
+                {   "question":"Which LOB would you like to focus on?",
+                    "suggestion":lob_data,
+                    "link":""
+                },
+                {   "question":"What all competitors have you faced in the past?",
+                    "link":"https://asmiuat.com/autocomplete_asmi_into_competitors",
+                    # "link":"https://tatastaging.lightinfosys.com/autocomplete_asmi_into_competitors",
+                    "suggestion":[]
+                },
+                {   "question":"Would you like whatsapp updates in the future?",
+                    "suggestion":["Yes","No"],
+                    "link":""
+                }
             ]
         try:
             # if check_answers_present and check_answers_present.get("received_ans",[]):
@@ -169,7 +177,7 @@ class InitialPlatform(object):
              "user_id" : json_data["user_id"] ,
              "user_name" : json_data["username"] ,
              "timestamp":json_data["timestamp"] ,
-             "email_id" : json_data["email"],
+             "email_id" : json_data["email_id"],
              "received_ans":json_data["received_ans"]}
 
         try:

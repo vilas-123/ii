@@ -71,11 +71,12 @@ export class PropensityHomeComponent implements OnInit {
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-             console.log('call',msg);
+             // console.log('callllllllllllll',msg, this.common.intro['_introItems']);
              //msg.asmi_intro=[];
              this.common.setQuestionsArr(msg.asmi_intro);
-             
+
              if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
+
               this.common.changeMsgType(false);
                 this.common.changeType(false);
              }else if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
@@ -116,6 +117,14 @@ export class PropensityHomeComponent implements OnInit {
                 },3000);
                 this.common.changeType(false)
               }
+
+              //questions are empty then run help tour
+              setTimeout(()=>{
+                if(this.common.isEmpty(msg.asmi_intro)){
+                  this.common.intro.start().goToStep(2);
+                }
+              }, 500)
+
            }
         );
     }

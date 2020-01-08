@@ -57,7 +57,7 @@ class AsmiDataRequest(IO_Operation):
             "collection_name": "asmi_user_request_collection"
             })
         if mongo_data:
-            for each_record in filter(lambda x : x["task_status"] not in ["FileValidated","Terminated"] and x["socket_id"] not in ["client_coverage_v1"],mongo_data["mongo_data"]):
+            for each_record in filter(lambda x : x["task_status"] not in ["FileValidated","Terminated","Initializing"] and x["socket_id"] not in ["client_coverage_v1"],mongo_data["mongo_data"]):
                 each_record["asmi_report_path"] = each_record["asmi_report_path"].replace("web/","")  if each_record["asmi_report_path"] else ""
                 each_record["uploaded_sheet_path"] = each_record["uploaded_sheet_path"].replace("web/","") if each_record["uploaded_sheet_path"] else ""
                 if each_record.get("client_coverage_v2",{}):

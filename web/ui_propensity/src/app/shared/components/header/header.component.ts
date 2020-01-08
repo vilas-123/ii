@@ -186,7 +186,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     else if (this.hideVal == false || (this.questions == []) ){
       this.hide = '';
     }
-    
+
     this.AccessReqInterval = setInterval(() => {
       this.AccessReqData = this.common.getAccesReqData();
       if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
@@ -305,20 +305,20 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   ngAfterViewInit(){
-    
+
     setTimeout(() => {
       // this.openDialog();
       this.common.headerStyle = true;
-      
+
       //this.questions.question = ''
       console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
       localStorage.setItem('showHelpTour', 'true');
-      
-      
+
+
       console.log("mmmmmmmmm",this.common.getQuestionsArr())
-      
+
       this.questions = this.common.getQuestionsArr();
-      
+
       if(this.questions.length != 0)
             {
               this.openModal('helpModal');
@@ -339,12 +339,15 @@ export class HeaderComponent implements OnInit, OnDestroy{
   openHelpTour(event){
     //helptourbutton click
     this.common.setHiddenValue(true);
+    this.common.setNextIntroValue(true);
+    localStorage.setItem('enableTour','true');
     if(window.location.href.indexOf("company-info") == -1){
-      
-      this.common.intro.start();
-     
+      let headerClass = document.getElementsByClassName('header-section')[0];
+      headerClass.classList.remove("header-class");
+      this.common.intro.start().goToStep(1);
+
         this.feedbackPopup = false;
-      
+
     }
     else {
       this.common.intro.setOptions({
@@ -361,7 +364,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       (data: any) => {
         console.log("hhhh",data)
         this.mainLoader = false;
-        
+
         this.uniqueId = (data.unique_id) ? data.unique_id : "";
         // this.sheets_in_report = (data.sheets_in_report) ? data.sheets_in_report : [];
         // this.widgetsValue = (data.sheets_in_report) ? data.sheets_in_report : [];
@@ -514,11 +517,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
       //     element: '#custom-padd',
       //     intro: 'Get it, use it.'
       //   });}
-        
+
       console.log('initial_call ====>\n');
       this.search = query;
       this.common.changeMsgType(false);
       this.common.changeType(true);
+      //stop tour
+      this.common.intro.exit();
       let data = {"query": query,"page": 'propensity_page'};
       this.headerService.sendQuery(data);
       this.router.navigate(['/']);
@@ -774,8 +779,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.common.setHideHelpIconValue(false);
       this.hide = '';
         this.common.setHiddenValue(false);
-      
-     
+
+
     }
 
     openDialog(): void {
@@ -795,9 +800,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.settingPopup.open();
     }
     openEditSettingForm(){
-      
+
       this.opService.getOldAsmiIntroData();
-      
+
       if(this.settingPopup){
         this.settingPopup.close();
       }

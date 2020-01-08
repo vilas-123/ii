@@ -23,6 +23,7 @@ class WeeklyCron(object):
         self.resolution_obj = AddResolution()
         self.gdrive_intent_obj = GoogleDriveIntent()
 
+
     def check_updates(self):
         self.db_cron_obj.main()
         self.logger.info("New documents saved Successfully..!!")
@@ -69,12 +70,12 @@ class WeeklyCron(object):
                 if os.path.exists(autocomplete_file): os.remove(autocomplete_file)
 
             self.logger.info("Generating Usage Report based on V2 logs | Will send mail to Client if any activity exists")
-            # self.v2_logs_obj.main(send_mail=True)
+            self.v2_logs_obj.main(send_mail=True)
         except Exception as e:
             print "Error in update_databases:\n", traceback.format_exc(), e
         self.logger.info("------"*15)
 
 if __name__ == '__main__':
     obj = WeeklyCron()
-    # obj.check_updates()
-    obj.update_databases()
+    obj.check_updates()
+    # obj.update_databases()

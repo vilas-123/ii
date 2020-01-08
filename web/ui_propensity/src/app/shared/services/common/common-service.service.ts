@@ -4,6 +4,7 @@ import { Observable ,BehaviorSubject} from 'rxjs';
 import { Subscription } from 'rxjs';
 import * as introJs from 'intro.js/intro.js';
 import { element } from 'protractor';
+import { MAT_BOTTOM_SHEET_DATA } from '@angular/material';
 
 @Injectable({
   providedIn: 'root'
@@ -40,6 +41,7 @@ export class CommonServiceService {
               showBullets:false,
               doneLabel:'Done',
               showStepNumbers:false,
+              keyboardNavigation:false,
               exitOnOverlayClick: false,hidePrev:true
             });
 

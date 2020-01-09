@@ -159,8 +159,13 @@ export class AccountNameComponent implements OnInit {
 
       setTimeout (() => {
           this.common.intro.exit();
-          localStorage.setItem('showHelpTour', 'true');
-          localStorage.setItem('enableTour','true');
+          if(this.common.questions.length){
+            localStorage.setItem('showHelpTour', 'true');
+            localStorage.setItem('enableTour','true');
+          } else {
+            localStorage.setItem('showHelpTour', 'false');
+            localStorage.setItem('enableTour','false');
+          }
           this.router.navigate(['/company-info/'+accountData.account_id]);
           this.common.setAccountId(accountData.account_id);
       }, 500);

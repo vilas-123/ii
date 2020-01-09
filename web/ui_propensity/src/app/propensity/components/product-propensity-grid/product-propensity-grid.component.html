@@ -42,10 +42,10 @@
 
                         </div>
                     </div>
-                    
+
                 </div>
             </div>
-            <div data-step="3" data-tooltipClass="step3" data-intro="<h4>Insights:</h4><ul><li>ASMI provides few quick insights regarding the account that are ready for instant use in any sales conversation</li></ul>" class="ui segment blue-bg segment-mt segment-min-ht relative in" style="min-height: calc(60% - 10px);" *ngIf="propensityinsights.length !== 0">
+            <div [attr.data-step]="insDataStep" data-tooltipClass="step3" data-intro="<h4>Insights:</h4><ul><li>ASMI provides few quick insights regarding the account that are ready for instant use in any sales conversation</li></ul>" class="ui segment blue-bg segment-mt segment-min-ht relative in" style="min-height: calc(60% - 10px);" *ngIf="propensityinsights.length !== 0">
                 <div class="ui grid" >
                     <div class="sixteen wide column" id="custom-padd">
                         <div class="pull-left w-100">
@@ -63,7 +63,7 @@
 
         <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"  id="custom-padd">
 
-            <div class="ui segment h-100 blue-bg in" [ngClass]="{loading: mqlloader}" data-step="4" [attr.data-tooltipClass]="ClassStep4" data-intro="<h4>Qualified Leads:</h4><ul><li>See if your account has existing qualified leads from Marketing</li><li>View who has logged the lead to find the right person for future conversations</li></ul>" >
+            <div class="ui segment h-100 blue-bg in" [attr.data-step]="mqlDataStep" [ngClass]="{loading: mqlloader}" [attr.data-tooltipClass]="ClassStep4" data-intro="<h4>Qualified Leads:</h4><ul><li>See if your account has existing qualified leads from Marketing</li><li>View who has logged the lead to find the right person for future conversations</li></ul>" >
                 <div class="card-header color-fff head-common-padd" style="padding-bottom: 16px;font-size: 16px !important;font-family: medium-font !important;">
                 Qualified Leads From Marketing
                 <span *ngIf="mqlArr">
@@ -115,7 +115,7 @@
 
          <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
          <div  class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="!chartHasData">
-            <div data-step="5" data-tooltipClass="step5" [attr.data-intro]="ProChart" class="ui segment in h-100 dark-blue-bg full-bg"  style="overflow:hidden;" [ngClass]="{loading: productPropensityGridLoader}">
+            <div [attr.data-step]="affinityDataStep" data-tooltipClass="step5" [attr.data-intro]="ProChart" class="ui segment in h-100 dark-blue-bg full-bg"  style="overflow:hidden;" [ngClass]="{loading: productPropensityGridLoader}">
                 <div id="slideClick" class=" thumbnailShow h-100">
                     <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Affinity Matrix<span style="text-transform: none;font-size: 12px;padding-left: 20px;color: #7b70b4;">*Click on a product to see relevant actions to take</span></div>
 
@@ -150,10 +150,10 @@
 
         <!-- ======================= Relationship Summary ================ -->
 
-        <div data-step="6" data-tooltipClass="step6" [attr.data-intro]="RelSum" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+        <div [attr.data-step]="relationshipDataStep" data-tooltipClass="step6" [attr.data-intro]="RelSum" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
             id="custom-padd" #relationshipTag *ngIf="RelationshipHasdata">
             <div class="ui segment in h-100 dark-blue-bg full-bg"  style="overflow:hidden">
-                <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(relationshipTag,'open','relationshipTag')">
+                <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(relationshipTag,'open','relationshipTag', relationshipDataStep)">
                     <div class="card-header color-fff head-common-padd">Relationship Summary<br>
                         <!-- <span  class="new-point color-fff"><a _ngcontent-c3="" class="ui mini empty circular label light-red" id="point-status"></a> 5 NEW </span> -->
                     </div>
@@ -178,7 +178,7 @@
                 </div>
 
                 <div id="slideSection" class="slidehide newstagsty">
-                    <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-6px" (click)="expandanim(relationshipTag,'close', 'relationshipTag')">&times;</div>
+                    <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-6px" (click)="expandanim(relationshipTag,'close', 'relationshipTag', relationshipDataStep)">&times;</div>
                     <app-relationship [relationshipDataTable]="relationshipDataTable"></app-relationship>
                 </div>
             </div>
@@ -189,10 +189,10 @@
 
         <!-- <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
          #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}"> -->
-         <div data-step="7" data-tooltipClass="step7" [attr.data-intro] = "ITspend"  data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
+         <div [attr.data-step]="itspendDataStep" data-tooltipClass="step7" [attr.data-intro] = "ITspend"  class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
           #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}">
             <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden" [ngClass]="{loading: ICTloader}">
-                <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(ITSpendsTag,'open', 'ITSpendsTag')">
+                <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(ITSpendsTag,'open', 'ITSpendsTag', itspendDataStep)">
                     <div class="card-header color-fff head-common-padd  toanim">
                             IT Spends & Priorities
                     </div>
@@ -215,7 +215,7 @@
                     </div>
                 </div>
                 <div id="slideSection" class="slidehide">
-                    <div class="close pointer color-fff absolute top-right" (click)="expandanim(ITSpendsTag,'close', 'ITSpendsTag')">&times;</div>
+                    <div class="close pointer color-fff absolute top-right" (click)="expandanim(ITSpendsTag,'close', 'ITSpendsTag', itspendDataStep)">&times;</div>
                     <app-ict [ictDatas] = "ictData"></app-ict>
                 </div>
             </div>
@@ -225,10 +225,10 @@
         <!-- ======================= weekly chart section================ -->
 
 
-        <div data-step="8" data-tooltipClass="step8" [attr.data-intro]="WeekIntentChrt" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+        <div [attr.data-step]="weekDataStep" data-tooltipClass="step8" [attr.data-intro]="WeekIntentChrt" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
         id="custom-padd" #weeklyTag *ngIf="!weeklyHasData">
           <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;" [ngClass]="{loading: weeklyloader}">
-            <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open', 'weeklyTag')">
+            <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open', 'weeklyTag', weekDataStep)">
               <div class="card-header color-black head-common-padd">
                 <span class="color-fff">Weekly intent chart</span>
               </div>
@@ -252,7 +252,7 @@
               </div>
             </div>
             <div id="slideSection" class="slidehide WeeklyIntentChart Propensity_intent">
-              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(weeklyTag,'close', 'weeklyTag')">&times;</div>
+              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(weeklyTag,'close', 'weeklyTag', weekDataStep)">&times;</div>
               <app-weekly-chart [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart>
             </div>
           </div>
@@ -263,7 +263,7 @@
 
         <!-- <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
         id="custom-padd"  #contracts_info_dataTag [ngClass]="{Hidethis: !contractsinfoHasData}"> -->
-        <div data-step="9" data-tooltipClass="step9" [attr.data-intro]="Vendor" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+        <div [attr.data-step]="vendorDataStep" data-tooltipClass="step9" [attr.data-intro]="Vendor" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
         id="custom-padd"  #contracts_info_dataTag *ngIf="!vendorHasData || !contractHasData">
           <div class="ui in segment h-100 white-bg dark-blue-bg full-bg"  style="overflow:hidden" [ngClass]="{loading: showVendorLandscapeLoader}">
             <div id="slideClick " class="thumbnailShow h-100">
@@ -298,7 +298,7 @@
                   </div>
             </div>
             <div id="slideSection" class="slidehide ICTAddRecommendation" id="custom-padd">
-              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -6px;" (click)="expandanim(contracts_info_dataTag,'close', 'contracts_info_dataTag')">&times;</div>
+              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -6px;" (click)="expandanim(contracts_info_dataTag,'close', 'contracts_info_dataTag', vendorDataStep)">&times;</div>
 
 
 
@@ -442,10 +442,10 @@
       </div>
 
         <!-- ======================= Marketing campaigns Influencing the Account ================ -->
-        <div data-step="10" data-tooltipClass="step10" [attr.data-intro]="MarCampaign" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+        <div [attr.data-step]="marketingDataStep" data-tooltipClass="step10" [attr.data-intro]="MarCampaign" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
         id="custom-padd" #marketingyTag *ngIf="marketingHasData">
           <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;">
-            <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(marketingyTag,'open', 'marketingyTag')">
+            <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(marketingyTag,'open', 'marketingyTag', marketingDataStep)">
               <div class="card-header color-black head-common-padd">
                 <span class="color-fff">Marketing campaigns </span>
               </div>
@@ -469,7 +469,7 @@
               </div>
             </div>
             <div id="slideSection" class="slidehide Propensity_intent">
-              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(marketingyTag,'close', 'marketingyTag')">&times;</div>
+              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(marketingyTag,'close', 'marketingyTag', marketingDataStep)">&times;</div>
               <app-marketing-campaign [marketingData]="marketingData"></app-marketing-campaign>
             </div>
           </div>
@@ -477,9 +477,9 @@
 
         <!-- ======================= News section================ -->
 
-        <div  data-step="11" data-tooltipClass = "step11" [attr.data-intro]= "NewsSec" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{Hidethis: newHasData}">
+        <div  [attr.data-step]="newsDataStep" data-tooltipClass = "step11" [attr.data-intro]= "NewsSec" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #newstag [ngClass]="{Hidethis: newHasData}">
           <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" [ngClass]="{loading: newsLoader}" style="overflow:hidden">
-            <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open', 'newstag')">
+            <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open', 'newstag', newsDataStep)">
                 <div class="card-header color-fff head-common-padd">News</div>
                 <div class="news-list"><div class="center-statement"> Checkout the latest buzz on this account </div></div>
                 <div class="menu-icon absolute forexpamd-top-right white"><i></i></div>
@@ -498,18 +498,18 @@
                 </div>
             </div>
             <div id="slideSection" class="slidehide">
-              <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(newstag,'close', 'newstag')">&times;</div>
+              <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(newstag,'close', 'newstag', newsDataStep)">&times;</div>
               <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
             </div>
           </div>
 
-        </div> 
+        </div>
 
         <!-- ======================= SWAT analysi section================ -->
 
-        <div data-step="12" data-tooltipClass="step12" [attr.data-intro]= "SwotD" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{Hidethis: swothasdata}">
+        <div [attr.data-step]="swotDataStep" data-tooltipClass="step12" [attr.data-intro]= "SwotD" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd" #swottag [ngClass]="{Hidethis: swothasdata}">
           <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !ShowswotData}">
-              <div id="slideClick" class=" thumbnailShow h-100 pointer " (click)="expandanim(swottag,'open', 'swottag')">
+              <div id="slideClick" class=" thumbnailShow h-100 pointer " (click)="expandanim(swottag,'open', 'swottag', swotDataStep)">
                   <div class="card-header color-fff head-common-padd">SWOT Analysis</div>
                   <div class="news-list"><div class="center-statement">View insights on key company attributes</div></div>
                   <div class="arrow bottom-left-0 absolute white " >
@@ -527,7 +527,7 @@
                   </div>
               </div>
               <div id="slideSection" class="slidehide companyinfo-news">
-                <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(swottag,'close', 'swottag')">&times;</div>
+                <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(swottag,'close', 'swottag', swotDataStep)">&times;</div>
                 <app-swotanalysi [swotData]="swotData"></app-swotanalysi>
               </div>
           </div>
@@ -535,9 +535,9 @@
         </div >
 
         <!-- ======================= Geo section================ -->
-        <div data-step="13" data-tooltipClass="step13" [attr.data-intro]="GeoPresence" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{Hidethis: locationHasData}">
+        <div [attr.data-step]="geoDataStep" data-tooltipClass="step13" [attr.data-intro]="GeoPresence" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{Hidethis: locationHasData}">
             <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !showLocationData}" style="overflow:hidden">
-                <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag')">
+                <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag', geoDataStep)">
                     <div class="card-header color-fff head-common-padd">Geographical Presence</div>
                     <div class="news-list"><div class="center-statement">View company footprint across the globe.</div></div>
                     <!-- <div class="menu-icon absolute forexpamd-top-right white"><i></i></div> -->
@@ -556,7 +556,7 @@
                     </div>
                 </div>
                 <div id="slideSection" class="slidehide companyinfo-news">
-                  <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(Geographicaltag,'close', 'Geographicaltag')">&times;</div>
+                  <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(Geographicaltag,'close', 'Geographicaltag', geoDataStep)">&times;</div>
                   <div class="card-header color-black head-common-padd"><span class="color-light-red">Geographical Presence</span></div>
                   <div class="w-100 text-center" style="border: 1px solid #eff0f5;    background: #eff0f5 !important; border-radius: 4px;">
                     <app-map class="h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
@@ -566,10 +566,10 @@
           </div>
 
           <!-- ======================= Firmographics section================ -->
-          <div data-step="14" data-tooltipClass="step14" [attr.data-intro]="FirmoGraph" data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
+          <div [attr.data-step]="firmDataStep" data-tooltipClass="step14" [attr.data-intro]="FirmoGraph" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
            #overViewTag  id="custom-padd" [ngClass]="{Hidethis: overviewhasdata}">
              <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden" [ngClass]="{loading: overviewloader}">
-                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(overViewTag,'open', 'overViewTag')">
+                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(overViewTag,'open', 'overViewTag', firmDataStep)">
                      <div class="card-header color-fff head-common-padd  toanim">
                              Firmographics
                      </div>
@@ -589,7 +589,7 @@
                      </div>
                  </div>
                  <div id="slideSection" class="slidehide">
-                     <div class="close pointer color-fff absolute top-right" (click)="expandanim(overViewTag,'close', 'overViewTag')" style="top: 0px;">&times;</div>
+                     <div class="close pointer color-fff absolute top-right" (click)="expandanim(overViewTag,'close', 'overViewTag', firmDataStep)" style="top: 0px;">&times;</div>
                      <!-- <app-ict [ictDatas] = "ictData"></app-ict> -->
                      <app-overview [overviewData] = "overviewData"></app-overview>
                  </div>
@@ -598,11 +598,11 @@
          </div>
 
          <!-- ======================= Product Content ================ -->
-         <div data-step="15" data-tooltipClass="step15" [attr.data-intro]="ProductContent"
-           data-position="bottom" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+         <div [attr.data-step]="productContentDataStep" data-tooltipClass="step15" [attr.data-intro]="ProductContent"
+           class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
          id="custom-padd" #productContentTag *ngIf="productContentHasData">
            <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;" [ngClass]="{loading: productContentLoader}">
-             <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(productContentTag,'open', 'productContentTag')">
+             <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(productContentTag,'open', 'productContentTag', productContentDataStep)">
                <div class="card-header color-black head-common-padd">
                  <span class="color-fff">Product Content </span>
                </div>
@@ -626,7 +626,7 @@
                </div>
              </div>
              <div id="slideSection" class="slidehide Propensity_intent">
-               <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(productContentTag,'close', 'productContentTag')">&times;</div>
+               <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(productContentTag,'close', 'productContentTag', productContentDataStep)">&times;</div>
                <!-- <app-marketing-campaign [marketingData]="marketingData"></app-marketing-campaign> -->
                <app-product-content [productData]="productData"></app-product-content>
              </div>

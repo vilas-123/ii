@@ -31,6 +31,7 @@ export class CommonServiceService {
   hidden :boolean = true;
   hideHelpButtonFlag = true;
   setNextIntro = true;
+  dataStepCount = <any>4;
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";
@@ -42,7 +43,8 @@ export class CommonServiceService {
               doneLabel:'Done',
               showStepNumbers:false,
               keyboardNavigation:false,
-              exitOnOverlayClick: false,hidePrev:true
+              exitOnOverlayClick: false,hidePrev:true,
+              tooltipPosition: 'right'
             });
 
     this.intro.oncomplete(function() {

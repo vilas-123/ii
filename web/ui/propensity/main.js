@@ -13606,7 +13606,7 @@ var PropensityHomeComponent = /** @class */ (function () {
                 }
                 //questions are empty then run help tour
                 setTimeout(function () {
-                    if (_this.common.getHiddenValue() == true && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results") {
+                    if (!_this.common.isEmpty(msg.asmi_intro) && _this.common.getHiddenValue() == true && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results") {
                         _this.common.intro.start().goToStep(2);
                     }
                 }, 500);

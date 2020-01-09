@@ -21,3 +21,10 @@
 .settingFormWrapper .form-group {
     margin-bottom: 30px;
 }
+.settingFormWrapper .invalid-error{
+    color: red;
+    font-size: 12px;
+}
+.settingMainWrapper .mat-dialog-title {
+    margin: 0 0 10px;
+}

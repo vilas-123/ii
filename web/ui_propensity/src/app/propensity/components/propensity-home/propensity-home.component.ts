@@ -120,7 +120,7 @@ export class PropensityHomeComponent implements OnInit {
 
               //questions are empty then run help tour
               setTimeout(()=>{
-                if(!this.common.isEmpty(msg.asmi_intro) && this.common.getHiddenValue() == true && this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results"){
+                if(this.common.getHiddenValue() == true && this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results"){
 
                   this.common.intro.start().goToStep(2);
                 }

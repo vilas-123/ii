@@ -123,9 +123,10 @@ export class HelpComponent implements OnInit {
             //this.accounts = msg.asmi_intro.link;
             this.userName = msg.user_name;
          }
-        
+         this.common.setQuestionsArr(msg.asmi_intro);
         
         });
+        
   }
 
   createForm(){

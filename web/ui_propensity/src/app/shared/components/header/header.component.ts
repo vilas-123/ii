@@ -311,7 +311,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.common.headerStyle = true;
 
       //this.questions.question = ''
-      console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
       localStorage.setItem('showHelpTour', 'true');
 
 
@@ -523,7 +522,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.common.changeMsgType(false);
       this.common.changeType(true);
       //stop tour
-      this.common.intro.exit();
+      //this.common.intro.exit();
       let data = {"query": query,"page": 'propensity_page'};
       this.headerService.sendQuery(data);
       this.router.navigate(['/']);

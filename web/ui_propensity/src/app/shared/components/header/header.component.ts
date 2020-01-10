@@ -320,7 +320,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.questions = this.common.getQuestionsArr();
 
       if(this.questions.length != 0)
-            {
+        {
               this.openModal('helpModal');
             }
       const nextintroval = this.common.getNextIntroValue()

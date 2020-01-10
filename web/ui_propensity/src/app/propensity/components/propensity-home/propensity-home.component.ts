@@ -71,9 +71,10 @@ export class PropensityHomeComponent implements OnInit {
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-              console.log('callllllllllllll');
+             // console.log('callllllllllllll',msg, this.common.intro['_introItems']);
              //msg.asmi_intro=[];
              this.common.setQuestionsArr(msg.asmi_intro);
+
              if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
 
               this.common.changeMsgType(false);

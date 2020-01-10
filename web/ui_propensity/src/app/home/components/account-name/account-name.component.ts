@@ -44,6 +44,7 @@ export class AccountNameComponent implements OnInit {
     this.cover = document.getElementById('cover');
     this.companyIcon = 'assets/images/company-icon.png';
     this.selectedPage = 1;
+
   }
   ngOnChanges(changes: SimpleChanges) {
     this.title = this.headingText;
@@ -52,7 +53,7 @@ export class AccountNameComponent implements OnInit {
       this.companieDataLoading = false;
     }
     if(!this.common.isEmpty(this.companies)){
-      
+      //console.log("pooooooo")
 
       this.newCompaniersData = [];
       this.companies.forEach(obj => {
@@ -167,7 +168,7 @@ export class AccountNameComponent implements OnInit {
           }
           this.router.navigate(['/company-info/'+accountData.account_id]);
           this.common.setAccountId(accountData.account_id);
-      }, 7000);
+      }, 500);
     }
 
   }

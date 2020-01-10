@@ -311,6 +311,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.common.headerStyle = true;
 
       //this.questions.question = ''
+      console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
       localStorage.setItem('showHelpTour', 'true');
 
 
@@ -504,30 +505,30 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // }
 
 
-  // only for Propensity
-  sendQuery(query){
+    // only for Propensity
+ sendQuery(query){
 
-    if(query) {
-      console.log('send_query===>',query);
-      this.headerService.setSendInit('searchCall');
-      // console.log("headerpath",this.common.tourHeaderWindow);
-      // if(this.common.tourHeaderWindow == false){
-      //   introJs.addStep({
-      //     element: '#custom-padd',
-      //     intro: 'Get it, use it.'
-      //   });}
+  if(query) {
+    console.log('send_query===>',query);
+    this.headerService.setSendInit('searchCall');
+    // console.log("headerpath",this.common.tourHeaderWindow);
+    // if(this.common.tourHeaderWindow == false){
+    //   introJs.addStep({
+    //     element: '#custom-padd',
+    //     intro: 'Get it, use it.'
+    //   });}
 
-      console.log('initial_call ====>\n');
-      this.search = query;
-      this.common.changeMsgType(false);
-      this.common.changeType(true);
-      //stop tour
-      //this.common.intro.exit();
-      let data = {"query": query,"page": 'propensity_page'};
-      this.headerService.sendQuery(data);
-      this.router.navigate(['/']);
+    console.log('initial_call ====>\n');
+    this.search = query;
+    this.common.changeMsgType(false);
+    this.common.changeType(true);
+    //stop tour
+    this.common.intro.exit();
+    let data = {"query": query,"page": 'propensity_page'};
+    this.headerService.sendQuery(data);
+    this.router.navigate(['/']);
 
-  }}
+}}
 
   //normal go to home
   // goToHome(){

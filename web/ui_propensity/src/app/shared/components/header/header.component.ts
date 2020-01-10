@@ -341,6 +341,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.setHiddenValue(true);
     this.common.setNextIntroValue(true);
     localStorage.setItem('enableTour','true');
+    localStorage.setItem('showHelpTour', 'true');
     if(window.location.href.indexOf("company-info") == -1){
       let headerClass = document.getElementsByClassName('header-section')[0];
       headerClass.classList.remove("header-class");
@@ -524,6 +525,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.changeType(true);
     //stop tour
     this.common.intro.exit();
+
     let data = {"query": query,"page": 'propensity_page'};
     this.headerService.sendQuery(data);
     this.router.navigate(['/']);

@@ -60,13 +60,25 @@ export class CommonServiceService {
 
     })
 
+    this.intro.onskip(function(){
+      localStorage.setItem('enableTour','false');
+      localStorage.setItem('showHelpTour', 'false');
 
-    this.intro.onexit(function () {
       let body = document.getElementsByTagName('body')[0];
       body.classList.remove("landing-page");
 
       let headerClass = document.getElementsByClassName('header-section')[0];
       headerClass.classList.remove("header-class");
+    })
+
+    this.intro.onexit(function () {
+
+      let body = document.getElementsByTagName('body')[0];
+      body.classList.remove("landing-page");
+
+      let headerClass = document.getElementsByClassName('header-section')[0];
+      headerClass.classList.remove("header-class");
+
 
     });
 

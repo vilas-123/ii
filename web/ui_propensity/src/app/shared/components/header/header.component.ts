@@ -319,10 +319,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       this.questions = this.common.getQuestionsArr();
 
-      if(this.questions.length != 0)
-            {
-              this.openModal('helpModal');
-            }
+      if(window.location.href.indexOf("company-info") == -1){
+        if(this.questions.length != 0)
+        {
+          this.openModal('helpModal');
+        }
+      }
+
+
+      // if(this.questions.length != 0)
+      // {
+      //   this.openModal('helpModal');
+      // }
       const nextintroval = this.common.getNextIntroValue()
       this.hideVal = this.common.getHideHelpIconValue();
       // console.log('hederflag',this.hideVal);

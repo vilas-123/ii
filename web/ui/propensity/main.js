@@ -6457,8 +6457,6 @@ var AccountNameComponent = /** @class */ (function () {
             }, 200);
             setTimeout(function () {
                 _this.common.intro.exit();
-                localStorage.setItem('showHelpTour', 'true');
-                localStorage.setItem('enableTour', 'true');
                 _this.router.navigate(['/company-info/' + accountData.account_id]);
                 _this.common.setAccountId(accountData.account_id);
             }, 500);
@@ -13558,9 +13556,11 @@ var PropensityHomeComponent = /** @class */ (function () {
             // this.opService.sendInit({});
             // this.common.showloader = fa;
             this.opSubscription = this.opService.getInit().subscribe(function (msg) {
-                // console.log('callllllllllllll',msg, this.common.intro['_introItems']);
+                console.log('callllllllllllll', msg, _this.common.questions);
                 //msg.asmi_intro=[];
-                _this.common.setQuestionsArr(msg.asmi_intro);
+                if (msg.hasOwnProperty('asmi_intro')) {
+                    _this.common.setQuestionsArr(msg.asmi_intro);
+                }
                 if (!_this.common.isEmpty(msg) && msg.home_page && _this.common.isEmpty(msg.companies)) {
                     _this.common.changeMsgType(false);
                     _this.common.changeType(false);
@@ -13606,7 +13606,7 @@ var PropensityHomeComponent = /** @class */ (function () {
                 }
                 //questions are empty then run help tour
                 setTimeout(function () {
-                    if (!_this.common.isEmpty(msg.asmi_intro) && _this.common.getHiddenValue() == true && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results") {
+                    if (!_this.common.isEmpty(_this.common.questions) && _this.common.getHiddenValue() == true && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results") {
                         _this.common.intro.start().goToStep(2);
                     }
                 }, 500);
@@ -14516,6 +14516,7 @@ var HeaderComponent = /** @class */ (function () {
         this.common.setHiddenValue(true);
         this.common.setNextIntroValue(true);
         localStorage.setItem('enableTour', 'true');
+        localStorage.setItem('showHelpTour', 'true');
         if (window.location.href.indexOf("company-info") == -1) {
             var headerClass = document.getElementsByClassName('header-section')[0];
             headerClass.classList.remove("header-class");
@@ -17919,6 +17920,14 @@ var CommonServiceService = /** @class */ (function () {
             headerClass.classList.add("header-class");
             localStorage.setItem('showHelpTour', 'false');
             localStorage.setItem('enableTour', 'false');
+        });
+        this.intro.onskip(function () {
+            localStorage.setItem('enableTour', 'false');
+            localStorage.setItem('showHelpTour', 'false');
+            var body = document.getElementsByTagName('body')[0];
+            body.classList.remove("landing-page");
+            var headerClass = document.getElementsByClassName('header-section')[0];
+            headerClass.classList.remove("header-class");
         });
         this.intro.onexit(function () {
             var body = document.getElementsByTagName('body')[0];

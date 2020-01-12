@@ -12094,10 +12094,12 @@ var ProductPropensityGridComponent = /** @class */ (function () {
         this.following = false;
         this.followLabel = "Following";
         this.dataStep = 2;
+        this.widgetsArr = [];
     }
     ProductPropensityGridComponent.prototype.ngOnInit = function () {
         var _this = this;
         console.log("in propensity grid");
+        this.widgetsArr = ['insight', 'mql', 'affinity', 'relationship', 'itspend', 'weekly', 'vendor', 'marketing', 'news', 'swot', 'geo', 'firm', 'product_content'];
         var x = this.common.getHiddenValue();
         // const nextintroval = this.common.getNextIntroValue();
         //   console.log("nxtval",nextintroval)
@@ -12192,13 +12194,14 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.MarCampaign = "<h4>Marketing campaigns</h4><ul><li>Get a list of Marketing Campaigns influencing the account</li><li>Find out the status of engagement and the name of a contact</li><li>Filter Marketing Tactics to find out the performance of a particular campaign to help you build a focused campaign for the future</li></ul>";
                                     _this.marketingData = msg.propensity_data.marketing_touch_data;
                                     _this.checkReqData('Marketing Campaings');
-                                    _this.dataStep += 1;
-                                    _this.marketingDataStep = _this.dataStep;
                                 }
                                 else {
                                     _this.marketingHasData = false;
                                     _this.newDataReqArr.push({ name: 'Marketing Campaigns', key: 'marketing_touch_data', newArray: [] });
                                 }
+                                _this.dataStep += 1;
+                                _this.marketingDataStep = _this.dataStep;
+                                _this.widgetsArr.splice(_this.widgetsArr.indexOf('marketing'), 1);
                                 if (!_this.common.isEmpty(msg.propensity_data.header_data.ppr_count)) {
                                     _this.ppr_count = msg.propensity_data.header_data.ppr_count;
                                 }
@@ -12248,8 +12251,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     // debugger;
                                     _this.RelSum = "<h4>Relationship Summary</h4><ul><li>See the past products sold for your chosen account</li><li>Leverage products sold in one region to start a conversation in another region</li><li>Filter products on the basis of–<ol><li>Financial Year</li><li>Opportunity Stage</li><li>Opportunity Owner Region</li><li>Opportunity Type</li></ol></li></ul>";
                                     _this.relationshipDataTable = msg.propensity_data.products_sold_data;
-                                    _this.dataStep += 1;
-                                    _this.relationshipDataStep = _this.dataStep;
                                     _this.checkReqData('Relationship Summary');
                                 }
                                 else {
@@ -12263,6 +12264,9 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                         _this.toRequestSentDataArrFun({ name: 'Relationship Summary', key: 'products_sold_data', 'newArray': [] });
                                     }
                                 }
+                                _this.dataStep += 1;
+                                _this.relationshipDataStep = _this.dataStep;
+                                _this.widgetsArr.splice(_this.widgetsArr.indexOf('relationnnnship'), 1);
                             }
                             else {
                                 _this.AccountHasData = false;
@@ -12286,8 +12290,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.allNewsData['opportunity_id'] = _this.opportunityId; //set opportunity id for recommendations
                             _this.newslist = msg.recent_development_data.company_data.widget_data;
                             _this.checkReqData('News');
-                            _this.dataStep += 1;
-                            _this.newsDataStep = _this.dataStep;
                             _this.newHasData = false;
                         }
                     }
@@ -12297,6 +12299,9 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         _this.toRequestSentDataArrFun({ name: 'News', key: 'recent_development_data', 'newArray': [] });
                         // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
                     }
+                    _this.dataStep += 1;
+                    _this.newsDataStep = _this.dataStep;
+                    _this.widgetsArr.splice(_this.widgetsArr.indexOf('news'), 1);
                 });
                 //get location map data
                 _this.opSubscription = _this.companyDetailsService.getLocationMap().subscribe(function (data) {
@@ -12312,8 +12317,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.showLocationData = true;
                             _this.locationHasData = false;
                             _this.checkReqData('Geographic Presence');
-                            _this.dataStep += 1;
-                            _this.geoDataStep = _this.dataStep;
                         }
                     }
                     else {
@@ -12323,6 +12326,9 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         _this.locationHasData = true;
                         _this.toRequestSentDataArrFun({ name: 'Geographic Presence', key: 'geographic_presence_data', 'newArray': [] });
                     }
+                    _this.dataStep += 1;
+                    _this.geoDataStep = _this.dataStep;
+                    _this.widgetsArr.splice(_this.widgetsArr.indexOf('geo'), 1);
                 });
                 //to get SWOT data
                 _this.opSubscription = _this.companyDetailsService.getSwotData().subscribe(function (data) {
@@ -12337,8 +12343,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.ShowswotData = true;
                             _this.swothasdata = false;
                             _this.checkReqData('SWOT Analysis');
-                            _this.dataStep += 1;
-                            _this.swotDataStep = _this.dataStep;
                         }
                     }
                     else {
@@ -12349,6 +12353,9 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         //incomplete
                         _this.toRequestSentDataArrFun({ name: 'SWOT Analysis', key: 'swotData', 'newArray': [] });
                     }
+                    _this.dataStep += 1;
+                    _this.swotDataStep = _this.dataStep;
+                    _this.widgetsArr.splice(_this.widgetsArr.indexOf('swot'), 1);
                 });
                 //get IctData data
                 _this.ictReq = _this.opSubscription = _this.propensityService.getIctData().subscribe(function (data) {
@@ -12372,8 +12379,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.ICThasdata = false;
                             _this.ICTloader = false;
                             _this.checkReqData('IT Spends & Priorities');
-                            _this.dataStep += 1;
-                            _this.itspendDataStep = _this.dataStep;
                         }
                         else {
                             _this.ICThasdata = true;
@@ -12386,6 +12391,9 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.toRequestSentDataArrFun({ name: 'IT Spends & Priorities', key: 'total_ict_expenditure', 'newArray': [] });
                             }
                         }
+                        _this.dataStep += 1;
+                        _this.itspendDataStep = _this.dataStep;
+                        _this.widgetsArr.splice(_this.widgetsArr.indexOf('itspend'), 1);
                     }
                 });
                 //get chart data
@@ -12409,8 +12417,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.weeklyHasData = false;
                                 _this.checkReqData('Weekly Intent Chart');
                                 _this.weeklyloader = false;
-                                _this.dataStep += 1;
-                                _this.weekDataStep = _this.dataStep;
                             }
                             else {
                                 _this.weeklyHasData = true;
@@ -12423,12 +12429,13 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Weekly Intent Chart', key: 'blended_intent', 'newArray': [] });
                                 }
                             }
+                            _this.dataStep += 1;
+                            _this.weekDataStep = _this.dataStep;
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('weekly'), 1);
                         }
                         //get overview data
                         if (msg.hasOwnProperty('overview_header')) {
                             _this.FirmoGraph = "<h4>Firmographics</h4><ul><li>Get a quick view of the account’s firmographics</li><li>Before working on a new account browse through them to get to know the account</li><li>Get information like-Number of employees, HQ country, Client sites, Description, Tier1/2/3, and Turnover of the company.</li></ul>";
-                            _this.dataStep += 1;
-                            _this.firmDataStep = _this.dataStep;
                             if (!_this.common.isEmpty(msg.overview_header)) {
                                 _this.overviewDataLength = (100 / Object.keys(msg.overview_header).length) + "%";
                                 _this.overviewData = Object.assign({}, msg.overview_header);
@@ -12439,13 +12446,14 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.overviewhasdata = true;
                                 _this.overviewloader = false;
                             }
+                            _this.dataStep += 1;
+                            _this.firmDataStep = _this.dataStep;
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('firm'), 1);
                         }
                         if (msg.hasOwnProperty('mql_data')) {
                             if (!_this.common.isEmpty(msg.mql_data) && _this.common.checkOnlyContainsRequest(msg.mql_data)) {
                                 _this.mqlData = Object.assign({}, msg.mql_data);
                                 _this.setMQLData(_this.mqlData);
-                                _this.dataStep += 1;
-                                _this.mqlDataStep = _this.dataStep;
                                 _this.mqlloader = false;
                                 _this.mqlhasdata = false;
                                 _this.checkReqData('Qualified Leads By Marketing');
@@ -12462,6 +12470,9 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Qualified Leads By Marketing', key: 'mql_data', 'newArray': [] });
                                 }
                             }
+                            _this.dataStep += 1;
+                            _this.mqlDataStep = _this.dataStep;
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('mql'), 1);
                         }
                         if (msg.hasOwnProperty('product_propensity_grid')) {
                             if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.product_propensity_grid) && _this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
@@ -12470,8 +12481,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.chartData = msg.product_propensity_grid;
                                 _this.chartData['flag'] = "propensity_grid";
                                 _this.productPropensityGridLoader = false;
-                                _this.dataStep += 1;
-                                _this.affinityDataStep = _this.dataStep;
                             }
                             else {
                                 _this.chartHasData = true;
@@ -12485,6 +12494,9 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': [] });
                                 }
                             }
+                            _this.dataStep += 1;
+                            _this.affinityDataStep = _this.dataStep;
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('affinity'), 1);
                         }
                         if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.propensity_grid_matrix)) {
                             _this.showAffinityLegends = (msg.propensity_grid_matrix.y == 1) ? false : true;
@@ -12500,8 +12512,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.showVendorLandscapeLoader = false;
                                 _this.vendorHasData = false;
                                 _this.checkReqData('Vendor Landscape');
-                                _this.dataStep += 1;
-                                _this.vendorDataStep = _this.dataStep;
                             }
                             else {
                                 _this.hidevender = true;
@@ -12515,6 +12525,9 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': [] });
                                 }
                             }
+                            _this.dataStep += 1;
+                            _this.vendorDataStep = _this.dataStep;
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('vendor'), 1);
                         }
                         // to get contracts data
                         if (msg.hasOwnProperty('contracts_info')) {
@@ -12526,10 +12539,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.showVendorLandscapeLoader = false;
                                 _this.contractHasData = false;
                                 _this.checkReqData('Contracts Info');
-                                if (!_this.vendorDataStep) {
-                                    _this.dataStep += 1;
-                                    _this.vendorDataStep = _this.dataStep;
-                                }
                             }
                             else {
                                 _this.hidecontractict = true;
@@ -12543,6 +12552,11 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Contracts Info', key: 'contracts_info', 'newArray': [] });
                                 }
                             }
+                            if (!_this.vendorDataStep) {
+                                _this.dataStep += 1;
+                                _this.vendorDataStep = _this.dataStep;
+                                _this.widgetsArr.splice(_this.widgetsArr.indexOf('vendor'), 1);
+                            }
                         }
                         // to get product content data
                         if (msg.hasOwnProperty('product_content')) {
@@ -12552,14 +12566,15 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.productData = msg.product_content;
                                 _this.productData['isPopup'] = false;
                                 _this.checkReqData('Product Content');
-                                _this.dataStep += 1;
-                                _this.productContentDataStep = _this.dataStep;
                                 _this.productContentLoader = false;
                             }
                             else {
                                 _this.productContentHasData = false;
                                 _this.newDataReqArr.push({ name: 'Product Content', key: 'product_content', newArray: [] });
                             }
+                            _this.dataStep += 1;
+                            _this.productContentDataStep = _this.dataStep;
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('product_content'), 1);
                         }
                         if (!_this.hidevender || !_this.hidecontractict) {
                             _this.contractsinfoHasData = true;
@@ -12589,6 +12604,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.propensityinsights = msg.insights;
                             _this.dataStep += 1;
                             _this.insDataStep = _this.dataStep;
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('insight'), 1);
                         }
                     }
                 });
@@ -12598,26 +12614,42 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                 _this.currentId = localStorage.getItem('account_id');
             }
         });
-        setTimeout(function () {
-            if (localStorage.getItem('showHelpTour') == 'true') {
-                var showM = _this.common.getHiddenValue();
-                console.log("showm", showM);
-                var nextintroval = _this.common.getNextIntroValue();
-                console.log("inprop", nextintroval);
-                console.log("inprop2", nextintroval);
-                if (showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true') {
-                    _this.common.intro.start().goToStep(2);
-                }
-                else if (showM == false && nextintroval == false && localStorage.getItem('enableTour') == 'false') {
-                    _this.common.intro.exit();
-                }
-                document.querySelector('.introjs-skipbutton').addEventListener('click', function (event) {
+        // setTimeout(()=>{
+        if (localStorage.getItem('showHelpTour') == 'true') {
+            var showM = this.common.getHiddenValue();
+            console.log("showm", showM);
+            var nextintroval = this.common.getNextIntroValue();
+            console.log("inprop", nextintroval);
+            console.log("inprop2", nextintroval);
+            if (showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true') {
+                // this.common.intro.start().goToStep(2);
+                this.interval = setInterval(function () {
+                    if (_this.common.isEmpty(_this.widgetsArr)) {
+                        clearInterval(_this.interval);
+                        _this.common.intro.start().goToStep(2);
+                    }
+                }, 2000);
+            }
+            else if (showM == false && nextintroval == false && localStorage.getItem('enableTour') == 'false') {
+                this.common.intro.exit();
+            }
+            var el = document.querySelector('.introjs-skipbutton');
+            if (el) {
+                el.addEventListener('click', function (event) {
                     var check = _this.common.getNextIntroValue();
                     _this.common.intro.exit();
                     localStorage.setItem('enableTour', 'false');
                 });
             }
-        }, 6000);
+            // document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
+            //   let check= this.common.getNextIntroValue();
+            //
+            //   this.common.intro.exit();
+            //   localStorage.setItem('enableTour','false');
+            //
+            // })
+        }
+        // }, 10000)
         // if (this.router.url === '/company-info/0012000000BSqMpAAL'){
         //   introJs.start();
         // }
@@ -14496,9 +14528,15 @@ var HeaderComponent = /** @class */ (function () {
             localStorage.setItem('showHelpTour', 'true');
             console.log("mmmmmmmmm", _this.common.getQuestionsArr());
             _this.questions = _this.common.getQuestionsArr();
-            if (_this.questions.length != 0) {
-                _this.openModal('helpModal');
+            if (window.location.href.indexOf("company-info") == -1) {
+                if (_this.questions.length != 0) {
+                    _this.openModal('helpModal');
+                }
             }
+            // if(this.questions.length != 0)
+            // {
+            //   this.openModal('helpModal');
+            // }
             var nextintroval = _this.common.getNextIntroValue();
             _this.hideVal = _this.common.getHideHelpIconValue();
             // console.log('hederflag',this.hideVal);

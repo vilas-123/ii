@@ -124,6 +124,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   sampleImg: string;
   settingIconImg: string;
   hideVal: boolean;
+  interval: any;
 
   constructor(
     private  router: Router,
@@ -362,7 +363,17 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.common.intro.setOptions({
         doneLabel:'Done'
       });
-      this.common.intro.start().goToStep(2);
+
+      this.interval = setInterval(() => {
+
+                if(this.common.widgetsLoaded){
+                  clearInterval(this.interval);
+                  console.log("ppppppp")
+                  this.common.intro.start().goToStep(2);
+                }
+              }, 2000);
+
+      //this.common.intro.start().goToStep(2);
     }
   }
 

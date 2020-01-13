@@ -329,9 +329,10 @@ class ICP_DATA(object):
         value = engagement_mapping.get(check_key,0)
         return str(value)
 
-    def return_icp_score(self,rulebase_score):
+    def return_icp_score(self,product_name, rulebase_score):
         score = 0
         icp_rules_score = {}
+        #print erg_product
         try:
             k = rulebase_score.keys()
             k.sort()
@@ -347,7 +348,7 @@ class ICP_DATA(object):
                 )
                 ik = rulebase_score[ek].keys()
                 # if "HQ" in ik and "Industry" in ik: print " Priority >> ",ek
-                if ek == "1" and "HQ" in ik and "Industry" in ik:
+                if ek == "1" and "HQ" in ik and "Industry" in ik and product_name not in ["GSIP"]:
                     rulebase_score[ek].pop("HQ")
                 score += sum(map(lambda a: int(a or 0) ,rulebase_score[ek].values()))
         except Exception:
@@ -1735,7 +1736,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             self.icp_consolidated = json.load(c_cld)
         self.gm_client = GearmanClient(["localhost:4730"])
         self.gm_worker = GearmanWorker(["localhost:4730"])
-        self.gm_worker.register_task("icp_prediction_sender", self.interface)
+        self.gm_worker.register_task("icp_prediction_sender", self.main)
         self.applicable_rules_map = {
             "HQ": self.hq_interface,
             "Industry" : self.industry_interface,
@@ -1763,7 +1764,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                         applicable_rules,rules_blank_cond= self.rulesExtractor(erg_product)
                         for each_applicable in applicable_rules:
                             self.applicable_rules_map[each_applicable](diary,dict(erg_product),rulebase_score)
-                        score,rulebase_score = self.return_icp_score(rulebase_score)
+                        score,rulebase_score = self.return_icp_score(erg_product["Product"], rulebase_score)
                         star = self.return_icp_star(erg_product,score)
                         if str(star) != "0": self.gen_response(diary,erg_product,star, score,rulebase_score,applicable_rules)
                         if float(score) and float(star): FOUND.append(True)
@@ -1804,9 +1805,8 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
         except Exception:
             print traceback.format_exc()
 
-    def interface(self,_,gd):
+    def interface(self,instant):
         print "CALL RECEIVED ... "
-        instant = json.loads(gd.data)
         diary = {
             "ASMI_FLOW_CALL": bool(instant.get("ASMI_FLOW_CALL",True)),
             "MARKETING_VIEW_PAGE" : bool(instant.get("MARKETING_VIEW_PAGE" ,False)),
@@ -1894,6 +1894,14 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                         data_to_send["sId"] = user_data["socket_id"]
                         socketIO.emit('propensity_grid_data', data_to_send)
                 print "Emitted to UI..!!", data_to_send["sId"]
+        except Exception:
+            print traceback.format_exc()
+
+    def main(self,_,gd):
+        try:
+            print "CALL RECEIVED"
+            instant = json.loads(gd.data)
+            self.interface(instant)
         except Exception:
             print traceback.format_exc()
         print "DONE WITH THE JOB"

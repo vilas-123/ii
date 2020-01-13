@@ -6,11 +6,21 @@ html {
     color: #333;
     line-height: 24px;
     font-size: 14px;
+    /* height: auto; */
+    overflow: initial!important;
     font-weight: normal;
     font-family: regular-font !important;
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
+} 
+
+.landing-page{
+  overflow: auto;
+}
+
+.header-class{
+  position: fixed !important;
 }
 
 @font-face {
@@ -384,6 +394,7 @@ html {
 
 #search-box:focus {
     border-bottom: 2px solid #72638a !important;
+    
 }
 
 .user-detail {
@@ -421,7 +432,8 @@ html {
 }
 
 .header-section {
-    position: fixed;
+    /* position: fixed; */
+    position: static;margin-bottom: -82px;
     top: 0;
     left: 0;
     z-index: 99999;
@@ -4530,6 +4542,15 @@ input[type=radio]:checked.rarioInput + label {
     border: 1px solid #fd5555 !important;
     cursor: not-allowed !important;
 }
+/* Wordcloud tooltip */
+.tooltip .tooltiptext{
+    background-color: rgb(57, 58, 59);
+    width: 26px;
+    font-size: 12px;
+    z-index: 99;
+    padding: 5px;
+  }
+/* End wordcloud tooltip*/  
 
 @media only screen and (max-width: 768px) {
     .search-result-block {
@@ -4633,7 +4654,7 @@ input[type=radio]:checked.rarioInput + label {
 html,
 body {
     height: 100%;
-    overflow: auto;
+    /* overflow: auto; */
 }
 
 /* body { margin: 0; font-family: 'Roboto', sans-serif; } */
@@ -4785,7 +4806,7 @@ modal .modal-background {
 }
 
 /****************************css for custom date slider in top account view********************/
-.custom-slider .ng5-slider .ng5-slider-selection {
+.custom-slider .ng5-slider .ng5-slider-selection{
     background: #36a748;
   }
 
@@ -4837,7 +4858,7 @@ modal .modal-background {
   /* left: 790px !important; */
 }
 
-.custom-slider .ng5-slider .ng5-slider-bubble{
+.custom-slider .ng5-slider .ng5-slider-bubble, .custom-competitor-slide .ng5-slider .ng5-slider-bubble{
   font-size: 10px;
 }
 
@@ -4999,4 +5020,63 @@ modal .modal-background {
 /******************end css for stepper****************************/
 .ui.popup .product-content-parent{
   width: 500px !important;
+}
+.wordcloud-tooltip {	
+    position: absolute;			
+    text-align: center;			
+    width: auto;					
+    height: auto;					
+    padding: 7px;				
+    font: 12px sans-serif;		
+    background: rgb(57, 58, 59);	
+    border: 0px;		
+    border-radius: 8px;			
+    pointer-events: none;
+    color: #fff;			
+}
+.chart-select .ng-select .ng-select-container{
+    padding-bottom: 0px;
+}
+.ng-has-value {
+    transform: none;
+}
+.competitor-slider .ng5-slider .ng5-slider-pointer{
+    background-color: #36a748;
+}
+.competitor-slider .ng5-slider .ng5-slider-pointer:after{
+    background: #fff;
+}
+.competitor-slider .ng5-slider .ng5-slider-bubble.ng5-slider-limit{
+    color: #d8d5d5a6;
+}
+.cdk-overlay-container{
+    z-index: 10000011 !important;
+}
+.introjs-tooltip h4{
+    color: steelblue;
+}
+.introjs-showElement #search{
+    color: steelblue !important;
+}
+.introjs-disabled{
+    display: none !important;
+}
+.introjs-skipbutton{
+    color:#333 !important;
+    
+}
+.introjs-prevbutton{
+    border-right: 1px solid #d4d4d4 !important;
+}
+.hidep{
+  display: none !important;
+}
+.step2 .introjs-donebutton, .step3 .introjs-prevbutton, .step4 .introjs-prevbutton{
+    display: none;
+}
+.ta-results{
+    z-index: 11;
+}
+.introjs-showElement #search-box{
+    color:#72638a;
 }

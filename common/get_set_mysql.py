@@ -13,7 +13,8 @@ class MysqlInterface(object):
             self.gm_worker.register_task("get_set_mysql", self.mysqlInterface)
             self.operation_mapper = {
                 "newsletter_sent_status" : self.newsletterStatusMysqlDb,
-                "newsletter_select" : self.newsletterDetailsMysqlDb
+                "newsletter_select" : self.newsletterDetailsMysqlDb,
+                "get_user_detail_by_email_id": self.get_user_detail_by_email_id
             }
         except Exception:
             print traceback.format_exc()  
@@ -57,7 +58,18 @@ class MysqlInterface(object):
         except Exception:
             print traceback.format_exc()
         return response
-        
+    
+    def get_user_detail_by_email_id(self,instant):
+        response = []
+        try:
+            mysql_cursor = self.mysql_db.cursor()
+            mysql_cursor.execute(instant["select_query"])
+            response = mysql_cursor.fetchall()
+            mysql_cursor.close() 
+            self.mysql_db.commit()
+        except Exception:
+            print traceback.format_exc()
+        return response
             
     def mysqlInterface(self,_,g_d):
         try:

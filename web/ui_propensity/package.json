@@ -28,6 +28,7 @@
     "chartjs-plugin-labels": "^1.1.0",
     "core-js": "^2.5.4",
     "d3": "^5.7.0",
+    "d3-cloud": "^1.2.5",
     "d3-geo": "^1.11.1",
     "ng2-charts": "^1.6.0",
     "ng2-pdf-viewer": "^5.2.1",

@@ -39,8 +39,8 @@
 }
 
 .tweet-text{
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 12px;
+  line-height: 18px;
   color: #000;
 }
 
@@ -56,6 +56,11 @@
 
 .tweet-screen-name a{
   color: #8e8989;
+  margin-right: 20px;
+}
+.tweet-screen-name span{
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .disable-filters{
@@ -86,3 +91,33 @@
   float: left;
   overflow: hidden;
 }
+/* .bubble-chart-div{
+  overflow-y: scroll;
+} */
+#chartjs-tooltip {
+  border: 1px solid rgb(152, 147, 147)!important;
+  background-color: rgb(232, 222, 222);
+    width: 150px;
+    padding: 10px;
+    text-align: center;
+    z-index: 999;
+}
+.tweets-title{
+  font-weight: 700; 
+}
+.date-submit {
+  padding: 8px 17px!important;
+  /* color: #291f5c!important; */
+  /* border: 1px solid #291f5c!important; */
+  margin-top: 40px!important;
+  margin-left: 35px!important;
+}
+.mat-standard-chip{
+  border-radius: 3px;
+  padding: 5px 12px;
+}
+.custom-slider .ng5-slider .ng5-slider-pointer{
+  background-color: #36a748!important;
+}
+
+

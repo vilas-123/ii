@@ -114,7 +114,13 @@ class GoogleDriveIntent():
                 if file_name not in synced_intents or file_name in downloaded_files:
                     print "Syncing {} to MongoDB".format(file_name)
                     self.blended_intent_sync.collection.delete_many({"file_name":file_name})
-                    self.blended_intent_sync.main(file_path)
+                    try:
+                       self.blended_intent_sync.main(file_path)
+                    except Exception:
+                       self.blended_intent_sync.collection.delete_many({"file_name":file_name})
+                       print "On Error deleted {} from MongoDB".format(file_name)
+                       print "Error in main loop:\n", traceback.format_exc()
+
             print "Updated Blended Intent data..!!"
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e

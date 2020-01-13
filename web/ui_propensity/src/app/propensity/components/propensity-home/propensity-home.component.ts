@@ -71,8 +71,15 @@ export class PropensityHomeComponent implements OnInit {
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-             console.log('call',msg);
+             console.log('callllllllllllll',msg, this.common.questions);
+
+             //msg.asmi_intro=[];
+             if(msg.hasOwnProperty('asmi_intro')){
+              this.common.setQuestionsArr(msg.asmi_intro);
+            }
+
              if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
+
               this.common.changeMsgType(false);
                 this.common.changeType(false);
              }else if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
@@ -113,6 +120,15 @@ export class PropensityHomeComponent implements OnInit {
                 },3000);
                 this.common.changeType(false)
               }
+
+              //questions are empty then run help tour
+              console.log("pppppppppppppppppppppp", this.common.questions)
+              setTimeout(()=>{
+                if(!this.common.isEmpty(this.common.questions) && this.common.getHiddenValue() == true && msg.heading == "Search Results" && this.common.getNextIntroValue() == true  && localStorage.getItem('enableTour') == 'true'){
+                  this.common.intro.start().goToStepNumber(2);
+                }
+              }, 500)
+
            }
         );
     }

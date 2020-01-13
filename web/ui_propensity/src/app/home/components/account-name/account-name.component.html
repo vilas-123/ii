@@ -16,12 +16,12 @@
     </div>
 
 
-    <div class="doubling stackable four column ui grid mx-0">
-      <div class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of newCompaniersData;index as i">
+    <div class="doubling stackable four column ui grid mx-0" data-tooltipClass="step2" data-step="2" data-intro="<h4>Searched accounts</h4> Select account to view more information" >
+      <div  class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of newCompaniersData;index as i">
 
         <div class="search-result-block bg-fff rounded w-100 pull-left">
           <div #noAccess class="noAccess" *ngIf="!accountData.clickable" (click)="noAccessClick(noAccess)">
-             <button class="ui button absolute cardRequesBtn mini" [ngClass]="{changbg: accountData.request_sent,Denied: accountData.request_denied}" >
+             <button id="startButton" class="ui button absolute cardRequesBtn mini" [ngClass]="{changbg: accountData.request_sent,Denied: accountData.request_denied}" >
                <span *ngIf="accountData.request_sent;else reqtag">Request Sent</span>
                <ng-template #reqtag>
                 <span *ngIf="accountData.request_denied;else Denied">Access Denied</span>

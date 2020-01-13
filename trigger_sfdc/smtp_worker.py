@@ -19,6 +19,7 @@ class SMTPWorker(object):
         # Switch fromaddr on Tata Server
         self.fromaddr = "asmi.marketing.insights@gmail.com"
         # self.fromaddr = "no-reply@tatacommunications.com"
+        self.login()
 
 
     def login(self):

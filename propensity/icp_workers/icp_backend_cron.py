@@ -7,6 +7,7 @@ from gearman import GearmanClient,GearmanWorker,GearmanAdminClient
 from tqdm import tqdm
 import multiprocessing
 from pymongo import MongoClient
+from propensity.icp_workers.icp_sender import ICP_Predict
 from opportunity.blended_intent import IntentData
 from gearman.errors import ConnectionError, ExceededConnectionAttempts, ServerUnavailable,InvalidClientState,InvalidAdminClientState
 
@@ -23,6 +24,7 @@ class ICP_BACKEND():
         self.ref_collection = self.sfdc_db[self.collection_name]
         self.icp_fitment_backend_inprogress = self.sfdc_db["icp_fitment_backend_inprogress"]
         self.blended_intent = IntentData()
+        self.icp_sender_obj = ICP_Predict()
         print ("LOADED ICP_BACKEND")
 
     def getICPData(self,parameter_dict,maroonScore_collection,sfleads_collection,source_collection,SFAccounts_collection,SFDeals_collection,icp_asmi_collection):
@@ -250,21 +252,22 @@ class ICP_BACKEND():
                 self.storeInMongo(instant,ref_collection)
             if int(index)%30 and index != 0: time.sleep(5)
 
-    def icpFitment(self,proc_num,assemble_data):
+    def icpFitment(self, proc_num, assemble_data):
         for index,instant in enumerate(assemble_data):
             if instant["icp_prediction"].get("sfdc_id"):
                 instant["sfdc_id"] = instant["icp_prediction"]["sfdc_id"]    #MOST IMPORTANT
-                self.gearman_job_handler(instant,False)
+                # self.gearman_job_handler(instant,False)
+                self.icp_sender_obj.interface(instant)
             else:
                 self.storeInMongo(instant,self.icp_fitment_no_sfdc_id_account)
             if int(index)%30 and index != 0: time.sleep(5)
 
     def multiprocessing_interface(self,mongo_data,RAW = True):
-        mongo_data_chucks = self.gen_chucks(mongo_data,multiprocessing.cpu_count()*12)
+        # mongo_data_chucks = self.gen_chucks(mongo_data,multiprocessing.cpu_count()* process_count)
+        mongo_data_chucks = self.gen_chucks(mongo_data,multiprocessing.cpu_count()*12 if RAW else 3)
         proc_time = int(time.time())
         procs = []
         i = 1
-
         for m_d__chucks in tqdm(mongo_data_chucks,total=len(mongo_data_chucks)):
             if RAW:
                 proc = multiprocessing.Process(target=self.assembleData, args=(i,m_d__chucks))
@@ -274,19 +277,19 @@ class ICP_BACKEND():
             proc.start()
             time.sleep(0.2)
             i += 1
-        
+
         print("*"*100)
         print("JOINNING STARTS")
         print("*"*100)
-        
+
         for proc in tqdm(procs,total=len(procs)):
             proc.join()
-        
+
         # if RAW: self.assembleData(i,mongo_data)
         # else: self.icpFitment(i,mongo_data)
 
         print(i ,"NUM OF PROC TOOK :",int(time.time()) - proc_time," seconds")
-    
+
     def while_handler(self,while_loop, while_condition,exception_name_):
         time.sleep(2)
         if while_loop[exception_name_] > 5: while_condition = False
@@ -348,11 +351,11 @@ class ICP_BACKEND():
         if True:
             self.ref_collection.drop()
             self.icp_fitment_backend_inprogress.drop()
-        
+
         if True:
             mongo_data = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
                 "operation":"getICPALLData",
-                "collection_name" : "icp_10000_accounts_25_apr",
+                "collection_name" : "icp_5000_accounts",
                 "sheet_name" : ""
                 }),background = False).result)
             completed_account_ids = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
@@ -364,7 +367,7 @@ class ICP_BACKEND():
                 }),background = False).result)
             actual_count = len(mongo_data)
             mongo_data = filter(lambda d: d["account_id"] not in completed_account_ids, mongo_data)
-            mongo_data,actual_count = mongo_data[:100] , 100
+            # mongo_data,actual_count = mongo_data[2000:2300] , 300
         else:
             mongo_data = [{"ict_spending__mn": "", "no_of_countries": "154", "americas_region_presence_no_of_offices": "0", "account_id": "0012000000GqmKq", "no_of_offices_in_australia": "0", "global_250": "No", "hq_region": "Americas", "no_of_offices_in_france": "0", "no_of_offices_in_india": "8", "total_no_of_offices": "674", "no_of_offices_in_japan": "0", "sheet_name": "Enterprise", "hq_country": "USA", "no_of_offices_in_rest_of_apac": "0", "am_region": "Americas", "no_of_offices_in_nordics": "0", "no_of_offices_in_rest_of_europe": "0", "remarks": "34 Cases due to Delivery done in Global_India Research have told us to capture India Locations only", "no_of_offices_in_hongkong": "0", "local_region": "Americas", "account_name": "Deloitte", "account_rtm": "Direct", "salesgroup": "Deloitte LLP", "local_country": "USA", "segment": "Enterprise", "employees": "244400", "no_of_offices_in_mecaa_region": "0", "turnover_mn": "36800", "et500_yes_no": "No", "filename": "Global_India Research_Merged_DeliveryFile_120218", "no_of_offices_in_singapore": "0", "no_of_offices_in_uk": "0", "europe_region_presence_no_of_offices": "0", "apac_region_presence_no_of_offices": "0", "no_of_offices_in_south_america": "0", "no_of_offices_in_north_america": "0", "industry": "Financial", "no_of_offices_in_germany": "0"}]
             actual_count = len(mongo_data)

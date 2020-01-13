@@ -10,10 +10,12 @@ export class CompetitorDashboardService {
   constructor(private socket: Socket) { }
 
   sendRequest(query){
+    console.log("query............. ",query);
     this.socket.emit("get_competition_view_dashboard_data", query);
   }
 
   sendTwitterRequest(query){
+    console.log("Query.....",query);
     this.socket.emit("get_twitter_view_dashboard_data", query);
   }
 

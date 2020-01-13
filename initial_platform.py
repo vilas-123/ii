@@ -79,8 +79,7 @@ class InitialPlatform(object):
                     i["logo_path"] = "../../../" + i["logo_path"]
                 insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"], "home_page":True})
                 insights_data["asmi_intro"] = self.get_intro_data(json_data)
-                # import pdb; pdb.set_trace()
-                print json.dumps(insights_data, indent=4)
+                # print json.dumps(insights_data, indent=4)
                 socketIO.emit('landing_page_data', insights_data)
                 self.logger.info("Landing page data emitted..!!")
                 print "-------"*10
@@ -89,7 +88,6 @@ class InitialPlatform(object):
         return json.dumps({})
 
     def get_intro_data(self, json_data):
-        # import pdb; pdb.set_trace()
         """asmi_intro:[
                     {
                     question:xyz,
@@ -196,6 +194,7 @@ class InitialPlatform(object):
         json_data = json.loads(gdata.data)
         asmi_intro_user_form = {}
         asmi_intro_user_form["question_ans_asmi_intro"] = self.get_intro_data(json_data)
+        asmi_intro =[]
         try:
             answer_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})
             if answer_present:

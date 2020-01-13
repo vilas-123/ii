@@ -15172,20 +15172,26 @@ var HelpComponent = /** @class */ (function () {
         //       }
     };
     HelpComponent.prototype.sendQueryH = function (query) {
-        console.log('query===>', query);
-        this.qry = query;
-        this.answers.push(query);
-        console.log("query answer ary", this.answers);
-        this.helpForm.controls.account.setValue(this.answers);
-        this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+        if (this.qry != query) {
+            this.qry = query;
+            this.answers.push(query);
+            console.log("query answer ary", this.answers);
+            this.search = "";
+            this.helpForm.controls.account.setValue(this.answers);
+            this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+            document.getElementById('search-boxH').innerText = "";
+        }
     };
     HelpComponent.prototype.sendQuery1 = function (queryC) {
         console.log('query===>', queryC);
-        this.answers3.push(queryC);
-        console.log("query answer ary", this.answers3);
-        this.helpForm.controls.competition.setValue(this.answers3);
-        // this.queryInput1.nativeElement.value = "";
-        this.elRef.nativeElement.querySelector('#search-box1').value = "";
+        if (this.qry1 != queryC) {
+            this.answers3.push(queryC);
+            this.qry1 = queryC;
+            console.log("query answer ary", this.answers3);
+            this.helpForm.controls.competition.setValue(this.answers3);
+            // this.queryInput1.nativeElement.value = "";
+            this.elRef.nativeElement.querySelector('#search-box1').value = "";
+        }
     };
     // setChangeValidate() {
     //   this.helpForm.get('mobileNo').valueChanges.subscribe(

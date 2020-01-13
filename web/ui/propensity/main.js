@@ -12098,6 +12098,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
     }
     ProductPropensityGridComponent.prototype.ngOnInit = function () {
         var _this = this;
+        this.common.widgetsLoaded = false;
         console.log("in propensity grid");
         this.widgetsArr = ['insight', 'mql', 'affinity', 'relationship', 'itspend', 'weekly', 'vendor', 'marketing', 'news', 'swot', 'geo', 'firm', 'product_content'];
         var x = this.common.getHiddenValue();
@@ -12194,13 +12195,13 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.MarCampaign = "<h4>Marketing campaigns</h4><ul><li>Get a list of Marketing Campaigns influencing the account</li><li>Find out the status of engagement and the name of a contact</li><li>Filter Marketing Tactics to find out the performance of a particular campaign to help you build a focused campaign for the future</li></ul>";
                                     _this.marketingData = msg.propensity_data.marketing_touch_data;
                                     _this.checkReqData('Marketing Campaings');
+                                    _this.dataStep += 1;
+                                    _this.marketingDataStep = _this.dataStep;
                                 }
                                 else {
                                     _this.marketingHasData = false;
                                     _this.newDataReqArr.push({ name: 'Marketing Campaigns', key: 'marketing_touch_data', newArray: [] });
                                 }
-                                _this.dataStep += 1;
-                                _this.marketingDataStep = _this.dataStep;
                                 _this.widgetsArr.splice(_this.widgetsArr.indexOf('marketing'), 1);
                                 if (!_this.common.isEmpty(msg.propensity_data.header_data.ppr_count)) {
                                     _this.ppr_count = msg.propensity_data.header_data.ppr_count;
@@ -12251,6 +12252,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     // debugger;
                                     _this.RelSum = "<h4>Relationship Summary</h4><ul><li>See the past products sold for your chosen account</li><li>Leverage products sold in one region to start a conversation in another region</li><li>Filter products on the basis of–<ol><li>Financial Year</li><li>Opportunity Stage</li><li>Opportunity Owner Region</li><li>Opportunity Type</li></ol></li></ul>";
                                     _this.relationshipDataTable = msg.propensity_data.products_sold_data;
+                                    _this.dataStep += 1;
+                                    _this.relationshipDataStep = _this.dataStep;
                                     _this.checkReqData('Relationship Summary');
                                 }
                                 else {
@@ -12264,8 +12267,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                         _this.toRequestSentDataArrFun({ name: 'Relationship Summary', key: 'products_sold_data', 'newArray': [] });
                                     }
                                 }
-                                _this.dataStep += 1;
-                                _this.relationshipDataStep = _this.dataStep;
                                 _this.widgetsArr.splice(_this.widgetsArr.indexOf('relationnnnship'), 1);
                             }
                             else {
@@ -12290,6 +12291,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.allNewsData['opportunity_id'] = _this.opportunityId; //set opportunity id for recommendations
                             _this.newslist = msg.recent_development_data.company_data.widget_data;
                             _this.checkReqData('News');
+                            _this.dataStep += 1;
+                            _this.newsDataStep = _this.dataStep;
                             _this.newHasData = false;
                         }
                     }
@@ -12299,8 +12302,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         _this.toRequestSentDataArrFun({ name: 'News', key: 'recent_development_data', 'newArray': [] });
                         // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
                     }
-                    _this.dataStep += 1;
-                    _this.newsDataStep = _this.dataStep;
                     _this.widgetsArr.splice(_this.widgetsArr.indexOf('news'), 1);
                 });
                 //get location map data
@@ -12317,6 +12318,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.showLocationData = true;
                             _this.locationHasData = false;
                             _this.checkReqData('Geographic Presence');
+                            _this.dataStep += 1;
+                            _this.geoDataStep = _this.dataStep;
                         }
                     }
                     else {
@@ -12326,8 +12329,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         _this.locationHasData = true;
                         _this.toRequestSentDataArrFun({ name: 'Geographic Presence', key: 'geographic_presence_data', 'newArray': [] });
                     }
-                    _this.dataStep += 1;
-                    _this.geoDataStep = _this.dataStep;
                     _this.widgetsArr.splice(_this.widgetsArr.indexOf('geo'), 1);
                 });
                 //to get SWOT data
@@ -12344,6 +12345,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.swothasdata = false;
                             _this.checkReqData('SWOT Analysis');
                         }
+                        _this.dataStep += 1;
+                        _this.swotDataStep = _this.dataStep;
                     }
                     else {
                         _this.swothasdata = true;
@@ -12353,8 +12356,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         //incomplete
                         _this.toRequestSentDataArrFun({ name: 'SWOT Analysis', key: 'swotData', 'newArray': [] });
                     }
-                    _this.dataStep += 1;
-                    _this.swotDataStep = _this.dataStep;
                     _this.widgetsArr.splice(_this.widgetsArr.indexOf('swot'), 1);
                 });
                 //get IctData data
@@ -12379,6 +12380,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.ICThasdata = false;
                             _this.ICTloader = false;
                             _this.checkReqData('IT Spends & Priorities');
+                            _this.dataStep += 1;
+                            _this.itspendDataStep = _this.dataStep;
                         }
                         else {
                             _this.ICThasdata = true;
@@ -12391,8 +12394,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.toRequestSentDataArrFun({ name: 'IT Spends & Priorities', key: 'total_ict_expenditure', 'newArray': [] });
                             }
                         }
-                        _this.dataStep += 1;
-                        _this.itspendDataStep = _this.dataStep;
                         _this.widgetsArr.splice(_this.widgetsArr.indexOf('itspend'), 1);
                     }
                 });
@@ -12417,6 +12418,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.weeklyHasData = false;
                                 _this.checkReqData('Weekly Intent Chart');
                                 _this.weeklyloader = false;
+                                _this.dataStep += 1;
+                                _this.weekDataStep = _this.dataStep;
                             }
                             else {
                                 _this.weeklyHasData = true;
@@ -12429,8 +12432,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Weekly Intent Chart', key: 'blended_intent', 'newArray': [] });
                                 }
                             }
-                            _this.dataStep += 1;
-                            _this.weekDataStep = _this.dataStep;
                             _this.widgetsArr.splice(_this.widgetsArr.indexOf('weekly'), 1);
                         }
                         //get overview data
@@ -12441,13 +12442,13 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.overviewData = Object.assign({}, msg.overview_header);
                                 _this.overviewloader = false;
                                 _this.overviewhasdata = false;
+                                _this.dataStep += 1;
+                                _this.firmDataStep = _this.dataStep;
                             }
                             else {
                                 _this.overviewhasdata = true;
                                 _this.overviewloader = false;
                             }
-                            _this.dataStep += 1;
-                            _this.firmDataStep = _this.dataStep;
                             _this.widgetsArr.splice(_this.widgetsArr.indexOf('firm'), 1);
                         }
                         if (msg.hasOwnProperty('mql_data')) {
@@ -12457,6 +12458,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.mqlloader = false;
                                 _this.mqlhasdata = false;
                                 _this.checkReqData('Qualified Leads By Marketing');
+                                _this.dataStep += 1;
+                                _this.mqlDataStep = _this.dataStep;
                             }
                             else {
                                 _this.mqlhasdata = true;
@@ -12470,8 +12473,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Qualified Leads By Marketing', key: 'mql_data', 'newArray': [] });
                                 }
                             }
-                            _this.dataStep += 1;
-                            _this.mqlDataStep = _this.dataStep;
                             _this.widgetsArr.splice(_this.widgetsArr.indexOf('mql'), 1);
                         }
                         if (msg.hasOwnProperty('product_propensity_grid')) {
@@ -12481,6 +12482,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.chartData = msg.product_propensity_grid;
                                 _this.chartData['flag'] = "propensity_grid";
                                 _this.productPropensityGridLoader = false;
+                                _this.dataStep += 1;
+                                _this.affinityDataStep = _this.dataStep;
                             }
                             else {
                                 _this.chartHasData = true;
@@ -12494,8 +12497,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': [] });
                                 }
                             }
-                            _this.dataStep += 1;
-                            _this.affinityDataStep = _this.dataStep;
                             _this.widgetsArr.splice(_this.widgetsArr.indexOf('affinity'), 1);
                         }
                         if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.propensity_grid_matrix)) {
@@ -12512,6 +12513,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.showVendorLandscapeLoader = false;
                                 _this.vendorHasData = false;
                                 _this.checkReqData('Vendor Landscape');
+                                _this.dataStep += 1;
+                                _this.vendorDataStep = _this.dataStep;
                             }
                             else {
                                 _this.hidevender = true;
@@ -12525,8 +12528,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': [] });
                                 }
                             }
-                            _this.dataStep += 1;
-                            _this.vendorDataStep = _this.dataStep;
                             _this.widgetsArr.splice(_this.widgetsArr.indexOf('vendor'), 1);
                         }
                         // to get contracts data
@@ -12566,14 +12567,14 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.productData = msg.product_content;
                                 _this.productData['isPopup'] = false;
                                 _this.checkReqData('Product Content');
+                                _this.dataStep += 1;
+                                _this.productContentDataStep = _this.dataStep;
                                 _this.productContentLoader = false;
                             }
                             else {
                                 _this.productContentHasData = false;
                                 _this.newDataReqArr.push({ name: 'Product Content', key: 'product_content', newArray: [] });
                             }
-                            _this.dataStep += 1;
-                            _this.productContentDataStep = _this.dataStep;
                             _this.widgetsArr.splice(_this.widgetsArr.indexOf('product_content'), 1);
                         }
                         if (!_this.hidevender || !_this.hidecontractict) {
@@ -12615,40 +12616,45 @@ var ProductPropensityGridComponent = /** @class */ (function () {
             }
         });
         // setTimeout(()=>{
-        if (localStorage.getItem('showHelpTour') == 'true') {
-            var showM = this.common.getHiddenValue();
-            console.log("showm", showM);
-            var nextintroval = this.common.getNextIntroValue();
-            console.log("inprop", nextintroval);
-            console.log("inprop2", nextintroval);
-            if (showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true') {
-                // this.common.intro.start().goToStep(2);
-                this.interval = setInterval(function () {
-                    if (_this.common.isEmpty(_this.widgetsArr)) {
-                        clearInterval(_this.interval);
-                        _this.common.intro.start().goToStep(2);
-                    }
-                }, 2000);
+        // if(localStorage.getItem('showHelpTour') == 'true'){
+        var showM = this.common.getHiddenValue();
+        console.log("showm", showM);
+        var nextintroval = this.common.getNextIntroValue();
+        console.log("inprop", nextintroval);
+        console.log("inprop2", nextintroval);
+        // if(showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true')
+        // {
+        // this.common.intro.start().goToStep(2);
+        this.interval = setInterval(function () {
+            if (_this.common.isEmpty(_this.widgetsArr)) {
+                clearInterval(_this.interval);
+                _this.common.widgetsLoaded = true;
+                if (showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true') {
+                    _this.common.intro.start().goToStep(2);
+                }
             }
-            else if (showM == false && nextintroval == false && localStorage.getItem('enableTour') == 'false') {
-                this.common.intro.exit();
-            }
-            var el = document.querySelector('.introjs-skipbutton');
-            if (el) {
-                el.addEventListener('click', function (event) {
-                    var check = _this.common.getNextIntroValue();
-                    _this.common.intro.exit();
-                    localStorage.setItem('enableTour', 'false');
-                });
-            }
-            // document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
-            //   let check= this.common.getNextIntroValue();
-            //
-            //   this.common.intro.exit();
-            //   localStorage.setItem('enableTour','false');
-            //
-            // })
+        }, 2000);
+        // }
+        // else
+        if (showM == false && nextintroval == false && localStorage.getItem('enableTour') == 'false') {
+            this.common.intro.exit();
         }
+        var el = document.querySelector('.introjs-skipbutton');
+        if (el) {
+            el.addEventListener('click', function (event) {
+                var check = _this.common.getNextIntroValue();
+                _this.common.intro.exit();
+                localStorage.setItem('enableTour', 'false');
+            });
+        }
+        // document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
+        //   let check= this.common.getNextIntroValue();
+        //
+        //   this.common.intro.exit();
+        //   localStorage.setItem('enableTour','false');
+        //
+        // })
+        // }
         // }, 10000)
         // if (this.router.url === '/company-info/0012000000BSqMpAAL'){
         //   introJs.start();
@@ -13052,8 +13058,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
         //start tour again after expand
         setTimeout(function () {
             if (introStep && _this.common.getHiddenValue() == true && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true') {
-                console.log("ppppppppppppppppppppppppppppp", introStep);
-                _this.common.intro.start().goToStep(introStep);
+                console.log("ppppppppppppppppppppppppppppp", introStep, tagName);
+                _this.common.intro.start().goToStepNumber(introStep);
             }
         }, 2000);
     };
@@ -14550,6 +14556,7 @@ var HeaderComponent = /** @class */ (function () {
         }, 1500);
     };
     HeaderComponent.prototype.openHelpTour = function (event) {
+        var _this = this;
         //helptourbutton click
         this.common.setHiddenValue(true);
         this.common.setNextIntroValue(true);
@@ -14565,7 +14572,14 @@ var HeaderComponent = /** @class */ (function () {
             this.common.intro.setOptions({
                 doneLabel: 'Done'
             });
-            this.common.intro.start().goToStep(2);
+            this.interval = setInterval(function () {
+                if (_this.common.widgetsLoaded) {
+                    clearInterval(_this.interval);
+                    console.log("ppppppp");
+                    _this.common.intro.start().goToStep(2);
+                }
+            }, 2000);
+            //this.common.intro.start().goToStep(2);
         }
     };
     //get list of uploaded excel
@@ -17909,6 +17923,7 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 var CommonServiceService = /** @class */ (function () {
     function CommonServiceService() {
+        this.widgetsLoaded = true;
         this.opportunityPageDataStatus = []; // added for get data status for emailer
         this.opportunityId = "";
         this.showloader = false;

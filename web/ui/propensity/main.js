@@ -4253,9 +4253,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CompetitorDashboardRoutingModule", function() { return CompetitorDashboardRoutingModule; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
-/* harmony import */ var _home_auth_gaurd__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../home/auth.gaurd */ "./src/app/home/auth.gaurd.ts");
-/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
-/* harmony import */ var _components_competitor_dashboard_competitor_dashboard_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/competitor-dashboard/competitor-dashboard.component */ "./src/app/competitor-dashboard/components/competitor-dashboard/competitor-dashboard.component.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -4265,11 +4263,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 
-
-
-var routes = [
-    { path: "competitor-dashboard", component: _components_competitor_dashboard_competitor_dashboard_component__WEBPACK_IMPORTED_MODULE_4__["CompetitorDashboardComponent"], canActivate: [_home_auth_gaurd__WEBPACK_IMPORTED_MODULE_2__["AuthGuard"]] }
-];
+var routes = [];
 var CompetitorDashboardRoutingModule = /** @class */ (function () {
     function CompetitorDashboardRoutingModule() {
     }
@@ -4277,9 +4271,9 @@ var CompetitorDashboardRoutingModule = /** @class */ (function () {
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
             imports: [
                 _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
-                _angular_router__WEBPACK_IMPORTED_MODULE_3__["RouterModule"].forRoot(routes, { useHash: true })
+                _angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"].forRoot(routes, { useHash: true })
             ],
-            exports: [_angular_router__WEBPACK_IMPORTED_MODULE_3__["RouterModule"]],
+            exports: [_angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"]],
             declarations: []
         })
     ], CompetitorDashboardRoutingModule);

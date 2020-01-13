@@ -122,9 +122,10 @@ export class PropensityHomeComponent implements OnInit {
               }
 
               //questions are empty then run help tour
+              console.log("pppppppppppppppppppppp", this.common.questions)
               setTimeout(()=>{
-                if(!this.common.isEmpty(this.common.questions) && this.common.getHiddenValue() == true && this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results"){
-                  this.common.intro.start().goToStep(2);
+                if(!this.common.isEmpty(this.common.questions) && this.common.getHiddenValue() == true && msg.heading == "Search Results" && this.common.getNextIntroValue() == true  && localStorage.getItem('enableTour') == 'true'){
+                  this.common.intro.start().goToStepNumber(2);
                 }
               }, 500)
 

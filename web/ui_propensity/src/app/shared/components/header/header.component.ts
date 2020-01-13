@@ -544,6 +544,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.changeType(true);
     //stop tour
     this.common.intro.exit();
+    if(!this.common.isEmpty(this.common.questions) && localStorage.getItem('showHelpTour') == 'true'){
+      localStorage.setItem('enableTour', 'true');
+    }
 
     let data = {"query": query,"page": 'propensity_page'};
     this.headerService.sendQuery(data);

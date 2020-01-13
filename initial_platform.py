@@ -141,7 +141,7 @@ class InitialPlatform(object):
                 "link":"https://asmiuat.com/autocomplete_asmi_into_competitors",
                 # "link":"https://tatastaging.lightinfosys.com/autocomplete_asmi_into_competitors",
                 "suggestion":[]},
-                {"question":"Would you like to opt in for Whatsapp updates in the future? </br> *Please note you will be notified when the Whatsapp feature is live.",
+                {"question":{"question":"Would you like to opt in for Whatsapp updates in the future?<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Please note you will be notified when the Whatsapp feature is live.",
                 "suggestion":["Yes","No"],
                 "link":""}
             ]
@@ -188,7 +188,6 @@ class InitialPlatform(object):
         asmi_intro_user_form = {}
         asmi_intro = []
         asmi_intro_user_form["question_ans_asmi_intro"] = self.get_intro_data(json_data)
-        asmi_intro =[]
         try:
             answer_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})
             if answer_present:

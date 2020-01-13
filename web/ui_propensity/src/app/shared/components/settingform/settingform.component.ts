@@ -68,6 +68,14 @@ export class SettingformComponent implements OnInit,OnDestroy {
   response: any;
   formLoader = true;
   opSubscription: Subscription;
+  submitted = false;
+  accountErrors=false;
+  industryErrors=false;
+  lobErrors=false;
+  competitionErrors=false;  
+  toggleVErrors = false;
+  mobNoError = false;
+
   constructor(
     private fb: FormBuilder, 
     private elRef:ElementRef,
@@ -117,7 +125,10 @@ export class SettingformComponent implements OnInit,OnDestroy {
           this.selectedVal = this.answers4[0];
         }        
     },
-    (err) => console.error(err),
+    (err) => {
+      console.error('ERROR:',err);
+      this.closeDialog();
+    },
     () => { console.log('doneeeeeeeeeeeeee');
     });
   }
@@ -137,6 +148,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
     console.log('query===>',query);
     this.qry= query;
     this.answers.push(query);
+    this.accountErrors = false;
     console.log("query answer ary",this.answers);
     this.settingIntroForm.controls.account.setValue(this.answers);
     this.elRef.nativeElement.querySelector('#search-boxH').value = "";
@@ -144,7 +156,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
   sendQuery1(queryC){
     console.log('query===>',queryC);
       this.answers3.push(queryC);
-      
+      this.competitionErrors= false;
       console.log("query answer ary",this.answers3);
       this.settingIntroForm.controls.competition.setValue(this.answers3);
       
@@ -152,9 +164,13 @@ export class SettingformComponent implements OnInit,OnDestroy {
   }
   removeF(item, type){
     const index = this.answers.indexOf(item);
-
     if (index >= 0) {
       this.answers.splice(index, 1);
+      /* if(this.answers.length==0){
+        this.accountErrors=true;
+      }else{
+        this.accountErrors=false;
+      } */
     }
   }
 
@@ -193,6 +209,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
   }
   public selected(event: MatAutocompleteSelectedEvent): void {
     this.answers.push(event.option.viewValue);
+    this.accountErrors=false;
     console.log("answres",this.answers);
     if(this.index == 0){
     this.fruitInput.nativeElement.value = '';
@@ -202,6 +219,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
 
   public selected1(event: MatAutocompleteSelectedEvent,suggestion): void {
     this.answers1.push(event.option.viewValue);
+    this.industryErrors=false;
     this.fruitInput1.nativeElement.value = '';
     this.fruitCtrl1.setValue(null);
     this.fruitInput1.nativeElement.blur();
@@ -209,6 +227,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
 
   public selected2(event: MatAutocompleteSelectedEvent): void {
     this.answers2.push(event.option.viewValue);
+    this.lobErrors=false;
     console.log("newselected2",this.answers2);
     this.fruitInput2.nativeElement.value = '';
     this.fruitCtrl2.setValue(null);
@@ -247,10 +266,11 @@ export class SettingformComponent implements OnInit,OnDestroy {
 
   addItem2(event: MatChipInputEvent,type){
     const input = event.input;
-    const value = event.value;
-    if(this.index == 2){
+    const value = event.value; 
+    //if(this.index == 2){
       if ((value || '').trim()) {
       this.answers2.push(value.trim());
+      this.lobErrors = false;
       console.log("answer2 value",this.answers2)
     }
     // Reset the input value
@@ -259,7 +279,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
     }
     this.fruitCtrl2.setValue(null);
     this.settingIntroForm.controls.lob.setValue(this.answers2);
-    }
+    //}
   }
 
   addItem1(event: MatChipInputEvent,type): void {
@@ -268,6 +288,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
     
     if ((value || '').trim()) {
       this.answers1.push(value.trim());
+      this.industryErrors=false;
       console.log("answer1 value",this.answers1)
       // this.fruitInput1.nativeElement.hidden = true;
     }
@@ -282,14 +303,60 @@ export class SettingformComponent implements OnInit,OnDestroy {
   onValChange(val){
     this.settingIntroForm.controls['toggleValue'].setValue(val);
     this.selectedVal = val;
+    this.toggleVErrors = false;
   }
+  // convenience getter for easy access to form fields
+  get f() { return this.settingIntroForm.controls; }
 
   saveSetting(post) {
+    this.submitted = true;
+    //console.log('value--------------------->',this.settingIntroForm.value);
+    
     let formData = this.settingIntroForm.value;
-    console.log('value--------------------->',formData);
+    
+    if(formData.account.length == 0){
+      this.accountErrors = true;
+    }else{
+      this.accountErrors = false;
+    }
+    if(formData.industry.length == 0){
+      this.industryErrors = true;
+    }else{
+      this.industryErrors = false;
+    }
+    if(formData.lob.length == 0){
+      this.lobErrors = true;
+    }else{
+      this.lobErrors = false;
+    }
+    if(formData.competition.length == 0){
+      this.competitionErrors = true;
+    }else{
+      this.competitionErrors = false;
+    }
+    if(formData.toggleValue.length == 0){
+      this.toggleVErrors = true;
+    }else{
+      this.toggleVErrors = false;
+    }
     if(formData.toggleValue == 'No'){
       formData.mobileNo = '';
+      this.mobNoError= false;
+    }else if(formData.toggleValue == 'Yes'){
+      if(formData.mobileNo.length == 0){
+        this.mobNoError= true;
+      }else{
+        this.mobNoError= false;
+      }
     }
+    if(this.accountErrors || this.industryErrors || this.lobErrors || this.competitionErrors || this.toggleVErrors || this.mobNoError){
+      return;
+    }
+    
+    // stop here if form is invalid
+    /* if (this.settingIntroForm.invalid) {
+        return;
+    } */
     this.received_ans = [ 
       {  answer:formData.account, question: this.questionList[0].question },
       {  answer:formData.industry, question: this.questionList[1].question },
@@ -300,7 +367,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
     let updateData = {
       "received_ans": this.received_ans
     }
-    console.log('Submited DATA =========>',updateData);
+    // console.log('Submited DATA =========>',updateData);
     this.opService.sendData(updateData);
     this.dialogRef.close();
   }

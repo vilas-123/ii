@@ -13,7 +13,7 @@
             <!-- /////////// -->
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}" data-step="1"
               data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
-                choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>" data-position='right' >
+                choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>">
                 <input type="text" id="search-box" #query placeholder="Search by company"
                 [value]="search" autocomplete="off"
                 [(ngModel)]="search"
@@ -269,7 +269,7 @@
                 <div class="item">
                   <div style="margin:10px; width: 150px;">
                     <p (click)="popup.close()"><a (click)="openHelpTour($event)" style="cursor:pointer;" class="ui">ASMI Intro Guide</a></p>
-                    <p (click)="popup.close()"><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">EDIT</a></p>
+                    <p (click)="popup.close()"><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">Account Preferences</a></p>
                   </div>
                 </div>
               </div>

@@ -124,6 +124,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   sampleImg: string;
   settingIconImg: string;
   hideVal: boolean;
+  interval: any;
 
   constructor(
     private  router: Router,
@@ -319,10 +320,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       this.questions = this.common.getQuestionsArr();
 
-      if(this.questions.length != 0)
-            {
-              this.openModal('helpModal');
-            }
+      if(window.location.href.indexOf("company-info") == -1){
+        if(this.questions.length != 0)
+        {
+          this.openModal('helpModal');
+        }
+      }
+
+
+      // if(this.questions.length != 0)
+      // {
+      //   this.openModal('helpModal');
+      // }
       const nextintroval = this.common.getNextIntroValue()
       this.hideVal = this.common.getHideHelpIconValue();
       // console.log('hederflag',this.hideVal);
@@ -341,6 +350,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.setHiddenValue(true);
     this.common.setNextIntroValue(true);
     localStorage.setItem('enableTour','true');
+    localStorage.setItem('showHelpTour', 'true');
     if(window.location.href.indexOf("company-info") == -1){
       let headerClass = document.getElementsByClassName('header-section')[0];
       headerClass.classList.remove("header-class");
@@ -353,7 +363,17 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.common.intro.setOptions({
         doneLabel:'Done'
       });
-      this.common.intro.start().goToStep(2);
+
+      this.interval = setInterval(() => {
+
+                if(this.common.widgetsLoaded){
+                  clearInterval(this.interval);
+                  console.log("ppppppp")
+                  this.common.intro.start().goToStep(2);
+                }
+              }, 2000);
+
+      //this.common.intro.start().goToStep(2);
     }
   }
 
@@ -505,28 +525,34 @@ export class HeaderComponent implements OnInit, OnDestroy{
   // }
 
 
-  // only for Propensity
-  sendQuery(query){
+    // only for Propensity
+ sendQuery(query){
 
-    if(query) {
-      console.log('send_query===>',query);
-      this.headerService.setSendInit('searchCall');
-      // console.log("headerpath",this.common.tourHeaderWindow);
-      // if(this.common.tourHeaderWindow == false){
-      //   introJs.addStep({
-      //     element: '#custom-padd',
-      //     intro: 'Get it, use it.'
-      //   });}
+  if(query) {
+    console.log('send_query===>',query);
+    this.headerService.setSendInit('searchCall');
+    // console.log("headerpath",this.common.tourHeaderWindow);
+    // if(this.common.tourHeaderWindow == false){
+    //   introJs.addStep({
+    //     element: '#custom-padd',
+    //     intro: 'Get it, use it.'
+    //   });}
 
-      console.log('initial_call ====>\n');
-      this.search = query;
-      this.common.changeMsgType(false);
-      this.common.changeType(true);
-      let data = {"query": query,"page": 'propensity_page'};
-      this.headerService.sendQuery(data);
-      this.router.navigate(['/']);
+    console.log('initial_call ====>\n');
+    this.search = query;
+    this.common.changeMsgType(false);
+    this.common.changeType(true);
+    //stop tour
+    this.common.intro.exit();
+    if(!this.common.isEmpty(this.common.questions) && localStorage.getItem('showHelpTour') == 'true'){
+      localStorage.setItem('enableTour', 'true');
+    }
 
-  }}
+    let data = {"query": query,"page": 'propensity_page'};
+    this.headerService.sendQuery(data);
+    this.router.navigate(['/']);
+
+}}
 
   //normal go to home
   // goToHome(){

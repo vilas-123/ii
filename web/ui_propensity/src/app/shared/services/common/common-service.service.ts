@@ -2,10 +2,16 @@ import { Injectable } from '@angular/core';
 import { map,} from 'rxjs/operators';
 import { Observable ,BehaviorSubject} from 'rxjs';
 import { Subscription } from 'rxjs';
+import * as introJs from 'intro.js/intro.js';
+import { element } from 'protractor';
+import { MAT_BOTTOM_SHEET_DATA } from '@angular/material';
+
 @Injectable({
   providedIn: 'root'
 })
 export class CommonServiceService {
+
+  widgetsLoaded = true;
 
   opportunityPageDataStatus : any = []; // added for get data status for emailer
   opportunityId : string = "";
@@ -18,13 +24,70 @@ export class CommonServiceService {
   selectedMatrixValue = [];
   subscriptions: Subscription[]=[];
   currentCampaignId = "";
-
+  showHelpTourCount=1;
+  intro=introJs();
+  headerStyle = false;
+  showHelpTour = false;
+  enableTour = false;
+  questions: any[];
+  hidden :boolean = true;
+  hideHelpButtonFlag = true;
+  setNextIntro = true;
+  dataStepCount = <any>4;
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";
     this.vendorRecommendations = [];
     this.contractsInfoRecommendations = [];
     this.relationshipRecommendations = [];
+    this.intro.setOptions({
+              showBullets:false,
+              doneLabel:'Done',
+              showStepNumbers:false,
+              keyboardNavigation:false,
+              exitOnOverlayClick: false,hidePrev:true,
+              tooltipPosition: 'right'
+            });
+
+    this.intro.oncomplete(function() {
+      // this.headerStyle = false;
+      let body = document.getElementsByTagName('body')[0];
+      body.classList.add("landing-page");
+
+      let headerClass = document.getElementsByClassName('header-section')[0];
+      headerClass.classList.add("header-class");
+
+      localStorage.setItem('showHelpTour', 'false');
+      localStorage.setItem('enableTour', 'false');
+
+    })
+
+    this.intro.onskip(function(){
+      localStorage.setItem('enableTour','false');
+      localStorage.setItem('showHelpTour', 'false');
+
+      let body = document.getElementsByTagName('body')[0];
+      body.classList.remove("landing-page");
+
+      let headerClass = document.getElementsByClassName('header-section')[0];
+      headerClass.classList.remove("header-class");
+    })
+
+    this.intro.onexit(function () {
+
+      let body = document.getElementsByTagName('body')[0];
+      body.classList.remove("landing-page");
+
+      let headerClass = document.getElementsByClassName('header-section')[0];
+      headerClass.classList.remove("header-class");
+
+
+    });
+
+
+
+
+
   }
 
   // changing value for loader
@@ -120,6 +183,41 @@ export class CommonServiceService {
     return this.AccReqData;
   }
 
+ setQuestionsArr(Data){
+
+   this.questions = Data;
+
+ }
+
+ getQuestionsArr(){
+
+  return this.questions;
+
+}
+
+setHiddenValue(data){
+  this.hidden = data;
+}
+
+getHiddenValue(){ this.hideHelpButtonFlag
+  return this.hidden;
+}
+
+setHideHelpIconValue(data){this.hideHelpButtonFlag = true;
+  this.hideHelpButtonFlag = data;console.log("hooooo",this.hideHelpButtonFlag)
+}
+
+getHideHelpIconValue(){ console.log("hgetcall",this.hideHelpButtonFlag)
+  return this.hideHelpButtonFlag;
+}
+
+setNextIntroValue(data){this.setNextIntro = true;
+  this.setNextIntro = data;console.log("next1",this.setNextIntro)
+}
+
+getNextIntroValue(){ console.log("next2",this.setNextIntro)
+  return this.setNextIntro;
+}
   getRoundValue(val){
     return Math.round(val)+"%";
   }

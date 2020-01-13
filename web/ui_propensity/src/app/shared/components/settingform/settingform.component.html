@@ -1,0 +1,265 @@
+<div style="position:relative;" class="settingMainWrapper">
+  <h1 mat-dialog-title>Account Preferences
+    <div class="pointer absolute top-right" style="font-size: 26px;top: 0px;right: 10px;text-align: right; float: right;" (click)="closeDialog()">&times;</div>
+  </h1>
+  <div class="clear"></div>
+  <div *ngIf="formLoader" #formLoaderDiv>Loading Account Preferences...</div>
+  <div mat-dialog-content class="settingFormWrapper" *ngIf="formLoader == false">
+      <form style="width: 100%; height: 100%;" [formGroup]="settingIntroForm" (ngSubmit)="saveSetting(settingIntroForm.value)" (keydown.enter)="$event.preventDefault()">
+        <div class="ui hidden horizontal segments parent-div" style="opacity: 1;display: block;border:none;width: 100%;padding-top: 0px; position: relative;box-shadow: none;">
+            <!-- 1st question -->
+            <div class="row form-group">
+                <div class="row">
+                  <p class="question"><span style="color:red;">*</span> 1) {{questionList[0].question}}</p>
+                </div>
+                <div class="row" *ngIf="questionList[0].suggestion != ''">
+                  <mat-form-field class="demo-chip-list">
+                   <mat-chip-list #chipList aria-label="Answer selection">
+                    <mat-chip
+                      *ngFor="let suggestion of answers"
+                      [selectable]="selectable"
+                      [removable]="removable"
+                      (removed)="remove(suggestion,answers)">
+                      {{suggestion}}
+                      <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
+                    </mat-chip>
+                      <input
+                        placeholder="Enter here..."
+                        #fruitInput autocomplete="off"
+                        formControlName="account"
+                        [formControl]="fruitCtrl"
+                        [matAutocomplete]="auto"
+                        [matChipInputFor]="chipList"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                        [matChipInputAddOnBlur]="addOnBlur"
+                        (matChipInputTokenEnd)="addItem($event, suggestion)" required>
+                    </mat-chip-list>
+                    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)">
+                      <mat-option *ngFor="let suggestion of questionList[index].suggestion" [value]="suggestion">
+                        {{suggestion}}
+                      </mat-option>
+                    </mat-autocomplete>
+                  </mat-form-field>
+                </div>
+    
+                <div class="row" *ngIf="questionList[0].link != ''">
+                  <mat-form-field class="demo-chip-list">
+                    <mat-chip-list #chipList aria-label="Answers selection">
+                      <mat-chip
+                        *ngFor="let search of answers"
+                        [selectable]="selectable"
+                        [removable]="removable"
+                        (removed)="removeF(search)">
+                        {{search}}
+                        <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
+                      </mat-chip>
+                      <input type="text" id="search-boxH" #query placeholder="Search by company" name="query"
+                        [value]="search"
+                        [taApi]="'http'" autocomplete="off" formControlName="account"
+                        [taQueryParam] ="'query'"
+                        ngxTypeahead
+                        [taDebounce]="'20'"
+                        [taUrl]="questionList[0].link"
+                        (taSelected)="sendQueryH($event)" style="color: #333;" [matChipInputFor]="chipList"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                        [matChipInputAddOnBlur]="addOnBlur" required
+                        > 
+                    </mat-chip-list>
+                  </mat-form-field>
+                </div>
+                <mat-error *ngIf="(submitted && accountErrors) || (accountErrors)" class="alert alert-danger invalid-error">
+                    <mat-error>
+                        This field is required
+                    </mat-error>
+                </mat-error>                
+            </div>
+            <!-- 2nd question -->
+            <div class="row form-group">
+                <div class="row">
+                  <p class="question"><span style="color:red;">*</span> 2) {{questionList[1].question}} </p>
+                </div>
+                <div class="row">
+                <mat-form-field class="demo-chip-list">
+                  <mat-chip-list #chipList1 >
+                    <mat-chip
+                      *ngFor="let suggestion of answers1"
+                      [selectable]="selectable"
+                      [removable]="removable"
+                      (removed)="remove(suggestion)">
+                      {{suggestion}}
+                      <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
+                    </mat-chip>
+                    <input
+                      placeholder="Enter here..."
+                      #fruitInput1 autocomplete="off"
+                      [formControl]="fruitCtrl1"
+                      formControlName="industry"
+                      [matAutocomplete]="auto1"
+                      [matChipInputFor]="chipList1"
+                      [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                      [matChipInputAddOnBlur]="addOnBlur"
+                      (matChipInputTokenEnd)="addItem1($event,type)" required
+                      >
+                  </mat-chip-list>
+                  <mat-autocomplete #auto1="matAutocomplete" (optionSelected)="selected1($event,suggestion)">
+                    <mat-option *ngFor="let suggestion of questionList[1].suggestion" [value]="suggestion" [disabled]="isDisabled" (click)="onClicked(suggestion)">
+                      {{suggestion}}
+                    </mat-option>
+                  </mat-autocomplete>
+                </mat-form-field>
+        
+                </div>
+                <mat-error *ngIf="(submitted && industryErrors) || (industryErrors)" class="alert alert-danger invalid-error">
+                    <mat-error>
+                        This field is required
+                    </mat-error>
+                </mat-error>                
+            </div>
+            <!-- 3rd question -->
+            <div class="row form-group">
+                <div class="row">
+                  <p class="question"><span style="color:red;">*</span> 3) {{questionList[2].question}} </p>
+                </div>
+                <div class="row">
+                <mat-form-field class="demo-chip-list">
+                  <mat-chip-list #chipList2>
+                    <mat-chip
+                      *ngFor="let suggestion of answers2"
+                      [selectable]="selectable"
+                      [removable]="removable"
+                      (removed)="remove1(suggestion)">
+                      {{suggestion}}
+                      <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
+                    </mat-chip>
+                    <input
+                      placeholder="Enter here..."
+                      #fruitInput2 autocomplete="off"
+                      formControlName="lob"
+                      [formControl]="fruitCtrl2"
+                      [matAutocomplete]="auto2"
+                      [matChipInputFor]="chipList2"
+                      [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                      [matChipInputAddOnBlur]="addOnBlur"
+                      (matChipInputTokenEnd)="addItem2($event, lob)" required>
+                  </mat-chip-list>
+                  <mat-autocomplete #auto2="matAutocomplete" (optionSelected)="selected2($event)">
+                    <mat-option *ngFor="let suggestion of questionList[2].suggestion" [value]="suggestion" (click)="onClickedLob(suggestion)">
+                      {{suggestion}}
+                    </mat-option>
+                  </mat-autocomplete>
+                  </mat-form-field>
+                </div>
+                <mat-error *ngIf="(submitted && lobErrors) || (lobErrors)" class="alert alert-danger invalid-error">
+                    <mat-error>
+                        This field is required
+                    </mat-error>
+                </mat-error>                
+            </div>
+            <!-- 4th question -->
+            <div class="row form-group">
+                <div class="row">
+                  <p class="question"><span style="color:red;">*</span> 4) {{questionList[3].question}} </p>
+                </div>
+                <div class="row" *ngIf="questionList[3].suggestion != ''">
+                  <mat-form-field class="demo-chip-list">
+                  <mat-chip-list #chipList3>
+                    <mat-chip
+                      *ngFor="let suggestion of answers3"
+                      [selectable]="selectable"
+                      [removable]="removable"
+                      (removed)="remove(suggestion,answers3)">
+                      {{suggestion}}
+                      <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
+                    </mat-chip>
+                    <input
+                      placeholder="Enter here..."
+                      #fruitInput3 autocomplete="off"
+                      formControlName="competition"
+                      [formControl]="fruitCtrl3"
+                      [matAutocomplete]="auto3"
+                      [matChipInputFor]="chipList3"
+                      [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                      [matChipInputAddOnBlur]="addOnBlur"
+                      (matChipInputTokenEnd)="addItem3($event, competition)" required>
+                  </mat-chip-list>
+                  <mat-autocomplete #auto3="matAutocomplete" (optionSelected)="selected3($event)">
+                    <mat-option *ngFor="let suggestion of questionList[3].suggestion" [value]="suggestion">
+                      {{suggestion}}
+                    </mat-option>
+                  </mat-autocomplete>
+                  </mat-form-field>
+          
+                </div>
+                <div *ngIf="questionList[3].link != ''">
+                  <mat-form-field class="demo-chip-list">
+                    <mat-chip-list #chipList3 aria-label="Enter here...">
+                      <mat-chip
+                        *ngFor="let search1 of answers3"
+                        [selectable]="selectable"
+                        [removable]="removable"
+                        (removed)="remove3(search1,answers3)">
+                        {{search1}}
+                        <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
+                      </mat-chip>
+                      <input type="text" id="search-box1" #queryC placeholder="Search by company" name="queryC"
+                      autocomplete="off"
+                        [taApi]="'http'"
+                        formControlName="competition"
+                        [taQueryParam] ="'query'"
+                        ngxTypeahead
+                        [taDebounce]="'20'"
+                        [taUrl]="questionList[3].link"
+                        (taSelected)="sendQuery1($event)" [formControl]="fruitCtrl3" style="color: #333;" [matChipInputFor]="chipList3"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                        [matChipInputAddOnBlur]="addOnBlur" required
+                        > 
+                    </mat-chip-list>
+                    
+                  </mat-form-field>
+                </div>
+                <mat-error *ngIf="submitted && competitionErrors" class="alert alert-danger invalid-error">
+                    <mat-error>
+                        This field is required
+                    </mat-error>
+                </mat-error>                
+              </div>
+            <!-- 5th question -->
+            <div class="row form-group">
+                <div class="row">
+                  <p class="question"><span style="color:red;">*</span> 5) {{questionList[4].question}} </p>
+                </div>
+                <div class="row">
+                  <mat-button-toggle-group #group="matButtonToggleGroup" appearance="legacy" name="fontStyle" aria-label="Font Style" style="box-shadow: none;" formControlName="toggleValue" [value]="selectedVal" (change)="onValChange(group.value)">
+                    <mat-button-toggle value="Yes" style="border: 1px solid; margin: 10px;"> {{questionList[4].suggestion[0]}}</mat-button-toggle>
+                    <mat-button-toggle value="No" style="border: 1px solid; margin: 10px;"> {{questionList[4].suggestion[1]}}</mat-button-toggle>
+                  </mat-button-toggle-group>
+                  <mat-error *ngIf="(submitted && toggleVErrors) || (toggleVErrors)" class="alert alert-danger invalid-error">
+                      <mat-error>
+                          This field is required
+                      </mat-error>
+                  </mat-error>
+                </div>
+                <div class="row" *ngIf="group.value == 'Yes'">
+                  <mat-form-field class="demo-chip-list">
+                    <label style="color: #2c6eb4;font-size:10px">Mobile No</label>
+                    <input matInput type="text" class="validate" formControlName="mobileNo" maxlength="10" minlength="10" required>
+                      <mat-error *ngIf="settingIntroForm.get('mobileNo').touched && settingIntroForm.get('mobileNo').invalid || settingIntroForm.get('mobileNo').hasError('required')" class="alert alert-danger" style="padding-top: 15px;">
+                          <mat-error>
+                              Mobile Number invalid!!
+                          </mat-error>
+                      </mat-error>
+                  </mat-form-field>
+                </div>                
+            </div>
+          
+            <!-- SUBMIT BUTTON -->
+            <div mat-dialog-actions>
+                <button mat-button mat-flat-button type="submit" >Submit</button>
+                <!-- <button mat-button (click)="closeDialog()" type="button" cdkFocusInitial>Cancel</button> -->
+            </div>
+            
+        </div>
+    </form>
+  </div>
+</div>
+  

@@ -28,12 +28,17 @@ import { NotfoundComponent } from './components/notfound/notfound.component';
 import { SWOTAnalysiComponent } from '../company-details/components/swotanalysi/swotanalysi.component';
 import { OverviewComponent } from '../company-details/components/overview/overview.component';
 import { UploadExcelComponent } from './components/upload-excel/upload-excel.component';
-
+import { MatAutocompleteModule } from '@angular/material';
 import { ModalComponent } from './components/modal/modal.component';
 import { ModalService } from './services/modal-service/modal.service';
 import {MatMenuModule} from '@angular/material/menu';
 import {MatButtonModule} from '@angular/material/button';
 import { ProductContentComponent } from '../propensity/components/product-content/product-content.component';
+import {MatDialogModule} from '@angular/material/dialog';
+import { HelpComponent } from './components/help/help.component';
+import {MatIconModule} from '@angular/material/icon';
+import {MatButtonToggleModule} from '@angular/material/button-toggle';
+import { SettingformComponent } from './components/settingform/settingform.component';
 
 
 @NgModule({
@@ -52,11 +57,15 @@ import { ProductContentComponent } from '../propensity/components/product-conten
     PdfViewerModule,
     ChartsModule,
     MatMenuModule,
-    MatButtonModule
+    MatButtonModule,
+    MatDialogModule,
+    MatIconModule,
+    MatButtonToggleModule,
+    MatAutocompleteModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent, ProductContentComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent],
-  entryComponents: [ModalPopupComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent],
+  entryComponents: [ModalPopupComponent, HelpComponent, SettingformComponent],
   providers: [
         ModalService
     ],

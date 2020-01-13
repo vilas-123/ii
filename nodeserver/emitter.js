@@ -226,11 +226,19 @@ io.sockets.on("connection", function(socket) {
      /*
      * this event added for send landing page data on platform
      */
+     socket.on('asmi_intro_user_form', function(asmi_intro_user_form){
+        console.log("USER asmi intro data",asmi_intro_user_form);
+         var socket_id = asmi_intro_user_form.sId
+         console.log("socket_id",  socket_id);
+         io_redis.to(socket_id).emit("asmi_intro_user_form", asmi_intro_user_form);
+     });
+
+
      socket.on('landing_page_data', function(landing_page_data){
          var socket_id = landing_page_data.sId
          delete landing_page_data.sId
          console.log("socket_id",  socket_id);
-        //  console.log("\n\ninitial_data", landing_page_data)
+         console.log("\n\ninitial_data", landing_page_data)
          io_redis.to(socket_id).emit("initial_data", landing_page_data);
      });
 
@@ -271,7 +279,7 @@ io.sockets.on("connection", function(socket) {
          delete asmi_data.sId
          io_redis.to(socket_id).emit("asmi_data_request_to_ui", asmi_data.data);
      });
-     
+
      socket.on('icp_product_content_data', function(asmi_data){
          //console.log("icp_product_content_data", asmi_data);
          socket_id = asmi_data.sId

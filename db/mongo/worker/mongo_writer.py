@@ -17,6 +17,7 @@ class MongoWriter(object):
         self.name_resolve_db = self.client["name_resolution"]
         self.coverage_db = self.client["coverage_status"]
         self.crawlers_db = self.client["tata_crawlers_data"]
+        self.asmi_intro_data_collection = self.client["User_db"]["asmi_intro_data"]
         self.operation_function_mapper = {
             "setRecentBlacklist":self.setRecentBlacklist,
             "storeRecentDev":self.storeRecentDev,
@@ -32,7 +33,8 @@ class MongoWriter(object):
             "updateAsmiCoverageData" : self.updateAsmiCoverageData,
             "setIcpFitmentCoverageData" : self.setIcpFitmentCoverageData,
             "ICTKableDataOperations" : self.ICTKableDataOperations,
-            "ICTKableCompanyDataOps" : self.ICTKableCompanyDataOps
+            "ICTKableCompanyDataOps" : self.ICTKableCompanyDataOps,
+            "storeAsmiIntroData" : self.storeAsmiIntroData
         }
         print ("LOADED")
 
@@ -371,6 +373,18 @@ class MongoWriter(object):
         except Exception as e:
             self.log_traceback(e)
         return dump_status
+
+    def storeAsmiIntroData(self, resp_obj):
+        print("call received to store asmi intro")
+        response = {}
+        response['dump'] = False
+        try:
+            self.asmi_intro_data_collection.update({"user_id" : resp_obj.get("user_id","")}, {"$set": {"received_ans":resp_obj.get("received_ans",{})}})
+            response['dump'] = True
+        except Exception as e:
+            self.log_traceback(e)
+        return response
+
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

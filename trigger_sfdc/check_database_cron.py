@@ -30,10 +30,12 @@ class SFDCMongo(object):
 
     def getQuery(self, collection_name):
         query = { "LastModifiedDate":{"$gt": "2018-07-07T16:55:04.000+0000"} }
+        print "START FETCHING: ", collection_name
         if os.path.exists("trigger_sfdc/lastUpdateDates/LastModifiedDate_" + collection_name + ".json"):
             with open("trigger_sfdc/lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "r") as data:
                 temp = json.load(data)
             query = {"LastModifiedDate":{"$gt": temp["LastModifiedDate"]}}
+        print "DONE FETCHING: ", collection_name
         return query
 
     def getByCollection(self):

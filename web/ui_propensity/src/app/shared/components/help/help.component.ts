@@ -223,7 +223,7 @@ sendQuery1(queryC){
               this.common.setNextIntroValue('false');
               localStorage.setItem('enableTour','false');
               this.common.setHideHelpIconValue('false');
-              console.log("poo",this.common.setNextIntroValue)
+              console.log("poo0000",this.common.setNextIntroValue)
               this.common.intro.exit();
             })
 
@@ -427,13 +427,15 @@ sendQuery1(queryC){
       {  answer:formData.competition, question: this.questions[3].question },
       {  answer:[formData.toggleValue,formData.mobileNo], question: this.questions[4].question },
     ];
-     // console.log("received answer",this.received_ans);
-     if (formData.account!= '' && formData.industry!='' && formData.lob!='' && formData.competition!='' && (formData.mobileNo != '' || formData.toggleValue == "No")) {
-      localStorage.setItem('enableTour', 'false')
-    }
-    else {
-      localStorage.setItem('enableTour', 'true')
-    }
+
+    //  if (formData.account!= '' && formData.industry!='' && formData.lob!='' && formData.competition!='' && (formData.mobileNo != '' || formData.toggleValue == "No")) {
+    //   localStorage.setItem('enableTour', 'false')
+    // }
+    // else {
+    //   localStorage.setItem('enableTour', 'true')
+    // }
+    localStorage.setItem('enableTour', 'true');
+
       this.solutions = {
          "received_ans": this.received_ans,
           "email":userData.email,

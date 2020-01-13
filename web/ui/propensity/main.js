@@ -13643,9 +13643,10 @@ var PropensityHomeComponent = /** @class */ (function () {
                     _this.common.changeType(false);
                 }
                 //questions are empty then run help tour
+                console.log("pppppppppppppppppppppp", _this.common.questions);
                 setTimeout(function () {
-                    if (!_this.common.isEmpty(_this.common.questions) && _this.common.getHiddenValue() == true && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results") {
-                        _this.common.intro.start().goToStep(2);
+                    if (!_this.common.isEmpty(_this.common.questions) && _this.common.getHiddenValue() == true && msg.heading == "Search Results" && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true') {
+                        _this.common.intro.start().goToStepNumber(2);
                     }
                 }, 500);
             });
@@ -14731,6 +14732,9 @@ var HeaderComponent = /** @class */ (function () {
             this.common.changeType(true);
             //stop tour
             this.common.intro.exit();
+            if (!this.common.isEmpty(this.common.questions) && localStorage.getItem('showHelpTour') == 'true') {
+                localStorage.setItem('enableTour', 'true');
+            }
             var data = { "query": query, "page": 'propensity_page' };
             this.headerService.sendQuery(data);
             this.router.navigate(['/']);

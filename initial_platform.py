@@ -141,7 +141,7 @@ class InitialPlatform(object):
                 "link":"https://asmiuat.com/autocomplete_asmi_into_competitors",
                 # "link":"https://tatastaging.lightinfosys.com/autocomplete_asmi_into_competitors",
                 "suggestion":[]},
-                {"question":"Would you like to opt in for Whatsapp updates in the future?     *Please note you will be notified when the Whatsapp feature is live.",
+                {"question":"Would you like to opt in for Whatsapp updates in the future? </br> *Please note you will be notified when the Whatsapp feature is live.",
                 "suggestion":["Yes","No"],
                 "link":""}
             ]

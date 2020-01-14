@@ -1327,6 +1327,8 @@ export class ProductPropensityGridComponent implements OnInit {
         this.scrollToTop(expandtag);
         this.sendTrackStatus(tagName);
       }, 300);
+
+
     }
 
     if (type === 'close') {

@@ -10,7 +10,7 @@ import {SuiModule} from 'ng2-semantic-ui';
 import {MatSelectModule} from '@angular/material/select';
 
 import { AuthGuardHome, AuthGuard } from './auth.gaurd';
-import { ModalPopupComponent } from '../shared/components/modal-popup/modal-popup.component';
+// import { ModalPopupComponent } from '../shared/components/modal-popup/modal-popup.component';
 import { MailerComponent } from '../shared/components/mailer/mailer.component';
 import { ManageCompetitorComponent } from './components/manage-competitor/manage-competitor.component';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -28,6 +28,6 @@ import { from } from 'rxjs';
     NgSelectModule
   ],
   declarations: [HomeComponent, OpportunitiespageComponent, ManageCompetitorComponent],
-  entryComponents: [ModalPopupComponent, MailerComponent]
+  entryComponents: [MailerComponent]
 })
 export class HomeModule { }

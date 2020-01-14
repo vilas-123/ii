@@ -89,6 +89,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
     this.createForm();
   }
 
+
   ngOnInit() {
     this.opSubscription = this.opService.getAsmiIntroData().subscribe(
       (data: any)  => {

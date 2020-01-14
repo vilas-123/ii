@@ -1,7 +1,7 @@
 <div style="position:relative;" class="settingMainWrapper">
   <h1 mat-dialog-title>Account Preferences
     <div class="pointer absolute top-right" style="font-size: 26px;top: 0px;right: 10px;text-align: right; float: right;" (click)="closeDialog()">&times;</div>
-  </h1>
+  </h1> 
   <div class="clear"></div>
   <div *ngIf="formLoader" #formLoaderDiv>Loading Account Preferences...</div>
   <div mat-dialog-content class="settingFormWrapper" *ngIf="formLoader == false">

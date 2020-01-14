@@ -1,3 +1,4 @@
+import os
 import time
 import json
 import traceback
@@ -163,23 +164,27 @@ class FieldTracker(object):
     def getNewDocs(self, collection):
         print "reading new records for ", collection
         data = []
-        with open("trigger_sfdc/newDocumentsData/NewDocs_" + collection + ".json", "r") as f:
-            data = json.load(f)
-        return data
+        file_name = "trigger_sfdc/newDocumentsData/NewDocs_" + collection + ".json"
+        if collection in ["SFDeals"]:
+            with open(file_name, "r") as f:
+                data = json.load(f)
+        return data,file_name
 
-    def updateCollection(self, collection_name, records):
+    def updateCollection(self, collection_name, records,file_name):
         print "updating records..."
-        for record in tqdm(records, total = len(records) ):
-            self.sfdc_database[collection_name].update({ "Id": record["Id"] }, record ,upsert= True)
+        # for record in tqdm(records, total = len(records) ):
+        #     self.sfdc_database[collection_name].update({ "Id": record["Id"] }, record ,upsert= True)
+        os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c '+ collection_name + "___NEW " + '-d tata_sfdc_data --mode upsert --upsertFields Id --file ' + file_name + ' --jsonArray')
+
 
     def main(self):
         for collection_name in self.collections:
-            new_records = self.getNewDocs(collection_name)
+            new_records,file_name = self.getNewDocs(collection_name)
             if new_records:
                 if collection_name == "SFDeals":
                     self.deals_tracker(new_records, collection_name)
                 else:
-                    self.updateCollection(collection_name, new_records)
+                    self.updateCollection(collection_name, new_records,file_name)
         print "Done"
 
 

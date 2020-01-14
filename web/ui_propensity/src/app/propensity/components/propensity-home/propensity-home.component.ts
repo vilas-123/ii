@@ -71,9 +71,12 @@ export class PropensityHomeComponent implements OnInit {
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-             // console.log('callllllllllllll',msg, this.common.intro['_introItems']);
+             console.log('callllllllllllll',msg, this.common.questions);
+
              //msg.asmi_intro=[];
-             this.common.setQuestionsArr(msg.asmi_intro);
+             if(msg.hasOwnProperty('asmi_intro')){
+              this.common.setQuestionsArr(msg.asmi_intro);
+            }
 
              if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
 
@@ -119,10 +122,10 @@ export class PropensityHomeComponent implements OnInit {
               }
 
               //questions are empty then run help tour
+              console.log("pppppppppppppppppppppp", this.common.questions)
               setTimeout(()=>{
-                if(!this.common.isEmpty(msg.asmi_intro) && this.common.getHiddenValue() == true && this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results"){
-
-                  this.common.intro.start().goToStep(2);
+                if(!this.common.isEmpty(this.common.questions) && this.common.getHiddenValue() == true && msg.heading == "Search Results" && this.common.getNextIntroValue() == true  && localStorage.getItem('enableTour') == 'true'){
+                  this.common.intro.start().goToStepNumber(2);
                 }
               }, 500)
 

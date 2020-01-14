@@ -184,6 +184,25 @@ export class ProductPropensityGridComponent implements OnInit {
   FirmoGraph: any;
   ClassStep4: any;
 
+  dataStep = <any>2;
+  insDataStep: any;
+  mqlDataStep: any;
+  affinityDataStep: any;
+  relationshipDataStep: any;
+  itspendDataStep: any;
+  weekDataStep: any;
+  vendorDataStep: any;
+  marketingDataStep: any;
+  newsDataStep: any;
+  swotDataStep: any;
+  geoDataStep: any;
+  firmDataStep: any;
+  productContentDataStep: any;
+
+  widgetsArr = [];
+  interval: any;
+
+
   constructor(
     private scrollService: ScrollToService,
     private propensityService: ProductPropensityGridService,
@@ -196,7 +215,11 @@ export class ProductPropensityGridComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.common.widgetsLoaded = false;
     console.log("in propensity grid");
+
+    this.widgetsArr = ['insight', 'mql', 'affinity', 'relationship', 'itspend', 'weekly', 'vendor', 'marketing', 'news', 'swot', 'geo', 'firm', 'product_content'];
+
     let x= this.common.getHiddenValue();
     // const nextintroval = this.common.getNextIntroValue();
     //   console.log("nxtval",nextintroval)
@@ -304,11 +327,17 @@ export class ProductPropensityGridComponent implements OnInit {
 
                     this.marketingData = msg.propensity_data.marketing_touch_data;
                     this.checkReqData('Marketing Campaings');
-                        
+
+                    this.dataStep += 1;
+                    this.marketingDataStep = this.dataStep;
+
                   } else {
                     this.marketingHasData = false;
                     this.newDataReqArr.push({ name: 'Marketing Campaigns', key: 'marketing_touch_data', newArray: [] });
                   }
+
+
+                  this.widgetsArr.splice(this.widgetsArr.indexOf('marketing'), 1);
 
                   if (!this.common.isEmpty(msg.propensity_data.header_data.ppr_count)) {
                     this.ppr_count = msg.propensity_data.header_data.ppr_count;
@@ -366,6 +395,9 @@ export class ProductPropensityGridComponent implements OnInit {
 
                     this.relationshipDataTable = msg.propensity_data.products_sold_data;
 
+                    this.dataStep += 1;
+                    this.relationshipDataStep = this.dataStep;
+
                     this.checkReqData('Relationship Summary');
                   } else {
                     this.RelationshipHasdata = false;
@@ -377,6 +409,10 @@ export class ProductPropensityGridComponent implements OnInit {
                       this.toRequestSentDataArrFun({ name: 'Relationship Summary', key: 'products_sold_data', 'newArray': [] });
                     }
                   }
+
+
+                  this.widgetsArr.splice(this.widgetsArr.indexOf('relationnnnship'), 1);
+
                 } else {
                   this.AccountHasData = false;
 
@@ -390,7 +426,7 @@ export class ProductPropensityGridComponent implements OnInit {
           (data: any) => {
             let msg;
               msg = Object.assign({},data);
-              
+
             if(!this.common.isEmpty(msg)
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
@@ -403,18 +439,22 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.allNewsData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                   this.newslist =  msg.recent_development_data.company_data.widget_data;
                   this.checkReqData('News');
-                  
+
+                  this.dataStep += 1;
+                  this.newsDataStep = this.dataStep;
+
                   this.newHasData = false;
                 }
               } else {
                 this.newHasData = true;
-                
+
                 //incomplete
                 this.toRequestSentDataArrFun({ name: 'News', key: 'recent_development_data', 'newArray': [] });
 
                 // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
 
               }
+              this.widgetsArr.splice(this.widgetsArr.indexOf('news'), 1);
           }
         );
 
@@ -434,7 +474,10 @@ export class ProductPropensityGridComponent implements OnInit {
                     this.showLocationData = true;
                     this.locationHasData = false;
                     this.checkReqData('Geographic Presence');
-                    
+
+                    this.dataStep += 1;
+                    this.geoDataStep = this.dataStep;
+
                   }
                  }else {
                     this.mapData.key = "";
@@ -444,6 +487,8 @@ export class ProductPropensityGridComponent implements OnInit {
                     this.toRequestSentDataArrFun({ name: 'Geographic Presence', key: 'geographic_presence_data', 'newArray': [] });
 
                  }
+
+                 this.widgetsArr.splice(this.widgetsArr.indexOf('geo'), 1);
              }
           );
 
@@ -462,16 +507,21 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.swothasdata = false;
                 this.checkReqData('SWOT Analysis');
               }
+              this.dataStep += 1;
+              this.swotDataStep = this.dataStep;
             } else {
               this.swothasdata = true;
-              this.ShowswotData = true; 
+              this.ShowswotData = true;
               this.poo = 'hidep'
               console.log('attri',this.poo)
-              
+
               //incomplete
               this.toRequestSentDataArrFun({ name: 'SWOT Analysis', key: 'swotData', 'newArray': [] });
 
             }
+
+
+            this.widgetsArr.splice(this.widgetsArr.indexOf('swot'), 1);
         });
 
         //get IctData data
@@ -498,7 +548,8 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.ICThasdata = false;
                 this.ICTloader = false;
                 this.checkReqData('IT Spends & Priorities');
-                
+                this.dataStep += 1;
+                this.itspendDataStep = this.dataStep;
               } else {
                 this.ICThasdata = true;
                 // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
@@ -509,6 +560,9 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.toRequestSentDataArrFun({ name: 'IT Spends & Priorities', key: 'total_ict_expenditure', 'newArray': [] });
                 }
               }
+
+
+              this.widgetsArr.splice(this.widgetsArr.indexOf('itspend'), 1);
             }
           });
 
@@ -539,8 +593,10 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.weeklyHasData = false;
                   this.checkReqData('Weekly Intent Chart');
                   this.weeklyloader = false
-                
-                    
+
+                  this.dataStep += 1;
+                  this.weekDataStep = this.dataStep;
+
                 } else {
                   this.weeklyHasData = true;
                   // this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
@@ -552,35 +608,48 @@ export class ProductPropensityGridComponent implements OnInit {
                   }
 
                 }
+
+
+                this.widgetsArr.splice(this.widgetsArr.indexOf('weekly'), 1);
               }
 
               //get overview data
               if(msg.hasOwnProperty('overview_header')){
-                this.FirmoGraph = "<h4>Firmographics</h4><ul><li>Get a quick view of the account’s firmographics</li><li>Before working on a new account browse through them to get to know the account</li><li>Get information like-Number of employees, HQ country, Client sites, Description, Tier1/2/3, and Turnover of the company.</li></ul>"
+                this.FirmoGraph = "<h4>Firmographics</h4><ul><li>Get a quick view of the account’s firmographics</li><li>Before working on a new account browse through them to get to know the account</li><li>Get information like-Number of employees, HQ country, Client sites, Description, Tier1/2/3, and Turnover of the company.</li></ul>";
+
                 if (!this.common.isEmpty(msg.overview_header)) {
                   this.overviewDataLength = (100 / Object.keys(msg.overview_header).length) + "%";
                   this.overviewData = Object.assign({}, msg.overview_header);
                   this.overviewloader = false;
                   this.overviewhasdata = false;
+
+                  this.dataStep += 1;
+                  this.firmDataStep = this.dataStep;
                 } else {
                   this.overviewhasdata = true;
                   this.overviewloader = false;
                 }
+
+
+                this.widgetsArr.splice(this.widgetsArr.indexOf('firm'), 1);
               }
 
               if(msg.hasOwnProperty('mql_data')){
-               
+
 
                 if (!this.common.isEmpty(msg.mql_data) && this.common.checkOnlyContainsRequest(msg.mql_data)) {
                   this.mqlData = Object.assign({}, msg.mql_data);
-                 
+
 
                   this.setMQLData(this.mqlData);
+
                   this.mqlloader = false;
                   this.mqlhasdata = false;
                   this.checkReqData('Qualified Leads By Marketing');
-                
-                  
+
+                  this.dataStep += 1;
+                  this.mqlDataStep = this.dataStep;
+
                 } else {
                   this.mqlhasdata = true;
                   this.mqlloader = false;
@@ -594,18 +663,24 @@ export class ProductPropensityGridComponent implements OnInit {
                   }
 
                 }
-                
+
+
+                this.widgetsArr.splice(this.widgetsArr.indexOf('mql'), 1);
+
               }
 
               if(msg.hasOwnProperty('product_propensity_grid')){
-                
+
                 if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.product_propensity_grid) && this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
                   this.chartHasData = false;
                   this.ProChart="<h4>Product Affinity Matrix</h4><ul><li>With the right analysis of the Ideal Customer Profile fit rating and the Weekly Intent of the customer, find out the best product to sell to your account</li><li>Click on the products to see the relevant action to take</li><li>A product with a high ICP rating on the right most corner will be the perfect product to sell</li></ul>"
                   this.chartData = msg.product_propensity_grid;
                   this.chartData['flag'] = "propensity_grid";
                   this.productPropensityGridLoader = false;
-                  
+
+                  this.dataStep += 1;
+                  this.affinityDataStep = this.dataStep;
+
                 } else {
                   this.chartHasData = true;
                   this.checkReqData('Product Propensity Grid');
@@ -617,6 +692,9 @@ export class ProductPropensityGridComponent implements OnInit {
                     this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': [] });
                   }
                 }
+
+
+                this.widgetsArr.splice(this.widgetsArr.indexOf('affinity'), 1);
               }
 
                 if (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.propensity_grid_matrix)) {
@@ -634,8 +712,8 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.showVendorLandscapeLoader = false;
                   this.vendorHasData = false;
                   this.checkReqData('Vendor Landscape');
-                  
-                     
+                  this.dataStep += 1;
+                  this.vendorDataStep = this.dataStep;
                 } else {
                   this.hidevender = true;
                   this.vendorHasData = true;
@@ -647,6 +725,9 @@ export class ProductPropensityGridComponent implements OnInit {
                     this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': [] });
                   }
                 }
+
+
+                this.widgetsArr.splice(this.widgetsArr.indexOf('vendor'), 1);
               }
 
               // to get contracts data
@@ -659,6 +740,8 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.showVendorLandscapeLoader = false;
                   this.contractHasData = false;
                   this.checkReqData('Contracts Info');
+
+
                 } else {
                   this.hidecontractict = true;
                   this.contractHasData = true;
@@ -670,6 +753,12 @@ export class ProductPropensityGridComponent implements OnInit {
                     this.toRequestSentDataArrFun({ name: 'Contracts Info', key: 'contracts_info', 'newArray': [] });
                   }
                 }
+
+                if(!this.vendorDataStep){
+                  this.dataStep += 1;
+                  this.vendorDataStep = this.dataStep;
+                  this.widgetsArr.splice(this.widgetsArr.indexOf('vendor'), 1);
+                }
               }
 
               // to get product content data
@@ -680,12 +769,17 @@ export class ProductPropensityGridComponent implements OnInit {
                   this.productData = msg.product_content;
                   this.productData['isPopup'] = false;
                   this.checkReqData('Product Content');
-                  
+
+                  this.dataStep += 1;
+                  this.productContentDataStep = this.dataStep;
+
                   this.productContentLoader = false;
                 } else {
                   this.productContentHasData = false;
                   this.newDataReqArr.push({ name: 'Product Content', key: 'product_content', newArray: [] });
                 }
+
+                this.widgetsArr.splice(this.widgetsArr.indexOf('product_content'), 1);
               }
 
               if (!this.hidevender || !this.hidecontractict) {
@@ -702,7 +796,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.ClassStep4 = "step4"
               } else {
                 this.propensity_grid_insights = [];
-                
+
               }
 
               if (!this.common.isEmpty(msg.propensity_grid_matrix)) {
@@ -718,6 +812,9 @@ export class ProductPropensityGridComponent implements OnInit {
 
               if (!this.common.isEmpty(msg.propensity_grid_matrix)) {
                 this.propensityinsights = msg.insights;
+                this.dataStep += 1;
+                this.insDataStep = this.dataStep;
+                this.widgetsArr.splice(this.widgetsArr.indexOf('insight'), 1);
               }
             }
           });
@@ -734,31 +831,55 @@ export class ProductPropensityGridComponent implements OnInit {
 
     })
 
-    setTimeout(()=>{
-    if(localStorage.getItem('showHelpTour') == 'true'){
+    // setTimeout(()=>{
+    // if(localStorage.getItem('showHelpTour') == 'true'){
       const showM = this.common.getHiddenValue();
       console.log("showm",showM);
       const nextintroval = this.common.getNextIntroValue();
       console.log("inprop",nextintroval);
-     
+
       console.log("inprop2",nextintroval);
-      if(showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true')
-        {
-          this.common.intro.start().goToStep(2);
-          }
-        else if(showM == false && nextintroval == false && localStorage.getItem('enableTour') == 'false'){
+      // if(showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true')
+        // {
+          // this.common.intro.start().goToStep(2);
+          this.interval = setInterval(() => {
+
+                if(this.common.isEmpty(this.widgetsArr)){
+                  clearInterval(this.interval);
+                  this.common.widgetsLoaded = true;
+                  if(showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true'){
+                    this.common.intro.start().goToStep(2);
+                  }
+
+                }
+              }, 2000);
+        // }
+        // else
+        if(showM == false && nextintroval == false && localStorage.getItem('enableTour') == 'false'){
           this.common.intro.exit();
         }
-        document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
-          let check= this.common.getNextIntroValue();
-          
-          this.common.intro.exit();
-          localStorage.setItem('enableTour','false');
-          
-        })
-    }
 
-  }, 6000)
+        var el=document.querySelector('.introjs-skipbutton');
+        if(el){
+          el.addEventListener('click', event => {
+            let check= this.common.getNextIntroValue();
+
+            this.common.intro.exit();
+            localStorage.setItem('enableTour','false');
+
+          })
+        }
+
+        // document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
+        //   let check= this.common.getNextIntroValue();
+        //
+        //   this.common.intro.exit();
+        //   localStorage.setItem('enableTour','false');
+        //
+        // })
+    // }
+
+  // }, 10000)
 
 
     // if (this.router.url === '/company-info/0012000000BSqMpAAL'){
@@ -933,7 +1054,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
 
   VendorType(e, type) {
-    this.expandanim(e, 'open', 'contracts_info_dataTag');
+    this.expandanim(e, 'open', 'contracts_info_dataTag', this.vendorDataStep);
     if (type === "Software Install") {
       this.ICTContracts = false;
       this.SoftwareInstall = true;
@@ -1187,9 +1308,8 @@ export class ProductPropensityGridComponent implements OnInit {
     }
   }
 
-  public expandanim(expandtag, type, tagName) {
-
-
+  public expandanim(expandtag, type, tagName, introStep = 0) {
+    this.common.intro.exit();
     this.setTypeExpand(expandtag, type);
     if (type === 'open') {
       expandtag.id = 'makefull';
@@ -1207,6 +1327,8 @@ export class ProductPropensityGridComponent implements OnInit {
         this.scrollToTop(expandtag);
         this.sendTrackStatus(tagName);
       }, 300);
+
+
     }
 
     if (type === 'close') {
@@ -1224,6 +1346,16 @@ export class ProductPropensityGridComponent implements OnInit {
         }, 100);
       }, 400);
     }
+
+    //start tour again after expand
+    setTimeout(() => {
+
+      if(introStep && this.common.getHiddenValue() == true && this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true'){
+        console.log("ppppppppppppppppppppppppppppp", introStep, tagName)
+        this.common.intro.start().goToStepNumber(introStep);
+      }
+    }, 2000);
+
   }
 
 

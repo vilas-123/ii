@@ -11,6 +11,8 @@ import { MAT_BOTTOM_SHEET_DATA } from '@angular/material';
 })
 export class CommonServiceService {
 
+  widgetsLoaded = true;
+
   opportunityPageDataStatus : any = []; // added for get data status for emailer
   opportunityId : string = "";
   showloader:boolean = false;
@@ -60,13 +62,25 @@ export class CommonServiceService {
 
     })
 
+    this.intro.onskip(function(){
+      localStorage.setItem('enableTour','false');
+      localStorage.setItem('showHelpTour', 'false');
 
-    this.intro.onexit(function () {
       let body = document.getElementsByTagName('body')[0];
       body.classList.remove("landing-page");
 
       let headerClass = document.getElementsByClassName('header-section')[0];
       headerClass.classList.remove("header-class");
+    })
+
+    this.intro.onexit(function () {
+
+      let body = document.getElementsByTagName('body')[0];
+      body.classList.remove("landing-page");
+
+      let headerClass = document.getElementsByClassName('header-section')[0];
+      headerClass.classList.remove("header-class");
+
 
     });
 

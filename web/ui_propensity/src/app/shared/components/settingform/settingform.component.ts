@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms'
 import { Observable, Subscription } from 'rxjs';
 import { ENTER, COMMA } from '@angular/cdk/keycodes';
 import { OpportunitiesService } from '../../services/opportunities-service/opportunities.service';
+import { CommonServiceService } from '../../services/common/common-service.service';
 
 @Component({
   selector: 'app-settingform',
@@ -80,12 +81,14 @@ export class SettingformComponent implements OnInit,OnDestroy {
     private fb: FormBuilder, 
     private elRef:ElementRef,
     private opService: OpportunitiesService,
+    private common: CommonServiceService,
     private dialogRef: MatDialogRef<SettingformComponent>,
     @Inject(MAT_DIALOG_DATA) data
   ) 
   { 
     this.createForm();
   }
+
 
   ngOnInit() {
     this.opSubscription = this.opService.getAsmiIntroData().subscribe(
@@ -96,33 +99,35 @@ export class SettingformComponent implements OnInit,OnDestroy {
         this.oldQuestionValue = data.old_asmi_intro;
         //console.log('questionList===>',this.questionList);
         this.formLoader = false;
-        if(this.oldQuestionValue[0].answer.length){
-          this.answers = this.oldQuestionValue[0].answer;
-          this.settingIntroForm.controls.account.setValue(this.answers);
-        }
-        if(this.oldQuestionValue[1].answer.length){
-          this.answers1 = this.oldQuestionValue[1].answer;   
-          this.answers1.map((item) => {
-            this.onClicked(item);                  
-          });
-          this.settingIntroForm.controls.industry.setValue(this.answers1);
-        }
-        if(this.oldQuestionValue[2].answer.length){
-          this.answers2 = this.oldQuestionValue[2].answer;
-          this.answers2.map((item) => {
-            this.onClickedLob(item);                
-          });
-          this.settingIntroForm.controls.lob.setValue(this.answers2);
-        }
-        if(this.oldQuestionValue[3].answer.length){
-          this.answers3 = this.oldQuestionValue[3].answer;
-          this.settingIntroForm.controls.competition.setValue(this.answers3);
-        }
-        if(this.oldQuestionValue[4].answer.length){
-          this.answers4 = this.oldQuestionValue[4].answer;      
-          this.settingIntroForm.controls.toggleValue.setValue(this.answers4[0]);
-          this.settingIntroForm.controls.mobileNo.setValue(this.answers4[1]);
-          this.selectedVal = this.answers4[0];
+        if(!this.common.isEmpty(data) && !this.common.isEmpty(data.old_asmi_intro)){
+          if(this.oldQuestionValue[0].answer.length){
+            this.answers = this.oldQuestionValue[0].answer;
+            this.settingIntroForm.controls.account.setValue(this.answers);
+          }
+          if(this.oldQuestionValue[1].answer.length){
+            this.answers1 = this.oldQuestionValue[1].answer;   
+            this.answers1.map((item) => {
+              this.onClicked(item);                  
+            });
+            this.settingIntroForm.controls.industry.setValue(this.answers1);
+          }
+          if(this.oldQuestionValue[2].answer.length){
+            this.answers2 = this.oldQuestionValue[2].answer;
+            this.answers2.map((item) => {
+              this.onClickedLob(item);                
+            });
+            this.settingIntroForm.controls.lob.setValue(this.answers2);
+          }
+          if(this.oldQuestionValue[3].answer.length){
+            this.answers3 = this.oldQuestionValue[3].answer;
+            this.settingIntroForm.controls.competition.setValue(this.answers3);
+          }
+          if(this.oldQuestionValue[4].answer.length){
+            this.answers4 = this.oldQuestionValue[4].answer;      
+            this.settingIntroForm.controls.toggleValue.setValue(this.answers4[0]);
+            this.settingIntroForm.controls.mobileNo.setValue(this.answers4[1]);
+            this.selectedVal = this.answers4[0];
+          }
         }        
     },
     (err) => {

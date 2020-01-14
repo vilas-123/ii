@@ -5080,3 +5080,7 @@ modal .modal-background {
 .introjs-showElement #search-box{
     color:#72638a;
 }
+.red{
+    color: red;
+    font-size: 12px;
+}

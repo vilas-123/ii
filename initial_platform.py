@@ -79,8 +79,7 @@ class InitialPlatform(object):
                     i["logo_path"] = "../../../" + i["logo_path"]
                 insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"], "home_page":True})
                 insights_data["asmi_intro"] = self.get_intro_data(json_data)
-                # import pdb; pdb.set_trace()
-                print json.dumps(insights_data, indent=4)
+                # print json.dumps(insights_data, indent=4)
                 socketIO.emit('landing_page_data', insights_data)
                 self.logger.info("Landing page data emitted..!!")
                 print "-------"*10
@@ -89,7 +88,6 @@ class InitialPlatform(object):
         return json.dumps({})
 
     def get_intro_data(self, json_data):
-        # import pdb; pdb.set_trace()
         """asmi_intro:[
                     {
                     question:xyz,
@@ -130,29 +128,22 @@ class InitialPlatform(object):
             self.logger.error("Error in get_intro_data: {}".format(e), exc_info=True)
         if industry_data and lob_data or flag or json_data.get("update_intro_data_flag",""):
             asmi_intro = [
-                {
-                    "question":"What accounts do you sell to?",
-                    "link":"https://asmiuat.com/autocomplete",
-                    "suggestion":[]
-                },
-                {
-                    "question":"What industries would you like to focus on?",
-                    "suggestion":industry_data,
-                    "link":""
-                },
-                {   "question":"Which LOB would you like to focus on?",
-                    "suggestion":lob_data,
-                    "link":""
-                },
-                {   "question":"What all competitors have you faced in the past?",
-                    "link":"https://asmiuat.com/autocomplete_asmi_into_competitors",
-                    # "link":"https://tatastaging.lightinfosys.com/autocomplete_asmi_into_competitors",
-                    "suggestion":[]
-                },
-                {   "question":"Would you like whatsapp updates in the future?",
-                    "suggestion":["Yes","No"],
-                    "link":""
-                }
+                {"question":"What accounts do you sell to?",
+                "link":"https://asmiuat.com/autocomplete",
+                "suggestion":[]},
+                {"question":"What industries would you like to focus on?",
+                "suggestion":industry_data,
+                "link":""},
+                {"question":"Which LOB would you like to focus on?",
+                "suggestion":lob_data,
+                "link":""},
+                {"question":"What all competitors have you faced in the past?",
+                "link":"https://asmiuat.com/autocomplete_asmi_into_competitors",
+                # "link":"https://tatastaging.lightinfosys.com/autocomplete_asmi_into_competitors",
+                "suggestion":[]},
+                {"question":"Would you like to opt in for Whatsapp updates in the future?<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Please note you will be notified when the Whatsapp feature is live.",
+                "suggestion":["Yes","No"],
+                "link":""}
             ]
         try:
             # if check_answers_present and check_answers_present.get("received_ans",[]):
@@ -195,6 +186,7 @@ class InitialPlatform(object):
         self.logger.info("Call received in update_asmi_intro_form")
         json_data = json.loads(gdata.data)
         asmi_intro_user_form = {}
+        asmi_intro = []
         asmi_intro_user_form["question_ans_asmi_intro"] = self.get_intro_data(json_data)
         try:
             answer_present = self.asmi_intro_data_collection.find_one({"user_id" : json_data["user_id"], "received_ans" : {"$exists" : True}} , {"_id":0})

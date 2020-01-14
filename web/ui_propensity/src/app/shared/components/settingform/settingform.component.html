@@ -10,7 +10,7 @@
             <!-- 1st question -->
             <div class="row form-group">
                 <div class="row">
-                  <p class="question"><span style="color:red;">*</span> 1) {{questionList[0].question}}</p>
+                  <p class="question" [innerHTML]="'<span class=red>* </span>'+'1) '+questionList[0].question"></p>
                 </div>
                 <div class="row" *ngIf="questionList[0].suggestion != ''">
                   <mat-form-field class="demo-chip-list">
@@ -76,7 +76,7 @@
             <!-- 2nd question -->
             <div class="row form-group">
                 <div class="row">
-                  <p class="question"><span style="color:red;">*</span> 2) {{questionList[1].question}} </p>
+                  <p class="question" [innerHTML]="'<span class=red>* </span>'+'2) '+questionList[1].question"></p>
                 </div>
                 <div class="row">
                 <mat-form-field class="demo-chip-list">
@@ -118,7 +118,7 @@
             <!-- 3rd question -->
             <div class="row form-group">
                 <div class="row">
-                  <p class="question"><span style="color:red;">*</span> 3) {{questionList[2].question}} </p>
+                  <p class="question" [innerHTML]="'<span class=red>* </span>'+'3) '+questionList[2].question"></p>
                 </div>
                 <div class="row">
                 <mat-form-field class="demo-chip-list">
@@ -158,7 +158,7 @@
             <!-- 4th question -->
             <div class="row form-group">
                 <div class="row">
-                  <p class="question"><span style="color:red;">*</span> 4) {{questionList[3].question}} </p>
+                  <p class="question" [innerHTML]="'<span class=red>* </span>'+'4) '+questionList[3].question"></p>
                 </div>
                 <div class="row" *ngIf="questionList[3].suggestion != ''">
                   <mat-form-field class="demo-chip-list">
@@ -226,7 +226,7 @@
             <!-- 5th question -->
             <div class="row form-group">
                 <div class="row">
-                  <p class="question"><span style="color:red;">*</span> 5) {{questionList[4].question}} </p>
+                  <p class="question" [innerHTML]="'<span class=red>* </span>'+'5) '+questionList[4].question" style="line-height: 30px;"></p>
                 </div>
                 <div class="row">
                   <mat-button-toggle-group #group="matButtonToggleGroup" appearance="legacy" name="fontStyle" aria-label="Font Style" style="box-shadow: none;" formControlName="toggleValue" [value]="selectedVal" (change)="onValChange(group.value)">

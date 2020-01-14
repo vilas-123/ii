@@ -124,6 +124,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   sampleImg: string;
   settingIconImg: string;
   hideVal: boolean;
+  interval: any;
 
   constructor(
     private  router: Router,
@@ -319,10 +320,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       this.questions = this.common.getQuestionsArr();
 
-      if(this.questions.length != 0)
+      if(window.location.href.indexOf("company-info") == -1){
+        if(this.questions.length != 0)
         {
-              this.openModal('helpModal');
-            }
+          this.openModal('helpModal');
+        }
+      }
+
+
+      // if(this.questions.length != 0)
+      // {
+      //   this.openModal('helpModal');
+      // }
       const nextintroval = this.common.getNextIntroValue()
       this.hideVal = this.common.getHideHelpIconValue();
       // console.log('hederflag',this.hideVal);
@@ -354,7 +363,17 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.common.intro.setOptions({
         doneLabel:'Done'
       });
-      this.common.intro.start().goToStep(2);
+
+      this.interval = setInterval(() => {
+
+                if(this.common.widgetsLoaded){
+                  clearInterval(this.interval);
+                  console.log("ppppppp")
+                  this.common.intro.start().goToStep(2);
+                }
+              }, 2000);
+
+      //this.common.intro.start().goToStep(2);
     }
   }
 

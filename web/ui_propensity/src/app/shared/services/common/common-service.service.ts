@@ -11,6 +11,8 @@ import { MAT_BOTTOM_SHEET_DATA } from '@angular/material';
 })
 export class CommonServiceService {
 
+  widgetsLoaded = true;
+
   opportunityPageDataStatus : any = []; // added for get data status for emailer
   opportunityId : string = "";
   showloader:boolean = false;

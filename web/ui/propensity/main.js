@@ -6457,8 +6457,6 @@ var AccountNameComponent = /** @class */ (function () {
             }, 200);
             setTimeout(function () {
                 _this.common.intro.exit();
-                localStorage.setItem('showHelpTour', 'true');
-                localStorage.setItem('enableTour', 'true');
                 _this.router.navigate(['/company-info/' + accountData.account_id]);
                 _this.common.setAccountId(accountData.account_id);
             }, 500);
@@ -12096,10 +12094,13 @@ var ProductPropensityGridComponent = /** @class */ (function () {
         this.following = false;
         this.followLabel = "Following";
         this.dataStep = 2;
+        this.widgetsArr = [];
     }
     ProductPropensityGridComponent.prototype.ngOnInit = function () {
         var _this = this;
+        this.common.widgetsLoaded = false;
         console.log("in propensity grid");
+        this.widgetsArr = ['insight', 'mql', 'affinity', 'relationship', 'itspend', 'weekly', 'vendor', 'marketing', 'news', 'swot', 'geo', 'firm', 'product_content'];
         var x = this.common.getHiddenValue();
         // const nextintroval = this.common.getNextIntroValue();
         //   console.log("nxtval",nextintroval)
@@ -12201,6 +12202,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.marketingHasData = false;
                                     _this.newDataReqArr.push({ name: 'Marketing Campaigns', key: 'marketing_touch_data', newArray: [] });
                                 }
+                                _this.widgetsArr.splice(_this.widgetsArr.indexOf('marketing'), 1);
                                 if (!_this.common.isEmpty(msg.propensity_data.header_data.ppr_count)) {
                                     _this.ppr_count = msg.propensity_data.header_data.ppr_count;
                                 }
@@ -12265,6 +12267,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                         _this.toRequestSentDataArrFun({ name: 'Relationship Summary', key: 'products_sold_data', 'newArray': [] });
                                     }
                                 }
+                                _this.widgetsArr.splice(_this.widgetsArr.indexOf('relationnnnship'), 1);
                             }
                             else {
                                 _this.AccountHasData = false;
@@ -12299,6 +12302,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         _this.toRequestSentDataArrFun({ name: 'News', key: 'recent_development_data', 'newArray': [] });
                         // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
                     }
+                    _this.widgetsArr.splice(_this.widgetsArr.indexOf('news'), 1);
                 });
                 //get location map data
                 _this.opSubscription = _this.companyDetailsService.getLocationMap().subscribe(function (data) {
@@ -12325,6 +12329,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         _this.locationHasData = true;
                         _this.toRequestSentDataArrFun({ name: 'Geographic Presence', key: 'geographic_presence_data', 'newArray': [] });
                     }
+                    _this.widgetsArr.splice(_this.widgetsArr.indexOf('geo'), 1);
                 });
                 //to get SWOT data
                 _this.opSubscription = _this.companyDetailsService.getSwotData().subscribe(function (data) {
@@ -12339,9 +12344,9 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.ShowswotData = true;
                             _this.swothasdata = false;
                             _this.checkReqData('SWOT Analysis');
-                            _this.dataStep += 1;
-                            _this.swotDataStep = _this.dataStep;
                         }
+                        _this.dataStep += 1;
+                        _this.swotDataStep = _this.dataStep;
                     }
                     else {
                         _this.swothasdata = true;
@@ -12351,6 +12356,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                         //incomplete
                         _this.toRequestSentDataArrFun({ name: 'SWOT Analysis', key: 'swotData', 'newArray': [] });
                     }
+                    _this.widgetsArr.splice(_this.widgetsArr.indexOf('swot'), 1);
                 });
                 //get IctData data
                 _this.ictReq = _this.opSubscription = _this.propensityService.getIctData().subscribe(function (data) {
@@ -12388,6 +12394,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.toRequestSentDataArrFun({ name: 'IT Spends & Priorities', key: 'total_ict_expenditure', 'newArray': [] });
                             }
                         }
+                        _this.widgetsArr.splice(_this.widgetsArr.indexOf('itspend'), 1);
                     }
                 });
                 //get chart data
@@ -12425,32 +12432,34 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Weekly Intent Chart', key: 'blended_intent', 'newArray': [] });
                                 }
                             }
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('weekly'), 1);
                         }
                         //get overview data
                         if (msg.hasOwnProperty('overview_header')) {
                             _this.FirmoGraph = "<h4>Firmographics</h4><ul><li>Get a quick view of the account’s firmographics</li><li>Before working on a new account browse through them to get to know the account</li><li>Get information like-Number of employees, HQ country, Client sites, Description, Tier1/2/3, and Turnover of the company.</li></ul>";
-                            _this.dataStep += 1;
-                            _this.firmDataStep = _this.dataStep;
                             if (!_this.common.isEmpty(msg.overview_header)) {
                                 _this.overviewDataLength = (100 / Object.keys(msg.overview_header).length) + "%";
                                 _this.overviewData = Object.assign({}, msg.overview_header);
                                 _this.overviewloader = false;
                                 _this.overviewhasdata = false;
+                                _this.dataStep += 1;
+                                _this.firmDataStep = _this.dataStep;
                             }
                             else {
                                 _this.overviewhasdata = true;
                                 _this.overviewloader = false;
                             }
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('firm'), 1);
                         }
                         if (msg.hasOwnProperty('mql_data')) {
                             if (!_this.common.isEmpty(msg.mql_data) && _this.common.checkOnlyContainsRequest(msg.mql_data)) {
                                 _this.mqlData = Object.assign({}, msg.mql_data);
                                 _this.setMQLData(_this.mqlData);
-                                _this.dataStep += 1;
-                                _this.mqlDataStep = _this.dataStep;
                                 _this.mqlloader = false;
                                 _this.mqlhasdata = false;
                                 _this.checkReqData('Qualified Leads By Marketing');
+                                _this.dataStep += 1;
+                                _this.mqlDataStep = _this.dataStep;
                             }
                             else {
                                 _this.mqlhasdata = true;
@@ -12464,6 +12473,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Qualified Leads By Marketing', key: 'mql_data', 'newArray': [] });
                                 }
                             }
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('mql'), 1);
                         }
                         if (msg.hasOwnProperty('product_propensity_grid')) {
                             if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.product_propensity_grid) && _this.common.checkOnlyContainsRequest(msg.product_propensity_grid)) {
@@ -12487,6 +12497,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Product Propensity Grid', key: 'product_propensity_grid', 'newArray': [] });
                                 }
                             }
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('affinity'), 1);
                         }
                         if (!_this.common.isEmpty(msg) && !_this.common.isEmpty(msg.propensity_grid_matrix)) {
                             _this.showAffinityLegends = (msg.propensity_grid_matrix.y == 1) ? false : true;
@@ -12517,6 +12528,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                     _this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': [] });
                                 }
                             }
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('vendor'), 1);
                         }
                         // to get contracts data
                         if (msg.hasOwnProperty('contracts_info')) {
@@ -12528,10 +12540,6 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.showVendorLandscapeLoader = false;
                                 _this.contractHasData = false;
                                 _this.checkReqData('Contracts Info');
-                                if (!_this.vendorDataStep) {
-                                    _this.dataStep += 1;
-                                    _this.vendorDataStep = _this.dataStep;
-                                }
                             }
                             else {
                                 _this.hidecontractict = true;
@@ -12544,6 +12552,11 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 else {
                                     _this.toRequestSentDataArrFun({ name: 'Contracts Info', key: 'contracts_info', 'newArray': [] });
                                 }
+                            }
+                            if (!_this.vendorDataStep) {
+                                _this.dataStep += 1;
+                                _this.vendorDataStep = _this.dataStep;
+                                _this.widgetsArr.splice(_this.widgetsArr.indexOf('vendor'), 1);
                             }
                         }
                         // to get product content data
@@ -12562,6 +12575,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                                 _this.productContentHasData = false;
                                 _this.newDataReqArr.push({ name: 'Product Content', key: 'product_content', newArray: [] });
                             }
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('product_content'), 1);
                         }
                         if (!_this.hidevender || !_this.hidecontractict) {
                             _this.contractsinfoHasData = true;
@@ -12591,6 +12605,7 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                             _this.propensityinsights = msg.insights;
                             _this.dataStep += 1;
                             _this.insDataStep = _this.dataStep;
+                            _this.widgetsArr.splice(_this.widgetsArr.indexOf('insight'), 1);
                         }
                     }
                 });
@@ -12600,26 +12615,47 @@ var ProductPropensityGridComponent = /** @class */ (function () {
                 _this.currentId = localStorage.getItem('account_id');
             }
         });
-        setTimeout(function () {
-            if (localStorage.getItem('showHelpTour') == 'true') {
-                var showM = _this.common.getHiddenValue();
-                console.log("showm", showM);
-                var nextintroval = _this.common.getNextIntroValue();
-                console.log("inprop", nextintroval);
-                console.log("inprop2", nextintroval);
+        // setTimeout(()=>{
+        // if(localStorage.getItem('showHelpTour') == 'true'){
+        var showM = this.common.getHiddenValue();
+        console.log("showm", showM);
+        var nextintroval = this.common.getNextIntroValue();
+        console.log("inprop", nextintroval);
+        console.log("inprop2", nextintroval);
+        // if(showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true')
+        // {
+        // this.common.intro.start().goToStep(2);
+        this.interval = setInterval(function () {
+            if (_this.common.isEmpty(_this.widgetsArr)) {
+                clearInterval(_this.interval);
+                _this.common.widgetsLoaded = true;
                 if (showM == true && nextintroval == true && localStorage.getItem('enableTour') == 'true') {
                     _this.common.intro.start().goToStep(2);
                 }
-                else if (showM == false && nextintroval == false && localStorage.getItem('enableTour') == 'false') {
-                    _this.common.intro.exit();
-                }
-                document.querySelector('.introjs-skipbutton').addEventListener('click', function (event) {
-                    var check = _this.common.getNextIntroValue();
-                    _this.common.intro.exit();
-                    localStorage.setItem('enableTour', 'false');
-                });
             }
-        }, 6000);
+        }, 2000);
+        // }
+        // else
+        if (showM == false && nextintroval == false && localStorage.getItem('enableTour') == 'false') {
+            this.common.intro.exit();
+        }
+        var el = document.querySelector('.introjs-skipbutton');
+        if (el) {
+            el.addEventListener('click', function (event) {
+                var check = _this.common.getNextIntroValue();
+                _this.common.intro.exit();
+                localStorage.setItem('enableTour', 'false');
+            });
+        }
+        // document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
+        //   let check= this.common.getNextIntroValue();
+        //
+        //   this.common.intro.exit();
+        //   localStorage.setItem('enableTour','false');
+        //
+        // })
+        // }
+        // }, 10000)
         // if (this.router.url === '/company-info/0012000000BSqMpAAL'){
         //   introJs.start();
         // }
@@ -13022,8 +13058,8 @@ var ProductPropensityGridComponent = /** @class */ (function () {
         //start tour again after expand
         setTimeout(function () {
             if (introStep && _this.common.getHiddenValue() == true && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true') {
-                console.log("ppppppppppppppppppppppppppppp", introStep);
-                _this.common.intro.start().goToStep(introStep);
+                console.log("ppppppppppppppppppppppppppppp", introStep, tagName);
+                _this.common.intro.start().goToStepNumber(introStep);
             }
         }, 2000);
     };
@@ -13558,9 +13594,11 @@ var PropensityHomeComponent = /** @class */ (function () {
             // this.opService.sendInit({});
             // this.common.showloader = fa;
             this.opSubscription = this.opService.getInit().subscribe(function (msg) {
-                // console.log('callllllllllllll',msg, this.common.intro['_introItems']);
+                console.log('callllllllllllll', msg, _this.common.questions);
                 //msg.asmi_intro=[];
-                _this.common.setQuestionsArr(msg.asmi_intro);
+                if (msg.hasOwnProperty('asmi_intro')) {
+                    _this.common.setQuestionsArr(msg.asmi_intro);
+                }
                 if (!_this.common.isEmpty(msg) && msg.home_page && _this.common.isEmpty(msg.companies)) {
                     _this.common.changeMsgType(false);
                     _this.common.changeType(false);
@@ -13606,7 +13644,7 @@ var PropensityHomeComponent = /** @class */ (function () {
                 }
                 //questions are empty then run help tour
                 setTimeout(function () {
-                    if (!_this.common.isEmpty(msg.asmi_intro) && _this.common.getHiddenValue() == true && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results") {
+                    if (!_this.common.isEmpty(_this.common.questions) && _this.common.getHiddenValue() == true && _this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true' && msg.heading == "Search Results") {
                         _this.common.intro.start().goToStep(2);
                     }
                 }, 500);
@@ -14496,9 +14534,15 @@ var HeaderComponent = /** @class */ (function () {
             localStorage.setItem('showHelpTour', 'true');
             console.log("mmmmmmmmm", _this.common.getQuestionsArr());
             _this.questions = _this.common.getQuestionsArr();
-            if (_this.questions.length != 0) {
-                _this.openModal('helpModal');
+            if (window.location.href.indexOf("company-info") == -1) {
+                if (_this.questions.length != 0) {
+                    _this.openModal('helpModal');
+                }
             }
+            // if(this.questions.length != 0)
+            // {
+            //   this.openModal('helpModal');
+            // }
             var nextintroval = _this.common.getNextIntroValue();
             _this.hideVal = _this.common.getHideHelpIconValue();
             // console.log('hederflag',this.hideVal);
@@ -14512,10 +14556,12 @@ var HeaderComponent = /** @class */ (function () {
         }, 1500);
     };
     HeaderComponent.prototype.openHelpTour = function (event) {
+        var _this = this;
         //helptourbutton click
         this.common.setHiddenValue(true);
         this.common.setNextIntroValue(true);
         localStorage.setItem('enableTour', 'true');
+        localStorage.setItem('showHelpTour', 'true');
         if (window.location.href.indexOf("company-info") == -1) {
             var headerClass = document.getElementsByClassName('header-section')[0];
             headerClass.classList.remove("header-class");
@@ -14526,7 +14572,14 @@ var HeaderComponent = /** @class */ (function () {
             this.common.intro.setOptions({
                 doneLabel: 'Done'
             });
-            this.common.intro.start().goToStep(2);
+            this.interval = setInterval(function () {
+                if (_this.common.widgetsLoaded) {
+                    clearInterval(_this.interval);
+                    console.log("ppppppp");
+                    _this.common.intro.start().goToStep(2);
+                }
+            }, 2000);
+            //this.common.intro.start().goToStep(2);
         }
     };
     //get list of uploaded excel
@@ -15119,20 +15172,26 @@ var HelpComponent = /** @class */ (function () {
         //       }
     };
     HelpComponent.prototype.sendQueryH = function (query) {
-        console.log('query===>', query);
-        this.qry = query;
-        this.answers.push(query);
-        console.log("query answer ary", this.answers);
-        this.helpForm.controls.account.setValue(this.answers);
-        this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+        if (this.qry != query) {
+            this.qry = query;
+            this.answers.push(query);
+            console.log("query answer ary", this.answers);
+            this.search = "";
+            this.helpForm.controls.account.setValue(this.answers);
+            this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+            document.getElementById('search-boxH').innerText = "";
+        }
     };
     HelpComponent.prototype.sendQuery1 = function (queryC) {
         console.log('query===>', queryC);
-        this.answers3.push(queryC);
-        console.log("query answer ary", this.answers3);
-        this.helpForm.controls.competition.setValue(this.answers3);
-        // this.queryInput1.nativeElement.value = "";
-        this.elRef.nativeElement.querySelector('#search-box1').value = "";
+        if (this.qry1 != queryC) {
+            this.answers3.push(queryC);
+            this.qry1 = queryC;
+            console.log("query answer ary", this.answers3);
+            this.helpForm.controls.competition.setValue(this.answers3);
+            // this.queryInput1.nativeElement.value = "";
+            this.elRef.nativeElement.querySelector('#search-box1').value = "";
+        }
     };
     // setChangeValidate() {
     //   this.helpForm.get('mobileNo').valueChanges.subscribe(
@@ -17870,6 +17929,7 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 var CommonServiceService = /** @class */ (function () {
     function CommonServiceService() {
+        this.widgetsLoaded = true;
         this.opportunityPageDataStatus = []; // added for get data status for emailer
         this.opportunityId = "";
         this.showloader = false;
@@ -17919,6 +17979,14 @@ var CommonServiceService = /** @class */ (function () {
             headerClass.classList.add("header-class");
             localStorage.setItem('showHelpTour', 'false');
             localStorage.setItem('enableTour', 'false');
+        });
+        this.intro.onskip(function () {
+            localStorage.setItem('enableTour', 'false');
+            localStorage.setItem('showHelpTour', 'false');
+            var body = document.getElementsByTagName('body')[0];
+            body.classList.remove("landing-page");
+            var headerClass = document.getElementsByClassName('header-section')[0];
+            headerClass.classList.remove("header-class");
         });
         this.intro.onexit(function () {
             var body = document.getElementsByTagName('body')[0];

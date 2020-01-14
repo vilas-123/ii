@@ -66,7 +66,7 @@ export class HelpComponent implements OnInit {
   // @ViewChild('queryC') queryInput: ElementRef;
   @ViewChild('query') queryInput;
   @ViewChild('queryC') queryInput1;
-  
+
   post: any;
 
   accId = 0;
@@ -95,8 +95,10 @@ export class HelpComponent implements OnInit {
   helpInfo: any;
   feedbackPopup: boolean;
   qry: any;
+  qry1: any;
+
   constructor(private fb: FormBuilder,
-    private  router: Router, 
+    private  router: Router,
     private common: CommonServiceService,
     private helpService: HelpService,
     private opService: OpportunitiesService,
@@ -106,7 +108,7 @@ export class HelpComponent implements OnInit {
     private http: HttpClient,
     private socket: Socket, private elRef:ElementRef) {
       this.createForm();
-      
+
   }
 
   ngOnInit() {
@@ -123,8 +125,8 @@ export class HelpComponent implements OnInit {
             //this.accounts = msg.asmi_intro.link;
             this.userName = msg.user_name;
          }
-        
-        
+
+
         });
   }
 
@@ -139,35 +141,43 @@ export class HelpComponent implements OnInit {
       mobileNo: ['',[Validators.required]]
     });
   }
-  
+
   chipRequired(){
-    
+
     // this.helpForm.get('account').valueChanges.subscribe(
     //       (account) => {
     //         this.helpForm.get('account').updateValueAndValidity();
     //       }
-    
+
   }
 
+
   sendQueryH(query){
-    console.log('query===>',query);
-    this.qry= query;
-    this.answers.push(query);
-    console.log("query answer ary",this.answers);
-    this.helpForm.controls.account.setValue(this.answers);
-    this.elRef.nativeElement.querySelector('#search-boxH').value = ""
-   
+
+    if(this.qry != query){
+      this.qry= query;
+      this.answers.push(query);
+      console.log("query answer ary",this.answers);
+      this.search = "";
+      this.helpForm.controls.account.setValue(this.answers);
+      this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+      document.getElementById('search-boxH').innerText = "";
+    }
+
 }
 
 sendQuery1(queryC){
   console.log('query===>',queryC);
+  if(this.qry1 != queryC){
     this.answers3.push(queryC);
-    
+    this.qry1 = queryC;
+
     console.log("query answer ary",this.answers3);
     this.helpForm.controls.competition.setValue(this.answers3);
     // this.queryInput1.nativeElement.value = "";
 
     this.elRef.nativeElement.querySelector('#search-box1').value = "";
+  }
 
 }
 
@@ -176,7 +186,7 @@ sendQuery1(queryC){
   //     (mobileNo) => {
   //       if (mobileNo == '1') {
   //         this.helpForm.get('mobileNo').setValidators([Validators.required]);
-          
+
   //       } else {
   //         this.helpForm.get('mobileNo').setValidators(Validators.required);
   //       }
@@ -201,14 +211,14 @@ sendQuery1(queryC){
     // {
     //   this.render.setElementClass(event.target,"enable-div",true);
     // }
-     
+
     if(this.currentSlideNumber == 8){
       this.slideNumber.emit(this.currentSlideNumber);
         if(window.location.href.indexOf("company-info") == -1){
-          
-          
+
+
              this.common.intro.start();
-            
+
              document.querySelector('.introjs-skipbutton').addEventListener('click', event => {
               this.common.setNextIntroValue('false');
               localStorage.setItem('enableTour','false');
@@ -216,7 +226,7 @@ sendQuery1(queryC){
               console.log("poo",this.common.setNextIntroValue)
               this.common.intro.exit();
             })
-             
+
              this.feedbackPopup = false;
         }
 
@@ -247,13 +257,13 @@ sendQuery1(queryC){
     this.typesOptionsArray = this.questions[1].suggestion;
     if (index >= 0) {
       this.answers1.splice(index, 1);
-      for (let i = this.typesOptionsArray.length; i > index; i--) { 
-        this.typesOptionsArray[i] = this.typesOptionsArray[i - 1]; 
+      for (let i = this.typesOptionsArray.length; i > index; i--) {
+        this.typesOptionsArray[i] = this.typesOptionsArray[i - 1];
     }
       this.typesOptionsArray[index]=item;
     }
 
-    
+
   }
 
   remove1(item, type){
@@ -261,8 +271,8 @@ sendQuery1(queryC){
     this.typesOptionsArray = this.questions[2].suggestion;
     if (index >= 0) {
       this.answers2.splice(index, 1);
-      for (let i = this.typesOptionsArray.length; i > index; i--) { 
-        this.typesOptionsArray[i] = this.typesOptionsArray[i - 1]; 
+      for (let i = this.typesOptionsArray.length; i > index; i--) {
+        this.typesOptionsArray[i] = this.typesOptionsArray[i - 1];
     }
       this.typesOptionsArray[index]=item;
     }
@@ -307,7 +317,7 @@ sendQuery1(queryC){
     this.fruitCtrl3.setValue(null);
     this.fruitInput3.nativeElement.blur();
   }
-  
+
 
   onClicked(suggestion) {
     this.temp = this.questions[1].suggestion;
@@ -317,7 +327,7 @@ sendQuery1(queryC){
     if (index >= 0) {
       this.temp.splice(index, 1);
     }
-    
+
   }
 
   onClickedLob(suggestion) {
@@ -328,7 +338,7 @@ sendQuery1(queryC){
     if (index >= 0) {
       this.temp.splice(index, 1);
     }
-    
+
   }
 
   addItem2(event: MatChipInputEvent,type){
@@ -352,7 +362,7 @@ sendQuery1(queryC){
     console.log("event",event)
     const input = event.input;
     const value = event.value;
-    
+
     if ((value || '').trim()) {
       this.answers1.push(value.trim());
       console.log("answer1 value",this.answers1)
@@ -362,7 +372,7 @@ sendQuery1(queryC){
     if (input) {
       input.value = '';
     }
-    
+
     this.helpForm.controls.industry.setValue(this.answers1);
     console.log("fruitctrl1",this.fruitCtrl1);
   }
@@ -371,7 +381,7 @@ sendQuery1(queryC){
 //   addItem(event: MatChipInputEvent,type): void {
 //     const input = event.input;
 //     const value = event.value;
-    
+
 //     if(this.index == 0){
 //         if ((value || '').trim()) {
 //         this.answers.push(value.trim());
@@ -384,18 +394,18 @@ sendQuery1(queryC){
 //       this.fruitCtrl.setValue(null);
 //     }
 // }
-  
+
   onValChange(val){
     this.helpForm.controls['toggleValue'].setValue(val);
     this.selectedVal = val;
     console.log("selected valueeeeeeeeeeeeePoo",this.selectedVal)
     // if(this.selectedVal == 'yes'){
-      
+
     // }
 
   }
 
- 
+
 
   //submit help form
   saveSetting(post){
@@ -404,13 +414,13 @@ sendQuery1(queryC){
       //this.post=post;
       //this.common.setHiddenValue('false');
       this.common.setHideHelpIconValue('false');
-    
+
       let formData = this.helpForm.value;
       //console.log("submittedform", formData);
-      
+
       let userData: any = this.common.getLocalData(0);
      // console.log("user data",userData);
-      
+
       this.received_ans = [ {  answer:formData.account, question: this.questions[0].question },
       { answer:formData.industry, question: this.questions[1].question },
       {  answer:formData.lob, question: this.questions[2].question },
@@ -432,14 +442,14 @@ sendQuery1(queryC){
           "enableTour":this.common.enableTour,
           "user_id":this.helpInfo.user_id
         }
-     
+
       console.log("submitted form",this.solutions);
       this.opService.sendData(this.solutions);
       // localStorage.setItem('enableTour', 'false');
       // localStorage.setItem('showHelpTour', 'false');
      }
 
-    
+
   ngOnDestroy() {
 
     if (this.opSubscription ) {

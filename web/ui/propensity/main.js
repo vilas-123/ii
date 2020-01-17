@@ -15179,6 +15179,9 @@ var HelpComponent = /** @class */ (function () {
         this.search = '';
         this.search1 = '';
         this.createForm();
+        // this.filteredFruits = this.fruitCtrl1.valueChanges.pipe(
+        //   startWith(null),
+        //   map((fruit: string | null) => fruit ? this._filter(fruit) : this.answers1.slice()));
     }
     HelpComponent.prototype.ngOnInit = function () {
         var _this = this;
@@ -15369,10 +15372,11 @@ var HelpComponent = /** @class */ (function () {
         }
     };
     HelpComponent.prototype.addItem2 = function (event, type) {
+        var sug = this.questions[2].suggestion;
         var input = event.input;
         var value = event.value;
         if (this.index == 2) {
-            if ((value || '').trim()) {
+            if ((value || '').trim() && (sug.includes(value))) {
                 this.answers2.push(value.trim());
                 console.log("answer2 value", this.answers2);
             }
@@ -15385,10 +15389,11 @@ var HelpComponent = /** @class */ (function () {
         }
     };
     HelpComponent.prototype.addItem1 = function (event, type) {
+        var sug = this.questions[1].suggestion;
         console.log("event", event);
         var input = event.input;
         var value = event.value;
-        if ((value || '').trim()) {
+        if ((value || '').trim() && (sug.includes(value))) {
             this.answers1.push(value.trim());
             console.log("answer1 value", this.answers1);
             // this.fruitInput1.nativeElement.hidden = true;
@@ -17303,21 +17308,27 @@ var SettingformComponent = /** @class */ (function () {
         });
     };
     SettingformComponent.prototype.sendQueryH = function (query) {
-        console.log('query===>', query);
-        this.qry = query;
-        this.answers.push(query);
-        this.accountErrors = false;
-        console.log("query answer ary", this.answers);
-        this.settingIntroForm.controls.account.setValue(this.answers);
-        this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+        if (this.qry != query) {
+            console.log('query===>', query);
+            this.qry = query;
+            this.answers.push(query);
+            this.accountErrors = false;
+            console.log("query answer ary", this.answers);
+            this.settingIntroForm.controls.account.setValue(this.answers);
+            this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+            document.getElementById('search-boxH').innerText = "";
+        }
     };
     SettingformComponent.prototype.sendQuery1 = function (queryC) {
         console.log('query===>', queryC);
-        this.answers3.push(queryC);
-        this.competitionErrors = false;
-        console.log("query answer ary", this.answers3);
-        this.settingIntroForm.controls.competition.setValue(this.answers3);
-        this.elRef.nativeElement.querySelector('#search-box1').value = "";
+        if (this.qry1 != queryC) {
+            this.answers3.push(queryC);
+            this.qry1 = queryC;
+            console.log("query answer ary", this.answers3);
+            this.settingIntroForm.controls.competition.setValue(this.answers3);
+            // this.queryInput1.nativeElement.value = "";
+            this.elRef.nativeElement.querySelector('#search-box1').value = "";
+        }
     };
     SettingformComponent.prototype.removeF = function (item, type) {
         var index = this.answers.indexOf(item);
@@ -17407,10 +17418,11 @@ var SettingformComponent = /** @class */ (function () {
         }
     };
     SettingformComponent.prototype.addItem2 = function (event, type) {
+        var sug = this.questionList[2].suggestion;
         var input = event.input;
         var value = event.value;
         //if(this.index == 2){
-        if ((value || '').trim()) {
+        if ((value || '').trim() && (sug.includes(value))) {
             this.answers2.push(value.trim());
             this.lobErrors = false;
             console.log("answer2 value", this.answers2);
@@ -17424,9 +17436,10 @@ var SettingformComponent = /** @class */ (function () {
         //}
     };
     SettingformComponent.prototype.addItem1 = function (event, type) {
+        var sug = this.questionList[1].suggestion;
         var input = event.input;
         var value = event.value;
-        if ((value || '').trim()) {
+        if ((value || '').trim() && (sug.includes(value))) {
             this.answers1.push(value.trim());
             this.industryErrors = false;
             console.log("answer1 value", this.answers1);

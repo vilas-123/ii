@@ -76,6 +76,7 @@ export class SettingformComponent implements OnInit,OnDestroy {
   competitionErrors=false;  
   toggleVErrors = false;
   mobNoError = false;
+  qry1: any;
 
   constructor(
     private fb: FormBuilder, 
@@ -150,22 +151,29 @@ export class SettingformComponent implements OnInit,OnDestroy {
     });
   }
   sendQueryH(query){
-    console.log('query===>',query);
-    this.qry= query;
-    this.answers.push(query);
-    this.accountErrors = false;
-    console.log("query answer ary",this.answers);
-    this.settingIntroForm.controls.account.setValue(this.answers);
-    this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+    if(this.qry != query){
+      console.log('query===>',query);
+      this.qry= query;
+      this.answers.push(query);
+      this.accountErrors = false;
+      console.log("query answer ary",this.answers);
+      this.settingIntroForm.controls.account.setValue(this.answers);
+      this.elRef.nativeElement.querySelector('#search-boxH').value = "";
+      document.getElementById('search-boxH').innerText = "";
+    }
   }
   sendQuery1(queryC){
     console.log('query===>',queryC);
-      this.answers3.push(queryC);
-      this.competitionErrors= false;
-      console.log("query answer ary",this.answers3);
-      this.settingIntroForm.controls.competition.setValue(this.answers3);
-      
-      this.elRef.nativeElement.querySelector('#search-box1').value = "";  
+  if(this.qry1 != queryC){
+    this.answers3.push(queryC);
+    this.qry1 = queryC;
+
+    console.log("query answer ary",this.answers3);
+    this.settingIntroForm.controls.competition.setValue(this.answers3);
+    // this.queryInput1.nativeElement.value = "";
+
+    this.elRef.nativeElement.querySelector('#search-box1').value = "";
+  }
   }
   removeF(item, type){
     const index = this.answers.indexOf(item);
@@ -270,10 +278,11 @@ export class SettingformComponent implements OnInit,OnDestroy {
   }
 
   addItem2(event: MatChipInputEvent,type){
+    let sug=this.questionList[2].suggestion;
     const input = event.input;
     const value = event.value; 
     //if(this.index == 2){
-      if ((value || '').trim()) {
+      if ((value || '').trim() && (sug.includes(value))) {
       this.answers2.push(value.trim());
       this.lobErrors = false;
       console.log("answer2 value",this.answers2)
@@ -288,10 +297,11 @@ export class SettingformComponent implements OnInit,OnDestroy {
   }
 
   addItem1(event: MatChipInputEvent,type): void {
+    let sug=this.questionList[1].suggestion;
     const input = event.input;
     const value = event.value;
     
-    if ((value || '').trim()) {
+    if ((value || '').trim() && (sug.includes(value))) {
       this.answers1.push(value.trim());
       this.industryErrors=false;
       console.log("answer1 value",this.answers1)

@@ -24,6 +24,10 @@ export class CompetitorDashboardComponent implements OnInit {
   getDataSubscription : Subscription;
   getTwitterDataSubscription: Subscription;
   showLoader = true;
+  showThemes: boolean = true;
+  showTwitterAnalysis: boolean = true;
+  showTweets: boolean = true;
+  showWordCloudD3: boolean = true;
   wordCloudImg:any = [];
   recent_tweets = [];
   themesData = [];
@@ -64,6 +68,7 @@ export class CompetitorDashboardComponent implements OnInit {
     ceil: 10,
   }
   isScroll:boolean =  true;
+  stopScroll: boolean;
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2) { }
 
   ngOnInit() {
@@ -79,14 +84,17 @@ export class CompetitorDashboardComponent implements OnInit {
     }
     this.getTwitterDataSubscription = this.competitorDashboardService.getTwitterData().subscribe(
       (msg: any)  => {
-        
         this.showTwitterLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
           //get recent tweets
           if(!this.common.isEmpty(msg.competition_view_data.tweets)){
+            this.stopScroll = false;
             for(let i=0; i< msg.competition_view_data.tweets.length; i++){
               this.recent_tweets.push(msg.competition_view_data.tweets[i]);
             }
+          }
+          else{
+            this.stopScroll = true;
           }
         }
       }
@@ -110,48 +118,60 @@ export class CompetitorDashboardComponent implements OnInit {
           this.dashboardData = msg.competition_view_data;
           //get recent tweets
           if(!this.common.isEmpty(msg.competition_view_data.tweets)){
+            this.showTweets = true;
             this.recent_tweets = msg.competition_view_data.tweets;
+          }else{
+            this.showTweets = false;
           }
-          if(!this.common.isEmpty(msg.competition_view_data.themes)){
+          if(!this.common.isEmpty(msg.competition_view_data.themes)){ 
             this.themesData = msg.competition_view_data.themes;
+            this.showThemes = true;
             if (this.themesData['graph_type'] == 'bubble graph'){
               this.showWordcloudChart = false;
               this.createChart(this.themesData);
-            }else{
+              if (this.themesData['data'].length == 0) 
+                this.showThemes = false;
+              }else{
               this.chartData = [];
               this.matrixXLabels = this.themesData['x_label'];
               this.matrixYLabels = this.themesData['y_label'];;
-              this.themesData['data'].map(result=>{
-              if (result.x != 0 && result.y != 0){
-                if (!this.common.isEmpty(result['tooltip_data']['competitors_sub_theme_count'])){
-                  var product_propensity_grid = {};
-                  
-                  var product = [];
-                  product_propensity_grid['box_type'] = 3;
-                  product_propensity_grid['engagment_rating'] = result.x;
-                  product_propensity_grid['icp_rating'] = result.y;
-                  var productName = "";
-                  for (let key in result['tooltip_data']['competitors_sub_theme_count']){
-                    var wordData = {};
-                    productName = key;
-                    wordData['text'] = productName;
-                    wordData['size'] = result['tooltip_data']['sub_themes'][key];
-                    wordData['custIndex'] = '0';
-                    var tooltipStr = ""; 
-                    for (let i in result['tooltip_data']['competitors_sub_theme_count'][key]){
-                        tooltipStr += i+" : "+result['tooltip_data']['competitors_sub_theme_count'][key][i]+', ';
+              if (this.themesData['data'].length > 0){
+                this.themesData['data'].map(result=>{
+                if (result.x != 0 && result.y != 0){
+                  if (!this.common.isEmpty(result['tooltip_data']['competitors_sub_theme_count'])){
+                    var product_propensity_grid = {};
+                    
+                    var product = [];
+                    product_propensity_grid['box_type'] = 3;
+                    product_propensity_grid['engagment_rating'] = result.x;
+                    product_propensity_grid['icp_rating'] = result.y;
+                    var productName = "";
+                    for (let key in result['tooltip_data']['competitors_sub_theme_count']){
+                      var wordData = {};
+                      productName = key;
+                      wordData['text'] = productName;
+                      wordData['size'] = result['tooltip_data']['sub_themes'][key];
+                      wordData['custIndex'] = '0';
+                      var tooltipStr = ""; 
+                      for (let i in result['tooltip_data']['competitors_sub_theme_count'][key]){
+                          tooltipStr += i+" : "+result['tooltip_data']['competitors_sub_theme_count'][key][i]+', ';
+                      }
+                      tooltipStr = tooltipStr.slice(0, -2);
+                      wordData['tooltip_data'] = tooltipStr;
+                      product.push(wordData);
+                      product_propensity_grid['product'] = product;
                     }
-                    tooltipStr = tooltipStr.slice(0, -2);
-                    wordData['tooltip_data'] = tooltipStr;
-                    product.push(wordData);
-                    product_propensity_grid['product'] = product;
+                    if (productName != "")
+                      this.chartData[productName] = product_propensity_grid;
+                    this.chartData['flag'] = "propensity_grid";
                   }
-                  if (productName != "")
-                    this.chartData[productName] = product_propensity_grid;
-                  this.chartData['flag'] = "propensity_grid";
                 }
-              }
-            })
+              })
+            }
+            else{
+              console.log("Working in not found");
+              this.showThemes = false;
+            }
             this.showWordcloudChart = true;
           }
         }
@@ -161,17 +181,30 @@ export class CompetitorDashboardComponent implements OnInit {
         }
         //get wordcloud img
         if(!this.common.isEmpty(msg.competition_view_data.wordcloud)){
+          this.showWordCloudD3 = true;
           this.wordCloudImg = msg.competition_view_data.wordcloud;
           this.createWordCloud(this.wordCloudImg);
         }
+        else{
+          this.wordCloudImg = [];
+          this.createWordCloud(this.wordCloudImg);
+          this.showWordCloudD3 = false;
+        }
         //get analysis chart data
         if(!this.common.isEmpty(msg.competition_view_data.twitter_analysis)){
+          this.showTwitterAnalysis = true;
           this.analysisChartLabels = [];
           this.analysisChartData = [];
           this.tweetsCount = [];
           this.createAnalysisChartData(msg.competition_view_data.twitter_analysis);
           this.createAnalysisBarColors();
           this.createAnlysisChart();
+        }
+        else{
+          if (this.analysisChart) {
+            this.analysisChart.destroy();
+          }
+          this.showTwitterAnalysis = false;
         }
         if (!this.common.isEmpty(msg.competition_view_data.date_range)){
           this.showDateRange = true;
@@ -444,6 +477,8 @@ export class CompetitorDashboardComponent implements OnInit {
         },
         // Configuration options go here
         options: {
+          responsive: true,
+          maintainAspectRatio: false,
           legend: { display: false },
           layout: {
             padding: {
@@ -542,7 +577,7 @@ export class CompetitorDashboardComponent implements OnInit {
                 lobData.style.display = 'inline-block';
                 lobDiv.appendChild(lobData);
               });
-              myThis.renderer.listen(tweetsSubsectionDiv, 'click', (event) => {
+              myThis.renderer.listen(lobDiv, 'click', (event) => {
                 myThis.showWordCloud(event);
               })
               var tweetsSubsectionSub = document.createElement('div');
@@ -599,7 +634,10 @@ export class CompetitorDashboardComponent implements OnInit {
                     return xLabels[value];
                   }
                 },
-                fontColor: "#333"
+                fontColor: "#333",
+                autoSkip: false,
+                maxRotation: 0,
+                minRotation: 0
               }
             }],
             yAxes: [{
@@ -626,7 +664,6 @@ export class CompetitorDashboardComponent implements OnInit {
     var tweetsCount = this.tweetsCount;
     let chartObject : Chart;
     if (this.analysisChart) {
-      console.log("Destroy");
       this.analysisChart.destroy();
     }
     const el = <HTMLCanvasElement> document.getElementById(divId);
@@ -759,16 +796,17 @@ export class CompetitorDashboardComponent implements OnInit {
 
   //on scroll twitter div
   onScroll(event){
-    event.preventDefault();
-    if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
-      this.showTwitterLoader = true;
-      if(((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount && this.isScroll){
-        this.offset++;
-        console.log("on scroll");
-        this.getTwitterData();
+    if (!this.stopScroll){
+      event.preventDefault();
+      if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
+        this.showTwitterLoader = true;
+        if(((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount && this.isScroll){
+          this.offset++;
+          this.getTwitterData();
+        }
+      }  else {
+        this.isScroll = true;
       }
-    }  else {
-      this.isScroll = true;
     }
   }
   

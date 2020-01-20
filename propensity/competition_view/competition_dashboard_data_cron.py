@@ -1,18 +1,26 @@
+import re
 import json
 import time
+import spacy
+import pycountry
 from pymongo import MongoClient
 from collections import OrderedDict
 from tqdm import tqdm
 import traceback
 from datetime import datetime,timedelta
 from dateutil.relativedelta import relativedelta
+from unidecode import unidecode
 
 class PrepareCompetitionData():
     def __init__(self):
         with open("propensity/competition_view/twitter_handles.json","r") as rf:
             self.twitter_handles = json.load(rf)
+        with open("geographic/tata_region_mapping.json") as rf1:
+            self.country_region_mapping = json.load(rf1)
         client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = client["tata_sfdc_data"]
+        self.company_db = client["tata_company_data"]
+        self.nlp_model = spacy.load("en_md")
 
     def storeData(self, final_tweets_data):
         ## First drop the collection
@@ -74,6 +82,40 @@ class PrepareCompetitionData():
 
         return timestamp ,mongo_data["tweet_date"]
 
+    def get_region_from_text(self, tweet_data):
+        region_list = []
+        country_names_list = [unidecode(each_obj.name).lower() for each_obj in pycountry.countries]
+        country_code_list = [each_obj_1.alpha_2 for each_obj_1 in pycountry.countries]
+        tweet_text = tweet_data["tweet_text"]
+        remove_links = re.sub(r'http\S+', '', tweet_text)
+        clean_unicode = re.sub(r"\\[a-z][a-z]?[0-9]+", '', remove_links)
+        clean_string = re.sub('[^A-Za-z ]+', '', clean_unicode).replace("RT","").strip()
+        doc = self.nlp_model(clean_string)
+        entity_list = [(ent.text, ent.label_) for ent in doc.ents if ent.label_ == "GPE"]
+        if entity_list:
+            for each_entity in entity_list:
+                temp_dict = {}
+                capital_city_record = self.company_db["country_city_mapping_new"].find_one({"capital_city": each_entity[0].title()},{"_id":0})
+                if each_entity[0].lower() in country_names_list:
+                    ## First check if country name is present:
+                    temp_dict["country_name"] = each_entity[0].title()
+                    temp_dict["country_code"] = unidecode(pycountry.countries.get(name = temp_dict["country_name"]).alpha_2).upper()
+
+                elif each_entity[0] in country_code_list:
+                    temp_dict["country_code"] = each_entity[0]
+                    temp_dict["country_name"] = pycountry.countries.get(alpha_2 = temp_dict["country_code"]).name
+
+                elif capital_city_record:
+                    temp_dict["country_code"] = capital_city_record["country_code"]
+                    temp_dict["country_name"] = capital_city_record["country_name"]
+
+                if temp_dict:
+                    regions = [region for region, country_list in self.country_region_mapping.items() if temp_dict["country_name"].lower() in country_list]
+                    temp_dict["region"] =  regions[0] if regions else ""
+                    region_list.append(temp_dict)
+
+        return region_list
+
     def get_tweet_tags(self, each_data):
         tags = []
         if each_data["objective"]:
@@ -134,6 +176,7 @@ class PrepareCompetitionData():
             temp_data["mentions_count"] = len(competition_tweets_data["entities"]["user_mentions"])
             temp_data["mentions_data"] = self.get_mentions_data(competition_tweets_data)
             temp_data["source_type"] = self.get_source_handle_type(temp_data)
+            temp_data["region"] = self.get_region_from_text(tweet_data)
             temp_data["date_range"] = date_range
             temp_data["week_range"] = weekly_range
             final_data.append(temp_data)

@@ -71,6 +71,9 @@ class CompetitionViewDashboard():
             end_yr,end_month,end_day = map(int,date_range[1].split("-"))
             date_filter = {"$match":{"tweet_date":{"$gte" : datetime(start_yr,start_month,start_day),"$lte": datetime(end_yr,end_month,end_day)}}}
             agg_pipeline.append(date_filter)
+            if instant["filters"].get("region",[]):
+                region_filter = {"$match":{"region.region":{"$in": instant["filters"]["region"]}}}
+                agg_pipeline.append(region_filter)
             if instant["filters"].get("competitor",[]) and not instant["filters"].get("sources",[]):
                 competitor_filter = {"$match":{"screen_name":{"$in": instant["filters"]["competitor"]}}}
                 agg_pipeline.append(competitor_filter)
@@ -131,7 +134,7 @@ class CompetitionViewDashboard():
 
     def format_tweet_date(self, each_data):
         date_time_str = ""
-        t_stamp = each_data["timestamp"]
+        t_stamp = each_data["tweet_timestamp"]
         time_ = datetime.utcfromtimestamp(t_stamp).strftime("%I:%M %p")
         date_ =  datetime.utcfromtimestamp(t_stamp).strftime('%d %B %Y')
         date_str = time_ + " - " + date_
@@ -192,7 +195,7 @@ class CompetitionViewDashboard():
                     temp_data["tags"] = list(set(each_data["tags"]))
                     temp_data["profile_image_url"] = each_data["profile_image_url"]
                     temp_data["tweet_date"] = self.format_tweet_date(each_data)
-                    temp_data["timestamp"] = each_data["timestamp"]
+                    temp_data["timestamp"] = each_data["tweet_timestamp"]
                     final_data.append(temp_data)
                     tweets_text.append(each_data["tweet_text"])
                 final_data = sorted(final_data,key=lambda x:x["timestamp"],reverse=True)
@@ -201,7 +204,7 @@ class CompetitionViewDashboard():
 
         return final_data, tweets_text
 
-    def generate_word_cloud(self, tweets_text, socket_id, filters = {}):
+    def generate_word_cloud(self, tweets_text, filters):
         print "Generating Word Cloud Data.."
         wordcloud_data = []
         try:
@@ -406,6 +409,7 @@ class CompetitionViewDashboard():
                     try:
                         objective = each_data["objective"].title()
                         if each_data["themes"]:
+                            ##### USES COMPETITOR NAME AND NOT SCREEN NAME
                             competitor_name = each_data["name"]
                             for each_theme in each_data["themes"]:
                                 each_theme["theme"] = each_theme["theme"].title()
@@ -510,15 +514,31 @@ class CompetitionViewDashboard():
             if instant["filters"].get("sources",[]):
                 sources = ["_".join(e.split()).lower() for e in instant["filters"]["sources"]]
 
-            if instant["filters"].get("lob","") and not instant["filters"].get("sources",""):
+            if instant["filters"].get("lob","") and not instant["filters"].get("sources",[]) and not instant["filters"].get("region",[]):
                 ## Only Lob Filter Applied
                 temp_list =  list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"lob.lob":instant["filters"]["lob"]}))
-            elif instant["filters"].get("sources",[]) and not instant["filters"].get("lob",""):
+            elif instant["filters"].get("sources",[]) and not instant["filters"].get("lob","") and not instant["filters"].get("region",[]):
                 ## Only Sources Filter Applied
                 temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.screen_name",{"source_type":{"$in":sources}}))
-            elif instant["filters"].get("lob","") and instant["filters"].get("sources",""):
+            elif instant["filters"].get("region",[]) and not instant["filters"].get("lob","") and not instant["filters"].get("sources",[]):
+                ## Only Region Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"region.region":{"$in":instant["filters"]["region"]}}))
+
+            elif instant["filters"].get("lob","") and instant["filters"].get("sources",[]) and not instant["filters"].get("region",[]):
                 ### Both lob and sources filters are applied
                 temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.screen_name",{"lob.lob":instant["filters"]["lob"],"source_type":{"$in":sources}}))
+
+            elif instant["filters"].get("lob","") and instant["filters"].get("region",[]) and not instant["filters"].get("sources",[]):
+                ## Both LOB and Region Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"lob.lob":instant["filters"]["lob"],"region.region":{"$in":instant["filters"]["region"]}}))
+
+            elif instant["filters"].get("region",[]) and  instant["filters"].get("sources",[]) and not instant["filters"].get("lob",""):
+                ## Both Sources and Region  Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.screen_name",{"region.region":instant["filters"]["region"],"source_type":{"$in":sources}}))
+
+            elif instant["filters"].get("lob","") and instant["filters"].get("region",[]) and instant["filters"].get("sources",[]):
+                ## All 3 Filters Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.screen_name",{"lob.lob":instant["filters"]["lob"],"region.region":instant["filters"]["region"],"source_type":{"$in":sources}}))
             else:
                 ## No Filters Applied
                 temp_list =  list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"source_type":"competitors"}))
@@ -536,15 +556,31 @@ class CompetitionViewDashboard():
             if instant["filters"].get("sources",[]):
                 sources = ["_".join(e.split()).lower() for e in instant["filters"]["sources"]]
 
-            if instant["filters"].get("competitor",[]) and not instant["filters"].get("sources",[]):
+            if instant["filters"].get("competitor",[]) and not instant["filters"].get("sources",[]) and not instant["filters"].get("region",[]):
                 ## Only Competitor Filter Applied
                 temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"screen_name":{"$in":instant["filters"]["competitor"]}}))
-            elif instant["filters"].get("sources",[]) and not instant["filters"].get("competitor",[]):
+            elif instant["filters"].get("sources",[]) and not instant["filters"].get("competitor",[]) and not instant["filters"].get("region",[]):
                 ## Only Sources filter Applied
                 temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"source_type":{"$in":sources}}))
-            elif instant["filters"].get("competitor",[]) and instant["filters"].get("sources",[]):
+
+            elif instant["filters"].get("region",[]) and not instant["filters"].get("sources",[]) and not instant["filters"].get("competitor",[]):
+                ## Only Region Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"region.region":{"$in":instant["filters"]["region"]}}))
+
+            elif instant["filters"].get("competitor",[]) and instant["filters"].get("sources",[]) and not instant["filters"].get("region",[]):
                 ## Both Competitor and Sources filter applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"screen_name":{"$in":instant["filters"]["competitor"]},"source_type":{"$in":sources}}))
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"screen_name":{"$in":instant["filters"]["competitor"]},"mentions_data.source_type":{"$in":sources}}))
+
+            elif instant["filters"].get("competitor",[]) and instant["filters"].get("region",[]) and not instant["filters"].get("sources",[]):
+                ## Both Competitor and Region Filters Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"screen_name":{"$in":instant["filters"]["competitor"]},"region.region":{"$in":instant["filters"]["region"]}}))
+            elif instant["filters"].get("region",[]) and instant["filters"].get("sources",[]) and not instant["filters"].get("competitor",[]):
+                ## Both Sources and Region Filters Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"source_type":{"$in":sources},"region.region":{"$in":instant["filters"]["region"]}}))
+
+            elif instant["filters"].get("competitor",[]) and instant["filters"].get("sources",[]) and instant["filters"].get("region",[]):
+                ## All 3 Filters Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"mentions_data.source_type":{"$in":sources},"region.region":{"$in":instant["filters"]["region"]},"screen_name":{"$in":instant["filters"]["competitors"]}}))
             else:
                 ### No filter
                 temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob"))
@@ -558,26 +594,82 @@ class CompetitionViewDashboard():
     def get_sources_filters(self, instant):
         sources_list = []
         try:
-            if instant["filters"].get("competitor",[]) and not instant["filters"].get("lob",[]):
+            if instant["filters"].get("competitor",[]) and not instant["filters"].get("lob",[]) and not instant["filters"].get("region",[]):
                 ### Only Competitor filter applied
                 temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.source_type",{"screen_name":{"$in":instant["filters"]["competitor"]}}))
-            elif instant["filters"].get("lob",[]) and not instant["filters"].get("competitor",[]):
+            elif instant["filters"].get("lob",[]) and not instant["filters"].get("competitor",[]) and not instant["filters"].get("region",[]):
                 ### Only Lob Filter Applied
                 temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("source_type",{"lob.lob":instant["filters"]["lob"]}))
-            elif instant["filters"].get("competitor",[]) and instant["filters"].get("lob",[]):
+
+            elif instant["filters"].get("region",[]) and not instant["filters"].get("competitor",[]) and not instant["filters"].get("lob",[]):
+                ## Only Region Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("source_type",{"region.region":{"$in":instant["filters"]["region"]}}))
+
+            elif instant["filters"].get("competitor",[]) and instant["filters"].get("lob",[]) and not instant["filters"].get("region",[]):
                 ## Both Competitor and lob filters applied
                 temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.source_type",{"screen_name":{"$in":instant["filters"]["competitor"]},"lob.lob":instant["filters"]["lob"]}))
+
+            elif instant["filters"].get("competitor",[]) and instant["filters"].get("region",[]) and not instant["filters"].get("lob",[]):
+                ## Both Competitor and Region Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.source_type",{"screen_name":{"$in":instant["filters"]["competitor"]},"region.region":{"$in":instant["filters"]["region"]}}))
+
+            elif instant["filters"].get("lob",[]) and instant["filters"].get("region",[]) and not instant["filters"].get("competitor",[]):
+                ## Both LOB  and Region Fiters Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("source_type",{"lob.lob":instant["filters"]["lob"],"region.region":{"$in":instant["filters"]["region"]}}))
+
+            elif instant["filters"].get("competitor",[]) and instant["filters"].get("lob",[]) and instant["filters"].get("region",[]):
+                ## All 3 Filters Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.source_type",{"screen_name":{"$in":instant["filters"]["competitor"]},"region.region":{"$in":instant["filters"]["region"]},"lob.lob":instant["filters"]["lob"]}))
+
             else:
                 ## No Filter Applied
                 temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("source_type"))
 
             sources_list = [" ".join(s_name.split("_")).lower() for s_name in temp_list if s_name and s_name not in instant["filters"].get("sources",[]) and s_name not in ["","competitors"]]
-            # sources_list = [" ".join(s_name.split("_")).lower() for s_name in temp_list if s_name and s_name not in ["","competitors"]]
         except Exception:
             print "Error in getting sources\n",traceback.format_exc()
 
         return sources_list
 
+    def get_region_filters(self, instant):
+        region_list = []
+        try:
+            if instant["filters"].get("sources",[]):
+                sources = ["_".join(e.split()).lower() for e in instant["filters"]["sources"]]
+
+            if instant["filters"].get("competitor",[]) and not instant["filters"].get("lob","") and not instant["filters"].get("sources",[]):
+                ## Only Competitor Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region", {"screen_name":{"$in":instant["filters"]["competitor"]}}))
+            elif instant["filters"].get("lob","") and not instant["filters"].get("competitor",[]) and not instant["filters"].get("sources",[]):
+                ## Only LOB Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region", {"lob.lob":instant["filters"]["lob"]}))
+            elif instant["filters"].get("sources",[]) and not instant["filters"].get("lob","") and not instant["filters"].get("competitor",[]):
+                ## Only Sources Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region", {"source_type":{"$in":instant["filters"]["sources"]}}))
+
+            elif instant["filters"].get("competitor",[]) and instant["filters"].get("lob","") and not instant["filters"].get("sources",[]):
+                ## Both Competitor and LOB filters applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region",{"screen_name":{"$in":instant["filters"]["competitor"]}, "lob.lob":instant["filters"]["lob"]}))
+
+            elif instant["filters"].get("competitor",[]) and instant["filters"].get("sources",[]) and not instant["filters"].get("lob",""):
+                ## Both Competitor and Sources Filter Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region",{"screen_name":{"$in":instant["filters"]["competitor"]},"mentions_data.source_type":{"$in":instant["filters"]["sources"]}}))
+
+            elif instant["filters"].get("lob","") and instant["filters"].get("sources",[]) and not instant["filters"].get("competitor",[]):
+                ## Both LOB and Sources Filters Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region",{"lob.lob":instant["filters"]["lob"], "source_type":{"$in":instant["filters"]["sources"]}}))
+
+            elif instant["filters"].get("competitor",[]) and instant["filters"].get("lob","") and instant["filters"].get("sources",[]):
+                ## All 3 Filters Applied
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region",{"screen_name":{"$in":instant["filters"]["competitor"]},"mentions_data.source_type":{"$in":instant["filters"]["sources"]}, "lob.lob":instant["filters"]["lob"]}))
+            else:
+                ## No Filter
+                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region"))
+
+            region_list = [reg for reg in temp_list if reg not in instant["filters"].get("region",[]) and reg != ""]
+        except Exception:
+            print "Error in getting regions\n",traceback.format_exc()
+        return region_list
 
     def get_filters(self,instant):
         filters_dict = OrderedDict()
@@ -587,6 +679,7 @@ class CompetitionViewDashboard():
                 comp_filters =   self.get_competitor_filters(instant)
                 lob_filters = self.get_lob_filters(instant)
                 source_filters = self.get_sources_filters(instant)
+                region_filters = self.get_region_filters(instant)
                 if comp_filters:
                     filters_dict["competitor"] = comp_filters
                     multiselect_filters["competitor"]= True
@@ -596,7 +689,9 @@ class CompetitionViewDashboard():
                 if source_filters:
                     filters_dict["sources"] = source_filters
                     multiselect_filters["sources"] = True
-
+                if region_filters:
+                    filters_dict["region"] = region_filters
+                    multiselect_filters["region"] = True
             else:
                 filters_dict["competitor"] = list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"source_type":"competitors"}))
                 multiselect_filters["competitor"]= True
@@ -604,24 +699,24 @@ class CompetitionViewDashboard():
                 multiselect_filters["lob"] = False
                 filters_dict["sources"] = ["cxo","analyst houses"]
                 multiselect_filters["sources"] = True
+                filters_dict["region"] = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region"))
+                multiselect_filters["region"] = True
 
         except Exception:
             print "Error in get filters\n",traceback.format_exc()
 
         return filters_dict, multiselect_filters
 
-    def prepare_dashboard_data(self,tweets_mongo_data, data_to_ui, offset, instant, selected_date, wordcloud_flow = False):
+    def prepare_dashboard_data(self,tweets_mongo_data, data_to_ui, instant, selected_date, wordcloud_flow = False):
         try:
-            socket_id = instant["socket_id"]
             tweets_data,tweets_text = self.prepare_tweets_data(tweets_mongo_data)
             tweet_chunks = list(self.divide_chunks(tweets_data,10))
-            if len(tweet_chunks) > offset:
-                data_to_ui["competition_view_data"]["tweets"] = tweet_chunks[offset]
+            if len(tweet_chunks) > instant["offset"]:
+                data_to_ui["competition_view_data"]["tweets"] = tweet_chunks[instant["offset"]]
             else:
                 data_to_ui["competition_view_data"]["tweets"] = []
 
-            data_to_ui["competition_view_data"]["wordcloud"] = self.generate_word_cloud(tweets_text,socket_id,instant["filters"])
-            # data_to_ui["competition_view_data"]["wordcloud"] = "/tweets_word_cloud/initial_word_cloud.png"
+            data_to_ui["competition_view_data"]["wordcloud"] = self.generate_word_cloud(tweets_text, instant["filters"])
             data_to_ui["competition_view_data"]["twitter_analysis"] = self.twitter_analysis_data(tweets_mongo_data)
             data_to_ui["competition_view_data"]["filters"],data_to_ui["competition_view_data"]["multiselect_filters"] = self.get_filters(instant)
             data_to_ui["competition_view_data"]["date_range"] = self.get_complete_date_range(instant)
@@ -630,20 +725,15 @@ class CompetitionViewDashboard():
                 data_to_ui["competition_view_data"]["themes"] = self.create_themes_graph_data(tweets_mongo_data,wordcloud_graph = True)
             else:
                 data_to_ui["competition_view_data"]["themes"] = self.create_themes_graph_data(tweets_mongo_data)
-                # print json.dumps(data_to_ui["competition_view_data"]["themes"]["data"])
                 # print json.dumps(data_to_ui)
 
         except Exception:
             print "Error in prepare dashboard data\n",traceback.format_exc()
         return data_to_ui
 
-    def main(self, instant):
+    def get_tweets_data_date_range(self, instant):
+        date_range, selected_date = [],[]
         try:
-            # import pdb; pdb.set_trace()
-            socket_id = instant["socket_id"]
-            offset = instant["offset"]
-            selected_date = []
-            data_to_ui = {"sId":socket_id, "competition_view_data":{}}
             ### Step 1 - Check user Data in collection "competition_dashboard_user_data"
             user_data, data_valid = self.get_user_specific_data(instant)
             if user_data and data_valid:
@@ -659,15 +749,25 @@ class CompetitionViewDashboard():
                 date_range = self.get_complete_date_range(instant,max_min = True)
                 selected_date = []
                 self.save_user_data(instant, date_range)
+        except Exception:
+            print "ERROR IN DATE FUNCTION\n",traceback.format_exc()
+        return date_range, selected_date
+
+    def main(self, instant):
+        try:
+            selected_date = []
+            data_to_ui = {"sId":instant["socket_id"], "competition_view_data":{}}
+            date_range, selected_date = self.get_tweets_data_date_range(instant)
             ## Get Mongo Data According to filters given
             tweets_mongo_data = self.readMongoData(date_range, instant)
             if not instant["filters"].get("lob",""):
                 ### If no filters then initial page flow
-                data_to_ui= self.prepare_dashboard_data(tweets_mongo_data, data_to_ui, offset, instant,selected_date)
+                data_to_ui= self.prepare_dashboard_data(tweets_mongo_data, data_to_ui, instant,selected_date)
             else:
-                data_to_ui = self.prepare_dashboard_data(tweets_mongo_data, data_to_ui, offset, instant, selected_date, wordcloud_flow =True)
-            # print json.dumps(data_to_ui)
+                data_to_ui = self.prepare_dashboard_data(tweets_mongo_data, data_to_ui, instant, selected_date, wordcloud_flow =True)
+            # print json.dumps(data_to_ui['competition_view_data']["selected_date"])
             self.emit_data_to_ui(instant, data_to_ui)
+
         except Exception :
             print "Error in main\n",traceback.format_exc()
 

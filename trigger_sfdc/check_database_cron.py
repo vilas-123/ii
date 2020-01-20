@@ -1,10 +1,11 @@
 import json
-import requests
-import time
 import os
+import time
 import urllib
+from datetime import date, datetime, timedelta
+
+import requests
 from pymongo import MongoClient
-from datetime import date, timedelta, datetime
 
 
 class SFDCMongo(object):
@@ -30,20 +31,17 @@ class SFDCMongo(object):
 
     def getQuery(self, collection_name):
         query = { "LastModifiedDate":{"$gt": "2018-07-07T16:55:04.000+0000"} }
-        print "START FETCHING: ", collection_name
         if os.path.exists("trigger_sfdc/lastUpdateDates/LastModifiedDate_" + collection_name + ".json"):
             with open("trigger_sfdc/lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "r") as data:
                 temp = json.load(data)
             query = {"LastModifiedDate":{"$gt": temp["LastModifiedDate"]}}
-        print "DONE FETCHING: ", collection_name
         return query
 
     def getByCollection(self):
         temp_data = {}
         for collection_name in self.collections:
-
+            print "START FETCHING: ", collection_name
             query = self.getQuery(collection_name)
-
             source_collection = self.sfdc_database[collection_name]
             temp_data[collection_name] = []
             records = source_collection.find(query)
@@ -55,6 +53,7 @@ class SFDCMongo(object):
             for a in last_record :
                 del a["_id"]
                 self.saveLastModifiedDate(a, collection_name)
+            print "DONE FETCHING: ", collection_name
         return temp_data
 
 

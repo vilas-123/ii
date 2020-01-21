@@ -521,7 +521,7 @@ class CompetitionViewDashboard():
                 {"$match" : {"mentions_data.source_type": {"$in": filters["sources"]}}},
                 {"$match" : {"screen_name": {"$in": filters["competitor"]}}}
             ])
-            
+
         elif filters.get("sources",[]):
             aggregate.append({
                 "$match" : {"source_type": {"$in": filters["sources"]}}
@@ -571,36 +571,36 @@ class CompetitionViewDashboard():
             if instant.get("filters",{}):
                 comp_filters = self.get_filter_data(instant,{
                     "lob" : instant["filters"].get("lob",""),
-                    "region" : instant["filters"].get("region",{}),
-                    "sources" : instant["filters"].get("sources",{})
+                    "region" : instant["filters"].get("region",[]),
+                    "sources" : instant["filters"].get("sources",[])
                     },"competitor")
                 lob_filters = self.get_filter_data(instant,{
-                    "competitor" : instant["filters"].get("competitor",{}),
-                    "region" : instant["filters"].get("region",{}),
-                    "sources" : instant["filters"].get("sources",{})
+                    "competitor" : instant["filters"].get("competitor",[]),
+                    "region" : instant["filters"].get("region",[]),
+                    "sources" : instant["filters"].get("sources",[])
                     },"lob")
                 source_filters = self.get_filter_data(instant,{
-                    "competitor" : instant["filters"].get("competitor",{}),
+                    "competitor" : instant["filters"].get("competitor",[]),
                     "lob" : instant["filters"].get("lob",""),
-                    "region" : instant["filters"].get("region",{}),
+                    "region" : instant["filters"].get("region",[]),
                     },"sources")
                 region_filters = self.get_filter_data(instant,{
-                    "competitor" : instant["filters"].get("competitor",{}),
+                    "competitor" : instant["filters"].get("competitor",[]),
                     "lob" : instant["filters"].get("lob",""),
-                    "sources" : instant["filters"].get("sources",{})
+                    "sources" : instant["filters"].get("sources",[])
                     },"region")
 
                 if comp_filters:
-                    filters_dict["competitor"] = comp_filters[0]["distinctValues"]
+                    filters_dict["competitor"] = [c_filter for c_filter in comp_filters[0]["distinctValues"] if c_filter not in instant["filters"].get("competitor",[])]
                     multiselect_filters["competitor"]= True
                 if lob_filters:
-                    filters_dict["lob"] = lob_filters[0]["distinctValues"]
+                    filters_dict["lob"] = [l_filter for l_filter in lob_filters[0]["distinctValues"] if l_filter !=  instant["filters"].get("lob","")]
                     multiselect_filters["lob"] = False
                 if source_filters:
-                    filters_dict["sources"] = source_filters[0]["distinctValues"]
+                    filters_dict["sources"] = [s_filter for s_filter in source_filters[0]["distinctValues"] if s_filter not in instant["filters"].get("sources",[])]
                     multiselect_filters["sources"] = True
                 if region_filters:
-                    filters_dict["region"] = region_filters[0]["distinctValues"]
+                    filters_dict["region"] = [r_filter for r_filter in region_filters[0]["distinctValues"] if r_filter not in instant["filters"].get("region",[])]
                     multiselect_filters["region"] = True
             else:
                 filters_dict["competitor"] = list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"source_type":"competitors"}))

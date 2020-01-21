@@ -542,7 +542,7 @@ export class CompetitorDashboardComponent implements OnInit {
               closeDiv.style.top = "-5px";
               closeDiv.style.right = "-5px";
               closeDiv.style.cursor = "pointer";
-              closeDiv.innerHTML = "<img src='/assets/images/de-select.png'>";
+              closeDiv.innerHTML = "<img src='assets/images/de-select.png'>";
               
               myThis.renderer.listen(closeDiv, 'click', (event) => {
                 myThis.closeBubbleTooltip();

@@ -148,7 +148,7 @@ class PrepareCompetitionData():
         handle_name = competition_tweets_data["screen_name"]
         for handle_type,handle_values in self.twitter_handles.items():
             if handle_name in handle_values:
-                source_type = handle_type
+                source_type = " ".join(handle_type.split("_"))
                 break
         return source_type
 

@@ -277,8 +277,7 @@ export class CompetitorDashboardComponent implements OnInit {
     if(!this.common.isEmpty(data)){
       let cnt = 0;
       for(let subrow in data) {
-        
-        if(!this.common.isEmpty(data[subrow]) && subrow != 'theme') {
+        if((!this.common.isEmpty(data[subrow]) || (!this.common.isEmpty(this.selectedFilters[subrow]))) && subrow != 'theme') {
           filters.push(subrow);
           this.multiSelectFilter.push(this.filterType[subrow]);
         }
@@ -542,7 +541,7 @@ export class CompetitorDashboardComponent implements OnInit {
               closeDiv.style.top = "-5px";
               closeDiv.style.right = "-5px";
               closeDiv.style.cursor = "pointer";
-              closeDiv.innerHTML = "<img src='/assets/images/de-select.png'>";
+              closeDiv.innerHTML = "<img src='assets/images/de-select.png'>";
               
               myThis.renderer.listen(closeDiv, 'click', (event) => {
                 myThis.closeBubbleTooltip();
@@ -880,6 +879,7 @@ export class CompetitorDashboardComponent implements OnInit {
   showWordCloud(e){
     var lobData = e.srcElement.innerText;
     if (lobData){
+      this.offset = 0;
       this.closeBubbleTooltip();
       var lobArr = lobData.split(':');
       var item = lobArr[0].trim();

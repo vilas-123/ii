@@ -192,6 +192,7 @@ class PrepareCompetitionData():
         while new_date <= end_date:
             week_range.append(new_date.strftime(date_format))
             new_date += step
+        if week_range[-1] != date_range[1]: week_range[-1] = date_range[1]
         return week_range
 
     def main(self):

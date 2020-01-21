@@ -19,6 +19,7 @@
                   [virtualScroll]="true"
                   [multiple]=multiSelectFilter[i]
                   [(ngModel)]="filterValueList[i]"
+                  [hideSelected]=true
                   (change)="changedMainValue($event, filters)">
                 </ng-select>
               </div>
@@ -47,16 +48,16 @@
       <p class="empty_data_msg" *ngIf = "!showThemes">Data not Found.</p>
       <div class="common-chart-div bubble-chart-div" id="bubble-chart-div" *ngIf="!showWordcloudChart">
         <canvas id="first_chart"></canvas>
-        
+
       </div>
-      
+
       <div class="propensity-chart-section" *ngIf="showWordcloudChart">
           <app-themes-wordcloud [chartData]='chartData' [matrixOf]="matrixOf" [matrixXLabels]="matrixXLabels" [matrixYLabels]="matrixYLabels"></app-themes-wordcloud>
       </div>
     </div>
 
     <div class="eight wide column ui segment full-bg in" style="width: 48% !important;margin: 10px !important;height: 350px;" [ngClass]="{loading: showLoader}">
-      
+
       <div class="chart-header" id="twitter-analysis">
         <div class="card-header color-black head-common-padd" style="width: 60%;position: absolute;top: 22px;left: 25px;"><span>Twitter Analysis</span></div>
       </div>
@@ -95,7 +96,7 @@
                     </div>
                   </div>
               </div>
-              
+
             </div>
 
           </div>
@@ -113,5 +114,3 @@
     </div>
   </div>
 </div>
-
-

@@ -880,6 +880,7 @@ export class CompetitorDashboardComponent implements OnInit {
   showWordCloud(e){
     var lobData = e.srcElement.innerText;
     if (lobData){
+      this.offset = 0;
       this.closeBubbleTooltip();
       var lobArr = lobData.split(':');
       var item = lobArr[0].trim();

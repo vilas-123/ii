@@ -277,8 +277,7 @@ export class CompetitorDashboardComponent implements OnInit {
     if(!this.common.isEmpty(data)){
       let cnt = 0;
       for(let subrow in data) {
-        
-        if(!this.common.isEmpty(data[subrow]) && subrow != 'theme') {
+        if((!this.common.isEmpty(data[subrow]) || (!this.common.isEmpty(this.selectedFilters[subrow]))) && subrow != 'theme') {
           filters.push(subrow);
           this.multiSelectFilter.push(this.filterType[subrow]);
         }

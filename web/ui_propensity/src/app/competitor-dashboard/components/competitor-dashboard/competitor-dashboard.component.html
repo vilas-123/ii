@@ -15,13 +15,14 @@
         <div class="pull-left" >
             <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
                 <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
-                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"
+              
+                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
                   [virtualScroll]="true"
                   [multiple]=multiSelectFilter[i]
                   [(ngModel)]="filterValueList[i]"
-                  [hideSelected]=true
                   (change)="changedMainValue($event, filters)">
                 </ng-select>
+
               </div>
 
             <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">

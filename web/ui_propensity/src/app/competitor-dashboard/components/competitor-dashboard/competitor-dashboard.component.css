@@ -119,5 +119,14 @@
 .custom-slider .ng5-slider .ng5-slider-pointer{
   background-color: #36a748!important;
 }
+.empty_data_msg{
+  position: absolute;
+  top: 76px;
+  left: 28px;
+}
+.tweets_empty_data{
+  position: relative;
+  right: 25px;
+}
 
 

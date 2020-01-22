@@ -13,7 +13,7 @@ html {
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
-} 
+}
 
 .landing-page{
   overflow: auto;
@@ -394,7 +394,7 @@ html {
 
 #search-box:focus {
     border-bottom: 2px solid #72638a !important;
-    
+
 }
 
 .user-detail {
@@ -4550,7 +4550,7 @@ input[type=radio]:checked.rarioInput + label {
     z-index: 99;
     padding: 5px;
   }
-/* End wordcloud tooltip*/  
+/* End wordcloud tooltip*/
 
 @media only screen and (max-width: 768px) {
     .search-result-block {
@@ -5021,18 +5021,18 @@ modal .modal-background {
 .ui.popup .product-content-parent{
   width: 500px !important;
 }
-.wordcloud-tooltip {	
-    position: absolute;			
-    text-align: center;			
-    width: auto;					
-    height: auto;					
-    padding: 7px;				
-    font: 12px sans-serif;		
-    background: rgb(57, 58, 59);	
-    border: 0px;		
-    border-radius: 8px;			
+.wordcloud-tooltip {
+    position: absolute;
+    text-align: center;
+    width: auto;
+    height: auto;
+    padding: 7px;
+    font: 12px sans-serif;
+    background: rgb(57, 58, 59);
+    border: 0px;
+    border-radius: 8px;
     pointer-events: none;
-    color: #fff;			
+    color: #fff;
 }
 .chart-select .ng-select .ng-select-container{
     padding-bottom: 0px;
@@ -5063,7 +5063,7 @@ modal .modal-background {
 }
 .introjs-skipbutton{
     color:#333 !important;
-    
+
 }
 .introjs-prevbutton{
     border-right: 1px solid #d4d4d4 !important;
@@ -5083,4 +5083,7 @@ modal .modal-background {
 .red{
     color: red;
     font-size: 12px;
+}
+.disable-dropdown .ng-dropdown-panel{
+  display: none;
 }

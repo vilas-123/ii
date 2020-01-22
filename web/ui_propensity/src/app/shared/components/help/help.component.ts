@@ -108,7 +108,9 @@ export class HelpComponent implements OnInit {
     private http: HttpClient,
     private socket: Socket, private elRef:ElementRef) {
       this.createForm();
-
+      // this.filteredFruits = this.fruitCtrl1.valueChanges.pipe(
+      //   startWith(null),
+      //   map((fruit: string | null) => fruit ? this._filter(fruit) : this.answers1.slice()));
   }
 
   ngOnInit() {
@@ -342,10 +344,11 @@ sendQuery1(queryC){
   }
 
   addItem2(event: MatChipInputEvent,type){
+    let sug=this.questions[2].suggestion;
     const input = event.input;
     const value = event.value;
     if(this.index == 2){
-      if ((value || '').trim()) {
+      if ((value || '').trim() && (sug.includes(value))) {
       this.answers2.push(value.trim());
       console.log("answer2 value",this.answers2)
     }
@@ -359,22 +362,23 @@ sendQuery1(queryC){
   }
 
   addItem1(event: MatChipInputEvent,type): void {
+    let sug=this.questions[1].suggestion;
     console.log("event",event)
-    const input = event.input;
-    const value = event.value;
+      const input = event.input;
+      const value = event.value;
 
-    if ((value || '').trim()) {
-      this.answers1.push(value.trim());
-      console.log("answer1 value",this.answers1)
-      // this.fruitInput1.nativeElement.hidden = true;
-    }
-    // Reset the input value
-    if (input) {
-      input.value = '';
-    }
+      if ((value || '').trim() && (sug.includes(value))) {
+        this.answers1.push(value.trim());
+        console.log("answer1 value",this.answers1)
+        // this.fruitInput1.nativeElement.hidden = true;
+      }
+      // Reset the input value
+      if (input) {
+        input.value = '';
+      }
 
-    this.helpForm.controls.industry.setValue(this.answers1);
-    console.log("fruitctrl1",this.fruitCtrl1);
+      this.helpForm.controls.industry.setValue(this.answers1);
+      console.log("fruitctrl1",this.fruitCtrl1);
   }
 
   //add item in chips

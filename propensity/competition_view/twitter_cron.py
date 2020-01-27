@@ -9,6 +9,7 @@ from pymongo import MongoClient, ASCENDING, DESCENDING
 from dateutil.parser import parse
 from datetime import datetime
 import time
+from propensity.competition_view.competition_classifier import CompetitionClassifier
 
 class TwitterCron():
 
@@ -26,6 +27,7 @@ class TwitterCron():
         self.api = tweepy.API(auth, wait_on_rate_limit=False, wait_on_rate_limit_notify=True)
         with open("./propensity/competition_view/twitter_handles.json") as f:
             self.twitter_handles = json.load(f)
+        self.classifier_obj = CompetitionClassifier()
 
     def extract_tweets(self, screen_name, thres_date=""):
         try:
@@ -54,6 +56,11 @@ class TwitterCron():
         count = 0
         for status in tqdm(tweepy.Cursor(self.api.user_timeline, **args_dict).items()):
             status_data = self.process_status(status)
+            corrected_tweet = self.sfdc_db["competition_tweets_corrections"].find_one({"tweet_id_str":status_data["id_str"]})
+            if not corrected_tweet:
+                classified_tweet = self.sfdc_db["competition_tweets_classification"].find_one({"tweet_id_str":status_data["id_str"]})
+                if not classified_tweet:
+                    classified_data = self.classifier_obj.classify_text(status_data,{"section":"twitter"})
             self.twitter_collection.update({"id":status_data["id"]}, status_data, upsert=True)
             count +=1
             if thres_date and status_data.get("tweet_date") and thres_date.replace(tzinfo=UTC) > status_data["tweet_date"].replace(tzinfo=UTC):
@@ -98,12 +105,11 @@ class TwitterCron():
         tracking_handles_searched = self.twitter_collection.distinct("user.screen_name")
         tracking_handles = list(set(tracking_handles).union(set(tracking_handles_searched)))
         try:
-            for screen_name in tracking_handles:
+            for screen_name in tqdm(tracking_handles):
                 id_range = self.extract_tweets(screen_name)
                 self.update_records(screen_name,id_range)
         except Exception as e:
             self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
-
 
 
 if __name__ == '__main__':

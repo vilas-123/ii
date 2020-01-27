@@ -39,20 +39,29 @@ class PrepareCompetitionData():
 
     def get_themes_data(self, tweet_data):
         themes_data = []
-        if tweet_data.get("classification_results",{}).get("primary_theme",{}):
-            for theme, sub_themes in tweet_data["classification_results"]["primary_theme"].items():
-                temp_data = OrderedDict()
-                temp_data["type"] = "primary theme"
-                temp_data["theme"] = theme
-                temp_data["sub_themes"] = sub_themes
-                themes_data.append(temp_data)
-        if tweet_data.get("classification_results",{}).get("secondary_theme",{}):
-            for sec_theme,sec_subtheme in tweet_data["classification_results"]["secondary_theme"].items():
-                temp_data = OrderedDict()
-                temp_data["type"] = "secondary theme"
-                temp_data["theme"] = sec_theme
-                temp_data["sub_themes"] = sec_subtheme
-                themes_data.append(temp_data)
+        primary_theme = OrderedDict()
+        try:
+            if tweet_data.get("classification_results",{}).get("primary_theme",{}):
+                for theme, sub_themes in tweet_data["classification_results"]["primary_theme"].items():
+                    temp_data = OrderedDict()
+                    temp_data["type"] = "primary theme"
+                    temp_data["theme"] = theme
+                    temp_data["sub_themes"] = sub_themes
+                    primary_theme[theme] = temp_data
+            if tweet_data.get("classification_results",{}).get("secondary_theme",{}):
+                for sec_theme,sec_subtheme in tweet_data["classification_results"]["secondary_theme"].items():
+                    temp_data = OrderedDict()
+                    if sec_theme in primary_theme:
+                        primary_theme[sec_theme]["sub_themes"] = list(set(sec_subtheme + primary_theme[sec_theme]["sub_themes"]))
+                    else:
+                        primary_theme[sec_theme] = OrderedDict()
+                        temp_data["type"] = "secondary theme"
+                        temp_data["theme"] = sec_theme
+                        temp_data["sub_themes"] = sec_subtheme
+                        primary_theme[sec_theme] = temp_data
+            themes_data = primary_theme.values()
+        except Exception:
+            print "Error in themes data",traceback.format_exc()
         return themes_data
 
     def get_lob_data(self, tweet_data):

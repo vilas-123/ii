@@ -740,9 +740,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
       pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 80);
     } else if(["ictChart1", "ictChart2"].indexOf(e) != -1) {
       if(!this.chectIctInPdf){
-        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 100);
+        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 110);
       } else {
-        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 100);
+        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 110);
         // pdf.addImage(imgUrl, 'PNG', 20, 120, 180, 80);
       }
     }

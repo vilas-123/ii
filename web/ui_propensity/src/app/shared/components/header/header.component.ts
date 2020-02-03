@@ -618,11 +618,15 @@ export class HeaderComponent implements OnInit, OnDestroy{
       // });
 
 
+    let element: HTMLElement;
+    element = document.getElementById("startPage") as HTMLElement;
+    element.style.display = "block";
 
     //generate first page
     html2canvas(document.getElementById("startPage")).then(canvas => {
       let statPageUrl = canvas.toDataURL('image/png');
       pdf.addImage(statPageUrl, 'PNG', 20, 40, 180, 80);
+      element.style.display = "none";
       this.generateExecutiveSummary(pdf);
       this.generatePropensityCanvas(pdf);
     });
@@ -736,9 +740,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
       pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 80);
     } else if(["ictChart1", "ictChart2"].indexOf(e) != -1) {
       if(!this.chectIctInPdf){
-        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 80);
+        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 100);
       } else {
-        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 80);
+        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 100);
         // pdf.addImage(imgUrl, 'PNG', 20, 120, 180, 80);
       }
     }

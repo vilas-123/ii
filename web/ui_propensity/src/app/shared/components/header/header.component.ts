@@ -24,6 +24,14 @@ import { HelpComponent } from '../help/help.component';
 import * as introJs from 'intro.js/intro.js';
 import {SettingformComponent} from '../settingform/settingform.component';
 
+import * as jspdf from 'jspdf';
+import html2canvas from 'html2canvas';
+import 'jspdf-autotable';
+import { EventEmitterService } from '../../services/event-emitter/event-emitter.service';
+import * as d3 from 'd3';
+import * as svg from 'save-svg-as-png';
+import htmlToImage from 'html-to-image';
+
 declare function require(path: string);
 @Component({
   selector: 'app-header',
@@ -126,6 +134,21 @@ export class HeaderComponent implements OnInit, OnDestroy{
   hideVal: boolean;
   interval: any;
 
+  pdfElementsArr = ['ictChart1', 'ictChart2', 'geographical_presence_graph', 'weeklyChart'];
+  // pdfElementsArr = ['ictChart1', 'ictChart2'];
+  pdfElementsUrlArr = [];
+  createdWeekly = <any>[];
+  checkWeekly = true;
+  relationShipTable = false;
+  showStartDiv = true;
+  accountName = 'Oracle';
+  weeklyY = <any>30;
+  swotY = <any>40;
+  chectIctInPdf = true;
+  ictChartCount = <any>0;
+  widgetsValue: any=[];
+  keysOfPdfWidgets: any=[];
+
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -138,7 +161,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private globalConfig:SuiPopupConfig,
     private marketingService: MarketingService,
     public customModalService:ModalService,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    private eventEmitterService: EventEmitterService
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
@@ -173,6 +197,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
 
   ngOnInit() {
+    this.pdfElementsUrlArr = [];
     this.sampleImg = 'assets/images/helpIcon.png';
     this.settingIconImg = 'assets/images/gearIcon.png';
     this.AccessReqData = [];
@@ -312,16 +337,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.common.headerStyle = true;
 
       //this.questions.question = ''
-      console.log("headerrrrrrrrrrrrrrrrrr",this.questions)
       localStorage.setItem('showHelpTour', 'true');
-
-
-      console.log("mmmmmmmmm",this.common.getQuestionsArr())
 
       this.questions = this.common.getQuestionsArr();
 
       if(window.location.href.indexOf("company-info") == -1){
-        if(this.questions.length != 0)
+        if(this.common.questions.length)
         {
           this.openModal('helpModal');
         }
@@ -368,13 +389,678 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
                 if(this.common.widgetsLoaded){
                   clearInterval(this.interval);
-                  console.log("ppppppp")
                   this.common.intro.start().goToStep(2);
                 }
               }, 2000);
 
       //this.common.intro.start().goToStep(2);
     }
+  }
+
+  firstComponentFunction(e){
+    this.eventEmitterService.onFirstComponentButtonClick(e);
+  }
+
+  //generate propensity div page
+  generatePropensityCanvas(pdf){
+
+    htmlToImage.toPng(document.querySelector("#propensityChart"))
+      .then((dataUrl) => {
+
+        if(this.widgetsValue[this.keysOfPdfWidgets.indexOf("affinity")]){
+          pdf.addPage();
+          pdf.setFontSize(20);
+          pdf.text('Product Affinity Matrix', 20, 25);
+
+          pdf.addImage(dataUrl, 'PNG', 20, 40, 180, 80);
+        }
+
+        //create relationship table
+        if(!this.common.isEmpty(this.common.relationshipProds) && this.widgetsValue[this.keysOfPdfWidgets.indexOf("relation")]){
+          pdf.addPage();
+          pdf.text('Relationship Summary', 20, 25);
+          this.addRelationshipTable(pdf);
+        }
+
+        //create overView table
+        pdf.addPage();
+        this.addOverviewTable(pdf);
+
+        //create swot page
+        if(this.widgetsValue[this.keysOfPdfWidgets.indexOf("swot")]){
+          pdf.addPage();
+          this.generateSwotPage(pdf);
+        }
+
+        //generate other pages
+        this.generatePdfPages(pdf);
+
+        //download pdf
+        this.interval = setInterval(() => {
+          if(this.checkWeekly && (this.pdfElementsArr.length == this.pdfElementsUrlArr.length)){
+            clearInterval(this.interval);
+            this.convertImgToDataURLviaCanvas( './assets/images/thanks.png', function( base64_data ) {
+                  // console.log( "=========",base64_data );
+                  pdf.addPage();
+                  pdf.addImage(base64_data, 'PNG', 20, 40, 180, 80);
+                  pdf.save('MYPdf.pdf'); // Generated PDF
+              });
+            this.common.propLoader = false;
+          }
+        }, 1500);
+
+      })
+      .catch(function (error) {
+        console.error('oops, something went wrong!', error);
+      });
+
+      // html2canvas(document.getElementById("propensityChart")).then(canvas => {
+      //
+      //     // Few necessary setting options
+      //     let productAffinityDataURL = canvas.toDataURL('image/png')
+      //     pdf.addPage();
+      //     pdf.setFontSize(20);
+      //     pdf.text('Product Affinity Matrix', 20, 25);
+      //
+      //     pdf.addImage(productAffinityDataURL, 'PNG', 20, 40, 180, 80);
+      //
+      //     //create relationship table
+      //     if(!this.common.isEmpty(this.common.relationshipProds)){
+      //       pdf.addPage();
+      //       pdf.text('Relationship Summary', 20, 25);
+      //       this.addRelationshipTable(pdf);
+      //     }
+      //
+      //     //create overView table
+      //     pdf.addPage();
+      //     this.addOverviewTable(pdf);
+      //
+      //     //generate other pages
+      //     this.generatePdfPages(pdf);
+      //
+      //     //download pdf
+      //     this.interval = setInterval(() => {
+      //       if(this.checkWeekly && (this.pdfElementsArr.length == this.pdfElementsUrlArr.length)){
+      //         clearInterval(this.interval);
+      //         this.convertImgToDataURLviaCanvas( './assets/images/thanks.png', function( base64_data ) {
+      //               // console.log( "=========",base64_data );
+      //               pdf.addPage();
+      //               pdf.addImage(base64_data, 'PNG', 20, 40, 180, 80);
+      //               pdf.save('MYPdf.pdf'); // Generated PDF
+      //           });
+      //         this.common.propLoader = false;
+      //       }
+      //     }, 1500);
+      //
+      // });
+  }
+
+  generatePdfPages(pdf){
+    this.pdfElementsArr.forEach((e) => {
+      let i = 0;
+      this.weeklyY = 30;
+      this.createdWeekly = [];
+      if(e.indexOf('weekly') != -1){
+      this.checkWeekly = false;
+
+      this.common.weeklyMainIntentList.forEach((ele) => {
+        let intr = setInterval(() => {
+          if(this.createdWeekly.length == i){
+            clearInterval(intr);
+            this.firstComponentFunction(this.common.weeklyMainIntentList[i]);
+            if(i == this.common.weeklyMainIntentList.length-1){
+              this.addPdfPages(e, pdf, true);
+              this.checkWeekly = true;
+              console.log("kkkkk");
+            } else {
+               this.addPdfPages(e, pdf, false);
+            }
+            i += 1;
+          }
+        }, 1000);
+      })
+
+      } else {
+
+
+        let intr1 = setInterval(() => {
+            if(this.checkWeekly){
+              console.log("rrrrrrrrrrrrrrrrrrrr", this.ictChartCount, this.chectIctInPdf)
+              clearInterval(intr1);
+              this.addPdfPages(e, pdf, true);
+            }
+          }, 1500);
+
+      }
+    });
+  }
+
+  //generate executive summary page in pdf
+  generateExecutiveSummary(pdf){
+    pdf.addPage();
+    pdf.setFontSize(20);
+    pdf.text('Executive Summary', 20, 25);
+
+    pdf.setFontSize(15);
+    pdf.text('\u2022 Portfolio Penetration-> '+ this.common.portfolioPenetration.join(','), 20, 40);
+
+    pdf.setFontSize(15);
+    pdf.text('\u2022 Total ICT spend of the company is-> $'+this.common.totalIct+' Million', 20, 50);
+
+    // pdf.setFontSize(15);
+    // pdf.text('\u2022 Account showing high interest in->', 20, 60);
+
+    pdf.setFontSize(15);
+    pdf.text('\u2022 Key insights->', 20, 70);
+
+    if(this.common.compKeyInsights.length){
+      let y = 80;
+      this.common.compKeyInsights.forEach((e) => {
+        pdf.setFontSize(12);
+        var splitTitle = pdf.splitTextToSize(e, 160);
+        splitTitle[0] = '\u2022' + ' ' + splitTitle[0];
+        pdf.text(splitTitle, 30, y);
+        y += (7 * splitTitle.length)
+      });
+
+    }
+  }
+
+  //update pdf element array
+  updatePdfArr(){
+    this.pdfElementsArr = [];
+    let cnt = 0;
+    for(let row of this.common.reportForWidgets) {
+        if(this.widgetsValue[cnt]) {
+            if(['geographical_presence_graph', 'weeklyChart'].indexOf(row.key) != -1){
+              this.pdfElementsArr.push(row.key);
+            } else if(row.key == "ictChart1"){
+              this.pdfElementsArr.push(row.key);
+              this.pdfElementsArr.push("ictChart2");
+              this.chectIctInPdf = false;
+              this.ictChartCount = 0;
+            }
+        }
+        cnt ++;
+    }
+  }
+
+  generatePdfReport(popup:IPopup){
+    popup.close();
+    this.relationShipTable = false;
+    this.swotY = 40; //re-initialize swotY value
+
+
+    this.common.propLoader = true;
+    this.common.propGridMsg = "Generating Report...";
+    this.pdfElementsUrlArr = [];
+
+    //remove 'All' from array
+    if(this.common.weeklyMainIntentList.indexOf('All') != '-1'){
+      this.common.weeklyMainIntentList.splice(this.common.weeklyMainIntentList.indexOf('All'), 1);
+    }
+
+    //update pdf element array
+    this.updatePdfArr()
+
+    this.keysOfPdfWidgets = this.common.reportForWidgets.map((e)=>{ return e.key;});
+
+    let pdf = new jspdf(); // A4 size page of PDF
+
+      //working map
+
+      // svg.svgAsPngUri(document.getElementById('propensityChart'), {}, (uri) => {
+      //   console.log('png base 64 encoded', uri);
+      //   pdf.addImage(uri, 'PNG', 20, 40, 180, 80);
+      //  //
+      //      this.common.propLoader = false;
+      //      pdf.save('my.pdf');
+      // });
+
+
+
+    //generate first page
+    html2canvas(document.getElementById("startPage")).then(canvas => {
+      let statPageUrl = canvas.toDataURL('image/png');
+      pdf.addImage(statPageUrl, 'PNG', 20, 40, 180, 80);
+      this.generateExecutiveSummary(pdf);
+      this.generatePropensityCanvas(pdf);
+    });
+
+  }
+
+  //generate swot page for pdf
+  generateSwotPage(pdf){
+    this.setFontSizeForText('swot', pdf);
+    if(!this.common.isEmpty(this.common.pdfSwotData)){
+       // show strength
+       if(!this.common.isEmpty(this.common.pdfSwotData.strengths)){
+          this.generateSwotData('strengths', pdf, this.common.pdfSwotData.strengths);
+       }
+
+       if(!this.common.isEmpty(this.common.pdfSwotData.threats)){
+         this.generateSwotData('threats', pdf, this.common.pdfSwotData.threats);
+       }
+
+      if(!this.common.isEmpty(this.common.pdfSwotData.weaknesses)){
+        this.generateSwotData('weaknesses', pdf, this.common.pdfSwotData.weaknesses);
+      }
+
+       if(!this.common.isEmpty(this.common.pdfSwotData.opportunities)){
+         this.generateSwotData('opportunities', pdf, this.common.pdfSwotData.opportunities);
+       }
+
+    }
+  }
+
+  //generate swot page for pdf
+  generateSwotData(key, pdf, data){
+    let str = "";
+    for(let i=0; i<2; i++){
+      str += '\u2022' + ' ' +  data[i]['Description'];
+
+      if(i == 0){
+        str += '\n\n';
+      }
+    }
+
+    pdf.autoTable({
+          body: [[key[0].toUpperCase() + key.slice(1), str]],
+
+          startY: this.swotY,
+          // Default for all columns
+          styles: {overflow: 'linebreak'},
+
+          tableLineColor: [189, 195, 199],
+
+          tableLineWidth: 0.75,
+
+          // Override the default above for the text column
+          columnStyles: {
+              text: {cellWidth: 'wrap'},
+              0: {
+                    cellWidth: 30,
+                    fillColor: [41, 128, 185],
+                    textColor:[255],
+                    fontStyle: "bold"
+                },
+              1:{
+                cellWidth: 150
+              }
+            }
+        });
+      this.swotY = pdf.lastAutoTable.finalY + 20;
+  }
+
+  //convert img to url
+  convertImgToDataURLviaCanvas(url, callback) {
+  var img = new Image();
+
+  img.crossOrigin = 'Anonymous';
+
+  img.onload = function() {
+    var canvas = <HTMLCanvasElement>document.createElement('CANVAS');
+    var ctx = canvas.getContext('2d');
+    var dataURL;
+    canvas.height = img.height;
+    canvas.width = img.width;
+    ctx.drawImage(img, 0, 0);
+    dataURL = canvas.toDataURL();
+    callback(dataURL);
+    canvas = null;
+  };
+
+  img.src = url;
+}
+
+  //set font size for label in pdf
+  setFontSizeForText(e, pdf){
+    pdf.setFontSize(20);
+    if(e.indexOf('geo') != -1){
+      pdf.text('Geographical Presence', 20, 25);
+    } else if(e == 'swot'){
+      pdf.text('SWOT', 20, 25);
+    } else if(e.indexOf('weekly') != -1  && this.createdWeekly.length == 1){
+      pdf.text('Weekly Intent', 20, 25);
+    } else if(e != "ictChart2" && e.indexOf('weekly') == -1) {
+      pdf.text('ICT Spend Break-up', 20, 25);
+    }
+  }
+
+  //add images in pdf
+  addImagesToPdf(e, pdf, imgUrl){
+    if(e == "weeklyChart"){
+      pdf.addImage(imgUrl, 'PNG', 20, this.weeklyY, 180, 120);
+      this.weeklyY = (this.weeklyY == 30) ? 160 : 30;
+    } else if(e.indexOf('geo') != -1) {
+      pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 80);
+    } else if(["ictChart1", "ictChart2"].indexOf(e) != -1) {
+      if(!this.chectIctInPdf){
+        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 80);
+      } else {
+        pdf.addImage(imgUrl, 'PNG', 20, 40, 180, 80);
+        // pdf.addImage(imgUrl, 'PNG', 20, 120, 180, 80);
+      }
+    }
+  }
+
+  //add remove weekly classes
+  removeCssForWeeklyChart(element){
+    let legendDiv: HTMLElement = document.getElementsByClassName('legendDiv')[0] as HTMLElement;
+    legendDiv.style.display = 'block';
+
+    let weeklyDiv: HTMLElement = document.getElementsByClassName('weeklyChartDiv')[0] as HTMLElement;
+    let topicDiv: HTMLElement = document.getElementsByClassName('topicDiv')[0] as HTMLElement;
+    topicDiv.style.display = "block";
+    // console.log("classssssss", weeklyDiv.classList['value'])
+    weeklyDiv.className = "ten wide computer sixteen wide tablet sixteen wide mobile column weeklyChartDiv";
+
+    let titleDiv: HTMLElement = element.getElementsByClassName('card-header')[1] as HTMLElement;
+    titleDiv.style.display = "block";
+
+    //set dropdown design
+    let dropdownDiv: HTMLElement = element.getElementsByClassName('CustomlabelField')[0] as HTMLElement;
+    dropdownDiv.style.display = "block";
+
+    let dropdownIcon: HTMLElement = element.getElementsByClassName('dropdown icon')[0] as HTMLElement;
+    dropdownIcon.style.display = "block";
+
+    let dropdownText: HTMLElement = element.getElementsByClassName('text')[0] as HTMLElement;
+
+    dropdownText.style.fontSize = "14px";
+    dropdownText.style.fontWeight = "500";
+  }
+
+  //close open widget
+  closeWidget(lastChild, element, firstChild){
+    lastChild.classList.remove('slideshow');
+    lastChild.classList.add('slidehide');
+    element.setAttribute('id', 'custom-padd');
+    lastChild.style.display = 'none';
+    firstChild.classList.remove('thumbnailHide');
+    firstChild.classList.add('thumbnailShow');
+    firstChild.style.display = 'block';
+  }
+
+  //to open widget
+  openWidget(element, firstChild, lastChild){
+    element.setAttribute('id', 'makefull');
+
+    firstChild.classList.remove('thumbnailShow');
+    firstChild.classList.add('thumbnailHide');
+
+    lastChild.style.display = 'block';
+    firstChild.style.display = 'none';
+
+    lastChild.classList.remove('slidehide');
+    lastChild.classList.add('slideshow');
+  }
+
+  //add css to weekly chart to take screeshot for pdf
+  addCssForWeeklyChart(element){
+    let legendDiv: HTMLElement = document.getElementsByClassName('legendDiv')[0] as HTMLElement;
+    legendDiv.style.display = 'none';
+
+    let weeklyDiv: HTMLElement = document.getElementsByClassName('weeklyChartDiv')[0] as HTMLElement;
+    let topicDiv: HTMLElement = document.getElementsByClassName('topicDiv')[0] as HTMLElement;
+    topicDiv.style.display = "none";
+    // console.log("classssssss", weeklyDiv.classList['value'])
+    weeklyDiv.className = "sixteen wide computer sixteen wide tablet sixteen wide mobile column weeklyChartDiv";
+
+    let titleDiv: HTMLElement = element.getElementsByClassName('card-header')[1] as HTMLElement;
+    titleDiv.style.display = "none";
+
+    //set dropdown design
+    let dropdownDiv: HTMLElement = element.getElementsByClassName('CustomlabelField')[0] as HTMLElement;
+    dropdownDiv.style.display = "none";
+
+    let dropdownIcon: HTMLElement = element.getElementsByClassName('dropdown icon')[0] as HTMLElement;
+    dropdownIcon.style.display = "none";
+
+    let dropdownText: HTMLElement = element.getElementsByClassName('text')[0] as HTMLElement;
+    dropdownText.style.fontSize = "20px";
+    dropdownText.style.fontWeight = "600";
+  }
+
+  //add screenshots to pdf
+  addPdfPages(e, pdf, flag){
+    let element: HTMLElement;
+
+    if(['ictChart1', 'ictChart2'].indexOf(e) == -1){
+      element = document.getElementsByClassName(e)[0] as HTMLElement;
+    } else {
+      this.ictChartCount += 1;
+      element = document.getElementsByClassName('ictChart')[0] as HTMLElement;
+    }
+
+
+    let lastChild: HTMLElement = element.children[0].lastChild as HTMLElement;
+    let firstChild: HTMLElement = element.children[0].firstChild as HTMLElement;
+
+    this.openWidget(element, firstChild, lastChild);
+
+    if(e == "weeklyChart"){
+      this.addCssForWeeklyChart(element);
+    }
+
+    setTimeout(() => {
+
+      htmlToImage.toPng(document.getElementById(e))
+      .then((dataUrl) =>{
+
+        if((e == "weeklyChart" && this.weeklyY == 30) || (e.indexOf("ictChart") != -1 && !this.chectIctInPdf) || (e != "weeklyChart")){
+          pdf.addPage();
+        }
+
+        //push in array
+        if(flag){
+          this.pdfElementsUrlArr.push(dataUrl);
+        } else {
+          this.createdWeekly.push(dataUrl);
+        }
+
+        //set font size for labels
+        this.setFontSizeForText(e, pdf);
+
+        //add images to pdf
+        this.addImagesToPdf(e, pdf, dataUrl);
+
+        //add or remove classes for weekly chart
+        if(e == "weeklyChart"){
+          this.removeCssForWeeklyChart(element);
+        }
+
+        //add table for geo
+        if(e.indexOf('geo') != -1){
+          let headerWidthArr = {'Continent Name' : 65, 'Presence': 165};
+          let headers = this.createPdfHeaders(['Continent Name', 'Presence'], headerWidthArr);
+
+          let data = this.createPdfTableData();
+          this.addPdfTable(pdf, headerWidthArr, headers, data);
+        }
+
+        if(e.indexOf("ictChart") != -1 && !this.chectIctInPdf){
+          this.chectIctInPdf = true;
+        }
+
+        // setTimeout(() => {
+        //   this.closeWidget(lastChild, element, firstChild);
+        // }, 2500);
+
+
+      })
+      .catch(function (error) {
+        console.error('oops, something went wrong!', error);
+      });
+    }, 4000);
+
+  }
+
+  //to create overview headers
+  createOverViewData(){
+    let data = [];
+    let keys = Object.keys(this.common.compOverviewData);
+    keys.splice(keys.indexOf('description'), 1);
+    console.log("qqqq1111", keys)
+    keys.forEach((e) => {
+      let obj = {};
+      let newKey = e.replace(/_/g, " ");
+
+      data.push([newKey.charAt(0).toUpperCase() + newKey.slice(1) + " : ", this.common.compOverviewData[e]])
+    })
+
+    return data;
+
+  }
+
+  //create overview table
+  addOverviewTable(pdf){
+
+  pdf.autoTable({
+        // head: [['Name', 'Value']],
+        body: [['Overview', this.common.compOverviewData['description']]],
+        startY: 20,
+        // Default for all columns
+        styles: {overflow: 'linebreak'},
+
+        tableLineColor: [189, 195, 199],
+
+        tableLineWidth: 0.75,
+
+        // Override the default above for the text column
+        columnStyles: {
+            text: {cellWidth: 'wrap'},
+            0: {
+                  cellWidth: 30,
+                  fillColor: [41, 128, 185],
+                  textColor:[255],
+                  fontStyle: "bold"
+              },
+            1:{
+              cellWidth: 150
+            }
+          }
+      });
+
+
+
+  pdf.autoTable({
+        // head: [['Name', 'Value']],
+        body: this.createOverViewData(),
+        startY: 100,
+        // Default for all columns
+        styles: {overflow: 'linebreak'},
+
+        tableLineColor: [189, 195, 199],
+
+        tableLineWidth: 0.75,
+
+        // Override the default above for the text column
+        columnStyles: {
+            text: {cellWidth: 'wrap'},
+            0: {
+                  cellWidth: 80,
+                  fillColor: [41, 128, 185],
+                  textColor:[255],
+                  fontStyle: "bold"
+              },
+            1:{
+              cellWidth: 80
+            }
+          }
+      });
+  }
+
+  //create relationship table
+  addRelationshipTable(pdf){
+    var columns = [
+      {title: "Product", dataKey: "product"},
+      {title: "Opportunity Owner Region", dataKey: "opportunity_owner_region"},
+      {title: "Stage Name", dataKey: "stage_name"},
+      {title: "Opportunity Type", dataKey: "opportunity_type"},
+      {title: "LOB", dataKey: "product_lob"},
+      {title: "MRC(USD Converted)", dataKey: "mrc"}
+    ];
+    var rows = this.common.relationshipProds;
+
+    pdf.autoTable(columns, rows,{
+      startY: 30,
+      // Default for all columns
+      styles: {overflow: 'linebreak'},
+      // Override the default above for the text column
+      columnStyles: {
+          text: {cellWidth: 'wrap'},
+          0: {
+                cellWidth: 30
+            },
+          1:{
+            cellWidth: 30
+          },
+          2:{
+            cellWidth: 30
+          },
+          3:{
+            cellWidth: 30
+          },
+          4:{
+            cellWidth: 30
+          },
+          5:{
+            cellWidth: 30
+          },
+        }
+    });
+
+    this.relationShipTable = true;
+  }
+
+
+
+  createPdfTableData(){
+    let data = [];
+    let keys = Object.keys(this.common.continent_data);
+    keys.splice(keys.indexOf('source_link'), 1);
+    keys.forEach((e) => {
+      let obj = {};
+      obj['Continent Name'] = e;
+      obj['Presence'] = this.common.continent_data[e].map((ele) => ele.name).join();
+
+      data.push([e, this.common.continent_data[e].map((ele) => ele.name).join()])
+    })
+
+    return data;
+  }
+
+  //add table in pdf
+  addPdfTable(pdf, headerWidthArr, headers, data){
+
+    pdf.autoTable({
+          head: [['Continent Name', 'Presence']],
+          body: data,
+          startY: 120,
+          // Default for all columns
+          styles: {overflow: 'linebreak'},
+          // Override the default above for the text column
+          columnStyles: {
+              text: {cellWidth: 'wrap'},
+              0: {
+                    cellWidth: 30
+                },
+              1:{
+                cellWidth: 150
+              }
+            }
+        });
+  }
+
+  createPdfHeaders(keys, widthArr){
+    return keys.map(key => ({
+      'name': key,
+      'prompt': key,
+      'width':widthArr[key],
+      'align':'center',
+      'padding':0
+    }));
   }
 
   //get list of uploaded excel
@@ -840,5 +1526,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
       //   console.log('openEditSettingForm The dialog was closed',result);
       // });
 
+    }
+
+    //generate menu for report generation
+    generatePdfReportPopup(){
+      this.widgetsValue = Object.assign([], this.common.reportForWidgets);
     }
 }

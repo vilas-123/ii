@@ -6,6 +6,7 @@ import { ElementRef } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OnChanges } from '@angular/core';
 import { Input, Output, EventEmitter } from '@angular/core';
+import { EventEmitterService } from '../../../shared/services/event-emitter/event-emitter.service';
 
 @Component({
   selector: 'app-weekly-chart',
@@ -47,10 +48,20 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   datesArr = <any>[];
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
-  constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
+  constructor(private elementRef: ElementRef, private common : CommonServiceService, private eventEmitterService: EventEmitterService) { }
 
   ngOnInit() {
+    if (this.eventEmitterService.subsVar==undefined) {
+      this.eventEmitterService.subsVar = this.eventEmitterService.
+      invokeFirstComponentFunction.subscribe((name:string) => {
+        this.firstFunction(name);
+      });
+    }
+  }
 
+  firstFunction(name){
+    this.selectedOption_Intent = name;
+    this.changedMainValue(name);
   }
 
   ngOnChanges(changes: SimpleChanges){
@@ -100,6 +111,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       list1.push(key);
     }
     this.mainCatList = list1;
+    this.common.weeklyMainIntentList = list1;
+    
     this.selectedOption = this.mainCatList[0];
     if(this.selectedOption == "All"){
 
@@ -247,6 +260,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     }
 
     this.mainCatList = list1;
+    this.common.weeklyMainIntentList = list1;
 
     if (!this.common.isEmpty(data)) {
       for (let i = 0; i < this.mainCatList.length; i++) {
@@ -282,6 +296,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   }
 
   changedMainValue(e) {
+    console.log("ppppppppppppppppppp", e)
       if(e){
           // need to add call here
           // this.createMainList(this.chartData, e)

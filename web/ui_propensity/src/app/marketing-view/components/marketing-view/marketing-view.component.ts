@@ -149,6 +149,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   constructor(private marketingService: MarketingService, public common : CommonServiceService, private opService: OpportunitiesService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
 
   ngOnInit() {
+    this.common.showGenerateReport = false;
     this.starpath = 'assets/images/star-icon.png';
     this.filtericon = 'assets/images/filter-icon.svg';
 

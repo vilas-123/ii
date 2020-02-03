@@ -60,6 +60,7 @@ export class TwitterComponent implements OnInit {
 
 
   ngOnInit() {
+    this.common.showGenerateReport = false;
     this.editChip['primary_theme'] = [];
     this.editChip['secondary_theme'] = [];
     this.editChip['objective'] = [];

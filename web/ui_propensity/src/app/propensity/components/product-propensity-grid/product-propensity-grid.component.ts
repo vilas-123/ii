@@ -518,7 +518,7 @@ export class ProductPropensityGridComponent implements OnInit {
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
               let dataId = msg.account_id;
               if(this.currentId == dataId){
-                this.SwotD = "<h4>SWOT</h4><ul><li>View insights on key company attributes</li><li>Use their Strengths, Weaknesses,Opportunities and Threats to solve a problem for them or present to them with a solution of exploring a new opportunity</li><li>Understand customer pain points and customer strength pillars</li></ul>"
+                this.SwotD = "<h4>SWOT</h4><ul><li>View insights on key company attributes</li><li>Use their Strengths, Weaknesses, Opportunities and Threats to solve a problem for them or present to them with a solution of exploring a new opportunity</li><li>Understand customer pain points and customer strength pillars</li></ul>"
 
                 this.swotData = msg.company_data;
                 this.common.pdfSwotData = msg.company_data;

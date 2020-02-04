@@ -26,9 +26,9 @@
 
     <div class="ui segment" style="opacity: 1;float: left;width: 100%;border-left: none;" [ngClass]="{'first-slide' : (currentSlideNumber == 1 || currentSlideNumber == 7)}">
       <div *ngIf="currentSlideNumber == 1">
-          <p class="welcomeMsg" style="margin-bottom: 0;line-height: 1.3;">Welcome to ASMI,</p>
-          <p class="welcomeMsg" style="text-transform: capitalize">{{userName}},</p><hr>
-          <p style="margin-top: 1em;">ASMI is an auto sourced Market Insight Platform With Information Of 11000+ accounts!</p>
+          <p class="welcomeMsg" style="margin-bottom: 0;line-height: 1.3;">Welcome to ASMI !!</p>
+          <p class="welcomeMsg" style="text-transform: capitalize">{{userName}} </p><hr>
+          <p style="margin-top: 1em;">ASMI is an Auto Sourced Market Insight Platform with Information of 11000+ accounts!</p>
           <p style="font-size: 10px;">Help us understand you better so that ASMI can provide you with just the right insights you need</p>
       </div>
 
@@ -39,7 +39,7 @@
         <!-- <form [formGroup]="helpForm" (submit)='saveSetting($event)' *ngIf="currentSlideNumber > 1"> -->
           <div class="row" [ngStyle]="(currentSlideNumber >1 && currentSlideNumber == 2) ? {'display' : 'block'} : {'display' : 'none'}">
             <div class="row">
-              <p class="question" [innerHTML]="'*1) '+questions[0].question"></p>
+              <p class="question" [innerHTML]="(answers.length) ? '1) '+questions[0].question : '*1) '+questions[0].question"></p>
             </div>
             <div class="row" *ngIf="questions[0].suggestion != ''">
               <mat-form-field class="demo-chip-list">
@@ -136,7 +136,7 @@
 
         <div class="row" [ngStyle]="(currentSlideNumber == 3) ? {'display' : 'block'} : {'display' : 'none'}">
           <div class="row">
-            <p class="question" [innerHTML]="'*2) '+questions[1].question"></p>
+            <p class="question" [innerHTML]="(answers1.length) ? '2) '+questions[1].question : '*2) '+questions[1].question"></p>
           </div>
           <div class="row">
           <mat-form-field class="demo-chip-list">
@@ -173,7 +173,7 @@
 
       <div class="row" [ngStyle]="(currentSlideNumber == 4) ? {'display' : 'block'} : {'display' : 'none'}">
         <div class="row">
-          <p class="question" [innerHTML]="'*3) '+questions[2].question"></p>
+          <p class="question" [innerHTML]="(answers2.length) ? '3) '+questions[2].question : '*3) '+questions[2].question"></p>
         </div>
         <div class="row">
         <mat-form-field class="demo-chip-list">
@@ -208,7 +208,7 @@
 
       <div class="row" [ngStyle]="(currentSlideNumber == 5) ? {'display' : 'block'} : {'display' : 'none'}">
         <div class="row">
-          <p class="question" [innerHTML]="'*4) '+questions[3].question"></p>
+          <p class="question" [innerHTML]="(answers3.length) ? '4) '+questions[3].question : '*4) '+questions[3].question"></p>
         </div>
         <div class="row" *ngIf="questions[3].suggestion != ''">
           <mat-form-field class="demo-chip-list">

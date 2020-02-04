@@ -221,6 +221,7 @@ export class ProductPropensityGridComponent implements OnInit {
     this.common.widgetsLoaded = false;
     this.common.propGridMsg = "Fetching latest data for this account. This may take a minute...";
     this.common.showGenerateReport = true;
+    this.common.showIntro = true;
     console.log("in propensity grid");
 
     this.widgetsArr = ['insight', 'mql', 'affinity', 'relationship', 'itspend', 'weekly', 'vendor', 'marketing', 'news', 'swot', 'geo', 'firm', 'product_content'];

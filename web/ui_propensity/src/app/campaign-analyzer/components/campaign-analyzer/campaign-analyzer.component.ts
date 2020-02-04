@@ -71,6 +71,7 @@ export class CampaignAnalyzerComponent implements OnInit {
 
   ngOnInit() {
     this.common.showGenerateReport = false;
+    this.common.showIntro = false;
     this.starpath = 'assets/images/star-icon.png';
     // this.selectedSectionArr = [{'tactic': false}, {'campaign': false}];
     this.selectedSectionObj['tactic'] = false;

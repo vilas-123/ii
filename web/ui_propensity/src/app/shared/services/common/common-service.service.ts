@@ -42,6 +42,7 @@ export class CommonServiceService {
   weeklyMainIntentList = <any>[];
   relationshipProds = <any>[];
   showGenerateReport = false;
+  showIntro = false;
   compOverviewData = {};
   compKeyInsights = <any>[];
   portfolioPenetration = <any>[];

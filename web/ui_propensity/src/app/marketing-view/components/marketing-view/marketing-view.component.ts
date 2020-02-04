@@ -150,6 +150,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.common.showGenerateReport = false;
+    this.common.showIntro = false;
     this.starpath = 'assets/images/star-icon.png';
     this.filtericon = 'assets/images/filter-icon.svg';
 

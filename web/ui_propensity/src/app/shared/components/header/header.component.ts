@@ -403,6 +403,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   //generate propensity div page
   generatePropensityCanvas(pdf){
+    let plusEle: HTMLElement;
+    plusEle = document.getElementsByClassName('plus square')[0] as HTMLElement;
+    plusEle.style.display = 'none';
 
     htmlToImage.toPng(document.querySelector("#propensityChart"))
       .then((dataUrl) => {
@@ -414,6 +417,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
           pdf.addImage(dataUrl, 'PNG', 20, 40, 180, 80);
         }
+
+        plusEle.style.display = 'block';
 
         //create relationship table
         if(!this.common.isEmpty(this.common.relationshipProds) && this.widgetsValue[this.keysOfPdfWidgets.indexOf("relation")]){
@@ -510,8 +515,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
             this.firstComponentFunction(this.common.weeklyMainIntentList[i]);
             if(i == this.common.weeklyMainIntentList.length-1){
               this.addPdfPages(e, pdf, true);
-              this.checkWeekly = true;
-              console.log("kkkkk");
+              setTimeout(()=>{
+                this.checkWeekly = true;
+              }, 1200);
+
             } else {
                this.addPdfPages(e, pdf, false);
             }

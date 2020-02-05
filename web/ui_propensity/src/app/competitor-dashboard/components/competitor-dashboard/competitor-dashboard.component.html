@@ -15,7 +15,7 @@
         <div class="pull-left" >
             <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
                 <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
-              
+
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
                   [virtualScroll]="true"
                   [multiple]=multiSelectFilter[i]

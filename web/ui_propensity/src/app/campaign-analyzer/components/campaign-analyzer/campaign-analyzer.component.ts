@@ -70,6 +70,8 @@ export class CampaignAnalyzerComponent implements OnInit {
   constructor(public common : CommonServiceService, private marketingService: MarketingService, private router: Router) { }
 
   ngOnInit() {
+    this.common.showGenerateReport = false;
+    this.common.showIntro = false;
     this.starpath = 'assets/images/star-icon.png';
     // this.selectedSectionArr = [{'tactic': false}, {'campaign': false}];
     this.selectedSectionObj['tactic'] = false;

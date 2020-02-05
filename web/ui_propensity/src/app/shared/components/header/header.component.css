@@ -95,6 +95,13 @@ table.account-enriched tbody tr td a:hover{
   cursor: pointer;
 }
 
+.report-button{
+  width: 100px !important;
+  background: #2e4eb9 !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+
 .list-button{
   width: 70px !important;
   cursor: pointer;

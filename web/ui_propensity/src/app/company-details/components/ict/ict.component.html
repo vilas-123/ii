@@ -8,8 +8,8 @@
 
 <div class="ui segment in w-100 pull-left" style="padding:12px !important">
 
-  <div [ngClass]="(showByFunctionChart && showByChannelChart)?'ui two column grid':'ui one column grid'">
-    <div class="column " *ngIf="showByFunctionChart">
+  <div [ngClass]="(showByFunctionChart && showByChannelChart)?'ui two column grid':'ui one column grid'" id="ictChart">
+    <div class="column " *ngIf="showByFunctionChart" id="ictChart1">
     <div class="card-header color-black head-common-padd">
         <span class="color-light-red">Expenditure By Function</span>
     </div>
@@ -30,7 +30,7 @@
                     </div>
     </div>
     </div>
-    <div class="column" *ngIf="showByChannelChart">
+    <div class="column" *ngIf="showByChannelChart" id="ictChart2">
         <div class="card-header color-black head-common-padd">
         <span class="color-light-red">Expenditure By Channel</span>
         </div>

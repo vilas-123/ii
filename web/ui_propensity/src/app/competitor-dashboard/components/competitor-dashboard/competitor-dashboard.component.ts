@@ -102,7 +102,7 @@ export class CompetitorDashboardComponent implements OnInit {
   }
   //get all dashboard data
   getData(){
-    
+
     this.competitorDashboardService.sendRequest({'filters': this.selectedFilters, 'offset': this.offset});
     if(this.getDataSubscription){
       this.getDataSubscription.unsubscribe();
@@ -123,13 +123,13 @@ export class CompetitorDashboardComponent implements OnInit {
           }else{
             this.showTweets = false;
           }
-          if(!this.common.isEmpty(msg.competition_view_data.themes)){ 
+          if(!this.common.isEmpty(msg.competition_view_data.themes)){
             this.themesData = msg.competition_view_data.themes;
             this.showThemes = true;
             if (this.themesData['graph_type'] == 'bubble graph'){
               this.showWordcloudChart = false;
               this.createChart(this.themesData);
-              if (this.themesData['data'].length == 0) 
+              if (this.themesData['data'].length == 0)
                 this.showThemes = false;
               }else{
               this.chartData = [];
@@ -140,7 +140,7 @@ export class CompetitorDashboardComponent implements OnInit {
                 if (result.x != 0 && result.y != 0){
                   if (!this.common.isEmpty(result['tooltip_data']['competitors_sub_theme_count'])){
                     var product_propensity_grid = {};
-                    
+
                     var product = [];
                     product_propensity_grid['box_type'] = 3;
                     product_propensity_grid['engagment_rating'] = result.x;
@@ -152,7 +152,7 @@ export class CompetitorDashboardComponent implements OnInit {
                       wordData['text'] = productName;
                       wordData['size'] = result['tooltip_data']['sub_themes'][key];
                       wordData['custIndex'] = '0';
-                      var tooltipStr = ""; 
+                      var tooltipStr = "";
                       for (let i in result['tooltip_data']['competitors_sub_theme_count'][key]){
                           tooltipStr += i+" : "+result['tooltip_data']['competitors_sub_theme_count'][key][i]+', ';
                       }
@@ -216,7 +216,7 @@ export class CompetitorDashboardComponent implements OnInit {
             this.maxValue = msg.competition_view_data.date_range.indexOf(maxDate);
           }
           else{
-            this.maxValue = msg.competition_view_data.date_range.length - 1;   
+            this.maxValue = msg.competition_view_data.date_range.length - 1;
           }
           var min = msg.competition_view_data.date_range[0];
           var max = msg.competition_view_data.date_range[msg.competition_view_data.date_range.length - 1];
@@ -270,7 +270,7 @@ export class CompetitorDashboardComponent implements OnInit {
       }
     );
   }
-  
+
   //create filters
   createFilters(data){
     let filters = [];
@@ -289,12 +289,12 @@ export class CompetitorDashboardComponent implements OnInit {
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
     }
   }
-  
+
   //create analysis chart data
   createAnalysisChartData(data){
     for(let key in data){
       if(data[key]['tooltip_data']){
-        this.analyticsToolTipData[key] = data[key]['tooltip_data'][0];    
+        this.analyticsToolTipData[key] = data[key]['tooltip_data'][0];
       }
       else{
         this.analyticsToolTipData[key] = [];
@@ -352,7 +352,7 @@ export class CompetitorDashboardComponent implements OnInit {
   createWordCloud(words){
     var competitorWordCloud = document.getElementById('competitor-word-cloud');
     var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
-    
+
     competitorWordCloud.innerHTML = "";
     d3Cloud().size([600, 300])
       .words(words)
@@ -367,9 +367,9 @@ export class CompetitorDashboardComponent implements OnInit {
 
     if (words.length > 0){
       var index = words[0].custIndex;
-      var tooltipDiv = d3.select("body").append("div") 
+      var tooltipDiv = d3.select("body").append("div")
                 .attr("class", "wordcloud-tooltip");
-      
+
       d3.select("#competitor-word-cloud").append("svg")
           .attr("width", 600)
           .attr("height", 300)
@@ -378,13 +378,13 @@ export class CompetitorDashboardComponent implements OnInit {
         .selectAll("text")
           .data(words)
         .enter().append("text")
-          .style("font-size", function(d) { 
+          .style("font-size", function(d) {
             return d.size + "px"; }
           )
           .style("font-family", "Impact")
-          .style("fill", function(d, i) { 
+          .style("fill", function(d, i) {
             var color = ['#1f77b4','#aec7e8','#ff7f0e','#ffbb78'];
-            return d['color']; 
+            return d['color'];
           })
           .attr("text-anchor", "middle")
           .attr("transform", function(d) {
@@ -392,11 +392,11 @@ export class CompetitorDashboardComponent implements OnInit {
           })
           .text(function(d) { return d['text']; })
           .on("mouseover", function(d){
-            tooltipDiv.transition()    
-                .duration(200)    
-                .style("opacity", .9);    
-            tooltipDiv.html(d['text']+': '+d['tooltip'])  
-                .style("left", (d3.event.pageX) + "px")   
+            tooltipDiv.transition()
+                .duration(200)
+                .style("opacity", .9);
+            tooltipDiv.html(d['text']+': '+d['tooltip'])
+                .style("left", (d3.event.pageX) + "px")
                 .style("top", (d3.event.pageY - 28) + "px");
           // return d.text;
         })
@@ -411,9 +411,9 @@ export class CompetitorDashboardComponent implements OnInit {
     if (this.bubbleChart) {
       this.bubbleChart.destroy();
     }
-    
+
     if (!this.common.isEmpty(themesData['data'])){
-      
+
       var themeData = themesData.data;
       var bubbleData = []
       var xLabels = themesData.x_label;
@@ -423,7 +423,7 @@ export class CompetitorDashboardComponent implements OnInit {
       var xMax = xLabels.length - 1;
       var yMax = yLabels.length - 1;
       var myThis = this;
-      
+
       var lob_count = [];
       var isXLast = false;
       var isYLast = false;
@@ -432,7 +432,7 @@ export class CompetitorDashboardComponent implements OnInit {
         var final = {};
         var coordinates = {};
         var color = {};
-        
+
         if (result.x == xMax){
           isXLast = true;
         }
@@ -440,7 +440,7 @@ export class CompetitorDashboardComponent implements OnInit {
           isYLast = true;
         }
         coordinates['x'] = result.x;
-        coordinates['y'] = result.y 
+        coordinates['y'] = result.y
         coordinates['r'] =  result.r;
         final = {data:[coordinates],backgroundColor:result.color}
         bubbleData.push(final);
@@ -449,7 +449,7 @@ export class CompetitorDashboardComponent implements OnInit {
         var coordinates = {}
         var final = {}
         coordinates['x'] = xMax;
-        coordinates['y'] = yMax; 
+        coordinates['y'] = yMax;
         coordinates['r'] =  '0';
         final = {data:[coordinates]}
         bubbleData.push(final);
@@ -458,12 +458,12 @@ export class CompetitorDashboardComponent implements OnInit {
         var coordinates = {}
         var final = {}
         coordinates['x'] = xMax;
-        coordinates['y'] = yMax; 
+        coordinates['y'] = yMax;
         coordinates['r'] =  '0';
         final = {data:[coordinates]}
         bubbleData.push(final);
       }
-      
+
       const e2 = <HTMLCanvasElement> document.getElementById('first_chart');
       var ctx = e2.getContext('2d');
 
@@ -516,16 +516,16 @@ export class CompetitorDashboardComponent implements OnInit {
               var left = element[0]._model.x;
               var top = element[0]._model.y;
               var myId = document.getElementById('bubble-chart-div');
-              
+
               tooltipEl = document.createElement('div');
               tooltipEl.id = 'chartjs-tooltip';
               tooltipEl.style = 'background-color: #393A3B;color:#fff; padding: 10px;';
               tooltipEl.innerHTML = '<div class="themes-bubble-tooltip"></div>';
               myId.appendChild(tooltipEl);
-              
+
               var innerHtml = '';
               var tweetsDiv = document.createElement('div');
-              
+
               tooltipEl.appendChild(tweetsDiv);
               var tweetsTitle = document.createElement('div');
               tweetsTitle.className = "tweets-title";
@@ -542,7 +542,7 @@ export class CompetitorDashboardComponent implements OnInit {
               closeDiv.style.right = "-5px";
               closeDiv.style.cursor = "pointer";
               closeDiv.innerHTML = "<img src='assets/images/de-select.png'>";
-              
+
               myThis.renderer.listen(closeDiv, 'click', (event) => {
                 myThis.closeBubbleTooltip();
               })
@@ -565,7 +565,7 @@ export class CompetitorDashboardComponent implements OnInit {
               lobItems.map(item=>{
                 var lobData = document.createElement('span');
                 var myItem = item;
-                  
+
                 lobData.innerHTML = '<a href="javascript:void(0);" style="color:#fff">'+item+'</a>';
                 lobData.style.cursor = "pointer";
                 lobData.style.padding = '1px 6px';
@@ -590,19 +590,19 @@ export class CompetitorDashboardComponent implements OnInit {
               subThemesTitle.style.fontWeight = '600';
               subThemesTitle.style.marginBottom = '0px';
               tweetsSubsectionSub.appendChild(subThemesTitle);
-              
+
               subThemesItems.map(item => {
-                var subThemeData = document.createElement('span'); 
+                var subThemeData = document.createElement('span');
                 subThemeData.innerHTML = item;
                 subThemeData.style.marginRight = '10px';
                 tweetsSubsectionSub.appendChild(subThemeData);
               });
-              
+
               var tableRoot = tooltipEl.querySelector('.themes-bubble-tooltip');
               tableRoot.innerHTML = innerHtml;
 
               tooltipEl.style.fontFamily = "Helvetica Neue, Helvetica, Arial, sans-serif";
-              tooltipEl.style.fontSize = '12px';  
+              tooltipEl.style.fontSize = '12px';
               tooltipEl.style.position = 'absolute';
               left = left - 100;
               tooltipEl.style.left = left +'px';
@@ -655,7 +655,7 @@ export class CompetitorDashboardComponent implements OnInit {
       this.bubbleChart = bubbleObject;
     }
   }
-  
+
   //for twitter analysis chart
   createAnlysisChart(){
     let divId = 'analysis_chart';
@@ -735,7 +735,7 @@ export class CompetitorDashboardComponent implements OnInit {
                   tooltipEl.style.opacity = 0;
                   return;
               }
-              if (tooltipData[label].length != 0){  
+              if (tooltipData[label].length != 0){
                 var innerHtml = '';
                 for (let i in tooltipData[label]){
                   innerHtml += '<p>'+i+ ' - '+tooltipData[label][i]+'%</p>';
@@ -767,7 +767,7 @@ export class CompetitorDashboardComponent implements OnInit {
         if (chartElement.length == 0){
           var tooltipEl = document.getElementById('analytics-tooltip');
           if (tooltipEl)
-            tooltipEl.remove(); 
+            tooltipEl.remove();
           }
         },
         animation: {
@@ -808,10 +808,10 @@ export class CompetitorDashboardComponent implements OnInit {
       }
     }
   }
-  
+
   //when filter value changed
   changedMainValue(value, filterValue) {
-    
+
     this.showLoader = true;
     this.offset = 0;
     this.isScroll = false;
@@ -863,11 +863,11 @@ export class CompetitorDashboardComponent implements OnInit {
     this.showDateRangeSubmitBtn = false;
     this.getData();
   }
-  
+
   onUserChange(){
     this.showDateRangeSubmitBtn = true;
   }
-  
+
   applyDateRangeFilter(){
     var minDate = this.quarterRange[this.minValue];
     var maxDate = this.quarterRange[this.maxValue];
@@ -875,7 +875,7 @@ export class CompetitorDashboardComponent implements OnInit {
     this.showDateRangeSubmitBtn = false;
     this.getData();
   }
-  
+
   showWordCloud(e){
     var lobData = e.srcElement.innerText;
     if (lobData){
@@ -889,7 +889,7 @@ export class CompetitorDashboardComponent implements OnInit {
       this.getData();
     }
   }
-  
+
   closeBubbleTooltip(){
     var tooltip = document.getElementById('chartjs-tooltip');
     tooltip.remove();

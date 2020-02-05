@@ -26,6 +26,8 @@ class CompetitionViewDashboard():
     def __init__(self):
         with open("propensity/competition_view/twitter_handles.json","r") as rf:
             self.twitter_handles = json.load(rf)
+        with open("propensity/competition_view/blacklisted_words.json","r") as rf1:
+            self.blacklisted_words = json.load(rf1)
         client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = client["tata_sfdc_data"]
         self.stop_words = list(set(STOPWORDS))
@@ -196,7 +198,7 @@ class CompetitionViewDashboard():
                 clean_data = re.sub('[^A-Za-z ]+', '', clean_unicode)
                 clean_words = clean_data.split(" ")
                 ## Lemmatize the words and reduce them to their root form
-                stemmed_words= [lemmatizer.lemmatize(each_token.lower()) for each_token in clean_words if each_token.lower() not in self.stop_words and len(each_token) > 2]
+                stemmed_words= [lemmatizer.lemmatize(each_token.lower()) for each_token in clean_words if each_token.lower() not in self.stop_words and len(each_token) > 2 and  each_token.lower() not in self.blacklisted_words]
                 tagged_words = nltk.pos_tag(stemmed_words)
                 tags_to_ignore = ["PRP","PRP$","RB","RBR","RBS","WRB","VB","VBD","VBG","VBN","VBP","VBZ","WP","WP$","JJ"]
                 final_words = [each_word[0] for each_word in tagged_words if each_word[1] not in tags_to_ignore]
@@ -316,8 +318,8 @@ class CompetitionViewDashboard():
                 temp_data["tooltip_data"] = {}
 
                 if wordcloud_graph:
-                    # s_theme_counts = graph_values["sub_themes"].values()
-                    temp_data["tooltip_data"]["sub_themes"] = {s_theme: s_tvalue*10 for s_theme,s_tvalue in graph_values["sub_themes"].items()}
+                    s_theme_counts = graph_values["sub_themes"].values()
+                    temp_data["tooltip_data"]["sub_themes"] = {s_theme: s_tvalue*10 if s_tvalue <=2 or min(s_theme_counts) == max(s_theme_counts) else self.re_range(s_tvalue,min(s_theme_counts),max(s_theme_counts),10,20) for s_theme,s_tvalue in graph_values["sub_themes"].items()}
                     temp_data["tooltip_data"]["competitors_sub_theme_count"] = self.get_competitors_count(themes_competitor_data, graph_key)
                 else:
                     temp_data["tooltip_data"]["sub_themes"] = OrderedDict(sorted(graph_values["sub_themes"].items(),key= lambda kv:kv[1],reverse=True)[:4]) if len(graph_values["sub_themes"]) > 4 else graph_values["sub_themes"]

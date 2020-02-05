@@ -29,11 +29,27 @@ export class CommonServiceService {
   headerStyle = false;
   showHelpTour = false;
   enableTour = false;
-  questions: any[];
+  questions = <any>[];
   hidden :boolean = true;
   hideHelpButtonFlag = true;
   setNextIntro = true;
   dataStepCount = <any>4;
+
+  //variables for report generation
+  continent_data: any;
+  propLoader = false;
+  propGridMsg = "Fetching latest data for this account. This may take a minute...";
+  weeklyMainIntentList = <any>[];
+  relationshipProds = <any>[];
+  showGenerateReport = false;
+  showIntro = false;
+  compOverviewData = {};
+  compKeyInsights = <any>[];
+  portfolioPenetration = <any>[];
+  totalIct: any;
+  pdfSwotData: any;
+  reportForWidgets = <any>[];
+
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";

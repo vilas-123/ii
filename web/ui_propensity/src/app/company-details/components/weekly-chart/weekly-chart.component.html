@@ -1,5 +1,5 @@
 
-<div style="padding:1em 1em">
+<div style="padding:1em 1em" id="weeklyChart">
 
   <div class="ui doubling stackable grid">
 
@@ -15,8 +15,7 @@
     <div class="w-100" id="custom-padd" style="margin-top:10px">
       <div class="chart-select pull-left relative">
         <div class="W-100 CustomlabelField">Intent Category</div>
-        <sui-select style="padding-left: 2px !important;" class="selection ui
-          primary button chart-btn m-0"
+        <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0"
           (selectedOptionChange)="changedMainValue($event)"
           [(ngModel)]="selectedOption_Intent"
           [options]="mainCatList"
@@ -45,8 +44,7 @@
       </div>
     </div>
 
-    <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile
-      column" id="custom-padd">
+    <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column topicDiv" id="custom-padd">
       <div class="ui segment h-100 box-shadow-0 in">
         <div class="w-100 Topics-head">Topics</div>
         <button class="button-list"
@@ -58,16 +56,14 @@
       </div>
     </div>
 
-    <div class="ten wide computer sixteen wide tablet sixteen wide mobile
-      column" id="custom-padd">
+    <div class="ten wide computer sixteen wide tablet sixteen wide mobile column weeklyChartDiv" id="custom-padd">
       <div class="ui segment h-100 box-shadow-0 in">
         <div class="h-100 w-100" >
           <canvas id="first_chart" ></canvas>
         </div>
       </div>
     </div>
-    <div class="six wide computer sixteen wide tablet sixteen wide mobile
-      column" id="custom-padd">
+    <div class="six wide computer sixteen wide tablet sixteen wide mobile column legendDiv" id="custom-padd">
       <div class="ui segment h-100 box-shadow-0 in legenddis">
         <ol class="h-100 w-100 m-0 ui list legenddislist-ht">
           <li

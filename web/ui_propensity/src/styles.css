@@ -5087,3 +5087,14 @@ modal .modal-background {
 .disable-dropdown .ng-dropdown-panel{
   display: none;
 }
+/*The Done button should be on the right-hand side for the last widget popup.*/
+.introjs-tooltipbuttons {
+  display: flex;
+  flex-flow: row-reverse;
+}
+.introjs-donebutton {
+  margin-right: 0;
+}
+.introjs-prevbutton {
+  margin-right: 5px;
+}

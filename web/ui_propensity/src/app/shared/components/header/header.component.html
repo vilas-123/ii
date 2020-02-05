@@ -259,6 +259,8 @@
                  >
                  <img [src]="sampleImg" >
             </a> -->
+            <!-- <a style="cursor:pointer;" *ngIf="common.widgetsLoaded && common.showGenerateReport" suiPopup #popup="suiPopup" [popupTemplate]="reportTemplate" popupTrigger="manual" popupPlacement="bottom right" (click)="generatePdfReportPopup()">Generate Report</a> -->
+
             <!-- ADDED BY SUNITA 2-1-2020 START -->
             <a class="relative" style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px; cursor: pointer; height: 42px;" (click)="openSettingPopup(popup)" suiPopup #popup="suiPopup" [popupTemplate]="settingTemplate" popupTrigger="manual" popupPlacement="bottom right" >
                  <img [src]="settingIconImg" width="32" height="32">
@@ -268,13 +270,60 @@
               <div class="content">
                 <div class="item">
                   <div style="margin:10px; width: 150px;">
-                    <p (click)="popup.close()"><a (click)="openHelpTour($event)" style="cursor:pointer;" class="ui">ASMI Intro Guide</a></p>
+                    <p (click)="popup.close()"><a (click)="openHelpTour($event)" style="cursor:pointer;" class="ui" *ngIf="common.showIntro">ASMI Intro Guide</a></p>
                     <p (click)="popup.close()"><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">Account Preferences</a></p>
+                    <!-- <p *ngIf="common.widgetsLoaded && common.showGenerateReport">
+                      <a (click)="generatePdfReport($event)" style="cursor:pointer;" class="ui">Generate Report</a>
+                    </p> -->
+                    <ng-template let-popup #reportTemplate>
+                      <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+                      <div class="ui segment h-100 full-bg in w-100" style="width: 730px;margin-top: 30px;padding: 0px !important;border: none;">
+
+                      <div class="w-100 pull-left" *ngIf="common.reportForWidgets">
+                          <div class="mailerHead w-100 pull-left">Select Widgets</div>
+                          <div class="w-100 pull-left" style="padding:20px 0;">
+                            <div class="custom-widgt" *ngFor="let row of common.reportForWidgets; let i = index;" [ngClass]="{active: widgetsValue[i]}">
+                              <sui-checkbox [(ngModel)]="widgetsValue[i]" [ngModelOptions]="{standalone: true}">
+                                <p class="checkboxinnertext">{{row.value}}</p>
+                              </sui-checkbox>
+                            </div>
+                            <div class="ui button headCustomBtn pull-right back-button report-button" (click)="generatePdfReport(popup)">Submit</div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+
+                    <p *ngIf="common.widgetsLoaded && common.showGenerateReport">
+                      <a suiPopup (click)="generatePdfReportPopup()" [popupTemplate]="reportTemplate" popupTrigger="outsideClick" style="cursor:pointer;" class="ui" popupPlacement="bottom right">Generate Report</a>
+                    </p>
                   </div>
                 </div>
               </div>
             </ng-template>
             <!-- ADDED BY SUNITA 2-1-2020 END -->
+
+            <ng-template let-popup #aaa>
+              <div>
+                <p>HHHHHHHHHHHHHHHHHHHHHHHHhh</p>
+              </div>
+
+              <!-- <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+
+              <div class="ui segment h-100 full-bg in w-100" style="width: 730px;margin-top: 30px;padding: 0px !important;border: none;">
+
+              <div class="w-100 pull-left" *ngIf="reportWidgetsArr">
+                  <div class="mailerHead w-100 pull-left">Select Widgets</div>
+                  <div class="w-100 pull-left" style="padding:20px 0;">
+                    <div class="custom-widgt" *ngFor="let row of reportWidgetsArr; let i = index;" [ngClass]="{active: widgetsValue[i]}">
+                      <sui-checkbox [(ngModel)]="widgetsValue[i]" [ngModelOptions]="{standalone: true}">
+                        <p class="checkboxinnertext">{{row}}</p>
+                      </sui-checkbox>
+                    </div>
+
+                  </div>
+                </div>
+              </div> -->
+            </ng-template>
 
               <!-- <a [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="outsideClick" popupPlacement="bottom right" *ngIf="userType === 'analyst'">
                 Account Enrichment

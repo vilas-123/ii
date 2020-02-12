@@ -403,6 +403,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   //generate propensity div page
   generatePropensityCanvas(pdf){
+    var opService = this.opService;
     let plusEle: HTMLElement;
     plusEle = document.getElementsByClassName('plus square')[0] as HTMLElement;
     plusEle.style.display = 'none';
@@ -448,7 +449,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   // console.log( "=========",base64_data );
                   pdf.addPage();
                   pdf.addImage(base64_data, 'PNG', 20, 40, 180, 80);
-                  pdf.save('MYPdf.pdf'); // Generated PDF
+                  pdf.save('asmi_report.pdf'); // Generated PDF
+                  var asmiData = {
+                    'asmi_generated_report_data': base64_data
+                  };
+                  opService.sendGneratedPdfData(asmiData);
               });
             this.common.propLoader = false;
           }

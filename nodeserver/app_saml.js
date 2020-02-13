@@ -2186,7 +2186,24 @@ socket.on("connected", function(data) {
        });
  });
    
- 
+ //Asmi Generated Report
+   socket.on('asmi_generated_report_data', function(data){
+   //console.log("asmi_generated_report_data node --------------");
+   data['socket_id'] = socket.id;
+   data['user_id'] = socket.request.session.user_id;
+   data['email_id'] = socket.request.session.email;
+   data['username'] = socket.request.session.username;
+   var date = new Date();
+   var input_timestamp = date.getTime()
+   data["timestamp"] = input_timestamp.toString();
+   dataToSend = JSON.stringify(data);
+   //console.log("asmi_generated_report_data node --------------",dataToSend);
+   var job = gearman_client.submitJob("asmi_generated_report_data", dataToSend, background = true);
+       job.on("error", function(error){
+          console.log(error.message);
+       });
+ });
+
 
   // asmi v2 event end
   //check login

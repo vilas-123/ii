@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Renderer2, ViewChild, ElementRef, OnDestroy, AfterViewInit, AfterContentChecked } from '@angular/core';
 import { Chart } from 'chart.js';
 import { CompetitorDashboardService } from '../../services/competitor-dashboard.service';
 import { Subscription } from 'rxjs';
@@ -8,13 +8,16 @@ import { Options, LabelType } from 'ng5-slider';
 import { ChartsModule } from 'ng2-charts';
 import * as d3 from 'd3';
 import * as d3Cloud from "d3-cloud";
+import 'chartjs-plugin-labels';
+import * as moment from 'moment';
+
 
 @Component({
   selector: 'app-competitor-dashboard',
   templateUrl: './competitor-dashboard.component.html',
   styleUrls: ['./competitor-dashboard.component.css']
 })
-export class CompetitorDashboardComponent implements OnInit {
+export class CompetitorDashboardComponent implements OnInit, OnDestroy {
 
   lineChart: Chart;
   analysisChart: Chart;
@@ -23,6 +26,8 @@ export class CompetitorDashboardComponent implements OnInit {
   activeMenuArr = [true, false, false, false, false];
   getDataSubscription : Subscription;
   getTwitterDataSubscription: Subscription;
+  getThemesDataSubscription: Subscription;
+  getTwitterAnalysisDataSubscription: Subscription;
   showLoader = true;
   showThemes: boolean = true;
   showTwitterAnalysis: boolean = true;
@@ -69,6 +74,59 @@ export class CompetitorDashboardComponent implements OnInit {
   }
   isScroll:boolean =  true;
   stopScroll: boolean;
+  
+  themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Testimony"];
+  themeObjectiveToggleOptions: Array<String> = ["Awareness", "Consideration", "Decision"];
+  selectedValueThemeCategory:any;
+  selectedValueThemeObjective : String[];
+  themeChartContent;
+  lobItemTheme1:any = {};  lobItemTheme2:any = {};  lobItemTheme3:any = {};
+  themeGraphCaption1:any; themeGraphCaption2:any; themeGraphCaption3:any;
+  themeExpandCollapse:boolean;
+  
+  themesSubFilter = {};
+  multipleThemeCategory:boolean = true;
+  moduleRequest:any = 'all';
+  showThemesLoader:boolean =  true;
+  showTwitterAnalysisLoader:boolean =  true;
+  setExpand:boolean =  true;
+  
+  doughnutChartLabels1:string[] = [];
+  doughnutChartData1:number[] = [];
+  doughnutChartLabels2:string[] = [];
+  doughnutChartData2:number[] = [];
+  doughnutChartLabels3:string[] = [];
+  doughnutChartData3:number[] = [];
+  doughnutChartType:string = 'doughnut';
+  doughnutChartOptions: any = {
+    responsive: true,
+    plugins: {
+      labels: [{
+        render: function (args) {
+          // return  args.value+'%';
+          return  args.value;
+        },
+        fontSize: 8,
+        fontColor: '#333',
+        fontStyle: 'normal',
+        fontFamily: 'regular-font',
+        // arc: true,
+        showActualPercentages: false
+      },{
+        render: 'label',
+        fontColor: '#000',
+        position: 'outside'
+      }]
+    },
+    cutoutPercentage:70
+  };
+  doughnutChartLegend: boolean = false;
+  showdoChart1: boolean = false;
+  showdoChart2: boolean = false;
+  showdoChart3: boolean = false;
+  TAExpandCollapse: boolean = false;
+  twitterAnalysisChart:any;
+
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2) { }
 
   ngOnInit() {
@@ -102,8 +160,15 @@ export class CompetitorDashboardComponent implements OnInit {
   }
   //get all dashboard data
   getData(){
-
-    this.competitorDashboardService.sendRequest({'filters': this.selectedFilters, 'offset': this.offset});
+    this.moduleRequest = 'all';
+    var filterData = {
+      'filters': this.selectedFilters, 
+      'offset': this.offset, 
+      'module_request':this.moduleRequest, 
+    //  'expand' : this.themeExpandCollapse,
+      'themes_sub_filter':this.themesSubFilter
+    };
+    this.competitorDashboardService.sendRequest(filterData);
     if(this.getDataSubscription){
       this.getDataSubscription.unsubscribe();
     }
@@ -123,58 +188,98 @@ export class CompetitorDashboardComponent implements OnInit {
           }else{
             this.showTweets = false;
           }
+          /* GET theme Data */
           if(!this.common.isEmpty(msg.competition_view_data.themes)){
-            this.themesData = msg.competition_view_data.themes;
-            this.showThemes = true;
-            if (this.themesData['graph_type'] == 'bubble graph'){
+            /* START */
+            var themes = msg.competition_view_data.themes;
+            this.themeChartContent = JSON.parse(JSON.stringify(themes.data));
+            this.showThemesLoader = false;
+            if(themes.data.length == 0){
+              this.showThemes = false;
+            }else{              
+              this.showThemes = true;
+              this.themeExpandCollapse = themes.expand;
+              
+              setTimeout(() => {
+                if(this.themeExpandCollapse) {
+                  this.multipleThemeCategory = false;
+                  setTimeout(() => {
+                  this.selectedValueThemeCategory = themes.themes_sub_filter.themes[0];
+                  this.selectedValueThemeObjective = themes.themes_sub_filter.objectives;
+                  }, 200);
+                } else {
+                  this.multipleThemeCategory = true;
+                  setTimeout(() => {
+                    this.selectedValueThemeCategory = themes.themes_sub_filter.themes;
+                    this.selectedValueThemeObjective = themes.themes_sub_filter.objectives;
+                  }, 200);
+                }
+                for (let i = 0; i < themes.data.length; i++) { 
+                  let cnt = i+1;
+                  if(!this.common.isEmpty(themes.data[i].lob)){
+                    this['lobItemTheme' + cnt] = themes.data[i].lob;
+                  }else{
+                    this['lobItemTheme' + cnt] = {};
+                  }
+                  this['themeGraphCaption'+cnt] = themes.data[i].objectives;
+                  var idName:string = 'theme-word-cloud'+ cnt;
+                  this.createWordCloudTheme(this.themeChartContent[i].wordcloud_data,idName);
+                }
+              }, 100);
+            }
+
+            /* END */
+
+            /* if (this.themesData['graph_type'] == 'bubble graph'){
               this.showWordcloudChart = false;
               this.createChart(this.themesData);
               if (this.themesData['data'].length == 0)
                 this.showThemes = false;
-              }else{
-              this.chartData = [];
-              this.matrixXLabels = this.themesData['x_label'];
-              this.matrixYLabels = this.themesData['y_label'];;
-              if (this.themesData['data'].length > 0){
-                this.themesData['data'].map(result=>{
-                if (result.x != 0 && result.y != 0){
-                  if (!this.common.isEmpty(result['tooltip_data']['competitors_sub_theme_count'])){
-                    var product_propensity_grid = {};
+            }else{
+                this.chartData = [];
+                this.matrixXLabels = this.themesData['x_label'];
+                this.matrixYLabels = this.themesData['y_label'];;
+                if (this.themesData['data'].length > 0){
+                  this.themesData['data'].map(result=>{
+                    if (result.x != 0 && result.y != 0){
+                      if (!this.common.isEmpty(result['tooltip_data']['competitors_sub_theme_count'])){
+                        var product_propensity_grid = {};
 
-                    var product = [];
-                    product_propensity_grid['box_type'] = 3;
-                    product_propensity_grid['engagment_rating'] = result.x;
-                    product_propensity_grid['icp_rating'] = result.y;
-                    var productName = "";
-                    for (let key in result['tooltip_data']['competitors_sub_theme_count']){
-                      var wordData = {};
-                      productName = key;
-                      wordData['text'] = productName;
-                      wordData['size'] = result['tooltip_data']['sub_themes'][key];
-                      wordData['custIndex'] = '0';
-                      var tooltipStr = "";
-                      for (let i in result['tooltip_data']['competitors_sub_theme_count'][key]){
-                          tooltipStr += i+" : "+result['tooltip_data']['competitors_sub_theme_count'][key][i]+', ';
+                        var product = [];
+                        product_propensity_grid['box_type'] = 3;
+                        product_propensity_grid['engagment_rating'] = result.x;
+                        product_propensity_grid['icp_rating'] = result.y;
+                        var productName = "";
+                        for (let key in result['tooltip_data']['competitors_sub_theme_count']){
+                          var wordData = {};
+                          productName = key;
+                          wordData['text'] = productName;
+                          wordData['size'] = result['tooltip_data']['sub_themes'][key];
+                          wordData['custIndex'] = '0';
+                          var tooltipStr = "";
+                          for (let i in result['tooltip_data']['competitors_sub_theme_count'][key]){
+                              tooltipStr += i+" : "+result['tooltip_data']['competitors_sub_theme_count'][key][i]+', ';
+                          }
+                          tooltipStr = tooltipStr.slice(0, -2);
+                          wordData['tooltip_data'] = tooltipStr;
+                          product.push(wordData);
+                          product_propensity_grid['product'] = product;
+                        }
+                        if (productName != "")
+                          this.chartData[productName] = product_propensity_grid;
+                        this.chartData['flag'] = "propensity_grid";
                       }
-                      tooltipStr = tooltipStr.slice(0, -2);
-                      wordData['tooltip_data'] = tooltipStr;
-                      product.push(wordData);
-                      product_propensity_grid['product'] = product;
                     }
-                    if (productName != "")
-                      this.chartData[productName] = product_propensity_grid;
-                    this.chartData['flag'] = "propensity_grid";
-                  }
+                  })
+                } else {
+                  console.log("Working in not found");
+                  this.showThemes = false;
                 }
-              })
-            }
-            else{
-              console.log("Working in not found");
-              this.showThemes = false;
-            }
-            this.showWordcloudChart = true;
+                this.showWordcloudChart = true;
+            } */
+          }else{
+            this.showThemes = false;
           }
-        }
         //get total number of tweets
         if(msg.competition_view_data.hasOwnProperty('total_tweets')){
           this.totalCount = msg.competition_view_data.total_tweets;
@@ -184,8 +289,7 @@ export class CompetitorDashboardComponent implements OnInit {
           this.showWordCloudD3 = true;
           this.wordCloudImg = msg.competition_view_data.wordcloud;
           this.createWordCloud(this.wordCloudImg);
-        }
-        else{
+        } else {
           this.wordCloudImg = [];
           this.createWordCloud(this.wordCloudImg);
           this.showWordCloudD3 = false;
@@ -193,12 +297,21 @@ export class CompetitorDashboardComponent implements OnInit {
         //get analysis chart data
         if(!this.common.isEmpty(msg.competition_view_data.twitter_analysis)){
           this.showTwitterAnalysis = true;
-          this.analysisChartLabels = [];
+          this.showTwitterAnalysisLoader = false;
+          let tweetAnalysisData = msg.competition_view_data.twitter_analysis.twitter_analysis_chart_data;
+          this.twitterAnalysisDataInit(tweetAnalysisData);
+          let retweetData = msg.competition_view_data.twitter_analysis.twitter_analysis_retweets_graph;
+          let hashtagsData = msg.competition_view_data.twitter_analysis.twitter_analysis_hashtags_graph;
+          let mentionsData = msg.competition_view_data.twitter_analysis.twitter_analysis_mentions_graph;
+          this.dountChartDataInit(retweetData,'retweets');
+          this.dountChartDataInit(hashtagsData,'hashtags');
+          this.dountChartDataInit(mentionsData,'mentions');
+          /* this.analysisChartLabels = [];
           this.analysisChartData = [];
           this.tweetsCount = [];
           this.createAnalysisChartData(msg.competition_view_data.twitter_analysis);
           this.createAnalysisBarColors();
-          this.createAnlysisChart();
+          this.createAnlysisChart(); */
         }
         else{
           if (this.analysisChart) {
@@ -339,6 +452,12 @@ export class CompetitorDashboardComponent implements OnInit {
     this.analysisChartData = [];
     this.analysisColors = [];
     this.showLoader = true;
+    this.themeGraphCaption1 = '';
+    this.themeGraphCaption2 = '';
+    this.themeGraphCaption3 = '';
+    this.lobItemTheme1 = {};
+    this.lobItemTheme2 = {};
+    this.lobItemTheme3 = {};
   }
 
   //set active menu
@@ -349,11 +468,31 @@ export class CompetitorDashboardComponent implements OnInit {
     // this.selectedFilters['theme'] = this.menuArr[index];
     this.getData();
   }
+  /* WORD CLOUD */
   createWordCloud(words){
     var competitorWordCloud = document.getElementById('competitor-word-cloud');
     var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
 
     competitorWordCloud.innerHTML = "";
+    var words = words.map(function(d) {
+      var retVal = {
+        text: d.text, 
+        size: 10 + Math.random() * 30, 
+        color: getRandomColor() ,
+      }
+      var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
+      if(d.tooltip.length){
+        tooltipStr += '<hr>';
+        tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
+        d.tooltip.map(function(val){
+          tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
+        });
+        tooltipStr += '</ul>';
+      }
+      tooltipStr += '</div>';
+      retVal['tooltip'] = tooltipStr ;
+      return retVal;
+    });
     d3Cloud().size([600, 300])
       .words(words)
       .rotate(function() { return ~~(Math.random() * 2) * 90; })
@@ -406,6 +545,86 @@ export class CompetitorDashboardComponent implements OnInit {
         });
       }
   }
+  createWordCloudTheme(themeWords, idName){    
+      var themeWordCloud = document.getElementById(idName);
+      themeWordCloud.innerHTML = "";
+      // var ww = Object.keys(themeWords);
+      // console.log(ww);
+      var words = themeWords.map(function(d) {
+        var retVal = {
+          text: '#'+d.name, 
+          size: 10 + Math.random() * 30, 
+          color: getRandomColor() ,
+        }
+        var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
+        if(d.tooltip.length){
+          tooltipStr += '<hr>';
+          tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
+          d.tooltip.map(function(val){
+            tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
+          });
+          tooltipStr += '</ul>';
+        }
+        tooltipStr += '</div>';
+        retVal['tooltip'] = tooltipStr ;
+        return retVal;
+      });
+      var width=500, height=300;
+      d3Cloud().size([width, height])
+      .words(words)
+      .padding(2)
+      .rotate(0)
+      .font("Impact")
+      .fontSize(function(d) { return d.size; })
+      .on("end", (d)=>{
+        this.drawTheme(d,idName);
+      })
+      .start();  
+    
+  }
+
+  drawTheme(words,idName) {
+    if (words.length > 0){
+      var index = words[0].custIndex;
+      var tooltipDiv = d3.select("body").append("div")
+                .attr("class", "wordcloud-tooltip");
+      var width=500, height=300;
+
+      d3.select('#'+idName).append("svg")
+          .attr("width", width)
+          .attr("height", height)
+          .attr("text-align", "center")
+        .append("g")
+          .attr("transform", "translate(" + [width >> 1, height >> 1] + ")")
+        .selectAll("text")
+          .data(words)
+        .enter().append("text")
+          .style("font-size", function(d) { return d.size + "px"; })
+          .style("font-family", "Impact")
+          .style("fill", function(d, i) { return d['color'];})
+          .attr("text-anchor", "middle")
+          .attr("transform", function(d) {                          
+            let tmpD = "translate(" + [d.x, d.y] + ")rotate(" + d.rotate + ")";
+            //let tmpD = "translate(" + [Math.abs(d.x), d.y] + ")rotate(" + d.rotate + ")";
+            return tmpD;            
+          })
+          .text(function(d) { return d['text']; })
+          .on("mouseover", function(d){
+            tooltipDiv.transition()
+                .duration(200)
+                .style("opacity", .9);
+            tooltipDiv.html(d['text']+': '+d['tooltip'])
+                .style("left", (d3.event.pageX) + "px")
+                .style("top", (d3.event.pageY - 28) + "px");
+            // return d.text;
+          })
+          .on("mouseout",function(d){
+            tooltipDiv.transition()
+              .style("opacity",0);
+          });
+      }
+  }
+  
   //create chart
   createChart(themesData){
     if (this.bubbleChart) {
@@ -894,4 +1113,326 @@ export class CompetitorDashboardComponent implements OnInit {
     var tooltip = document.getElementById('chartjs-tooltip');
     tooltip.remove();
   }
+  toggleExpanCollpaseTA(){
+    this.TAExpandCollapse = !this.TAExpandCollapse;    
+  }
+  toggleExpanCollpase() {
+    setTimeout(() => {
+      // CHANGE THE NAME OF THE BUTTON.
+      this.themeExpandCollapse = !this.themeExpandCollapse;
+      if(this.themeExpandCollapse)  { // expand true
+        this.multipleThemeCategory = false;
+      } else {
+        this.multipleThemeCategory = true;
+      }
+      this.themesSubFilter = {};
+      this.setExpand = true;
+      this.getThemesData();        
+    }, 100);
+  }
+  selectionChangedThemeCategory(item) {
+    console.log('item cat ====================>',item);
+    if(!item.source.checked){
+      if(this.selectedValueThemeCategory.length){
+        this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+        this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+      } else{
+        item.source.checked = true;
+        this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+        this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+        //return false;
+      } 
+    }else{
+      /* if(typeof item.value == 'string'){
+        this.selectedValueThemeCategory = item.value;
+        this.themesSubFilter['themes'] = [];
+        this.themesSubFilter['themes'].push(this.selectedValueThemeCategory);
+      }else{
+        this.selectedValueThemeCategory = item.value; 
+        this.themesSubFilter['themes'] = item.value;
+      } */
+      this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+      this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+    }
+    console.log('this.themesSubFilter====================>',this.themesSubFilter);
+    //this.moduleRequest = 'themes';
+    this.setExpand = false;
+    this.getThemesData(); 
+  } 
+  
+  selectionChangedThemeObjective(item){
+    if(!item.source.checked){
+      if(this.selectedValueThemeObjective.length){
+        //this.selectedValueThemeObjective.forEach(i => console.log(`Included Objective Item: ${i}`));
+        this.themesSubFilter['themes'] = this.selectedValueThemeCategory
+        this.themesSubFilter['objectives'] = this.selectedValueThemeObjective
+      } else{
+        item.source.checked = true;
+        this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+        this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+        //return false;
+      } 
+    }else{
+      this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+      this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+    }
+    //this.moduleRequest = 'themes';
+    this.setExpand = false;
+    this.getThemesData(); 
+  }
+
+  returnZero() {
+    return 0
+  }
+  ngOnDestroy() {
+    // unsubscribe to ensure no memory leaks
+    this.getTwitterDataSubscription.unsubscribe();
+    this.getDataSubscription.unsubscribe();
+    this.getThemesDataSubscription.unsubscribe();
+    this.getTwitterAnalysisDataSubscription.unsubscribe();
+    this.emptyData();
+  }
+
+  getThemesData(){
+    var filtersThemeAll:any = {'filters': this.selectedFilters, 'offset': this.offset, 'module_request':'themes','themes_sub_filter':this.themesSubFilter};
+    if(this.setExpand){
+      filtersThemeAll.expand = this.themeExpandCollapse;
+    }
+    this.competitorDashboardService.sendRequest(filtersThemeAll);
+    if(this.getThemesDataSubscription){ this.getThemesDataSubscription.unsubscribe(); }
+    this.showThemesLoader = true;
+
+    this.getThemesDataSubscription = this.competitorDashboardService.getThemesData().subscribe((msg: any)  => {
+        this.showThemesLoader = false;
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
+          /* GET theme Data */
+          if(!this.common.isEmpty(msg.competition_view_data.themes)){
+            this.showThemes = true;
+            /* START */
+            var themes = msg.competition_view_data.themes;
+            this.themeChartContent = JSON.parse(JSON.stringify(themes.data));
+            this.showThemesLoader = false;
+            
+            setTimeout(() => {
+            if(themes.hasOwnProperty('expand')){
+              this.themeExpandCollapse = themes.expand;
+              if(this.themeExpandCollapse) {
+                //this.multipleThemeCategory = false;
+                this.selectedValueThemeCategory = themes.themes_sub_filter.themes[0];
+                this.selectedValueThemeObjective = themes.themes_sub_filter.objectives;
+              } else {
+                //this.multipleThemeCategory = true;
+                  this.selectedValueThemeCategory = themes.themes_sub_filter.themes;
+                  this.selectedValueThemeObjective = themes.themes_sub_filter.objectives;
+              }
+            }else{
+              // if(this.setExpand){
+                //   setTimeout(() => {
+                  //     this.selectedValueThemeCategory = themes.themes_sub_filter.themes[0];
+              //     this.selectedValueThemeObjective = themes.themes_sub_filter.objectives;
+              //   }, 200);
+              // }else{
+                //   setTimeout(() => {
+                  //     this.selectedValueThemeCategory = themes.themes_sub_filter.themes;
+                  //     this.selectedValueThemeObjective = themes.themes_sub_filter.objectives;
+                  //   }, 200);
+                  // }
+                }
+              }, 100);
+                
+              setTimeout(() => {
+                for (let i = 0; i < themes.data.length; i++) { 
+                  let cnt = i+1;
+                  if(!this.common.isEmpty(themes.data[i].lob)){
+                    this['lobItemTheme' + cnt] = themes.data[i].lob;
+                  }else{
+                    this['lobItemTheme' + cnt] = {};
+                  }
+                  this['themeGraphCaption'+cnt] = themes.data[i].objectives;
+                  var idName:string = 'theme-word-cloud'+ cnt;
+                  this.createWordCloudTheme(this.themeChartContent[i].wordcloud_data,idName);
+                }
+              }, 100);
+          }else{
+            this.showThemes = false;
+          }
+          /* END */
+        }
+    });
+  }
+  getTwitterAnalysisData(){
+    if(this.getTwitterAnalysisDataSubscription){ this.getTwitterAnalysisDataSubscription.unsubscribe(); }
+
+    this.getTwitterAnalysisDataSubscription = this.competitorDashboardService.getThemesData().subscribe((msg: any)  => {
+        this.showTwitterAnalysisLoader = false;
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
+            console.log('only Twitter analysis data -----> ', msg.competition_view_data.themes);
+        }
+    });
+  }
+  dountChartDataInit(object,type) {
+    if(type == 'retweets'){
+      this.doughnutChartLabels1 = [];
+      this.doughnutChartData1 = [];
+      for (let key in object) {
+        let element = object[key];
+        this.doughnutChartLabels1.push(key);
+        this.doughnutChartData1.push(element);
+      }
+      
+      if(this.doughnutChartData1.length){
+        this.showdoChart1 = true;
+      } else {
+        this.showdoChart1 = false;
+      }
+    }
+    if(type == 'hashtags'){
+      this.doughnutChartLabels2 = [];
+      this.doughnutChartData2 = [];
+      for (let key in object) {
+        let element = object[key];
+        this.doughnutChartLabels2.push(key);
+        this.doughnutChartData2.push(element);
+      }
+      
+      if(this.doughnutChartData2.length){
+        this.showdoChart2 = true;
+      } else {
+        this.showdoChart2 = false;
+      }
+    }
+    if(type == 'mentions'){
+      this.doughnutChartLabels3 = [];
+      this.doughnutChartData3 = [];
+      for (let key in object) {
+        let element = object[key];
+        this.doughnutChartLabels3.push(key);
+        this.doughnutChartData3.push(element);
+      }
+      
+      if(this.doughnutChartData2.length){
+        this.showdoChart3 = true;
+      } else {
+        this.showdoChart3 = false;
+      }
+    }
+  }
+  twitterAnalysisDataInit(twitterAnalysisData){
+    let data1 = [];
+    let dataLbl = [];
+    if(twitterAnalysisData){
+      for (let keyAll in twitterAnalysisData) {
+        let dataq = [];
+        for (const key in twitterAnalysisData[keyAll]) {
+          let element = twitterAnalysisData[keyAll][key];
+          let element1 = {t: moment(key).valueOf(), y: element};
+          dataLbl.push(key);
+          dataq.push(element1);
+        }
+        let bgclr = this.dynamicColors();
+        var d = { 
+          data:dataq, 
+          label: keyAll, 
+          // showLine: true,
+          fill: false, 
+          borderColor: bgclr,
+          backgroundColor:bgclr,
+          pointRadius: 0,
+          lineTension: 0,
+          borderWidth: 2
+        };
+        data1.push(d);
+      }  
+      //console.log('line-------------------->',data1);
+      if (this.twitterAnalysisChart) {
+        this.twitterAnalysisChart.destroy();
+      }
+      const e2 = <HTMLCanvasElement> document.getElementById('twitter_analysis_chart');
+      var ctx = e2.getContext('2d');
+      this.twitterAnalysisChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          datasets: data1
+        },
+        options : {
+          responsive: true,
+          legend: {
+            display: true,
+            position: 'bottom',
+            labels: {
+              fontColor: '#555',
+              boxWidth:15,
+              padding:40
+            }        
+          },
+          animation: {
+            duration: 0
+          },
+          scales: {
+            xAxes: [{
+              type: 'time',
+              distribution: 'series',
+              offset: true,
+              time: {
+                unit: 'month'
+              },
+              ticks: {
+                major: {
+                  enabled: true,
+                  fontStyle: 'bold'
+                },
+                source: 'data',
+                autoSkip: true,
+                autoSkipPadding: 75,
+                maxRotation: 0,
+                sampleSize: 100
+              }
+            }],
+            yAxes: [{
+              gridLines: {
+                drawBorder: false
+              },
+              scaleLabel: {
+                display: true
+              }
+            }]
+          },
+          tooltips: {
+            intersect: false,
+            mode: 'index',
+            callbacks: {
+              label: function(tooltipItem, myData) {
+                //console.log(myData,tooltipItem)
+                var label = myData.datasets[tooltipItem.datasetIndex].label || '';
+                if (label) {
+                  label += ': ';
+                }
+                label += tooltipItem.yLabel;
+                return label;
+              }
+            }
+          }
+        }
+      });
+    }else{
+      console.log('data not found');
+    }
+    
+  }
+  
+  chartClicked(e:any):void {
+    console.log(e);
+  }
+ 
+  chartHovered(e:any):void {
+    console.log(e);
+  }
+}
+function getRandomColor() {
+  var letters = '0123456789ABCDEF';
+  var color = '#';
+  for (var i = 0; i < 6; i++) {
+    color += letters[Math.floor(Math.random() * 16)];
+  }
+  return color;
 }

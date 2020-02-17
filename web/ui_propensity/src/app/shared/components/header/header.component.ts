@@ -449,9 +449,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   // console.log( "=========",base64_data );
                   pdf.addPage();
                   pdf.addImage(base64_data, 'PNG', 20, 40, 180, 80);
+		  var base64pdf = btoa(pdf.output());
                   pdf.save('asmi_report.pdf'); // Generated PDF
                   var asmiData = {
-                    'asmi_generated_report_data': base64_data
+                    'asmi_generated_report_data': base64pdf
                   };
                   opService.sendGneratedPdfData(asmiData);
               });

@@ -188,13 +188,13 @@
       <div class="clear"></div>
       <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">
           <p class="empty_data_msg" *ngIf="!showTwitterAnalysis">Data not Found.</p>
-          <div class="common-chart-div" [ngStyle]="{'display': showTwitterAnalysis ? 'block' : 'none'}" >
+          <div class="common-chart-div twitterAnalysisParentDiv" [ngStyle]="{'display': showTwitterAnalysis ? 'block' : 'none'}" >
             <canvas id="twitter_analysis_chart" ></canvas>
           </div> 
           <div class="taPieGraph" *ngIf="TAExpandCollapse">
             <div style="display: block;" *ngIf="showdoChart1">
               <h4>Users most retweeted</h4>
-              <div style="width: 500px; height: 330px; margin: 0px auto;">
+              <div style="width: 600px; height: 330px; margin: 0px auto;">
                 <canvas baseChart
                   [data]="doughnutChartData1"
                   [labels]="doughnutChartLabels1"
@@ -207,7 +207,7 @@
             </div>
             <div style="display: block;" *ngIf="showdoChart2">
               <h4>Users most hashtags</h4>
-              <div style="width: 500px; height: 330px; margin: 0px auto;">
+              <div style="width: 600px; height: 330px; margin: 0px auto;">
                 <canvas baseChart
                   [data]="doughnutChartData2"
                   [labels]="doughnutChartLabels2"
@@ -220,7 +220,7 @@
             </div>
             <div style="display: block;" *ngIf="showdoChart3">
               <h4>Users most mentions</h4>
-              <div style="width: 500px; height: 330px; margin: 0px auto;">
+              <div style="width: 600px; height: 330px; margin: 0px auto;">
                 <canvas baseChart
                   [data]="doughnutChartData3"
                   [labels]="doughnutChartLabels3"

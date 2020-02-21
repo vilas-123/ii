@@ -260,6 +260,9 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
                     this.selectedValueThemeObjective = themes.themes_sub_filter.objectives;
                   }, 200);
                 }
+                Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
+                  a.remove()
+                });
                 for (let i = 0; i < themes.data.length; i++) { 
                   let cnt = i+1;
                   if(!this.common.isEmpty(themes.data[i].lob)){
@@ -554,8 +557,11 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
 
     if (words.length > 0){
       var index = words[0].custIndex;
+      Array.from(document.querySelectorAll('div.wordCloudDiv')).forEach(function(a){
+        a.remove()
+      });
       var tooltipDiv = d3.select("body").append("div")
-                .attr("class", "wordcloud-tooltip");
+                .attr("class", "wordcloud-tooltip wordCloudDiv");
 
       d3.select("#competitor-word-cloud").append("svg")
           .attr("width", 700)
@@ -643,8 +649,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   drawTheme(words,idName) {
     if (words.length > 0){
       var index = words[0].custIndex;
-      var tooltipDiv = d3.select("body").append("div")
-                .attr("class", "wordcloud-tooltip");
+      var tooltipDiv = d3.select("body").append("div").attr("class", "wordcloud-tooltip themeTooltip");
       var width=500, height=300;
 
       d3.select('#'+idName).append("svg")
@@ -1298,6 +1303,9 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
               }, 100);
                 
               setTimeout(() => {
+                Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
+                  a.remove()
+                });
                 for (let i = 0; i < themes.data.length; i++) { 
                   let cnt = i+1;
                   if(!this.common.isEmpty(themes.data[i].lob)){
@@ -1376,7 +1384,6 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   }
   twitterAnalysisDataInit(twitterAnalysisData){
     if(!this.common.isEmpty(twitterAnalysisData)){
-      console.log('twitterAnalysisDataInit ====> data foundddddddddddddddddddddd');
       let data1 = [];
       let dataLbl = [];
       this.showTwitterAnalysis = true;

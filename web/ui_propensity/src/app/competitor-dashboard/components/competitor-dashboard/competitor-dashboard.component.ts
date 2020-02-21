@@ -1391,7 +1391,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
         let dataq = [];
         for (const key in twitterAnalysisData[keyAll]) {
           let element = twitterAnalysisData[keyAll][key];
-          let element1 = {t: moment(key).valueOf(), y: element};
+          let element1 = {t: moment(key,'DD-MMM-YYYY').valueOf(), y: element};
           dataLbl.push(key);
           dataq.push(element1);
         }
@@ -1504,7 +1504,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
  
   chartHovered(e:any):void {
     console.log(e);
-  }
+  }  
 }
 function getRandomColor() {
   var letters = '0123456789ABCDEF';

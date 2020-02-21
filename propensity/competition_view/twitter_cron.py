@@ -107,7 +107,7 @@ class TwitterCron():
         try:
             for screen_name in tqdm(tracking_handles):
                 id_range = self.extract_tweets(screen_name)
-                self.update_records(screen_name,id_range)
+                # self.update_records(screen_name,id_range)
         except Exception as e:
             self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))
 

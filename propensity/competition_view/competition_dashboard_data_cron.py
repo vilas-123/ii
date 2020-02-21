@@ -7,9 +7,12 @@ from pymongo import MongoClient
 from collections import OrderedDict
 from tqdm import tqdm
 import traceback
+import nltk
 from datetime import datetime,timedelta
 from dateutil.relativedelta import relativedelta
 from unidecode import unidecode
+from nltk.stem import WordNetLemmatizer
+from people.wordcloud_tata import WordCloud, STOPWORDS
 
 class PrepareCompetitionData():
     def __init__(self):
@@ -17,10 +20,14 @@ class PrepareCompetitionData():
             self.twitter_handles = json.load(rf)
         with open("geographic/tata_region_mapping.json") as rf1:
             self.country_region_mapping = json.load(rf1)
+        with open("propensity/competition_view/blacklisted_words.json","r") as rf2:
+            self.blacklisted_words = json.load(rf2)
         client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = client["tata_sfdc_data"]
         self.company_db = client["tata_company_data"]
         self.nlp_model = spacy.load("en_md")
+        self.stop_words = list(set(STOPWORDS))
+        self.stop_words.extend(["think","thank","youre","will","thanks","help"])
 
     def storeData(self, final_tweets_data):
         ## First drop the collection
@@ -161,6 +168,37 @@ class PrepareCompetitionData():
                 break
         return source_type
 
+    def extract_wordcloud_data(self, tweet_data):
+        wordcloud_list = []
+        try:
+            if tweet_data:
+                lemmatizer = WordNetLemmatizer()
+                wc_string = tweet_data["tweet_text"]
+                remove_links = re.sub(r'http\S+', '', wc_string)
+                clean_unicode = re.sub(r"\\[a-z][a-z]?[0-9]+", '', remove_links)
+                clean_data = re.sub('[^A-Za-z ]+', '', clean_unicode)
+                clean_words = clean_data.split(" ")
+                ## Lemmatize the words and reduce them to their root form
+                stemmed_words= [lemmatizer.lemmatize(each_token.lower()) for each_token in clean_words if each_token.lower() not in self.stop_words and len(each_token) > 2]
+                tagged_words = nltk.pos_tag(stemmed_words)
+                tags_to_ignore = ["PRP","PRP$","RB","RBR","RBS","WRB","VB","VBD","VBG","VBN","VBP","VBZ","WP","WP$","JJ"]
+                final_words = [each_word[0] for each_word in tagged_words if each_word[1] not in tags_to_ignore]
+                wordcloud_list = list(filter(lambda x : x not in self.blacklisted_words, final_words))
+        except Exception:
+            print traceback.format_exc()
+        return wordcloud_list
+
+    def get_hashtags_list(self, competition_tweets_data):
+        hashtag_list = []
+        try:
+            if competition_tweets_data["entities"]["hashtags"]:
+                for each_hashtag_data in competition_tweets_data["entities"]["hashtags"]:
+                    hashtag_list.append(each_hashtag_data["text"])
+        except Exception:
+            print "Error in hashtag Function:\n",traceback.format_exc()
+
+        return hashtag_list
+
     def prepare_data(self, all_tweets_data, date_range, weekly_range):
         final_data = []
         print "Preparing Tweets Data\n"
@@ -176,8 +214,8 @@ class PrepareCompetitionData():
             temp_data["objective"] = self.get_objective(tweet_data)
             temp_data["themes"] = self.get_themes_data(tweet_data)
             temp_data["lob"] = self.get_lob_data(tweet_data)
-            temp_data["tags"] = self.get_tweet_tags(temp_data)
-            temp_data["timestamp"] = int(time.time())
+            temp_data["tags"] = list(set(self.get_tweet_tags(temp_data)))
+            # temp_data["timestamp"] = int(time.time())
             temp_data["tweet_timestamp"],temp_data["tweet_date"] = self.get_tweets_timestamp(tweet_data)
             temp_data["profile_image_url"] = competition_tweets_data["user"]["profile_image_url"]
             temp_data["likes"] = competition_tweets_data["favorite_count"]
@@ -186,6 +224,8 @@ class PrepareCompetitionData():
             temp_data["mentions_data"] = self.get_mentions_data(competition_tweets_data)
             temp_data["source_type"] = self.get_source_handle_type(temp_data)
             temp_data["region"] = self.get_region_from_text(tweet_data)
+            temp_data["wordcloud_data"] = self.extract_wordcloud_data(tweet_data)
+            temp_data["hashtags"] = self.get_hashtags_list(competition_tweets_data)
             temp_data["date_range"] = date_range
             temp_data["week_range"] = weekly_range
             final_data.append(temp_data)

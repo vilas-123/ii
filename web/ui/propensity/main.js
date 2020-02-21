@@ -5778,7 +5778,7 @@ var CompetitorDashboardComponent = /** @class */ (function () {
                 var dataq = [];
                 for (var key in twitterAnalysisData[keyAll]) {
                     var element = twitterAnalysisData[keyAll][key];
-                    var element1 = { t: moment__WEBPACK_IMPORTED_MODULE_8__(key).valueOf(), y: element };
+                    var element1 = { t: moment__WEBPACK_IMPORTED_MODULE_8__(key, 'DD-MMM-YYYY').valueOf(), y: element };
                     dataLbl.push(key);
                     dataq.push(element1);
                 }

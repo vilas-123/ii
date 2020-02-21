@@ -21,13 +21,25 @@ export class CompetitorDashboardService {
 
   getTwitterData(){
     return this.socket
-        .fromEvent("twitter_view_dashboard_data_to_ui")
+        .fromEvent("competition_view_dashboard_tweets_data_to_ui")
         .pipe(map( data => { return data; } ));
   }
 
   getDashboardData(){
     return this.socket
         .fromEvent("competition_view_dashboard_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
+  getThemesData(){
+    return this.socket
+        .fromEvent("competition_view_dashboard_themes_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+  
+  getTwitterAnalysisData(){
+    return this.socket
+        .fromEvent("competition_view_dashboard_twitter_analysis_data_to_ui")
         .pipe(map( data => { return data; } ));
   }
 }

@@ -42,7 +42,7 @@
     </div>
     <!----------------------------------------end div for filters----------------------------------------->
 
-    <div class="themeContainer eight wide column ui segment full-bg in" style="width: calc(70% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showThemesLoader)}">
+    <div class="themeContainer eight wide column ui segment full-bg in" style="width: calc(65% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showThemesLoader)}">
       <div class="chart-header themeHeader">
         <div class="card-header color-black head-common-padd" style="padding: 0px; font-size: 16px !important;">
           <span>Themes</span>
@@ -63,18 +63,16 @@
       <div class="themeChartContentContianer clear" *ngIf="showThemes">
         <div class="themeOption">
           <div class="themeBtnGroup">
-            <div><label>Select Category</label></div>
+            <div><label>Select Theme</label></div>
             <mat-button-toggle-group [(value)]="selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="multipleThemeCategory">
                 <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event)"  style="text-transform: capitalize !important;">{{item}}</mat-button-toggle>
             </mat-button-toggle-group>
-            <!-- <div class="example-selected-value">Selected value: {{groupCategory.value}}</div> -->
           </div>
           <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">
             <div><label>Select Objective</label></div>
             <mat-button-toggle-group [(value)]="selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true>
                 <mat-button-toggle *ngFor="let item of themeObjectiveToggleOptions;" [value]="item" (change)="selectionChangedThemeObjective($event)">{{item}}</mat-button-toggle>
-            </mat-button-toggle-group>          
-            <!-- <div class="example-selected-value">Selected value: {{groupObjective.value}}</div> -->
+            </mat-button-toggle-group>
           </div>
         </div>
         <div class="themeGraphChartWrapper clear">
@@ -130,12 +128,15 @@
 
     </div>
     <!-----------------------------tweets chart---------------------------------------->
-    <div class="eight wide column ui segment full-bg in" style="width: 30% !important;margin: 10px !important;height: 600px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
+    <div class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px !important;height: 600px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
       <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
         <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
 
           <div class="chart-header themeHeader">
-            <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;"><span>Tweets</span></div>
+            <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
+              <span style="float:left;">Tweets</span>
+              <span style="float:right;" class="badge badge--info badge--small">{{onlyTweetsCount}}</span>
+            </div>
           </div>
           <p class="tweets_empty_data" *ngIf="!showTweets">Data not Found.</p>
           <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 535px; margin: 0px;" (scroll)="onScroll($event)">
@@ -166,7 +167,7 @@
       </div>
     </div>
     <!-----------------------------Twitter Analysis---------------------------------------->
-    <div class="twitterAnalysisContainer eight wide column ui segment full-bg in " style="width: calc(70% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showTwitterAnalysisLoader)}">
+    <div class="twitterAnalysisContainer eight wide column ui segment full-bg in " style="width: calc(65% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showTwitterAnalysisLoader)}">
 
       <div class="chart-header themeHeader" id="twitter-analysis">
         <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
@@ -187,13 +188,13 @@
       <div class="clear"></div>
       <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">
           <p class="empty_data_msg" *ngIf="!showTwitterAnalysis">Data not Found.</p>
-          <div class="common-chart-div">
+          <div class="common-chart-div" [ngStyle]="{'display': showTwitterAnalysis ? 'block' : 'none'}" >
             <canvas id="twitter_analysis_chart" ></canvas>
           </div> 
           <div class="taPieGraph" *ngIf="TAExpandCollapse">
             <div style="display: block;" *ngIf="showdoChart1">
               <h4>Users most retweeted</h4>
-              <div style="width: 500px; height: 300px; margin: 0px auto;">
+              <div style="width: 500px; height: 330px; margin: 0px auto;">
                 <canvas baseChart
                   [data]="doughnutChartData1"
                   [labels]="doughnutChartLabels1"
@@ -206,7 +207,7 @@
             </div>
             <div style="display: block;" *ngIf="showdoChart2">
               <h4>Users most hashtags</h4>
-              <div style="width: 500px; height: 300px; margin: 0px auto;">
+              <div style="width: 500px; height: 330px; margin: 0px auto;">
                 <canvas baseChart
                   [data]="doughnutChartData2"
                   [labels]="doughnutChartLabels2"
@@ -219,7 +220,7 @@
             </div>
             <div style="display: block;" *ngIf="showdoChart3">
               <h4>Users most mentions</h4>
-              <div style="width: 500px; height: 300px; margin: 0px auto;">
+              <div style="width: 500px; height: 330px; margin: 0px auto;">
                 <canvas baseChart
                   [data]="doughnutChartData3"
                   [labels]="doughnutChartLabels3"
@@ -235,7 +236,7 @@
     </div>
 
     <!-----------------------------word cloud---------------------------------------->
-    <div class="eight wide column ui segment full-bg in" style="width: calc(70% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
+    <div class="eight wide column ui segment full-bg in" style="width: calc(65% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
       <div class="chart-header themeHeader">
         <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;"><span>Wordcloud</span></div>
       </div>

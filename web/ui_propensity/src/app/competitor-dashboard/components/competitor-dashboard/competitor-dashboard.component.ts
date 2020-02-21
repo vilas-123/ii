@@ -10,7 +10,8 @@ import * as d3 from 'd3';
 import * as d3Cloud from "d3-cloud";
 import 'chartjs-plugin-labels';
 import * as moment from 'moment';
-
+import 'chartjs-plugin-piechart-outlabels';
+import 'chartjs-plugin-doughnutlabel';
 
 @Component({
   selector: 'app-competitor-dashboard',
@@ -99,26 +100,67 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   doughnutChartData3:number[] = [];
   doughnutChartType:string = 'doughnut';
   doughnutChartOptions: any = {
-    responsive: true,
+    /* responsive: true,
     plugins: {
       labels: [{
         render: function (args) {
-          // return  args.value+'%';
           return  args.value;
         },
         fontSize: 8,
         fontColor: '#333',
         fontStyle: 'normal',
         fontFamily: 'regular-font',
-        // arc: true,
         showActualPercentages: false
       },{
         render: 'label',
         fontColor: '#000',
         position: 'outside'
-      }]
+      }]      
     },
-    cutoutPercentage:70
+    cutoutPercentage:70 */
+    responsive: true,
+    maintainAspectRatio: false,
+    cutoutPercentage	:70 ,
+    legend: { display: false   },
+    layout: {
+      padding: {
+          left: 0,
+          right: 0,
+          top: 50,
+          bottom: 40
+      }
+    },
+    plugins: {
+      legend: false,
+      labels: [{
+        render: function (args) {
+          return  args.value;
+        },
+        fontSize: 8,
+        fontColor: '#333',
+        fontStyle: 'normal',
+        fontFamily: 'regular-font',
+        showActualPercentages: false
+      }],
+      outlabels: {
+          text:' %l : %v ',
+          // backgroundColor: "transparent",
+          color: '#333',
+          font: {
+              resizable: true,
+              minSize: 12,
+              maxSize: 18,
+              size:12,
+              weight:'bold'
+          },
+          stretch: 20,
+          lineWidth: 2, // Thickness of line between chart arc and Label
+          padding: 4,
+          borderRadius:3,
+          textAlign: "right"
+      }      
+    },
+
   };
   doughnutChartLegend: boolean = false;
   showdoChart1: boolean = false;
@@ -126,7 +168,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   showdoChart3: boolean = false;
   TAExpandCollapse: boolean = false;
   twitterAnalysisChart:any;
-
+  onlyTweetsCount:any = 0;
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2) { }
 
   ngOnInit() {
@@ -136,19 +178,21 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   }
   //get twitter data after scroll
   getTwitterData(){
-    this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters, 'offset': this.offset});
+    this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'tweets', 'offset': this.offset});
     if(this.getTwitterDataSubscription){
       this.getTwitterDataSubscription.unsubscribe();
     }
     this.getTwitterDataSubscription = this.competitorDashboardService.getTwitterData().subscribe(
       (msg: any)  => {
+        console.log('tweet RES ===================>',msg);
         this.showTwitterLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
           //get recent tweets
-          if(!this.common.isEmpty(msg.competition_view_data.tweets)){
+          if(!this.common.isEmpty(msg.competition_view_data.tweets.data)){
             this.stopScroll = false;
-            for(let i=0; i< msg.competition_view_data.tweets.length; i++){
-              this.recent_tweets.push(msg.competition_view_data.tweets[i]);
+            this.onlyTweetsCount = msg.competition_view_data.tweets.count;
+            for(let i=0; i< msg.competition_view_data.tweets.data.length; i++){
+              this.recent_tweets.push(msg.competition_view_data.tweets.data[i]);
             }
           }
           else{
@@ -182,10 +226,12 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
 
           this.dashboardData = msg.competition_view_data;
           //get recent tweets
-          if(!this.common.isEmpty(msg.competition_view_data.tweets)){
+          if(!this.common.isEmpty(msg.competition_view_data.tweets.data)){
             this.showTweets = true;
-            this.recent_tweets = msg.competition_view_data.tweets;
+            this.onlyTweetsCount = msg.competition_view_data.tweets.count;
+            this.recent_tweets = msg.competition_view_data.tweets.data;
           }else{
+            this.onlyTweetsCount = 0;
             this.showTweets = false;
           }
           /* GET theme Data */
@@ -458,6 +504,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     this.lobItemTheme1 = {};
     this.lobItemTheme2 = {};
     this.lobItemTheme3 = {};
+    this.onlyTweetsCount = 0;
   }
 
   //set active menu
@@ -471,35 +518,36 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   /* WORD CLOUD */
   createWordCloud(words){
     var competitorWordCloud = document.getElementById('competitor-word-cloud');
-    var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
-
+    //var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
     competitorWordCloud.innerHTML = "";
-    var words = words.map(function(d) {
-      var retVal = {
-        text: d.text, 
-        size: 10 + Math.random() * 30, 
-        color: getRandomColor() ,
-      }
-      var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
-      if(d.tooltip.length){
-        tooltipStr += '<hr>';
-        tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
-        d.tooltip.map(function(val){
-          tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
-        });
-        tooltipStr += '</ul>';
-      }
-      tooltipStr += '</div>';
-      retVal['tooltip'] = tooltipStr ;
-      return retVal;
-    });
-    d3Cloud().size([600, 300])
-      .words(words)
-      .rotate(function() { return ~~(Math.random() * 2) * 90; })
-      .font("Impact")
-      .fontSize(function(d) { return d.size; })
-      .on("end", this.draw)
-      .start();
+    if(words.length > 0){
+      var words = words.map(function(d) {
+        var retVal = {
+          text: d.text, 
+          size: 10 + Math.random() * 30, 
+          color: getRandomColor() ,
+        }
+        var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
+        if(d.tooltip.length){
+          tooltipStr += '<hr>';
+          tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
+          d.tooltip.map(function(val){
+            tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
+          });
+          tooltipStr += '</ul>';
+        }
+        tooltipStr += '</div>';
+        retVal['tooltip'] = tooltipStr ;
+        return retVal;
+      });
+      d3Cloud().size([700, 300])
+        .words(words)
+        .rotate(function() { return ~~(Math.random() * 2) * 90; })
+        .font("Impact")
+        .fontSize(function(d) { return d.size; })
+        .on("end", this.draw)
+        .start();
+    }
   }
 
   draw(words) {
@@ -510,10 +558,10 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
                 .attr("class", "wordcloud-tooltip");
 
       d3.select("#competitor-word-cloud").append("svg")
-          .attr("width", 600)
+          .attr("width", 700)
           .attr("height", 300)
         .append("g")
-          .attr("transform", "translate(280,150)")
+          .attr("transform", "translate(350,150)")
         .selectAll("text")
           .data(words)
         .enter().append("text")
@@ -543,43 +591,52 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
           tooltipDiv.transition()
             .style("opacity",0);
         });
-      }
+    }
   }
+
   createWordCloudTheme(themeWords, idName){    
       var themeWordCloud = document.getElementById(idName);
       themeWordCloud.innerHTML = "";
-      // var ww = Object.keys(themeWords);
-      // console.log(ww);
-      var words = themeWords.map(function(d) {
-        var retVal = {
-          text: '#'+d.name, 
-          size: 10 + Math.random() * 30, 
-          color: getRandomColor() ,
-        }
-        var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
-        if(d.tooltip.length){
-          tooltipStr += '<hr>';
-          tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
-          d.tooltip.map(function(val){
-            tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
-          });
-          tooltipStr += '</ul>';
-        }
-        tooltipStr += '</div>';
-        retVal['tooltip'] = tooltipStr ;
-        return retVal;
-      });
-      var width=500, height=300;
-      d3Cloud().size([width, height])
-      .words(words)
-      .padding(2)
-      .rotate(0)
-      .font("Impact")
-      .fontSize(function(d) { return d.size; })
-      .on("end", (d)=>{
-        this.drawTheme(d,idName);
-      })
-      .start();  
+      if(themeWords.length > 0){
+        themeWordCloud.style.margin  = "0px";
+        themeWordCloud.style.textAlign  = "left";
+        // var ww = Object.keys(themeWords);
+        // console.log(ww);
+        var words = themeWords.map(function(d) {
+          var retVal = {
+            text: '#'+d.name, 
+            size: 10 + Math.random() * 30, 
+            color: getRandomColor() ,
+          }
+          var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
+          if(d.tooltip.length){
+            tooltipStr += '<hr>';
+            tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
+            d.tooltip.map(function(val){
+              tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
+            });
+            tooltipStr += '</ul>';
+          }
+          tooltipStr += '</div>';
+          retVal['tooltip'] = tooltipStr ;
+          return retVal;
+        });
+        var width=500, height=300;
+        d3Cloud().size([width, height])
+        .words(words)
+        .padding(2)
+        .rotate(0)
+        .font("Impact")
+        .fontSize(function(d) { return d.size; })
+        .on("end", (d)=>{
+          this.drawTheme(d,idName);
+        })
+        .start();  
+      }else{
+        themeWordCloud.style.margin = '120px 10px 10px 10px';
+        themeWordCloud.style.textAlign = "center";
+        themeWordCloud.innerHTML = "Data not found";
+      }
     
   }
 
@@ -875,7 +932,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  //for twitter analysis chart
+  //for twitter analysis chart old
   createAnlysisChart(){
     let divId = 'analysis_chart';
     var tooltipData = this.analyticsToolTipData;
@@ -1301,7 +1358,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
         this.showdoChart2 = false;
       }
     }
-    if(type == 'mentions'){
+    if(type == 'mentions'){ 
       this.doughnutChartLabels3 = [];
       this.doughnutChartData3 = [];
       for (let key in object) {
@@ -1318,9 +1375,11 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     }
   }
   twitterAnalysisDataInit(twitterAnalysisData){
-    let data1 = [];
-    let dataLbl = [];
-    if(twitterAnalysisData){
+    if(!this.common.isEmpty(twitterAnalysisData)){
+      console.log('twitterAnalysisDataInit ====> data foundddddddddddddddddddddd');
+      let data1 = [];
+      let dataLbl = [];
+      this.showTwitterAnalysis = true;
       for (let keyAll in twitterAnalysisData) {
         let dataq = [];
         for (const key in twitterAnalysisData[keyAll]) {
@@ -1356,13 +1415,14 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
         },
         options : {
           responsive: true,
+          elements: { point: { hitRadius: 0, hoverRadius: 0 } },
           legend: {
             display: true,
-            position: 'bottom',
+            position: 'top',
             labels: {
               fontColor: '#555',
               boxWidth:15,
-              padding:40
+              padding:20
             }        
           },
           animation: {
@@ -1412,10 +1472,21 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
               }
             }
           }
-        }
+        },
+        plugins: [{
+          beforeInit: function(twitterAnalysisChart, options) {
+            twitterAnalysisChart.legend.afterFit = function() {
+              this.height = this.height + 10;
+            };
+          }
+        }]
       });
     }else{
-      console.log('data not found');
+      console.log('twitterAnalysisDataInit ====> data not found');
+      if (this.twitterAnalysisChart) {
+        this.twitterAnalysisChart.destroy();
+      }
+      this.showTwitterAnalysis = false;
     }
     
   }

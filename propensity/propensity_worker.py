@@ -157,6 +157,7 @@ class Propensity(object):
                 self.gm_client.submit_job("swot_strategy", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("icp_prediction_receiver", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("marketing_touch", json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("get_data_for_graphs", json.dumps(data_to_send), background=True)
                 print "Call to ict and marketing_touch worker | ICP worker"
             else:
                 print "\t Warning: company_dict not present, redirecting through company name identification."

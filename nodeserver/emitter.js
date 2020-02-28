@@ -296,6 +296,14 @@ io.sockets.on("connection", function(socket) {
          io_redis.to(socket_id).emit("salesforce_intent_data_to_ui", intent_data);
      });
 
+     /*
+     * this event added for send propensity_page_data on platform
+     */
+     socket.on('propensity_graph_data', function(data){
+         var socket_id = data.sId
+         delete data.sId
+         io_redis.to(socket_id).emit("propensity_graph_data_to_ui", data);
+     });
 
      /*
      * this event added for send propensity_page_data on platform

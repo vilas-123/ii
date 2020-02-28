@@ -9,6 +9,8 @@ import { SharedModule } from '../shared/shared.module';
 import { Ng5SliderModule } from 'ng5-slider';
 import {MatChipsModule} from '@angular/material/chips';
 import { ThemesWordcloudComponent } from './components/themes-wordcloud/themes-wordcloud.component';
+import { MatButtonToggleModule, MatButtonModule } from '@angular/material';
+import { ChartsModule } from 'ng2-charts';
 
 @NgModule({
   imports: [
@@ -19,7 +21,10 @@ import { ThemesWordcloudComponent } from './components/themes-wordcloud/themes-w
     SharedModule,
     SuiModule,
     Ng5SliderModule,
-    MatChipsModule
+    MatChipsModule,
+    MatButtonToggleModule,
+    MatButtonModule,
+    ChartsModule
   ],
   declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent]
 })

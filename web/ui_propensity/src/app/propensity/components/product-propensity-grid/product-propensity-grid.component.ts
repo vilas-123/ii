@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild, OnDestroy } from '@angular/core';
 import { ScrollToService } from 'ng2-scroll-to-el';
 import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
 import { ActivatedRoute, Params, Router } from '@angular/router';
@@ -9,13 +9,20 @@ import { CompanyDetailsService } from 'src/app/company-details/services/company-
 import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 import * as introJs from 'intro.js/intro.js';
+import { Chart } from 'chart.js';
+import 'chartjs-plugin-labels';
+import * as moment from 'moment';
+import 'chartjs-plugin-piechart-outlabels';
+import 'chartjs-plugin-doughnutlabel';
+
+
 @Component({
   selector: 'app-product-propensity-grid',
   templateUrl: './product-propensity-grid.component.html',
   styleUrls: ['./product-propensity-grid.component.css']
 })
 
-export class ProductPropensityGridComponent implements OnInit {
+export class ProductPropensityGridComponent implements OnInit, OnDestroy {
 
   winHT: number;
   winWT: number;
@@ -203,7 +210,13 @@ export class ProductPropensityGridComponent implements OnInit {
   widgetsArr = [];
   interval: any;
   sampleImg: string;
-
+  propensityRelationshipSummery:any;
+  lobPenetrationChart:any;
+  opportunityOwnerPenetrationChart:any;
+  propensityRelationshipSummeryGraphChart:any;
+  propensityRelationshipSummeryGraphFlag1:boolean = false;
+  propensityRelationshipSummeryGraphFlag2:boolean = false;
+  propensityRelationshipSummeryGraphFlag3:boolean = false;
 
   constructor(
     private scrollService: ScrollToService,
@@ -917,6 +930,22 @@ export class ProductPropensityGridComponent implements OnInit {
     // });
     // introJs().start().nextStep();
 
+    /* Propensity relationship Summery Graph START */
+    this.opService.getPropensityGraphData().subscribe((msg: any)  => {
+      this.propensityRelationshipSummery = msg;
+      if(!this.common.isEmpty(this.propensityRelationshipSummery.graph_data)){
+        let propensityRelationshipSummeryChartEle: HTMLElement;
+        propensityRelationshipSummeryChartEle = document.getElementById('propensityRelationshipSummeryChart') as HTMLElement;
+        propensityRelationshipSummeryChartEle.style.display = 'block';
+        this.propensityRelationshipSummeryGraphInit(this.propensityRelationshipSummery);        
+        setTimeout(() => {
+          propensityRelationshipSummeryChartEle.style.display = 'none';
+        }, 10000);
+      }
+    },(err)=>{
+      console.log("ERROR : Propensity relationship Summery Graph : ", err);
+    });
+    /* Propensity relationship Summery Graph END */
 
   }
 
@@ -1038,7 +1067,18 @@ export class ProductPropensityGridComponent implements OnInit {
       this.charReq.unsubscribe();
       this.newsReq.unsubscribe();
     }
-
+    if (this.propensityRelationshipSummeryGraphChart) {
+      this.propensityRelationshipSummeryGraphChart.destroy();
+    }
+    if (this.lobPenetrationChart) {
+      this.lobPenetrationChart.destroy();
+    }
+    if (this.opportunityOwnerPenetrationChart) {
+      this.opportunityOwnerPenetrationChart.destroy();
+    }
+    this.propensityRelationshipSummeryGraphFlag1 = false;
+    this.propensityRelationshipSummeryGraphFlag2 = false;
+    this.propensityRelationshipSummeryGraphFlag3 = false;
   }
 
   public setMQLData(data) {
@@ -1433,5 +1473,287 @@ export class ProductPropensityGridComponent implements OnInit {
     this.following = true;
     this.followLabel = "Following";
   }
+  propensityRelationshipSummeryGraphInit(relationshipSummeryData){
+    /* Stackbar and line chart */
+    if(!this.common.isEmpty(relationshipSummeryData.graph_data.product_name_counts)){
+      this.propensityRelationshipSummeryGraphFlag1 = true;
+      var productNameheader = relationshipSummeryData.graph_data.product_name_counts.header;
+      var productNameObj = relationshipSummeryData.graph_data.product_name_counts.data;
+      var productNameObjMrc = relationshipSummeryData.graph_data.mrc_data;
+      console.log('productNameObj--------------------->',productNameObj);
+      var productNameLables = [];
+      var productNameDataSetBarChart = [];
+      var productNameDataSetLineChart = [];
+      var productNameDataBgColor = [];
+      if(!this.common.isEmpty(productNameObj)){
+        for (const key in productNameObj) {
+          const element = productNameObj[key];
+          //productNameDataSetBarChart.push(element);
+          var tmparr = [];
+          var tmparrClr = [];
+          for (const key1 in element) {            
+            const element1 = element[key1];
+            tmparr.push(element1);
+            tmparrClr.push(this.dynamicColors());
+          }
+          var productNameDataSetBarChartTmp = {
+              type: 'bar',
+              label: key,
+              yAxisID: "y-axis-0",
+              backgroundColor: this.dynamicColors(),
+              data: tmparr 
+          }
+          productNameDataSetBarChart.push(productNameDataSetBarChartTmp);
+          //productNameDataBgColor.push(this.dynamicColors());
+        }
+      }
+      if(!this.common.isEmpty(productNameObjMrc)){
+        for (const key in productNameObjMrc) {
+          productNameLables.push(key);
+          const element = productNameObjMrc[key];
+          productNameDataSetLineChart.push(element);
+        }
+        var productNameDataSetBarChartTmp1 = {
+          type: 'line',
+          label: 'Total MRC (USD)',
+          yAxisID: "y-axis-1",
+          backgroundColor: "rgb(76, 10, 11)",
+          borderColor: "rgba(76, 10, 11)",
+          data: productNameDataSetLineChart,
+          fill:false
+        }
+        productNameDataSetBarChart.push(productNameDataSetBarChartTmp1);
+      }
+      console.log('Bar--------------------->',productNameDataSetBarChart);
+      //console.log('line--------------------->',productNameDataSetLineChart);
+      var barChartData = {
+        labels: productNameLables,
+        datasets: productNameDataSetBarChart
+      };
+      var numberWithCommas = function(x) {
+        return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      };
+      if (this.propensityRelationshipSummeryGraphChart) {
+        this.propensityRelationshipSummeryGraphChart.destroy();
+      }
+      const e2 = <HTMLCanvasElement> document.getElementById('propensityRelationshipSummeryGraphChart');
+      var ctx = e2.getContext('2d');
+      // allocate and initialize a chart
+      this.propensityRelationshipSummeryGraphChart = new Chart(ctx, {
+        type: 'bar',
+        data: barChartData,
+        options: {
+          title: {
+            display: true,
+            text: productNameheader,
+            fontSize:16,
+            fontColor:'#000000'
+          },
+          tooltips: {
+            mode: 'label'
+          },
+          responsive: true,
+          legend: {
+            display: true,
+            position: 'right',
+            labels:{
+              boxWidth:20,
+              padding:10,
+            }                  
+          },
+          scales: {
+            xAxes: [{
+              stacked: true,
+              gridLines: { display: false },   
+              barThickness: 50,
+              maxBarThickness: 100 
+            }],
+            yAxes: [{
+              stacked: true,
+              position: "left",
+              id: "y-axis-0",
+            }, {
+              stacked: false,
+              position: "right",
+              id: "y-axis-1",
+              gridLines: { display: false },   
+            }]
+          },
+          plugins: {
+            labels: {
+              render: function (args) {
+                return  '';
+              },
+              showActualPercentages:false
+            }
+          }
+        }
+      });
+      this.propensityRelationshipSummeryGraphChart.render();      
+    }
 
+    /* LOB Penetration Chart */
+    if(!this.common.isEmpty(relationshipSummeryData.graph_data.product_lob_counts)){
+      if(!this.common.isEmpty(relationshipSummeryData.graph_data.product_lob_counts.data)){
+        this.propensityRelationshipSummeryGraphFlag2 = true;
+        //console.log('product_lob_counts data===============>',relationshipSummeryData.graph_data.product_lob_counts.data);
+
+        var lobObj = relationshipSummeryData.graph_data.product_lob_counts.data;
+        var lobHeader = relationshipSummeryData.graph_data.product_lob_counts.header;
+        var lobSubHeader = relationshipSummeryData.graph_data.product_lob_counts.sub_header;
+        var lobLables = [];
+        var lobDataSet = [];
+        var lobDataBgColor = [];
+        if(!this.common.isEmpty(lobObj)){
+          for (const key in lobObj) {
+            lobLables.push(key);
+            const element = lobObj[key];
+            lobDataSet.push(element);
+            lobDataBgColor.push(this.dynamicColors());
+          }
+          
+          if (this.lobPenetrationChart) {
+            this.lobPenetrationChart.destroy();
+          }
+          const e2 = <HTMLCanvasElement> document.getElementById('lobPenetrationChart');
+          var ctx = e2.getContext('2d');
+          
+          this.lobPenetrationChart = new Chart(ctx,{
+            type: 'pie',
+            data: {
+                labels: lobLables,
+                datasets: [{
+                  data: lobDataSet,
+                  backgroundColor: lobDataBgColor,
+                  borderWidth: 1
+                }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio : false,
+              legend: {
+                display: true,
+                position: 'right',
+                labels:{
+                  boxWidth:10,
+                  padding:20,
+                  usePointStyle:true
+                }                  
+              },
+              title: {
+                display: true,
+                text: [lobHeader,lobSubHeader],
+                fontSize:16
+              },
+              plugins: {
+                legend: true,
+                labels: [{
+                  /* render: function (args) {
+                    return  args.value;
+                  }, */
+                  fontSize: 10,
+                  fontColor: '#000',
+                  fontStyle: 'bold',
+                  fontFamily: 'regular-font',
+                  showActualPercentages: false
+                }],
+                datalabels: {
+                  display: false
+                },
+                outlabels: {
+                  display: false
+                } 
+              },
+            }
+          });
+          this.lobPenetrationChart.render();
+        }
+      }
+    }
+    /* Opportunity Owner penetration chart */
+    if(!this.common.isEmpty(relationshipSummeryData.graph_data.opportunity_owner_region_counts)){
+      if(!this.common.isEmpty(relationshipSummeryData.graph_data.opportunity_owner_region_counts.data)){
+        //console.log('opportunity_owner_region_counts data===============>',relationshipSummeryData.graph_data.opportunity_owner_region_counts.data);
+        this.propensityRelationshipSummeryGraphFlag3 = true;
+        var oppObj = relationshipSummeryData.graph_data.opportunity_owner_region_counts.data;
+        var oppHeader = relationshipSummeryData.graph_data.opportunity_owner_region_counts.header;
+        var oppSubHeader = relationshipSummeryData.graph_data.opportunity_owner_region_counts.sub_header;
+        var oppLables = [];
+        var oppDataSet = [];
+        var oppDataBgColor = [];
+        if(!this.common.isEmpty(oppObj)){
+          for (const key in oppObj) {
+            oppLables.push(key);
+            const element = oppObj[key];
+            oppDataSet.push(element);
+            oppDataBgColor.push(this.dynamicColors());
+          }
+          
+          if (this.opportunityOwnerPenetrationChart) {
+            this.opportunityOwnerPenetrationChart.destroy();
+          }
+          const e2 = <HTMLCanvasElement> document.getElementById('opportunityOwnerPenetrationChart');
+          var ctx = e2.getContext('2d');
+          
+          this.opportunityOwnerPenetrationChart = new Chart(ctx,{
+            type: 'pie',
+            data: {
+                labels: oppLables,
+                datasets: [{
+                  data: oppDataSet,
+                  backgroundColor: oppDataBgColor,
+                  borderWidth: 1
+                }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio : false,
+              legend: {
+                display: true,
+                position: 'right',
+                labels:{
+                  boxWidth:10,
+                  padding:20,
+                  usePointStyle:true
+                }                  
+              },
+              title: {
+                display: true,
+                text: [oppHeader,oppSubHeader],
+                fontSize:16
+              },
+              plugins: {
+                legend: true,
+                labels: [{
+                  /* render: function (args) {
+                    return  args.value;
+                  }, */
+                  fontSize: 10,
+                  fontColor: '#000',
+                  fontStyle: 'bold',
+                  fontFamily: 'regular-font',
+                  showActualPercentages: false
+                }],
+                datalabels: {
+                  display: false
+                },
+                outlabels: {
+                  display: false
+                } 
+              },
+            }
+          });
+          this.opportunityOwnerPenetrationChart.render();
+        }
+      }
+    }
+  }
+
+  //create dynamic color
+  dynamicColors () {
+    var r = Math.floor(Math.random() * 256);
+    var g = Math.floor(Math.random() * 256);
+    var b = Math.floor(Math.random() * 256);
+    return "rgba(" + r + "," + g + "," + b + ",0.8)";
+  };
 }

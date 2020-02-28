@@ -753,3 +753,19 @@
     <img style="width: 100%;" [src]="sampleImg">
   </div>
 </div>
+
+<div class="comanyinfo-section w-100"  id="propensityRelationshipSummeryChart" style="width:1000px;margin-bottom: 2rem; visibility: hidden;">
+  <div class="ui doubling stackable grid container" id="container" style="background-color: #fff; border-radius: 5px; padding: 1rem;margin-bottom: 1rem; ">
+    <div id="propensityRelationshipSummeryGraph" [ngStyle]="{'display': propensityRelationshipSummeryGraphFlag1 ? 'block' : 'none'}" style="width:950px; padding: 20px; background: rgba(241, 243, 245, 0.15);  box-shadow: 0 2px 1px 0px rgba(0,0,0,.14)">
+        <canvas id="propensityRelationshipSummeryGraphChart"></canvas>
+    </div>
+    <div style="width:100%; margin-bottom: 40px">
+        <div style="width:350px; height:250px; float: left; text-align: center; margin: 40px 40px 0px 0px;" [ngStyle]="{'display': propensityRelationshipSummeryGraphFlag2 ? 'block' : 'none'}">
+            <canvas id="lobPenetrationChart" width="300" height="250"></canvas>
+        </div>
+        <div style="width:350px; height:250px; float: left; text-align: center; margin: 40px 0px 0px 40px;" [ngStyle]="{'display': propensityRelationshipSummeryGraphFlag3 ? 'block' : 'none'}">
+            <canvas id="opportunityOwnerPenetrationChart" width="300" height="250"></canvas>
+        </div>
+    </div>
+  </div>  
+</div>

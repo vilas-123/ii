@@ -153,4 +153,11 @@ export class OpportunitiesService {
       sendGneratedPdfData(data:any){
         this.socket.emit("asmi_generated_report_data", data);
       }
+
+      //get propensity_graph_data_to_ui data
+      getPropensityGraphData(){
+        return this.socket
+            .fromEvent("propensity_graph_data_to_ui")
+            .pipe(map( data => { return data; } ));
+      }
 }

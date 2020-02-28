@@ -148,6 +148,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   ictChartCount = <any>0;
   widgetsValue: any=[];
   keysOfPdfWidgets: any=[];
+  propensityGraphData: any=[];
+  propensityRelationshipSummeryChartBase64: any;
 
   constructor(
     private  router: Router,
@@ -180,7 +182,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if (this.opPrSubscription) {
           this.opPrSubscription.unsubscribe();
       }
-
+      this.propensityGraphData = [];
     }
 
 
@@ -205,6 +207,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.modalType = '';
     this.modalMsg = '';
     this.hideVal = this.common.getHideHelpIconValue();
+    this.opService.getPropensityGraphData().subscribe((msg: any)  => {
+      this.propensityGraphData = msg;
+    });
     console.log('hederflag',this.hideVal)
     if (this.hideVal == true ){
       this.hide= 'hidden';
@@ -407,7 +412,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     let plusEle: HTMLElement;
     plusEle = document.getElementsByClassName('plus square')[0] as HTMLElement;
     plusEle.style.display = 'none';
-
+    
     htmlToImage.toPng(document.querySelector("#propensityChart"))
       .then((dataUrl) => {
 
@@ -431,7 +436,20 @@ export class HeaderComponent implements OnInit, OnDestroy{
         //create overView table
         pdf.addPage();
         this.addOverviewTable(pdf);
+        
+        // Marketing Activites and Engagement AND relationship summery graph
+        if(!this.common.isEmpty(this.propensityGraphData.graph_data)){
+          this.addMarketingActivitesAndEngagementTable(pdf);
 
+          if(!this.common.isEmpty(this.propensityRelationshipSummeryChartBase64)){
+            pdf.addPage();
+            pdf.setFontSize(20);
+            pdf.text('Relationship Summery', 20, 25);
+            pdf.addImage(this.propensityRelationshipSummeryChartBase64, 'PNG', 10, 30, 200, 160);
+          }
+        }
+        
+        
         //create swot page
         if(this.widgetsValue[this.keysOfPdfWidgets.indexOf("swot")]){
           pdf.addPage();
@@ -440,7 +458,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
         //generate other pages
         this.generatePdfPages(pdf);
-
+        
         //download pdf
         this.interval = setInterval(() => {
           if(this.checkWeekly && (this.pdfElementsArr.length == this.pdfElementsUrlArr.length)){
@@ -449,7 +467,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   // console.log( "=========",base64_data );
                   pdf.addPage();
                   pdf.addImage(base64_data, 'PNG', 20, 40, 180, 80);
-		  var base64pdf = btoa(pdf.output());
+		              var base64pdf = btoa(pdf.output());
                   pdf.save('asmi_report.pdf'); // Generated PDF
                   var asmiData = {
                     'asmi_generated_report_data': base64pdf
@@ -583,6 +601,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   updatePdfArr(){
     this.pdfElementsArr = [];
     let cnt = 0;
+    this.common.reportForWidgets = this.getUniqueReportWidgets(this.common.reportForWidgets, ['key', 'value']);
     for(let row of this.common.reportForWidgets) {
         if(this.widgetsValue[cnt]) {
             if(['geographical_presence_graph', 'weeklyChart'].indexOf(row.key) != -1){
@@ -634,7 +653,27 @@ export class HeaderComponent implements OnInit, OnDestroy{
     let element: HTMLElement;
     element = document.getElementById("startPage") as HTMLElement;
     element.style.display = "block";
-
+    
+    if(!this.common.isEmpty(this.propensityGraphData.graph_data)){
+      if(!this.common.isEmpty(this.propensityGraphData.graph_data.product_lob_counts.data) 
+      || (!this.common.isEmpty(this.propensityGraphData.graph_data.opportunity_owner_region_counts.data))
+      || (!this.common.isEmpty(this.propensityGraphData.graph_data.product_name_counts))
+      ) {
+        let propensityRelationshipSummeryChartEle: HTMLElement;
+        propensityRelationshipSummeryChartEle = document.getElementById('propensityRelationshipSummeryChart') as HTMLElement;
+        propensityRelationshipSummeryChartEle.style.visibility = 'visible';
+        propensityRelationshipSummeryChartEle.style.display = 'block';
+        htmlToImage.toPng(document.querySelector("#propensityRelationshipSummeryChart")).then((dataUrl) => {
+          console.log('this.propensityRelationshipSummeryChartBase64 created---->');
+            this.propensityRelationshipSummeryChartBase64 = dataUrl;
+            propensityRelationshipSummeryChartEle.style.display = 'none';
+          }).catch(function (error) {
+            console.error('ERROR: In Relationship Summery Graph Image!', error);
+            propensityRelationshipSummeryChartEle.style.display = 'none';
+            //this.propensityRelationshipSummeryChartBase64 = '';
+        });
+      }
+    }
     //generate first page
     html2canvas(document.getElementById("startPage")).then(canvas => {
       let statPageUrl = canvas.toDataURL('image/png');
@@ -1547,6 +1586,185 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //generate menu for report generation
     generatePdfReportPopup(){
+      this.common.reportForWidgets = this.getUniqueReportWidgets(this.common.reportForWidgets, ['key', 'value']);
+      console.log('report Widget@@@@@@@@@@@@@@@@@@@@@@@@@>',this.common.reportForWidgets);
       this.widgetsValue = Object.assign([], this.common.reportForWidgets);
+    }
+
+    getUniqueReportWidgets(arr, keyProps) {
+      const kvArray = arr.map(entry => {
+        const key = keyProps.map(k => entry[k]).join('|');
+        return [key, entry];
+      });
+      const map = new Map(kvArray);
+      return Array.from(map.values());
+    }
+    addMarketingActivitesAndEngagementTable(pdf){
+      if(!this.common.isEmpty(this.propensityGraphData.graph_data)){
+        pdf.addPage();
+        pdf.text('Marketing Activites and Engagement', 15, 20);
+        if(!this.common.isEmpty(this.propensityGraphData.graph_data.campaign_contacts)){
+          var compaignHeader = this.propensityGraphData.graph_data.campaign_contacts.header;
+          var campaign_contacts_data = this.propensityGraphData.graph_data.campaign_contacts;
+          var rows = [];
+          for(let key in campaign_contacts_data['data']){
+            let str = '';
+            let str1 = '';
+            var rw1 = {};
+            rw1['CONTACT'] = key;
+            for(let key1 in campaign_contacts_data['data'][key]){
+             //console.log(campaign_contacts_data['data'][key][key1]['Campaign Name']);
+             var len = campaign_contacts_data['data'][key].length;
+             str += '\u2022  '+campaign_contacts_data['data'][key][key1]['Campaign Name'];
+             str1 += '\u2022  '+campaign_contacts_data['data'][key][key1]['Tactic Type'];
+             if(parseInt(key1) < (parseInt(len) - 1)){
+              str += '\n\n';
+              str1 += '\n\n';
+             }
+            }
+            rw1['CAMPAIGN_NAME'] = str;
+            rw1['CAMPAIGN_TACTIC'] = str1;
+           
+            rows.push(rw1);
+          }
+          console.log('mKKKKKK====>',compaignHeader);
+          console.log('mKKKKKK====>',rows);
+          
+          var columns = [{
+                    title: "CONTACT",
+                    dataKey: "CONTACT"
+                },
+                {
+                    title: "CAMPAIGN NAME",
+                    dataKey: "CAMPAIGN_NAME"
+                },
+                {
+                    title: "CAMPAIGN TACTIC",
+                    dataKey: "CAMPAIGN_TACTIC"
+                },
+            ];
+            var header = function (data) {
+                pdf.setFontSize(16);
+                pdf.setTextColor(40);
+                pdf.setFontStyle('normal');
+                pdf.text(compaignHeader, data.settings.margin.left, 35);
+            };
+    
+            pdf.autoTable(columns, rows, {
+              margin: {top: 40}, 
+              didDrawPage: header,
+              styles: { 
+                overflow: 'linebreak', 
+                cellWidth: 'auto',
+                cellPadding: 2,
+              },
+              columnStyles: { text: { cellWidth: 'auto'} },
+              headStyles:{
+                fillColor:[28,63,154],
+              }              
+            });
+          
+        }
+
+        if(!this.common.isEmpty(this.propensityGraphData.graph_data.mql_data)){
+          var compaignHeader = this.propensityGraphData.graph_data.mql_data.header;
+          var campaign_contacts_data = this.propensityGraphData.graph_data.mql_data;
+          var rows = [];
+          for(let key in campaign_contacts_data['data']){
+            var rw1 = {};
+            rw1['LOB'] = campaign_contacts_data['data'][key]['lob'];
+            rw1['LEAD_NAME'] = campaign_contacts_data['data'][key]['name'];
+            rw1['LINK'] = campaign_contacts_data['data'][key]['link'];           
+            rows.push(rw1);
+          }
+          console.log('LOBBBBBB====>',compaignHeader);
+          console.log('LOBBBBBB====>',rows);
+          
+          var columns = [{
+                    title: "LOB",
+                    dataKey: "LOB"
+                },
+                {
+                    title: "LEAD NAME",
+                    dataKey: "LEAD_NAME"
+                },
+                {
+                    title: "LINK",
+                    dataKey: "LINK"
+                },
+            ];
+            var header = function (data) {
+                pdf.setFontSize(16);
+                pdf.setTextColor(40);
+                pdf.setFontStyle('normal');
+                pdf.text(compaignHeader, data.settings.margin.left, pdf.autoTable.previous.finalY + 10);
+            };
+    
+            pdf.autoTable(columns, rows, {
+              startY: pdf.autoTable.previous.finalY + 15,
+              margin: {top: 40}, 
+              didDrawPage: header, 
+              styles: { 
+                overflow: 'hidden', 
+                cellWidth: 'wrap'
+              },
+              columnStyles: { text: { cellWidth: 'auto'} },
+              headStyles:{
+                fillColor:[28,63,154]
+              }              
+            });
+          
+        }
+
+        if(!this.common.isEmpty(this.propensityGraphData.graph_data.top_performing_tactics)){
+          var compaignHeader = this.propensityGraphData.graph_data.top_performing_tactics.header;
+          var campaign_contacts_data = this.propensityGraphData.graph_data.top_performing_tactics;
+          var rows = [];
+          for(let key in campaign_contacts_data['data']){
+            var rw1 = {};
+            rw1['TACTICS'] = campaign_contacts_data['data'][key][0];
+            rw1['TACTICS_NAME'] = campaign_contacts_data['data'][key][1];
+            rw1['TACTICS_EVENT'] = campaign_contacts_data['data'][key][2];           
+            rows.push(rw1);
+          }
+          console.log('top_performing_tactics====>',compaignHeader);
+          console.log('top_performing_tactics====>',rows);
+          
+          var columns = [{
+                    title: "TACTICS",
+                    dataKey: "TACTICS"
+                },
+                {
+                    title: "",
+                    dataKey: "TACTICS_NAME"
+                },
+                {
+                    title: "",
+                    dataKey: "TACTICS_EVENT"
+                },
+            ];
+            var header = function (data) {
+                pdf.setFontSize(16);
+                pdf.setTextColor(40);
+                pdf.setFontStyle('normal');
+                pdf.text(compaignHeader, data.settings.margin.left, pdf.autoTable.previous.finalY + 10);
+            };
+    
+            pdf.autoTable(columns, rows, {
+              startY: pdf.autoTable.previous.finalY + 15,
+              margin: {top: 40}, 
+              didDrawPage: header, 
+              styles: { 
+                overflow: 'hidden', 
+                cellWidth: 'wrap'
+              },
+              columnStyles: { text: { cellWidth: 'auto'} },
+              headStyles:{
+                fillColor:[28,63,154]
+              }
+            });
+          
+        }
+      }           
     }
 }

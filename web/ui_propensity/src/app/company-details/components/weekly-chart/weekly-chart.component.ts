@@ -54,7 +54,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     if (this.eventEmitterService.subsVar==undefined) {
       this.eventEmitterService.subsVar = this.eventEmitterService.
       invokeFirstComponentFunction.subscribe((name:string) => {
-        this.firstFunction(name);
+        if(name){
+          this.firstFunction(name);
+        }
       });
     }
   }
@@ -138,68 +140,70 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   //generate graph
   createGraph(data){
-    let productList = [];
-    let dataset = [];
-    let dummyObj = {};
-    this.datesArr = [];
-    productList = Object.keys(data);
-
-    let productCount = Object.keys(data).length;
-
-    for(let i=0;i<4; i++){
-      dataset[i] = {};
-      dataset[i]['data'] = [];
-      dataset[i]['backgroundColor'] = [];
-      dataset[i]['label'] = [];
-      for(let j=0; j<productCount; j++){
-        dataset[i]['data'].push(10);
-      }
-    }
-
     if(!this.common.isEmpty(data)){
-      for(let key in data){
-        if(!this.common.isEmpty(data[key][0])){
-          let weeklyData = data[key][0].Weekly_Status;
-          if(this.datesArr){
-            this.datesArr=data[key][0].sorted_dates;
-          }
-            dummyObj[key] = weeklyData;
+      let productList = [];
+      let dataset = [];
+      let dummyObj = {};
+      this.datesArr = [];
+      productList = Object.keys(data);
+  
+      let productCount = Object.keys(data).length;
+  
+      for(let i=0;i<4; i++){
+        dataset[i] = {};
+        dataset[i]['data'] = [];
+        dataset[i]['backgroundColor'] = [];
+        dataset[i]['label'] = [];
+        for(let j=0; j<productCount; j++){
+          dataset[i]['data'].push(10);
         }
       }
-    }
-
-
-    if(!this.common.isEmpty(dummyObj)){
-      let weekCount = 0;
-      for(let key in dummyObj){
-        // let obj = <any>{};
-        let obj = Object.assign({},dummyObj[key]);
-
-        for(let weekKey in obj){
-          switch (weekKey){
-            case 'week1':
-              dataset = this.createBackground(0,dataset,dummyObj[key].week1);
-              break;
-
-            case 'week2':
-              dataset = this.createBackground(1,dataset,dummyObj[key].week2);
-              break;
-
-            case 'week3':
-              dataset = this.createBackground(2,dataset,dummyObj[key].week3);
-              break;
-
-            case 'week4':
-
-              dataset = this.createBackground(3,dataset,dummyObj[key].week4);
-              break;
+  
+      if(!this.common.isEmpty(data)){
+        for(let key in data){
+          if(!this.common.isEmpty(data[key][0])){
+            let weeklyData = data[key][0].Weekly_Status;
+            if(this.datesArr){
+              this.datesArr=data[key][0].sorted_dates;
+            }
+              dummyObj[key] = weeklyData;
           }
         }
-
       }
+  
+  
+      if(!this.common.isEmpty(dummyObj)){
+        let weekCount = 0;
+        for(let key in dummyObj){
+          // let obj = <any>{};
+          let obj = Object.assign({},dummyObj[key]);
+  
+          for(let weekKey in obj){
+            switch (weekKey){
+              case 'week1':
+                dataset = this.createBackground(0,dataset,dummyObj[key].week1);
+                break;
+  
+              case 'week2':
+                dataset = this.createBackground(1,dataset,dummyObj[key].week2);
+                break;
+  
+              case 'week3':
+                dataset = this.createBackground(2,dataset,dummyObj[key].week3);
+                break;
+  
+              case 'week4':
+  
+                dataset = this.createBackground(3,dataset,dummyObj[key].week4);
+                break;
+            }
+          }
+  
+        }
+      }
+      this.productListcount = productList.length;
+      this.chartinIt(dataset,productList,'Relative intrest on Tata Communications website');
     }
-    this.productListcount = productList.length;
-    this.chartinIt(dataset,productList,'Relative intrest on Tata Communications website')
   }
 
   //set background color

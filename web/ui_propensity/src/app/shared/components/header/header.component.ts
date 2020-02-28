@@ -444,7 +444,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
           if(!this.common.isEmpty(this.propensityRelationshipSummeryChartBase64)){
             pdf.addPage();
             pdf.setFontSize(20);
-            pdf.text('Relationship Summery', 20, 25);
+            pdf.text('Relationship Summary', 20, 25);
             pdf.addImage(this.propensityRelationshipSummeryChartBase64, 'PNG', 10, 30, 200, 160);
           }
         }
@@ -654,6 +654,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     element = document.getElementById("startPage") as HTMLElement;
     element.style.display = "block";
     
+    this.propensityRelationshipSummeryChartBase64 = '';
     if(!this.common.isEmpty(this.propensityGraphData.graph_data)){
       if(!this.common.isEmpty(this.propensityGraphData.graph_data.product_lob_counts.data) 
       || (!this.common.isEmpty(this.propensityGraphData.graph_data.opportunity_owner_region_counts.data))
@@ -668,7 +669,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
             this.propensityRelationshipSummeryChartBase64 = dataUrl;
             propensityRelationshipSummeryChartEle.style.display = 'none';
           }).catch(function (error) {
-            console.error('ERROR: In Relationship Summery Graph Image!', error);
+            console.error('ERROR: In Relationship Summary Graph Image!', error);
             propensityRelationshipSummeryChartEle.style.display = 'none';
             //this.propensityRelationshipSummeryChartBase64 = '';
         });

@@ -300,7 +300,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   }
 
   changedMainValue(e) {
-    console.log("ppppppppppppppppppp", e)
+    console.log("ppppppppppppppppppp", e);
       if(e){
           // need to add call here
           // this.createMainList(this.chartData, e)

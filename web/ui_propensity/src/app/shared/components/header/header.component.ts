@@ -408,6 +408,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   //generate propensity div page
   generatePropensityCanvas(pdf){
+    var _thisEle = this;
     var opService = this.opService;
     let plusEle: HTMLElement;
     plusEle = document.getElementsByClassName('plus square')[0] as HTMLElement;
@@ -473,6 +474,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
                     'asmi_generated_report_data': base64pdf
                   };
                   opService.sendGneratedPdfData(asmiData);
+                  
+                  /* Close Tab */
+                  _thisEle.closeTabsAfterReprtGeneration(_thisEle);
               });
             this.common.propLoader = false;
           }
@@ -481,6 +485,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
       })
       .catch(function (error) {
         console.error('oops, something went wrong!', error);
+        this.common.propLoader = false;
+        alert('Report not generated...Something went wrong! Please try again');
       });
 
       // html2canvas(document.getElementById("propensityChart")).then(canvas => {
@@ -653,7 +659,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     let element: HTMLElement;
     element = document.getElementById("startPage") as HTMLElement;
     element.style.display = "block";
-    
+
     this.propensityRelationshipSummeryChartBase64 = '';
     if(!this.common.isEmpty(this.propensityGraphData.graph_data)){
       if(!this.common.isEmpty(this.propensityGraphData.graph_data.product_lob_counts.data) 
@@ -1767,5 +1773,27 @@ export class HeaderComponent implements OnInit, OnDestroy{
           
         }
       }           
+    }
+    closeTabsAfterReprtGeneration(_thisEle){
+      /* Close ictChart element  */
+      let ictElement: HTMLElement;
+      ictElement = document.getElementsByClassName('ictChart')[0] as HTMLElement;
+      let lastChild: HTMLElement = ictElement.children[0].lastChild as HTMLElement;
+      let firstChild: HTMLElement = ictElement.children[0].firstChild as HTMLElement;
+      _thisEle.closeWidget(lastChild, ictElement, firstChild);
+
+      /* Close weeklyChart element  */
+      let weeklyIntentElement: HTMLElement;
+      weeklyIntentElement = document.getElementsByClassName('weeklyChart')[0] as HTMLElement;
+      let lastChild1: HTMLElement = weeklyIntentElement.children[0].lastChild as HTMLElement;
+      let firstChild1: HTMLElement = weeklyIntentElement.children[0].firstChild as HTMLElement;
+      _thisEle.closeWidget(lastChild1, weeklyIntentElement, firstChild1);
+
+      /* Close geographical_presence_graph element  */
+      let geoElement: HTMLElement;
+      geoElement = document.getElementsByClassName('geographical_presence_graph')[0] as HTMLElement;
+      let lastChild2: HTMLElement = geoElement.children[0].lastChild as HTMLElement;
+      let firstChild2: HTMLElement = geoElement.children[0].firstChild as HTMLElement;
+      _thisEle.closeWidget(lastChild2, geoElement, firstChild2);
     }
 }

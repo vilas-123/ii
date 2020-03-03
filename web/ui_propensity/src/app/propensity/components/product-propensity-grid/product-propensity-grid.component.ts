@@ -940,7 +940,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         this.propensityRelationshipSummeryGraphInit(this.propensityRelationshipSummery);        
         setTimeout(() => {
           propensityRelationshipSummeryChartEle.style.display = 'none';
-        }, 10000);
+        }, 20000);
       }
     },(err)=>{
       console.log("ERROR : Propensity relationship Summery Graph : ", err);

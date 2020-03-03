@@ -1260,7 +1260,8 @@ ul.ui.list li:before {
 .baseChartstyle {
     background: #fff;
     border-radius: 4px;
-    padding: 40px;
+    /* padding: 40px; */
+    padding: 20px;
 }
 
 .commonTransition {
@@ -2257,6 +2258,9 @@ ul.m-0.p-0.legend-list li.possibility-of-upsell .legend-bg {
     border: none !important;
     border-bottom: 1px solid #557fed !important;
     border-radius: 0 !important;
+}
+.WeeklyIntentChart .ui.selection.dropdown{
+    min-width: 20em !important;
 }
 
 .ui.secondary.pointing.menu .active.item {

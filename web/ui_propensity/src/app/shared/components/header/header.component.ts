@@ -485,7 +485,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       })
       .catch(function (error) {
         console.error('oops, something went wrong!', error);
-        this.common.propLoader = false;
+        _thisEle.common.propLoader = false;
         alert('Report not generated...Something went wrong! Please try again');
       });
 

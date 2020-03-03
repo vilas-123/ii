@@ -554,7 +554,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
             }
             i += 1;
           }
-        }, 1000);
+        }, 1500);
       })
 
       } else {
@@ -566,7 +566,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
               clearInterval(intr1);
               this.addPdfPages(e, pdf, true);
             }
-          }, 2000);
+          }, 1500);
 
       }
     });

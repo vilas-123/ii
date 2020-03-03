@@ -566,7 +566,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
               clearInterval(intr1);
               this.addPdfPages(e, pdf, true);
             }
-          }, 1500);
+          }, 2000);
 
       }
     });

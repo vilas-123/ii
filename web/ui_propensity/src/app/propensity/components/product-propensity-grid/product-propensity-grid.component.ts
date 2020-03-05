@@ -1091,6 +1091,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     this.propensityRelationshipSummeryGraphFlag1 = false;
     this.propensityRelationshipSummeryGraphFlag2 = false;
     this.propensityRelationshipSummeryGraphFlag3 = false;
+    this.common.showGenerateReport = false;
   }
 
   public setMQLData(data) {

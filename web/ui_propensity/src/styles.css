@@ -2098,9 +2098,9 @@ ul.ui.list li:last-child {
     margin: 0 !important; */
 }
 
-.static.arrow {
+/* .static.arrow { */
     /* background:rgb(17, 9, 56) !important; */
-}
+/* } */
 
 /* .progressLine{
     z-index: 999;
@@ -4383,9 +4383,9 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     margin-left: 0 !important;
 }
 
-#tableCustonStyle{
+/* #tableCustonStyle{
 
-}
+} */
 
 #tableCustonStyle .segemtstyle{
     padding: 10px 10px !important;box-shadow: none !important;
@@ -4983,19 +4983,20 @@ modal .modal-background {
   font-size: 14px;
   pointer-events: none;
 }
-.completed .round-tab{
-	background: #35a647;
-	&::after {
-		content: '✔';
-		color: #fff;
-		position: absolute;
-		left: 0;
-		right: 0;
-		margin: 0 auto;
-		top: 0;
-		display: block;
-    }
+.completed .round-tab {
+    background: #35a647;
 }
+.completed .round-tab::after {
+    content: '✔';
+    color: #fff;
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    top: 0;
+    display: block;
+}
+
 .active .round-tab {
     background: #35a647;
     border: 2px solid #35a647;

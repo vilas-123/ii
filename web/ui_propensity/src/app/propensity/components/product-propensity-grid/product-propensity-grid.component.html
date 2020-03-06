@@ -739,14 +739,14 @@
 </div>
 
 <div class="ui segment first-slide in" style="opacity: 1;float: left;width: 560px;height: 240px;border-left: none;" id="startPage">
-  <div style="width: 38%;margin-right: 20px;float: left;height: 100%;text-align: center;background-color: #292727;">
+  <div style="width: calc(50% - 40px);margin-right: 20px;float: left;height: 100%;text-align: center;background-color: #292727;">
     <div style="width: 100%;float: left;">
       <img style="width: 50px;height: 50px;float: right;margin-top: 10px;margin-right: 10px;" [src]="logo">
     </div>
-    <div style="color: #fff;">
-      <span> {{account_name}} </span>
+    <div style="width: 100%; color: #fff; clear:both; ">
+      <span style="width: 100%; text-align: center; padding: 0px 10px;"> {{account_name}} </span>
       <hr style="width: 60%;">
-      <span>ASMI Generated Report</span>
+      <span style="width: 100%;">ASMI Generated Report</span>
     </div>
   </div>
   <div style="width: 50%; float:left;">

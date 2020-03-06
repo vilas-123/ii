@@ -1260,7 +1260,8 @@ ul.ui.list li:before {
 .baseChartstyle {
     background: #fff;
     border-radius: 4px;
-    padding: 40px;
+    /* padding: 40px; */
+    padding: 20px;
 }
 
 .commonTransition {
@@ -2097,9 +2098,9 @@ ul.ui.list li:last-child {
     margin: 0 !important; */
 }
 
-.static.arrow {
+/* .static.arrow { */
     /* background:rgb(17, 9, 56) !important; */
-}
+/* } */
 
 /* .progressLine{
     z-index: 999;
@@ -2257,6 +2258,9 @@ ul.m-0.p-0.legend-list li.possibility-of-upsell .legend-bg {
     border: none !important;
     border-bottom: 1px solid #557fed !important;
     border-radius: 0 !important;
+}
+.WeeklyIntentChart .ui.selection.dropdown{
+    min-width: 20em !important;
 }
 
 .ui.secondary.pointing.menu .active.item {
@@ -4379,9 +4383,9 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     margin-left: 0 !important;
 }
 
-#tableCustonStyle{
+/* #tableCustonStyle{
 
-}
+} */
 
 #tableCustonStyle .segemtstyle{
     padding: 10px 10px !important;box-shadow: none !important;
@@ -4979,19 +4983,20 @@ modal .modal-background {
   font-size: 14px;
   pointer-events: none;
 }
-.completed .round-tab{
-	background: #35a647;
-	&::after {
-		content: '✔';
-		color: #fff;
-		position: absolute;
-		left: 0;
-		right: 0;
-		margin: 0 auto;
-		top: 0;
-		display: block;
-    }
+.completed .round-tab {
+    background: #35a647;
 }
+.completed .round-tab::after {
+    content: '✔';
+    color: #fff;
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    top: 0;
+    display: block;
+}
+
 .active .round-tab {
     background: #35a647;
     border: 2px solid #35a647;

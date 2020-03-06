@@ -408,6 +408,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   //generate propensity div page
   generatePropensityCanvas(pdf){
+    var _thisEle = this;
     var opService = this.opService;
     let plusEle: HTMLElement;
     plusEle = document.getElementsByClassName('plus square')[0] as HTMLElement;
@@ -429,12 +430,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
         //create relationship table
         if(!this.common.isEmpty(this.common.relationshipProds) && this.widgetsValue[this.keysOfPdfWidgets.indexOf("relation")]){
           pdf.addPage();
-          pdf.text('Relationship Summary', 20, 25);
+          pdf.setFontSize(20);
+          pdf.text('Relationship Summary', 13, 25);
           this.addRelationshipTable(pdf);
         }
 
         //create overView table
-        pdf.addPage();
         this.addOverviewTable(pdf);
         
         // Marketing Activites and Engagement AND relationship summery graph
@@ -444,15 +445,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
           if(!this.common.isEmpty(this.propensityRelationshipSummeryChartBase64)){
             pdf.addPage();
             pdf.setFontSize(20);
-            pdf.text('Relationship Summary', 20, 25);
+            pdf.text('Relationship Summary', 15, 25);
             pdf.addImage(this.propensityRelationshipSummeryChartBase64, 'PNG', 10, 30, 200, 160);
           }
         }
         
-        
         //create swot page
         if(this.widgetsValue[this.keysOfPdfWidgets.indexOf("swot")]){
-          pdf.addPage();
           this.generateSwotPage(pdf);
         }
 
@@ -473,6 +472,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
                     'asmi_generated_report_data': base64pdf
                   };
                   opService.sendGneratedPdfData(asmiData);
+                  
+                  /* Close Tab */
+                  _thisEle.closeTabsAfterReprtGeneration(_thisEle);
               });
             this.common.propLoader = false;
           }
@@ -480,6 +482,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       })
       .catch(function (error) {
+        _thisEle.common.propLoader = false;
+        alert('Report not generated...Something went wrong! Please try again');
         console.error('oops, something went wrong!', error);
       });
 
@@ -541,14 +545,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
               this.addPdfPages(e, pdf, true);
               setTimeout(()=>{
                 this.checkWeekly = true;
-              }, 1200);
+              }, 1500); // old value 1200
 
             } else {
                this.addPdfPages(e, pdf, false);
             }
             i += 1;
           }
-        }, 1000);
+        }, 1500);
       })
 
       } else {
@@ -556,7 +560,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
         let intr1 = setInterval(() => {
             if(this.checkWeekly){
-              console.log("rrrrrrrrrrrrrrrrrrrr", this.ictChartCount, this.chectIctInPdf)
+              console.log("rrrrrrrrrrrrrrrrrrrr"+e, this.ictChartCount, this.chectIctInPdf)
               clearInterval(intr1);
               this.addPdfPages(e, pdf, true);
             }
@@ -639,33 +643,34 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     let pdf = new jspdf(); // A4 size page of PDF
 
-      //working map
-
-      // svg.svgAsPngUri(document.getElementById('propensityChart'), {}, (uri) => {
-      //   console.log('png base 64 encoded', uri);
-      //   pdf.addImage(uri, 'PNG', 20, 40, 180, 80);
-      //  //
-      //      this.common.propLoader = false;
-      //      pdf.save('my.pdf');
-      // });
-
-
     let element: HTMLElement;
     element = document.getElementById("startPage") as HTMLElement;
     element.style.display = "block";
-    
+    this.generateScreenShotOfRelationshipSummeryChartGraph();    
+    //generate first page
+    html2canvas(document.getElementById("startPage")).then(canvas => {
+      let statPageUrl = canvas.toDataURL('image/png');
+      pdf.addImage(statPageUrl, 'PNG', 20, 40, 180, 80);
+      element.style.display = "none";      
+      this.generateExecutiveSummary(pdf);
+      this.generatePropensityCanvas(pdf);
+    });
+
+  }
+  
+  generateScreenShotOfRelationshipSummeryChartGraph(){
     this.propensityRelationshipSummeryChartBase64 = '';
     if(!this.common.isEmpty(this.propensityGraphData.graph_data)){
       if(!this.common.isEmpty(this.propensityGraphData.graph_data.product_lob_counts.data) 
       || (!this.common.isEmpty(this.propensityGraphData.graph_data.opportunity_owner_region_counts.data))
       || (!this.common.isEmpty(this.propensityGraphData.graph_data.product_name_counts))
       ) {
-        let propensityRelationshipSummeryChartEle: HTMLElement;
+        var propensityRelationshipSummeryChartEle: HTMLElement;
         propensityRelationshipSummeryChartEle = document.getElementById('propensityRelationshipSummeryChart') as HTMLElement;
         propensityRelationshipSummeryChartEle.style.visibility = 'visible';
         propensityRelationshipSummeryChartEle.style.display = 'block';
         htmlToImage.toPng(document.querySelector("#propensityRelationshipSummeryChart")).then((dataUrl) => {
-          console.log('this.propensityRelationshipSummeryChartBase64 created---->');
+          console.log('P-Relationship-Summery-Chart created---->');
             this.propensityRelationshipSummeryChartBase64 = dataUrl;
             propensityRelationshipSummeryChartEle.style.display = 'none';
           }).catch(function (error) {
@@ -675,19 +680,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
         });
       }
     }
-    //generate first page
-    html2canvas(document.getElementById("startPage")).then(canvas => {
-      let statPageUrl = canvas.toDataURL('image/png');
-      pdf.addImage(statPageUrl, 'PNG', 20, 40, 180, 80);
-      element.style.display = "none";
-      this.generateExecutiveSummary(pdf);
-      this.generatePropensityCanvas(pdf);
-    });
-
   }
-
   //generate swot page for pdf
   generateSwotPage(pdf){
+    pdf.addPage();
     this.setFontSizeForText('swot', pdf);
     if(!this.common.isEmpty(this.common.pdfSwotData)){
        // show strength
@@ -774,9 +770,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
   setFontSizeForText(e, pdf){
     pdf.setFontSize(20);
     if(e.indexOf('geo') != -1){
-      pdf.text('Geographical Presence', 20, 25);
+      pdf.text('Geographical Presence', 13, 25);
     } else if(e == 'swot'){
-      pdf.text('SWOT', 20, 25);
+      pdf.text('SWOT', 13, 25);
     } else if(e.indexOf('weekly') != -1  && this.createdWeekly.length == 1){
       pdf.text('Weekly Intent', 20, 25);
     } else if(e != "ictChart2" && e.indexOf('weekly') == -1) {
@@ -972,8 +968,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   //create overview table
   addOverviewTable(pdf){
-
-  pdf.autoTable({
+    pdf.addPage();
+    pdf.setFontSize(20);
+    pdf.text('Firmographics', 13, 15);
+    pdf.autoTable({
         // head: [['Name', 'Value']],
         body: [['Overview', this.common.compOverviewData['description']]],
         startY: 20,
@@ -1603,7 +1601,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     addMarketingActivitesAndEngagementTable(pdf){
       if(!this.common.isEmpty(this.propensityGraphData.graph_data)){
         pdf.addPage();
-        pdf.text('Marketing Activites and Engagement', 15, 20);
+        pdf.setFontSize(20);
+        pdf.text('Marketing Activites and Engagement', 13, 20);
         if(!this.common.isEmpty(this.propensityGraphData.graph_data.campaign_contacts)){
           var compaignHeader = this.propensityGraphData.graph_data.campaign_contacts.header;
           var campaign_contacts_data = this.propensityGraphData.graph_data.campaign_contacts;
@@ -1628,8 +1627,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
            
             rows.push(rw1);
           }
-          console.log('mKKKKKK====>',compaignHeader);
-          console.log('mKKKKKK====>',rows);
           
           var columns = [{
                     title: "CONTACT",
@@ -1678,8 +1675,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
             rw1['LINK'] = campaign_contacts_data['data'][key]['link'];           
             rows.push(rw1);
           }
-          console.log('LOBBBBBB====>',compaignHeader);
-          console.log('LOBBBBBB====>',rows);
           
           var columns = [{
                     title: "LOB",
@@ -1728,8 +1723,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
             rw1['TACTICS_EVENT'] = campaign_contacts_data['data'][key][2];           
             rows.push(rw1);
           }
-          console.log('top_performing_tactics====>',compaignHeader);
-          console.log('top_performing_tactics====>',rows);
           
           var columns = [{
                     title: "TACTICS",
@@ -1767,5 +1760,27 @@ export class HeaderComponent implements OnInit, OnDestroy{
           
         }
       }           
+    }
+    closeTabsAfterReprtGeneration(_thisEle){
+      /* Close ictChart element  */
+      let ictElement: HTMLElement;
+      ictElement = document.getElementsByClassName('ictChart')[0] as HTMLElement;
+      let lastChild: HTMLElement = ictElement.children[0].lastChild as HTMLElement;
+      let firstChild: HTMLElement = ictElement.children[0].firstChild as HTMLElement;
+      _thisEle.closeWidget(lastChild, ictElement, firstChild);
+
+      /* Close weeklyChart element  */
+      let weeklyIntentElement: HTMLElement;
+      weeklyIntentElement = document.getElementsByClassName('weeklyChart')[0] as HTMLElement;
+      let lastChild1: HTMLElement = weeklyIntentElement.children[0].lastChild as HTMLElement;
+      let firstChild1: HTMLElement = weeklyIntentElement.children[0].firstChild as HTMLElement;
+      _thisEle.closeWidget(lastChild1, weeklyIntentElement, firstChild1);
+
+      /* Close geographical_presence_graph element  */
+      let geoElement: HTMLElement;
+      geoElement = document.getElementsByClassName('geographical_presence_graph')[0] as HTMLElement;
+      let lastChild2: HTMLElement = geoElement.children[0].lastChild as HTMLElement;
+      let firstChild2: HTMLElement = geoElement.children[0].firstChild as HTMLElement;
+      _thisEle.closeWidget(lastChild2, geoElement, firstChild2);
     }
 }

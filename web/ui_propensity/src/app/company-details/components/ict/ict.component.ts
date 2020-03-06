@@ -16,25 +16,57 @@ export class IctComponent implements OnChanges {
   list: any = [];
   channelChartLabels: any = [];
   channelChartData: any = [];
+  channelChartDataBgColors = [];
   functionChartLabels:string[] = [];
   functionChartData:number[] = [];
+  functionChartDataBgColors = [];
   // tslint:disable-next-line:no-inferrable-types
   doughnutChartType: string = 'doughnut';
   doughnutChartOptions: any = {
     responsive: true,
+    cutoutPercentage:50,
+    // aspectRatio: 3,
+    // layout: {
+    //   padding: {
+    //       left: 50,
+    //       right: 50,
+    //       top: 50,
+    //       bottom: 50
+    //   }
+    // },
+    legend: {
+      display: true,
+      position: 'top',
+      labels:{
+        boxWidth:30,
+        padding:10,
+        //usePointStyle:true
+      }                  
+    },
     plugins: {
       labels: {
         render: function (args) {
           // return  args.value+'%';
           return  args.value;
         },
-        fontSize: 8,
-        fontColor: '#333',
-        fontStyle: 'normal',
+        fontSize: 10,
+        fontColor: '#000',
+        fontStyle: 'bold',
         fontFamily: 'regular-font',
         // arc: true,
         showActualPercentages: true
-      }
+      },
+      outlabels: {
+        display: false,
+        text: '%l',
+        color: 'black',
+        stretch: 20,
+        font: {
+            resizable: true,
+            minSize: 10,
+            maxSize: 11
+        }
+      } 
     }
   };
   // tslint:disable-next-line:no-inferrable-types
@@ -43,8 +75,8 @@ export class IctComponent implements OnChanges {
   showByChannelChart: boolean = false;
   showTable: boolean = true;
 
-  forTwoStyle = {"width":"100%","margin": "0 auto"};//style for both pie chart
-  forOneStyle = {"width":"50%","margin": "0 auto"};//style for one pie chart
+  forTwoStyle = {"width":"100%","margin": "0 auto","position":"relative"};//style for both pie chart
+  forOneStyle = {"width":"50%","margin": "0 auto","position":"relative"};//style for one pie chart
 
   usArr = <any>[];
   usValuesArr = <any>[];
@@ -150,13 +182,15 @@ export class IctComponent implements OnChanges {
   public channelDataInit(e) {
     this.channelChartLabels = [];
     this.channelChartData = [];
+    var bgcolor = [];
     for (let j = 0; j < e.length; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
         this.channelChartData.push(e[j].value);
+        bgcolor.push(this.dynamicColors());
       }
     }
-
+    this.channelChartDataBgColors = [{'backgroundColor':bgcolor}];
     //if data present then show chart
     if(this.channelChartData.length){
       this.showByChannelChart = true;
@@ -168,15 +202,18 @@ export class IctComponent implements OnChanges {
   public functionDataInit(e) {
     this.functionChartLabels = [];
     this.functionChartData = [];
+    this.functionChartDataBgColors = [];
+    var bgcolor = [];
     for ( let  j = 0; j < e.length ; j++) {
       if(e[j].name != "Total ICT Expenditure") {
         this.functionChartLabels.push(e[j].name);
-
+        
         this.functionChartData.push(e[j].value);
+        bgcolor.push(this.dynamicColors());
       }
-
     }
-
+    this.functionChartDataBgColors = [{'backgroundColor':bgcolor}];
+    
     //if data present then show chart
     if(this.functionChartData.length){
       this.showByFunctionChart = true;
@@ -184,6 +221,12 @@ export class IctComponent implements OnChanges {
       this.showByFunctionChart = false;
     }
 
+  }
+  dynamicColors () {
+    var r = Math.floor(Math.random() * 256);
+    var g = Math.floor(Math.random() * 256);
+    var b = Math.floor(Math.random() * 256);
+    return "rgba(" + r + "," + g + "," + b + ",0.8)";
   }
 
   public chartClicked(e: any): void {

@@ -217,6 +217,9 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   propensityRelationshipSummeryGraphFlag1:boolean = false;
   propensityRelationshipSummeryGraphFlag2:boolean = false;
   propensityRelationshipSummeryGraphFlag3:boolean = false;
+  propensityRelationshipSummeryGraphSubscription:Subscription;
+  swotSubscription:Subscription;
+  geoLocSubscription:Subscription;
 
   constructor(
     private scrollService: ScrollToService,
@@ -233,7 +236,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     this.sampleImg = 'assets/images/asmiLogo.png';
     this.common.widgetsLoaded = false;
     this.common.propGridMsg = "Fetching latest data for this account. This may take a minute...";
-    this.common.showGenerateReport = true;
+    //this.common.showGenerateReport = true;
     this.common.showIntro = true;
     console.log("in propensity grid");
 
@@ -481,7 +484,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         );
 
         //get location map data
-        this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
+        this.geoLocSubscription = this.companyDetailsService.getLocationMap().subscribe(
             (data: any)  => {
               let msg;
             msg = Object.assign({},data);
@@ -524,8 +527,8 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
           );
 
         //to get SWOT data
-        this.opSubscription = this.companyDetailsService.getSwotData().subscribe((data: any)  => {
-          console.log("swotdata=========",data);
+        this.swotSubscription = this.companyDetailsService.getSwotData().subscribe((data: any)  => {
+          //console.log("swotdata=========",data);
           let msg;
           msg = Object.assign({},data);
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
@@ -931,7 +934,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     // introJs().start().nextStep();
 
     /* Propensity relationship Summery Graph START */
-    this.opService.getPropensityGraphData().subscribe((msg: any)  => {
+    this.propensityRelationshipSummeryGraphSubscription = this.opService.getPropensityGraphData().subscribe((msg: any)  => {
       this.propensityRelationshipSummery = msg;
       if(!this.common.isEmpty(this.propensityRelationshipSummery.graph_data)){
         let propensityRelationshipSummeryChartEle: HTMLElement;
@@ -940,7 +943,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         this.propensityRelationshipSummeryGraphInit(this.propensityRelationshipSummery);        
         setTimeout(() => {
           propensityRelationshipSummeryChartEle.style.display = 'none';
-        }, 10000);
+        }, 20000);
       }
     },(err)=>{
       console.log("ERROR : Propensity relationship Summery Graph : ", err);
@@ -1067,6 +1070,15 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
       this.charReq.unsubscribe();
       this.newsReq.unsubscribe();
     }
+    if(this.swotSubscription){
+      this.swotSubscription.unsubscribe();
+    }
+    if(this.geoLocSubscription){
+      this.geoLocSubscription.unsubscribe();
+    }
+    if(this.propensityRelationshipSummeryGraphSubscription){
+      this.propensityRelationshipSummeryGraphSubscription.unsubscribe();
+    }
     if (this.propensityRelationshipSummeryGraphChart) {
       this.propensityRelationshipSummeryGraphChart.destroy();
     }
@@ -1079,6 +1091,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     this.propensityRelationshipSummeryGraphFlag1 = false;
     this.propensityRelationshipSummeryGraphFlag2 = false;
     this.propensityRelationshipSummeryGraphFlag3 = false;
+    this.common.showGenerateReport = false;
   }
 
   public setMQLData(data) {
@@ -1524,7 +1537,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         }
         productNameDataSetBarChart.push(productNameDataSetBarChartTmp1);
       }
-      console.log('Bar--------------------->',productNameDataSetBarChart);
+      //console.log('Bar--------------------->',productNameDataSetBarChart);
       //console.log('line--------------------->',productNameDataSetLineChart);
       var barChartData = {
         labels: productNameLables,
@@ -1756,4 +1769,11 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     var b = Math.floor(Math.random() * 256);
     return "rgba(" + r + "," + g + "," + b + ",0.8)";
   };
+
+  ngAfterViewInit(){
+    setTimeout(() => {
+      console.log('propensity fully loaded');
+      this.common.showGenerateReport = true;
+    },8000);
+  }
 }

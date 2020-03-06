@@ -1,5 +1,5 @@
 import { map } from 'rxjs/operators';
-import { Component, OnInit, SimpleChanges } from '@angular/core';
+import { Component, OnInit, SimpleChanges, OnDestroy } from '@angular/core';
 import { Chart } from 'chart.js';
 import { ViewChild } from '@angular/core';
 import { ElementRef } from '@angular/core';
@@ -13,7 +13,7 @@ import { EventEmitterService } from '../../../shared/services/event-emitter/even
   templateUrl: './weekly-chart.component.html',
   styleUrls: ['./weekly-chart.component.css']
 })
-export class WeeklyChartComponent implements OnChanges, OnInit {
+export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
   thirdChart: Chart;
   @Input() chartData: any;
   @Output() valueChange = new EventEmitter();
@@ -68,7 +68,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   ngOnChanges(changes: SimpleChanges){
     if (!this.common.isEmpty(this.chartData)) {
-
       // this.createMainList(this.chartData);
       if(!this.common.isEmpty(this.chartData.intent_data)){
         // this.createChartData(this.chartData.intent_data);
@@ -111,10 +110,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
     for(let key in data){
       list1.push(key);
-    }
+    } 
     this.mainCatList = list1;
     this.common.weeklyMainIntentList = list1;
-    
     this.selectedOption = this.mainCatList[0];
     if(this.selectedOption == "All"){
 
@@ -300,11 +298,13 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   }
 
   changedMainValue(e) {
-    console.log("ppppppppppppppppppp", e)
+    console.log("ppppppppppppppppppp", e);
+    
       if(e){
           // need to add call here
           // this.createMainList(this.chartData, e)
           this.selectedOption = e;
+          
           if(this.selectedOption == "All"){
 
             let newObj = {};
@@ -728,5 +728,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
    this.valueChange = item.statement;
    this.hottipChange.emit(item);
  }
-
+ ngOnDestroy(){
+   console.log('weekly intent ngOnDestroy==>');
+   if(this.chart){
+    this.chart.destroy();
+   }
+ }
 }

@@ -67,6 +67,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges){
+    this.chartData = changes.chartData.currentValue;
     if (!this.common.isEmpty(this.chartData)) {
       // this.createMainList(this.chartData);
       if(!this.common.isEmpty(this.chartData.intent_data)){
@@ -304,7 +305,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
           // need to add call here
           // this.createMainList(this.chartData, e)
           this.selectedOption = e;
-          
+          this.selectedOption_Intent = e;
           if(this.selectedOption == "All"){
 
             let newObj = {};

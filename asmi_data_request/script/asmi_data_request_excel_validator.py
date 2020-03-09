@@ -85,12 +85,12 @@ class DataProcessing(IO_Operation):
             file_path = folder_path + data["email_id"] + "_" + str(data["timestamp"]) + ".pdf"
             if not os.path.exists(folder_path):
                 os.makedirs(folder_path)
-            # with open(file_path, "wb") as f:
-            #     pdf_data = b64decode(data["asmi_generated_report_data"])
-            #     f.write(pdf_data)
+            with open(file_path, "wb") as f:
+                pdf_data = b64decode(data["asmi_generated_report_data"])
+                f.write(pdf_data)
             print("pdf file saved!!")
-            file_path = "web/asmi_data_request/reports/mitali.juneja@contractor.tatacommunications.com_1581590771485.pdf"
-            data["email_id"] = "shashank@lightinfosys.com"
+            # file_path = "web/asmi_data_request/reports/mitali.juneja@contractor.tatacommunications.com_1581590771485.pdf"
+            # data["email_id"] = "shashank@lightinfosys.com"
             data_for_mail = {
                 "username": data["username"],
                 "email_id": data["email_id"],

@@ -125,7 +125,7 @@
 
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
 
-              <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" popupTrigger="manual" #popup="suiPopup">Campaign Intelligence Center</a>
+              <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" popupTrigger="manual" #popup="suiPopup" >Campaign Intelligence Center</a>
 
               <ng-template let-popup #menuTemplate>
 
@@ -248,8 +248,20 @@
                   </div>
                 </div>
               </ng-template>
-
-              <a class="ui button headCustomBtn" (click)="showAnalysisData()" *ngIf="showLearningDashboard">Learning Dashboard</a>
+              
+              <!-- <a class="ui button headCustomBtn" (click)="showAnalysisData()" *ngIf="showLearningDashboard">Learning Dashboard</a> -->
+              <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData(popup)" *ngIf="showcompetitionAnalysisTemplate" #popup="suiPopup" suiPopup [popupTemplate]="competitionAnalysisTemplate" popupTrigger="manual" popupPlacement="bottom right">Competition Analysis</a>
+              <ng-template let-popup #competitionAnalysisTemplate>
+                  <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+                  <div class="content" style="margin-right:35px;"> 
+                      <div class="item menu-item" *ngIf="showLearningDashboard && userType == 'analyst'" >
+                          <span (click)="showAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">Learning Dashboard</span>
+                      </div>  
+                      <div class="item menu-item" >
+                          <span (click)="showCompetitorDashboard()">Competitor Dashboard</span>
+                      </div>
+                  </div>
+              </ng-template>
 
               <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">Top Account<br> View</a>
 

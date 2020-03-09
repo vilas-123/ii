@@ -63,6 +63,7 @@ class GetGraphData(object):
 
     def get_fy_mrc(self, sfdc_id, current_date):
         mrc_data = {}
+        f_years_map = {}
         try:
             _, thres_min_date, _ = self.get_finyear_dates(current_date, FY_COUNT)
             match_contition = self.get_match_condition(sfdc_id, current_date)
@@ -74,10 +75,18 @@ class GetGraphData(object):
                     "_id":"$FY",
                     "mrc":{"$sum":"$Total_MRC__c"}
                 }}]))
-            mrc_data = {i["_id"]:i["mrc"] for i in mongo_data}
+            if mongo_data:
+                mongo_data = {i["_id"]:i["mrc"] for i in mongo_data}
+
+                f_years = mongo_data.keys()
+                f_years_map = {i:"FY{}".format(i) for i in range(min(f_years), max(f_years)+1)}
+                for year, key in f_years_map.items():
+                    mrc_data[key] = mongo_data.get(year,0)
+
+                mrc_data = OrderedDict(sorted(mrc_data.items(), key=lambda x:x[0].split("FY")[-1]))
         except Exception as e:
             self.logger.error("Error in get_fy_mrc: {}".format(e), exc_info=True)
-        return mrc_data
+        return mrc_data, f_years_map
 
     def get_mongo_switch(self, field_name, current_date=""):
         if field_name == "FY":
@@ -122,6 +131,7 @@ class GetGraphData(object):
                     #         'default': 0
                     #         }}
                     }},
+                {"$match":{"FY":{"$ne":0}}},
                 {"$group": {
                     "_id": "$FY",
                     "product_info": {"$push":"$$ROOT"}
@@ -131,36 +141,39 @@ class GetGraphData(object):
             self.logger.error("Error in get_mongo_data: {}".format(e), exc_info=True)
         return mongo_data
 
-    def get_counts(self, data_dict, group_key, current_date):
+    def get_counts(self, data_dict, group_key, current_date, f_years_map):
         group_key_data = {}
         count_dict = {}
+        try:
+            if group_key in ["product_name"]:
+                flatten_data = sum(data_dict.values(),[])
+                oldest_fy, _, _ = self.get_finyear_dates(current_date, 5)
+                for i in flatten_data:
+                    count_dict.setdefault(i["product_name"],{})
+                    for year, key in f_years_map.items():
+                        count_dict[i["product_name"]].setdefault(key,0)
+                    if i["FY"] in f_years_map:
+                        count_dict[i["product_name"]][f_years_map[i["FY"]]] += 1
+                count_dict = {k: OrderedDict(sorted(v.items(), key=lambda x:x[0])) for k,v in count_dict.items()}
 
-        if group_key in ["product_name"]:
-            flatten_data = sum(data_dict.values(),[])
-            oldest_fy, _, _ = self.get_finyear_dates(current_date, 5)
-            fy_list = range(int(oldest_fy.lstrip("FY"))+1, current_date.year)
-            for i in flatten_data:
-                count_dict.setdefault(i["product_name"],{})
-                for yr in fy_list:
-                    count_dict[i["product_name"]].setdefault(yr,0)
-                count_dict[i["product_name"]][i["FY"]] += 1
-
-        if group_key in ["product_lob", "opportunity_owner_region"]:
-            for fy, product_info in data_dict.items():
-                sorted_prod_info = sorted(product_info, key=lambda x:x[group_key])
-                for k, v in groupby(sorted_prod_info, key=lambda x:x[group_key]):
-                    count_dict.setdefault(fy,{})
-                    count_dict[fy][k] = len(set(map(lambda x:x["opportunity_id"], v)))
+            if group_key in ["product_lob", "opportunity_owner_region"]:
+                for fy, product_info in data_dict.items():
+                    sorted_prod_info = sorted(product_info, key=lambda x:x[group_key])
+                    for k, v in groupby(sorted_prod_info, key=lambda x:x[group_key]):
+                        count_dict.setdefault(fy,{})
+                        count_dict[fy][k] = len(set(map(lambda x:x["opportunity_id"], v)))
     
-            counter = Counter()
-            for each in count_dict.values():
-                counter += Counter(each)
-            count_dict = dict(counter)
-            count_dict = dict(filter(lambda x:x[0] and x[1], count_dict.items()))
+                counter = Counter()
+                for each in count_dict.values():
+                    counter += Counter(each)
+                count_dict = dict(counter)
+                count_dict = dict(filter(lambda x:x[0] and x[1], count_dict.items()))
 
-        if count_dict:
-            group_key_data = self.key_header_mapping[group_key]
-            group_key_data["data"] = count_dict
+            if count_dict:
+                group_key_data = self.key_header_mapping[group_key]
+                group_key_data["data"] = count_dict
+        except Exception as e:
+            self.logger.error("Error in get_counts: {}".format(e), exc_info=True)
         return group_key_data
 
     def get_mql_data(self, sfdc_id):
@@ -265,11 +278,11 @@ class GetGraphData(object):
             current_date = datetime.now()
 
             mongo_data = self.get_mongo_data(sfdc_id, current_date)
+            graph_data["mrc_data"], f_years_map = self.get_fy_mrc(sfdc_id, current_date)
             for key_name in ["product_name","product_lob","opportunity_owner_region"]:
-                graph_data[key_name + "_counts"] = self.get_counts(mongo_data, key_name, current_date)
+                graph_data[key_name + "_counts"] = self.get_counts(mongo_data, key_name, current_date, f_years_map)
 
             campaign_data = self.get_campaign_data(sfdc_id)
-            graph_data["mrc_data"] = self.get_fy_mrc(sfdc_id, current_date)
             graph_data["campaign_contacts"] = self.get_campaign_contacts(campaign_data)
             graph_data["top_performing_tactics"] = self.get_top_performing_tactics(campaign_data)
             graph_data["mql_data"] = self.get_mql_data(sfdc_id)

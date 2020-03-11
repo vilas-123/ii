@@ -150,6 +150,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   keysOfPdfWidgets: any=[];
   propensityGraphData: any=[];
   propensityRelationshipSummeryChartBase64: any;
+  showCompetitionAnalysisDataPopup:IPopup;
+  showcompetitionAnalysisTemplate = false;
 
   constructor(
     private  router: Router,
@@ -207,6 +209,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.modalType = '';
     this.modalMsg = '';
     this.hideVal = this.common.getHideHelpIconValue();
+    this.showcompetitionAnalysisTemplate = true;
     this.opService.getPropensityGraphData().subscribe((msg: any)  => {
       this.propensityGraphData = msg;
     });
@@ -665,6 +668,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       || (!this.common.isEmpty(this.propensityGraphData.graph_data.opportunity_owner_region_counts.data))
       || (!this.common.isEmpty(this.propensityGraphData.graph_data.product_name_counts))
       ) {
+        var _thisEle = this;
         var propensityRelationshipSummeryChartEle: HTMLElement;
         propensityRelationshipSummeryChartEle = document.getElementById('propensityRelationshipSummeryChart') as HTMLElement;
         propensityRelationshipSummeryChartEle.style.visibility = 'visible';
@@ -676,7 +680,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
           }).catch(function (error) {
             console.error('ERROR: In Relationship Summary Graph Image!', error);
             propensityRelationshipSummeryChartEle.style.display = 'none';
-            //this.propensityRelationshipSummeryChartBase64 = '';
+            _thisEle.propensityRelationshipSummeryChartBase64 = '';
         });
       }
     }
@@ -768,6 +772,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   //set font size for label in pdf
   setFontSizeForText(e, pdf){
+    //console.log('createdWeekly====>',this.createdWeekly);
     pdf.setFontSize(20);
     if(e.indexOf('geo') != -1){
       pdf.text('Geographical Presence', 13, 25);
@@ -877,6 +882,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   //add screenshots to pdf
   addPdfPages(e, pdf, flag){
+    var _thisEle = this;
     let element: HTMLElement;
 
     if(['ictChart1', 'ictChart2'].indexOf(e) == -1){
@@ -943,6 +949,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       })
       .catch(function (error) {
+        _thisEle.common.propLoader = false;
+        alert('Report not generated...Something went wrong! Please try again');
         console.error('oops, something went wrong!', error);
       });
     }, 4000);
@@ -1371,8 +1379,19 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
     //redirect to competitor analysis
-    showAnalysisData(){
+    showAnalysisData(){ 
+      this.showCompetitionAnalysisDataPopup.close(); 
       this.router.navigate(['/learning-dashboard']);
+    }
+    
+    showCompetitionAnalysisData(popup:IPopup){
+       this.showcompetitionAnalysisTemplate = true;
+       this.showCompetitionAnalysisDataPopup = popup;
+       this.showCompetitionAnalysisDataPopup.open();      
+    }
+    showCompetitorDashboard(){
+      this.showCompetitionAnalysisDataPopup.close(); 
+      this.router.navigate(['/competitor-dashboard']);
     }
 
     addExcel(popup:IPopup) {

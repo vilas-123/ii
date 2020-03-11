@@ -296,6 +296,14 @@ io.sockets.on("connection", function(socket) {
          io_redis.to(socket_id).emit("salesforce_intent_data_to_ui", intent_data);
      });
 
+     /*
+     * this event added for send propensity_page_data on platform
+     */
+     socket.on('propensity_graph_data', function(data){
+         var socket_id = data.sId
+         delete data.sId
+         io_redis.to(socket_id).emit("propensity_graph_data_to_ui", data);
+     });
 
      /*
      * this event added for send propensity_page_data on platform
@@ -379,11 +387,18 @@ io.sockets.on("connection", function(socket) {
      /*
      * this event added to send competition_view_dashboard_pagination data on platform
      */
-     socket.on('competition_view_dashboard_pagination', function(competition_view_dashboard_data){
+     socket.on('competition_view_dashboard_tweets', function(competition_view_dashboard_data){
          var socket_id = competition_view_dashboard_data.sId
          delete competition_view_dashboard_data.sId
-         io_redis.to(socket_id).emit("twitter_view_dashboard_data_to_ui", competition_view_dashboard_data);
+         io_redis.to(socket_id).emit("competition_view_dashboard_tweets_data_to_ui", competition_view_dashboard_data);
      });
+     
+     socket.on('competition_view_dashboard_themes', function(competition_view_dashboard_data){
+         var socket_id = competition_view_dashboard_data.sId
+         delete competition_view_dashboard_data.sId
+         io_redis.to(socket_id).emit("competition_view_dashboard_themes_data_to_ui", competition_view_dashboard_data);
+     });
+     
      /*
      * this event added for send alexa OTP on platform
      */

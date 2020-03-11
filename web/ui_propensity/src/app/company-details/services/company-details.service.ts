@@ -100,6 +100,6 @@ export class CompanyDetailsService {
    sendFeedBackFromData(data){
     this.socket.emit("save_user_inputs", data);
     console.log('query=>',data)
-  }
+  }  
 
 }

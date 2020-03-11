@@ -26,6 +26,8 @@ class CompetitionViewDashboard():
     def __init__(self):
         with open("propensity/competition_view/twitter_handles.json","r") as rf:
             self.twitter_handles = json.load(rf)
+        with open("propensity/competition_view/blacklisted_words.json","r") as rf1:
+            self.blacklisted_words = json.load(rf1)
         client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = client["tata_sfdc_data"]
         self.stop_words = list(set(STOPWORDS))
@@ -65,33 +67,15 @@ class CompetitionViewDashboard():
 
     def readMongoData(self,date_range,instant):
         competition_mongo_data = []
-        agg_pipeline = []
         try:
-            start_yr,start_month,start_day = map(int,date_range[0].split("-"))
-            end_yr,end_month,end_day = map(int,date_range[1].split("-"))
-            date_filter = {"$match":{"tweet_date":{"$gte" : datetime(start_yr,start_month,start_day),"$lte": datetime(end_yr,end_month,end_day)}}}
-            agg_pipeline.append(date_filter)
-            if instant["filters"].get("competitor",[]) and not instant["filters"].get("sources",[]):
-                competitor_filter = {"$match":{"screen_name":{"$in": instant["filters"]["competitor"]}}}
-                agg_pipeline.append(competitor_filter)
-            elif instant["filters"].get("sources",[]) and not instant["filters"].get("competitor",[]):
-                sources = ["_".join(e.split()).lower() for e in instant["filters"]["sources"]]
-                source_filter = {"$match":{"source_type":{"$in": sources}}}
-                agg_pipeline.append(source_filter)
-            elif instant["filters"].get("competitor",[]) and instant["filters"].get("sources",[]):
-                sources = ["_".join(e.split()).lower() for e in instant["filters"]["sources"]]
-                source_filter = {"$match":{"source_type":{"$in": sources}}}
-                competitor_filter = {"$match":{"mentions_data.screen_name":{"$in": instant["filters"]["competitor"]}}}
-                agg_pipeline.extend([source_filter,competitor_filter])
-            if instant["filters"].get("lob",""):
-                lob_filter = {"$match":{"lob.lob":instant["filters"]["lob"]}}
-                agg_pipeline.append(lob_filter)
-
-            agg_pipeline.append({"$project":{"_id":0}})
-            competition_mongo_data = list(self.sfdc_db["competition_tweets_processed"].aggregate(agg_pipeline))
-            ### Sort data on dates in descending order
+            competition_mongo_data = self.get_filter_data(instant,{
+                "competitor" : instant["filters"].get("competitor",{}),
+                "lob" : instant["filters"].get("lob",""),
+                "sources" : instant["filters"].get("sources",{}),
+                "region" : instant["filters"].get("region",{}),
+                "date_range" : date_range
+                },"")
             competition_mongo_data = sorted(competition_mongo_data,key = lambda x : x["tweet_timestamp"],reverse=True)
-            # print len(competition_mongo_data)
         except Exception:
             print "Error in Reading Data From Mongo\n",traceback.format_exc()
 
@@ -131,7 +115,7 @@ class CompetitionViewDashboard():
 
     def format_tweet_date(self, each_data):
         date_time_str = ""
-        t_stamp = each_data["timestamp"]
+        t_stamp = each_data["tweet_timestamp"]
         time_ = datetime.utcfromtimestamp(t_stamp).strftime("%I:%M %p")
         date_ =  datetime.utcfromtimestamp(t_stamp).strftime('%d %B %Y')
         date_str = time_ + " - " + date_
@@ -192,7 +176,7 @@ class CompetitionViewDashboard():
                     temp_data["tags"] = list(set(each_data["tags"]))
                     temp_data["profile_image_url"] = each_data["profile_image_url"]
                     temp_data["tweet_date"] = self.format_tweet_date(each_data)
-                    temp_data["timestamp"] = each_data["timestamp"]
+                    temp_data["timestamp"] = each_data["tweet_timestamp"]
                     final_data.append(temp_data)
                     tweets_text.append(each_data["tweet_text"])
                 final_data = sorted(final_data,key=lambda x:x["timestamp"],reverse=True)
@@ -201,7 +185,7 @@ class CompetitionViewDashboard():
 
         return final_data, tweets_text
 
-    def generate_word_cloud(self, tweets_text, socket_id, filters = {}):
+    def generate_word_cloud(self, tweets_text, filters):
         print "Generating Word Cloud Data.."
         wordcloud_data = []
         try:
@@ -214,7 +198,7 @@ class CompetitionViewDashboard():
                 clean_data = re.sub('[^A-Za-z ]+', '', clean_unicode)
                 clean_words = clean_data.split(" ")
                 ## Lemmatize the words and reduce them to their root form
-                stemmed_words= [lemmatizer.lemmatize(each_token.lower()) for each_token in clean_words if each_token.lower() not in self.stop_words and len(each_token) > 2]
+                stemmed_words= [lemmatizer.lemmatize(each_token.lower()) for each_token in clean_words if each_token.lower() not in self.stop_words and len(each_token) > 2 and  each_token.lower() not in self.blacklisted_words]
                 tagged_words = nltk.pos_tag(stemmed_words)
                 tags_to_ignore = ["PRP","PRP$","RB","RBR","RBS","WRB","VB","VBD","VBG","VBN","VBP","VBZ","WP","WP$","JJ"]
                 final_words = [each_word[0] for each_word in tagged_words if each_word[1] not in tags_to_ignore]
@@ -334,8 +318,8 @@ class CompetitionViewDashboard():
                 temp_data["tooltip_data"] = {}
 
                 if wordcloud_graph:
-                    # s_theme_counts = graph_values["sub_themes"].values()
-                    temp_data["tooltip_data"]["sub_themes"] = {s_theme: s_tvalue*10 for s_theme,s_tvalue in graph_values["sub_themes"].items()}
+                    s_theme_counts = graph_values["sub_themes"].values()
+                    temp_data["tooltip_data"]["sub_themes"] = {s_theme: s_tvalue*10 if s_tvalue <=2 or min(s_theme_counts) == max(s_theme_counts) else self.re_range(s_tvalue,min(s_theme_counts),max(s_theme_counts),10,20) for s_theme,s_tvalue in graph_values["sub_themes"].items()}
                     temp_data["tooltip_data"]["competitors_sub_theme_count"] = self.get_competitors_count(themes_competitor_data, graph_key)
                 else:
                     temp_data["tooltip_data"]["sub_themes"] = OrderedDict(sorted(graph_values["sub_themes"].items(),key= lambda kv:kv[1],reverse=True)[:4]) if len(graph_values["sub_themes"]) > 4 else graph_values["sub_themes"]
@@ -406,6 +390,7 @@ class CompetitionViewDashboard():
                     try:
                         objective = each_data["objective"].title()
                         if each_data["themes"]:
+                            ##### USES COMPETITOR NAME AND NOT SCREEN NAME
                             competitor_name = each_data["name"]
                             for each_theme in each_data["themes"]:
                                 each_theme["theme"] = each_theme["theme"].title()
@@ -504,99 +489,121 @@ class CompetitionViewDashboard():
                             }
         return analysis_dict
 
-    def get_competitor_filters(self, instant):
-        competitors_list = []
-        try:
-            if instant["filters"].get("sources",[]):
-                sources = ["_".join(e.split()).lower() for e in instant["filters"]["sources"]]
+    def get_filter_data(self,instant,filters,distinct):
+        aggregate = []
 
-            if instant["filters"].get("lob","") and not instant["filters"].get("sources",""):
-                ## Only Lob Filter Applied
-                temp_list =  list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"lob.lob":instant["filters"]["lob"]}))
-            elif instant["filters"].get("sources",[]) and not instant["filters"].get("lob",""):
-                ## Only Sources Filter Applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.screen_name",{"source_type":{"$in":sources}}))
-            elif instant["filters"].get("lob","") and instant["filters"].get("sources",""):
-                ### Both lob and sources filters are applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.screen_name",{"lob.lob":instant["filters"]["lob"],"source_type":{"$in":sources}}))
-            else:
-                ## No Filters Applied
-                temp_list =  list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"source_type":"competitors"}))
+        if distinct == "competitor":
+            aggregate.append({
+                "$match" : {"source_type": {"$eq": "competitors"}}
+            })
+        elif distinct == "sources":
+            aggregate.append({
+                "$match" : {"source_type": {"$in": ["analyst houses","cxo"]}}
+            })
 
-            competitors_list = [e_name for e_name in temp_list if e_name not in instant["filters"].get("competitor",[]) and e_name in self.twitter_handles["competitors"]]
-            # competitors_list = [e_name for e_name in temp_list if e_name in self.twitter_handles["competitors"]]
-        except Exception:
-            print "error in getting competitor filters\n",traceback.format_exc()
+        elif distinct == "lob":
+            aggregate.append(
+                {"$unwind": "$lob"}
+            )
 
-        return competitors_list
+        elif distinct == "region":
+            aggregate.append(
+                {"$unwind": "$region"}
+            )
+        if not distinct and filters.get("date_range",[]):
+            date_range = filters["date_range"]
+            start_yr,start_month,start_day = map(int,date_range[0].split("-"))
+            end_yr,end_month,end_day = map(int,date_range[1].split("-"))
+            date_filter = {"$match":{"tweet_date":{"$gte" : datetime(start_yr,start_month,start_day),"$lte": datetime(end_yr,end_month,end_day)}}}
+            aggregate.append(date_filter)
 
-    def get_lob_filters(self, instant):
-        lob_list = []
-        try:
-            if instant["filters"].get("sources",[]):
-                sources = ["_".join(e.split()).lower() for e in instant["filters"]["sources"]]
+        if filters.get("competitor",[]) and filters.get("sources",[]):
+            aggregate.extend([
+                {"$unwind": "$mentions_data"},
+                {"$match" : {"mentions_data.source_type": {"$in": filters["sources"]}}},
+                {"$match" : {"screen_name": {"$in": filters["competitor"]}}}
+            ])
 
-            if instant["filters"].get("competitor",[]) and not instant["filters"].get("sources",[]):
-                ## Only Competitor Filter Applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"screen_name":{"$in":instant["filters"]["competitor"]}}))
-            elif instant["filters"].get("sources",[]) and not instant["filters"].get("competitor",[]):
-                ## Only Sources filter Applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"source_type":{"$in":sources}}))
-            elif instant["filters"].get("competitor",[]) and instant["filters"].get("sources",[]):
-                ## Both Competitor and Sources filter applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob",{"screen_name":{"$in":instant["filters"]["competitor"]},"source_type":{"$in":sources}}))
-            else:
-                ### No filter
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("lob.lob"))
+        elif filters.get("sources",[]):
+            aggregate.append({
+                "$match" : {"source_type": {"$in": filters["sources"]}}
+            })
+        elif filters.get("competitor",[]):
+            aggregate.append({
+                "$match" : {"screen_name": {"$in": filters["competitor"]}}
+            })
+        if filters.get("lob",""):
+            aggregate.extend([
+                {"$unwind": "$lob"},
+                {"$match" : {"lob.lob": {"$eq": filters["lob"]}}},
+            ])
+        if filters.get("region",[]):
+            aggregate.extend([
+                {"$unwind": "$region"},
+                {"$match" : {"region.region": {"$in": filters["region"]}}},
+            ])
 
-            lob_list = [l_name for l_name in temp_list if l_name != instant["filters"].get("lob","")]
-            # lob_list = temp_list
-        except Exception:
-            print "Error in getting lob filters\n",traceback.format_exc()
-        return lob_list
-
-    def get_sources_filters(self, instant):
-        sources_list = []
-        try:
-            if instant["filters"].get("competitor",[]) and not instant["filters"].get("lob",[]):
-                ### Only Competitor filter applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.source_type",{"screen_name":{"$in":instant["filters"]["competitor"]}}))
-            elif instant["filters"].get("lob",[]) and not instant["filters"].get("competitor",[]):
-                ### Only Lob Filter Applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("source_type",{"lob.lob":instant["filters"]["lob"]}))
-            elif instant["filters"].get("competitor",[]) and instant["filters"].get("lob",[]):
-                ## Both Competitor and lob filters applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("mentions_data.source_type",{"screen_name":{"$in":instant["filters"]["competitor"]},"lob.lob":instant["filters"]["lob"]}))
-            else:
-                ## No Filter Applied
-                temp_list = list(self.sfdc_db["competition_tweets_processed"].distinct("source_type"))
-
-            sources_list = [" ".join(s_name.split("_")).lower() for s_name in temp_list if s_name and s_name not in instant["filters"].get("sources",[]) and s_name not in ["","competitors"]]
-            # sources_list = [" ".join(s_name.split("_")).lower() for s_name in temp_list if s_name and s_name not in ["","competitors"]]
-        except Exception:
-            print "Error in getting sources\n",traceback.format_exc()
-
-        return sources_list
-
+        if distinct:
+            aggregate.extend([
+                {
+                    '$group': {
+                        '_id': None,
+                        'distinctValues':{
+                            '$addToSet':
+                                "$screen_name" if "competitor" == distinct else
+                                "$source_type" if "sources" == distinct else
+                                "$lob.lob" if "lob" == distinct else
+                                "$region.region"
+                        }
+                    }
+                },
+                {'$project' : {"_id":0,"distinctValues":1}}
+            ])
+        else:
+            aggregate.append(
+                {'$project' : {"_id":0}}
+            )
+        mongo_data = list(self.sfdc_db["competition_tweets_processed"].aggregate(aggregate))
+        return mongo_data
 
     def get_filters(self,instant):
         filters_dict = OrderedDict()
         multiselect_filters = OrderedDict()
         try:
             if instant.get("filters",{}):
-                comp_filters =   self.get_competitor_filters(instant)
-                lob_filters = self.get_lob_filters(instant)
-                source_filters = self.get_sources_filters(instant)
+                comp_filters = self.get_filter_data(instant,{
+                    "lob" : instant["filters"].get("lob",""),
+                    "region" : instant["filters"].get("region",[]),
+                    "sources" : instant["filters"].get("sources",[])
+                    },"competitor")
+                lob_filters = self.get_filter_data(instant,{
+                    "competitor" : instant["filters"].get("competitor",[]),
+                    "region" : instant["filters"].get("region",[]),
+                    "sources" : instant["filters"].get("sources",[])
+                    },"lob")
+                source_filters = self.get_filter_data(instant,{
+                    "competitor" : instant["filters"].get("competitor",[]),
+                    "lob" : instant["filters"].get("lob",""),
+                    "region" : instant["filters"].get("region",[]),
+                    },"sources")
+                region_filters = self.get_filter_data(instant,{
+                    "competitor" : instant["filters"].get("competitor",[]),
+                    "lob" : instant["filters"].get("lob",""),
+                    "sources" : instant["filters"].get("sources",[])
+                    },"region")
+
                 if comp_filters:
-                    filters_dict["competitor"] = comp_filters
+                    filters_dict["competitor"] = [c_filter for c_filter in comp_filters[0]["distinctValues"] if c_filter not in instant["filters"].get("competitor",[])]
                     multiselect_filters["competitor"]= True
                 if lob_filters:
-                    filters_dict["lob"] = lob_filters
+                    filters_dict["lob"] = [l_filter for l_filter in lob_filters[0]["distinctValues"] if l_filter !=  instant["filters"].get("lob","")]
                     multiselect_filters["lob"] = False
                 if source_filters:
-                    filters_dict["sources"] = source_filters
+                    filters_dict["sources"] = [s_filter for s_filter in source_filters[0]["distinctValues"] if s_filter not in instant["filters"].get("sources",[])]
                     multiselect_filters["sources"] = True
-
+                if region_filters:
+                    filters_dict["region"] = [r_filter for r_filter in region_filters[0]["distinctValues"] if r_filter not in instant["filters"].get("region",[])]
+                    multiselect_filters["region"] = True
             else:
                 filters_dict["competitor"] = list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"source_type":"competitors"}))
                 multiselect_filters["competitor"]= True
@@ -604,24 +611,24 @@ class CompetitionViewDashboard():
                 multiselect_filters["lob"] = False
                 filters_dict["sources"] = ["cxo","analyst houses"]
                 multiselect_filters["sources"] = True
+                filters_dict["region"] = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region"))
+                multiselect_filters["region"] = True
 
         except Exception:
             print "Error in get filters\n",traceback.format_exc()
 
         return filters_dict, multiselect_filters
 
-    def prepare_dashboard_data(self,tweets_mongo_data, data_to_ui, offset, instant, selected_date, wordcloud_flow = False):
+    def prepare_dashboard_data(self,tweets_mongo_data, data_to_ui, instant, selected_date, wordcloud_flow = False):
         try:
-            socket_id = instant["socket_id"]
             tweets_data,tweets_text = self.prepare_tweets_data(tweets_mongo_data)
             tweet_chunks = list(self.divide_chunks(tweets_data,10))
-            if len(tweet_chunks) > offset:
-                data_to_ui["competition_view_data"]["tweets"] = tweet_chunks[offset]
+            if len(tweet_chunks) > instant["offset"]:
+                data_to_ui["competition_view_data"]["tweets"] = tweet_chunks[instant["offset"]]
             else:
                 data_to_ui["competition_view_data"]["tweets"] = []
 
-            data_to_ui["competition_view_data"]["wordcloud"] = self.generate_word_cloud(tweets_text,socket_id,instant["filters"])
-            # data_to_ui["competition_view_data"]["wordcloud"] = "/tweets_word_cloud/initial_word_cloud.png"
+            data_to_ui["competition_view_data"]["wordcloud"] = self.generate_word_cloud(tweets_text, instant["filters"])
             data_to_ui["competition_view_data"]["twitter_analysis"] = self.twitter_analysis_data(tweets_mongo_data)
             data_to_ui["competition_view_data"]["filters"],data_to_ui["competition_view_data"]["multiselect_filters"] = self.get_filters(instant)
             data_to_ui["competition_view_data"]["date_range"] = self.get_complete_date_range(instant)
@@ -630,20 +637,15 @@ class CompetitionViewDashboard():
                 data_to_ui["competition_view_data"]["themes"] = self.create_themes_graph_data(tweets_mongo_data,wordcloud_graph = True)
             else:
                 data_to_ui["competition_view_data"]["themes"] = self.create_themes_graph_data(tweets_mongo_data)
-                # print json.dumps(data_to_ui["competition_view_data"]["themes"]["data"])
                 # print json.dumps(data_to_ui)
 
         except Exception:
             print "Error in prepare dashboard data\n",traceback.format_exc()
         return data_to_ui
 
-    def main(self, instant):
+    def get_tweets_data_date_range(self, instant):
+        date_range, selected_date = [],[]
         try:
-            # import pdb; pdb.set_trace()
-            socket_id = instant["socket_id"]
-            offset = instant["offset"]
-            selected_date = []
-            data_to_ui = {"sId":socket_id, "competition_view_data":{}}
             ### Step 1 - Check user Data in collection "competition_dashboard_user_data"
             user_data, data_valid = self.get_user_specific_data(instant)
             if user_data and data_valid:
@@ -659,15 +661,25 @@ class CompetitionViewDashboard():
                 date_range = self.get_complete_date_range(instant,max_min = True)
                 selected_date = []
                 self.save_user_data(instant, date_range)
+        except Exception:
+            print "ERROR IN DATE FUNCTION\n",traceback.format_exc()
+        return date_range, selected_date
+
+    def main(self, instant):
+        try:
+            selected_date = []
+            data_to_ui = {"sId":instant["socket_id"], "competition_view_data":{}}
+            date_range, selected_date = self.get_tweets_data_date_range(instant)
             ## Get Mongo Data According to filters given
             tweets_mongo_data = self.readMongoData(date_range, instant)
             if not instant["filters"].get("lob",""):
                 ### If no filters then initial page flow
-                data_to_ui= self.prepare_dashboard_data(tweets_mongo_data, data_to_ui, offset, instant,selected_date)
+                data_to_ui= self.prepare_dashboard_data(tweets_mongo_data, data_to_ui, instant,selected_date)
             else:
-                data_to_ui = self.prepare_dashboard_data(tweets_mongo_data, data_to_ui, offset, instant, selected_date, wordcloud_flow =True)
-            # print json.dumps(data_to_ui)
+                data_to_ui = self.prepare_dashboard_data(tweets_mongo_data, data_to_ui, instant, selected_date, wordcloud_flow =True)
+            # print json.dumps(data_to_ui['competition_view_data']["selected_date"])
             self.emit_data_to_ui(instant, data_to_ui)
+
         except Exception :
             print "Error in main\n",traceback.format_exc()
 

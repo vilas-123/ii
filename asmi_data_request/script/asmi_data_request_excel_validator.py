@@ -1,9 +1,11 @@
+import os
 import json
 import gearman
 import traceback
 import pandas as pd
 import multiprocessing
 from numpy import array_split
+from base64 import b64decode
 from asmi_data_request.script.asmi_data_request_io import IO_Operation
 
 class DataProcessing(IO_Operation):
@@ -12,6 +14,7 @@ class DataProcessing(IO_Operation):
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("asmi_data_request_excel_validator", self.validateReport)
+        self.gm_worker.register_task("asmi_generated_report_data", self.send_report)
         print "AsmiDataRequestExcelValidator LOADED"
 
     def objectToExcel(self,instant,diary):
@@ -72,6 +75,30 @@ class DataProcessing(IO_Operation):
         except Exception:
             print "Error in Validate Report\n",traceback.format_exc()
         print "DONE WITH THE JOB"
+        return json.dumps({})
+
+    def send_report(self, gjob, gdata):
+        print("Call Received")
+        try:
+            data = json.loads(gdata.data)
+            folder_path = "web/asmi_data_request/reports/"
+            file_path = folder_path + data["email_id"] + "_" + str(data["timestamp"]) + ".pdf"
+            if not os.path.exists(folder_path):
+                os.makedirs(folder_path)
+            with open(file_path, "wb") as f:
+                pdf_data = b64decode(data["asmi_generated_report_data"])
+                f.write(pdf_data)
+            print("pdf file saved!!")
+            # file_path = "web/asmi_data_request/reports/mitali.juneja@contractor.tatacommunications.com_1581590771485.pdf"
+            # data["email_id"] = "shashank@lightinfosys.com"
+            data_for_mail = {
+                "username": data["username"],
+                "email_id": data["email_id"],
+                "file_path": file_path
+                }
+            self.gm_client.submit_job("mail_report", json.dumps(data_for_mail), background=True)
+        except Exception as e:
+            print("Error in send_report: {}".format(e))
         return json.dumps({})
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
-<div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;z-index: 999999 !important;" *ngIf="commonLoader">
+<div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;z-index: 999999 !important;" *ngIf="common.propLoader || commonLoader">
     <div class="ui active dimmer">
       <!-- <div class="ui text loader">Loading Propensity Data For This Company...</div> -->
-      <div class="ui text loader">Fetching latest data for this account. This may take a minute...</div>
+      <div class="ui text loader">{{common.propGridMsg}}</div>
     </div>
 </div>
 
@@ -45,7 +45,7 @@
 
                 </div>
             </div>
-            <div [attr.data-step]="insDataStep" data-tooltipClass="step3" data-intro="<h4>Insights:</h4><ul><li>ASMI provides few quick insights regarding the account that are ready for instant use in any sales conversation</li></ul>" class="ui segment blue-bg segment-mt segment-min-ht relative in" style="min-height: calc(60% - 10px);" *ngIf="propensityinsights.length !== 0">
+            <div [attr.data-step]="insDataStep" data-intro="<h4>Insights:</h4><ul><li>ASMI provides few quick insights regarding the account that are ready for instant use in any sales conversation</li></ul>" class="ui segment blue-bg segment-mt segment-min-ht relative in" style="min-height: calc(60% - 10px);" *ngIf="propensityinsights.length !== 0">
                 <div class="ui grid" >
                     <div class="sixteen wide column" id="custom-padd">
                         <div class="pull-left w-100">
@@ -114,7 +114,7 @@
          <!-- ======================= propensity chart ================ -->
 
          <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
-         <div  class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="!chartHasData">
+         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="propensityChart" *ngIf="!chartHasData" style="padding: 0.4rem !important;">
             <div [attr.data-step]="affinityDataStep" data-tooltipClass="step5" [attr.data-intro]="ProChart" class="ui segment in h-100 dark-blue-bg full-bg"  style="overflow:hidden;" [ngClass]="{loading: productPropensityGridLoader}">
                 <div id="slideClick" class=" thumbnailShow h-100">
                     <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Affinity Matrix<span style="text-transform: none;font-size: 12px;padding-left: 20px;color: #7b70b4;">*Click on a product to see relevant actions to take</span></div>
@@ -189,7 +189,7 @@
 
         <!-- <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
          #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}"> -->
-         <div [attr.data-step]="itspendDataStep" data-tooltipClass="step7" [attr.data-intro] = "ITspend"  class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
+         <div [attr.data-step]="itspendDataStep" data-tooltipClass="step7" [attr.data-intro] = "ITspend"  class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180 ictChart"
           #ITSpendsTag  id="custom-padd" [ngClass]="{Hidethis: ICThasdata}">
             <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow:hidden" [ngClass]="{loading: ICTloader}">
                 <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(ITSpendsTag,'open', 'ITSpendsTag', itspendDataStep)">
@@ -225,7 +225,7 @@
         <!-- ======================= weekly chart section================ -->
 
 
-        <div [attr.data-step]="weekDataStep" data-tooltipClass="step8" [attr.data-intro]="WeekIntentChrt" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+        <div [attr.data-step]="weekDataStep" data-tooltipClass="step8" [attr.data-intro]="WeekIntentChrt" class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht weeklyChart"
         id="custom-padd" #weeklyTag *ngIf="!weeklyHasData">
           <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;" [ngClass]="{loading: weeklyloader}">
             <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open', 'weeklyTag', weekDataStep)">
@@ -535,7 +535,7 @@
         </div >
 
         <!-- ======================= Geo section================ -->
-        <div [attr.data-step]="geoDataStep" data-tooltipClass="step13" [attr.data-intro]="GeoPresence" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"   id="custom-padd" #Geographicaltag [ngClass]="{Hidethis: locationHasData}">
+        <div [attr.data-step]="geoDataStep" data-tooltipClass="step13" [attr.data-intro]="GeoPresence" class="four wide computer eight wide tablet sixteen wide mobile column tile-minht geographical_presence_graph"   id="custom-padd" #Geographicaltag [ngClass]="{Hidethis: locationHasData}">
             <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{loading: !showLocationData}" style="overflow:hidden">
                 <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(Geographicaltag,'open', 'Geographicaltag', geoDataStep)">
                     <div class="card-header color-fff head-common-padd">Geographical Presence</div>
@@ -736,4 +736,36 @@
       </div>
     </div>
   </div>
+</div>
+
+<div class="ui segment first-slide in" style="opacity: 1;float: left;width: 560px;height: 240px;border-left: none;" id="startPage">
+  <div style="width: calc(50% - 40px);margin-right: 20px;float: left;height: 100%;text-align: center;background-color: #292727;">
+    <div style="width: 100%;float: left;">
+      <img style="width: 50px;height: 50px;float: right;margin-top: 10px;margin-right: 10px;" [src]="logo">
+    </div>
+    <div style="width: 100%; color: #fff; clear:both; ">
+      <div style="width: 100%; text-align: center; padding: 0px 10px; word-break: break-word;"> {{account_name}} </div>
+      <hr style="width: 60%; clear: both;">
+      <div style="width: 100%;">ASMI Generated Report</div>
+    </div>
+  </div>
+  <div style="width: 50%; float:left;">
+    <img style="width: 100%;" [src]="sampleImg">
+  </div>
+</div>
+
+<div class="comanyinfo-section w-100"  id="propensityRelationshipSummeryChart" style="width:1000px;margin-bottom: 2rem; visibility: hidden;">
+  <div class="ui doubling stackable grid container" id="container" style="background-color: #fff; border-radius: 5px; padding: 1rem;margin-bottom: 1rem; ">
+    <div id="propensityRelationshipSummeryGraph" [ngStyle]="{'display': propensityRelationshipSummeryGraphFlag1 ? 'block' : 'none'}" style="width:950px; padding: 20px; background: rgba(241, 243, 245, 0.15);  box-shadow: 0 2px 1px 0px rgba(0,0,0,.14)">
+        <canvas id="propensityRelationshipSummeryGraphChart"></canvas>
+    </div>
+    <div style="width:100%; margin-bottom: 40px">
+        <div style="width:350px; height:250px; float: left; text-align: center; margin: 40px 40px 0px 0px;" [ngStyle]="{'display': propensityRelationshipSummeryGraphFlag2 ? 'block' : 'none'}">
+            <canvas id="lobPenetrationChart" width="300" height="250"></canvas>
+        </div>
+        <div style="width:350px; height:250px; float: left; text-align: center; margin: 40px 0px 0px 40px;" [ngStyle]="{'display': propensityRelationshipSummeryGraphFlag3 ? 'block' : 'none'}">
+            <canvas id="opportunityOwnerPenetrationChart" width="300" height="250"></canvas>
+        </div>
+    </div>
+  </div>  
 </div>

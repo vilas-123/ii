@@ -13,7 +13,7 @@ html {
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
-} 
+}
 
 .landing-page{
   overflow: auto;
@@ -394,7 +394,7 @@ html {
 
 #search-box:focus {
     border-bottom: 2px solid #72638a !important;
-    
+
 }
 
 .user-detail {
@@ -1260,7 +1260,8 @@ ul.ui.list li:before {
 .baseChartstyle {
     background: #fff;
     border-radius: 4px;
-    padding: 40px;
+    /* padding: 40px; */
+    padding: 20px;
 }
 
 .commonTransition {
@@ -2097,9 +2098,9 @@ ul.ui.list li:last-child {
     margin: 0 !important; */
 }
 
-.static.arrow {
+/* .static.arrow { */
     /* background:rgb(17, 9, 56) !important; */
-}
+/* } */
 
 /* .progressLine{
     z-index: 999;
@@ -2257,6 +2258,9 @@ ul.m-0.p-0.legend-list li.possibility-of-upsell .legend-bg {
     border: none !important;
     border-bottom: 1px solid #557fed !important;
     border-radius: 0 !important;
+}
+.WeeklyIntentChart .ui.selection.dropdown{
+    min-width: 20em !important;
 }
 
 .ui.secondary.pointing.menu .active.item {
@@ -4379,9 +4383,9 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     margin-left: 0 !important;
 }
 
-#tableCustonStyle{
+/* #tableCustonStyle{
 
-}
+} */
 
 #tableCustonStyle .segemtstyle{
     padding: 10px 10px !important;box-shadow: none !important;
@@ -4550,7 +4554,7 @@ input[type=radio]:checked.rarioInput + label {
     z-index: 99;
     padding: 5px;
   }
-/* End wordcloud tooltip*/  
+/* End wordcloud tooltip*/
 
 @media only screen and (max-width: 768px) {
     .search-result-block {
@@ -4979,19 +4983,20 @@ modal .modal-background {
   font-size: 14px;
   pointer-events: none;
 }
-.completed .round-tab{
-	background: #35a647;
-	&::after {
-		content: '✔';
-		color: #fff;
-		position: absolute;
-		left: 0;
-		right: 0;
-		margin: 0 auto;
-		top: 0;
-		display: block;
-    }
+.completed .round-tab {
+    background: #35a647;
 }
+.completed .round-tab::after {
+    content: '✔';
+    color: #fff;
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    top: 0;
+    display: block;
+}
+
 .active .round-tab {
     background: #35a647;
     border: 2px solid #35a647;
@@ -5021,18 +5026,18 @@ modal .modal-background {
 .ui.popup .product-content-parent{
   width: 500px !important;
 }
-.wordcloud-tooltip {	
-    position: absolute;			
-    text-align: center;			
-    width: auto;					
-    height: auto;					
-    padding: 7px;				
-    font: 12px sans-serif;		
-    background: rgb(57, 58, 59);	
-    border: 0px;		
-    border-radius: 8px;			
+.wordcloud-tooltip {
+    position: absolute;
+    text-align: center;
+    width: auto;
+    height: auto;
+    padding: 7px;
+    font: 12px sans-serif;
+    background: rgb(57, 58, 59);
+    border: 0px;
+    border-radius: 8px;
     pointer-events: none;
-    color: #fff;			
+    color: #fff;
 }
 .chart-select .ng-select .ng-select-container{
     padding-bottom: 0px;
@@ -5063,7 +5068,7 @@ modal .modal-background {
 }
 .introjs-skipbutton{
     color:#333 !important;
-    
+
 }
 .introjs-prevbutton{
     border-right: 1px solid #d4d4d4 !important;
@@ -5083,4 +5088,18 @@ modal .modal-background {
 .red{
     color: red;
     font-size: 12px;
+}
+.disable-dropdown .ng-dropdown-panel{
+  display: none;
+}
+/*The Done button should be on the right-hand side for the last widget popup.*/
+.introjs-tooltipbuttons {
+  display: flex;
+  flex-flow: row-reverse;
+}
+.introjs-donebutton {
+  margin-right: 0;
+}
+.introjs-prevbutton {
+  margin-right: 5px;
 }

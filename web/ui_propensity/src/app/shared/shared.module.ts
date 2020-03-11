@@ -39,7 +39,7 @@ import { HelpComponent } from './components/help/help.component';
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import { SettingformComponent } from './components/settingform/settingform.component';
-
+import { EventEmitterService } from './services/event-emitter/event-emitter.service';
 
 @NgModule({
   imports: [
@@ -67,7 +67,8 @@ import { SettingformComponent } from './components/settingform/settingform.compo
   exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent],
   entryComponents: [ModalPopupComponent, HelpComponent, SettingformComponent],
   providers: [
-        ModalService
+        ModalService,
+        EventEmitterService
     ],
 
 })

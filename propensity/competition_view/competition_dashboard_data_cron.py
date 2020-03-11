@@ -1,18 +1,33 @@
+import re
 import json
 import time
+import spacy
+import pycountry
 from pymongo import MongoClient
 from collections import OrderedDict
 from tqdm import tqdm
 import traceback
+import nltk
 from datetime import datetime,timedelta
 from dateutil.relativedelta import relativedelta
+from unidecode import unidecode
+from nltk.stem import WordNetLemmatizer
+from people.wordcloud_tata import WordCloud, STOPWORDS
 
 class PrepareCompetitionData():
     def __init__(self):
         with open("propensity/competition_view/twitter_handles.json","r") as rf:
             self.twitter_handles = json.load(rf)
+        with open("geographic/tata_region_mapping.json") as rf1:
+            self.country_region_mapping = json.load(rf1)
+        with open("propensity/competition_view/blacklisted_words.json","r") as rf2:
+            self.blacklisted_words = json.load(rf2)
         client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = client["tata_sfdc_data"]
+        self.company_db = client["tata_company_data"]
+        self.nlp_model = spacy.load("en_md")
+        self.stop_words = list(set(STOPWORDS))
+        self.stop_words.extend(["think","thank","youre","will","thanks","help"])
 
     def storeData(self, final_tweets_data):
         ## First drop the collection
@@ -31,20 +46,29 @@ class PrepareCompetitionData():
 
     def get_themes_data(self, tweet_data):
         themes_data = []
-        if tweet_data.get("classification_results",{}).get("primary_theme",{}):
-            for theme, sub_themes in tweet_data["classification_results"]["primary_theme"].items():
-                temp_data = OrderedDict()
-                temp_data["type"] = "primary theme"
-                temp_data["theme"] = theme
-                temp_data["sub_themes"] = sub_themes
-                themes_data.append(temp_data)
-        if tweet_data.get("classification_results",{}).get("secondary_theme",{}):
-            for sec_theme,sec_subtheme in tweet_data["classification_results"]["secondary_theme"].items():
-                temp_data = OrderedDict()
-                temp_data["type"] = "secondary theme"
-                temp_data["theme"] = sec_theme
-                temp_data["sub_themes"] = sec_subtheme
-                themes_data.append(temp_data)
+        primary_theme = OrderedDict()
+        try:
+            if tweet_data.get("classification_results",{}).get("primary_theme",{}):
+                for theme, sub_themes in tweet_data["classification_results"]["primary_theme"].items():
+                    temp_data = OrderedDict()
+                    temp_data["type"] = "primary theme"
+                    temp_data["theme"] = theme
+                    temp_data["sub_themes"] = sub_themes
+                    primary_theme[theme] = temp_data
+            if tweet_data.get("classification_results",{}).get("secondary_theme",{}):
+                for sec_theme,sec_subtheme in tweet_data["classification_results"]["secondary_theme"].items():
+                    temp_data = OrderedDict()
+                    if sec_theme in primary_theme:
+                        primary_theme[sec_theme]["sub_themes"] = list(set(sec_subtheme + primary_theme[sec_theme]["sub_themes"]))
+                    else:
+                        primary_theme[sec_theme] = OrderedDict()
+                        temp_data["type"] = "secondary theme"
+                        temp_data["theme"] = sec_theme
+                        temp_data["sub_themes"] = sec_subtheme
+                        primary_theme[sec_theme] = temp_data
+            themes_data = primary_theme.values()
+        except Exception:
+            print "Error in themes data",traceback.format_exc()
         return themes_data
 
     def get_lob_data(self, tweet_data):
@@ -73,6 +97,40 @@ class PrepareCompetitionData():
             print traceback.format_exc()
 
         return timestamp ,mongo_data["tweet_date"]
+
+    def get_region_from_text(self, tweet_data):
+        region_list = []
+        country_names_list = [unidecode(each_obj.name).lower() for each_obj in pycountry.countries]
+        country_code_list = [each_obj_1.alpha_2 for each_obj_1 in pycountry.countries]
+        tweet_text = tweet_data["tweet_text"]
+        remove_links = re.sub(r'http\S+', '', tweet_text)
+        clean_unicode = re.sub(r"\\[a-z][a-z]?[0-9]+", '', remove_links)
+        clean_string = re.sub('[^A-Za-z ]+', '', clean_unicode).replace("RT","").strip()
+        doc = self.nlp_model(clean_string)
+        entity_list = [(ent.text, ent.label_) for ent in doc.ents if ent.label_ == "GPE"]
+        if entity_list:
+            for each_entity in entity_list:
+                temp_dict = {}
+                capital_city_record = self.company_db["country_city_mapping_new"].find_one({"capital_city": each_entity[0].title()},{"_id":0})
+                if each_entity[0].lower() in country_names_list:
+                    ## First check if country name is present:
+                    temp_dict["country_name"] = each_entity[0].title()
+                    temp_dict["country_code"] = unidecode(pycountry.countries.get(name = temp_dict["country_name"]).alpha_2).upper()
+
+                elif each_entity[0] in country_code_list:
+                    temp_dict["country_code"] = each_entity[0]
+                    temp_dict["country_name"] = pycountry.countries.get(alpha_2 = temp_dict["country_code"]).name
+
+                elif capital_city_record:
+                    temp_dict["country_code"] = capital_city_record["country_code"]
+                    temp_dict["country_name"] = capital_city_record["country_name"]
+
+                if temp_dict:
+                    regions = [region for region, country_list in self.country_region_mapping.items() if temp_dict["country_name"].lower() in country_list]
+                    temp_dict["region"] =  regions[0] if regions else ""
+                    region_list.append(temp_dict)
+
+        return region_list
 
     def get_tweet_tags(self, each_data):
         tags = []
@@ -106,9 +164,40 @@ class PrepareCompetitionData():
         handle_name = competition_tweets_data["screen_name"]
         for handle_type,handle_values in self.twitter_handles.items():
             if handle_name in handle_values:
-                source_type = handle_type
+                source_type = " ".join(handle_type.split("_"))
                 break
         return source_type
+
+    def extract_wordcloud_data(self, tweet_data):
+        wordcloud_list = []
+        try:
+            if tweet_data:
+                lemmatizer = WordNetLemmatizer()
+                wc_string = tweet_data["tweet_text"]
+                remove_links = re.sub(r'http\S+', '', wc_string)
+                clean_unicode = re.sub(r"\\[a-z][a-z]?[0-9]+", '', remove_links)
+                clean_data = re.sub('[^A-Za-z ]+', '', clean_unicode)
+                clean_words = clean_data.split(" ")
+                ## Lemmatize the words and reduce them to their root form
+                stemmed_words= [lemmatizer.lemmatize(each_token.lower()) for each_token in clean_words if each_token.lower() not in self.stop_words and len(each_token) > 2]
+                tagged_words = nltk.pos_tag(stemmed_words)
+                tags_to_ignore = ["PRP","PRP$","RB","RBR","RBS","WRB","VB","VBD","VBG","VBN","VBP","VBZ","WP","WP$","JJ"]
+                final_words = [each_word[0] for each_word in tagged_words if each_word[1] not in tags_to_ignore]
+                wordcloud_list = list(filter(lambda x : x not in self.blacklisted_words, final_words))
+        except Exception:
+            print traceback.format_exc()
+        return wordcloud_list
+
+    def get_hashtags_list(self, competition_tweets_data):
+        hashtag_list = []
+        try:
+            if competition_tweets_data["entities"]["hashtags"]:
+                for each_hashtag_data in competition_tweets_data["entities"]["hashtags"]:
+                    hashtag_list.append(each_hashtag_data["text"])
+        except Exception:
+            print "Error in hashtag Function:\n",traceback.format_exc()
+
+        return hashtag_list
 
     def prepare_data(self, all_tweets_data, date_range, weekly_range):
         final_data = []
@@ -125,8 +214,8 @@ class PrepareCompetitionData():
             temp_data["objective"] = self.get_objective(tweet_data)
             temp_data["themes"] = self.get_themes_data(tweet_data)
             temp_data["lob"] = self.get_lob_data(tweet_data)
-            temp_data["tags"] = self.get_tweet_tags(temp_data)
-            temp_data["timestamp"] = int(time.time())
+            temp_data["tags"] = list(set(self.get_tweet_tags(temp_data)))
+            # temp_data["timestamp"] = int(time.time())
             temp_data["tweet_timestamp"],temp_data["tweet_date"] = self.get_tweets_timestamp(tweet_data)
             temp_data["profile_image_url"] = competition_tweets_data["user"]["profile_image_url"]
             temp_data["likes"] = competition_tweets_data["favorite_count"]
@@ -134,6 +223,9 @@ class PrepareCompetitionData():
             temp_data["mentions_count"] = len(competition_tweets_data["entities"]["user_mentions"])
             temp_data["mentions_data"] = self.get_mentions_data(competition_tweets_data)
             temp_data["source_type"] = self.get_source_handle_type(temp_data)
+            temp_data["region"] = self.get_region_from_text(tweet_data)
+            temp_data["wordcloud_data"] = self.extract_wordcloud_data(tweet_data)
+            temp_data["hashtags"] = self.get_hashtags_list(competition_tweets_data)
             temp_data["date_range"] = date_range
             temp_data["week_range"] = weekly_range
             final_data.append(temp_data)
@@ -149,6 +241,7 @@ class PrepareCompetitionData():
         while new_date <= end_date:
             week_range.append(new_date.strftime(date_format))
             new_date += step
+        if week_range[-1] != date_range[1]: week_range[-1] = date_range[1]
         return week_range
 
     def main(self):

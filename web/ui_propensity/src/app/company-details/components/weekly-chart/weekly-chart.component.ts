@@ -1,18 +1,19 @@
 import { map } from 'rxjs/operators';
-import { Component, OnInit, SimpleChanges } from '@angular/core';
+import { Component, OnInit, SimpleChanges, OnDestroy } from '@angular/core';
 import { Chart } from 'chart.js';
 import { ViewChild } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OnChanges } from '@angular/core';
 import { Input, Output, EventEmitter } from '@angular/core';
+import { EventEmitterService } from '../../../shared/services/event-emitter/event-emitter.service';
 
 @Component({
   selector: 'app-weekly-chart',
   templateUrl: './weekly-chart.component.html',
   styleUrls: ['./weekly-chart.component.css']
 })
-export class WeeklyChartComponent implements OnChanges, OnInit {
+export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
   thirdChart: Chart;
   @Input() chartData: any;
   @Output() valueChange = new EventEmitter();
@@ -47,15 +48,27 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   datesArr = <any>[];
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
-  constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
+  constructor(private elementRef: ElementRef, private common : CommonServiceService, private eventEmitterService: EventEmitterService) { }
 
   ngOnInit() {
+    if (this.eventEmitterService.subsVar==undefined) {
+      this.eventEmitterService.subsVar = this.eventEmitterService.
+      invokeFirstComponentFunction.subscribe((name:string) => {
+        if(name){
+          this.firstFunction(name);
+        }
+      });
+    }
+  }
 
+  firstFunction(name){
+    this.selectedOption_Intent = name;
+    this.changedMainValue(name);
   }
 
   ngOnChanges(changes: SimpleChanges){
+    this.chartData = changes.chartData.currentValue;
     if (!this.common.isEmpty(this.chartData)) {
-
       // this.createMainList(this.chartData);
       if(!this.common.isEmpty(this.chartData.intent_data)){
         // this.createChartData(this.chartData.intent_data);
@@ -98,8 +111,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
     for(let key in data){
       list1.push(key);
-    }
+    } 
     this.mainCatList = list1;
+    this.common.weeklyMainIntentList = list1;
     this.selectedOption = this.mainCatList[0];
     if(this.selectedOption == "All"){
 
@@ -125,68 +139,70 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   //generate graph
   createGraph(data){
-    let productList = [];
-    let dataset = [];
-    let dummyObj = {};
-    this.datesArr = [];
-    productList = Object.keys(data);
-
-    let productCount = Object.keys(data).length;
-
-    for(let i=0;i<4; i++){
-      dataset[i] = {};
-      dataset[i]['data'] = [];
-      dataset[i]['backgroundColor'] = [];
-      dataset[i]['label'] = [];
-      for(let j=0; j<productCount; j++){
-        dataset[i]['data'].push(10);
-      }
-    }
-
     if(!this.common.isEmpty(data)){
-      for(let key in data){
-        if(!this.common.isEmpty(data[key][0])){
-          let weeklyData = data[key][0].Weekly_Status;
-          if(this.datesArr){
-            this.datesArr=data[key][0].sorted_dates;
-          }
-            dummyObj[key] = weeklyData;
+      let productList = [];
+      let dataset = [];
+      let dummyObj = {};
+      this.datesArr = [];
+      productList = Object.keys(data);
+  
+      let productCount = Object.keys(data).length;
+  
+      for(let i=0;i<4; i++){
+        dataset[i] = {};
+        dataset[i]['data'] = [];
+        dataset[i]['backgroundColor'] = [];
+        dataset[i]['label'] = [];
+        for(let j=0; j<productCount; j++){
+          dataset[i]['data'].push(10);
         }
       }
-    }
-
-
-    if(!this.common.isEmpty(dummyObj)){
-      let weekCount = 0;
-      for(let key in dummyObj){
-        // let obj = <any>{};
-        let obj = Object.assign({},dummyObj[key]);
-
-        for(let weekKey in obj){
-          switch (weekKey){
-            case 'week1':
-              dataset = this.createBackground(0,dataset,dummyObj[key].week1);
-              break;
-
-            case 'week2':
-              dataset = this.createBackground(1,dataset,dummyObj[key].week2);
-              break;
-
-            case 'week3':
-              dataset = this.createBackground(2,dataset,dummyObj[key].week3);
-              break;
-
-            case 'week4':
-
-              dataset = this.createBackground(3,dataset,dummyObj[key].week4);
-              break;
+  
+      if(!this.common.isEmpty(data)){
+        for(let key in data){
+          if(!this.common.isEmpty(data[key][0])){
+            let weeklyData = data[key][0].Weekly_Status;
+            if(this.datesArr){
+              this.datesArr=data[key][0].sorted_dates;
+            }
+              dummyObj[key] = weeklyData;
           }
         }
-
       }
+  
+  
+      if(!this.common.isEmpty(dummyObj)){
+        let weekCount = 0;
+        for(let key in dummyObj){
+          // let obj = <any>{};
+          let obj = Object.assign({},dummyObj[key]);
+  
+          for(let weekKey in obj){
+            switch (weekKey){
+              case 'week1':
+                dataset = this.createBackground(0,dataset,dummyObj[key].week1);
+                break;
+  
+              case 'week2':
+                dataset = this.createBackground(1,dataset,dummyObj[key].week2);
+                break;
+  
+              case 'week3':
+                dataset = this.createBackground(2,dataset,dummyObj[key].week3);
+                break;
+  
+              case 'week4':
+  
+                dataset = this.createBackground(3,dataset,dummyObj[key].week4);
+                break;
+            }
+          }
+  
+        }
+      }
+      this.productListcount = productList.length;
+      this.chartinIt(dataset,productList,'Relative intrest on Tata Communications website');
     }
-    this.productListcount = productList.length;
-    this.chartinIt(dataset,productList,'Relative intrest on Tata Communications website')
   }
 
   //set background color
@@ -247,6 +263,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     }
 
     this.mainCatList = list1;
+    this.common.weeklyMainIntentList = list1;
 
     if (!this.common.isEmpty(data)) {
       for (let i = 0; i < this.mainCatList.length; i++) {
@@ -282,10 +299,13 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   }
 
   changedMainValue(e) {
+    console.log("ppppppppppppppppppp", e);
+    
       if(e){
           // need to add call here
           // this.createMainList(this.chartData, e)
           this.selectedOption = e;
+          this.selectedOption_Intent = e;
           if(this.selectedOption == "All"){
 
             let newObj = {};
@@ -709,5 +729,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
    this.valueChange = item.statement;
    this.hottipChange.emit(item);
  }
-
+ ngOnDestroy(){
+   console.log('weekly intent ngOnDestroy==>');
+   if(this.chart){
+    this.chart.destroy();
+   }
+ }
 }

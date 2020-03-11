@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild, OnDestroy } from '@angular/core';
 import { ScrollToService } from 'ng2-scroll-to-el';
 import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
 import { ActivatedRoute, Params, Router } from '@angular/router';
@@ -9,12 +9,20 @@ import { CompanyDetailsService } from 'src/app/company-details/services/company-
 import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 import * as introJs from 'intro.js/intro.js';
+import { Chart } from 'chart.js';
+import 'chartjs-plugin-labels';
+import * as moment from 'moment';
+import 'chartjs-plugin-piechart-outlabels';
+import 'chartjs-plugin-doughnutlabel';
+
+
 @Component({
   selector: 'app-product-propensity-grid',
   templateUrl: './product-propensity-grid.component.html',
   styleUrls: ['./product-propensity-grid.component.css']
 })
-export class ProductPropensityGridComponent implements OnInit {
+
+export class ProductPropensityGridComponent implements OnInit, OnDestroy {
 
   winHT: number;
   winWT: number;
@@ -201,13 +209,23 @@ export class ProductPropensityGridComponent implements OnInit {
 
   widgetsArr = [];
   interval: any;
-
+  sampleImg: string;
+  propensityRelationshipSummery:any;
+  lobPenetrationChart:any;
+  opportunityOwnerPenetrationChart:any;
+  propensityRelationshipSummeryGraphChart:any;
+  propensityRelationshipSummeryGraphFlag1:boolean = false;
+  propensityRelationshipSummeryGraphFlag2:boolean = false;
+  propensityRelationshipSummeryGraphFlag3:boolean = false;
+  propensityRelationshipSummeryGraphSubscription:Subscription;
+  swotSubscription:Subscription;
+  geoLocSubscription:Subscription;
 
   constructor(
     private scrollService: ScrollToService,
     private propensityService: ProductPropensityGridService,
     private route: ActivatedRoute,
-    private common: CommonServiceService,
+    public common: CommonServiceService,
     private companyDetailsService: CompanyDetailsService,
     private recommendationService: RecommendationService,
     private opService: OpportunitiesService,
@@ -215,7 +233,11 @@ export class ProductPropensityGridComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.sampleImg = 'assets/images/asmiLogo.png';
     this.common.widgetsLoaded = false;
+    this.common.propGridMsg = "Fetching latest data for this account. This may take a minute...";
+    //this.common.showGenerateReport = true;
+    this.common.showIntro = true;
     console.log("in propensity grid");
 
     this.widgetsArr = ['insight', 'mql', 'affinity', 'relationship', 'itspend', 'weekly', 'vendor', 'marketing', 'news', 'swot', 'geo', 'firm', 'product_content'];
@@ -319,7 +341,8 @@ export class ProductPropensityGridComponent implements OnInit {
                   }
 
                   if (!this.common.isEmpty(msg.propensity_data.header_data.lob_names)) {
-                    this.lob_names = msg.propensity_data.header_data.lob_names
+                    this.lob_names = msg.propensity_data.header_data.lob_names;
+                    this.common.portfolioPenetration = msg.propensity_data.header_data.lob_names;
                   }
                   if (!this.common.isEmpty(msg.propensity_data.marketing_touch_data)) {
                     this.marketingHasData = true;
@@ -394,11 +417,13 @@ export class ProductPropensityGridComponent implements OnInit {
                     this.RelSum="<h4>Relationship Summary</h4><ul><li>See the past products sold for your chosen account</li><li>Leverage products sold in one region to start a conversation in another region</li><li>Filter products on the basis of–<ol><li>Financial Year</li><li>Opportunity Stage</li><li>Opportunity Owner Region</li><li>Opportunity Type</li></ol></li></ul>"
 
                     this.relationshipDataTable = msg.propensity_data.products_sold_data;
+                    this.common.relationshipProds = (this.relationshipDataTable['product_list']) ? this.relationshipDataTable['product_list'] : [];
 
                     this.dataStep += 1;
                     this.relationshipDataStep = this.dataStep;
 
                     this.checkReqData('Relationship Summary');
+                    this.common.reportForWidgets.push({"key": "relation", "value":"Relationship Summary"});
                   } else {
                     this.RelationshipHasdata = false;
                     // this.toRequestSentDataArrFun({name:'Relationship Summary',key:'products_sold_data'});
@@ -459,13 +484,22 @@ export class ProductPropensityGridComponent implements OnInit {
         );
 
         //get location map data
-        this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
+        this.geoLocSubscription = this.companyDetailsService.getLocationMap().subscribe(
             (data: any)  => {
               let msg;
             msg = Object.assign({},data);
                   this.mapData = {};
+
+                  //set continent data for report generation
+                  this.common.continent_data = (!this.common.isEmpty(msg) && !this.common.isEmpty(msg.geographic_presence_data) && !this.common.isEmpty(msg.geographic_presence_data.company_data)) ? msg.geographic_presence_data.company_data : {};
+
+                  console.log("continent data", this.common.continent_data);
+
                  if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.geographic_presence_data) && !this.common.isEmpty(msg.geographic_presence_data.company_data_v2)){
                   let dataId = msg.account_id;
+
+                  console.log("geographical data", msg.geographic_presence_data)
+
                   this.GeoPresence="<h4>Geographical Presence</h4><ul><li>View company footprint across the globe</li><li>Get a better understanding of company presence in different regions</li></ul>"
 
                   if(this.currentId == dataId){
@@ -477,7 +511,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
                     this.dataStep += 1;
                     this.geoDataStep = this.dataStep;
-
+                    this.common.reportForWidgets.push({"key": "geographical_presence_graph", "value": "Geographical Presence"});
                   }
                  }else {
                     this.mapData.key = "";
@@ -493,22 +527,24 @@ export class ProductPropensityGridComponent implements OnInit {
           );
 
         //to get SWOT data
-        this.opSubscription = this.companyDetailsService.getSwotData().subscribe((data: any)  => {
-          console.log("swotdata=========",data);
+        this.swotSubscription = this.companyDetailsService.getSwotData().subscribe((data: any)  => {
+          //console.log("swotdata=========",data);
           let msg;
           msg = Object.assign({},data);
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
               let dataId = msg.account_id;
               if(this.currentId == dataId){
-                this.SwotD = "<h4>SWOT</h4><ul><li>View insights on key company attributes</li><li>Use their Strengths, Weaknesses,Opportunities and Threats to solve a problem for them or present to them with a solution of exploring a new opportunity</li><li>Understand customer pain points and customer strength pillars</li></ul>"
+                this.SwotD = "<h4>SWOT</h4><ul><li>View insights on key company attributes</li><li>Use their Strengths, Weaknesses, Opportunities and Threats to solve a problem for them or present to them with a solution of exploring a new opportunity</li><li>Understand customer pain points and customer strength pillars</li></ul>"
 
                 this.swotData = msg.company_data;
+                this.common.pdfSwotData = msg.company_data;
                 this.ShowswotData = true;
                 this.swothasdata = false;
                 this.checkReqData('SWOT Analysis');
               }
               this.dataStep += 1;
               this.swotDataStep = this.dataStep;
+              this.common.reportForWidgets.push({"key": "swot", "value": "SWOT"});
             } else {
               this.swothasdata = true;
               this.ShowswotData = true;
@@ -545,11 +581,13 @@ export class ProductPropensityGridComponent implements OnInit {
                 this.ictData = Object.assign({}, msg.ict_data);
                 this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
+                this.common.totalIct = msg.ict_data.widget_data.total_ict_expenditure;
                 this.ICThasdata = false;
                 this.ICTloader = false;
                 this.checkReqData('IT Spends & Priorities');
                 this.dataStep += 1;
                 this.itspendDataStep = this.dataStep;
+                this.common.reportForWidgets.push({"key": "ictChart1", "value": "IT Spends & Priorities"});
               } else {
                 this.ICThasdata = true;
                 // this.toRequestSentDataArrFun({name:'IT Spends & Priorities',key:'total_ict_expenditure'});
@@ -596,7 +634,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
                   this.dataStep += 1;
                   this.weekDataStep = this.dataStep;
-
+                  this.common.reportForWidgets.push({"key": "weeklyChart", "value": "Weekly Intent Chart"});
                 } else {
                   this.weeklyHasData = true;
                   // this.toRequestSentDataArrFun({name:'Weekly Intent Chart',key:'intent_data'});
@@ -620,6 +658,7 @@ export class ProductPropensityGridComponent implements OnInit {
                 if (!this.common.isEmpty(msg.overview_header)) {
                   this.overviewDataLength = (100 / Object.keys(msg.overview_header).length) + "%";
                   this.overviewData = Object.assign({}, msg.overview_header);
+                  this.common.compOverviewData = Object.assign({}, msg.overview_header);
                   this.overviewloader = false;
                   this.overviewhasdata = false;
 
@@ -680,7 +719,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
                   this.dataStep += 1;
                   this.affinityDataStep = this.dataStep;
-
+                  this.common.reportForWidgets.push({"key": "affinity", "value": "Product Affinity Matrix"});
                 } else {
                   this.chartHasData = true;
                   this.checkReqData('Product Propensity Grid');
@@ -812,6 +851,7 @@ export class ProductPropensityGridComponent implements OnInit {
 
               if (!this.common.isEmpty(msg.propensity_grid_matrix)) {
                 this.propensityinsights = msg.insights;
+                this.common.compKeyInsights = msg.insights;
                 this.dataStep += 1;
                 this.insDataStep = this.dataStep;
                 this.widgetsArr.splice(this.widgetsArr.indexOf('insight'), 1);
@@ -893,6 +933,22 @@ export class ProductPropensityGridComponent implements OnInit {
     // });
     // introJs().start().nextStep();
 
+    /* Propensity relationship Summery Graph START */
+    this.propensityRelationshipSummeryGraphSubscription = this.opService.getPropensityGraphData().subscribe((msg: any)  => {
+      this.propensityRelationshipSummery = msg;
+      if(!this.common.isEmpty(this.propensityRelationshipSummery.graph_data)){
+        let propensityRelationshipSummeryChartEle: HTMLElement;
+        propensityRelationshipSummeryChartEle = document.getElementById('propensityRelationshipSummeryChart') as HTMLElement;
+        propensityRelationshipSummeryChartEle.style.display = 'block';
+        this.propensityRelationshipSummeryGraphInit(this.propensityRelationshipSummery);        
+        setTimeout(() => {
+          propensityRelationshipSummeryChartEle.style.display = 'none';
+        }, 20000);
+      }
+    },(err)=>{
+      console.log("ERROR : Propensity relationship Summery Graph : ", err);
+    });
+    /* Propensity relationship Summery Graph END */
 
   }
 
@@ -1014,7 +1070,28 @@ export class ProductPropensityGridComponent implements OnInit {
       this.charReq.unsubscribe();
       this.newsReq.unsubscribe();
     }
-
+    if(this.swotSubscription){
+      this.swotSubscription.unsubscribe();
+    }
+    if(this.geoLocSubscription){
+      this.geoLocSubscription.unsubscribe();
+    }
+    if(this.propensityRelationshipSummeryGraphSubscription){
+      this.propensityRelationshipSummeryGraphSubscription.unsubscribe();
+    }
+    if (this.propensityRelationshipSummeryGraphChart) {
+      this.propensityRelationshipSummeryGraphChart.destroy();
+    }
+    if (this.lobPenetrationChart) {
+      this.lobPenetrationChart.destroy();
+    }
+    if (this.opportunityOwnerPenetrationChart) {
+      this.opportunityOwnerPenetrationChart.destroy();
+    }
+    this.propensityRelationshipSummeryGraphFlag1 = false;
+    this.propensityRelationshipSummeryGraphFlag2 = false;
+    this.propensityRelationshipSummeryGraphFlag3 = false;
+    this.common.showGenerateReport = false;
   }
 
   public setMQLData(data) {
@@ -1351,7 +1428,7 @@ export class ProductPropensityGridComponent implements OnInit {
     setTimeout(() => {
 
       if(introStep && this.common.getHiddenValue() == true && this.common.getNextIntroValue() == true && localStorage.getItem('enableTour') == 'true'){
-        console.log("ppppppppppppppppppppppppppppp", introStep, tagName)
+        // console.log("ppppppppppppppppppppppppppppp", introStep, tagName)
         this.common.intro.start().goToStepNumber(introStep);
       }
     }, 2000);
@@ -1409,5 +1486,294 @@ export class ProductPropensityGridComponent implements OnInit {
     this.following = true;
     this.followLabel = "Following";
   }
+  propensityRelationshipSummeryGraphInit(relationshipSummeryData){
+    /* Stackbar and line chart */
+    if(!this.common.isEmpty(relationshipSummeryData.graph_data.product_name_counts)){
+      this.propensityRelationshipSummeryGraphFlag1 = true;
+      var productNameheader = relationshipSummeryData.graph_data.product_name_counts.header;
+      var productNameObj = relationshipSummeryData.graph_data.product_name_counts.data;
+      var productNameObjMrc = relationshipSummeryData.graph_data.mrc_data;
+      console.log('productNameObj--------------------->',productNameObj);
+      var productNameLables = [];
+      var productNameDataSetBarChart = [];
+      var productNameDataSetLineChart = [];
+      var productNameDataBgColor = [];
+      if(!this.common.isEmpty(productNameObj)){
+        for (const key in productNameObj) {
+          const element = productNameObj[key];
+          //productNameDataSetBarChart.push(element);
+          var tmparr = [];
+          var tmparrClr = [];
+          for (const key1 in element) {            
+            const element1 = element[key1];
+            tmparr.push(element1);
+            tmparrClr.push(this.dynamicColors());
+          }
+          var productNameDataSetBarChartTmp = {
+              type: 'bar',
+              label: key,
+              yAxisID: "y-axis-0",
+              backgroundColor: this.dynamicColors(),
+              data: tmparr 
+          }
+          productNameDataSetBarChart.push(productNameDataSetBarChartTmp);
+          //productNameDataBgColor.push(this.dynamicColors());
+        }
+      }
+      if(!this.common.isEmpty(productNameObjMrc)){
+        for (const key in productNameObjMrc) {
+          productNameLables.push(key);
+          const element = productNameObjMrc[key];
+          productNameDataSetLineChart.push(element);
+        }
+        var productNameDataSetBarChartTmp1 = {
+          type: 'line',
+          label: 'Total MRC (USD)',
+          yAxisID: "y-axis-1",
+          backgroundColor: "rgb(76, 10, 11)",
+          borderColor: "rgba(76, 10, 11)",
+          data: productNameDataSetLineChart,
+          fill:false
+        }
+        productNameDataSetBarChart.push(productNameDataSetBarChartTmp1);
+      }
+      //console.log('Bar--------------------->',productNameDataSetBarChart);
+      //console.log('line--------------------->',productNameDataSetLineChart);
+      var barChartData = {
+        labels: productNameLables,
+        datasets: productNameDataSetBarChart
+      };
+      var numberWithCommas = function(x) {
+        return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      };
+      if (this.propensityRelationshipSummeryGraphChart) {
+        this.propensityRelationshipSummeryGraphChart.destroy();
+      }
+      const e2 = <HTMLCanvasElement> document.getElementById('propensityRelationshipSummeryGraphChart');
+      var ctx = e2.getContext('2d');
+      // allocate and initialize a chart
+      this.propensityRelationshipSummeryGraphChart = new Chart(ctx, {
+        type: 'bar',
+        data: barChartData,
+        options: {
+          title: {
+            display: true,
+            text: productNameheader,
+            fontSize:16,
+            fontColor:'#000000'
+          },
+          tooltips: {
+            mode: 'label'
+          },
+          responsive: true,
+          legend: {
+            display: true,
+            position: 'right',
+            labels:{
+              boxWidth:20,
+              padding:10,
+            }                  
+          },
+          scales: {
+            xAxes: [{
+              stacked: true,
+              gridLines: { display: false },   
+              barThickness: 50,
+              maxBarThickness: 100 
+            }],
+            yAxes: [{
+              stacked: true,
+              position: "left",
+              id: "y-axis-0",
+            }, {
+              stacked: false,
+              position: "right",
+              id: "y-axis-1",
+              gridLines: { display: false },   
+            }]
+          },
+          plugins: {
+            labels: {
+              render: function (args) {
+                return  '';
+              },
+              showActualPercentages:false
+            }
+          }
+        }
+      });
+      this.propensityRelationshipSummeryGraphChart.render();      
+    }
 
+    /* LOB Penetration Chart */
+    if(!this.common.isEmpty(relationshipSummeryData.graph_data.product_lob_counts)){
+      if(!this.common.isEmpty(relationshipSummeryData.graph_data.product_lob_counts.data)){
+        this.propensityRelationshipSummeryGraphFlag2 = true;
+        //console.log('product_lob_counts data===============>',relationshipSummeryData.graph_data.product_lob_counts.data);
+
+        var lobObj = relationshipSummeryData.graph_data.product_lob_counts.data;
+        var lobHeader = relationshipSummeryData.graph_data.product_lob_counts.header;
+        var lobSubHeader = relationshipSummeryData.graph_data.product_lob_counts.sub_header;
+        var lobLables = [];
+        var lobDataSet = [];
+        var lobDataBgColor = [];
+        if(!this.common.isEmpty(lobObj)){
+          for (const key in lobObj) {
+            lobLables.push(key);
+            const element = lobObj[key];
+            lobDataSet.push(element);
+            lobDataBgColor.push(this.dynamicColors());
+          }
+          
+          if (this.lobPenetrationChart) {
+            this.lobPenetrationChart.destroy();
+          }
+          const e2 = <HTMLCanvasElement> document.getElementById('lobPenetrationChart');
+          var ctx = e2.getContext('2d');
+          
+          this.lobPenetrationChart = new Chart(ctx,{
+            type: 'pie',
+            data: {
+                labels: lobLables,
+                datasets: [{
+                  data: lobDataSet,
+                  backgroundColor: lobDataBgColor,
+                  borderWidth: 1
+                }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio : false,
+              legend: {
+                display: true,
+                position: 'right',
+                labels:{
+                  boxWidth:10,
+                  padding:20,
+                  usePointStyle:true
+                }                  
+              },
+              title: {
+                display: true,
+                text: [lobHeader,lobSubHeader],
+                fontSize:16
+              },
+              plugins: {
+                legend: true,
+                labels: [{
+                  /* render: function (args) {
+                    return  args.value;
+                  }, */
+                  fontSize: 10,
+                  fontColor: '#000',
+                  fontStyle: 'bold',
+                  fontFamily: 'regular-font',
+                  showActualPercentages: false
+                }],
+                datalabels: {
+                  display: false
+                },
+                outlabels: {
+                  display: false
+                } 
+              },
+            }
+          });
+          this.lobPenetrationChart.render();
+        }
+      }
+    }
+    /* Opportunity Owner penetration chart */
+    if(!this.common.isEmpty(relationshipSummeryData.graph_data.opportunity_owner_region_counts)){
+      if(!this.common.isEmpty(relationshipSummeryData.graph_data.opportunity_owner_region_counts.data)){
+        //console.log('opportunity_owner_region_counts data===============>',relationshipSummeryData.graph_data.opportunity_owner_region_counts.data);
+        this.propensityRelationshipSummeryGraphFlag3 = true;
+        var oppObj = relationshipSummeryData.graph_data.opportunity_owner_region_counts.data;
+        var oppHeader = relationshipSummeryData.graph_data.opportunity_owner_region_counts.header;
+        var oppSubHeader = relationshipSummeryData.graph_data.opportunity_owner_region_counts.sub_header;
+        var oppLables = [];
+        var oppDataSet = [];
+        var oppDataBgColor = [];
+        if(!this.common.isEmpty(oppObj)){
+          for (const key in oppObj) {
+            oppLables.push(key);
+            const element = oppObj[key];
+            oppDataSet.push(element);
+            oppDataBgColor.push(this.dynamicColors());
+          }
+          
+          if (this.opportunityOwnerPenetrationChart) {
+            this.opportunityOwnerPenetrationChart.destroy();
+          }
+          const e2 = <HTMLCanvasElement> document.getElementById('opportunityOwnerPenetrationChart');
+          var ctx = e2.getContext('2d');
+          
+          this.opportunityOwnerPenetrationChart = new Chart(ctx,{
+            type: 'pie',
+            data: {
+                labels: oppLables,
+                datasets: [{
+                  data: oppDataSet,
+                  backgroundColor: oppDataBgColor,
+                  borderWidth: 1
+                }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio : false,
+              legend: {
+                display: true,
+                position: 'right',
+                labels:{
+                  boxWidth:10,
+                  padding:20,
+                  usePointStyle:true
+                }                  
+              },
+              title: {
+                display: true,
+                text: [oppHeader,oppSubHeader],
+                fontSize:16
+              },
+              plugins: {
+                legend: true,
+                labels: [{
+                  /* render: function (args) {
+                    return  args.value;
+                  }, */
+                  fontSize: 10,
+                  fontColor: '#000',
+                  fontStyle: 'bold',
+                  fontFamily: 'regular-font',
+                  showActualPercentages: false
+                }],
+                datalabels: {
+                  display: false
+                },
+                outlabels: {
+                  display: false
+                } 
+              },
+            }
+          });
+          this.opportunityOwnerPenetrationChart.render();
+        }
+      }
+    }
+  }
+
+  //create dynamic color
+  dynamicColors () {
+    var r = Math.floor(Math.random() * 256);
+    var g = Math.floor(Math.random() * 256);
+    var b = Math.floor(Math.random() * 256);
+    return "rgba(" + r + "," + g + "," + b + ",0.8)";
+  };
+
+  ngAfterViewInit(){
+    setTimeout(() => {
+      console.log('propensity fully loaded');
+      this.common.showGenerateReport = true;
+    },8000);
+  }
 }

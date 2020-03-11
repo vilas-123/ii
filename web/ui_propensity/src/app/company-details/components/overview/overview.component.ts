@@ -1,4 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 
 @Component({
   selector: 'app-overview',
@@ -9,7 +10,9 @@ export class OverviewComponent implements OnInit {
 
   // overviewDatas:any;
 
-  constructor() {
+  constructor(
+    public common: CommonServiceService
+  ) {
   }
 
   ngOnInit() {

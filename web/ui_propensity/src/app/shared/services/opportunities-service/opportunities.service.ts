@@ -139,15 +139,25 @@ export class OpportunitiesService {
 
       sendData(data: any){
         this.socket.emit("asmi_intro_data", data);
-      } 
+      }
 
       getAsmiIntroData(){
         return this.socket.fromEvent("asmi_intro_user_form").pipe(map( data => { return data; } ));
-        
+
       }
       getOldAsmiIntroData(){
         var data:any = {};
         data.update_intro_data_flag = true;
         this.socket.emit("update_asmi_intro_data",  data );
+      }
+      sendGneratedPdfData(data:any){
+        this.socket.emit("asmi_generated_report_data", data);
+      }
+
+      //get propensity_graph_data_to_ui data
+      getPropensityGraphData(){
+        return this.socket
+            .fromEvent("propensity_graph_data_to_ui")
+            .pipe(map( data => { return data; } ));
       }
 }

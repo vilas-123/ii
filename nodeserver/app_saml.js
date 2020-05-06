@@ -114,6 +114,7 @@ var samlStrategy = new saml.Strategy({
   // Usually specified as `/shibboleth` from site root
   // issuer: process.env.ISSUER,
   issuer: "https://asmiuat.com",
+ // decryptionPvk: fs.readFileSync('./asmiuatnew.pem', 'utf-8'),
   identifierFormat: process.env.IDN_FORMAT,
   // Service Provider private key
   // decryptionPvk: fs.readFileSync(__dirname + '/cert/key.pem', 'utf8'),
@@ -495,6 +496,17 @@ app.get('/test', function(req, res){
     // res.send("got an request");
 
 });
+
+
+app.get(
+    '/metadata',
+    function(req, res) {
+	var decryptionCert =  fs.readFileSync('new-cert.crt', 'utf-8');
+	console.log("hhhhh", decryptionCert) 
+        res.type('application/xml');
+        res.send((samlStrategy.generateServiceProviderMetadata(decryptionCert)))
+    }
+);
 
 
 app.get('/device',function(req, res){
@@ -1347,11 +1359,41 @@ function autocomplete(query, cb){
     });
 }
 
+function research_autocomplete(query, cb){
+    // query = auto_re[Symbol.replace](query, ' ');
+    var suggestions = [];
+    auto_req('http://localhost:8983/solr/asmi_v2/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=Total_TCV_Closed__c+desc&wt=json', function (error, status,response ) {
+        if(error) {
+          return cb(error, null);
+        }
+        if (!error && status.statusCode == 200) {
+            response = JSON.parse(response);
+            if ((response.hasOwnProperty("response")) && (response["response"].hasOwnProperty("numFound")) && (response["response"]["numFound"] >0)){
+                suggestions = response["response"]["docs"]
+                // for (comp in response["response"]["docs"]){
+                //     suggest_name = response["response"]["docs"][comp]["Name"];
+                //     if (suggestions.indexOf(suggest_name) == -1){
+                //         suggestions.push(suggest_name)
+                //     }
+                // }
+                //console.log("|||---YES---->>>" ,suggestions);
+                cb(null,suggestions);
+            }else{
+          //console.log("|||---NO----->>>" ,suggestions);
+          cb(null,suggestions);
+         }
+         }else{
+          //console.log("|||---NO----->>>" ,suggestions);
+          cb(null,suggestions);
+         }
+    });
+}
+
 
 function autocomplete_asmi_into_competitors(query, cb){
     // query = auto_re[Symbol.replace](query, ' ');
     var suggestions = [];
-    auto_req('http://localhost:8983/solr/asmi_into_competitors/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&wt=json', function (error, status,response ) {
+    auto_req('http://localhost:8983/solr/autocomplete_asmi_into_competitors/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&wt=json', function (error, status,response ) {
         if(error) {
           return cb(error, null);
         }
@@ -1430,6 +1472,26 @@ app.get('/open_mail_tracker', function(req, res) {
 app.get('/autocomplete', function(req, res) {
     if (req.query.query) {
      autocomplete(req.query.query, function(err, data){
+        if(err){
+          console.log("error in get query suggestions");
+          res.send([]);
+         } else {
+            if(data) {
+              res.send(JSON.stringify(data));
+            } else {
+               res.send(JSON.stringify([]));
+            }
+         }
+      });
+    }
+
+
+});
+
+
+app.get('/research_company_names', function(req, res) {
+    if (req.query.query) {
+     research_autocomplete(req.query.query, function(err, data){
         if(err){
           console.log("error in get query suggestions");
           res.send([]);

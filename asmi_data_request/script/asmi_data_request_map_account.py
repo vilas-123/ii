@@ -137,7 +137,6 @@ class MapAccount(IO_Operation):
             data = json.loads(gdata.data)
             instant = data['instant']
             diary = data['diary']
-            #import pdb; pdb.set_trace()
             mongo_data = self.readData({"operation":"getAsmiRequestData","user_id": instant["user_id"],"unique_id" :instant["unique_id"],"request_type" : "get_data","collection_name":"asmi_user_request_collection"})
             diary["ASMIAccounts"] = []
             diary["SFAccounts"] = []

@@ -81,6 +81,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   tableData: any = [];
   uniqueId = "";
   accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com','mitali.juneja@contractor.tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'sanjeev.nair2@contractor.tatacommunications.com','Girish.Shukla@contractor.tatacommunications.com',
+  'aman.agrawal@tatacommunications.com',
+  'shilpi.thakur@tatacommunications.com',
   'Shitij.Kakkar@contractor.tatacommunications.com',
   'Ankita.Sinha2@contractor.tatacommunications.com',
   'Rakesh.Kumar8@contractor.tatacommunications.com',
@@ -103,7 +105,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   'Saptarshi.Mitra@contractor.tatacommunications.com',
   'Shitij.Kakkar@contractor.tatacommunications.com',
   'Swati.Kumar@contractor.tatacommunications.com'];
-  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com'];
+  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com','Apoorva.Ahluwalia@tatacommunications.com','padmanabhan.nammalwar@tatacommunications.com','Shernia.Sawhney@tatacommunications.com','aman.agrawal@tatacommunications.com','mitali.juneja@contractor.tatacommunications.com','Raunaq.Bathija@tatacommunications.com'];
 
   showTopAccounts = false;
   hidden: boolean;

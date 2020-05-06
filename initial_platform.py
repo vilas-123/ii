@@ -20,6 +20,8 @@ class InitialPlatform(object):
 
     def __init__(self):
         self.logger = Logger.init_logger(self.__class__.__name__)
+        with open("web/marketing_user.json","r") as mu:
+            self.marketing_user = json.load(mu)
         with open("web/config.json","r") as f:
             self.config = json.load(f)
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
@@ -79,7 +81,8 @@ class InitialPlatform(object):
                     i["logo_path"] = "../../../" + i["logo_path"]
                 insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"], "home_page":True})
                 insights_data["asmi_intro"] = self.get_intro_data(json_data)
-                # print json.dumps(insights_data, indent=4)
+                insights_data["marketing_user_email_id"] = self.marketing_user
+                print json.dumps(insights_data["marketing_user_email_id"], indent=4)
                 socketIO.emit('landing_page_data', insights_data)
                 self.logger.info("Landing page data emitted..!!")
                 print "-------"*10

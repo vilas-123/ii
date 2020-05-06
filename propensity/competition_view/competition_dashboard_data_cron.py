@@ -11,8 +11,12 @@ import nltk
 from datetime import datetime,timedelta
 from dateutil.relativedelta import relativedelta
 from unidecode import unidecode
+import multiprocessing
+from numpy import array_split,percentile
 from nltk.stem import WordNetLemmatizer
 from people.wordcloud_tata import WordCloud, STOPWORDS
+from propensity.competition_view.competition_classifier import CompetitionClassifier
+from propensity.competition_view.twitter_cron import TwitterCron
 
 class PrepareCompetitionData():
     def __init__(self):
@@ -22,12 +26,52 @@ class PrepareCompetitionData():
             self.country_region_mapping = json.load(rf1)
         with open("propensity/competition_view/blacklisted_words.json","r") as rf2:
             self.blacklisted_words = json.load(rf2)
-        client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        self.sfdc_db = client["tata_sfdc_data"]
-        self.company_db = client["tata_company_data"]
+        client_ = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        self.sfdc_db = client_["tata_sfdc_data"]
+        self.company_db = client_["tata_company_data"]
         self.nlp_model = spacy.load("en_md")
         self.stop_words = list(set(STOPWORDS))
         self.stop_words.extend(["think","thank","youre","will","thanks","help"])
+        self.classifier_obj = CompetitionClassifier()
+        self.twitter_cron =  TwitterCron()
+
+    def getMongoConnection(self):
+        active = True
+        while active:
+            try:
+                client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            except Exception:
+                print (traceback.format_exc())
+            if client:
+                active = False
+        return client
+
+    def disconnectMongoConnection(self,client):
+        try:
+            client.close()
+        except Exception:
+            print (traceback.format_exc())
+
+    def multiprocessing_interface(self,all_tweets_data, date_range, weekly_range,additional_data = {}):
+        return_data = []
+        mp_data_list = multiprocessing.Manager().list()
+        mongo_data_chucks = list(map(lambda i: i.tolist(),array_split(all_tweets_data,multiprocessing.cpu_count()*3.5)))
+        proc_time = int(time.time())
+        procs = []
+        for i,m_d__chucks in enumerate(mongo_data_chucks):
+            if "get_all_tweets_data" in additional_data:
+                proc = multiprocessing.Process(target=self.get_all_tweets_data, args=(i,m_d__chucks, mp_data_list))
+            else:
+                proc = multiprocessing.Process(target=self.prepare_data, args=(i,date_range, weekly_range, m_d__chucks, mp_data_list))
+            if "daemon" in additional_data: proc.daemon = additional_data["daemon"]
+            procs.append(proc)
+            proc.start()
+        for proc in tqdm(procs,total=len(procs)) if "daemon" not in additional_data else procs:
+            proc.join()
+        return_data = list(mp_data_list)
+        print("COMPLETED JOB IN :",int(time.time()) - proc_time," SECONDS")
+        return return_data
+
 
     def storeData(self, final_tweets_data):
         ## First drop the collection
@@ -36,6 +80,7 @@ class PrepareCompetitionData():
         ## Then insert the new values in collection
         print "Inserting Data..."
         self.sfdc_db["competition_tweets_processed"].insert_many(final_tweets_data)
+        print "Dump Data In Collection"
 
     def get_objective(self, tweet_data):
         objective = ""
@@ -81,11 +126,11 @@ class PrepareCompetitionData():
                 lob_data.append(temp_data)
         return lob_data
 
-    def get_tweets_timestamp(self, tweet_data):
+    def get_tweets_timestamp(self, tweet_data,client):
         timestamp = 0
         created_date = ""
         try:
-            mongo_data = self.sfdc_db["competition_tweets"].find_one({"id_str":tweet_data["tweet_id_str"]},{"_id":0})
+            mongo_data = client['tata_sfdc_data']["competition_tweets"].find_one({"id_str":tweet_data["tweet_id_str"]},{"_id":0})
             if mongo_data:
                 created_date = str(mongo_data["tweet_date"])
                 date_str, time_str = created_date.split()
@@ -98,7 +143,7 @@ class PrepareCompetitionData():
 
         return timestamp ,mongo_data["tweet_date"]
 
-    def get_region_from_text(self, tweet_data):
+    def get_region_from_text(self, tweet_data,client):
         region_list = []
         country_names_list = [unidecode(each_obj.name).lower() for each_obj in pycountry.countries]
         country_code_list = [each_obj_1.alpha_2 for each_obj_1 in pycountry.countries]
@@ -111,7 +156,7 @@ class PrepareCompetitionData():
         if entity_list:
             for each_entity in entity_list:
                 temp_dict = {}
-                capital_city_record = self.company_db["country_city_mapping_new"].find_one({"capital_city": each_entity[0].title()},{"_id":0})
+                capital_city_record = client['tata_company_data']["country_city_mapping_new"].find_one({"capital_city": each_entity[0].title()},{"_id":0})
                 if each_entity[0].lower() in country_names_list:
                     ## First check if country name is present:
                     temp_dict["country_name"] = each_entity[0].title()
@@ -199,12 +244,13 @@ class PrepareCompetitionData():
 
         return hashtag_list
 
-    def prepare_data(self, all_tweets_data, date_range, weekly_range):
-        final_data = []
-        print "Preparing Tweets Data\n"
+    def prepare_data(self, p_id, date_range, weekly_range,all_tweets_data,final_data):
+        #final_data = []
+        #print "Preparing Tweets Data\n"
+        client = self.getMongoConnection()
         for tweet_data in tqdm(all_tweets_data):
             temp_data = OrderedDict()
-            competition_tweets_data = self.sfdc_db["competition_tweets"].find_one({"id_str":tweet_data["tweet_id_str"]},{"_id":0})
+            competition_tweets_data = client['tata_sfdc_data']["competition_tweets"].find_one({"id_str":tweet_data["tweet_id_str"]},{"_id":0})
             temp_data["tweet_id"] = tweet_data["tweet_id"]
             temp_data["tweet_id_str"] = tweet_data["tweet_id_str"]
             temp_data["verified"] = competition_tweets_data["user"]["verified"]
@@ -216,20 +262,21 @@ class PrepareCompetitionData():
             temp_data["lob"] = self.get_lob_data(tweet_data)
             temp_data["tags"] = list(set(self.get_tweet_tags(temp_data)))
             # temp_data["timestamp"] = int(time.time())
-            temp_data["tweet_timestamp"],temp_data["tweet_date"] = self.get_tweets_timestamp(tweet_data)
+            temp_data["tweet_timestamp"],temp_data["tweet_date"] = self.get_tweets_timestamp(tweet_data,client)
             temp_data["profile_image_url"] = competition_tweets_data["user"]["profile_image_url"]
             temp_data["likes"] = competition_tweets_data["favorite_count"]
             temp_data["retweet_count"] = competition_tweets_data["retweet_count"]
             temp_data["mentions_count"] = len(competition_tweets_data["entities"]["user_mentions"])
             temp_data["mentions_data"] = self.get_mentions_data(competition_tweets_data)
             temp_data["source_type"] = self.get_source_handle_type(temp_data)
-            temp_data["region"] = self.get_region_from_text(tweet_data)
+            temp_data["region"] = self.get_region_from_text(tweet_data,client)
             temp_data["wordcloud_data"] = self.extract_wordcloud_data(tweet_data)
             temp_data["hashtags"] = self.get_hashtags_list(competition_tweets_data)
             temp_data["date_range"] = date_range
             temp_data["week_range"] = weekly_range
             final_data.append(temp_data)
-        return final_data
+        #return final_data
+        self.disconnectMongoConnection(client)
 
     def get_weekwise_range(self, date_range):
         week_range = []
@@ -244,30 +291,59 @@ class PrepareCompetitionData():
         if week_range[-1] != date_range[1]: week_range[-1] = date_range[1]
         return week_range
 
+    def classify_db_tweets(self):
+        competition_tweets_data = list(self.sfdc_db["competition_tweets"].find({},{"_id":0}))
+        print "Getting Tweets Data.....",len(competition_tweets_data)
+        for each_tweet_data in tqdm(competition_tweets_data):
+            id_str = each_tweet_data["id_str"]
+            classification_data = self.sfdc_db["competition_tweets_classification"].find_one({"tweet_id_str":id_str},{"_id":0})
+            if not classification_data:
+                self.classifier_obj.classify_text(each_tweet_data,{"section":"twitter"})
+
+    def get_all_tweets_data(self,p_id,competition_tweets_data,all_tweets_data):
+        #print "get_all_tweets_data"
+        try:
+            client = self.getMongoConnection()
+            for each_tweet_data in tqdm(competition_tweets_data):
+                id_str = each_tweet_data["id_str"]
+                correction_tweets_data = client['tata_sfdc_data']["competition_tweets_corrections"].find_one({"tweet_id_str":id_str},{"_id":0})
+                if correction_tweets_data:
+                    all_tweets_data.append(correction_tweets_data)
+                else:
+                    classification_data = client['tata_sfdc_data']["competition_tweets_classification"].find_one({"tweet_id_str":id_str},{"_id":0})
+                    if classification_data:
+                        all_tweets_data.append(classification_data)
+            self.disconnectMongoConnection(client)
+        except Exception:
+            print (traceback.format_exc())
+
     def main(self):
+        self.twitter_cron.main()
         all_tweets_data = []
         competition_tweets_data = []
         current_date = datetime.today()
         start_date = datetime.today() + relativedelta(months=-3)
         competition_tweets_data = list(self.sfdc_db["competition_tweets"].aggregate([{"$match":{"tweet_date":{"$gte" : start_date,"$lte": current_date}}}]))
         print "Getting Tweets Data....."
-        for each_tweet_data in tqdm(competition_tweets_data):
-            id_str = each_tweet_data["id_str"]
-            correction_tweets_data = self.sfdc_db["competition_tweets_corrections"].find_one({"tweet_id_str":id_str},{"_id":0})
-            if correction_tweets_data:
-                all_tweets_data.append(correction_tweets_data)
-            else:
-                classification_data = self.sfdc_db["competition_tweets_classification"].find_one({"tweet_id_str":id_str},{"_id":0})
-                if classification_data:
-                    all_tweets_data.append(classification_data)
+        all_tweets_data = self.multiprocessing_interface(competition_tweets_data, {},{},{'get_all_tweets_data': True})
+        #for each_tweet_data in tqdm(competition_tweets_data):
+        #    id_str = each_tweet_data["id_str"]
+        #    correction_tweets_data = self.sfdc_db["competition_tweets_corrections"].find_one({"tweet_id_str":id_str},{"_id":0})
+        #    if correction_tweets_data:
+        #        all_tweets_data.append(correction_tweets_data)
+        #    else:
+        #        classification_data = self.sfdc_db["competition_tweets_classification"].find_one({"tweet_id_str":id_str},{"_id":0})
+        #        if classification_data:
+        #            all_tweets_data.append(classification_data)
         print "Tweets Data Found --> {}".format(len(all_tweets_data))
         date_range = [start_date.strftime("%d-%m-%Y"), current_date.strftime("%d-%m-%Y")]
         weekly_range = self.get_weekwise_range(date_range)
-        # import pdb; pdb.set_trace()
-        final_tweets_data = self.prepare_data(all_tweets_data, date_range, weekly_range)
-        # print json.dumps(final_tweets_data)
-        # print len(all_tweets_data)
+        #final_tweets_data = self.prepare_data(all_tweets_data, date_range, weekly_range)
+        final_tweets_data = self.multiprocessing_interface(all_tweets_data, date_range, weekly_range)
         self.storeData(final_tweets_data)
+        print "Inserting Tweets --> {}".format(len(final_tweets_data))
+
 
 if __name__ == '__main__':
+    #PrepareCompetitionData().classify_db_tweets()
     PrepareCompetitionData().main()

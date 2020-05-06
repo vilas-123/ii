@@ -15,7 +15,7 @@ class CompetitionDatabase(object):
         super(CompetitionDatabase,self).__init__()
         client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.sfdc_db = client["tata_sfdc_data"]
-    
+
     def get_mongo_data_using_filter(self,diary,filters,distinct):
         aggregate = []
 
@@ -92,8 +92,8 @@ class CompetitionDatabase(object):
             )
         mongo_data = list(self.sfdc_db["competition_tweets_processed"].aggregate(aggregate))
         return mongo_data
-    
-    
+
+
     def get_filters(self,diary):
         filters_dict = OrderedDict()
         multiselect_filters = OrderedDict()
@@ -119,7 +119,7 @@ class CompetitionDatabase(object):
                     "lob" : diary["filters"]["lob"],
                     "sources" : diary["filters"]["sources"]
                     },"region")
-    
+
                 if comp_filters:
                     filters_dict["competitor"] = [c_filter for c_filter in comp_filters[0]["distinctValues"] if c_filter not in diary["filters"]["competitor"]]
                     multiselect_filters["competitor"]= True
@@ -147,7 +147,7 @@ class CompetitionDatabase(object):
             print ("Error in get filters\n",traceback.format_exc())
 
         return filters_dict, multiselect_filters
-    
+
     def getMongoData(self,diary,instant):
         competition_mongo_data = []
         try:
@@ -156,7 +156,7 @@ class CompetitionDatabase(object):
         except Exception:
             print ("Error in Reading Data From Mongo\n",traceback.format_exc())
         return competition_mongo_data
-    
+
     def save_user_data(self, instant, date_range):
         data_to_save = {}
         data_to_save["username"] = instant["username"]
@@ -170,12 +170,12 @@ class CompetitionDatabase(object):
 class CompetitionDataProcessing(object):
     def __init__(self):
         super(CompetitionDataProcessing,self).__init__()
-        self.source_type_order = ['competitors', 'cxo', 'analyst houses', ''] 
+        self.source_type_order = ['competitors', 'cxo', 'analyst houses', '']
         with open("propensity/competition_view/twitter_handles.json","r") as rf:
             self.twitter_handles = json.load(rf)
         with open("propensity/competition_view/blacklisted_words.json","r") as rf1:
             self.blacklisted_words = json.load(rf1)
-    
+
     def convert_date_range(self, date_range,dmy_format=False):
         converted_range = []
         if dmy_format:
@@ -191,7 +191,7 @@ class CompetitionDataProcessing(object):
             end_date = e_day + "-" + e_mon + "-" + e_yr
         converted_range = [start_date, end_date]
         return converted_range
-            
+
     def get_complete_date_range(self,instant, max_min = False):
         complete_date_range = []
         if max_min:
@@ -200,7 +200,7 @@ class CompetitionDataProcessing(object):
         else:
             complete_date_range = self.sfdc_db["competition_tweets_processed"].find_one({},{"week_range":1})["week_range"]
         return complete_date_range
-    
+
     def get_user_specific_data(self, instant):
         data_valid = False
         user_data = {}
@@ -233,11 +233,11 @@ class CompetitionDataProcessing(object):
         except Exception:
             print ("ERROR IN DATE FUNCTION\n",traceback.format_exc())
         return date_range, selected_date
-    
+
     def divide_chunks(self, tweets_data, n):
         for i in range(0, len(tweets_data), n):
             yield tweets_data[i:i + n]
-    
+
     def format_tweet_date(self, each_data):
         date_time_str = ""
         t_stamp = each_data["tweet_timestamp"]
@@ -268,7 +268,8 @@ class CompetitionDataProcessing(object):
                     graph_index = graphs_index[each_tweet["objective"].title()]
                     statistics = {
                         # "theme" : set(),
-                        "sub_theme" : set()
+                        "sub_theme" : set(),
+                        "sub_lob" : set()
                     }
                     for each_theme_info in each_tweet["themes"]:
                         if each_theme_info["theme"] and each_theme_info["theme"].title() in diary["themes_sub_filter"]["themes"]:
@@ -276,27 +277,32 @@ class CompetitionDataProcessing(object):
                             sub_themes = [sub_theme for sub_theme in each_theme_info["sub_themes"] if sub_theme.title() not in statistics["sub_theme"]]
                             if sub_themes:
                                 statistics["sub_theme"].update(set([x.title() for x in sub_themes]))
-                            for each_sub_theme in sub_themes:
-                                if each_sub_theme not in return_themes_data[graph_index]["wordcloud_data"]:
-                                    return_themes_data[graph_index]["wordcloud_data"][each_sub_theme] = {
-                                        "name" : each_sub_theme.title(),
-                                        "count" : 0,
-                                        "tooltip" : {}
-                                    }
-                                if each_tweet["name"] not in return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"]:
-                                    return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"][each_tweet["name"]] = {
-                                            "name" : each_tweet["name"].title(),
-                                            "count" : 0,
-                                            "source_type" : each_tweet["source_type"]
-                                        }
-                                return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["count"] += 1
-                                return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"][each_tweet["name"]]["count"] += 1
-                                return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["size"] = 12
+                                self.create_themes_data_helper(each_tweet,sub_themes,graph_index,return_themes_data)
+                            #for each_sub_theme in sub_themes:
+                            #    if each_sub_theme not in return_themes_data[graph_index]["wordcloud_data"]:
+                            #        return_themes_data[graph_index]["wordcloud_data"][each_sub_theme] = {
+                            #            "name" : each_sub_theme.title(),
+                            #            "count" : 0,
+                            #            "tooltip" : {}
+                            #        }
+                            #    if each_tweet["name"] not in return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"]:
+                            #        return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"][each_tweet["name"]] = {
+                            #                "name" : each_tweet["name"].title(),
+                            #                "count" : 0,
+                            #                "source_type" : each_tweet["source_type"]
+                            #            }
+                            #    return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["count"] += 1
+                            #    return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"][each_tweet["name"]]["count"] += 1
+                            #    return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["size"] = 12
                     for each_lob in each_tweet["lob"]:
                         # import pdb; pdb.set_trace()
                         if each_lob["lob"].title() not in return_themes_data[graph_index]["lob"]:
                             return_themes_data[graph_index]["lob"][each_lob["lob"].title()] = 0
                         return_themes_data[graph_index]["lob"][each_lob["lob"].title()] += 1
+                        sub_lobs = [sub_lob for sub_lob in each_lob["sub_lob"] if sub_lob.title() not in statistics["sub_lob"]]
+                        if sub_lobs:
+                            statistics["sub_lob"].update(set([x.title() for x in sub_lobs]))
+                            self.create_themes_data_helper(each_tweet,sub_lobs,graph_index,return_themes_data)
         if return_themes_data:
             for each_theme_data in return_themes_data:
                 each_theme_data["wordcloud_data"] = list(sorted(each_theme_data["wordcloud_data"].values(), key = lambda d: d["count"], reverse= True)) if each_theme_data["wordcloud_data"] else []
@@ -311,6 +317,24 @@ class CompetitionDataProcessing(object):
         if instant["module_request"] == "all":
             diary["themes_data_ui"]["expand"] = False
         # print (json.dumps(diary["themes_data_ui"],indent =4))
+
+    def create_themes_data_helper(self,each_tweet,sub_themes,graph_index,return_themes_data):
+        for each_sub_theme in sub_themes:
+            if each_sub_theme not in return_themes_data[graph_index]["wordcloud_data"]:
+                return_themes_data[graph_index]["wordcloud_data"][each_sub_theme] = {
+                    "name" : each_sub_theme.title(),
+                    "count" : 0,
+                    "tooltip" : {}
+                }
+            if each_tweet["name"] not in return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"]:
+                return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"][each_tweet["name"]] = {
+                        "name" : each_tweet["name"].title(),
+                        "count" : 0,
+                        "source_type" : each_tweet["source_type"]
+                    }
+            return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["count"] += 1
+            return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"][each_tweet["name"]]["count"] += 1
+            return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["size"] = 12
 
     def create_tweets_data(self,diary, instant):
         final_data = []
@@ -333,18 +357,18 @@ class CompetitionDataProcessing(object):
             except Exception:
                 print ("Error in preparing Tweets Data\n",traceback.format_exc())
         return final_data, tweets_text
-    
+
     def generate_word_cloud(self, diary,instant):
         wordcloud_data = []
         try:
             if diary["mongo_data"]:
                 extracted_words = {}
                 for each_tweet in tqdm(diary["mongo_data"]):
-                    for each_word in each_tweet.get("wordcloud_data",[]):    
+                    for each_word in each_tweet.get("wordcloud_data",[]):
                         if each_word not in extracted_words:
                             extracted_words[each_word] = {
                                 "count" : 0,
-                                "text": each_word.title(), 
+                                "text": each_word.title(),
                                 "tooltip": {}
                             }
                         if each_tweet["name"] not in extracted_words[each_word]["tooltip"]:
@@ -353,7 +377,7 @@ class CompetitionDataProcessing(object):
                                 "count" : 0,
                                 "source_type" : each_tweet["source_type"]
                             }
-                        extracted_words[each_word]["count"] += 1                        
+                        extracted_words[each_word]["count"] += 1
                         extracted_words[each_word]["tooltip"][each_tweet["name"]]["count"] += 1
                         extracted_words[each_word]["size"] = 12
                 # print(json.dumps(extracted_words,indent =4))
@@ -374,7 +398,7 @@ class CompetitionDataProcessing(object):
         mentions = []
         mentions_data = {}
         twitter_analysis = {}
-        try:            
+        try:
             for each_tweet in diary["mongo_data"]:
                 # tw_name = "@" + tw_obj["screen_name"]
                 # if not tw_obj["tweet_text"].startswith("RT ") and tw_obj["retweet_count"]:
@@ -385,10 +409,10 @@ class CompetitionDataProcessing(object):
                         tw_name = "@" + each["screen_name"]
                         retweeted_data.setdefault(tw_name,0)
                         retweeted_data[tw_name] += 1
-                
+
                 if each_tweet.get("hashtags",[]):
                     hashtags.extend(each_tweet["hashtags"])
-                
+
                 if each_tweet.get("mentions_data",[]):
                     for each_mention in each_tweet["mentions_data"]:
                         mentions.append(each_mention["screen_name"])
@@ -401,8 +425,8 @@ class CompetitionDataProcessing(object):
             if twitter_analysis:
                 for lob, lob_datewise_data in twitter_analysis.items():
                     twitter_analysis[lob] = OrderedDict(sorted(lob_datewise_data.items(), key=lambda dt:datetime.strptime(dt[0], "%d-%b-%Y")))
-            if hashtags:            
-                hashtag_counts = Counter(hashtags)       
+            if hashtags:
+                hashtag_counts = Counter(hashtags)
                 hashtag_data = OrderedDict([ ("#"+x[0],x[1]) for x in hashtag_counts.most_common(10)])
             if mentions:
                 mentions_counts = Counter(mentions)
@@ -417,8 +441,8 @@ class CompetitionDataProcessing(object):
             "twitter_analysis_hashtags_graph": hashtag_data,
             "twitter_analysis_mentions_graph" : mentions_data,
         }
-    
-    
+
+
 class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
     def __init__(self):
         super(CompetitionViewDashboard,self).__init__()
@@ -436,7 +460,7 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
             # "hashtags_graph": self.create_hashtag_data,
             # "mentions_graph": self.create_mentions_data,
         # }
-        
+
         print ("Running Competition Dashboard !!!")
 
     def emit_data_to_ui(self, diary, instant):
@@ -466,17 +490,17 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
                 data_to_ui["competition_view_data"]["wordcloud"] = diary["wordcloud_data_ui"]
                 data_to_ui["competition_view_data"]["twitter_analysis"] = diary["twitter_analysis_data_ui"]
                 socketIO.emit("competition_view_dashboard", data_to_ui)
-                print(json.dumps(list(data_to_ui["competition_view_data"].keys()),indent=4))
+                #print(json.dumps(list(data_to_ui["competition_view_data"].keys()),indent=4))
                 # print(json.dumps(data_to_ui["competition_view_data"]["date_range"],indent=4))
                 # print(json.dumps(data_to_ui["competition_view_data"]["selected_date"],indent=4))
-                
+
                 data_to_ui["competition_view_data"]["selected_date"]
                 print ("ALL EMITTED TO UI")
         except Exception:
             print ("Error in Emitting Data\n",traceback.format_exc())
 
     def tweetsDataInterface(self, diary, instant):
-        
+
         tweets_data,tweets_text = self.create_tweets_data(diary,instant)
         diary["tweets_data_ui"] = {
             "data" : [],
@@ -486,7 +510,7 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
         tweet_chunks = list(self.divide_chunks(tweets_data,10))
         if len(tweet_chunks) > instant["offset"]:
             diary["tweets_data_ui"]["data"] = tweet_chunks[instant["offset"]]
-            
+
         # print(json.dumps(diary["tweets_data_ui"],indent=4))
 
     def themesDataInterface(self,diary, instant):
@@ -506,7 +530,7 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
 
     def wordCloudInterface(self,diary,instant):
         diary["wordcloud_data_ui"] = self.generate_word_cloud(diary,instant)
-    
+
     def twitterAnalysisDataInterface(self,diary,instant):
         diary["twitter_analysis_data_ui"] =  self.create_twitter_analysis_data(diary,instant)
         # print(json.dumps(diary["twitter_analysis_data_ui"],indent =4))
@@ -559,17 +583,76 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
         print (json.dumps(instant,indent=4))
         self.main(instant)
         return json.dumps({})
-    
+
+    def get_corona_stats(self):
+        from dateutil.relativedelta import relativedelta
+        from collections import Counter
+        start_date = datetime.today() - relativedelta(months=+3)
+        mongo_data = list(self.sfdc_db["competition_tweets_processed"].aggregate([
+            {"$match":{
+               "source_type": "competitors",
+                "tweet_date": {"$gte": start_date}
+                }},
+            {"$group":{
+                "_id":"$screen_name",
+                "tweets":{"$push":"$$ROOT"}
+                }}
+            ]))
+
+        corona_pattern = re.compile(r"\b(corona|covid)", flags=re.I)
+        filtered_tweets = []
+        for each in mongo_data:
+            screen_name = each["_id"]
+            tweet_count = 0
+            lob_counter = Counter({})
+            sub_lob_counter = Counter({})
+            theme_counter = Counter({})
+            sub_theme_counter = Counter({})
+            for i in each["tweets"]:
+                hashtag_words = " ".join(i["hashtags"])
+                valid_tweet = False
+                if re.findall(corona_pattern, i["tweet_text"] + " " + hashtag_words):
+                    valid_tweet = True
+
+                if valid_tweet:
+                    tweet_count += 1
+                    lob_list = list(map(lambda x:x["lob"], i["lob"]))
+                    sub_lob_list = sum(list(map(lambda x:x["sub_lob"], i["lob"])),[])
+
+                    theme_list = list(map(lambda x:x["theme"], i["themes"]))
+                    sub_theme_list = sum(list(map(lambda x:x["sub_themes"], i["themes"])),[])
+
+                    lob_counter += Counter(lob_list)
+                    sub_lob_counter += Counter(sub_lob_list)
+                    theme_counter += Counter(theme_list)
+                    sub_theme_counter += Counter(sub_theme_list)
+
+            if tweet_count:
+                data_dict = OrderedDict({})
+                data_dict["screen_name"] = screen_name
+                data_dict["tweet_count"] = tweet_count
+                data_dict["lob"] = lob_counter
+                data_dict["theme"] = theme_counter
+                data_dict["sub_lob"] = sub_lob_counter
+                data_dict["sub_theme"] = sub_theme_counter
+                filtered_tweets.append(data_dict)
+        import pandas as pd
+        df = pd.io.json.json_normalize(filtered_tweets)
+        df = df.fillna(value=0)
+        writer = pd.ExcelWriter('propensity/competition_view/corona.xlsx', engine='xlsxwriter')
+        df.to_excel(writer, index=False)
+        writer.save()
+
 if __name__ == '__main__':
     CompetitionViewDashboard().gm_worker.work()
-    CompetitionViewDashboard().main({
-        "username" : "vishwvir",
-        "userId" : "1345432",
-        "socket_id" : "123454321",
-        "email" : "vishwvir@lightinfosys.com",
-        "module_request" : "all",
-        "filters":{},
-        "offset" : 0,
-        "themes_sub_filter" : {}
-    })
-
+    # CompetitionViewDashboard().main({
+    #     "username" : "vishwvir",
+    #     "userId" : "1345432",
+    #     "socket_id" : "123454321",
+    #     "email" : "vishwvir@lightinfosys.com",
+    #     "module_request" : "all",
+    #     "filters":{},
+    #     "offset" : 0,
+    #     "themes_sub_filter" : {}
+    # })
+    CompetitionViewDashboard().get_corona_stats()

@@ -53,7 +53,7 @@ class AsmiDataRequest(IO_Operation):
             "operation":"getAsmiRequestData",
             "request_type" : "status",
             "user_id": diary["user_id"],
-            "user_specific" : diary["user_specific"] if diary["user_id"] not in ["397"] else False ,
+            "user_specific" : diary["user_specific"] if diary["user_id"] not in ["397"] else True ,
             "collection_name": "asmi_user_request_collection"
             })
         if mongo_data:

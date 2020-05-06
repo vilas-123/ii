@@ -9,6 +9,7 @@ from pymongo import MongoClient, ASCENDING, DESCENDING
 from dateutil.parser import parse
 from datetime import datetime
 import time
+from dateutil.relativedelta import relativedelta
 from propensity.competition_view.competition_classifier import CompetitionClassifier
 
 class TwitterCron():
@@ -33,7 +34,7 @@ class TwitterCron():
         try:
             self.logger.info("Extracting Tweets: " + screen_name)
             id_range = {}
-            self.logger.info("Extracting Tweets :%s ",screen_name)
+            #self.logger.info("Extracting Tweets :%s ",screen_name)
             user_info = self.get_user_info(screen_name)
             if user_info:
                 args_dict = dict(screen_name=screen_name, tweet_mode="extended")
@@ -42,10 +43,10 @@ class TwitterCron():
                     args_dict["since_id"] = int(recent_tweets[0]["id"])
                     id_range["pre_since_id"] = int(recent_tweets[0]["id"])
                 self.get_user_timeline(screen_name, args_dict, thres_date)
-                recent_tweets = list(self.twitter_collection.find({"user.id_str": user_info["id_str"]}).sort([("tweet_date", DESCENDING)]).limit(1))
-                if recent_tweets: id_range["post_since_id"] = int(recent_tweets[0]["id"])
-                older_tweets = list(self.twitter_collection.find({"user.id_str": user_info["id_str"]}).sort([("tweet_date", ASCENDING)]).limit(1))
-                if older_tweets: id_range["post_max_id"] = int(older_tweets[0]["id"])
+                #recent_tweets = list(self.twitter_collection.find({"user.id_str": user_info["id_str"]}).sort([("tweet_date", DESCENDING)]).limit(1))
+                #if recent_tweets: id_range["post_since_id"] = int(recent_tweets[0]["id"])
+                #older_tweets = list(self.twitter_collection.find({"user.id_str": user_info["id_str"]}).sort([("tweet_date", ASCENDING)]).limit(1))
+                #if older_tweets: id_range["post_max_id"] = int(older_tweets[0]["id"])
 
             self.logger.info("------"*15)
         except Exception as e:
@@ -64,6 +65,7 @@ class TwitterCron():
             self.twitter_collection.update({"id":status_data["id"]}, status_data, upsert=True)
             count +=1
             if thres_date and status_data.get("tweet_date") and thres_date.replace(tzinfo=UTC) > status_data["tweet_date"].replace(tzinfo=UTC):
+                print "BREAKING BCZ LAST # MONTHS LIMIT CROSSED : ",status_data["tweet_date"]
                 break
         return count
 
@@ -105,8 +107,9 @@ class TwitterCron():
         tracking_handles_searched = self.twitter_collection.distinct("user.screen_name")
         tracking_handles = list(set(tracking_handles).union(set(tracking_handles_searched)))
         try:
+            thres_date = datetime.today() - relativedelta(months=+3)
             for screen_name in tqdm(tracking_handles):
-                id_range = self.extract_tweets(screen_name)
+                id_range = self.extract_tweets(screen_name,thres_date = thres_date)
                 # self.update_records(screen_name,id_range)
         except Exception as e:
             self.logger.error("Error in main: {0}\n{1}".format(traceback.format_exc(),e))

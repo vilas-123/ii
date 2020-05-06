@@ -11,7 +11,7 @@ from pymongo import MongoClient
 class SFDCMongo(object):
 
     def __init__(self):
-        uri = "mongodb://ASMI:" + urllib.quote("KL5z2VnnfU") + "@104.197.195.24:27003/?authSource=admin"
+        uri = "mongodb://ASMI:" + urllib.quote("KL5z2VnnfU") + "@18.221.60.184:27003/?authSource=admin"
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.ASMI
 
@@ -65,7 +65,7 @@ class SFDCMongo(object):
 
     def syncSFCampaign(self):
         print ("Exporting Campaign Collection...")
-        os.system('mongoexport --host 104.197.195.24 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection SFCampaigns --out trigger_sfdc/newDocumentsData/SFCampaigns.json')
+        os.system('mongoexport --host 18.221.60.184 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection SFCampaigns --out trigger_sfdc/newDocumentsData/SFCampaigns.json')
         print ("Importing Campaign Collection...")
         os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c SFCampaigns -d tata_sfdc_data --mode upsert --file trigger_sfdc/newDocumentsData/SFCampaigns.json')
         print ("SFCampaign synced")
@@ -74,7 +74,7 @@ class SFDCMongo(object):
         print ("Exporting maroonScore_New Collection From Maroon DB...")
         if not os.path.exists("trigger_sfdc/newDocumentsData"):
             os.mkdir("trigger_sfdc/newDocumentsData")
-        os.system('mongoexport --host 104.197.195.24 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection predictive --out trigger_sfdc/newDocumentsData/NewDocs_maroonScore.json')
+        os.system('mongoexport --host 18.221.60.184 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection predictive --out trigger_sfdc/newDocumentsData/NewDocs_maroonScore.json')
         if not os.path.exists("trigger_sfdc/maroonScore_backup"):
             os.mkdir("trigger_sfdc/maroonScore_backup")
         print ("Creating backup maroonScore Collection...")

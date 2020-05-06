@@ -14,7 +14,9 @@ class Agent3SourceLogin(object):
     def __init__(self):
         self.ttl = 880000000
         self.login_verifier = [
-            "https://tata.agent3.net/api/regions?limit=10"
+            #"https://tata.agent3.net/api/regions?limit=10"
+            "https://apps.agent3.net/pulse/api/regions?limit=10000",
+            "https://apps.agent3.net/pulse/api/intent/weeks?limit=1000"
         ]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         with open("./web/config.json") as filename: self.config = json.load(filename)
@@ -138,13 +140,23 @@ class Agent3SourceLogin(object):
                 diary["timeout"] = diary["login_status"]["attempts"] * 30 + 60
                 print "TIMEOUT : ",diary["timeout"]
                 try:
+                    #headers = {
+                    #        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+                    #        "Connection": "close"
+                    #}
                     headers = {
-                            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
-                            "Connection": "close"
-                    }
-                    session.headers.update(headers)
+                        'Host': 'apps.agent3.net',
+                        'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:75.0) Gecko/20100101 Firefox/75.0',
+                        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+                        'Accept-Language': 'en-US,en;q=0.5',
+                        'Accept-Encoding': 'gzip, deflate, br',
+                        'DNT': '1',
+                        'Connection': 'keep-alive',
+                        'Upgrade-Insecure-Requests': '1'}
+                    #session.headers.update(headers)
                     time.sleep(1)
-                    req = session.get("https://tata.agent3.net/auth/login?next=/", proxies = self.proxy_dict, timeout=diary["timeout"])
+                    #req = session.get("https://tata.agent3.net/auth/login?next=/", proxies = self.proxy_dict, timeout=diary["timeout"])
+                    req = session.get("https://apps.agent3.net/pulse/auth/login?next=/", proxies = self.proxy_dict, timeout=diary["timeout"])
                     soup = BeautifulSoup(req.text, 'html.parser')
                     returnUrl = soup.find('input', {'id': 'ReturnUrl'}).attrs['value']
                     xsrf = soup.find('input', {'name': '__RequestVerificationToken'}).attrs['value']
@@ -155,7 +167,7 @@ class Agent3SourceLogin(object):
                             'Password': "password123$"
                     }
                     time.sleep(1)
-                    req = session.post("https://tata.login.agent3.net/ids/account/login?returnUrl={}".format(returnUrl),proxies = self.proxy_dict, data=payload, timeout=diary["timeout"])
+                    req = session.post("https://login.agent3.net/Account/Login?returnUrl={}".format(returnUrl),proxies = self.proxy_dict, data=payload, timeout=diary["timeout"])
                     soup = BeautifulSoup(req.text, 'html.parser')
                     payload = {
                             'id_token': soup.find('input', {'name': 'id_token'}).attrs['value'],
@@ -167,7 +179,8 @@ class Agent3SourceLogin(object):
                             'session_state': soup.find('input', {'name': 'session_state'}).attrs['value']
                     }
                     time.sleep(1)
-                    req = session.post('https://tata.agent3.net/auth/callback', data=payload,proxies = self.proxy_dict, timeout=diary["timeout"])
+                    #req = session.post('https://tata.agent3.net/auth/callback', data=payload,proxies = self.proxy_dict, timeout=diary["timeout"])
+                    req = session.post('https://apps.agent3.net/pulse/auth/callback', data=payload,proxies = self.proxy_dict, timeout=diary["timeout"])
                 except Exception:
                     print traceback.format_exc()
                 status_valid = self.session_verifier(session,diary)
@@ -180,6 +193,7 @@ class Agent3SourceLogin(object):
             print e
         
     def login_interface(self,_,gd):
+    #def login_interface(self):
         print "GET CALLED"
         diary = {}
         diary["source_name"] = "agent3"
@@ -194,6 +208,6 @@ class Agent3SourceLogin(object):
         return json.dumps(diary)
     
 if __name__ == '__main__':
-    # Agent3SourceLogin().login_interface()
+    #Agent3SourceLogin().login_interface()
     Agent3SourceLogin().gm_worker.work()
     

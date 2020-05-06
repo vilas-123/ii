@@ -9,6 +9,7 @@ import traceback
 import ipgetter
 import socket
 import redis
+import subprocess
 from unidecode import unidecode
 from email.MIMEText import MIMEText
 from socketIO_client import SocketIO
@@ -35,6 +36,7 @@ class HtmlCreater(object):
         self.gm_worker.register_task("tata_analyst_newsletter_html", self.analystInterface)
         self.gm_worker.register_task("alert_about_issues", self.alertInterface)
         self.gm_worker.register_task("excel_email_responder", self.ExcelInterface)
+        self.gm_worker.register_task("mail_report", self.mail_report)
         # Switch fromaddr on Tata Server
         self.fromaddr = "asmi.marketing.insights@gmail.com"
         # self.fromaddr = "no-reply@tatacommunications.com"
@@ -846,6 +848,31 @@ class HtmlCreater(object):
                 print "Error in Mail Struture : ",traceback.format_exc()
                 self.telegramAlert(str(traceback.format_exc()))
         return text
+
+    def get_report_mail_text(self, email_id, file_path, user_name=''):
+        text = ""
+        if file_path:
+            try:
+                file_name = file_path.split("/")[-1]
+                msg = MIMEMultipart()
+                msg["From"] = formataddr((str(Header('ASMI', 'utf-8')), self.fromaddr))
+                msg['To'] = email_id
+                msg['Subject'] = "ASMI Generated Report" 
+                part = MIMEBase('application', "octet-stream")
+                with open(file_path, 'rb') as file_e:
+                    part.set_payload(file_e.read())
+                encoders.encode_base64(part)
+                part.add_header('Content-Disposition',
+                                'attachment; filename="{}"'.format(os.path.basename(file_name)))
+                greeting = str("Hi " + user_name+",") if user_name else "Hi There,"
+                body = str(greeting+"\n\nPlease find the attached Report.")
+                msg.attach(MIMEText(body,'plain'))
+                msg.attach(part)
+                text = msg.as_string()
+            except Exception:
+                print "Error in get_report_mail_text: ",traceback.format_exc()
+                self.telegramAlert(str(traceback.format_exc()))
+        return text
     
     def mailCoverageExcel(self,email_id,text):
         status = False
@@ -892,6 +919,66 @@ class HtmlCreater(object):
             print "EXCEPTION IN ExcelInterface : ",traceback.format_exc()
         self.logout()
         return ""
+
+    def mail_report(self,g_j,g_d):
+        print("\n\ncall received for mail report!!")
+        data_dict = json.loads(g_d.data)
+        self.login()
+        try:
+            email_id = data_dict["email_id"]
+            username = data_dict["username"]
+            file_path = "." + data_dict["file_path"].lstrip(".")
+            compress_file_path = ".".join((file_path.split(".")[:-1])) + "_compressed.pdf"
+            success_flag = self.compress_pdf(file_path, compress_file_path)
+            if success_flag:
+                text = self.get_report_mail_text(email_id, compress_file_path, username)
+                miss_excel = self.mailCoverageExcel(email_id,text)
+                if miss_excel:
+                    print("Mail not sent !! >>" + email_id)
+                else:
+                    print("Mail sent !! >>" + email_id)
+        except Exception as e:
+            print("Error in mail_report: {}".format(e))
+        self.logout()
+        print("----"*10)
+        return json.dumps({})
+
+    def compress_pdf(self, input_file_path, output_file_path, power=0):
+        """Function to compress PDF via Ghostscript command line interface"""
+        success = False
+        try:
+            quality = {
+                0: '/default',
+                1: '/prepress',
+                2: '/printer',
+                3: '/ebook',
+                4: '/screen'
+            }
+            if not os.path.isfile(input_file_path):
+                print("Error: invalid path for input PDF file")
+                sys.exit(1)
+    
+            if input_file_path.split('.')[-1].lower() != 'pdf':
+                print("Error: input file is not a PDF")
+                sys.exit(1)
+    
+            print("Compress PDF...")
+            initial_size = os.path.getsize(input_file_path)
+            subprocess.call(['gs', '-sDEVICE=pdfwrite', '-dCompatibilityLevel=1.4',
+                            '-dPDFSETTINGS={}'.format(quality[power]),
+                            '-dNOPAUSE', '-dQUIET', '-dBATCH',
+                            '-sOutputFile={}'.format(output_file_path),
+                             input_file_path]
+            )
+            final_size = os.path.getsize(output_file_path)
+            ratio = 1 - (final_size / initial_size)
+            print("Compression by {0:.0%}.".format(ratio))
+            print("Final file size is {0:.1f}MB".format(final_size / 1000000))
+            print("Done.")
+            success = True
+        except Exception as e:
+            print("Error in compress_pdf: {}".format(e))
+        return success
 
     def get_ip_hostname(self):
         prefix = ""

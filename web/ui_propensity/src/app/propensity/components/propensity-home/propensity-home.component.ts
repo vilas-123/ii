@@ -114,6 +114,14 @@ export class PropensityHomeComponent implements OnInit {
                   this.common.setAccesReqData(AccData);
                 }
 
+                if(msg.hasOwnProperty('marketing_user_email_id') && !this.common.isEmpty(msg.marketing_user_email_id)){
+                  let marketingids = [];
+                  marketingids = msg.marketing_user_email_id;
+                  this.common.setMarketingEmailIds(marketingids);
+                }else{
+                  let marketingids = [];
+                  this.common.setMarketingEmailIds(marketingids);
+                }
 
               } else {
                 this.common.changeMsgType(true);

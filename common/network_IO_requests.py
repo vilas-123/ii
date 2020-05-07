@@ -84,6 +84,53 @@ class Helper(object):
         else: response = {} if type_json else ""
         return hostname,request_status, response
 
+
+    def requestHandlerGET(self,source_name, url, timeout=10, headers={}, params = {},type_json=False, session_obj_needed=False,extra_params = {}):
+        source_req_obj = self.sourceSessionObject(source_name) if session_obj_needed else requests
+        hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
+        request_status = 400
+        if source_req_obj:
+            if url.startswith("http:") or url.startswith("https:"):
+                try:
+                    if headers and params:
+                        response = source_req_obj.get(url,proxies=self.proxy_dict,headers = headers,params = params, timeout= timeout)
+                    elif headers:
+                        response = source_req_obj.get(url,proxies=self.proxy_dict,headers = headers,timeout= timeout)
+                    elif params :
+                        response = source_req_obj.get(url,proxies=self.proxy_dict,params = params, timeout= timeout)
+                    else:
+                        response = source_req_obj.get(url,proxies=self.proxy_dict,timeout= timeout)
+                    request_status = response.status_code
+                except Exception:
+                    response = {} if type_json else ""
+            else:
+                t1_link,t2_link  = "http://"+url,"https://"+url
+                try:
+                    if headers and params:
+                        response = source_req_obj.get(t1_link,proxies=self.proxy_dict,headers = headers, params = params,timeout= timeout)
+                    elif headers:
+                        response = source_req_obj.get(t1_link,proxies=self.proxy_dict,headers = headers, timeout= timeout)
+                    elif params:
+                        response = source_req_obj.get(t1_link,proxies=self.proxy_dict,params = params, timeout= timeout)
+                    else:
+                        response = source_req_obj.get(t1_link,proxies=self.proxy_dict,timeout= timeout)
+                    request_status = response.status_code
+                except requests.exceptions.InvalidURL:
+                    hostname,request_status,response = self.requestHandlerGET(source_name,t2_link,timeout,headers,params,type_json,session_obj_needed,extra_params)
+                except requests.exceptions.Timeout:
+                    hostname,request_status,response = self.requestHandlerGET(source_name,t2_link,timeout,headers,params,type_json,session_obj_needed,extra_params)
+                except Exception:
+                    response = {} if type_json else ""
+            try:
+                if type_json:
+                    response = response.json()
+                else:
+                    response = response.content
+            except Exception:
+                response = {} if type_json else ""
+        else: response = {} if type_json else ""
+        return hostname,request_status, response
+
     def requestHandlerPost(self,source_name,url,timeout=10,headers={},params={},type_json=False,session_obj_needed=False):
        source_req_obj = self.sourceSessionObject(source_name) if session_obj_needed else requests
        hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
@@ -114,9 +161,9 @@ class Helper(object):
                    response = source_req_obj.post(t1_link,proxies=self.proxy_dict,timeout= timeout)
                request_status = response.status_code
            except requests.exceptions.InvalidURL:
-               hostname,request_status,response = self.requestHandler(source_name,t2_link,timeout,headers,type_json,session_obj_needed)
+               hostname,request_status,response = self.requestHandlerPost(source_name,t2_link,timeout,headers,params,type_json,session_obj_needed)
            except requests.exceptions.Timeout:
-               hostname,request_status,response = self.requestHandler(source_name,t2_link,timeout,headers,type_json,session_obj_needed)
+               hostname,request_status,response = self.requestHandlerPost(source_name,t2_link,timeout,headers,params,type_json,session_obj_needed)
            except Exception:
                response = {} if type_json else ""
        try:

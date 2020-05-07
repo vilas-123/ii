@@ -15,6 +15,7 @@ from helper.company_logo_crawler import LogoCrawler
 from opportunity.opportunity_worker import Opportunity
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 from collections import OrderedDict
+from common.network_IO_requests import Helper as IO_requests
 
 class InitialPlatform(object):
 
@@ -28,6 +29,7 @@ class InitialPlatform(object):
         self.mongo_obj = MongoGetStore()
         self.logo_crawler = LogoCrawler()
         self.opportunity_obj = Opportunity()
+        self.io_requests = IO_requests()
         self.sfdeals_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDeals"]
         self.sfdc_user_roles = self.mongo_obj.client["tata_sfdc_data"]["sfdc_user_roles"]
         self.sfaccounts_collection = self.mongo_obj.client["tata_sfdc_data"]["SFAccounts"]
@@ -82,6 +84,7 @@ class InitialPlatform(object):
                 insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"], "home_page":True})
                 insights_data["asmi_intro"] = self.get_intro_data(json_data)
                 insights_data["marketing_user_email_id"] = self.marketing_user
+                insights_data["research_ppt"] = self.get_data_from_reserach()
                 print json.dumps(insights_data["marketing_user_email_id"], indent=4)
                 socketIO.emit('landing_page_data', insights_data)
                 self.logger.info("Landing page data emitted..!!")
@@ -653,6 +656,12 @@ class InitialPlatform(object):
         result_dict = deepcopy(dict1)
         result_dict.update(dict2)
         return result_dict
+
+    def get_data_from_reserach(self):
+        response = json.loads(self.io_requests.requestHandlerGET("tata_reserach","https://tataresearchstag.lightinfosys.com/asmi/get_requests",params = {"requester_email":"shashank@lightinfosys.com"})[-1])
+        if response and response["status"] == 200:
+            return  {"data" : response["data"]}
+        return {"data":[]}
 
 if __name__ == '__main__':
     obj = InitialPlatform()

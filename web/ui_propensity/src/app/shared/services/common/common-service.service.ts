@@ -49,6 +49,7 @@ export class CommonServiceService {
   totalIct: any;
   pdfSwotData: any;
   reportForWidgets = <any>[];
+  marketingEmailIds:any = [];
 
   constructor() {
     this.opportunityPageDataStatus = [];
@@ -223,7 +224,7 @@ setHideHelpIconValue(data){this.hideHelpButtonFlag = true;
   this.hideHelpButtonFlag = data;console.log("hooooo",this.hideHelpButtonFlag)
 }
 
-getHideHelpIconValue(){ 
+getHideHelpIconValue(){
   return this.hideHelpButtonFlag;
 }
 
@@ -240,5 +241,12 @@ getNextIntroValue(){ console.log("next2",this.setNextIntro)
   // dispose(){
   //   this.subscriptions.forEach(subscription =>subscription.unsubscribe());
   // }
+
+  getMarketingEmailIds(){
+    return this.marketingEmailIds;
+  }
+  setMarketingEmailIds(data){
+    this.marketingEmailIds = JSON.parse(JSON.stringify(data));
+  }
 
 }

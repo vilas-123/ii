@@ -13,8 +13,8 @@ from gearman import GearmanClient,GearmanWorker
 from tqdm import tqdm
 from socketIO_client import SocketIO
 from opportunity.opportunity_worker import Opportunity
+from common.network_IO_requests import Helper as IO_requests
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
-
 def exception_import_pdb(diary,operation):
     try:
         print traceback.format_exc()
@@ -27,6 +27,7 @@ class ICP_DATA(object):
     def __init__(self):
         super(ICP_DATA, self).__init__()
         self.opportunity_obj = Opportunity()
+        self.io_requests = IO_requests()
         with open('propensity/data/intent_mapping.json') as mapp:
             self.blended_category_map = json.load(mapp)
         with open('propensity/data/blended_product_mapping.json') as c:
@@ -775,7 +776,12 @@ class ICP_DATA(object):
             if "widget" in diary  and mongo_data["data"]: diary["widget"].extend(["product_content"])
         return status
 
-
+    def get_research_ppt_data(self,diary):
+        response = json.loads(self.io_requests.requestHandlerGET("tata_reserach", "https://tataresearchstag.lightinfosys.com/asmi/get_requests", params={"account_id" : diary["sfdc_id"]})[-1])
+        #https://tataresearchstag.lightinfosys.com/asmi/get_requests?account_id=0012000000BSqMpAAL
+        if response and response["status"] == 200:
+            return  {"data" : response["data"]}
+        return {"data":[]}
 
 class ICP_RULES_HELPER(object):
     def __init__(self):
@@ -1806,7 +1812,6 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             print traceback.format_exc()
 
     def interface(self,instant):
-        print "CALL RECEIVED ... "
         diary = {
             "ASMI_FLOW_CALL": bool(instant.get("ASMI_FLOW_CALL",True)),
             "MARKETING_VIEW_PAGE" : bool(instant.get("MARKETING_VIEW_PAGE" ,False)),
@@ -1892,6 +1897,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                         data_to_send["account_id"] = user_data["sfdc_id"]
                         data_to_send = self.get_data_requests(user_data, data_to_send)
                         data_to_send["sId"] = user_data["socket_id"]
+                        data_to_send["research_ppt"] = self.get_research_ppt_data(user_data)
                         socketIO.emit('propensity_grid_data', data_to_send)
                 print "Emitted to UI..!!", data_to_send["sId"]
         except Exception:

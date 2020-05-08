@@ -1055,8 +1055,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
       {title: "Opportunity Owner Region", dataKey: "opportunity_owner_region"},
       {title: "Stage Name", dataKey: "stage_name"},
       {title: "Opportunity Type", dataKey: "opportunity_type"},
-      {title: "LOB", dataKey: "product_lob"},
-      {title: "MRC(USD Converted)", dataKey: "mrc"}
+      {title: "LOB", dataKey: "product_lob"}
+      //{title: "MRC(USD Converted)", dataKey: "mrc"}
     ];
     var rows = this.common.relationshipProds;
 
@@ -1068,23 +1068,23 @@ export class HeaderComponent implements OnInit, OnDestroy{
       columnStyles: {
           text: {cellWidth: 'wrap'},
           0: {
-                cellWidth: 30
+                cellWidth: 35
             },
           1:{
-            cellWidth: 30
+            cellWidth: 35
           },
           2:{
-            cellWidth: 30
+            cellWidth: 35
           },
           3:{
-            cellWidth: 30
+            cellWidth: 35
           },
           4:{
-            cellWidth: 30
+            cellWidth: 35
           },
-          5:{
-            cellWidth: 30
-          },
+          // 5:{
+          //   cellWidth: 30
+          // },
         }
     });
 

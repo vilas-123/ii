@@ -81,8 +81,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
   tableData: any = [];
   uniqueId = "";
   accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com','mitali.juneja1@tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'sanjeev.nair2@contractor.tatacommunications.com','Girish.Shukla@contractor.tatacommunications.com',
-'aman.agrawal@tatacommunications.com',
-  'shilpi.thakur@tatacommunications.com',
   'Shitij.Kakkar@contractor.tatacommunications.com',
   'Ankita.Sinha2@contractor.tatacommunications.com',
   'Rakesh.Kumar8@contractor.tatacommunications.com',
@@ -105,7 +103,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   'Saptarshi.Mitra@contractor.tatacommunications.com',
   'Shitij.Kakkar@contractor.tatacommunications.com',
   'Swati.Kumar@contractor.tatacommunications.com'];
-  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com','Apoorva.Ahluwalia@tatacommunications.com','padmanabhan.nammalwar@tatacommunications.com','Shernia.Sawhney@tatacommunications.com','aman.agrawal@tatacommunications.com','mitali.juneja@contractor.tatacommunications.com','Raunaq.Bathija@tatacommunications.com'];
+  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com'];
 
   showTopAccounts = false;
   hidden: boolean;
@@ -215,6 +213,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.opService.getPropensityGraphData().subscribe((msg: any)  => {
       this.propensityGraphData = msg;
     });
+    this.accessEmailArray = this.common.getMarketingEmailIds();  
+    
     console.log('hederflag',this.hideVal)
     if (this.hideVal == true ){
       this.hide= 'hidden';
@@ -250,7 +250,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
         let userData: any = this.common.getLocalData(0);
         console.log("events11",userData);
         if(!this.common.isEmpty(userData)) {
-            this.opSubscription = this.opService.getInit().subscribe(
+          
+          this.opSubscription = this.opService.getInit().subscribe(
             (msg: any)  => {
               if(msg.hasOwnProperty('marketing_user_email_id') && !this.common.isEmpty(msg.marketing_user_email_id)){
                 let marketingids = [];
@@ -258,12 +259,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
                 this.common.setMarketingEmailIds(marketingids);
               }else{
                 let marketingids = [];
-                this.common.setMarketingEmailIds(marketingids);
+                this.common.setMarketingEmailIds(marketingids);                
               }
               this.accessEmailArray = this.common.getMarketingEmailIds();
               this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
             });
-            // this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+            
             this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email) != -1) ? true : false;
 
             if(userData.usertype){
@@ -430,7 +431,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     let plusEle: HTMLElement;
     plusEle = document.getElementsByClassName('plus square')[0] as HTMLElement;
     plusEle.style.display = 'none';
-
+    
     htmlToImage.toPng(document.querySelector("#propensityChart"))
       .then((dataUrl) => {
 
@@ -454,7 +455,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
         //create overView table
         this.addOverviewTable(pdf);
-
+        
         // Marketing Activites and Engagement AND relationship summery graph
         if(!this.common.isEmpty(this.propensityGraphData.graph_data)){
           this.addMarketingActivitesAndEngagementTable(pdf);
@@ -466,7 +467,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
             pdf.addImage(this.propensityRelationshipSummeryChartBase64, 'PNG', 10, 30, 200, 160);
           }
         }
-
+        
         //create swot page
         if(this.widgetsValue[this.keysOfPdfWidgets.indexOf("swot")]){
           this.generateSwotPage(pdf);
@@ -474,7 +475,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
         //generate other pages
         this.generatePdfPages(pdf);
-
+        
         //download pdf
         this.interval = setInterval(() => {
           if(this.checkWeekly && (this.pdfElementsArr.length == this.pdfElementsUrlArr.length)){
@@ -489,7 +490,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
                     'asmi_generated_report_data': base64pdf
                   };
                   opService.sendGneratedPdfData(asmiData);
-
+                  
                   /* Close Tab */
                   _thisEle.closeTabsAfterReprtGeneration(_thisEle);
               });
@@ -663,22 +664,22 @@ export class HeaderComponent implements OnInit, OnDestroy{
     let element: HTMLElement;
     element = document.getElementById("startPage") as HTMLElement;
     element.style.display = "block";
-    this.generateScreenShotOfRelationshipSummeryChartGraph();
+    this.generateScreenShotOfRelationshipSummeryChartGraph();    
     //generate first page
     html2canvas(document.getElementById("startPage")).then(canvas => {
       let statPageUrl = canvas.toDataURL('image/png');
       pdf.addImage(statPageUrl, 'PNG', 20, 40, 180, 80);
-      element.style.display = "none";
+      element.style.display = "none";      
       this.generateExecutiveSummary(pdf);
       this.generatePropensityCanvas(pdf);
     });
 
   }
-
+  
   generateScreenShotOfRelationshipSummeryChartGraph(){
     this.propensityRelationshipSummeryChartBase64 = '';
     if(!this.common.isEmpty(this.propensityGraphData.graph_data)){
-      if(!this.common.isEmpty(this.propensityGraphData.graph_data.product_lob_counts.data)
+      if(!this.common.isEmpty(this.propensityGraphData.graph_data.product_lob_counts.data) 
       || (!this.common.isEmpty(this.propensityGraphData.graph_data.opportunity_owner_region_counts.data))
       || (!this.common.isEmpty(this.propensityGraphData.graph_data.product_name_counts))
       ) {
@@ -1055,7 +1056,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       {title: "Opportunity Owner Region", dataKey: "opportunity_owner_region"},
       {title: "Stage Name", dataKey: "stage_name"},
       {title: "Opportunity Type", dataKey: "opportunity_type"},
-      {title: "LOB", dataKey: "product_lob"}
+      {title: "LOB", dataKey: "product_lob"},
       //{title: "MRC(USD Converted)", dataKey: "mrc"}
     ];
     var rows = this.common.relationshipProds;
@@ -1393,18 +1394,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
     //redirect to competitor analysis
-    showAnalysisData(){
-      this.showCompetitionAnalysisDataPopup.close();
+    showAnalysisData(){ 
+      this.showCompetitionAnalysisDataPopup.close(); 
       this.router.navigate(['/learning-dashboard']);
     }
-
+    
     showCompetitionAnalysisData(popup:IPopup){
        this.showcompetitionAnalysisTemplate = true;
        this.showCompetitionAnalysisDataPopup = popup;
-       this.showCompetitionAnalysisDataPopup.open();
+       this.showCompetitionAnalysisDataPopup.open();      
     }
     showCompetitorDashboard(){
-      this.showCompetitionAnalysisDataPopup.close();
+      this.showCompetitionAnalysisDataPopup.close(); 
       this.router.navigate(['/competitor-dashboard']);
     }
 
@@ -1657,10 +1658,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
             }
             rw1['CAMPAIGN_NAME'] = str;
             rw1['CAMPAIGN_TACTIC'] = str1;
-
+           
             rows.push(rw1);
           }
-
+          
           var columns = [{
                     title: "CONTACT",
                     dataKey: "CONTACT"
@@ -1680,21 +1681,21 @@ export class HeaderComponent implements OnInit, OnDestroy{
                 pdf.setFontStyle('normal');
                 pdf.text(compaignHeader, data.settings.margin.left, 35);
             };
-
+    
             pdf.autoTable(columns, rows, {
-              margin: {top: 40},
+              margin: {top: 40}, 
               didDrawPage: header,
-              styles: {
-                overflow: 'linebreak',
+              styles: { 
+                overflow: 'linebreak', 
                 cellWidth: 'auto',
                 cellPadding: 2,
               },
               columnStyles: { text: { cellWidth: 'auto'} },
               headStyles:{
                 fillColor:[28,63,154],
-              }
+              }              
             });
-
+          
         }
 
         if(!this.common.isEmpty(this.propensityGraphData.graph_data.mql_data)){
@@ -1705,10 +1706,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
             var rw1 = {};
             rw1['LOB'] = campaign_contacts_data['data'][key]['lob'];
             rw1['LEAD_NAME'] = campaign_contacts_data['data'][key]['name'];
-            rw1['LINK'] = campaign_contacts_data['data'][key]['link'];
+            rw1['LINK'] = campaign_contacts_data['data'][key]['link'];           
             rows.push(rw1);
           }
-
+          
           var columns = [{
                     title: "LOB",
                     dataKey: "LOB"
@@ -1728,21 +1729,21 @@ export class HeaderComponent implements OnInit, OnDestroy{
                 pdf.setFontStyle('normal');
                 pdf.text(compaignHeader, data.settings.margin.left, pdf.autoTable.previous.finalY + 10);
             };
-
+    
             pdf.autoTable(columns, rows, {
               startY: pdf.autoTable.previous.finalY + 15,
-              margin: {top: 40},
-              didDrawPage: header,
-              styles: {
-                overflow: 'hidden',
+              margin: {top: 40}, 
+              didDrawPage: header, 
+              styles: { 
+                overflow: 'hidden', 
                 cellWidth: 'wrap'
               },
               columnStyles: { text: { cellWidth: 'auto'} },
               headStyles:{
                 fillColor:[28,63,154]
-              }
+              }              
             });
-
+          
         }
 
         if(!this.common.isEmpty(this.propensityGraphData.graph_data.top_performing_tactics)){
@@ -1753,10 +1754,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
             var rw1 = {};
             rw1['TACTICS'] = campaign_contacts_data['data'][key][0];
             rw1['TACTICS_NAME'] = campaign_contacts_data['data'][key][1];
-            rw1['TACTICS_EVENT'] = campaign_contacts_data['data'][key][2];
+            rw1['TACTICS_EVENT'] = campaign_contacts_data['data'][key][2];           
             rows.push(rw1);
           }
-
+          
           var columns = [{
                     title: "TACTICS",
                     dataKey: "TACTICS"
@@ -1776,13 +1777,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
                 pdf.setFontStyle('normal');
                 pdf.text(compaignHeader, data.settings.margin.left, pdf.autoTable.previous.finalY + 10);
             };
-
+    
             pdf.autoTable(columns, rows, {
               startY: pdf.autoTable.previous.finalY + 15,
-              margin: {top: 40},
-              didDrawPage: header,
-              styles: {
-                overflow: 'hidden',
+              margin: {top: 40}, 
+              didDrawPage: header, 
+              styles: { 
+                overflow: 'hidden', 
                 cellWidth: 'wrap'
               },
               columnStyles: { text: { cellWidth: 'auto'} },
@@ -1790,9 +1791,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
                 fillColor:[28,63,154]
               }
             });
-
+          
         }
-      }
+      }           
     }
     closeTabsAfterReprtGeneration(_thisEle){
       /* Close ictChart element  */

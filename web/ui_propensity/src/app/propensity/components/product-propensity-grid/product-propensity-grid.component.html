@@ -632,6 +632,114 @@
              </div>
            </div>
          </div>
+         <!-- ======================= Research Report ================ -->
+         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+         id="custom-padd" #researchReportTag  *ngIf="!common.isEmpty(researchReportTableData)">
+           <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;" [ngClass]="{loading: researchReportLoader}">
+             <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(researchReportTag,'open', 'researchReportTag', productContentDataStep)">
+               <div class="card-header color-black head-common-padd">
+                 <span class="color-fff">Research Report </span>
+               </div>
+               <div class="news-list">
+                   <div class="center-statement">
+                     View Research Report
+                   </div>
+               </div>
+               <div class="arrow bottom-left-0 absolute">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                   <defs>
+                     <style>
+                       .cls-1 {
+                         fill: #4c4c4c;
+                         fill-rule: evenodd;
+                       }
+                     </style>
+                   </defs>
+                   <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                 </svg>
+               </div>
+             </div>
+             <div id="slideSection" class="slidehide Propensity_intent">
+               <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(researchReportTag,'close', 'researchReportTag', researchReportDataStep)">&times;</div>
+               <div class="w-100 pull-left" id="custom-padd">
+                <div class="card-header color-black head-common-padd"
+                  style="padding-bottom:0px !important">
+                  <span class="color-light-red">Research Report</span>
+                </div>
+              </div>
+              <div class="ui in w-100 pull-left" style="padding:5px !important; height: 80%; width: 100%; ">
+              
+                  <div *ngIf="!common.isEmpty(researchReportTableData)"> 
+                    <div content >
+                      <div class="ui one column grid">
+                        <div class="column">
+                          <table class="ui celled table">
+                            <thead>
+                              <tr>
+                                <th width="17.5%">
+                                  <h5>Document Link</h5>
+                                </th>
+                                <th width="15%">
+                                  <h5>Modules Covered</h5>
+                                </th>
+                                <th width="15%">
+                                  <h5>Request Type</h5>
+                                </th>
+                                <th width="15%">
+                                  <h5>Request Status</h5>
+                                </th>
+                                <th width="15%">
+                                  <h5>Delivery Date</h5>
+                                </th>
+                                <th width="15%">
+                                  <h5>Primary Insights Consultant</h5>
+                                </th>
+                                <th width="15%">
+                                  <h5>Rating</h5>
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr  *ngFor="let researchItem of researchReportTableData">
+                                <td>
+                                  <a href="{{researchItem.document_link}}" target="_blank" >{{researchItem.document_name}}</a>
+                                </td>  
+                                <td>
+                                  {{researchItem.modules_covered}}
+                                </td>
+                                <td>
+                                  {{researchItem.request_type}}
+                                </td>
+                                <td style="text-transform: capitalize;">
+                                  {{researchItem.request_status}}
+                                </td>
+                                <td>
+                                  {{researchItem.delivery_date}}
+                                </td>
+                                <td>
+                                  {{researchItem.primary_insight_consultant}}
+                                </td>
+                                <td>
+                                  <star-rating id="starRating_{{i}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="true"
+                                    [rating]="(researchItem.rating ? researchItem.rating : 0)" 
+                                    [hoverEnabled]="false"
+                                    (starClickChange)="onClick($event, researchItem.doc_id, researchItem.rating, i)"
+                                    (ratingChange)="researchItem.rating = $event.rating"
+                                    (hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngIf="researchReportTableData.length  == 0">Data not found</div>
+              </div>
+               <!-- <app-research-report [researchReprtpptData]="researchReprtpptData"></app-research-report> -->
+             </div>
+           </div>
+         </div>
 
     </div>
 

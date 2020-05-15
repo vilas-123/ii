@@ -60,7 +60,7 @@ opSubscription : Subscription;
           (msg: any)  => {
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
                 this.common.changeMsgType(false);
-                this.common.changeType(false)
+                this.common.changeType(false);
                 this.allData = msg;  
                 if(!this.common.isEmpty(msg.page) && msg.page == 'propensity_page'){
                   this.propensity_page = true;

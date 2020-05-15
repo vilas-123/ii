@@ -8,7 +8,7 @@ import { map, take } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class OpportunitiesService {
-
+  
   constructor(private socket: Socket) { }
 
   getInit() {

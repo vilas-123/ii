@@ -1,6 +1,6 @@
 <div class="ui row" *ngIf="newCompaniersData.length !== 0">
-  <div class="ui segment in no-segmentstyle" style=" margin-top: 42px;" [ngClass]="{loading: companieDataLoading}" >
-    <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 42px;" >
+  <div class="ui segment in no-segmentstyle" [ngClass]="{loading: companieDataLoading}" >
+    <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 22px;" >
       <h1 class="account-title pull-left">{{title}}</h1>
       <!-- <div class="pull-right pagination-section" *ngIf="collectionnum"> -->
       <div class="pull-right pagination-section" *ngIf="collectionnum > 16">

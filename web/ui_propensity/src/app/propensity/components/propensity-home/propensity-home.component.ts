@@ -34,7 +34,7 @@ export class PropensityHomeComponent implements OnInit {
 
   constructor(
     private opService: OpportunitiesService,
-    private common : CommonServiceService,
+    public common : CommonServiceService,
     private route: ActivatedRoute,
     private router: Router,
     private headerService : HeaderService,

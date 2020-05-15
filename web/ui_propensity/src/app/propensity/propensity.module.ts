@@ -13,7 +13,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ChartsModule } from 'ng2-charts/ng2-charts';
 import { PropensityHomeComponent } from './components/propensity-home/propensity-home.component';//imported for chart
 import { TruncateModule } from 'ng2-truncate';
-
+import { StarRatingModule } from 'angular-star-rating';
 
 
 
@@ -27,7 +27,8 @@ import { TruncateModule } from 'ng2-truncate';
     FormsModule,
     ChartsModule,
     TruncateModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    StarRatingModule.forRoot()
   ],
   declarations: [
     ProductPropensityGridComponent,

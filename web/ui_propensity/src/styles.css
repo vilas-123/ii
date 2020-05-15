@@ -1,6 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
-
 @import "~@ng-select/ng-select/themes/material.theme.css";
+@import "~css-star-rating/css/star-rating.css";
 body,
 html {
     color: #333;
@@ -5102,4 +5102,7 @@ modal .modal-background {
 }
 .introjs-prevbutton {
   margin-right: 5px;
+}
+.clear{
+    clear: both;
 }

@@ -22,6 +22,7 @@ import { ExportContactsModule } from './export-contacts/export-contacts.module';
 import { CampaignAnalyzerModule } from './campaign-analyzer/campaign-analyzer.module';
 import { CompetitorDashboardModule } from './competitor-dashboard/competitor-dashboard.module';
 import {MatSelectModule} from '@angular/material/select';
+import { ToastrModule } from 'ngx-toastr';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -50,7 +51,12 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     ExportContactsModule,
     CampaignAnalyzerModule,
     CompetitorDashboardModule,
-    MatSelectModule
+    MatSelectModule,
+    ToastrModule.forRoot({
+      timeOut: 5000,
+      positionClass: 'toast-bottom-right',
+      preventDuplicates: true,
+    })
   ],
   providers: [],
   bootstrap: [AppComponent]

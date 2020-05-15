@@ -224,7 +224,7 @@ setHideHelpIconValue(data){this.hideHelpButtonFlag = true;
   this.hideHelpButtonFlag = data;console.log("hooooo",this.hideHelpButtonFlag)
 }
 
-getHideHelpIconValue(){
+getHideHelpIconValue(){ 
   return this.hideHelpButtonFlag;
 }
 

@@ -14,7 +14,9 @@ import 'chartjs-plugin-labels';
 import * as moment from 'moment';
 import 'chartjs-plugin-piechart-outlabels';
 import 'chartjs-plugin-doughnutlabel';
-
+import { ClickEvent, HoverRatingChangeEvent, RatingChangeEvent } from 'angular-star-rating';
+import { HttpClient } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-product-propensity-grid',
@@ -220,6 +222,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   propensityRelationshipSummeryGraphSubscription:Subscription;
   swotSubscription:Subscription;
   geoLocSubscription:Subscription;
+  researchReportTableData:any = [];
 
   constructor(
     private scrollService: ScrollToService,
@@ -230,6 +233,8 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     private recommendationService: RecommendationService,
     private opService: OpportunitiesService,
     private router: Router,
+    private http: HttpClient,
+    private toastr: ToastrService
   ) {}
 
   ngOnInit() {
@@ -855,6 +860,12 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                 this.dataStep += 1;
                 this.insDataStep = this.dataStep;
                 this.widgetsArr.splice(this.widgetsArr.indexOf('insight'), 1);
+              }
+
+              if(msg.hasOwnProperty('research_ppt') && !this.common.isEmpty(msg.research_ppt)){
+                if(!this.common.isEmpty(msg.research_ppt.data)){
+                  this.researchReportTableData = msg.research_ppt.data;
+                }
               }
             }
           });
@@ -1776,4 +1787,40 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
       this.common.showGenerateReport = true;
     },8000);
   }
+  onClickResult: ClickEvent;
+  onHoverRatingChangeResult: HoverRatingChangeEvent;
+  onRatingChangeResult: RatingChangeEvent;
+
+  onClick = ($event: ClickEvent, doc_id, prevRatingVal, i) => {
+    //console.log('onClick $event: '+doc_id +'@@@@@@'+prevRatingVal, $event);
+    let userData: any = this.common.getLocalData(0);
+    this.onClickResult = $event;
+    var rating = JSON.stringify(this.onClickResult.rating);    
+    const formData = new FormData();
+    formData.append('doc_id', doc_id);
+    formData.append('rating', rating);
+    formData.append('email_id', userData.email);
+    
+    this.http.post<any>('https://tataresearchstag.lightinfosys.com/asmi/update_req_report', formData).subscribe((data:any) => {
+      //console.log('------ RATING --->',data);
+      if(data.status == 200){
+        this.toastr.success('', 'Rating added successfully!');
+      }else{
+        prevRatingVal = data.data.rating;
+        this.researchReportTableData[i]['rating'] = prevRatingVal;
+        this.toastr.error('', data.message+', Please try again later !');
+        return false;
+      }
+    });
+  };
+
+  onRatingChange = ($event: RatingChangeEvent) => {
+    //console.log('onRatingUpdated $event: ', $event);
+    this.onRatingChangeResult = $event;
+  };
+
+  onHoverRatingChange = ($event: HoverRatingChangeEvent) => {
+    //console.log('onHoverRatingChange $event: ', $event);
+    this.onHoverRatingChangeResult = $event;
+  };
 }

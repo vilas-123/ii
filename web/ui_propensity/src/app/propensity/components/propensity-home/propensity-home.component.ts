@@ -4,6 +4,9 @@ import { OpportunitiesService } from 'src/app/shared/services/opportunities-serv
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HeaderService } from 'src/app/shared/services/header-service/header.service';
+import { ClickEvent, HoverRatingChangeEvent, RatingChangeEvent } from 'angular-star-rating';
+import { HttpClient } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-propensity-home',
@@ -26,6 +29,8 @@ export class PropensityHomeComponent implements OnInit {
   opSubscription : Subscription;
   collectionnum:number;
   headingText: any;
+  researchReportTableData:any = [];
+  researchTableLoader = true;
 
   constructor(
     private opService: OpportunitiesService,
@@ -33,6 +38,8 @@ export class PropensityHomeComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private headerService : HeaderService,
+    private http: HttpClient,
+    private toastr: ToastrService
   ) { }
   ngOnDestroy(): void {
     if(this.opSubscription){
@@ -122,6 +129,13 @@ export class PropensityHomeComponent implements OnInit {
                   let marketingids = [];
                   this.common.setMarketingEmailIds(marketingids);
                 }
+                this.researchTableLoader = false;
+                if(msg.hasOwnProperty('research_ppt') && !this.common.isEmpty(msg.research_ppt)){
+                  if(!this.common.isEmpty(msg.research_ppt.data)){
+                    this.researchReportTableData = msg.research_ppt.data;
+                  }
+                }
+
 
               } else {
                 this.common.changeMsgType(true);
@@ -159,5 +173,41 @@ export class PropensityHomeComponent implements OnInit {
      // do not trigger navigation
    });
   }
+  
+  onClickResult: ClickEvent;
+  onHoverRatingChangeResult: HoverRatingChangeEvent;
+  onRatingChangeResult: RatingChangeEvent;
+  
+  onClick = ($event: ClickEvent, doc_id, prevRatingVal, i) => {
+    //console.log('onClick $event: '+doc_id +'@@@@@@'+prevRatingVal, $event);
+    let userData: any = this.common.getLocalData(0);
+    this.onClickResult = $event;
+    var rating = JSON.stringify(this.onClickResult.rating);    
+    const formData = new FormData();
+    formData.append('doc_id', doc_id);
+    formData.append('rating', rating);
+    formData.append('email_id', userData.email);
+    
+    this.http.post<any>('https://tataresearchstag.lightinfosys.com/asmi/update_req_report', formData).subscribe((data:any) => {
+      //console.log('------ RATING --->',data);
+      if(data.status == 200){
+        this.toastr.success('', 'Rating added successfully!');
+      }else{
+        prevRatingVal = data.data.rating;
+        this.researchReportTableData[i]['rating'] = prevRatingVal;
+        this.toastr.error('', data.message+', Please try again later !');
+        return false;
+      }
+    });
+  };
 
+  onRatingChange = ($event: RatingChangeEvent, doc_id) => {
+    //console.log('onRatingUpdated $event: ', $event);
+    this.onRatingChangeResult = $event;
+  };
+
+  onHoverRatingChange = ($event: HoverRatingChangeEvent) => {
+    //console.log('onHoverRatingChange $event: ', $event);
+    this.onHoverRatingChangeResult = $event;
+  };
 }

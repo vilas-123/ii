@@ -282,6 +282,7 @@
               <div class="content">
                 <div class="item">
                   <div style="margin:10px; width: 150px;">
+                    <p (click)="popup.close()"><a (click)="pptGeneration($event)" style="cursor:pointer;" class="ui">PPT Generation</a></p>
                     <p (click)="popup.close()"><a (click)="openHelpTour($event)" style="cursor:pointer;" class="ui" *ngIf="common.showIntro">ASMI Intro Guide</a></p>
                     <p (click)="popup.close()"><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">Account Preferences</a></p>
                     <!-- <p *ngIf="common.widgetsLoaded && common.showGenerateReport">

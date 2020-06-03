@@ -40,6 +40,9 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import { SettingformComponent } from './components/settingform/settingform.component';
 import { EventEmitterService } from './services/event-emitter/event-emitter.service';
+import { ResearchpptPopupComponent } from './components/researchppt-popup/researchppt-popup.component';
+import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
+import { PptdownloadformComponent } from './components/pptdownloadform/pptdownloadform.component';
 
 @NgModule({
   imports: [
@@ -61,11 +64,12 @@ import { EventEmitterService } from './services/event-emitter/event-emitter.serv
     MatDialogModule,
     MatIconModule,
     MatButtonToggleModule,
-    MatAutocompleteModule
+    MatAutocompleteModule,
+    NgxExtendedPdfViewerModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent],
-  entryComponents: [ModalPopupComponent, HelpComponent, SettingformComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent],
+  entryComponents: [ModalPopupComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent, PptdownloadformComponent],
   providers: [
         ModalService,
         EventEmitterService

@@ -31,6 +31,7 @@ import { EventEmitterService } from '../../services/event-emitter/event-emitter.
 import * as d3 from 'd3';
 import * as svg from 'save-svg-as-png';
 import htmlToImage from 'html-to-image';
+import pptxgen from "pptxgenjs";
 
 declare function require(path: string);
 @Component({
@@ -1816,5 +1817,58 @@ export class HeaderComponent implements OnInit, OnDestroy{
       let lastChild2: HTMLElement = geoElement.children[0].lastChild as HTMLElement;
       let firstChild2: HTMLElement = geoElement.children[0].firstChild as HTMLElement;
       _thisEle.closeWidget(lastChild2, geoElement, firstChild2);
+    }
+
+    pptGeneration(){
+      console.log('PPT Generation Started');
+      var setFontStyle = 'Trebuchet MS';
+      // let pptHtmlPPT:HTMLElement;
+      // pptHtmlPPT = document.getElementsByClassName('pptHtmlPPTTable')[0] as HTMLElement;
+      var pptx = new pptxgen();
+      // START
+      pptx.layout = 'LAYOUT_WIDE';
+      // 1st Slide
+      pptx.defineSlideMaster({
+        title: 'MASTER_SLIDE',
+        bkgd:  { path: require('../../../../assets/images/ppt_img/adp_img.jpg') }  ,
+        objects: [
+          { 'image': { path: require('../../../../assets/images/ppt_img/tata_text_logo_black.png'), x:0.7, y:0.2, w: 9, h:1.3, sizing: { type:'contain', w:3, h:1.3 } } },
+          { 'image': { path: require('../../../../assets/images/ppt_img/tata_logo_img.png') , x:'90%', y:'0%' } }
+				]    
+      });
+      var slide = pptx.addSlide('MASTER_SLIDE');
+      slide.addText('ACCOUNT DEVELOPMENT PLAN', { x:0.6, y:1.2, h:1, fontSize:40 , color:'ffffff', bold:true, fontFace: setFontStyle});
+      slide.addText(
+        [
+          { text:'<ACCOUNT NAME>', options:{ fontSize:25.5, color: 'ffffff', breakLine:true,fontFace: setFontStyle } },
+          { text:'MONTH-YEAR', options:{ fontSize:18, color: 'ffffff',fontFace: setFontStyle } }
+        ],
+        { x:0.6, y:6.1, h:1 }
+      );
+
+      // 2nd slide
+      pptx.defineSlideMaster({
+        title: 'CURRENT_ACCOUNT_RELATIONSHIP_SLIDE',
+        bkgd:  'ffffff'  ,
+        objects: [
+          { 'image': { path: require('../../../../assets/images/ppt_img/tata_text_logo_blue.png'), x:0.7, y:0.1, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+          { 'image': { path: require('../../../../assets/images/ppt_img/tata_logo_img_blue.png') , x:'90%', y:'0%' } }
+				]    
+      });
+      var slide = pptx.addSlide('CURRENT_ACCOUNT_RELATIONSHIP_SLIDE');    
+      slide.addText('CURRENT ACCOUNT RELATIONSHIP', { x:0.25, y:1.2, fontSize:20, fontFace: setFontStyle, color:pptx.SchemeColor.accent1, bold:true });
+      slide.addText('Q. 1', { x:0, y:2, fontSize:12, fontFace: setFontStyle, color:pptx.SchemeColor.accent1 });
+      // END
+      // pptx.tableToSlides('pptHtmlPPTTable1');
+      // pptx.tableToSlides('pptHtmlPPTTable2');
+      pptx.writeFile("Sample Presentation.pptx");
+
+      
+      
+      //pptx.addSlidesForTable(pptHtmlPPT,{master:'MASTER_SLIDE',options:{x:0.5, y:3.5} });
+
+
+      
+      
     }
 }

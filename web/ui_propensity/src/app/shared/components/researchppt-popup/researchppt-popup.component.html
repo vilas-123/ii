@@ -1,0 +1,19 @@
+<div style="position:relative;" class="researchPptWrapper">
+  <h1 mat-dialog-title>{{ppt_name}}
+    <div class="pointer absolute top-right" style="font-size: 26px;top: 0px;right: 10px;text-align: right; float: right;" (click)="closeDialog()">&times;</div>
+  </h1> 
+  <div class="clear"></div>
+  
+  <div mat-dialog-content class="researchPptFormWrapper">
+    <div class="check-div" #allSelectedCheck>
+      <input type="checkbox" class="all-selcted" (change)="onAllCheckChange($event)"/> 
+        <label> Select All </label>
+    </div>
+    <ngx-extended-pdf-viewer [src]="srcPath"  useBrowserLocale="true" height="60vh" [backgroundColor]="'#F6F6F6'" [showOpenFileButton] = "false" [showSidebarButton]="true" [showBookmarkButton] = "false" [showSecondaryToolbarButton]="false" textLayer="true" [sidebarVisible] = "true" [showPrintButton]="false" [showDownloadButton]="false" (sidebarVisibleChange)="onSidebarVisible($event);"></ngx-extended-pdf-viewer>
+
+  </div>
+  <div mat-dialog-actions style="float: right; ">
+    <button mat-button mat-flat-button (click)="downloadPPT($event)">Download</button>
+  </div>
+</div>
+  

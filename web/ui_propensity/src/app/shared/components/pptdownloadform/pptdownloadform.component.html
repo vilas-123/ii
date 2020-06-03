@@ -1,0 +1,45 @@
+<div style="position:relative;" class="researchPptFromWrapper">
+  <h1 mat-dialog-title>{{ppt_name}}
+    <div class="pointer absolute top-right" style="font-size: 26px;top: 0px;right: 10px;text-align: right; float: right;" (click)="closeDialog()">&times;</div>
+  </h1> 
+  <div class="clear"></div>
+  
+  <div mat-dialog-content class="researchPptFormWrapperFeeback">
+    <form [formGroup]="pptDownloadFrm" (ngSubmit)="submit()" (keydown.enter)="$event.preventDefault()">
+      <div style="box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302), 0 2px 6px 2px rgba(60,64,67,0.149); outline: 0;text-align: center;
+      height: 59vh; margin: 10px 0 0 0; padding-top: 150px; min-height: 415px;" *ngIf="pptQues1Loader">
+        <div>
+        <h3 style="font-size: 20px;">Do you find this document helpful?</h3>
+          <div class="radio-toolbar">
+            <input type="radio" id="radioNotReally" name="docUsefulQues" value="no" formControlName="docUsefulQues" 
+            (change)="changeDocUsefulQues($event)">
+            <label for="radioNotReally">NOT REALLY!</label>
+        
+            <input type="radio" id="radioYesExtremely" name="docUsefulQues" value="yes" formControlName="docUsefulQues" (change)="changeDocUsefulQues($event)">
+            <label for="radioYesExtremely">YES EXTREMELY!</label>    
+          </div>
+        </div>       
+      </div>
+      <div style="box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302), 0 2px 6px 2px rgba(60,64,67,0.149); outline: 0;text-align: center;
+      height: 59vh; margin: 10px 0 0 0; padding-top: 100px; min-height: 415px;" *ngIf="pptQues2Loader">
+          <div>
+            <h3 style="font-size: 20px;">Why do you think so?</h3>
+            <div>
+              <textarea formControlName="downloadComment" class="downloadComment" name="downloadComment" rows="10" placeholder="Add Comment" ></textarea>
+              <div>
+                <mat-error *ngIf="pptDownloadFrm.get('downloadComment').touched && pptDownloadFrm.get('downloadComment').invalid || pptDownloadFrm.get('downloadComment').hasError('required')" class="alert alert-danger" style="padding-top: 15px;">
+                  <mat-error>
+                      Please add a comment!!
+                  </mat-error>
+                </mat-error>
+              </div>
+            </div>
+            <div>
+              <button type="submit" [disabled]="!pptDownloadFrm.valid" class="customSubmitDownloadBtn">SUBMIT & DOWNLOAD</button>
+            </div>
+          </div>     
+        </div>
+      </form>
+  </div>
+</div>
+  

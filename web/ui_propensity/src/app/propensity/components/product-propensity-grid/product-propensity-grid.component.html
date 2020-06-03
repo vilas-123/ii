@@ -702,7 +702,7 @@
                             <tbody>
                               <tr  *ngFor="let researchItem of researchReportTableData">
                                 <td>
-                                  <a href="{{researchItem.document_link}}" target="_blank" >{{researchItem.document_name}}</a>
+                                  <a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link)" class="pointer ui">{{researchItem.document_name}}</a>
                                 </td>  
                                 <td>
                                   {{researchItem.modules_covered}}

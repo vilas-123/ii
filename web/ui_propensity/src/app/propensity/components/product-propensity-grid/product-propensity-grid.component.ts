@@ -17,6 +17,10 @@ import 'chartjs-plugin-doughnutlabel';
 import { ClickEvent, HoverRatingChangeEvent, RatingChangeEvent } from 'angular-star-rating';
 import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
+import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
+import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt-popup/researchppt-popup.component';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-product-propensity-grid',
@@ -223,7 +227,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   swotSubscription:Subscription;
   geoLocSubscription:Subscription;
   researchReportTableData:any = [];
-
+  researchPptPopup:IPopup;
   constructor(
     private scrollService: ScrollToService,
     private propensityService: ProductPropensityGridService,
@@ -234,7 +238,8 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     private opService: OpportunitiesService,
     private router: Router,
     private http: HttpClient,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    public dialog: MatDialog
   ) {}
 
   ngOnInit() {
@@ -1801,7 +1806,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     formData.append('rating', rating);
     formData.append('email_id', userData.email);
     
-    this.http.post<any>('https://tataresearchstag.lightinfosys.com/asmi/update_req_report', formData).subscribe((data:any) => {
+    this.http.post<any>(environment.api_url+'/asmi/update_req_report', formData).subscribe((data:any) => {
       //console.log('------ RATING --->',data);
       if(data.status == 200){
         this.toastr.success('', 'Rating added successfully!');
@@ -1820,7 +1825,26 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   };
 
   onHoverRatingChange = ($event: HoverRatingChangeEvent) => {
-    //console.log('onHoverRatingChange $event: ', $event);
     this.onHoverRatingChangeResult = $event;
   };
+
+  openReasearchPPTPopup(event , document_link, doc_id, doc_name, pdf_link){
+    let userData: any = this.common.getLocalData(0);
+    //console.log(document_link,doc_id);
+    if(this.researchPptPopup){
+      this.researchPptPopup.close();
+    }
+    const dialogRef = this.dialog.open(ResearchpptPopupComponent, {
+      width: '70%',
+      disableClose: true,
+      data: {
+        'document_link':document_link,
+        'pdf_link':pdf_link,
+        'doc_id': doc_id, 
+        'doc_name': doc_name,
+        'email':userData.email
+      }
+    });
+
+  }
 }

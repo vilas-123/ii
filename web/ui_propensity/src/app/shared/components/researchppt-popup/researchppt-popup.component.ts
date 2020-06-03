@@ -1,0 +1,132 @@
+import { Component, OnInit, Inject, OnDestroy, ElementRef, ViewChild } from '@angular/core';
+import {MAT_DIALOG_DATA, MatDialogRef, MatDialog} from "@angular/material";
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
+import { Observable, Subscription } from 'rxjs';
+import { CommonServiceService } from '../../services/common/common-service.service';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { PptdownloadformComponent } from '../pptdownloadform/pptdownloadform.component';
+import { environment } from 'src/environments/environment';
+
+@Component({
+  selector: 'app-researchpptPopup',
+  templateUrl: './researchppt-popup.component.html',
+  styleUrls: ['./researchppt-popup.component.css']
+})
+export class ResearchpptPopupComponent implements OnInit,OnDestroy {
+  ppt_name:any = 'Test' ;
+  srcPath:string = '';
+  selectedPagesToDownload:any = [];
+  downloadLink:string="";
+  pdfloader:boolean = true;
+  @ViewChild('allSelectedCheck',{static:false} as any) allCheckbox: ElementRef;
+
+  constructor(
+    public common: CommonServiceService,
+    public dialogRef: MatDialogRef<ResearchpptPopupComponent>,
+    private router: Router,
+    private http: HttpClient,
+    private toastr: ToastrService,
+    public dialog: MatDialog,
+    @Inject(MAT_DIALOG_DATA)  public data: any
+  ) 
+  { 
+    //console.log('data',data);
+  }
+
+
+  ngOnInit() {
+    this.ppt_name = this.data.doc_name;  
+    this.srcPath = this.data.pdf_link;
+    this.downloadLink = this.data.document_link;
+  }
+
+  onSidebarVisible(event){
+    if(event)
+      this.allCheckbox.nativeElement.style.display = "block";
+    else
+      this.allCheckbox.nativeElement.style.display = "none";   
+  }
+  onAllCheckChange(event){
+    let elArr: any = document.querySelectorAll('.thumbnail_checkbox');
+    if (event.currentTarget.checked){
+      for (let i = 0; i< elArr.length; i++){
+        elArr[i].checked = true;
+      }
+    }else{
+      for (let i = 0; i< elArr.length; i++){
+        elArr[i].checked = false;
+      }
+    }
+  }
+
+  closeDialog() {
+    this.dialogRef.close();
+  }
+  ngOnDestroy() {
+    
+  } 
+  downloadPPT(event){
+    // let link = document.createElement("a");
+    // link.download = this.ppt_name;
+    // link.href = this.data.document_link;
+    // //link.target = '_blank';
+    // //link.href = this.srcPath;
+    // link.click();
+    // this.closeDialog();
+    
+    let elArr: any;
+    this.selectedPagesToDownload = [];
+    elArr = document.querySelectorAll('.thumbnail_checkbox');
+    for (let i = 0; i< elArr.length; i++){
+      if(elArr[i].checked){
+        let pageNo = elArr[i].getAttribute('data-page-number');
+        this.selectedPagesToDownload.push(pageNo);
+      }
+    }
+    if(!this.common.isEmpty(this.selectedPagesToDownload)){
+      this.getSelecetdPagespptLink();
+    }
+    const dialogRef = this.dialog.open(PptdownloadformComponent, {
+      width: '800px',
+      disableClose: true,
+      data: {
+        'document_link':this.data.document_link,
+        'doc_id': this.data.doc_id, 
+        'doc_name': this.data.doc_name,
+        'email': this.data.email
+      }
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      //console.log('Dialog result:', result);
+      if(result.downloadFlag){
+        let link = document.createElement("a");
+        link.download = this.ppt_name;
+        link.href = this.downloadLink;
+        link.click();
+        this.closeDialog();
+      }
+    });
+  }
+  getSelecetdPagespptLink(){
+    let pages:string = this.selectedPagesToDownload.join(',');
+    let params = new HttpParams();
+    params = params.append("doc_id", this.data.doc_id);
+    params = params.append("pages", pages);
+    
+    this.http.get<any>(environment.api_url+'/asmi/get_selected_pages', {params: params}).subscribe((dataRes:any) => {
+      if(dataRes.status == 200){
+         this.downloadLink = dataRes.data;
+      }else{
+        //this.toastr.error('', 'Download Failed...Please try again later !');
+        //return false;
+      }
+    });   
+  }
+
+  onPDFDownloaded(event){
+    console.log('downloaded successfully....!!!');
+  }
+
+}

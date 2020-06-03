@@ -6,10 +6,11 @@ export const environment = {
   production: false,
   // ws_url: "https://asmiuat.com" // asmiuat path
   // ws_url: "http://115.110.89.110:8054" // tata production path
-  ws_url: "https://tatastaging.lightinfosys.com" // staging path
+  ws_url: "https://tatastaging.lightinfosys.com", // staging path
   // ws_url: "http://192.168.1.186:8054" // shashank path
   // ws_url: "http://192.168.1.147:8054" // vir path 
   // ws_url: "http://localhost:8054"
+  api_url: "https://tataresearchstag.lightinfosys.com"
 };
 
 /*

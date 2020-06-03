@@ -7,6 +7,10 @@ import { HeaderService } from 'src/app/shared/services/header-service/header.ser
 import { ClickEvent, HoverRatingChangeEvent, RatingChangeEvent } from 'angular-star-rating';
 import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
+import { environment } from 'src/environments/environment';
+import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt-popup/researchppt-popup.component';
+import { MatDialog } from '@angular/material';
+import { IPopup } from 'ng2-semantic-ui';
 
 @Component({
   selector: 'app-propensity-home',
@@ -31,6 +35,7 @@ export class PropensityHomeComponent implements OnInit {
   headingText: any;
   researchReportTableData:any = [];
   researchTableLoader = true;
+  researchPptPopup:IPopup;
 
   constructor(
     private opService: OpportunitiesService,
@@ -39,7 +44,8 @@ export class PropensityHomeComponent implements OnInit {
     private router: Router,
     private headerService : HeaderService,
     private http: HttpClient,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    public dialog: MatDialog
   ) { }
   ngOnDestroy(): void {
     if(this.opSubscription){
@@ -188,7 +194,7 @@ export class PropensityHomeComponent implements OnInit {
     formData.append('rating', rating);
     formData.append('email_id', userData.email);
     
-    this.http.post<any>('https://tataresearchstag.lightinfosys.com/asmi/update_req_report', formData).subscribe((data:any) => {
+    this.http.post<any>(environment.api_url+'/asmi/update_req_report', formData).subscribe((data:any) => {
       //console.log('------ RATING --->',data);
       if(data.status == 200){
         this.toastr.success('', 'Rating added successfully!');
@@ -210,4 +216,23 @@ export class PropensityHomeComponent implements OnInit {
     //console.log('onHoverRatingChange $event: ', $event);
     this.onHoverRatingChangeResult = $event;
   };
+  openReasearchPPTPopup(event , document_link, doc_id, doc_name, pdf_link){
+    let userData: any = this.common.getLocalData(0);
+    //console.log(document_link,doc_id);
+    if(this.researchPptPopup){
+      this.researchPptPopup.close();
+    }
+    const dialogRef = this.dialog.open(ResearchpptPopupComponent, {
+      width: '70%',
+      disableClose: true,
+      data: {
+        'document_link':document_link,
+        'pdf_link':pdf_link,
+        'doc_id': doc_id, 
+        'doc_name': doc_name,
+        'email':userData.email
+      }
+    });
+
+  }
 }

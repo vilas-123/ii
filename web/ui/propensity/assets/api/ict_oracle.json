@@ -1,0 +1,231 @@
+[
+  {
+  "source_name": "kable",
+  "company_id": "b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E=",
+  "channel": "ui",
+  "company_data": {
+    "byFunction": [
+      {
+        "y": "13.74",
+        "name": "Communications"
+      },
+      {
+        "y": "16.63",
+        "name": "Data centre"
+      },
+      {
+        "y": "13.98",
+        "name": "Applications"
+      },
+      {
+        "y": "2,953.25",
+        "name": "Total ICT Expenditure"
+      },
+      {
+        "y": "12.31",
+        "name": "Management"
+      },
+      {
+        "y": "14.95",
+        "name": "Network"
+      },
+      {
+        "y": "14.25",
+        "name": "End-user computing"
+      },
+      {
+        "y": "14.13",
+        "name": "Service desk"
+      }
+    ],
+    "bySegment": {
+      "Consulting": {
+        "subSegment": [
+          {
+            "name": "Systems planning & design consulting",
+            "value": "63.24"
+          },
+          {
+            "name": "Disaster recovery & business continuity planning",
+            "value": "56.18"
+          },
+          {
+            "name": "Training, education, and other consulting",
+            "value": "63.04"
+          }
+        ],
+        "value": "290.65"
+      },
+      "Hardware": {
+        "subSegment": [
+          {
+            "name": "Security",
+            "value": "65.27"
+          },
+          {
+            "name": "Network & communications",
+            "value": "70.23"
+          },
+          {
+            "name": "Desktops/laptops/thin clients",
+            "value": "60.31"
+          },
+          {
+            "name": "Servers",
+            "value": "62.38"
+          },
+          {
+            "name": "Mobile devices",
+            "value": "49.51"
+          },
+          {
+            "name": "Storage",
+            "value": "55.21"
+          }
+        ],
+        "value": "396.18"
+      },
+      "ITservices": {
+        "subSegment": [
+          {
+            "name": "Desktop services & user support",
+            "value": "40.73"
+          },
+          {
+            "name": "Storage services",
+            "value": "38.74"
+          },
+          {
+            "name": "Systems integration",
+            "value": "37.12"
+          },
+          {
+            "name": "Other",
+            "value": "24.88"
+          },
+          {
+            "name": "Hosting & data centre services",
+            "value": "43.79"
+          },
+          {
+            "name": "Application services",
+            "value": "48.08"
+          },
+          {
+            "name": "Security & privacy services",
+            "value": "46.39"
+          }
+        ],
+        "value": "335.35"
+      },
+      "Other": {
+        "subSegment": [
+
+        ],
+        "value": "263.87"
+      },
+      "CommunicationsServices": {
+        "subSegment": [
+          {
+            "name": "Broadband",
+            "value": "49.69"
+          },
+          {
+            "name": "Other",
+            "value": "25.3"
+          },
+          {
+            "name": "Network services",
+            "value": "45.39"
+          },
+          {
+            "name": "Fixed voice",
+            "value": "45.33"
+          },
+          {
+            "name": "Conferencing services",
+            "value": "39.23"
+          },
+          {
+            "name": "SD-WAN",
+            "value": "33.28"
+          },
+          {
+            "name": "Managed & hosted IP PBX",
+            "value": "49.62"
+          }
+        ],
+        "value": "317.83"
+      },
+      "Software": {
+        "subSegment": [
+          {
+            "name": "Software infrastructure",
+            "value": "42.73"
+          },
+          {
+            "name": "IT Management software",
+            "value": "55.11"
+          },
+          {
+            "name": "Other",
+            "value": "31.1"
+          },
+          {
+            "name": "Enterprise applications",
+            "value": "58.73"
+          },
+          {
+            "name": "Information management",
+            "value": "58.5"
+          },
+          {
+            "name": "Security",
+            "value": "44.71"
+          }
+        ],
+        "value": "383.0"
+      }
+    },
+    "byChannel": [
+      {
+        "y": "10.76",
+        "name": "IT services providers/consulting firms"
+      },
+      {
+        "y": "10.86",
+        "name": "Local resellers of technology products"
+      },
+      {
+        "y": "11.2",
+        "name": "Telcos"
+      },
+      {
+        "y": "32.72",
+        "name": "Internal development and maintenance"
+      },
+      {
+        "y": "13.75",
+        "name": "Technology(product)vendors(direct)"
+      },
+      {
+        "y": "10.68",
+        "name": "Systems integrators"
+      },
+      {
+        "y": "10.03",
+        "name": "Specialist outsourcers"
+      },
+      {
+        "y": "2,953.25",
+        "name": "Total ICT Expenditure"
+      }
+    ],
+    "source_link": [
+      "http://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=oracle corporation&n=782"
+    ]
+  },
+  "crawled_timestamp": "1536051658087",
+  "company_name": "oracle corporation"
+  }
+]

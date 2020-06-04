@@ -34,8 +34,8 @@ export class PptdownloadformComponent implements OnInit,OnDestroy {
   
   ngOnInit() {
     this.pptDownloadFrm = this.fb.group({
-      docUsefulQues: new FormControl('', Validators.required),
-      downloadComment: new FormControl('', Validators.required)
+      docUsefulQues: ['',[Validators.required]],
+      downloadComment: ['',[Validators.required]]
     }); 
   }
 

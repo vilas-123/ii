@@ -638,11 +638,11 @@
            <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;" [ngClass]="{loading: researchReportLoader}">
              <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(researchReportTag,'open', 'researchReportTag', productContentDataStep)">
                <div class="card-header color-black head-common-padd">
-                 <span class="color-fff">Research Report </span>
+                 <span class="color-fff">Account Insights Reports </span>
                </div>
                <div class="news-list">
                    <div class="center-statement">
-                     View Research Report
+                     View Account Insights Reports
                    </div>
                </div>
                <div class="arrow bottom-left-0 absolute">
@@ -664,7 +664,7 @@
                <div class="w-100 pull-left" id="custom-padd">
                 <div class="card-header color-black head-common-padd"
                   style="padding-bottom:0px !important">
-                  <span class="color-light-red">Research Report</span>
+                  <span class="color-light-red">Account Insights Reports</span>
                 </div>
               </div>
               <div class="ui in w-100 pull-left" style="padding:5px !important; height: 80%; width: 100%; ">
@@ -692,7 +692,7 @@
                                   <h5>Delivery Date</h5>
                                 </th>
                                 <th width="15%">
-                                  <h5>Primary Insights Consultant</h5>
+                                  <h5>Analyst</h5>
                                 </th>
                                 <th width="15%">
                                   <h5>Rating</h5>
@@ -700,9 +700,9 @@
                               </tr>
                             </thead>
                             <tbody>
-                              <tr  *ngFor="let researchItem of researchReportTableData">
+                              <tr  *ngFor="let researchItem of researchReportTableData; let i = index">
                                 <td>
-                                  <a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link)" class="pointer ui">{{researchItem.document_name}}</a>
+                                  <a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link, researchItem.feedback_ques, i)" class="pointer ui">{{researchItem.document_name}}</a>
                                 </td>  
                                 <td>
                                   {{researchItem.modules_covered}}

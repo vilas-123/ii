@@ -11,12 +11,12 @@
         <div>
         <h3 style="font-size: 20px;">Do you find this document helpful?</h3>
           <div class="radio-toolbar">
+            <input type="radio" id="radioYesExtremely" name="docUsefulQues" value="yes" formControlName="docUsefulQues" (change)="changeDocUsefulQues($event)">
+            <label for="radioYesExtremely">YES</label>    
+
             <input type="radio" id="radioNotReally" name="docUsefulQues" value="no" formControlName="docUsefulQues" 
             (change)="changeDocUsefulQues($event)">
-            <label for="radioNotReally">NOT REALLY!</label>
-        
-            <input type="radio" id="radioYesExtremely" name="docUsefulQues" value="yes" formControlName="docUsefulQues" (change)="changeDocUsefulQues($event)">
-            <label for="radioYesExtremely">YES EXTREMELY!</label>    
+            <label for="radioNotReally">NO</label>
           </div>
         </div>       
       </div>
@@ -29,7 +29,7 @@
               <div>
                 <mat-error *ngIf="pptDownloadFrm.get('downloadComment').touched && pptDownloadFrm.get('downloadComment').invalid || pptDownloadFrm.get('downloadComment').hasError('required')" class="alert alert-danger" style="padding-top: 15px;">
                   <mat-error>
-                      Please add a comment!!
+                      Please add a comment!
                   </mat-error>
                 </mat-error>
               </div>

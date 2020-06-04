@@ -6,7 +6,7 @@
 		<div class="ui segment in no-segmentstyle">
       	    <div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;">
 				<div class="card-header color-black head-common-padd">
-					<span class="account-title ">Research Report</span>
+					<span class="account-title ">Your Insights Reports</span>
 				</div>
 				<div class="ui active inverted dimmer clear" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="researchTableLoader">
 					<div class="ui text loader" style="top: 90px !important; color: #333 !important;">Loading</div>
@@ -36,7 +36,7 @@
 					                <h5>Delivery Date</h5>
 					              </th>
 					              <th width="15%" style=" border: 1px solid rgba(255,255,255,.74)!important; background: #291f5c;color: rgba(255,255,255,.64) !important;">
-					                <h5>Primary Insights Consultant</h5>
+					                <h5>Analyst</h5>
 					              </th>
 					              <th width="15%" style=" border: 1px solid rgba(255,255,255,.74)!important; background: #291f5c;color: rgba(255,255,255,.64) !important;">
 					                <h5>Rating</h5>
@@ -46,7 +46,7 @@
 					          <tbody style="color: #fff;">
 					            <tr  *ngFor="let researchItem of researchReportTableData; let i = index" style="    border: 1px solid #9785b9; background: transparent;">
 					              <td style="color: #fff; background: #4c3489; border: 1px solid #9785b9!important;">
-					                <a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link)" class="pointer ui">{{researchItem.document_name}}</a>
+					                <a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link, researchItem.feedback_ques, i)" class="pointer ui">{{researchItem.document_name}}</a>
 					              </td>
 					              <td style="color: #fff; background: #4c3489; border: 1px solid #9785b9!important;">
 					                {{researchItem.account_name}}
@@ -85,45 +85,6 @@
 	    </div>
 		<div class="clear"></div>
 	  <!-- END PPT Tabular Representation -->
-	  <div class="ui row" style="display: none;">
-		<div class="ui segment in no-segmentstyle">
-			<div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; " id="pptHtmlPPT" >
-				
-					<table border="1" cellspacing="0" cellpadding="4" style="border-color: #fff; font-size: 12px;" id="pptHtmlPPTTable1">
-						<tr><th colspan="2" style="background: #1b1c1d91; color: #fff; text-align: left;">PLEASE DEFINE &lt;ACCOUNT NAME&gt; PROFILE</th></tr>
-						<tr>
-							<td style="background: #2185d0; color: #fff; text-align: right;">VERTICAL / INDUSTRY SEGMENT</td>
-							<td rowspan="4" style="background: #c5dff3;"><b>Module:</b> Company Overview; <b>Sub module:</b> Company Firmographics</td>
-						</tr>
-						<tr><td style="background: #2185d0; color: #fff; text-align: right;">HQ COUNTRY</td></tr>
-						<tr><td style="background: #2185d0; color: #fff; text-align: right;"># EMPLOYEES</td></tr>
-						<tr><td style="background: #2185d0; color: #fff; text-align: right;">LATEST TURNOVER (IN $ Mn) </td></tr>
-					</table>
-				
-				
-					<table border="1" cellspacing="0" cellpadding="4" style="border-color: #fff;  font-size: 12px;" id="pptHtmlPPTTable2">
-						<tr><th colspan="3" style="background: #1b1c1d91; color: #fff; text-align: left;">WHAT PRODUCTS / SERVICES FROM TCL DOES ARE YOU TRYING TO SELL? </th></tr>
-						<tr>
-							<td style="background: #2185d0; color: #fff;">PRODUCT NAME</td>
-							<td style="background: #2185d0; color: #fff;">TOTAL  ACV ($)</td>
-							<td style="background: #2185d0; color: #fff;">TOTAL  MRC ($)</td>
-						</tr>
-						<tr>
-							<td style="background: #c5dff3;"><b>Module:</b>Relationship with Tata; <b>Sub module:</b> Pipeline</td>
-							<td style="background: #c5dff3; color: #fff;"></td>
-							<td style="background: #c5dff3; color: #fff;"></td>
-						</tr>
-						<tr>
-							<td style="background: #2185d0; color: #fff;">TOTAL ACV POTENTIAL ($)</td>
-							<td style="background: #1b1c1d91;"></td>
-							<td style="background: #1b1c1d91;"></td>
-						</tr>						
-					</table>
-								  
-			</div>
-		</div>
-	  </div>
-	  <div class="clear"></div>
-      <app-account-name [companies]="allData.companies" [propensity_page]="'true'" [collectionnum]="collectionnum" [headingText]="headingText"></app-account-name>
+	  <app-account-name [companies]="allData.companies" [propensity_page]="'true'" [collectionnum]="collectionnum" [headingText]="headingText"></app-account-name>
     </div>
 </div>

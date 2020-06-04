@@ -83,31 +83,67 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
         this.selectedPagesToDownload.push(pageNo);
       }
     }
-    if(!this.common.isEmpty(this.selectedPagesToDownload)){
-      this.getSelecetdPagespptLink();
-    }
-    const dialogRef = this.dialog.open(PptdownloadformComponent, {
-      width: '800px',
-      disableClose: true,
-      data: {
-        'document_link':this.data.document_link,
-        'doc_id': this.data.doc_id, 
-        'doc_name': this.data.doc_name,
-        'email': this.data.email
+    if(this.showDownloadBtnFlag){
+      if(!this.common.isEmpty(this.selectedPagesToDownload)){
+        this.getSelecetdPagespptLink();
       }
-    });
-    dialogRef.afterClosed().subscribe(result => {
-      //console.log('Dialog result:', result);
-      if(result.downloadFlag){
-        this.showDownloadBtnFlag = false;
+      const dialogRef = this.dialog.open(PptdownloadformComponent, {
+        width: '800px',
+        disableClose: true,
+        data: {
+          'document_link':this.data.document_link,
+          'doc_id': this.data.doc_id, 
+          'doc_name': this.data.doc_name,
+          'email': this.data.email
+        }
+      });
+      dialogRef.afterClosed().subscribe(result => {
+        //console.log('Dialog result:', result);
+        if(result.downloadFlag){
+          this.showDownloadBtnFlag = false;
+          let link = document.createElement("a");
+          link.download = this.ppt_name;
+          link.href = this.downloadLink;
+          link.target = '_blank';
+          link.click();
+          this.closeDialog(result.downloadFlag);
+        }
+      });
+    }else{
+      if(!this.common.isEmpty(this.selectedPagesToDownload)){
+        let pages:string = this.selectedPagesToDownload.join(',');
+        let params = new HttpParams();
+        params = params.append("doc_id", this.data.doc_id);
+        params = params.append("pages", pages);
+        
+        this.http.get<any>(environment.api_url+'/asmi/get_selected_pages', {params: params}).subscribe((dataRes:any) => {
+          if(dataRes.status == 200){
+            this.downloadLink = dataRes.data;
+            let link = document.createElement("a");
+            link.download = this.ppt_name;
+            link.href = this.downloadLink;
+            link.target = '_blank';
+            link.click();
+            this.closeDialog(false);
+          }else{
+            //this.toastr.error('', 'Download Failed...Please try again later !');
+            let link = document.createElement("a");
+            link.download = this.ppt_name;
+            link.href = this.downloadLink;
+            link.target = '_blank';
+            link.click();
+            this.closeDialog(false);
+          }
+        }); 
+      }else{
         let link = document.createElement("a");
         link.download = this.ppt_name;
         link.href = this.downloadLink;
         link.target = '_blank';
         link.click();
-        this.closeDialog(result.downloadFlag);
+        this.closeDialog(false);
       }
-    });
+    }
   }
   getSelecetdPagespptLink(){
     let pages:string = this.selectedPagesToDownload.join(',');

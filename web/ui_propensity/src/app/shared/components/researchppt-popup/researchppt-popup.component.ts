@@ -20,6 +20,7 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
   selectedPagesToDownload:any = [];
   downloadLink:string="";
   pdfloader:boolean = true;
+  showDownloadBtnFlag:boolean;
   @ViewChild('allSelectedCheck',{static:false} as any) allCheckbox: ElementRef;
 
   constructor(
@@ -40,6 +41,7 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
     this.ppt_name = this.data.doc_name;  
     this.srcPath = this.data.pdf_link;
     this.downloadLink = this.data.document_link;
+    this.showDownloadBtnFlag =this.data.show_download_btn_flag;
   }
 
   onSidebarVisible(event){
@@ -61,21 +63,17 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
     }
   }
 
-  closeDialog() {
-    this.dialogRef.close();
+  closeDialog(closeflag) {
+    if(closeflag){
+      this.dialogRef.close({downloadFlag:true});
+    }else{
+      this.dialogRef.close({downloadFlag:false});
+    }
   }
   ngOnDestroy() {
     
   } 
   downloadPPT(event){
-    // let link = document.createElement("a");
-    // link.download = this.ppt_name;
-    // link.href = this.data.document_link;
-    // //link.target = '_blank';
-    // //link.href = this.srcPath;
-    // link.click();
-    // this.closeDialog();
-    
     let elArr: any;
     this.selectedPagesToDownload = [];
     elArr = document.querySelectorAll('.thumbnail_checkbox');
@@ -101,11 +99,13 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
     dialogRef.afterClosed().subscribe(result => {
       //console.log('Dialog result:', result);
       if(result.downloadFlag){
+        this.showDownloadBtnFlag = false;
         let link = document.createElement("a");
         link.download = this.ppt_name;
         link.href = this.downloadLink;
+        link.target = '_blank';
         link.click();
-        this.closeDialog();
+        this.closeDialog(result.downloadFlag);
       }
     });
   }

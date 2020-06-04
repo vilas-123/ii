@@ -18,7 +18,7 @@
     display: inline-block;
     background-color: #21ba45;
     color: #fff;
-    padding: 5px 20px;
+    padding: 8px 20px;
     font-family: sans-serif, Arial;
     font-size: 13px;
     border: 1px solid #4c4;
@@ -61,10 +61,10 @@
     background-color: #dfd;
 }
 
-.researchPptFromWrapper .radio-toolbar input[type="radio"]:focus + label {
+/* .researchPptFromWrapper .radio-toolbar input[type="radio"]:focus + label {
     background-color: #21ba45;
     color: #fff;
-}
+} */
 
 .researchPptFromWrapper .radio-toolbar input[type="radio"]:checked + label {
     background-color: #21ba45;

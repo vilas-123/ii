@@ -1828,7 +1828,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     this.onHoverRatingChangeResult = $event;
   };
 
-  openReasearchPPTPopup(event , document_link, doc_id, doc_name, pdf_link){
+  openReasearchPPTPopup(event , document_link, doc_id, doc_name, pdf_link, showDownloadBtnFlag, i){
     let userData: any = this.common.getLocalData(0);
     //console.log(document_link,doc_id);
     if(this.researchPptPopup){
@@ -1842,9 +1842,15 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         'pdf_link':pdf_link,
         'doc_id': doc_id, 
         'doc_name': doc_name,
-        'email':userData.email
+        'email':userData.email,
+        'show_download_btn_flag': showDownloadBtnFlag
       }
     });
-
+    dialogRef.afterClosed().subscribe(result => {
+      //console.log('Dialog result:', result);
+      if(result.downloadFlag){
+        this.researchReportTableData[i]['feedback_ques'] = false;
+      }
+    });
   }
 }

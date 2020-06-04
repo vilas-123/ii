@@ -1822,6 +1822,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     pptGeneration(){
       console.log('PPT Generation Started');
       var setFontStyle = 'Trebuchet MS';
+      var tblGrayBg = '404040';
+      var slideHeaderTitleClr = '002db3';//pptx.SchemeColor.accent1
       // let pptHtmlPPT:HTMLElement;
       // pptHtmlPPT = document.getElementsByClassName('pptHtmlPPTTable')[0] as HTMLElement;
       var pptx = new pptxgen();
@@ -1856,19 +1858,117 @@ export class HeaderComponent implements OnInit, OnDestroy{
 				]    
       });
       var slide = pptx.addSlide('CURRENT_ACCOUNT_RELATIONSHIP_SLIDE');    
-      slide.addText('CURRENT ACCOUNT RELATIONSHIP', { x:0.25, y:1.2, fontSize:20, fontFace: setFontStyle, color:pptx.SchemeColor.accent1, bold:true });
-      slide.addText('Q. 1', { x:0, y:2, fontSize:12, fontFace: setFontStyle, color:pptx.SchemeColor.accent1 });
+      slide.addText('CURRENT ACCOUNT RELATIONSHIP', { x:0.25, y:1.2, fontSize:20, fontFace: setFontStyle, color:slideHeaderTitleClr, bold:true });
+      // 1st table
+      slide.addText('Q. 1', { x:0, y:1.9, w:0.55, fontSize:12,  bold:true, fontFace: setFontStyle, color:'003366' });
+      var arrTabRows:any[] = [
+        [{ text: 'PLEASE DEFINE <ACCOUNT NAME> PROFILE', options: { colspan:2, align:'left', fontFace:setFontStyle, bold:true,fill: tblGrayBg, color: 'ffffff' } }],
+        [
+          { text: 'VERTICAL / INDUSTRY SEGMENT', options: { align:'right', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'ffffff' } },
+          { text: 'Module: Company Overview; Sub module: Company Firmographics', options: { rowspan:4, valign:'middle', align:'left', fontFace:setFontStyle, fill:'c5dff3', color: '000000'   } },
+        ],
+        [{ text: 'HQ COUNTRY', options: { align:'right', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'ffffff' } }],
+        [{ text: '# EMPLOYEES', options: { align:'right', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'ffffff'  } }],
+        [{ text: 'LATEST TURNOVER (IN $ Mn) ', options: { align:'right', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'ffffff'}}]
+      ];
+      slide.addTable(arrTabRows, { x:0.50, y:1.7, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
+
+      // 2nd table
+      slide.addText('Q. 2', { x:0, y:3.9, w:0.55, fontSize:12,  bold:true, fontFace: setFontStyle, color:'003366' });
+      var arrTabRows2:any[] = [
+        [{ text: 'WHAT PRODUCTS / SERVICES FROM TCL DOES <ACCOUNT NAME> CURRENTLY BUY? ', options: { colspan:2, align:'left', fontFace:setFontStyle, bold:true,fill: tblGrayBg, color: 'ffffff' } }],
+        [
+          { text: 'PRODUCT NAME', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'ffffff' } },
+          { text: 'CURRENT ANNUAL REVENUE', options: { valign:'middle', align:'center', bold:true, fontFace:setFontStyle, fill:'2185d0', color: 'ffffff'   } },
+        ],
+        [
+          { text: 'Module: Relationship with Tata; Sub module: Closed Won', options: { align:'left', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }},
+          { text: '-', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }}
+        ],
+        [
+          { text: 'TOTAL ANNUAL REVENUE BILLED ', options: { valign:'center', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'ffffff'}},
+          { text: '-', options: { align:'center', fontFace:setFontStyle, bold:true, fill: tblGrayBg, color: 'ffffff'}}
+        ]
+      ];
+      slide.addTable(arrTabRows2, { x:0.50, y:3.8, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
+
+      // 3rd table
+      slide.addText('Q. 3', { x:0, y:5.9, w:0.55, fontSize:12,  bold:true, fontFace: setFontStyle, color:'003366' });
+      var arrTabRows3:any[] = [
+        [{ text: 'WHAT IS THE STATUS OF THE CURRENT CUSTOMER RELATIONSHIP? (tick mark)', options: { colspan:3, align:'left', fontFace:setFontStyle, bold:true,fill: tblGrayBg, color: 'ffffff' } }],
+        [
+          { text: 'CUSTOMER HEALTH INDICATOR (HAPPY WITH TCL?)', options: { rowspan:3, valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'ffffff', margin:10 } },
+          { text: '', options: { align:'center', fontFace:setFontStyle, fill:'FF0000', color: '000000' }},
+          { text: '', options: { align:'center', fontFace:setFontStyle, fill:'f1f1f1', color: '000000' }},
+        ],
+        [
+          { text: '', options: { align:'center', fontFace:setFontStyle, fill:'ffbf00', color: '000000' }},
+          { text: '', options: { align:'center', fontFace:setFontStyle, fill:'f1f1f1', color: '000000' }}
+        ],
+        [
+          { text: '', options: { align:'center', fontFace:setFontStyle, fill:'4CAF50', color: '000000' }},
+          { text: '', options: { align:'center', fontFace:setFontStyle, fill:'f1f1f1', color: '000000' }}
+        ]
+      ];
+      slide.addTable(arrTabRows3, { x:0.50, y:5.8, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
+
+      // 4th table
+      slide.addText('Q. 4', { x:6.5, y:1.9, w:0.55, fontSize:12,  bold:true, fontFace: setFontStyle, color:'003366' });
+      var arrTabRows4:any[] = [
+        [{ text: 'WHAT PRODUCTS / SERVICES FROM TCL DOES ARE YOU TRYING TO SELL?', options: { colspan:3, align:'left', fontFace:setFontStyle, bold:true,fill: tblGrayBg, color: 'ffffff' } }],
+        [
+          { text: 'PRODUCT NAME', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'ffffff'} },
+          { text: 'TOTAL  ACV ($)', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:'2185d0', color: 'FFFFFF' }},
+          { text: 'TOTAL  MRC ($)', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:'2185d0', color: 'FFFFFF' }}
+        ],
+        [
+          { text: 'Module: Relationship with Tata; Sub module: Pipeline', options: { align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }},
+          { text: '', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }},
+          { text: '', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }}
+        ],
+        [
+          { text: 'TOTAL ACV POTENTIAL ($)', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'2185d0', color: 'FFFFFF',bold:true }},
+          { text: '', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:tblGrayBg, color: '000000' }},
+          { text: '', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:tblGrayBg, color: '000000' }}
+        ]
+      ];
+      slide.addTable(arrTabRows4, { x:7, y:1.7, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
+
+      // 5th table
+      slide.addText('Q. 5', { x:6.5, y:3.9, w:0.55, fontSize:12,  bold:true, fontFace: setFontStyle, color:'003366' });
+      var arrTabRows5:any[] = [
+        [{ text: 'WHAT ARE THE BUSINESS CHALLENGES FACED BY <ACCOUNT NAME??', options: { colspan:2, align:'left', fontFace:setFontStyle, bold:true,fill: tblGrayBg, color: 'ffffff' } }],
+        [
+          { text: 'BUSINESS FUNCTION', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'ffffff'} },
+          { text: 'DESCRIBE THE CHALLENGE FACED', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:'2185d0', color: 'FFFFFF' }}
+        ],[
+          { text: '', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }},
+          { text: '', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }}
+        ]
+      ];
+      slide.addTable(arrTabRows5, {  x:7, y:3.8, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
+
+      // 6th table
+      slide.addText('Q. 6', { x:6.5, y:5.4, w:0.55, fontSize:12,  bold:true, fontFace: setFontStyle, color:'003366' });
+
+      slide.addTable([
+        [{ text: 'WHAT IS THE ICT SPEND (IN $ M) AND VENDOR LANDSCAPE?', options: { colspan:2, align:'left', fontFace:setFontStyle, bold:true,fill: tblGrayBg, color: 'FFFFFF' } }]
+      ], {  x:7, y:5.4, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
+      
+      slide.addTable([
+        [{ text: 'ICT SPEND OF <ACCOUNT NAME> IN $ M', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'FFFFFF'} },
+          { text: 'Vendor Landscape- ICT Budget', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:'c5dff3', color: '000000' }}]
+      ], {  x:7, y:5.8, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
+
+      slide.addTable([
+        [{ text: 'VENDOR / COMPETITOR NAME', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'FFFFFF'} },
+        { text: 'PRODUCT', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:'2185d0', color: 'FFFFFF' }}],
+        [{ text: 'Vendor Landscape- Vendor Name', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000'} },
+        { text: 'LOB', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }}],
+      ], {  x:7, y:6.4, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
       // END
-      // pptx.tableToSlides('pptHtmlPPTTable1');
-      // pptx.tableToSlides('pptHtmlPPTTable2');
-      pptx.writeFile("Sample Presentation.pptx");
-
       
-      
-      //pptx.addSlidesForTable(pptHtmlPPT,{master:'MASTER_SLIDE',options:{x:0.5, y:3.5} });
-
-
-      
+      pptx.writeFile("Sample Presentation.pptx");      
       
     }
 }

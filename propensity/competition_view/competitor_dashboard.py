@@ -37,6 +37,11 @@ class CompetitionDatabase(object):
             aggregate.append(
                 {"$unwind": "$region"}
             )
+        elif distinct == "trend":
+            aggregate.append(
+                {"$unwind": "$trend"}
+            )
+
         if not distinct and filters.get("date_range",[]):
             date_range = filters["date_range"]
             start_yr,start_month,start_day = map(int,date_range[0].split("-"))
@@ -69,6 +74,11 @@ class CompetitionDatabase(object):
                 {"$unwind": "$region"},
                 {"$match" : {"region.region": {"$in": filters["region"]}}},
             ])
+        if filters.get("trend",[]):
+            aggregate.extend([
+                {"$unwind": "$trend"},
+                {"$match" : {"trend": {"$in": filters["trend"]}}},
+            ])
 
         if distinct:
             aggregate.extend([
@@ -80,7 +90,8 @@ class CompetitionDatabase(object):
                                 "$screen_name" if "competitor" == distinct else
                                 "$source_type" if "sources" == distinct else
                                 "$lob.lob" if "lob" == distinct else
-                                "$region.region"
+                                "$region.region" if "region" == distinct else
+                                "$trend"
                         }
                     }
                 },
@@ -101,24 +112,34 @@ class CompetitionDatabase(object):
             if filter(None,diary["filters"].values()):
                 comp_filters = self.get_mongo_data_using_filter(diary,{
                     "lob" : diary["filters"]["lob"],
+                    "trend" : diary["filters"]["trend"],
                     "region" : diary["filters"]["region"],
                     "sources" : diary["filters"]["sources"]
                     },"competitor")
                 lob_filters = self.get_mongo_data_using_filter(diary,{
                     "competitor" : diary["filters"]["competitor"],
+                    "trend" : diary["filters"]["trend"],
                     "region" : diary["filters"]["region"],
                     "sources" : diary["filters"]["sources"]
                     },"lob")
                 source_filters = self.get_mongo_data_using_filter(diary,{
                     "competitor" : diary["filters"]["competitor"],
+                    "trend" : diary["filters"]["trend"],
                     "lob" : diary["filters"]["lob"],
                     "region" : diary["filters"]["region"],
                     },"sources")
                 region_filters = self.get_mongo_data_using_filter(diary,{
                     "competitor" : diary["filters"]["competitor"],
+                    "trend" : diary["filters"]["trend"],
                     "lob" : diary["filters"]["lob"],
                     "sources" : diary["filters"]["sources"]
                     },"region")
+                trend_filters = self.get_mongo_data_using_filter(diary,{
+                    "competitor" : diary["filters"]["competitor"],
+                    "lob" : diary["filters"]["lob"],
+                    "sources" : diary["filters"]["sources"],
+                    "region" : diary["filters"]["region"]
+                    },"trend")
 
                 if comp_filters:
                     filters_dict["competitor"] = [c_filter for c_filter in comp_filters[0]["distinctValues"] if c_filter not in diary["filters"]["competitor"]]
@@ -132,6 +153,10 @@ class CompetitionDatabase(object):
                 if region_filters:
                     filters_dict["region"] = [r_filter for r_filter in region_filters[0]["distinctValues"] if r_filter not in diary["filters"]["region"] and r_filter != ""]
                     multiselect_filters["region"] = True
+
+                if trend_filters:
+                    filters_dict["trend"] = [t_filter for t_filter in trend_filters[0]["distinctValues"] if t_filter not in diary["filters"]["trend"]]
+                    multiselect_filters["trend"] = True
             else:
                 print("First Call")
                 filters_dict["competitor"] = list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"source_type":"competitors"}))
@@ -142,6 +167,9 @@ class CompetitionDatabase(object):
                 multiselect_filters["sources"] = True
                 filters_dict["region"] = list(self.sfdc_db["competition_tweets_processed"].distinct("region.region",{"region.region":{"$not":{"$in":[""]}}}))
                 multiselect_filters["region"] = True
+
+                filters_dict["trend"] = list(self.sfdc_db["competition_tweets_processed"].distinct("trend"))
+                multiselect_filters["trend"] = True
 
         except Exception:
             print ("Error in get filters\n",traceback.format_exc())
@@ -540,7 +568,6 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
             selected_date = []
             diary = {}
             diary["mongo_data"] = []
-            # import pdb; pdb.set_trace()
             diary["date_range"] ,diary["selected_date"] = self.get_data_range(instant)
             if not instant.get("module_request","") and False:
                 print("module request not given")
@@ -550,6 +577,7 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
                 "lob" : instant["filters"].get("lob",""),
                 "sources" : instant["filters"].get("sources",[]),
                 "region" : instant["filters"].get("region",[]),
+                "trend" : instant["filters"].get("trend",[]),
                 "date_range" : diary["date_range"]
             }
             mongo_data = self.getMongoData(diary, instant)

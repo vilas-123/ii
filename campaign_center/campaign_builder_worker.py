@@ -53,6 +53,7 @@ class CampaignBuilder(object):
         self.campaigns_reached_touched_collection = self.sfdc_db['campaigns_reached_touched']
         self.top_100_account_ids = self.sfdc_db['Top_accounts'].distinct("sfdc_id",{"Top100":"Yes"})
         self.top_800_account_ids = self.sfdc_db['Top_accounts'].distinct("sfdc_id",{"Top800":"Yes"})
+        self.top_1100_account_ids = filter(None, self.sfdc_db['top_1100'].distinct("SFDC Account ID (18 Digit)"))
 
         self.stage_mapping = self.get_stage_mapping()
         self.am_region_mapping = {k.strip().lower(): v for k,v in self.opportunity_obj.region_mapping.items()}
@@ -390,7 +391,8 @@ class CampaignBuilder(object):
                     "reached_frequency": account_data.get("reached_frequency","none"),
                     "touched_frequency": account_data.get("touched_frequency","none"),
                     "top_100": "yes" if each['sfdc_id'] in self.top_100_account_ids else "no",
-                    "top_800": "yes" if each['sfdc_id'] in self.top_800_account_ids else "no",
+                    #"top_800": "yes" if each['sfdc_id'] in self.top_800_account_ids else "no",
+                    "top_1100": "yes" if each['sfdc_id'] in self.top_1100_account_ids else "no",
                     }
                 each.update(sfdc_data)
         except Exception as e:

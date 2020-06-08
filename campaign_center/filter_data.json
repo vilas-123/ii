@@ -22,7 +22,7 @@
   "accounts": {
     "default_yes_no_filters": {
       "top_100": "",
-      "top_800": "",
+      "top_1100": "",
       "reached_in_fy18": "",
       "touched_in_fy18": "",
       "past_success_in_the_product?": "",
@@ -69,7 +69,7 @@
           "heading": "Would you like to select any of these segments for the campaign?",
           "filter_keys": [
             "top_100",
-            "top_800",
+            "top_1100",
             "reached_in_fy18",
             "touched_in_fy18",
             "reached_frequency",

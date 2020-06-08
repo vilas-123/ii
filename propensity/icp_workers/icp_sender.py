@@ -777,8 +777,7 @@ class ICP_DATA(object):
         return status
 
     def get_research_ppt_data(self,diary):
-        response = json.loads(self.io_requests.requestHandlerGET("tata_reserach", "https://tataresearchstag.lightinfosys.com/asmi/get_requests", params={"account_id" : diary["sfdc_id"]})[-1])
-        #https://tataresearchstag.lightinfosys.com/asmi/get_requests?account_id=0012000000BSqMpAAL
+        response = json.loads(self.io_requests.requestHandlerGET("tata_reserach", "https://tataresearchstag.lightinfosys.com/asmi/get_requests", params={"account_id" : diary["sfdc_id"], "requester_email": diary['email_id']})[-1])
         if response and response["status"] == 200:
             return  {"data" : response["data"]}
         return {"data":[]}

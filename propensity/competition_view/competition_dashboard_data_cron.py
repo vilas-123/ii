@@ -177,6 +177,33 @@ class PrepareCompetitionData():
 
         return region_list
 
+    def get_trend(self, tweet_data):
+        trend_list = []
+        split_hashtags = lambda x: " ".join([a for a in re.split('([A-Z][a-z]+)', x) if a])
+
+        tweet_text = tweet_data["tweet_text"]
+        expanded_tweet = re.sub(r"#(\w+)", lambda x: split_hashtags(x.group()), tweet_text)
+        remove_links = re.sub(r'http\S+', ' ', expanded_tweet)
+        clean_unicode = re.sub(r"\\[a-z][a-z]?[0-9]+", ' ', remove_links)
+        clean_string = re.sub(r'[^A-Za-z ]+', ' ', clean_unicode).replace("RT","").strip()
+        clean_string = re.sub(r'\s+', ' ', clean_string)
+
+        covid_pattern = re.compile(r"(\bcorona\b|\bcoronavirus|\bcovid\b|\bcovid19\b)", flags=re.I)
+        wfh_keywords = [
+                "BusinessContinuity", "Business Continuity",
+                "RemoteWorking", "Remote Working", "WorkingRemotely", "WorkingRemotely", "RemoteWork", "Remote Work",
+                "WFH", "Work From Home", "WorkFromHome", "WorkingFromHome", "Working From Home",
+                "HomeOffice", "Home Office", "OfficeHome", "Office Home"
+            ]
+        wfh_pattern = re.compile(r"\b(" + r"|".join(wfh_keywords) + r")\b", flags=re.I)
+
+        if re.findall(covid_pattern, clean_string):
+            trend_list.append("COVID-19")
+        if re.findall(wfh_pattern, clean_string):
+            trend_list.append("Work From Home")
+
+        return trend_list
+
     def get_tweet_tags(self, each_data):
         tags = []
         if each_data["objective"]:
@@ -270,6 +297,7 @@ class PrepareCompetitionData():
             temp_data["mentions_data"] = self.get_mentions_data(competition_tweets_data)
             temp_data["source_type"] = self.get_source_handle_type(temp_data)
             temp_data["region"] = self.get_region_from_text(tweet_data,client)
+            temp_data["trend"] = self.get_trend(tweet_data)
             temp_data["wordcloud_data"] = self.extract_wordcloud_data(tweet_data)
             temp_data["hashtags"] = self.get_hashtags_list(competition_tweets_data)
             temp_data["date_range"] = date_range
@@ -324,7 +352,7 @@ class PrepareCompetitionData():
         current_date = datetime.today()
         start_date = datetime.today() + relativedelta(months=-3)
         competition_tweets_data = list(self.sfdc_db["competition_tweets"].aggregate([{"$match":{"tweet_date":{"$gte" : start_date,"$lte": current_date}}}]))
-        print "Getting Tweets Data....."
+        print "Getting Tweets Data for .. ", len(competition_tweets_data), " Tweets"
         all_tweets_data = self.multiprocessing_interface(competition_tweets_data, {},{},{'get_all_tweets_data': True})
         #for each_tweet_data in tqdm(competition_tweets_data):
         #    id_str = each_tweet_data["id_str"]

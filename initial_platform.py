@@ -84,8 +84,9 @@ class InitialPlatform(object):
                 insights_data.update({"sId":json_data["uId"], "page":json_data.get("page", ""),"user_id":json_data["user_id"],"user_name":json_data["username"], "home_page":True})
                 insights_data["asmi_intro"] = self.get_intro_data(json_data)
                 insights_data["marketing_user_email_id"] = self.marketing_user
-                insights_data["research_ppt"] = self.get_data_from_reserach()
-                print json.dumps(insights_data["marketing_user_email_id"], indent=4)
+                insights_data["research_ppt"] = self.get_data_from_reserach(person_email)
+                # print json.dumps(insights_data["marketing_user_email_id"])
+                # print json.dumps(insights_data["research_ppt"])
                 socketIO.emit('landing_page_data', insights_data)
                 self.logger.info("Landing page data emitted..!!")
                 print "-------"*10
@@ -657,8 +658,8 @@ class InitialPlatform(object):
         result_dict.update(dict2)
         return result_dict
 
-    def get_data_from_reserach(self):
-        response = json.loads(self.io_requests.requestHandlerGET("tata_reserach","https://tataresearchstag.lightinfosys.com/asmi/get_requests",params = {"requester_email":"shashank@lightinfosys.com"})[-1])
+    def get_data_from_reserach(self, email_id):
+        response = json.loads(self.io_requests.requestHandlerGET("tata_reserach","https://tataresearchstag.lightinfosys.com/asmi/get_requests",params = {"requester_email": email_id})[-1])
         if response and response["status"] == 200:
             return  {"data" : response["data"]}
         return {"data":[]}

@@ -1818,7 +1818,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
       let firstChild2: HTMLElement = geoElement.children[0].firstChild as HTMLElement;
       _thisEle.closeWidget(lastChild2, geoElement, firstChild2);
     }
-
+    showCompetitionIntelligenceHubLink(){
+      let link = document.createElement("a");
+      link.href = 'https://bit.ly/AsmiCompete';
+      link.target = '_blank';
+      link.click();
+    }
     pptGeneration(){
       console.log('PPT Generation Started');
       var setFontStyle = 'Trebuchet MS';

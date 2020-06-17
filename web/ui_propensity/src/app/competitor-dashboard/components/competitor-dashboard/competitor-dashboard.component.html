@@ -128,7 +128,7 @@
 
     </div>
     <!-----------------------------tweets chart---------------------------------------->
-    <div class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px !important;height: 747px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
+    <div class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px !important;height: 600px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
       <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
         <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
 
@@ -139,7 +139,7 @@
             </div>
           </div>
           <p class="tweets_empty_data" *ngIf="!showTweets">Data not Found.</p>
-          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 662px; margin: 0px;" (scroll)="onScroll($event)">
+          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 535px; margin: 0px;" (scroll)="onScroll($event)">
 
             <div class="tweet-list-div">
                 <div *ngFor="let tweet of recent_tweets; let i = index;" style="overflow: hidden;padding: 10px 0px;border-bottom: 1px solid rgba(0,0,0,.125);">
@@ -238,7 +238,7 @@
 
     <!----------------------------------blogs---------------------------------------------->
 
-    <div class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px !important;height: 730px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
+    <div class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: -108px 10px 10px 10px !important;height: 600px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
       <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
         <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
 
@@ -249,7 +249,7 @@
             </div>
           </div>
           <p class="tweets_empty_data" *ngIf="!showBlogs">Data not Found.</p>
-          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 642px; margin: 0px;" (scroll)="onBlogsScroll($event)">
+          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 535px; margin: 0px;" (scroll)="onBlogsScroll($event)">
 
             <div class="tweet-list-div">
                 <div *ngFor="let tweet of recent_blogs; let i = index;" style="overflow: hidden;padding: 10px 0px;border-bottom: 1px solid rgba(0,0,0,.125);">
@@ -258,7 +258,7 @@
                   <div style="float: left;width: calc(90% - 30px);margin: 0px;">
                     <ul style="list-style: none;padding: 0px;margin: 0px;">
                       <li class="tweet-name" *ngIf="tweet.name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
-                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a> <span>{{tweet.tweet_date}}</span></li>
+                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">Source</a> <span>{{tweet.tweet_date}}</span></li>
                       <li class="tweet-text" *ngIf="tweet.tweet_text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
                       <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
                     </ul>

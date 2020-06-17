@@ -25,6 +25,13 @@ export class CompetitorDashboardService {
         .pipe(map( data => { return data; } ));
   }
 
+  getBlogsData(){
+    return this.socket
+        .fromEvent("competition_view_dashboard_blogs_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+  
+
   getDashboardData(){
     return this.socket
         .fromEvent("competition_view_dashboard_data_to_ui")

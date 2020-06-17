@@ -27,15 +27,18 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   activeMenuArr = [true, false, false, false, false];
   getDataSubscription : Subscription;
   getTwitterDataSubscription: Subscription;
+  getBlogDataSubscription: Subscription;
   getThemesDataSubscription: Subscription;
   getTwitterAnalysisDataSubscription: Subscription;
   showLoader = true;
   showThemes: boolean = true;
   showTwitterAnalysis: boolean = true;
   showTweets: boolean = true;
+  showBlogs: boolean = true;
   showWordCloudD3: boolean = true;
   wordCloudImg:any = [];
   recent_tweets = [];
+  recent_blogs = [];
   themesData = [];
   analysisChartLabels = [];
   analysisChartData = [];
@@ -65,8 +68,10 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   //variables for scroll twitter
   totalCount = 100;
   offset= 0;
+  offset_blog = 0;
   recordLimit = 5;
   showTwitterLoader = false;
+  showBlogsLoader = false;
   imgBasePath = "http://192.168.1.190:7054/";
   quarterRange: any = [];
   rangeOptions: Options = {
@@ -75,6 +80,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   }
   isScroll:boolean =  true;
   stopScroll: boolean;
+  stopBlogScroll: boolean;
   
   themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Testimony"];
   themeObjectiveToggleOptions: Array<String> = ["Awareness", "Consideration", "Decision"];
@@ -169,6 +175,8 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   TAExpandCollapse: boolean = false;
   twitterAnalysisChart:any;
   onlyTweetsCount:any = 0;
+  onlyBlogsCount: any = 0;
+
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2) { }
 
   ngOnInit() {
@@ -178,7 +186,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   }
   //get twitter data after scroll
   getTwitterData(){
-    this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'tweets', 'offset': this.offset});
+    this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'tweets', 'offset': this.offset, 'offset_blog': this.offset_blog});
     if(this.getTwitterDataSubscription){
       this.getTwitterDataSubscription.unsubscribe();
     }
@@ -202,12 +210,40 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
       }
     )
   }
+  // get blog data
+  getBlogData(){
+
+    this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'blogs', 'offset': this.offset, 'offset_blog': this.offset_blog});
+    if(this.getBlogDataSubscription){
+      this.getBlogDataSubscription.unsubscribe();
+    }
+    this.getBlogDataSubscription = this.competitorDashboardService.getBlogsData().subscribe(
+      (msg: any)  => {
+        console.log('Blogs RES ===================>',msg);
+        this.showBlogsLoader = false;
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
+          //get recent tweets
+          if(!this.common.isEmpty(msg.competition_view_data.blogs.data)){
+            this.stopBlogScroll = false;
+            this.onlyBlogsCount = msg.competition_view_data.blogs.count;
+            for(let i=0; i< msg.competition_view_data.blogs.data.length; i++){
+              this.recent_blogs.push(msg.competition_view_data.blogs.data[i]);
+            }
+          }
+          else{
+            this.stopBlogScroll = true;
+          }
+        }
+      }
+    )
+  }
   //get all dashboard data
   getData(){
     this.moduleRequest = 'all';
     var filterData = {
       'filters': this.selectedFilters, 
-      'offset': this.offset, 
+      'offset': this.offset,
+      'offset_blog': this.offset_blog,
       'module_request':this.moduleRequest, 
     //  'expand' : this.themeExpandCollapse,
       'themes_sub_filter':this.themesSubFilter
@@ -222,6 +258,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
         console.log("jkdsssssssssssss", msg);
         this.showLoader = false;
         this.showTwitterLoader = false;
+        this.showBlogsLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
 
           this.dashboardData = msg.competition_view_data;
@@ -234,6 +271,16 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
             this.onlyTweetsCount = 0;
             this.showTweets = false;
           }
+          // get recent blogs
+          if(!this.common.isEmpty(msg.competition_view_data.blogs.data)){
+            this.showBlogs = true;
+            this.onlyBlogsCount = msg.competition_view_data.blogs.count;
+            this.recent_blogs = msg.competition_view_data.blogs.data;
+          }else{
+            this.onlyBlogsCount = 0;
+            this.showBlogs = false;
+          }
+
           /* GET theme Data */
           if(!this.common.isEmpty(msg.competition_view_data.themes)){
             /* START */
@@ -508,6 +555,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     this.lobItemTheme2 = {};
     this.lobItemTheme3 = {};
     this.onlyTweetsCount = 0;
+    this.onlyBlogsCount = 0;
   }
 
   //set active menu
@@ -1089,12 +1137,27 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
       }
     }
   }
+  onBlogsScroll(event){
+    if (!this.stopBlogScroll){
+      event.preventDefault();
+      if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
+        this.showBlogsLoader = true;
+        if(((this.totalCount - (this.offset_blog * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount && this.isScroll){
+          this.offset_blog++;
+          this.getBlogData();
+        }
+      }  else {
+        this.isScroll = true;
+      }
+    }
+  }
 
   //when filter value changed
   changedMainValue(value, filterValue) {
 
     this.showLoader = true;
     this.offset = 0;
+    this.offset_blog = 0;
     this.isScroll = false;
     let newSelectedFilters = Object.assign({}, this.selectedFilters)
     this.selectedFilters = {};
@@ -1137,6 +1200,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
       this.filterValueList[i] = "";
     }
     this.offset = 0;
+    this.offset_blog = 0;
     this.isScroll = false;
     this.showClearFilter = false;
     this.showLoader = true;
@@ -1161,6 +1225,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     var lobData = e.srcElement.innerText;
     if (lobData){
       this.offset = 0;
+      this.offset_blog = 0;
       this.closeBubbleTooltip();
       var lobArr = lobData.split(':');
       var item = lobArr[0].trim();
@@ -1249,6 +1314,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     // unsubscribe to ensure no memory leaks
     this.getTwitterDataSubscription.unsubscribe();
+    this.getBlogDataSubscription.unsubscribe();
     this.getDataSubscription.unsubscribe();
     this.getThemesDataSubscription.unsubscribe();
     this.getTwitterAnalysisDataSubscription.unsubscribe();
@@ -1256,7 +1322,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   }
 
   getThemesData(){
-    var filtersThemeAll:any = {'filters': this.selectedFilters, 'offset': this.offset, 'module_request':'themes','themes_sub_filter':this.themesSubFilter};
+    var filtersThemeAll:any = {'filters': this.selectedFilters, 'offset': this.offset, 'offset_blog': this.offset_blog, 'module_request':'themes','themes_sub_filter':this.themesSubFilter};
     if(this.setExpand){
       filtersThemeAll.expand = this.themeExpandCollapse;
     }

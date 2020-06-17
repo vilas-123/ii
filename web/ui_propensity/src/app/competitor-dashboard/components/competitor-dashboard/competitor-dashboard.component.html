@@ -128,7 +128,7 @@
 
     </div>
     <!-----------------------------tweets chart---------------------------------------->
-    <div class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px !important;height: 600px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
+    <div class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px !important;height: 747px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
       <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
         <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
 
@@ -139,7 +139,7 @@
             </div>
           </div>
           <p class="tweets_empty_data" *ngIf="!showTweets">Data not Found.</p>
-          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 535px; margin: 0px;" (scroll)="onScroll($event)">
+          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 662px; margin: 0px;" (scroll)="onScroll($event)">
 
             <div class="tweet-list-div">
                 <div *ngFor="let tweet of recent_tweets; let i = index;" style="overflow: hidden;padding: 10px 0px;border-bottom: 1px solid rgba(0,0,0,.125);">
@@ -166,6 +166,7 @@
         </div>
       </div>
     </div>
+    
     <!-----------------------------Twitter Analysis---------------------------------------->
     <div class="twitterAnalysisContainer eight wide column ui segment full-bg in " style="width: calc(65% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showTwitterAnalysisLoader)}">
 
@@ -176,7 +177,7 @@
             <button mat-stroked-button  (click)="toggleExpanCollpaseTA()" *ngIf="!TAExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 34 34" height="15px" id="Layer_1" version="1.1" viewBox="0 0 34 34" width="15px" xml:space="preserve"><g><polygon class="expcol" fill="#3f51b5" points="22.658,14.619 24.868,12.409 27.078,10.199 29.288,7.989 29.385,7.893 32.905,11.413 33.212,1.303    23.101,1.61 26.622,5.13 26.525,5.227 24.315,7.437 22.105,9.646 19.896,11.856 19.563,12.19 22.324,14.952  "/><polygon class="expcol" fill="#3f51b5" points="12.596,9.646 10.386,7.437 8.176,5.227 8.08,5.13 11.6,1.61 1.489,1.303 1.796,11.413 5.317,7.893    5.414,7.989 7.623,10.199 9.833,12.409 12.042,14.619 12.377,14.952 15.139,12.19 14.806,11.856  "/><polygon class="expcol" fill="#3f51b5" points="29.385,26.436 29.288,26.34 27.078,24.13 24.868,21.92 22.658,19.709 22.324,19.376 19.563,22.139    19.896,22.472 22.105,24.682 24.315,26.892 26.525,29.102 26.622,29.198 23.101,32.719 33.212,33.025 32.905,22.916  "/><polygon class="expcol" fill="#3f51b5" points="12.042,19.709 9.833,21.92 7.623,24.13 5.414,26.34 5.317,26.437 1.796,22.916 1.489,33.025    11.6,32.719 8.079,29.198 8.176,29.102 10.386,26.892 12.596,24.682 14.806,22.472 15.139,22.139 12.377,19.376  "/></g></svg> Expand </button> 
             <button mat-stroked-button  (click)="toggleExpanCollpaseTA()" *ngIf="TAExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" version="1.0" width="20" height="20" viewBox="0 0 960.000000 960.000000" preserveAspectRatio="xMidYMid meet">
               <g transform="translate(0.000000,960.000000) scale(0.100000,-0.100000)" class="expcol" fill="#3f51b5" stroke="none">
-              <path d="M1177 8413 l-228 -228 328 -324 c749 -740 1783 -1775 1783 -1784 0 -7 -249 -9 -732 -6 l-733 4 0 -320 0 -320 1279 1 1278 2 2 1278 1 1279 -320 0 -320 0 4 -732 c3 -490 1 -733 -6 -733 -9 0 -1104 1094 -1794 1793 l-314 318 -228 -228z"/>
+            <path d="M1177 8413 l-228 -228 328 -324 c749 -740 1783 -1775 1783 -1784 0 -7 -249 -9 -732 -6 l-733 4 0 -320 0 -320 1279 1 1278 2 2 1278 1 1279 -320 0 -320 0 4 -732 c3 -490 1 -733 -6 -733 -9 0 -1104 1094 -1794 1793 l-314 318 -228 -228z"/>
               <path d="M7894 8347 c-938 -947 -1808 -1817 -1817 -1817 -7 0 -9 240 -6 733 l4 732 -320 0 -320 0 1 -1279 1 -1279 1279 -1 1279 -1 0 320 0 320 -732 -4 c-492 -3 -733 -1 -733 6 0 9 930 939 1838 1838 l272 270 -225 225 c-124 124 -227 226 -228 227 -2 1 -133 -129 -293 -290z"/>
               <path d="M1594 4146 c-2 -6 -3 -151 -2 -321 l3 -310 733 4 c486 3 732 1 732 -6 0 -9 -933 -942 -1833 -1833 l-277 -275 227 -228 228 -227 265 267 c872 880 1834 1843 1843 1843 7 0 9 -242 6 -732 l-4 -733 320 0 320 0 -1 1279 -1 1279 -1278 2 c-919 1 -1278 -1 -1281 -9z"/>
               <path d="M5437 4153 c-1 -1 -2 -577 -2 -1280 l0 -1278 320 0 320 0 -4 733 c-3 494 -1 732 6 732 9 0 1011 -1002 1783 -1783 l324 -328 228 228 229 228 -328 324 c-812 803 -1783 1775 -1783 1784 0 7 237 9 733 6 l732 -4 0 320 0 320 -1278 0 c-703 0 -1279 -1 -1280 -2z"/>
@@ -235,6 +236,46 @@
       </div>
     </div>
 
+    <!----------------------------------blogs---------------------------------------------->
+
+    <div class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px !important;height: 730px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
+      <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
+        <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
+
+          <div class="chart-header themeHeader">
+            <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
+              <span style="float:left;">Blogs</span>
+              <span style="float:right;" class="badge badge--info badge--small">{{onlyBlogsCount}}</span>
+            </div>
+          </div>
+          <p class="tweets_empty_data" *ngIf="!showBlogs">Data not Found.</p>
+          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 642px; margin: 0px;" (scroll)="onBlogsScroll($event)">
+
+            <div class="tweet-list-div">
+                <div *ngFor="let tweet of recent_blogs; let i = index;" style="overflow: hidden;padding: 10px 0px;border-bottom: 1px solid rgba(0,0,0,.125);">
+                  <div style="float: left;width: 10%;margin: 0px 10px;text-align: center;" *ngIf="tweet.profile_image_url"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
+
+                  <div style="float: left;width: calc(90% - 30px);margin: 0px;">
+                    <ul style="list-style: none;padding: 0px;margin: 0px;">
+                      <li class="tweet-name" *ngIf="tweet.name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
+                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a> <span>{{tweet.tweet_date}}</span></li>
+                      <li class="tweet-text" *ngIf="tweet.tweet_text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
+                      <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
+                    </ul>
+                    <div>
+                      <mat-chip-list aria-label="Fish selection">
+                        <mat-chip color="primary" selected *ngFor="let tag of tweet.tags">{{tag}}</mat-chip>
+                      </mat-chip-list>
+                    </div>
+                  </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
     <!-----------------------------word cloud---------------------------------------->
     <div class="eight wide column ui segment full-bg in" style="width: calc(65% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
       <div class="chart-header themeHeader">

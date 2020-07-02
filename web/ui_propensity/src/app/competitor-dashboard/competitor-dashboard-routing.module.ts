@@ -5,7 +5,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { CompetitorDashboardComponent } from './components/competitor-dashboard/competitor-dashboard.component';
 
 const routes: Routes = [
-  {path:"competitor-dashboard", component: CompetitorDashboardComponent,canActivate: [AuthGuard]}
+  {path:"social-listening-tool", component: CompetitorDashboardComponent,canActivate: [AuthGuard]}
 ];
 
 @NgModule({

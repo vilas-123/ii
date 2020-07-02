@@ -1407,7 +1407,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
     showCompetitorDashboard(){
       this.showCompetitionAnalysisDataPopup.close(); 
-      this.router.navigate(['/competitor-dashboard']);
+      this.router.navigate(['/social-listening-tool']);
     }
 
     addExcel(popup:IPopup) {

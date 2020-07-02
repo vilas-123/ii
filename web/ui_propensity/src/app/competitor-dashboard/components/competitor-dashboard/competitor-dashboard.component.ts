@@ -1449,6 +1449,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     }
   }
   twitterAnalysisDataInit(twitterAnalysisData){
+    console.log("inside twitter analysis........",twitterAnalysisData)
     if(!this.common.isEmpty(twitterAnalysisData)){
       let data1 = [];
       let dataLbl = [];
@@ -1507,16 +1508,16 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
               distribution: 'series',
               offset: true,
               time: {
-                unit: 'month'
+                unit: 'day'
               },
               ticks: {
                 major: {
-                  enabled: true,
+                  enabled: false,
                   fontStyle: 'bold'
                 },
                 source: 'data',
                 autoSkip: true,
-                autoSkipPadding: 75,
+                autoSkipPadding: 50,
                 maxRotation: 0,
                 sampleSize: 100
               }

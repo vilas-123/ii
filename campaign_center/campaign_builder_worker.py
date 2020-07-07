@@ -532,10 +532,11 @@ class CampaignBuilder(object):
         try:
             self.logger.info("Generating excel..")
             email = json_data["email"]
+            timestamp = datetime.now().strftime("%s")
             asmi_campaign_id = identifier_dict["asmi_campaign_id"]
             directory_path = self.directory + email + "/" + asmi_campaign_id + "/"
             valid_column_names = self.excel_field_name_map.values()
-            excel_name = self.prefix_name + ("_contacts" if section == "contacts" else "") + ".xlsx"
+            excel_name = self.prefix_name + ("_contacts" if section == "contacts" else "") +"_"+timestamp + ".xlsx"
             if data:
                 df = pd.DataFrame(data)
                 df = df.fillna('')
@@ -564,6 +565,14 @@ class CampaignBuilder(object):
                 pyexecel_wb.save(directory_path + excel_name)
                 self.get_filter_excel_dump(identifier_dict, directory_path + excel_name, section)
                 excel_name = "../../" + directory_path.lstrip("./web/") + excel_name
+                to_insert_dict = {
+                        "section": section,
+                        "path": excel_name,
+                        "timestamp": timestamp
+                         }
+                #print to_insert_dict
+                self.campaigns_metadata.update(identifier_dict,{ "$push": { "campaign_download_details": to_insert_dict }})
+                #print list(self.campaigns_metadata.find(identifier_dict))
                 self.logger.info("Excel File genrated Succesfully.. {}".format(excel_name))
         except Exception as e:
             self.logger.error("Error in export_excel: {0}\n{1}".format(traceback.format_exc(),e))
@@ -901,13 +910,14 @@ class CampaignBuilder(object):
                 {"$match": match_condition},
                 {"$addFields":{"collection_name": self.marketing_touch_collection.name, "date":"$Touch Date"}},
                 {"$project": {"_id":0,"Touch Date":0, "Account ID":0}}], allowDiskUse=True))
-            reached_touch_data = list(self.campaigns_reached_touched_collection.aggregate([
-                {"$match": match_condition},
-                {"$addFields":{"collection_name": self.campaigns_reached_touched_collection.name, "date":"$Date"}},
-                {"$project": {"_id":0,"Date":0, "AccountID":0}}], allowDiskUse=True))
+            # reached_touch_data = list(self.campaigns_reached_touched_collection.aggregate([
+            #     {"$match": match_condition},
+            #     {"$addFields":{"collection_name": self.campaigns_reached_touched_collection.name, "date":"$Date"}},
+            #     {"$project": {"_id":0,"Date":0, "AccountID":0}}], allowDiskUse=True))
 
             matched_fiels = ["First Name", "Last Name", "Account Name"]
-            for each in (marketing_touch_data + reached_touch_data):
+            # for each in (marketing_touch_data + reached_touch_data):
+            for each in marketing_touch_data:
                 key = "_".join(map(lambda x:each.get(x,"_").strip().lower(), matched_fiels))
                 previously_reached_touched.setdefault(key,[])
                 if each not in previously_reached_touched[key]:
@@ -1218,7 +1228,8 @@ class CampaignBuilder(object):
                     if 'selected_campaign' in json_data['analyzer_search_criteria'] : del json_data['analyzer_search_criteria']['selected_campaign']
                     match_condition['sfdc_id'] = {'$in':self.analyzer_collection.find_one(json_data.get('analyzer_search_criteria',{})).get('accountIds',[])}
                     if selected_campaign and match_condition['sfdc_id'] :
-                        match_condition['sfdc_id']['$in'] = self.campaigns_reached_touched_collection.distinct("sfdc_id",{"sfdc_id":match_condition['sfdc_id'],"Campaign Name":{"$in":selected_campaign}})
+                        # match_condition['sfdc_id']['$in'] = self.campaigns_reached_touched_collection.distinct("sfdc_id",{"sfdc_id":match_condition['sfdc_id'],"Campaign Name":{"$in":selected_campaign}})
+                        match_condition['sfdc_id']['$in'] = self.marketing_touch_collection.distinct("sfdc_id",{"sfdc_id":match_condition['sfdc_id'],"Campaign Name":{"$in":selected_campaign}})
 
                 accounts_data["filters"] = self.update_account_filters(match_condition, step)
 
@@ -1279,7 +1290,8 @@ class CampaignBuilder(object):
         try:
             if not campaign_categories: campaign_categories = self.sfcampaigns_collection.distinct("Campain_Category__c")
             if not match_condition: match_condition = {"Tactic Type":{"$in": campaign_categories}}
-            mongo_docs = list(self.campaigns_reached_touched_collection.aggregate([
+            #mongo_docs = list(self.campaigns_reached_touched_collection.aggregate([
+            mongo_docs = list(self.marketing_touch_collection.aggregate([
                 {"$match": match_condition},
                 {"$group":{
                     "_id":"$Tactic Type",
@@ -1309,7 +1321,7 @@ class CampaignBuilder(object):
                 ],allowDiskUse=True))
 
             for each in mongo_docs:
-                total_count = float(each["reached_count"])
+                total_count = float(each["reached_count"] + each["touched_count"])
                 tactic_dist[each["tactic"]] = {
                     "total_count": int(total_count),
                     "reached_count": int(total_count - each["touched_count"]),

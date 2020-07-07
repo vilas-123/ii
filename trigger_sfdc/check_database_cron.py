@@ -11,7 +11,7 @@ from pymongo import MongoClient
 class SFDCMongo(object):
 
     def __init__(self):
-        uri = "mongodb://ASMI:" + urllib.quote("KL5z2VnnfU") + "@18.221.60.184:27003/?authSource=admin"
+        uri = "mongodb://ASMI_SFDC:" + urllib.quote("Inception") + "@34.93.118.101:27017/?authSource=users_db"
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.ASMI
 
@@ -26,7 +26,8 @@ class SFDCMongo(object):
         self.headers = {
             'content-type': "application/json"
             }
-        self.collections = ["SFAccounts", "SFDeals", "SFLeads"]
+        self.collections = ["SFAccounts", "SFDeals", "SFLeads", "SFCampaigns"]
+        #self.collections = ["SFCampaigns"]
 
 
     def getQuery(self, collection_name):
@@ -41,7 +42,11 @@ class SFDCMongo(object):
         temp_data = {}
         for collection_name in self.collections:
             print "START FETCHING: ", collection_name
-            query = self.getQuery(collection_name)
+            if collection_name not in ["SFCampaigns"]:
+                query = self.getQuery(collection_name)
+                #print query
+            else:
+                query = {}
             source_collection = self.sfdc_database[collection_name]
             temp_data[collection_name] = []
             records = source_collection.find(query)
@@ -49,11 +54,16 @@ class SFDCMongo(object):
                 # print "Data retreived for! ", collection_name , "from mongo.",
                 del record["_id"]
                 temp_data[collection_name].append(record)
-            last_record = source_collection.find({},{"LastModifiedDate": 1}).sort([('LastModifiedDate', -1)]).limit(1)
-            for a in last_record :
-                del a["_id"]
-                self.saveLastModifiedDate(a, collection_name)
+            print "LENGHT: ", len(temp_data[collection_name])
+            if collection_name not in ["SFCampaigns"]:
+                last_record = source_collection.find({},{"LastModifiedDate": 1}).sort([('LastModifiedDate', -1)]).limit(1)
+                for a in last_record :
+                    del a["_id"]
+                    self.saveLastModifiedDate(a, collection_name)
             print "DONE FETCHING: ", collection_name
+            self.saveData(temp_data[collection_name], collection_name)
+            del temp_data[collection_name]
+            print "DONE WITH FILE SAVING: ", collection_name
         return temp_data
 
 
@@ -63,30 +73,30 @@ class SFDCMongo(object):
         with open("trigger_sfdc/lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "w") as dump:
             json.dump(last_record, dump, indent = 4)
 
-    def syncSFCampaign(self):
-        print ("Exporting Campaign Collection...")
-        os.system('mongoexport --host 18.221.60.184 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection SFCampaigns --out trigger_sfdc/newDocumentsData/SFCampaigns.json')
-        print ("Importing Campaign Collection...")
-        os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c SFCampaigns -d tata_sfdc_data --mode upsert --file trigger_sfdc/newDocumentsData/SFCampaigns.json')
-        print ("SFCampaign synced")
+    #def syncSFCampaign(self):
+    #    print ("Exporting Campaign Collection...")
+    #    os.system('mongoexport --host 34.93.118.101 --port 27017 -u "ASMI_SFDC" -p "Inception" --authenticationDatabase users_db --db ASMI --collection SFCampaigns --out trigger_sfdc/newDocumentsData/SFCampaigns.json')
+    #    print ("Importing Campaign Collection...")
+    #    os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c SFCampaigns -d tata_sfdc_data --upsertFields Id --file trigger_sfdc/newDocumentsData/SFCampaigns.json')
+    #    print ("SFCampaign synced")
 
-    def syncMaroonData(self):
-        print ("Exporting maroonScore_New Collection From Maroon DB...")
-        if not os.path.exists("trigger_sfdc/newDocumentsData"):
-            os.mkdir("trigger_sfdc/newDocumentsData")
-        os.system('mongoexport --host 18.221.60.184 --port 27003 -u "ASMI" -p "KL5z2VnnfU" --authenticationDatabase "admin" --db ASMI --collection predictive --out trigger_sfdc/newDocumentsData/NewDocs_maroonScore.json')
-        if not os.path.exists("trigger_sfdc/maroonScore_backup"):
-            os.mkdir("trigger_sfdc/maroonScore_backup")
-        print ("Creating backup maroonScore Collection...")
-        maroon_file_name = 'maroonScore_' + str(datetime.strftime(datetime.now(),"%d_%m_%Y"))
-        os.system('mongoexport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin --db tata_sfdc_data --collection maroonScore --out trigger_sfdc/maroonScore_backup/' + maroon_file_name  + '.json')
-        print ("Importing maroonScore_New Collection...")
-        os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c maroonScore_New -d tata_sfdc_data --file trigger_sfdc/newDocumentsData/NewDocs_maroonScore.json')
-        print ("Renaming maroonScore Collection to " + maroon_file_name)
-        self.local_sfdc_database.get_collection("maroonScore").rename(maroon_file_name)
-        print ("Renaming maroonScore_New Collection to maroonScore")
-        self.local_sfdc_database.get_collection("maroonScore_New").rename("maroonScore")
-        print ("maroonScore synced")
+    #def syncMaroonData(self):
+    #    print ("Exporting maroonScore_New Collection From Maroon DB...")
+    #    if not os.path.exists("trigger_sfdc/newDocumentsData"):
+    #        os.mkdir("trigger_sfdc/newDocumentsData")
+    #    os.system('mongoexport --host 34.93.118.101 --port 27017 -u "ASMI_SFDC" -p "Inception" --authenticationDatabase "users_db" --db ASMI --collection predictive --out trigger_sfdc/newDocumentsData/NewDocs_maroonScore.json')
+    #    if not os.path.exists("trigger_sfdc/maroonScore_backup"):
+    #        os.mkdir("trigger_sfdc/maroonScore_backup")
+    #    print ("Creating backup maroonScore Collection...")
+    #    maroon_file_name = 'maroonScore_' + str(datetime.strftime(datetime.now(),"%d_%m_%Y"))
+    #    os.system('mongoexport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin --db tata_sfdc_data --collection maroonScore --out trigger_sfdc/maroonScore_backup/' + maroon_file_name  + '.json')
+    #    print ("Importing maroonScore_New Collection...")
+    #    os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c maroonScore_New -d tata_sfdc_data --file trigger_sfdc/newDocumentsData/NewDocs_maroonScore.json')
+    #    print ("Renaming maroonScore Collection to " + maroon_file_name)
+    #    self.local_sfdc_database.get_collection("maroonScore").rename(maroon_file_name)
+    #    print ("Renaming maroonScore_New Collection to maroonScore")
+    #    self.local_sfdc_database.get_collection("maroonScore_New").rename("maroonScore")
+    #    print ("maroonScore synced")
 
     # def batch(self,iterable, n=1):
     #     l = len(iterable)
@@ -156,11 +166,12 @@ class SFDCMongo(object):
 
     def main(self):
         # self.pushDeleteCall()
-        data = self.getByCollection()
-        for collection, record in data.iteritems():
-            self.saveData(record, collection)
-        self.syncMaroonData()
-        self.syncSFCampaign()
+        self.getByCollection()
+        #data = self.getByCollection()
+        #for collection, record in data.iteritems():
+        #    self.saveData(record, collection)
+        #self.syncMaroonData()
+        #self.syncSFCampaign()
         print ("Done ::: Check Database Cron")
 
 

@@ -392,6 +392,13 @@ io.sockets.on("connection", function(socket) {
          delete competition_view_dashboard_data.sId
          io_redis.to(socket_id).emit("competition_view_dashboard_tweets_data_to_ui", competition_view_dashboard_data);
      });
+
+     socket.on('competition_view_dashboard_blogs', function(competition_view_dashboard_data){
+         var socket_id = competition_view_dashboard_data.sId
+         delete competition_view_dashboard_data.sId
+         io_redis.to(socket_id).emit("competition_view_dashboard_blogs_data_to_ui", competition_view_dashboard_data);
+     });
+
      
      socket.on('competition_view_dashboard_themes', function(competition_view_dashboard_data){
          var socket_id = competition_view_dashboard_data.sId

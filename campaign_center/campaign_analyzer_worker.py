@@ -70,7 +70,8 @@ class CampaignAnalyzer(object):
     def getTactics(self,filter_value,section,db_update,tatic_filter_value):
         data,accountIds,products=[],[],[]
         try:
-            campaign_data = list(self.campaign_builder_obj.campaigns_reached_touched_collection.aggregate([
+            # campaign_data = list(self.campaign_builder_obj.campaigns_reached_touched_collection.aggregate([
+            campaign_data = list(self.campaign_builder_obj.marketing_touch_collection.aggregate([
                 {'$match':{"Campaign Name":{'$in':filter_value},'sfdc_id':{'$exists':True,'$ne':None}}},
                 {'$group': {'_id': "$Account Name","campaign": { '$push': "$$ROOT" },"Name": { '$push': "$Account Name" },'reachedCount': {'$sum': {'$cond':[{'$eq':['$Reached/Touched','Reached']},1, 0]}},'totalCount': {'$sum':1}}},
                 {'$addFields':{'average':{'$divide': ['$reachedCount', '$totalCount']},'Name':{ '$arrayElemAt': [ '$Name', 0 ]},'AccountId':{ '$arrayElemAt': [ '$campaign.sfdc_id', 0 ]}}},
@@ -170,7 +171,8 @@ class CampaignAnalyzer(object):
         designation=[]
         accountNames = self.campaign_builder_obj.sfaccounts_collection.distinct('Name',{'Id':{'$exists':True,"$in": accountIds}})
         if accountNames:
-            accountNames = list(self.campaign_builder_obj.campaigns_reached_touched_collection.aggregate([
+            # accountNames = list(self.campaign_builder_obj.campaigns_reached_touched_collection.aggregate([
+            accountNames = list(self.campaign_builder_obj.marketing_touch_collection.aggregate([
                 {'$match':{
                     "Account Name":{'$exists':True,"$in": accountNames},
                     "Reached/Touched" : {'$exists':True,'$eq':"Reached"}}},
@@ -229,7 +231,8 @@ class CampaignAnalyzer(object):
                 if designation:dataToSend['insights'].append(designation)
                     
             if section == 'tactics' :
-                campaign_fillter = self.campaign_builder_obj.campaigns_reached_touched_collection.distinct("Campaign Name",{"Tactic Type":{"$exists":True,'$in':filter_value}})
+                #campaign_fillter = self.campaign_builder_obj.campaigns_reached_touched_collection.distinct("Campaign Name",{"Tactic Type":{"$exists":True,'$in':filter_value}})
+                campaign_fillter = self.campaign_builder_obj.marketing_touch_collection.distinct("Campaign Name",{"Tactic Type":{"$exists":True,'$in':filter_value}})
                 if campaign_fillter:
                     accountIds, final_result, dataToSend['analyzer_search_criteria'], products = self.getTactics(campaign_fillter,section,True,filter_value)
                     if final_result:

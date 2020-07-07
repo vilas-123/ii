@@ -12,9 +12,9 @@ class FieldTracker(object):
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data
         self.sfdc_opp_tracking_data = self.sfdc_database["SFDCTriggerData"]
-        #
-        self.collections = ["SFAccounts","SFDeals", "SFLeads"]
-        #self.collections = ["SFDeals", "SFLeads"]
+
+        self.collections = ["SFAccounts","SFDeals", "SFLeads","SFCampaigns"]
+        #self.collections = ["SFCampaigns"]
 
         self.opportunity_mapping = {
             "opportunity_stage": "StageName",
@@ -174,17 +174,16 @@ class FieldTracker(object):
         print "updating records..."
         # for record in tqdm(records, total = len(records) ):
         #     self.sfdc_database[collection_name].update({ "Id": record["Id"] }, record ,upsert= True)
-        os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c '+ collection_name + "___NEW " + '-d tata_sfdc_data --mode upsert --upsertFields Id --file ' + file_name + ' --jsonArray')
+        os.system('mongoimport --host 127.0.0.1 -u light_admin -p 24#XqzjqGmDgxpz_Qhh1!  --authenticationDatabase admin -c '+ collection_name + ' -d tata_sfdc_data --mode upsert --upsertFields Id --file ' + file_name + ' --jsonArray')
 
 
     def main(self):
         for collection_name in self.collections:
             new_records,file_name = self.getNewDocs(collection_name)
-            if new_records:
-                if collection_name == "SFDeals":
-                    self.deals_tracker(new_records, collection_name)
-                else:
-                    self.updateCollection(collection_name, new_records,file_name)
+            if collection_name == "SFDeals" and new_records:
+                self.deals_tracker(new_records, collection_name)
+            elif collection_name != "SFDeals":
+                self.updateCollection(collection_name, new_records,file_name)
         print "Done"
 
 

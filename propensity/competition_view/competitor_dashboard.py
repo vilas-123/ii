@@ -18,11 +18,13 @@ class CompetitionDatabase(object):
 
     def get_mongo_data_using_filter(self,diary,filters,distinct):
         aggregate = []
-
+        mongo_data = []
+        
         if distinct == "competitor":
             aggregate.append({
                 "$match" : {"source_type": {"$eq": "competitors"}}
             })
+        
         elif distinct == "sources":
             aggregate.append({
                 "$match" : {"source_type": {"$in": ["analyst houses","cxo"]}}
@@ -37,17 +39,23 @@ class CompetitionDatabase(object):
             aggregate.append(
                 {"$unwind": "$region"}
             )
+        
         elif distinct == "trend":
             aggregate.append(
                 {"$unwind": "$trend"}
             )
+        
+        elif distinct == "type":
+            aggregate.append(
+                {"$unwind": "$type"}
+            ) 
 
-        if not distinct and filters.get("date_range",[]):
-            date_range = filters["date_range"]
-            start_yr,start_month,start_day = map(int,date_range[0].split("-"))
-            end_yr,end_month,end_day = map(int,date_range[1].split("-"))
-            date_filter = {"$match":{"tweet_date":{"$gte" : datetime(start_yr,start_month,start_day),"$lte": datetime(end_yr,end_month,end_day)}}}
-            aggregate.append(date_filter)
+        #if not distinct and filters.get("date_range",[]):
+        #    date_range = filters["date_range"]
+        #    start_yr,start_month,start_day = map(int,date_range[0].split("-"))
+        #    end_yr,end_month,end_day = map(int,date_range[1].split("-"))
+        #    date_filter = {"$match":{"tweet_date":{"$gte" : datetime(start_yr,start_month,start_day),"$lte": datetime(end_yr,end_month,end_day)}}}
+        #    aggregate.append(date_filter)
 
         if filters.get("competitor",[]) and filters.get("sources",[]):
             aggregate.extend([
@@ -79,6 +87,19 @@ class CompetitionDatabase(object):
                 {"$unwind": "$trend"},
                 {"$match" : {"trend": {"$in": filters["trend"]}}},
             ])
+            
+        if filters.get("type",[]):
+            aggregate.extend([
+                {"$unwind": "$type"},
+                {"$match" : {"type": {"$in": filters["type"]}}},
+            ])
+
+        if not distinct and filters.get("date_range",[]):
+            date_range = filters["date_range"]
+            start_yr,start_month,start_day = map(int,date_range[0].split("-"))
+            end_yr,end_month,end_day = map(int,date_range[1].split("-"))
+            date_filter = {"$match":{"tweet_date":{"$gte" : datetime(start_yr,start_month,start_day),"$lte": datetime(end_yr,end_month,end_day)}}}
+            aggregate.append(date_filter)
 
         if distinct:
             aggregate.extend([
@@ -91,8 +112,9 @@ class CompetitionDatabase(object):
                                 "$source_type" if "sources" == distinct else
                                 "$lob.lob" if "lob" == distinct else
                                 "$region.region" if "region" == distinct else
-                                "$trend"
-                        }
+                                "$trend" if "trend" == distinct else
+				"$type"
+                      }
                     }
                 },
                 {'$project' : {"_id":0,"distinctValues":1}}
@@ -101,7 +123,23 @@ class CompetitionDatabase(object):
             aggregate.append(
                 {'$project' : {"_id":0}}
             )
-        mongo_data = list(self.sfdc_db["competition_tweets_processed"].aggregate(aggregate))
+        
+
+        mongo_data_1 = list(self.sfdc_db["competition_tweets_processed"].aggregate(aggregate))
+        
+        if not distinct and filters.get("date_range",[]): #very import for blog data
+            aggregate.pop(-2)
+
+        mongo_data_2 = list(self.sfdc_db["competition_blogs_processed"].aggregate(aggregate))
+        #print ("mongo_data_1-------->", len(mongo_data_1))
+        #print ("mongo_data_2 --------->", len(mongo_data_2))
+        if distinct:
+            mongo_1_dis= mongo_data_1[0]['distinctValues'] if len(mongo_data_1) else []
+            mongo_2_dis = mongo_data_2[0]['distinctValues'] if len(mongo_data_2) else []
+            mongo_data = [{"distinctValues":list(set(mongo_1_dis + mongo_2_dis))}]
+        else:
+            if mongo_data_1: mongo_data.extend(mongo_data_1)
+            if mongo_data_2: mongo_data.extend(mongo_data_2)
         return mongo_data
 
 
@@ -114,32 +152,44 @@ class CompetitionDatabase(object):
                     "lob" : diary["filters"]["lob"],
                     "trend" : diary["filters"]["trend"],
                     "region" : diary["filters"]["region"],
-                    "sources" : diary["filters"]["sources"]
+                    "sources" : diary["filters"]["sources"],
+                    "type" : diary["filters"]["type"]
                     },"competitor")
                 lob_filters = self.get_mongo_data_using_filter(diary,{
                     "competitor" : diary["filters"]["competitor"],
                     "trend" : diary["filters"]["trend"],
                     "region" : diary["filters"]["region"],
-                    "sources" : diary["filters"]["sources"]
+                    "sources" : diary["filters"]["sources"],
+                    "type" : diary["filters"]["type"]
                     },"lob")
                 source_filters = self.get_mongo_data_using_filter(diary,{
                     "competitor" : diary["filters"]["competitor"],
                     "trend" : diary["filters"]["trend"],
                     "lob" : diary["filters"]["lob"],
                     "region" : diary["filters"]["region"],
+                    "type" : diary["filters"]["type"]
                     },"sources")
                 region_filters = self.get_mongo_data_using_filter(diary,{
                     "competitor" : diary["filters"]["competitor"],
                     "trend" : diary["filters"]["trend"],
                     "lob" : diary["filters"]["lob"],
-                    "sources" : diary["filters"]["sources"]
+                    "sources" : diary["filters"]["sources"],
+                    "type" : diary["filters"]["type"]
                     },"region")
                 trend_filters = self.get_mongo_data_using_filter(diary,{
                     "competitor" : diary["filters"]["competitor"],
                     "lob" : diary["filters"]["lob"],
                     "sources" : diary["filters"]["sources"],
-                    "region" : diary["filters"]["region"]
+                    "region" : diary["filters"]["region"],
+                    "type" : diary["filters"]["type"]
                     },"trend")
+
+                type_filters = self.get_mongo_data_using_filter(diary,{
+                    "competitor" : diary["filters"]["competitor"],
+                    "lob" : diary["filters"]["lob"],
+                    "sources" : diary["filters"]["sources"],
+                    "region" : diary["filters"]["region"]
+                    },"type")
 
                 if comp_filters:
                     filters_dict["competitor"] = [c_filter for c_filter in comp_filters[0]["distinctValues"] if c_filter not in diary["filters"]["competitor"]]
@@ -157,6 +207,9 @@ class CompetitionDatabase(object):
                 if trend_filters:
                     filters_dict["trend"] = [t_filter for t_filter in trend_filters[0]["distinctValues"] if t_filter not in diary["filters"]["trend"]]
                     multiselect_filters["trend"] = True
+                if type_filters:
+                    filters_dict["type"] = [t_filter for t_filter in type_filters[0]["distinctValues"] if t_filter not in diary["filters"]["type"]]
+                    multiselect_filters["type"] = True
             else:
                 print("First Call")
                 filters_dict["competitor"] = list(self.sfdc_db["competition_tweets_processed"].distinct("screen_name",{"source_type":"competitors"}))
@@ -268,7 +321,7 @@ class CompetitionDataProcessing(object):
 
     def format_tweet_date(self, each_data):
         date_time_str = ""
-        t_stamp = each_data["tweet_timestamp"]
+        t_stamp = each_data["tweet_timestamp"] if each_data['type'] == 'tweet' else each_data["tweet_timestamp"]/1000
         time_ = datetime.utcfromtimestamp(t_stamp).strftime("%I:%M %p")
         date_ =  datetime.utcfromtimestamp(t_stamp).strftime('%d %B %Y')
         date_str = time_ + " - " + date_
@@ -323,7 +376,6 @@ class CompetitionDataProcessing(object):
                             #    return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"][each_tweet["name"]]["count"] += 1
                             #    return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["size"] = 12
                     for each_lob in each_tweet["lob"]:
-                        # import pdb; pdb.set_trace()
                         if each_lob["lob"].title() not in return_themes_data[graph_index]["lob"]:
                             return_themes_data[graph_index]["lob"][each_lob["lob"].title()] = 0
                         return_themes_data[graph_index]["lob"][each_lob["lob"].title()] += 1
@@ -344,7 +396,7 @@ class CompetitionDataProcessing(object):
             diary["themes_data_ui"]["expand"] = True
         if instant["module_request"] == "all":
             diary["themes_data_ui"]["expand"] = False
-        # print (json.dumps(diary["themes_data_ui"],indent =4))
+        #print (json.dumps(diary["themes_data_ui"],indent =4))
 
     def create_themes_data_helper(self,each_tweet,sub_themes,graph_index,return_themes_data):
         for each_sub_theme in sub_themes:
@@ -356,7 +408,7 @@ class CompetitionDataProcessing(object):
                 }
             if each_tweet["name"] not in return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"]:
                 return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"][each_tweet["name"]] = {
-                        "name" : each_tweet["name"].title(),
+                                  "name" : each_tweet["name"].title(),
                         "count" : 0,
                         "source_type" : each_tweet["source_type"]
                     }
@@ -364,23 +416,26 @@ class CompetitionDataProcessing(object):
             return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["tooltip"][each_tweet["name"]]["count"] += 1
             return_themes_data[graph_index]["wordcloud_data"][each_sub_theme]["size"] = 12
 
-    def create_tweets_data(self,diary, instant):
+    def create_tweets_data(self,diary, instant, flag=''):
         final_data = []
         tweets_text = []
+        #print (flag)
+        #import pdb;pdb.set_trace()
         if diary["mongo_data"]:
             try:
                 for each_data in tqdm(diary["mongo_data"]):
-                    temp_data = OrderedDict()
-                    temp_data["verified"] = each_data["verified"]
-                    temp_data["name"] = each_data["name"]
-                    temp_data["screen_name"] = each_data["screen_name"]
-                    temp_data["tweet_text"] = each_data["tweet_text"]
-                    temp_data["tags"] = list(set(each_data["tags"]))
-                    temp_data["profile_image_url"] = each_data["profile_image_url"]
-                    temp_data["tweet_date"] = self.format_tweet_date(each_data)
-                    temp_data["timestamp"] = each_data["tweet_timestamp"]
-                    final_data.append(temp_data)
-                    tweets_text.append(each_data["tweet_text"])
+                    if flag == each_data['type']:
+                        temp_data = OrderedDict()
+                        temp_data["verified"] = each_data["verified"]
+                        temp_data["name"] = each_data["name"]
+                        temp_data["screen_name"] = each_data["screen_name"]
+                        temp_data["tweet_text"] = each_data["tweet_text"]
+                        temp_data["tags"] = list(set(each_data["tags"]))
+                        temp_data["profile_image_url"] = each_data["profile_image_url"]
+                        temp_data["tweet_date"] = self.format_tweet_date(each_data)
+                        temp_data["timestamp"] = each_data["tweet_timestamp"]
+                        final_data.append(temp_data)
+                        tweets_text.append(each_data["tweet_text"])
                 final_data = sorted(final_data,key=lambda x:x["timestamp"],reverse=True)
             except Exception:
                 print ("Error in preparing Tweets Data\n",traceback.format_exc())
@@ -428,6 +483,7 @@ class CompetitionDataProcessing(object):
         twitter_analysis = {}
         try:
             for each_tweet in diary["mongo_data"]:
+                if each_tweet['type'] == 'blog' : continue
                 # tw_name = "@" + tw_obj["screen_name"]
                 # if not tw_obj["tweet_text"].startswith("RT ") and tw_obj["retweet_count"]:
                 #     retweeted_data.setdefault(tw_name,0)
@@ -444,8 +500,15 @@ class CompetitionDataProcessing(object):
                 if each_tweet.get("mentions_data",[]):
                     for each_mention in each_tweet["mentions_data"]:
                         mentions.append(each_mention["screen_name"])
+
                 if each_tweet["tweet_date"]:
-                    each_tweet_date = datetime.strftime(each_tweet["tweet_date"],"%d-%b-%Y")
+                    if each_tweet['type'] == 'tweet':
+                         each_tweet_date = datetime.strftime(each_tweet["tweet_date"],"%d-%b-%Y")
+                    else:
+                         each_tweet_date = datetime.strptime(each_tweet['tweet_date'], '%Y-%m-%d').strftime('%d-%b-%Y')
+                         #each_tweet_date = datetime.fromtimestamp(each_tweet.get('tweet_timestamp',0)/1000).strftime("%d-%b-%Y")
+                         #print (each_tweet_date, each_tweet['tweet_date'])
+                   # print (each_tweet)
                     for each_tweet_lob in each_tweet["lob"]:
                         twitter_analysis.setdefault(each_tweet_lob["lob"], {})
                         twitter_analysis[each_tweet_lob["lob"]].setdefault(each_tweet_date,0)
@@ -478,6 +541,7 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
         self.gm_worker.register_task("competition_view_dashboard", self.interface)
         self.request_type_mapping = {
             "tweets" : self.tweetsDataInterface,
+            "blogs": self.blogsDataInterface,
             "themes" : self.themesDataInterface,
             "twitter_analysis" : self.twitterAnalysisDataInterface,
             "wordcloud" : self.wordCloudInterface
@@ -496,7 +560,11 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
         try:
             data_to_ui["competition_view_data"]["filters"],data_to_ui["competition_view_data"]["multiselect_filters"] = self.get_filters(diary)
             data_to_ui["competition_view_data"]["date_range"],data_to_ui["competition_view_data"]["selected_date"] = self.get_complete_date_range(instant) ,diary["selected_date"]
-            if instant["module_request"] == "tweets":
+            if instant["module_request"] == "blogs":
+                data_to_ui["competition_view_data"]["blogs"] = diary["blogs_data_ui"]
+                socketIO.emit("competition_view_dashboard_blogs", data_to_ui)
+                print ("BLOGS DATA EMITTED")
+            elif instant["module_request"] == "tweets":
                 data_to_ui["competition_view_data"]["tweets"] = diary["tweets_data_ui"]
                 socketIO.emit("competition_view_dashboard_tweets", data_to_ui)
                 print ("TWEETS DATA EMITTED")
@@ -514,6 +582,7 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
             #     print ("WORDCLOUD DATA EMITTED")
             else:
                 data_to_ui["competition_view_data"]["tweets"] = diary["tweets_data_ui"]
+                data_to_ui["competition_view_data"]["blogs"] = diary["blogs_data_ui"]
                 data_to_ui["competition_view_data"]["themes"] = diary["themes_data_ui"]
                 data_to_ui["competition_view_data"]["wordcloud"] = diary["wordcloud_data_ui"]
                 data_to_ui["competition_view_data"]["twitter_analysis"] = diary["twitter_analysis_data_ui"]
@@ -521,15 +590,13 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
                 #print(json.dumps(list(data_to_ui["competition_view_data"].keys()),indent=4))
                 # print(json.dumps(data_to_ui["competition_view_data"]["date_range"],indent=4))
                 # print(json.dumps(data_to_ui["competition_view_data"]["selected_date"],indent=4))
-
-                data_to_ui["competition_view_data"]["selected_date"]
                 print ("ALL EMITTED TO UI")
         except Exception:
             print ("Error in Emitting Data\n",traceback.format_exc())
 
     def tweetsDataInterface(self, diary, instant):
-
-        tweets_data,tweets_text = self.create_tweets_data(diary,instant)
+        #import pdb;pdb.set_trace()
+        tweets_data,tweets_text = self.create_tweets_data(diary,instant, flag= 'tweet')
         diary["tweets_data_ui"] = {
             "data" : [],
             "count" : len(tweets_data)
@@ -540,6 +607,22 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
             diary["tweets_data_ui"]["data"] = tweet_chunks[instant["offset"]]
 
         # print(json.dumps(diary["tweets_data_ui"],indent=4))
+
+    def blogsDataInterface(self, diary, instant):
+
+        tweets_data,tweets_text = self.create_tweets_data(diary,instant, flag='blog')
+        diary["blogs_data_ui"] = {
+            "data" : [],
+            "count" : len(tweets_data)
+        }
+        print ("count:",len(tweets_data))
+        tweet_chunks = list(self.divide_chunks(tweets_data,10))
+        if len(tweet_chunks) > instant.get("offset_blog",0):
+            diary["blogs_data_ui"]["data"] = tweet_chunks[instant.get("offset_blog",0)]
+
+        # print(json.dumps(diary["blogs_data_ui"],indent=4))
+
+
 
     def themesDataInterface(self,diary, instant):
         if instant.get("themes_sub_filter"):
@@ -578,8 +661,9 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
                 "sources" : instant["filters"].get("sources",[]),
                 "region" : instant["filters"].get("region",[]),
                 "trend" : instant["filters"].get("trend",[]),
-                "date_range" : diary["date_range"]
-            }
+                "date_range" : diary["date_range"],
+                "type": instant['filters'].get('type', [])
+                }
             mongo_data = self.getMongoData(diary, instant)
             for each_mongo_data in mongo_data:
                 if diary["filters"]["competitor"] and diary["filters"]["sources"]:
@@ -673,7 +757,19 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
 
 if __name__ == '__main__':
     CompetitionViewDashboard().gm_worker.work()
-    # CompetitionViewDashboard().main({
+    #CompetitionViewDashboard().main({
+   #"get_tweets_data": False,
+   #"email": "mitali.juneja1@tatacommunications.com",
+   #"userId": 360,
+   #"offset": 0,
+   #"themes_sub_filter": {},
+   #"module_request": "all",
+   #"filters": {},
+   #"username": "MITALI JUNEJA <contractor>",
+   #"socket_id": "JCTwIvz8Zf6YQkUIAAAD"
+#})
+                           
+    #CompetitionViewDashboard().main({
     #     "username" : "vishwvir",
     #     "userId" : "1345432",
     #     "socket_id" : "123454321",
@@ -681,6 +777,7 @@ if __name__ == '__main__':
     #     "module_request" : "all",
     #     "filters":{},
     #     "offset" : 0,
+    #     "offset_blog" : 0,
     #     "themes_sub_filter" : {}
     # })
-    CompetitionViewDashboard().get_corona_stats()
+    #CompetitionViewDashboard().get_corona_stats()

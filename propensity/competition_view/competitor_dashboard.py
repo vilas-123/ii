@@ -124,7 +124,6 @@ class CompetitionDatabase(object):
                 {'$project' : {"_id":0}}
             )
         
-
         mongo_data_1 = list(self.sfdc_db["competition_tweets_processed"].aggregate(aggregate))
         
         if not distinct and filters.get("date_range",[]): #very import for blog data
@@ -419,8 +418,6 @@ class CompetitionDataProcessing(object):
     def create_tweets_data(self,diary, instant, flag=''):
         final_data = []
         tweets_text = []
-        #print (flag)
-        #import pdb;pdb.set_trace()
         if diary["mongo_data"]:
             try:
                 for each_data in tqdm(diary["mongo_data"]):
@@ -595,7 +592,6 @@ class CompetitionViewDashboard(CompetitionDatabase,CompetitionDataProcessing):
             print ("Error in Emitting Data\n",traceback.format_exc())
 
     def tweetsDataInterface(self, diary, instant):
-        #import pdb;pdb.set_trace()
         tweets_data,tweets_text = self.create_tweets_data(diary,instant, flag= 'tweet')
         diary["tweets_data_ui"] = {
             "data" : [],

@@ -16,7 +16,7 @@ import multiprocessing
 from numpy import array_split,percentile
 from nltk.stem import WordNetLemmatizer
 from people.wordcloud_tata import WordCloud, STOPWORDS
-from propensity.competition_view.competition_classifier import CompetitionClassifier
+#from propensity.competition_view.competition_classifier import CompetitionClassifier
 from propensity.competition_view.twitter_cron import TwitterCron
 
 class PrepareCompetitionData():
@@ -35,7 +35,7 @@ class PrepareCompetitionData():
         self.nlp_model = spacy.load("en_md")
         self.stop_words = list(set(STOPWORDS))
         self.stop_words.extend(["think","thank","youre","will","thanks","help"])
-        self.classifier_obj = CompetitionClassifier()
+        #self.classifier_obj = CompetitionClassifier()
         self.twitter_cron =  TwitterCron()
 
     def getMongoConnection(self):
@@ -247,9 +247,9 @@ class PrepareCompetitionData():
                 mentions_data.append(temp_data)
         return mentions_data
 
-    def get_source_handle_type(self, competition_tweets_data):
+    def get_source_handle_type(self, competition_tweets_data, blog_handler_name = ""):
         source_type = ""
-        handle_name = competition_tweets_data["screen_name"]
+        handle_name = competition_tweets_data["screen_name"] if not blog_handler_name else blog_handler_name
         for handle_type,handle_values in self.twitter_handles.items():
             if handle_name in handle_values:
                 source_type = " ".join(handle_type.split("_"))
@@ -331,7 +331,7 @@ class PrepareCompetitionData():
                 if each_domain in link:
                     domain_name = each_domain
                     competition_name = each_d['name']
-                    handler = each_d['tw_hndle'][0]
+                    handler = each_d['tw_hndle'][0].replace("@","")
                     break
             if domain_name and competition_name and handler:
                 break
@@ -354,20 +354,17 @@ class PrepareCompetitionData():
 
     #def prepare_blogs_data(self, date_range, weekly_range, all_blogs_data, final_blog_data = []): #uncomment for testing
     def prepare_blogs_data(self, p_id, date_range, weekly_range, all_blogs_data, final_blog_data):
-        #final_blog_data = []
         #print "Preparing blogs Data\n"
-        #import pdb;pdb.set_trace()
         client = self.getMongoConnection()
         for tweet_data in tqdm(all_blogs_data):
             temp_data = OrderedDict()
             competition_name, domain_name, handler = self.getMatchingHandlrFromDomain(tweet_data)
-	    #print list(client['tata_sfdc_data']["competition_blogs"].find({}).limit(5))
-            #competition_blog_data = client['tata_sfdc_data']["competition_blogs"].find_one({"id_str":tweet_data["para_id"]},{"_id":0})
             temp_data["tweet_id"] = tweet_data["para_id"]
             temp_data["tweet_id_str"] = str(tweet_data["para_id"])
             temp_data["verified"] = True
             temp_data["name"] = competition_name if competition_name else domain_name
-            temp_data["screen_name"] = tweet_data.get('link', '')
+            temp_data["screen_name"] = handler if handler else domain_name
+            temp_data["source_link"] = tweet_data['link']
             temp_data["tweet_text"] = tweet_data["para_text"]
             tweet_data['tweet_text'] = tweet_data['para_text']
             temp_data["objective"] = self.get_objective(tweet_data)
@@ -376,12 +373,11 @@ class PrepareCompetitionData():
             temp_data["tags"] = list(set(self.get_tweet_tags(temp_data)))
             temp_data["tweet_timestamp"],temp_data["tweet_date"] = tweet_data.get('timestamp', 0) , datetime.fromtimestamp(tweet_data.get('timestamp',0)/1000).strftime("%Y-%m-%d") 
             temp_data["profile_image_url"] = self.getBlogProfileImage(competition_name, domain_name, handler,client)
-            #print temp_data["profile_image_url"]
             temp_data["likes"] = 0
             temp_data["retweet_count"] = 0
             temp_data["mentions_count"] = 0
             temp_data["mentions_data"] = 0
-            temp_data["source_type"] = ""
+            temp_data["source_type"] = self.get_source_handle_type(temp_data,blog_handler_name=handler) if handler else ""
             temp_data["type"] = "blog"
             temp_data["region"] = self.get_region_from_text(tweet_data,client)
             temp_data["trend"] = self.get_trend(tweet_data)
@@ -406,14 +402,14 @@ class PrepareCompetitionData():
         if week_range[-1] != date_range[1]: week_range[-1] = date_range[1]
         return week_range
 
-    def classify_db_tweets(self):
-        competition_tweets_data = list(self.sfdc_db["competition_tweets"].find({},{"_id":0}))
-        #print "Getting Tweets Data.....",len(competition_tweets_data)
-        for each_tweet_data in tqdm(competition_tweets_data):
-            id_str = each_tweet_data["id_str"]
-            classification_data = self.sfdc_db["competition_tweets_classification"].find_one({"tweet_id_str":id_str},{"_id":0})
-            if not classification_data:
-                self.classifier_obj.classify_text(each_tweet_data,{"section":"twitter"})
+    #def classify_db_tweets(self):
+    #    competition_tweets_data = list(self.sfdc_db["competition_tweets"].find({},{"_id":0}))
+    #    #print "Getting Tweets Data.....",len(competition_tweets_data)
+    #    for each_tweet_data in tqdm(competition_tweets_data):
+    #        id_str = each_tweet_data["id_str"]
+    #        classification_data = self.sfdc_db["competition_tweets_classification"].find_one({"tweet_id_str":id_str},{"_id":0})
+    #        if not classification_data:
+    #            self.classifier_obj.classify_text(each_tweet_data,{"section":"twitter"})
 
     def get_all_tweets_data(self,p_id,competition_tweets_data,all_tweets_data):
         #print "get_all_tweets_data"
@@ -473,17 +469,14 @@ class PrepareCompetitionData():
         print "Getting Tweets Data for .. ", len(competition_tweets_data), " Tweets"
         all_tweets_data = self.multiprocessing_interface(competition_tweets_data, {},{},{'get_all_tweets_data': True})
         print "Tweets Data Found --> {}".format(len(all_tweets_data))
-        #final_tweets_data = self.prepare_data(all_tweets_data, date_range, weekly_range)
         final_tweets_data = self.multiprocessing_interface(all_tweets_data, date_range, weekly_range)
         print "Inserting Tweets --> {}".format(len(final_tweets_data))
         self.storeData(final_tweets_data)
 
         competition_blogs_data = list(self.sfdc_db["competition_blogs"].find({}, {'_id':0}))
         print "Getting blogs Data for .. ", len(competition_blogs_data), " blogs"
-        #all_blogs_data = self.get_all_blogs_data(competition_blogs_data)
         all_blogs_data = self.multiprocessing_interface(competition_blogs_data, {},{},{'get_all_blogs_data': True})
 	print "Blogs Data Found --> {}".format(len(all_blogs_data))
-        #final_blogs_data = self.prepare_blogs_data(date_range, weekly_range, all_blogs_data)
 	final_blogs_data = self.multiprocessing_interface(all_blogs_data, date_range, weekly_range, {'prepare_data_blog': True})
         self.storeBlogData(final_blogs_data)
         print "Inserting Blogs --> {}".format(len(final_blogs_data))

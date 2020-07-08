@@ -126,13 +126,13 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     cutoutPercentage:70 */
     responsive: true,
     maintainAspectRatio: false,
-    cutoutPercentage	:70 ,
+    cutoutPercentage	:70,
     legend: { display: false   },
     layout: {
       padding: {
           left: 0,
           right: 0,
-          top: 50,
+          top: 60,
           bottom: 40
       }
     },

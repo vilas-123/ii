@@ -959,7 +959,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         this.propensityRelationshipSummeryGraphInit(this.propensityRelationshipSummery);        
         setTimeout(() => {
           propensityRelationshipSummeryChartEle.style.display = 'none';
-        }, 20000);
+        }, 22000);
       }
     },(err)=>{
       console.log("ERROR : Propensity relationship Summery Graph : ", err);
@@ -1619,6 +1619,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         }
       });
       this.propensityRelationshipSummeryGraphChart.render();      
+      
     }
 
     /* LOB Penetration Chart */
@@ -1696,8 +1697,11 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
             }
           });
           this.lobPenetrationChart.render();
+          this.common.updateRelationSummary(true);
         }
       }
+    }else{
+      this.common.updateRelationSummary(true);
     }
     /* Opportunity Owner penetration chart */
     if(!this.common.isEmpty(relationshipSummeryData.graph_data.opportunity_owner_region_counts)){

@@ -1925,7 +1925,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
               console.log('Saved! File Name: '+fileName);
               _this.commonLoader = false;
               _this.common.propGridMsg = orignalMsg;
-              _this.toastr.success('', 'PPT generated successfully!');
+              _this.toastr.success('', 'ADP report generated successfully!');
             })
             .catch((err:any) =>  {
               console.log("ERROR : ",err);

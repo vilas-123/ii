@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { map,} from 'rxjs/operators';
-import { Observable ,BehaviorSubject} from 'rxjs';
+import { Observable ,BehaviorSubject, Subject} from 'rxjs';
 import { Subscription } from 'rxjs';
 import * as introJs from 'intro.js/intro.js';
 import { element } from 'protractor';
@@ -50,7 +50,7 @@ export class CommonServiceService {
   pdfSwotData: any;
   reportForWidgets = <any>[];
   marketingEmailIds:any = [];
-
+  
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";
@@ -126,6 +126,12 @@ export class CommonServiceService {
   currentReportBtnType = this.showReportBtn.asObservable();
   checkBoxType(showReportBtn: boolean) {
     this.showReportBtn.next(showReportBtn)
+  }
+
+  isRelationsummaryRender = new BehaviorSubject(false);
+  currentRelationSummary = this.isRelationsummaryRender.asObservable();
+  updateRelationSummary(value){
+    this.isRelationsummaryRender.next(true);
   }
 
   setLocalData(data, index){

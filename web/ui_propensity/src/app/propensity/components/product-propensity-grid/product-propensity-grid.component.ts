@@ -1864,10 +1864,9 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   }
   adpReportName = "ADP REPORT";
   adpAccountName = '';
-  showGenerateAdpReport: boolean = true;
   pptGeneration(event){ 
-    var _this = this;
-    _this.commonLoader = true;
+    var __this = this;
+    __this.commonLoader = true;
     var orignalMsg = this.common.propGridMsg;
     this.common.propGridMsg = "Generating ADP Report...This may take a minute...!";
     var accountId = this.accId;
@@ -1923,29 +1922,29 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
           pptx.writeFile(newFileName)
             .then(function(fileName){ 
               console.log('Saved! File Name: '+fileName);
-              _this.commonLoader = false;
-              _this.common.propGridMsg = orignalMsg;
-              _this.toastr.success('', 'ADP report generated successfully!');
+              __this.commonLoader = false;
+              __this.common.propGridMsg = orignalMsg;
+              __this.toastr.success('', 'ADP report generated successfully!');
             })
             .catch((err:any) =>  {
               console.log("ERROR : ",err);
-              _this.commonLoader = false;
-              _this.common.propGridMsg = orignalMsg;
+              __this.commonLoader = false;
+              __this.common.propGridMsg = orignalMsg;
               //alert('Something went wrong...Please try again later!');
-              _this.toastr.error('', 'Something went wrong...Please try again later !');
+              __this.toastr.error('', 'Something went wrong...Please try again later !');
             });      
         } else {
           //alert('Something went wrong...Please try again later!');
-          _this.commonLoader = false;
-          _this.common.propGridMsg = orignalMsg;
-          _this.toastr.error('', 'Something went wrong...Please try again later !');
+          __this.commonLoader = false;
+          __this.common.propGridMsg = orignalMsg;
+          __this.toastr.error('', 'Something went wrong...Please try again later !');
         }
     },(error: any) => {
       console.log('API ERROR : ',error);
-      _this.commonLoader = false;
-      _this.common.propGridMsg = orignalMsg;
+      __this.commonLoader = false;
+      __this.common.propGridMsg = orignalMsg;
       //alert('Something went wrong...Please try again later!');
-      _this.toastr.error('', 'Something went wrong...Please try again later !');
+      __this.toastr.error('', 'Something went wrong...Please try again later !');
       return false;
     });
     

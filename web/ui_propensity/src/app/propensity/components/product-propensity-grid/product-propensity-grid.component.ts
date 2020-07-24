@@ -3552,10 +3552,10 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                   fy21ColData.push({ text: eleData, options:{ color: "000000", fontSize: 12, fontFace:setFontStyle, bullet:true, breakLine:true }});
                 }
                 if(key == fyr2){
-                  fy21ColData.push({ text: eleData, options:{ color: "000000", fontSize: 12, fontFace:setFontStyle, bullet:true, breakLine:true }});
+                  fy22ColData.push({ text: eleData, options:{ color: "000000", fontSize: 12, fontFace:setFontStyle, bullet:true, breakLine:true }});
                 }
                 if(key == fyr3){
-                  fy21ColData.push({ text: eleData, options:{ color: "000000", fontSize: 12, fontFace:setFontStyle, bullet:true, breakLine:true }});
+                  fy23ColData.push({ text: eleData, options:{ color: "000000", fontSize: 12, fontFace:setFontStyle, bullet:true, breakLine:true }});
                 }
               });
             }

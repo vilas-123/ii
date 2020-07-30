@@ -79,6 +79,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     ceil: 10,
   }
   isScroll:boolean =  true;
+  isBlogScroll: boolean = true;
   stopScroll: boolean;
   stopBlogScroll: boolean;
   
@@ -126,13 +127,13 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     cutoutPercentage:70 */
     responsive: true,
     maintainAspectRatio: false,
-    cutoutPercentage	:70 ,
+    cutoutPercentage	:70,
     legend: { display: false   },
     layout: {
       padding: {
           left: 0,
           right: 0,
-          top: 50,
+          top: 60,
           bottom: 40
       }
     },
@@ -542,6 +543,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   //clear all elements
   emptyData(){
     this.recent_tweets = [];
+    this.recent_blogs = [];
     this.themesData = [];
     this.wordCloudImg = [];
     this.analysisChartLabels = [];
@@ -1141,13 +1143,13 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     if (!this.stopBlogScroll){
       event.preventDefault();
       if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
-        this.showBlogsLoader = true;
-        if(((this.totalCount - (this.offset_blog * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount && this.isScroll){
+        if(((this.totalCount - (this.offset_blog * this.recordLimit)) > 1) && this.recent_blogs.length < this.totalCount && this.isBlogScroll){
+          this.showBlogsLoader = true;
           this.offset_blog++;
           this.getBlogData();
         }
       }  else {
-        this.isScroll = true;
+        this.isBlogScroll = true;
       }
     }
   }
@@ -1159,6 +1161,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     this.offset = 0;
     this.offset_blog = 0;
     this.isScroll = false;
+    this.isBlogScroll = false;
     let newSelectedFilters = Object.assign({}, this.selectedFilters)
     this.selectedFilters = {};
     this.setFilterValues();
@@ -1202,6 +1205,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     this.offset = 0;
     this.offset_blog = 0;
     this.isScroll = false;
+    this.isBlogScroll = false;
     this.showClearFilter = false;
     this.showLoader = true;
     this.showWordcloudChart = false;
@@ -1214,6 +1218,10 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   }
 
   applyDateRangeFilter(){
+    this.offset = 0;
+    this.offset_blog = 0;
+    this.isScroll = false;
+    this.isBlogScroll = false;
     var minDate = this.quarterRange[this.minValue];
     var maxDate = this.quarterRange[this.maxValue];
     this.selectedFilters['date_range'] = [minDate,maxDate];

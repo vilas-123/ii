@@ -153,6 +153,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   propensityRelationshipSummeryChartBase64: any;
   showCompetitionAnalysisDataPopup:IPopup;
   showcompetitionAnalysisTemplate = false;
+  showGenerateReportLink: boolean = false;
+  relationRenderSub: any;
 
   constructor(
     private  router: Router,
@@ -185,6 +187,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
       if (this.opPrSubscription) {
           this.opPrSubscription.unsubscribe();
       }
+      if (this.relationRenderSub){
+        this.relationRenderSub.unsubscribe();
+      }
       this.propensityGraphData = [];
     }
 
@@ -214,6 +219,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.opService.getPropensityGraphData().subscribe((msg: any)  => {
       this.propensityGraphData = msg;
     });
+    this.relationRenderSub = this.common.currentRelationSummary.subscribe(value=>{
+      if (value){
+        this.showGenerateReportLink = value;
+        this.common.isRelationsummaryRender.next(false);
+      }
+    })
     this.accessEmailArray = this.common.getMarketingEmailIds();  
     
     console.log('hederflag',this.hideVal)
@@ -462,10 +473,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
           this.addMarketingActivitesAndEngagementTable(pdf);
 
           if(!this.common.isEmpty(this.propensityRelationshipSummeryChartBase64)){
-            pdf.addPage();
-            pdf.setFontSize(20);
-            pdf.text('Relationship Summary', 15, 25);
-            pdf.addImage(this.propensityRelationshipSummeryChartBase64, 'PNG', 10, 30, 200, 160);
+            if (this.propensityRelationshipSummeryChartBase64.length > 7){
+              pdf.addPage();
+              pdf.setFontSize(20);
+              pdf.text('Relationship Summary', 15, 25);
+              pdf.addImage(this.propensityRelationshipSummeryChartBase64, 'PNG', 10, 30, 200, 160);
+            }
           }
         }
         

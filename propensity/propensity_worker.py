@@ -9,6 +9,7 @@ from socketIO_client import SocketIO
 from gearman import GearmanWorker, GearmanClient
 from common.mongo_get_store import MongoGetStore
 from opportunity.geography_insights import GeoInsights
+from common.network_IO_requests import Helper as IO_requests
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Propensity(object):
@@ -16,6 +17,7 @@ class Propensity(object):
     def __init__(self):
         self.mongo_obj = MongoGetStore()
         self.geo_insights_obj = GeoInsights()
+        self.io_requests = IO_requests()
         self.sfdeals_collection = self.mongo_obj.sfdc_db["SFDeals"]
         self.sfaccounts_collection = self.mongo_obj.sfdc_db["SFAccounts"]
         self.user_inputs_propensity = self.mongo_obj.sfdc_db["propensity_user_inputs"]
@@ -38,6 +40,7 @@ class Propensity(object):
                 if account_id in followed_accounts: propensity_data["following"] = True
                 
                 propensity_data["account_id"] = account_id
+                propensity_data["show_adp_button"] = self.check_adp_condition(account_id)
                 propensity_data["products_sold_data"] = self.geo_insights_obj.get_products_data(account_id, propensity_page=True)
 
                 # added this section to mask MRC entries from relationship_analysis widget
@@ -66,6 +69,18 @@ class Propensity(object):
             socketIO.emit("page_not_found",{"sId":json_data["uId"]})
         print "------"*15
         return json.dumps({})
+
+    def check_adp_condition(self, account_id):
+        flag = False
+        try:
+            research_api_url = "https://tataresearchstag.lightinfosys.com/asmi/show_adp_button"
+            params = {"account_id": account_id}
+            response = json.loads(self.io_requests.requestHandlerGET("tata_reserach", research_api_url, params=params)[-1])
+            if response and response["status"] == 200 and response["data"]:
+                flag= True
+        except Exception as e:
+            print "Error in check_adp_condition:\n", traceback.format_exc(), e
+        return flag
 
     def get_products_lob(self, account_id):
         lob_list = []

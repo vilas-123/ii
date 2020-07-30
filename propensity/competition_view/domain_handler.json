@@ -1,7 +1,8 @@
 [
     {
         "domain": [
-            "https://business.verizon.com/"
+            "https://business.verizon.com/",
+	    "https://forums.verizon.com/"
         ], 
         "tw_hndle": [
             "@VerizonBusiness", 

@@ -426,6 +426,7 @@ class CompetitionDataProcessing(object):
                         temp_data["verified"] = each_data["verified"]
                         temp_data["name"] = each_data["name"]
                         temp_data["screen_name"] = each_data["screen_name"]
+                        temp_data["source_link"] = each_data.get("source_link","")
                         temp_data["tweet_text"] = each_data["tweet_text"]
                         temp_data["tags"] = list(set(each_data["tags"]))
                         temp_data["profile_image_url"] = each_data["profile_image_url"]

@@ -1,3 +1,4 @@
+from common.network_IO_requests import Helper as IO_requests
 from pymongo import MongoClient, DESCENDING, ASCENDING
 from pymongo.errors import DuplicateKeyError
 # from sshtunnel import SSHTunnelForwarder
@@ -32,6 +33,7 @@ class MongoGetStore(object):
                 'set_new_crawl_news' : self.newsletterNewNews
         }
         self.current_milli_time = lambda: int(round(time.time() * 1000))
+        self.io_requests = IO_requests()
 
     def getCountryCityRegion(self,search_key,country_code=''):
         if country_code : search_key=search_key+'.'+country_code
@@ -1402,16 +1404,37 @@ class MongoGetStore(object):
                     valid_ids.append(company["Id"])
                 else:
                     invalid_companies.append(company)
+            
+
             if not valid_ids and invalid_companies:
                 invalid_companies = sorted(invalid_companies, key=lambda x:(x["Count_Opportunity__c"],x["Total_TCV_Closed__c"]), reverse=True)
                 valid_ids.append(invalid_companies[0]["Id"])
                 invalid_companies = invalid_companies[1:]
                 print "\tadded out of rule company"
+            
+            if invalid_companies:
+                research_account_ids = self.get_research_accounts()
+                for i in deepcopy(invalid_companies):
+                    if i["Id"] in research_account_ids:
+                        valid_ids.append(i["Id"])
+                        invalid_companies.remove(i)
+
             for i in invalid_companies:
-                print "\tRemoved: ", i["Id"], company["Name"]
+                print "\tRemoved: ", i["Id"], i["Name"]
         except Exception as e:
             print "Error in sfdc_rule_validation:\n", traceback.format_exc(), e
         return valid_ids
+
+    def get_research_accounts(self):
+        research_account_ids = []
+        try:
+            api_url = "https://tataresearchstag.lightinfosys.com/asmi/get_research_account_ids"
+            response = json.loads(self.io_requests.requestHandlerGET("tata_reserach", api_url)[-1])
+            if response and response["status"] == 200:
+                research_account_ids = response["data"]
+        except Exception as e:
+            print "Error in get_research_accounts:\n", traceback.format_exc(), e
+        return research_account_ids
 
     def UpdateCompanyDictSFDC(self,sfdc_id,response_json):
         try:

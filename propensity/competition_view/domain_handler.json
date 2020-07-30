@@ -33,7 +33,8 @@
             "https://www.airtel.in/business/#/"
         ], 
         "tw_hndle": [
-            "@airtelindia"
+            "@airtelindia",
+            "@airtelnews"
         ], 
         "name": "Airtel"
     }, 
@@ -267,5 +268,32 @@
             "@PCCWGlobal"
         ], 
         "name": "PCCW Global"
+    },
+    {
+        "domain": [
+            "https://www.tatacommunications.com/"
+        ], 
+        "tw_hndle": [
+            "@tata_comm"
+        ], 
+        "name": "Tata Communications"
+    },
+    {
+        "domain": [
+            "https://www.sifytechnologies.com/"
+        ], 
+        "tw_hndle": [
+            "@sifytech"
+        ], 
+        "name": "Sify Technologies"
+    },
+    {
+        "domain": [
+            "http://www.colt.net/"
+        ], 
+        "tw_hndle": [
+            "@Colt_Technology"
+        ], 
+        "name": "Colt Technology"
     }
 ]

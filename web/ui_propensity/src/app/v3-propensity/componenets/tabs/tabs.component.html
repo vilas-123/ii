@@ -1,0 +1,11 @@
+<div class="comanyinfo-section w-100 marketing-view-div"  [style.padding-top.px]="headSpace">
+  <nav mat-tab-nav-bar [backgroundColor]="background">
+    <a mat-tab-link *ngFor="let link of links"
+     (click)="activeLink = link"
+     [active]="activeLink == link"
+     [routerLink]="['/v3-propensity/'+link.path]"> {{link.name}} </a>
+  </nav>
+  <div class="container-fluid">
+    <router-outlet></router-outlet>
+  </div>
+</div>

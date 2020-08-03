@@ -1,0 +1,23 @@
+/* 
+.comanyinfo-section{
+    background-color: #a5aebb52;
+} */
+
+.mat-tab-nav-bar{
+    margin-top: 92px;
+}
+nav{
+    margin-bottom: 20px;
+}
+.mat-tab-link{
+    padding: 0 0px;
+    min-width: 155px;
+    color: #262626;
+    font-size: 12px;
+    line-height: 14px;
+}
+.container-fluid{
+	width: 95%;
+	height: auto;
+	margin: 0 auto;
+}

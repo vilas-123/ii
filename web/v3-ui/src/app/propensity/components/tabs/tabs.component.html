@@ -1,0 +1,24 @@
+<!--<mat-tab-group mat-align-tabs="start">
+    <a mat-tab-link>Home</a>
+    <mat-tab label="Account Engagement">Account Engagement</mat-tab>
+    <mat-tab label="Account Overview">Account Overview</mat-tab>
+    <mat-tab label="Business Perspective">Business Perspective</mat-tab>
+    <mat-tab label="IT Perspective">IT Perspective</mat-tab>
+    <mat-tab label="Customer Intent">Customer Intent</mat-tab>
+    <mat-tab label="Potential Opportunities">Potential Opportunities</mat-tab>
+    <mat-tab label="Contacts">Contacts</mat-tab>
+  </mat-tab-group>-->
+
+  
+
+
+
+<nav mat-tab-nav-bar [backgroundColor]="background">
+    <a mat-tab-link *ngFor="let link of links"
+       (click)="activeLink = link"
+       [active]="activeLink == link"
+       [routerLink]="['/propensity/'+link.path]"> {{link.name}} </a>
+</nav>
+<div class="container-fluid">
+    <router-outlet></router-outlet>
+</div>

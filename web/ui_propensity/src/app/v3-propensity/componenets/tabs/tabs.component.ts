@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, Inject } from '@angular/core';
+import { DOCUMENT } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-tabs',
@@ -18,10 +19,19 @@ export class TabsComponent implements OnInit {
     {name:'Contacts', path:'contacts'}
   ];
   activeLink = this.links[0];
-  
-  constructor() { }
+
+  constructor(@Inject(DOCUMENT) private _document) { 
+
+    this._document.body.classList.add('bodybg-color');
+
+  }
 
   ngOnInit() {
+  }
+
+  ngOnDestroy() {
+    // remove the class form body tag
+    this._document.body.classList.remove('bodybg-color');
   }
 
 }

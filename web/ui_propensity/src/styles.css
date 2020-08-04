@@ -14,7 +14,11 @@ html {
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
 }
-
+.bodybg-color{
+    background: #f0eef2;
+    min-height: 100vh;
+    /* background-color: #e4e4ef42; */
+}
 .landing-page{
   overflow: auto;
 }

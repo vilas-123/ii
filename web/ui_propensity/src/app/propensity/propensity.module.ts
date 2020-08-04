@@ -36,6 +36,7 @@ import { StarRatingModule } from 'angular-star-rating';
     VendorLandscapeComponent,
     MarketingCampaignComponent,
     PropensityHomeComponent
-  ]
+  ],
+  exports:[MarketingCampaignComponent]
 })
 export class PropensityModule { }

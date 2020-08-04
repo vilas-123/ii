@@ -5,13 +5,18 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { V3PropensityRoutingModule } from './v3-propensity-routing.module';
 import { TabsComponent } from './componenets/tabs/tabs.component';
 import { HomeComponent } from './componenets/home/home.component';
+import { CustomerIntentComponent } from './componenets/customer-intent/customer-intent.component';
+import { PropensityModule } from '../propensity/propensity.module';
+import { CompanyDetailsModule } from '../company-details/company-details.module';
 
 @NgModule({
   imports: [
     CommonModule,
     V3PropensityRoutingModule,
-    MatTabsModule
+    MatTabsModule,
+    PropensityModule,
+    CompanyDetailsModule
   ],
-  declarations: [TabsComponent, HomeComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent]
 })
 export class V3PropensityModule { }

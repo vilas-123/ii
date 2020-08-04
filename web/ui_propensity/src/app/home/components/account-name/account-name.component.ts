@@ -160,6 +160,7 @@ export class AccountNameComponent implements OnInit {
       setTimeout (() => {
           this.common.intro.exit();
       
+          // this.router.navigate['/v3-propensity/home'];
           this.router.navigate(['/company-info/'+accountData.account_id]);
           this.common.setAccountId(accountData.account_id);
       }, 500);

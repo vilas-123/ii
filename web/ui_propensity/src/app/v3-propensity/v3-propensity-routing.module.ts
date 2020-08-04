@@ -8,13 +8,13 @@ import { CustomerIntentComponent } from './componenets/customer-intent/customer-
 const routes: Routes = [{
   path: 'v3-propensity',component: TabsComponent,
   children:[
-    { path:'home',component: HomeComponent},
+    { path:'',component: HomeComponent},
     { path: 'customer-intent', component: CustomerIntentComponent}
   ]
 }];
 
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
+  imports: [RouterModule.forRoot(routes,{ useHash: true })],
   exports: [RouterModule]
 })
 export class V3PropensityRoutingModule { }

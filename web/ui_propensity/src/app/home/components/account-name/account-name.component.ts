@@ -62,6 +62,7 @@ export class AccountNameComponent implements OnInit {
         let request_denied = false;
         let clickable = true;
         let following = false;
+        let isV3 = false;
 
         if(obj.hasOwnProperty('following')){
           following = obj.following;
@@ -79,6 +80,9 @@ export class AccountNameComponent implements OnInit {
           request_denied = obj.request_denied;
           clickable = false;
         }
+        if (obj.hasOwnProperty('v3')){
+          isV3 = true;
+        }
         let newObjectData = {
           account_access,
           account_id: obj.account_id,
@@ -87,7 +91,8 @@ export class AccountNameComponent implements OnInit {
           request_sent,
           request_denied,
           clickable,
-          following: following
+          following: following,
+          isV3: isV3
         }
         this.newCompaniersData.push(newObjectData);
         // console.log('newCompaniersData',this.newCompaniersData);
@@ -158,11 +163,12 @@ export class AccountNameComponent implements OnInit {
       }, 200)
 
       setTimeout (() => {
-          this.common.intro.exit();
-      
-          // this.router.navigate['/v3-propensity/home'];
+        this.common.intro.exit();
+        if (accountData.isV3)
+          this.router.navigate(['/v3-propensity']);
+        else
           this.router.navigate(['/company-info/'+accountData.account_id]);
-          this.common.setAccountId(accountData.account_id);
+        this.common.setAccountId(accountData.account_id);
       }, 500);
     }
 

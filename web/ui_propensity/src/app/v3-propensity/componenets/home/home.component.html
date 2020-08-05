@@ -5,7 +5,8 @@
       <p class="products__details-product-head">#Product Name</p>
       <p class="products__details-product-subhead">#Borderless Growth</p>
     </div>
-    <owl-carousel [options]="myCarouselOptions" [items]="images" [carouselClasses]="['owl-theme', 'sliding']" >
+    <!-- <div style="display:flex; flex-direction:column"> -->
+    <owl-carousel [options]="myCarouselOptions" [items]="images" [carouselClasses]="['owl-theme', 'sliding']">
     <div class="item products__details-company__area" *ngFor="let image of myCarouselData">
       <div class="products__details-focus__area">
         <p class="head">Company's Focus Area</p>
@@ -17,6 +18,7 @@
       </div>
     </div>
     </owl-carousel>
+  <!-- </div> -->
     <a href="#" class="products__learn-more">Learn More</a>
   </div>
 

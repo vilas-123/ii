@@ -3,8 +3,8 @@
 	height: 278px;
 	flex-wrap: wrap;
 	margin-bottom: 20px;
-    width: 100%;
-    overflow-y: auto;
+    /* width: 100%; */
+    /* overflow-y: auto; */
 }
 .products__details,
 .products__fitmap-section,
@@ -27,20 +27,21 @@
 }
 .products__details .products__details-main{
 	display: flex;
-	width: 100%;
-	margin: 20px 0 10px 0;
+	/* width: 100%; */
+	margin: 20px 0 10px 33px;
 }
 .products__details-main p{
-	margin: 0 30px;
+	margin: 0 20px;
 	font-size: 14px;
 }
 .products__learn-more{
 	display: flex;
     justify-content: flex-end;
-    margin-right: 30px;
-    margin-top: 20px;
+    margin-right: 52px;
+    margin-top: -15px;
     text-decoration: none;
-    color: #009DFF;
+    /* color: #009DFF; */
+    color: #4853a2;
     font-size: 12px;
 }
 .products__details-product-head{
@@ -75,7 +76,7 @@
 }
 .products__fitmap div{
     padding: 10px;
-    height: 127px;
+    height: 129px;
     overflow-y: auto;
 }
 .products__fitmap-summary div{
@@ -98,12 +99,12 @@
 
 .products__fitmap-section ul li, .products__fitmap-summary ul li{
 	list-style: none;
-	line-height: 23px;
+	line-height: 19px;
 }
 .products__research-reports{
 	padding: 10px;
-    margin-bottom: 10px;	
-    height: 103px;
+    margin-bottom: 20px;	
+    height: 112px;
     overflow-y: auto;
 }
 .products__research-insight{
@@ -117,20 +118,35 @@
 	color: #262626;
 }
 .products__research-insight textarea{
-	width: 90%;
+	width: 93%;
 }
 .products__research-insight a{
 	/*float: right;*/
     margin-right: 20px;
     padding: 5px 10px;
-    border: 1px solid #35A847;
+    /* border: 1px solid #35A847; */
     margin-top: 10px;
-    color: #35A847;
+    /* color: #35A847; */
+    border: 1px solid #4853a2;
+    color: #4853a2;
     text-transform: uppercase;
     text-decoration: none;
     font-size: 12px;
     align-self: flex-end;
 }
+
+ ::ng-deep .owl-nav button.owl-prev, ::ng-deep .owl-nav button.owl-next{
+    position: absolute;
+    top: 65px;
+    font-size: 25px!important;
+}
+::ng-deep .owl-nav button.owl-prev{
+    left: 30px;
+}
+::ng-deep .owl-nav button.owl-next{
+    right: 30px;
+}
+
 /* Start sitemap css */
 .sitemap{
 	width: 100%;
@@ -328,7 +344,10 @@
     	margin-top: 10px;
     	margin-bottom: 10px;
         font-size: 12px;
-	}
+    }
+    .sitemap{
+        display: none;
+    }
 }
 
 /********Added for carousal **********/

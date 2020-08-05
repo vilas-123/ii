@@ -1,9 +1,10 @@
 .products{
 	display: flex;
-	/*height: 278px;*/
+	height: 278px;
 	flex-wrap: wrap;
 	margin-bottom: 20px;
-	width: 100%;
+    width: 100%;
+    overflow-y: auto;
 }
 .products__details,
 .products__fitmap-section,
@@ -15,7 +16,8 @@
 	margin-right: 20px;
 }
 .products__details{
-	flex: 0 0 54%;
+    flex: 0 0 54%;
+    width: 50%;
 }
 .products__fitmap{
 	flex: 0 0 20%;	
@@ -72,7 +74,14 @@
 	margin-bottom: 20px;
 }
 .products__fitmap div{
-	padding: 10px;
+    padding: 10px;
+    height: 127px;
+    overflow-y: auto;
+}
+.products__fitmap-summary div{
+    padding: 10px;
+    height: 135px;
+    overflow-y: auto;
 }
 .desc{
 	font-size: 14px;
@@ -93,7 +102,9 @@
 }
 .products__research-reports{
 	padding: 10px;
-	margin-bottom: 10px;	
+    margin-bottom: 10px;	
+    height: 103px;
+    overflow-y: auto;
 }
 .products__research-insight{
 	background-color: #EAEAEA;
@@ -319,3 +330,18 @@
         font-size: 12px;
 	}
 }
+
+/********Added for carousal **********/
+.owl-carousel{width: 50% !important;z-index:1}
+.owl-carousel-holder{
+    width:100%;
+    float: left;
+}
+
+.carousel-section{
+    width: 100%;
+    height: 400px;
+    float: left;
+   /* margin-top: 60px;*/
+}
+

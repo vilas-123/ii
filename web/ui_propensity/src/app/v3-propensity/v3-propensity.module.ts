@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
+import { OwlModule } from 'ngx-owl-carousel';
 
 import { V3PropensityRoutingModule } from './v3-propensity-routing.module';
 import { TabsComponent } from './componenets/tabs/tabs.component';
@@ -15,7 +16,8 @@ import { CompanyDetailsModule } from '../company-details/company-details.module'
     V3PropensityRoutingModule,
     MatTabsModule,
     PropensityModule,
-    CompanyDetailsModule
+    CompanyDetailsModule,
+    OwlModule
   ],
   declarations: [TabsComponent, HomeComponent, CustomerIntentComponent]
 })

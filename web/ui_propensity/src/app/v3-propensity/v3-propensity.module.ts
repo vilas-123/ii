@@ -12,6 +12,7 @@ import { HomeComponent } from './componenets/home/home.component';
 import { CustomerIntentComponent } from './componenets/customer-intent/customer-intent.component';
 import { PropensityModule } from '../propensity/propensity.module';
 import { CompanyDetailsModule } from '../company-details/company-details.module';
+import { AccountEngagementComponent } from './componenets/account-engagement/account-engagement.component';
 
 @NgModule({
   imports: [
@@ -24,6 +25,6 @@ import { CompanyDetailsModule } from '../company-details/company-details.module'
     CompanyDetailsModule,
     OwlModule
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent]
 })
 export class V3PropensityModule { }

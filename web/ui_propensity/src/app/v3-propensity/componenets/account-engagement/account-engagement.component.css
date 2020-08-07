@@ -30,7 +30,10 @@
 .funnel_analysis__wrap{
 	/*display: flex;*/
 	/*border: 1px solid #989898;*/
-	display: flex;
+    display: flex;
+    min-height: 233px;
+    height: 233px;
+    overflow-y: auto;
 
 }
 .funnel_analysis__wrap table{

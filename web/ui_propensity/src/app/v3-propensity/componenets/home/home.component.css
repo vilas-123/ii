@@ -1,11 +1,10 @@
 .products{
-	display: flex;
-	height: 278px;
-	flex-wrap: wrap;
-    margin-bottom: 20px;
-    height: 296px;
-    /* width: 100%; */
-    /* overflow-y: auto; */
+    display: flex;  
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    height: 310px;
+    min-height: 310px;
+    
 }
 .products__details,
 .products__fitmap-section,
@@ -14,7 +13,7 @@
 	background-color: #fff;
 }
 .products__details, .products__fitmap{
-	margin-right: 20px;
+	margin-right: 10px;
 }
 .products__details{
     flex: 0 0 54%;
@@ -27,9 +26,13 @@
     flex: 0 0 20%;
     display: flex;	
     flex-direction: column;
+    justify-content: space-between;
 }
 .products__research{
-	flex: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 .products__details .products__details-main{
 	display: flex;
@@ -78,7 +81,7 @@
 	line-height: 18px;
 }
 .products__fitmap-section{
-	margin-bottom: 20px;
+	margin-bottom: 10px;
 }
 .products__fitmap div{
     padding: 10px;
@@ -109,8 +112,8 @@
 }
 .products__research-reports{
 	padding: 10px;
-    margin-bottom: 20px;	
-    height: 127px;
+    margin-bottom: 10px;	
+    height: 138px;
     overflow-y: auto;
 }
 .products__research-insight{

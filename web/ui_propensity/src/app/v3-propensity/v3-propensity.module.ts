@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
+
 import { OwlModule } from 'ngx-owl-carousel';
 import { V3PropensityRoutingModule } from './v3-propensity-routing.module';
 
@@ -21,6 +23,7 @@ import { AccountEngagementComponent } from './componenets/account-engagement/acc
     MatTabsModule,
     MatMenuModule,
     MatIconModule,
+    MatSelectModule,
     PropensityModule,
     CompanyDetailsModule,
     OwlModule

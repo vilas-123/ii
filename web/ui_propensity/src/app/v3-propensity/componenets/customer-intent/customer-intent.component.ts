@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import {FormControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-customer-intent',
@@ -6,8 +7,427 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./customer-intent.component.css']
 })
 export class CustomerIntentComponent implements OnInit {
+    
+  marketingData: any = {
+    "campaign_data": [
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Sarah Cowell",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Jolie DeVilbiss",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Mike Neal",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Brian Day",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Ron White",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Venkatesh Bagepally",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Tom Daly",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Annette Lafrance",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Derek Bray",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "An-Tzu Chin",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Susan Villalon",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Ed Barquero",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Shreekanth Kulkarni",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },    
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Benjamin Diggles",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Travis Russell",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Mary Ann Davidson",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Venkatesh Hiware",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "John Routh",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Industry Event",
+        "name": "Paul Gray",
+        "Campaign ID": "7010X000000axWK",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-09-IE-All Portfolios-GartnerInvite",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "ABM",
+        "name": "Seemant Mathur",
+        "Campaign ID": "7010X000000PD2h",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-04-ABM-MMX-A2P",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q1, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "ABM",
+        "name": "Martin May",
+        "Campaign ID": "7010X000000PD2h",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-04-ABM-MMX-A2P",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q1, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "ABM",
+        "name": "Kirk Elliott",
+        "Campaign ID": "7010X000000PD2h",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-04-ABM-MMX-A2P",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q1, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "ABM",
+        "name": "Alin Craciun",
+        "Campaign ID": "7010X000000PD2h",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-04-ABM-MMX-A2P",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q1, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "ABM",
+        "name": "Susan Duncan",
+        "Campaign ID": "7010X000000PD2h",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-04-ABM-MMX-A2P",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q1, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "ABM",
+        "name": "Saurabh Shrivastava",
+        "Campaign ID": "7010X000000PD2h",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "NA-FY20-04-ABM-MMX-A2P",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q1, 2019"
+      },
+      {
+        "Status": "Member",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Digital Campaign",
+        "name": "Antonio Dusi Filho",
+        "Campaign ID": "7010X000000aUJp",
+        "Reached/Touched": "Reached",
+        "Campaign Name": "Global-FY20-05-DC-Mobility-eSIM Q1 and Q2 Acquisition",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q1, 2019"
+      },
+      {
+        "Status": "Attended",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Email Campaign",
+        "name": "Trond Renshuslokken",
+        "Campaign ID": "7010O000000iZKV",
+        "Reached/Touched": "Touched",
+        "Campaign Name": "EU_FY19_Gartner_Thankyou_email",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q3, 2018"
+      },
+      {
+        "Status": "Responded",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Inbound",
+        "name": "Yusuf Rangwalla",
+        "Campaign ID": "7010O000001WDrs",
+        "Reached/Touched": "Touched",
+        "Campaign Name": "IND_FY19_Inbound Leads",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q2, 2018"
+      },
+      {
+        "Status": "Attended",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Webinar",
+        "name": "Sattwik Gavli",
+        "Campaign ID": "7010O000001WQ4u",
+        "Reached/Touched": "Touched",
+        "Campaign Name": "NA_FY19_H-WAN-Webinar-July17",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q2, 2018"
+      },
+      {
+        "Status": "Registered",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Webinar",
+        "name": "Sattwik Gavli",
+        "Campaign ID": "7010O000001WQ4u",
+        "Reached/Touched": "Touched",
+        "Campaign Name": "NA_FY19_H-WAN-Webinar-July17",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q2, 2018"
+      },
+      {
+        "Status": "Accepted",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Tata Communications Event",
+        "name": "Shahreen Fredrich",
+        "Campaign ID": "Tata054",
+        "Reached/Touched": "Touched",
+        "Campaign Name": "TATA COMMUNICATIONS' NETWORKING COCKTAIL",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q1, 2018"
+      },
+      {
+        "Status": "Attended",
+        "Account ID": "0012000000BSqMp",
+        "Tactic Type": "Tata Communications Event",
+        "name": "Warren Jones",
+        "Campaign ID": "Tata038",
+        "Reached/Touched": "Touched",
+        "Campaign Name": "Canada Champions Club",
+        "Account Name": "Oracle",
+        "sfdc_id": "0012000000BSqMpAAL",
+        "quarter": "Q1, 2018"
+      }
+    ],
+    "filters": {
+      "Status": [
+        "Attended",
+        "Invited",
+        "Registered",
+        "Member",
+        "Touched",
+        "Reached",
+        "Visited",
+        "Accepted",
+        "Responded"
+      ],
+      "quarter": [
+        "Q3, 2019",
+        "Q2, 2019",
+        "Q1, 2019",
+        "Q4, 2018",
+        "Q3, 2018",
+        "Q2, 2018",
+        "Q1, 2018"
+      ],
+      "Tactic Type": [
+        "Tata Communications Event",
+        "Inbound",
+        "Webinar",
+        "Digital Campaign",
+        "ABM",
+        "Email Campaign",
+        "Industry Event"
+      ]
+    }
+  };
 
-  marketingData: any = []
   intentChart: any = {
     "intent_data" : {
         "Mobility" : {

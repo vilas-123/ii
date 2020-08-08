@@ -4,6 +4,8 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 import { OwlModule } from 'ngx-owl-carousel';
 import { V3PropensityRoutingModule } from './v3-propensity-routing.module';
@@ -26,7 +28,10 @@ import { AccountEngagementComponent } from './componenets/account-engagement/acc
     MatSelectModule,
     PropensityModule,
     CompanyDetailsModule,
-    OwlModule
+    OwlModule,
+    FormsModule,ReactiveFormsModule,
+    NgSelectModule
+    
   ],
   declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent]
 })

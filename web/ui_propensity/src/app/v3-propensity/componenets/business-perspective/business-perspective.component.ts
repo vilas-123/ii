@@ -7,6 +7,7 @@ import { Component, OnInit } from '@angular/core';
 })
 export class BusinessPerspectiveComponent implements OnInit {
 
+  subSectionList:any = ['Business Overview','Business Strategy','Business Impacts', 'SWOT', 'Industry Trends' ];
   constructor() { }
 
   ngOnInit() {

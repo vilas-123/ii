@@ -1,7 +1,9 @@
-<mat-tab-group mat-align-tabs="start">
-  <mat-tab label="Business Overview"><app-business-overview></app-business-overview></mat-tab>
-  <mat-tab label="Business Stratergy"><app-business-strategy></app-business-strategy></mat-tab>
-  <mat-tab label="Business Impacts">Business Impacts</mat-tab>
-  <mat-tab label="Swot">Swot</mat-tab>
-  <mat-tab label="Industry Trends">Industry Trends</mat-tab>
+<mat-tab-group mat-align-tabs="start" >
+  <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
+    <div *ngIf="subsection == 'Business Overview' "><app-business-overview></app-business-overview></div>
+    <div *ngIf="subsection == 'Business Strategy' "><app-business-strategy></app-business-strategy></div>
+    <div *ngIf="subsection == 'Business Impacts' ">{{ subsection }}</div>
+    <div *ngIf="subsection == 'SWOT' ">{{ subsection }}</div>
+    <div *ngIf="subsection == 'Industry Trends' ">{{ subsection }}</div>
+  </mat-tab> 
 </mat-tab-group>

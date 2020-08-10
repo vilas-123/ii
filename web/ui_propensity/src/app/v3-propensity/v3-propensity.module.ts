@@ -4,6 +4,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 
@@ -19,6 +20,7 @@ import { CompanyDetailsModule } from '../company-details/company-details.module'
 import { AccountEngagementComponent } from './componenets/account-engagement/account-engagement.component';
 import { BusinessPerspectiveComponent } from './componenets/business-perspective/business-perspective.component';
 import { BusinessOverviewComponent } from './componenets/business-overview/business-overview.component';
+import { BusinessStrategyComponent } from './componenets/business-strategy/business-strategy.component';
 
 @NgModule({
   imports: [
@@ -28,13 +30,15 @@ import { BusinessOverviewComponent } from './componenets/business-overview/busin
     MatMenuModule,
     MatIconModule,
     MatSelectModule,
+    MatExpansionModule,
     PropensityModule,
     CompanyDetailsModule,
     OwlModule,
-    FormsModule,ReactiveFormsModule,
+    FormsModule,
+    ReactiveFormsModule,
     NgSelectModule
     
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent]
 })
 export class V3PropensityModule { }

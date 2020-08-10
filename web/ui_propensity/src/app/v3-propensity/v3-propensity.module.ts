@@ -17,6 +17,8 @@ import { CustomerIntentComponent } from './componenets/customer-intent/customer-
 import { PropensityModule } from '../propensity/propensity.module';
 import { CompanyDetailsModule } from '../company-details/company-details.module';
 import { AccountEngagementComponent } from './componenets/account-engagement/account-engagement.component';
+import { BusinessPerspectiveComponent } from './componenets/business-perspective/business-perspective.component';
+import { BusinessOverviewComponent } from './componenets/business-overview/business-overview.component';
 
 @NgModule({
   imports: [
@@ -33,6 +35,6 @@ import { AccountEngagementComponent } from './componenets/account-engagement/acc
     NgSelectModule
     
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent]
 })
 export class V3PropensityModule { }

@@ -9,7 +9,7 @@ import { DOCUMENT } from '@angular/platform-browser';
 export class TabsComponent implements OnInit {
 
   links = [
-    {name:'Home',path:'home'},
+    {name:'Home',path:''},
     {name:'Account Engagement', path:'account-engagement'}, 
     {name:'Account Overview', path: 'account-overview'},
     {name:'Business Perspective', path:'business-perspective'},

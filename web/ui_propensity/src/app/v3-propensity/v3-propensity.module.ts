@@ -1,22 +1,44 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 
+import { OwlModule } from 'ngx-owl-carousel';
 import { V3PropensityRoutingModule } from './v3-propensity-routing.module';
+
+
 import { TabsComponent } from './componenets/tabs/tabs.component';
 import { HomeComponent } from './componenets/home/home.component';
 import { CustomerIntentComponent } from './componenets/customer-intent/customer-intent.component';
 import { PropensityModule } from '../propensity/propensity.module';
 import { CompanyDetailsModule } from '../company-details/company-details.module';
+import { AccountEngagementComponent } from './componenets/account-engagement/account-engagement.component';
+import { BusinessPerspectiveComponent } from './componenets/business-perspective/business-perspective.component';
+import { BusinessOverviewComponent } from './componenets/business-overview/business-overview.component';
+import { BusinessStrategyComponent } from './componenets/business-strategy/business-strategy.component';
 
 @NgModule({
   imports: [
     CommonModule,
     V3PropensityRoutingModule,
     MatTabsModule,
+    MatMenuModule,
+    MatIconModule,
+    MatSelectModule,
+    MatExpansionModule,
     PropensityModule,
-    CompanyDetailsModule
+    CompanyDetailsModule,
+    OwlModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgSelectModule
+    
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent]
 })
 export class V3PropensityModule { }

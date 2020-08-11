@@ -2324,6 +2324,22 @@ socket.on("connected", function(data) {
                console.log(error.message);
             });
     });
+    
+    // ASMI v3 Get Data call
+    socket.on('asmi_v3_from_ui_to_dev', function(data){
+        if(data) {
+          data['socket_id'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email.toLowerCase();
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("asmi_v3_receiver", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+
 
   //alexa call to generate OTP
   socket.on('alexa_otp_call', function(data){

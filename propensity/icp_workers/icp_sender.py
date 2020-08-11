@@ -1874,6 +1874,16 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 else:
                     print "ACCOUNT ENRICHEMENT CALL IGNORED"
 
+            elif instant.get("asmi_v3",False):
+                print "ASMI v3 CALL "
+                self.gm_client.submit_job("asmi_v3_accumulator", json.dumps({
+                    "sfdc_id": diary["sfdc_id"],
+                    "asmi_v3_unique_id" : instant["asmi_v3_unique_id"],
+                    "asmi_v3_data" : {"v3_data": data_to_send["blended_intent"]},
+                    "asmi_v3_job" : instant["asmi_v3_job"]
+                    }),background=True)
+                print "ASMI v3 data sent"
+
             elif diary["ASMI_FLOW_CALL"] and not diary["skip_emit"]:
                 self.get_product_content(instant,diary,data_to_send ,diary["score_sheet"].keys())
                 if "product_propensity_grid" in diary["widget"]:

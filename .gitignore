@@ -30,3 +30,4 @@ companyPdfs/*
 common/session_files/*
 para2vec/*.pkl
 web/views/tmp/*
+web/v3-ui/node_modules

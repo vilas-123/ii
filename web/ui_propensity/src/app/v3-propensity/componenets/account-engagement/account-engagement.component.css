@@ -1,0 +1,131 @@
+.ui.grid > .column:not(.row), .ui.grid > .row > .column{
+	padding-left: initial!important;
+	padding-right: initial!important;
+}
+
+.head {
+    font-size: 12px;
+    color: #667181;
+    line-height: 18px;
+}
+
+.cust-border{
+    /* border: 1px solid #989898; */
+    border-radius: .28571429rem;
+    border: 1px solid rgba(34,36,38,.15);
+}
+
+.acc_engagement{
+	width: 100%;
+	background-color: #fff;
+	padding: 30px!important;
+    box-sizing: border-box;
+    margin: 0 auto!important;
+}
+
+.funnel_analysis__table{
+	/*flex: 0 0 74%;*/
+	margin-right: 10px;
+}
+.funnel_analysis__wrap{
+	/*display: flex;*/
+	/*border: 1px solid #989898;*/
+    display: flex;
+    min-height: 233px;
+    height: 233px;
+    overflow-y: auto;
+
+}
+.funnel_analysis__wrap table{
+	width: 100%;
+	border-collapse: collapse;
+		
+}
+.funnel_analysis__table table thead{
+	background-color: #EEEEEE;
+	color: #000000;
+}
+.funnel_analysis__table table tbody{
+	color: #8B8B8B;	
+}
+.funnel_analysis__table table tr td, .funnel_analysis__table table tr th{
+	padding: 15px 10px;
+    text-align: left;
+    font-size: 14px;	
+    line-height: 16px;
+}
+.funnel_analysis__table table tr th{
+	font-weight: 500;	
+}
+.funnel_analysis__wrap p{
+	flex: 0 0 3%;
+	writing-mode: vertical-lr;
+    transform: rotate(180deg);
+    align-self: center;
+    color: #000000;
+}
+.funnel_analysis__wrap .table_view{
+	flex: 1;
+}
+.main-heading{
+	background-color: #EEEEEE;
+	color: #000000;
+	display: flex;
+}
+.main-heading p{
+	padding: 0 20px;
+	font-size: 14px;
+	line-height: 16px;
+	font-weight: 500;
+	margin: 10px 0;
+}
+.cust-border ul{
+	list-style: none;
+	color: #8B8B8B;
+	font-size: 14px;
+	padding: 0 20px;
+}
+.Qualified_leads ul{
+	list-style: decimal;
+	padding: 0 40px;
+}
+.cust-border ul li{
+	line-height: 16px;
+	padding: 3px;
+}
+.sidepanel .sixteen:first-child{
+	margin-bottom: 10px;	
+}
+.chart-section__regional-penetration{
+	margin-right: 10px;
+}
+.chart-section__regional-penetration, .chart-section__graph{
+	padding: 10px 20px;
+}
+.chart-section__regional-penetration div, .chart-section__graph div{
+	text-align: center;
+}
+
+@media only screen and (max-width: 600px) {
+	.funnel_analysis__table{
+		flex: 0 0 100%;
+		overflow-x: auto;
+		margin-right: 0;
+		margin-bottom: 30px;
+	}
+	.funnel_analysis__wrap{
+		border: none;
+	}
+	.funnel_analysis__wrap p{
+		display: none;
+	}
+	.funnel_analysis__side .product_fitment{
+		margin-bottom: 30px;
+	}
+	.chart-section__regional-penetration{
+		flex: 0 0 100%;
+		margin-right: 0;
+		margin-bottom: 30px;
+		box-sizing: border-box;
+	}
+}

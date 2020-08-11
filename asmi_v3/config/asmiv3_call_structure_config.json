@@ -1,0 +1,21 @@
+{
+    "customer_intent" : [{
+            "section_name": "customer_intent",
+            "sub_section_name": "marketing_campagin",
+            "widget_name" : "marketing_campagin",
+            "filter_opt": "present_handlePython",
+            "request_on_server" : "asmi",
+            "request_type" : "gearman",
+            "gearman_worker_name" : "marketing_touch"
+        },
+        {
+            "section_name": "customer_intent",
+            "sub_section_name": "intent",
+            "widget_name" : "intent",
+            "filter_opt": "present_handleUI",
+            "request_on_server" : "asmi",
+            "request_type" : "gearman",
+            "gearman_worker_name" : "icp_prediction_receiver"
+        }]
+    
+}

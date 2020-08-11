@@ -1,0 +1,7 @@
+::ng-deep .mat-tab-header{
+    margin-bottom: 30px;
+}
+.mat-tab-group{
+    background-color: #fff;
+    padding: 20px;
+}

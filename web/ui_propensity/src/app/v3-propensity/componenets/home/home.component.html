@@ -1,0 +1,77 @@
+<div class="products">
+  
+  <div class="products__details ">
+    <div class="products__details-main">
+      <p class="products__details-product-head">#Product Name</p>
+      <p class="products__details-product-subhead">#Borderless Growth</p>
+    </div>
+    <!-- <div style="display:flex; flex-direction:column"> -->
+    <owl-carousel [options]="myCarouselOptions" [items]="images" [carouselClasses]="['owl-theme', 'sliding']">
+    <div class="item products__details-company__area" *ngFor="let image of myCarouselData">
+      <div class="products__details-focus__area">
+        <p class="head">Company's Focus Area</p>
+        <p class="desc">Remote Working</p>
+      </div>
+      <div class="products__details-oppo__trigger">
+        <p class="head">Opportunity Trigger</p>
+        <p class="desc">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.</p>
+      </div>
+    </div>
+    </owl-carousel>
+  <!-- </div> -->
+    <a href="#" class="products__learn-more">Learn More</a>
+  </div>
+
+  <div class="products__fitmap">
+    <div class="products__fitmap-section">
+      <p class="head">Product Fitment</p>
+      <ul>
+        <li *ngFor='let productfitment of productFitmentInfo'>{{productfitment}}</li>
+      </ul>
+    </div>
+    <div class="products__fitmap-summary">
+      <p class="head">Intent Summary</p>
+      <ul>
+        <ul>
+          <li *ngFor='let intentsummary of intentSummaryInfo'>{{intentsummary}}</li>
+        </ul>
+      </ul>
+    </div>
+  </div>
+  <div class="products__research">
+    <div class="products__research-reports">
+      <p class="head">Research Report</p>
+      <p class="desc">{{ researchReportTxt}}</p>
+    </div>
+    <div class="products__research-insight">
+      <p class="head">Add New Insights</p>
+      <textarea col="3" rows="3" placeholder="{{ newInsightPlaceholderTxt }}">{{ newInsightTxt }}</textarea>
+      <a href="#" class="btn">Submit</a>
+    </div>
+  </div>
+</div> <!-- End product div -->
+<div class="sitemap"> <!-- Start sitemap -->
+  <p class="head">{{ sitemapContentInfo.sitemapheadtitle }}</p>
+  <div class="sitemap__graph">
+      <div class="ball_wrap">
+      <div class="blue_ball"></div>
+      <div class="green_ball" *ngFor=" let sitemapinfo of sitemapContentInfo.sitemapInfoList ">
+        <div class="text-wrap">
+          <p class="sitemap-title">{{ sitemapinfo.sitemaptitle}}</p>
+          <p class="sitemap-subtitle">{{ sitemapinfo.sitemapsubtitle}}</p>
+          <p class="sitemap-desc">{{ sitemapinfo.sitemapdesc}}</p>
+        </div>
+      </div>      
+    </div>
+  </div>
+</div><!-- End Sitemap-->
+
+
+
+<!-- <owl-carousel [options]="myCarouselOptions" [items]="images" [carouselClasses]="['owl-theme', 'sliding']" >
+  <div class="item" *ngFor="let image of myCarouselData;let i = index">   
+     <div>{{ image }} {{ i }}</div>   
+  </div>
+ </owl-carousel> -->
+
+ 

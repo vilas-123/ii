@@ -2,7 +2,7 @@
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
     <div *ngIf="subsection == 'Business Overview' "><app-business-overview></app-business-overview></div>
     <div *ngIf="subsection == 'Business Strategy' "><app-business-strategy></app-business-strategy></div>
-    <div *ngIf="subsection == 'Business Impacts' ">{{ subsection }}</div>
+    <div *ngIf="subsection == 'Business Impacts' "><app-business-impacts></app-business-impacts></div>
     <div *ngIf="subsection == 'SWOT' ">{{ subsection }}</div>
     <div *ngIf="subsection == 'Industry Trends' ">{{ subsection }}</div>
   </mat-tab> 

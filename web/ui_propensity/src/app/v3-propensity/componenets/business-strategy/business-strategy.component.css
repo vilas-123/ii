@@ -4,10 +4,13 @@
     padding: 20px;
     box-shadow: none!important;
 }
-.strategy-row{
-    width:100%;
+.strategy-img{
+    flex: 0 0 8.6%;
 }
-.strategy-row .header-text{
+.strategy-heading{
+    flex: 1;
+}
+.strategy-heading p{
     align-self: center;
     text-transform: uppercase;
     color: #707070;
@@ -15,11 +18,19 @@
     font-weight: 500;
 
 }
+.strategy-toggle{
+    flex: 0 0 2%;
+}
+.strategy-toggle .mat-icon{
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+}
 .statergy_desc{
-    padding-left: 6.25%;
+    padding-left: 8.6%;
 }
 .strategy_tabs{
-    padding: 30px 10px 30px 20px;
+    padding: 30px 10px 30px 0px;
 }
 .strategy_tabs span{
     padding: 15px;
@@ -47,3 +58,16 @@
 .statergy_desc-list span{
     color: #8C8C8C;
 }
+
+.expansion-header .mat-expansion-panel-header-title, 
+.expansion-header .mat-expansion-panel-header-description {
+  flex-basis: 0;
+}
+
+.expansion-header .mat-expansion-panel-header-description {
+    align-items: center;
+    display: flex;
+}
+
+
+

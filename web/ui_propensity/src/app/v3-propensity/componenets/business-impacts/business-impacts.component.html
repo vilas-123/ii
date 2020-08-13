@@ -1,0 +1,47 @@
+<mat-accordion>
+  <mat-expansion-panel 
+      class="expansion-header" 
+       *ngFor="let panel of panelOpenState; let i = index"
+      (opened)="panel['open'] = true"
+      (closed)="panel['open'] = false"
+      hideToggle>
+      <mat-expansion-panel-header>
+        <mat-panel-description>
+          <div class="strategy-img">
+            <img [src]="panel['img']" alt="img1">
+          </div>
+          <div class="strategy-heading">
+            <p>{{panel['title']}}</p>
+          </div>
+          <div class="strategy-toggle">
+            <mat-icon *ngIf="!panel['open']" class="toggle-icon">arrow_drop_down</mat-icon>
+            <mat-icon *ngIf="panel['open']" class="toggle-icon">arrow_drop_up</mat-icon>
+          </div>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <ng-template matExpansionPanelContent >
+        <div class="expanded-mat-row statergy_desc">
+          <div class="strategy_tabs">
+              <span class="active">Enhancing Customer Experiance</span>
+              <span>Brand Building / Brand Recall</span>
+          </div>
+          <div class="statergy_desc-list">
+            <ul>
+              <li>
+                <p>
+                  New engagement models: Cross-play is a huge foundation for this, and Modern Warfare's new seasonal battle pass structure is instrumental as well
+                </p>
+                <span>#Brand Building / Brand Recall</span>
+              </li>
+              <li>
+                <p>
+                  Adding new engagement models: King’s advertising business grew over 80% Y/Y in Q4'19 Announced new strategic broadcast partnership with YouTube, bringing their esports content to 200M+ gamer viewers worldwide
+                </p>
+                <span>#Brand Building / Brand Recall</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </ng-template>
+  </mat-expansion-panel>
+</mat-accordion>

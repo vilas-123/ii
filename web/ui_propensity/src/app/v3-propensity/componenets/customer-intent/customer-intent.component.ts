@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import {FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Router, ActivatedRoute, Params } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { V3PropensityService } from '../../services/v3-propensity.service';
 
 @Component({
   selector: 'app-customer-intent',
@@ -7,8 +10,8 @@ import {FormControl, ReactiveFormsModule } from '@angular/forms';
   styleUrls: ['./customer-intent.component.css']
 })
 export class CustomerIntentComponent implements OnInit {
-    
-  marketingData: any = {
+    subSectionsName:any;
+    /*marketingData: any = {
     "campaign_data": [
       {
         "Status": "Member",
@@ -428,6 +431,8 @@ export class CustomerIntentComponent implements OnInit {
     }
   };
 
+*/
+/*
   intentChart: any = {
     "intent_data" : {
         "Mobility" : {
@@ -1120,9 +1125,55 @@ export class CustomerIntentComponent implements OnInit {
         }
     }
 };
-  constructor() { }
+*/
+subSectionList = ["Intent Report","Marketing Campaign"];
+intentChart:any;
+marketingData:any;
+subSectionData: any;  
+opSubscription: Subscription;
+customerIntentView: any;
+filterData:any;
+datatosend:any;
+selectedTab:any;
+constructor(private route: ActivatedRoute,  private router: Router,
+    private v3propensityService : V3PropensityService ) { }
   
-  ngOnInit() {
-  }
+  ngOnInit() {    
+    this.datatosend = {
+        "section_name" : "customer_intent",
+        "sub_section_name" : "",
+        "widget_name": "",
+        "filters" : []        
+    };
+
+
+    
+    // this.route.params.subscribe((params: Params) => {
+    //     console.log("Route Params: ",params);
+    // });
+
+      //To send Requsett
+      this.v3propensityService.requestForCustomerIntent(this.datatosend);
+      //Response of customer intent
+      this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
+        (msg: any)  => {
+             this.customerIntentView = msg;
+            if(msg.hasOwnProperty('section_data')){
+                this.subSectionsName = msg.section_data.sub_sections_name;
+                console.log("SUBSECTION NAMES LIST",this.subSectionsName);
+                if(msg.section_data.hasOwnProperty('sub_section_data'))
+                this.subSectionData = msg.section_data.sub_section_data;
+                console.log("Subsection Data:",this.subSectionData);
+                this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;
+                console.log("intentChart Data:",this.intentChart);
+                //this.filterData = msg.section_data.sub_section_data.widgets_data[0].widget_filter;
+                //this.marketingData = push(this.intentChart,this.filterData)
+              //  console.log("filterData Data:",this.filterData);
+
+            }
+             console.log('customerIntentView:  ',msg);
+       });
+
+    }
 
 }

@@ -22,6 +22,7 @@ import { BusinessPerspectiveComponent } from './componenets/business-perspective
 import { BusinessOverviewComponent } from './componenets/business-overview/business-overview.component';
 import { BusinessStrategyComponent } from './componenets/business-strategy/business-strategy.component';
 import { BusinessImpactsComponent } from './componenets/business-impacts/business-impacts.component';
+import { SwotComponent } from './componenets/swot/swot.component';
 
 @NgModule({
   imports: [
@@ -40,6 +41,6 @@ import { BusinessImpactsComponent } from './componenets/business-impacts/busines
     NgSelectModule
     
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent]
 })
 export class V3PropensityModule { }

@@ -1,16 +1,23 @@
 import { Component, OnInit, ViewEncapsulation, Inject } from '@angular/core';
 import { DOCUMENT } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { stringify } from '@angular/core/src/util';
+
+interface LinksType{
+  name: string,
+  path: string
+}
 
 @Component({
   selector: 'app-tabs',
   templateUrl: './tabs.component.html',
   styleUrls: ['./tabs.component.css']
 })
+
 export class TabsComponent implements OnInit {
 
-  links = [
+  links: LinksType[] = [
     {name:'Home',path:''},
     {name:'Account Engagement', path:'account-engagement'}, 
     {name:'Account Overview', path: 'account-overview'},
@@ -22,15 +29,17 @@ export class TabsComponent implements OnInit {
   ];
   activeLink = this.links[0];
 
-  constructor(@Inject(DOCUMENT) private _document, private route: ActivatedRoute, private common: CommonServiceService) { 
+  constructor(@Inject(DOCUMENT) private _document, private router: Router, private common: CommonServiceService) { 
 
   }
 
   ngOnInit() {
-    let currentPath = this.route.snapshot.url;
-    // console.log("current path...... ",currentPath[0].path);
     this._document.body.classList.add('bodybg-color');
-    console.log("account id ",this.common.accountId);
+    let currentPath = this.router.url;
+    let pathArr = currentPath.split("/");
+    if (pathArr[2]){
+      this.activeLink = this.links.find((res: LinksType)=> res.path == pathArr[2]);
+    }
   }
 
   ngOnDestroy() {

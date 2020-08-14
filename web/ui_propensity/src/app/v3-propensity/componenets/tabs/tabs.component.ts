@@ -1,5 +1,7 @@
 import { Component, OnInit, ViewEncapsulation, Inject } from '@angular/core';
 import { DOCUMENT } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 
 @Component({
   selector: 'app-tabs',
@@ -20,13 +22,15 @@ export class TabsComponent implements OnInit {
   ];
   activeLink = this.links[0];
 
-  constructor(@Inject(DOCUMENT) private _document) { 
-
-    this._document.body.classList.add('bodybg-color');
+  constructor(@Inject(DOCUMENT) private _document, private route: ActivatedRoute, private common: CommonServiceService) { 
 
   }
 
   ngOnInit() {
+    let currentPath = this.route.snapshot.url;
+    // console.log("current path...... ",currentPath[0].path);
+    this._document.body.classList.add('bodybg-color');
+    console.log("account id ",this.common.accountId);
   }
 
   ngOnDestroy() {

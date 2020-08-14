@@ -19,17 +19,14 @@
         [items]="subsectionfilter.filter_value"
         multiple="{{ subsectionfilter.filter_multiselect }}"
         [searchable]="false"
-        bindLabel="{{ subsectionfilter.filter_name }}"       
+        bindLabel="{{ subsectionfilter.filter_name }}"
+        [(ngModel)] = "subsectionfilter.filter_selected"       
         [closeOnSelect]="true"
+        (change)="applyCampaignFilter($event,subsectionfilter.filter_name)"
         placeholder="{{ subsectionfilter.filter_name }}"
         [hideSelected]="true">
       </ng-select> 
     </div>
-    
-
-    
-
-
 <!-- 
     <div class="filterIcon pointer" (click)="resetAllFilter()"
       *ngIf="filterIcon" suiPopup popupText="Clear filter"

@@ -19,4 +19,15 @@ export class V3PropensityService {
         .fromEvent("asmi_v3_from_dev_to_ui")
         .pipe(map( data => { return data; } ));
   }
+
+  requestForAsmiv3FromUItoDev(query){
+    return this.socket
+        .emit("asmi_v3_from_ui_to_dev",query);
+  }
+
+  responseForAsmiv3FromDevtoUI(){
+    return this.socket
+        .fromEvent("asmi_v3_from_dev_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
 }

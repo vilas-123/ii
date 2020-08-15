@@ -2,7 +2,6 @@ import { Component, OnInit,Input } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { Subscription } from 'rxjs';
-//import { ProductPropensityGridService } from '../../services/product-propensity-grid.service';
 import { V3PropensityService } from '../../services/v3-propensity.service';
 
 @Component({
@@ -72,12 +71,13 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
         "account_id": this.common.accountId,
         "section_name" : "customer_intent",
         "sub_section_name" : this.subSectionName,
+        "asmi_v3_call_type" : "fresh",
         "widget_name": "",
         "filters" : []        
     };
 
-    //console.log("Account Id =========> ",this.common.accountId);
-    //console.log("OnInIt query requery data ========> ",this.datatosend);
+    console.log("Account Id =========> ",this.common.accountId);
+    console.log("OnInIt query requery data ========> ",this.datatosend);
 
     //To send Requsett
     this.v3propensityService.requestForCustomerIntent(this.datatosend);

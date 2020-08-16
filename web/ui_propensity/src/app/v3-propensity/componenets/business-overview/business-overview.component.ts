@@ -1,8 +1,5 @@
 import { Component, OnInit, Input,SimpleChanges } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
-// import { Router, ActivatedRoute, Params } from '@angular/router';
-// import { Subscription } from 'rxjs';
-// import { V3PropensityService } from '../../services/v3-propensity.service';
 
 @Component({
   selector: 'app-business-overview',
@@ -12,10 +9,7 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 export class BusinessOverviewComponent implements OnInit {
   @Input () businessOverviewData:any; 
   subSectionWidgetData:any;
-  //businessPerspectiveOverviewData:any;
-  constructor(private common: CommonServiceService ) {
-
-  }
+  constructor(private common: CommonServiceService ) {}
 
   ngOnInit() { }
 

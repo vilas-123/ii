@@ -81,7 +81,7 @@ export class AccountNameComponent implements OnInit {
           clickable = false;
         }
         if (obj.hasOwnProperty('v3')){
-          isV3 = true;
+          isV3 = obj.v3;
         }
         let newObjectData = {
           account_access,

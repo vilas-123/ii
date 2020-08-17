@@ -1877,8 +1877,9 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
             elif instant.get("asmi_v3",False):
                 print "ASMI v3 CALL "
                 self.gm_client.submit_job("asmi_v3_accumulator", json.dumps({
-                    "sfdc_id": diary["sfdc_id"],
+                    "account_id": diary["sfdc_id"],
                     "asmi_v3_unique_id" : instant["asmi_v3_unique_id"],
+                    "socket_id" : instant["socket_id"],
                     "asmi_v3_data" : {"v3_data": data_to_send["blended_intent"]},
                     "asmi_v3_job" : instant["asmi_v3_job"]
                     }),background=True)

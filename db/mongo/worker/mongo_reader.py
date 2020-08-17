@@ -135,10 +135,15 @@ class MongoReader(object):
     def getCompanyData(self, req_obj):
         result = []
         company_id = req_obj["company_id"]
+        account_id = req_obj.get("account_id","")
         collection_name = req_obj["collection_name"]
+        records = []
         try:
             source_collection = self.source_db[str(collection_name)]
-            records = source_collection.find({"company_id": company_id})
+            if company_id:
+                records = source_collection.find({"company_id": company_id})
+            elif account_id:
+                records = source_collection.find({"SFAccounts_Id": account_id})
             for record  in records:
                 del record["_id"]
                 result.append(record)

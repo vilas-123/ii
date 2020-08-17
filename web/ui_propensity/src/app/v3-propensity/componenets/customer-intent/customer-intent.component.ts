@@ -28,7 +28,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
   
   selectedSubTab(subtab){
     this.selectedTab = subtab.tab.textLabel;    
-    console.log("selectedTab:",this.selectedTab)
+    //console.log("selectedTab====>",this.selectedTab)
     if(this.selectedTab!=''){
       if(this.selectedTab == 'Marketing Campaign') {
         this.subSectionName = 'marketing_campaign';        
@@ -40,6 +40,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       "account_id": this.common.accountId,
       "section_name" : "customer_intent",
       "sub_section_name" : this.subSectionName,
+      "asmi_v3_call_type" : "fresh",
       "widget_name": "",
       "filters" : []        
     };
@@ -87,12 +88,12 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
             this.customerIntentView = msg;
           if(msg.hasOwnProperty('section_data')){
               this.subSectionsName = msg.section_data.sub_sections_name;
-              console.log("SUBSECTION NAMES LIST============>",this.subSectionsName);
+              //console.log("SUBSECTION NAMES LIST============>",this.subSectionsName);
               if(msg.section_data.hasOwnProperty('sub_section_data'))
               this.subSectionData = msg.section_data.sub_section_data;
-              console.log("Subsection Data:",this.subSectionData);
+              //console.log("Subsection Data:",this.subSectionData);
               this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
-              console.log("intentChart Data:",this.intentChart);
+              //console.log("intentChart Data:",this.intentChart);
           }
             console.log('customerIntentView:  ',msg);
       });

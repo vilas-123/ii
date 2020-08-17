@@ -19,6 +19,7 @@ from helper.search_results_merger import SearchResultMerger
 from tatabot.extractor.add_new_sfdc_companies import AddResolution
 from opportunity.opportunity_worker import Opportunity
 from socketIO_client import SocketIO
+from common.network_IO_requests import Helper as IO_requests
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
@@ -36,6 +37,7 @@ class Sender(object):
         self.logo_crawler = LogoCrawler()
         self.resolution_obj = AddResolution()
         self.opportunity_obj = Opportunity()
+        self.io_requests = IO_requests()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
@@ -777,6 +779,14 @@ class Sender(object):
                 else:
                     landing_page_data = self.get_user_companies(sfdc_companies, json_data)
                     landing_page_data.update({"sId":json_data["uId"]})
+
+                    for each in landing_page_data.get("companies",[]):
+                        each["v3"] = False
+                        api_url = "https://tataresearchstag.lightinfosys.com/asmi/redirect_to_v3"
+                        response = json.loads(self.io_requests.requestHandlerGET("tata_reserach",api_url, params = {"account_id": each["account_id"]})[-1])
+                        if response and response["status"] == 200:
+                            each["v3"] = response["data"]
+
                     socketIO.emit('landing_page_data', landing_page_data)
                     print "Landing page data emitted..!!"
                 

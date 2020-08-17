@@ -3,7 +3,8 @@ import redis
 import requests
 from copy import deepcopy
 from python3_gearman import GearmanClient, GearmanWorker
-
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 class ASMI_v3_ACCUMULATOR_SENDER():
     def __init__(self):
         self.gm_client = GearmanClient(["localhost:4730"])
@@ -71,6 +72,7 @@ class ASMI_v3_ACCUMULATOR_SENDER():
     def asmi_v3_sender(self, j_data, data_to_send):
         data_to_send["socket_id"] = j_data["socket_id"]
         data_to_send["account_id"] = j_data["account_id"]
+        socketIO.emit('asmi_v3_emit', data_to_send)
         print(json.dumps(data_to_send, indent=4))
         print("SOCKET EMIT")
 
@@ -118,7 +120,7 @@ class ASMI_v3_ACCUMULATOR_SENDER():
         j_data['asmi_v3'] = True
 
     def accumulator_sender(self, j_data):
-        #import pdb; pdb.set_trace()
+        # import pdb; pdb.set_trace()
         #self.receptionist(j_data)
         job_config, asmi_v3_wigdet_paths = self.get_call_schema(j_data)
         accumulated, redis_data = self.asmi_v3_accumulator(j_data, job_config, asmi_v3_wigdet_paths)

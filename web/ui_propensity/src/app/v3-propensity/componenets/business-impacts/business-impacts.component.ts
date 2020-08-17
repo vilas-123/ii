@@ -12,11 +12,11 @@ export class BusinessImpactsComponent implements OnInit {
   intialsubSectionWidgetData:any;
   panelOpenState: any = []
   impactCategoryIcon: any = {
-    "Internal Processes":"assets/images/v3/customer.svg",
-    "External Factors": "assets/images/v3/organisation.svg",
-    "HR": "assets/images/v3/organisation.svg",
-    "Management": "assets/images/v3/customer.svg",
-    "Customer Perspective": "assets/images/v3/customer.svg",     
+    "Internal Processes":"assets/images/v3/impact-internalprocesses.svg",
+    "External Factors": "assets/images/v3/impact-externalfactor.svg",
+    "HR": "assets/images/v3/impact-humanresources.svg",
+    "Management": "assets/images/v3/impact-management.svg",
+    "Customer Perspective": "assets/images/v3/impact-customerperspective.svg",     
 };
   constructor(private common: CommonServiceService ) {}  
     

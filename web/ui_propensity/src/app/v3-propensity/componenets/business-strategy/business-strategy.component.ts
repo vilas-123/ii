@@ -12,10 +12,10 @@ export class BusinessStrategyComponent implements OnInit {
   subSectionWidgetData: any;
   panelOpenState: any = [];
   strategyCategoryIcon: any = {
-    "Customer Perspective": "assets/images/v3/customer.svg",     
-    "Organizational Perspective":"assets/images/v3/customer.svg",
-    "Growth Perspective": "assets/images/v3/organisation.svg",
-    "Internal Perspective": "assets/images/v3/organisation.svg",    
+    "Customer Perspective": "assets/images/v3/strategy-customerperspective.svg",     
+    "Organizational Perspective":"assets/images/v3/strategy-organisationperspective.svg",
+    "Growth Perspective": "assets/images/v3/strategy-growthperspective.svg",
+    "Internal Perspective": "assets/images/v3/strategy-internalperspective.svg",    
   };
   constructor(private common: CommonServiceService ) {}
 

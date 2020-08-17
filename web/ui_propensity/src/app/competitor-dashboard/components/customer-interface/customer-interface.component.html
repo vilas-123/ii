@@ -1,0 +1,60 @@
+<div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
+  <div class="ui doubling stackable grid container"  id="container">
+    <!----------------------------------------start div for filters----------------------------------------->
+    <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
+      <!-- <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
+        <div class="pull-left" >
+            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
+                <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+
+                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
+                  [virtualScroll]="true"
+                  [multiple]=multiSelectFilter[i]
+                  [(ngModel)]="filterValueList[i]"
+                  (change)="changedMainValue($event, filters)">
+                </ng-select>
+
+              </div>
+
+            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+              <img class="filtericon" [src]="filtericon" alt="">
+            </button>
+
+        </div>
+      </div> -->
+    </div>
+    <!-----------------------------------------End div for filters-------------------------------------->
+
+    <div class="themeContainer sixteen wide column ui segment full-bg in">
+      <div class="chart-header themeHeader">
+        <div class="card-header color-black head-common-padd" style="padding: 0px; font-size: 16px !important;">
+          <span>Customer Interface</span>
+        </div>
+      </div>
+      <div>
+        <table class="ui selectable celled table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Status</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>John</td>
+              <td>No Action</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td>Jamie</td>
+              <td>Approved</td>
+              <td>Requires call</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

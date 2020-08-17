@@ -25,6 +25,8 @@ import { BusinessImpactsComponent } from './componenets/business-impacts/busines
 import { SwotComponent } from './componenets/swot/swot.component';
 import { V3MarketingCampaignComponent } from './componenets/v3-marketing-campaign/v3-marketing-campaign.component';
 import { IndustryTrendsComponent } from './componenets/industry-trends/industry-trends.component';
+import { ITPerspectiveComponent } from './componenets/itperspective/itperspective.component';
+import { ICTVendorLandscapeComponent } from './componenets/itperspective/components/ictvendor-landscape/ictvendor-landscape.component';
 
 @NgModule({
   imports: [
@@ -43,6 +45,6 @@ import { IndustryTrendsComponent } from './componenets/industry-trends/industry-
     NgSelectModule
     
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent]
 })
 export class V3PropensityModule { }

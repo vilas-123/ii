@@ -1,0 +1,73 @@
+.mat-expansion-panel{
+    border: 1px solid rgba(34,36,38,.15);
+    margin-bottom: 20px;
+    padding: 20px;
+    box-shadow: none!important;
+}
+.strategy-img{
+    flex: 0 0 8.6%;
+}
+.strategy-heading{
+    flex: 1;
+}
+.strategy-heading p{
+    align-self: center;
+    text-transform: uppercase;
+    color: #707070;
+    font-size: 14px;
+    font-weight: 500;
+
+}
+.strategy-toggle{
+    flex: 0 0 2%;
+}
+.strategy-toggle .mat-icon{
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+}
+.statergy_desc{
+    padding-left: 8.6%;
+}
+.strategy_tabs{
+    padding: 30px 10px 30px 0px;
+}
+.strategy_tabs span{
+    padding: 15px;
+    margin-right: 20px;
+    border-radius: 31px;
+    border: 0.5px solid #707070;
+    color: #262626;
+    font-size: 14px;
+    line-height: 16px;
+}
+.strategy_tabs span.active{
+    background-color: #6A6A6A;
+    color: #fff;
+}
+.statergy_desc-list{
+    color: #272727;
+    font-size: 16px;
+}
+.statergy_desc-list li{
+    margin-bottom: 20px!important;
+}
+.statergy_desc-list p{
+    margin: 5px 5px;
+}
+.statergy_desc-list span{
+    color: #8C8C8C;
+}
+
+.expansion-header .mat-expansion-panel-header-title, 
+.expansion-header .mat-expansion-panel-header-description {
+  flex-basis: 0;
+}
+
+.expansion-header .mat-expansion-panel-header-description {
+    align-items: center;
+    display: flex;
+}
+
+
+

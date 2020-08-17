@@ -163,9 +163,7 @@ export class MarketingCampaignComponent implements OnInit {
       } else {
         this.noData = false;
       }
-
-
-
+      
     });
 
   }

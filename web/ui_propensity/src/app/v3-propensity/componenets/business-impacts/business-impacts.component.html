@@ -1,0 +1,41 @@
+<mat-accordion>
+  <mat-expansion-panel 
+      class="expansion-header" 
+       *ngFor="let widget of subSectionWidgetData; let i = index"     
+      hideToggle>
+      <mat-expansion-panel-header>
+        <mat-panel-description>
+          <div class="strategy-img">
+            <img src="{{ impactCategoryIcon[widget.category] }}" alt="img1">
+          </div>
+          <div class="strategy-heading">
+            <p>{{ widget.category }}</p>
+          </div>
+          <div class="strategy-toggle">
+            <mat-icon class="toggle-icon">arrow_drop_down</mat-icon>
+            <!-- <mat-icon  class="toggle-icon">arrow_drop_up</mat-icon> -->
+          </div>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <ng-template matExpansionPanelContent >
+        <div class="expanded-mat-row statergy_desc">
+          <div class="strategy_tabs" >
+              <span [ngClass]="{'active' : subcategoryoption.status}" *ngFor="let subcategoryoption of widget.sub_category_options " (click)="applySubCategoryOptionFilter(subcategoryoption.name, widget)" >{{ subcategoryoption.name }}</span>
+          </div>
+          <div class="statergy_desc-list" >
+            <ul>
+              <ng-container *ngFor="let insightdata of widget.data ">
+              <li *ngIf="insightdata.hot_insight" >                
+                <p>
+                  {{ insightdata.display_insight }}
+                </p>
+                <span *ngFor="let subcategory of insightdata.sub_categories " > #{{ subcategory }} </span>                
+              </li>
+            </ng-container>             
+            </ul>
+            
+          </div>
+        </div>
+      </ng-template>
+  </mat-expansion-panel>
+</mat-accordion>

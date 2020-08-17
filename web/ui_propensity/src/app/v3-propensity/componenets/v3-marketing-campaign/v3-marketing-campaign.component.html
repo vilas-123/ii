@@ -1,0 +1,121 @@
+<div class="w-100 pull-left" id="custom-padd">
+  <div class="card-header color-black head-common-padd"
+    style="padding-bottom:0px !important">
+    <span class="color-light-red">Marketing Campaigns</span>
+  </div>
+</div>
+<div class="ui segment in w-100 pull-left" style="padding:12px !important">
+
+  <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="tableLoader">
+    <div class="ui text loader" style="top: 110px !important; color: #333 !important;">Loading</div>
+  </div>
+
+  <div class="w-100 pull-left relative" id="custom-padd">
+    <div class="chart-select relative pull-left relative" style="min-width:
+      14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important"
+      *ngFor="let subsectionfilter of subSectionFilterData; let i = index;" >
+       <ng-select class="W-100"
+        [virtualScroll]="true"
+        [items]="subsectionfilter.filter_value"
+        multiple="{{ subsectionfilter.filter_multiselect }}"
+        [searchable]="false"
+        bindLabel="{{ subsectionfilter.filter_name }}"
+        [(ngModel)] = "subsectionfilter.filter_selected"       
+        [closeOnSelect]="true"
+        (change)="applyCampaignFilter($event,subsectionfilter.filter_name)"
+        placeholder="{{ subsectionfilter.filter_name }}"
+        [hideSelected]="true">
+      </ng-select> 
+    </div>
+<!-- 
+    <div class="filterIcon pointer" (click)="resetAllFilter()"
+      *ngIf="filterIcon" suiPopup popupText="Clear filter"
+      popupPlacement="right"><img src="../../../../assets/images/filter.svg"
+        alt=""></div> -->
+
+  </div>
+
+  <div class="w-100 pull-left" id="custom-padd">
+    <div *ngIf="tableData">
+      <div content>
+        <div class="ui one column grid">
+          <div class="column">
+          
+            <table class="ui celled table">
+              <thead>
+                <tr>
+                    <th width="15%">
+                        <h5>Quarter</h5>
+                      </th>
+                  <th width="20%">
+                    <h5>Name</h5>
+                  </th>
+                  <th width="25%">
+                    <h5>Campaign Name</h5>
+                  </th>
+                  <th width="20%">
+                    <h5>Tactic Type</h5>
+                  </th>
+                  <th width="20%">
+                    <h5>Status</h5>
+                  </th>
+                  
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of tableData; let i=index;">
+                    <td>
+                        {{item['quarter']}}
+                      </td>
+                  <td>
+                    {{item['name']}}
+                  </td>
+                  <td style="text-transform: capitalize;">
+                    {{item['Campaign Name']}}
+                  </td>
+                  <td>
+                    {{item['Tactic Type']}}
+                  </td>
+                  <td style="text-transform: capitalize;">
+                    {{item['Status']}}
+                  </td>
+                  
+                </tr>
+                <tr *ngIf="tableData.length == 0">
+                  <td colspan="4" style="text-align: center;">No Data Found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div> 
+
+</div>
+
+
+
+
+
+
+
+
+
+
+<!-- <div class="ui stackable grid acc_engagement">  
+  <div class="two column row">
+    <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+    *ngFor="let filters of filterList; let i = index;" >
+        <ng-select [items]="filtersObj[filters]"                 
+                   [multiple]=true
+                   [hideSelected]=true
+                   placeholder="{{ filters }}"                  
+                   [(ngModel)]="filters[i]">
+          <ng-template ng-option-tmp let-item="item">
+            <div title="{{item}}">{{item}}</div>
+          </ng-template>
+        </ng-select>        
+      </div>
+  </div>
+</div>  -->

@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input,SimpleChanges } from '@angular/core';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 
 @Component({
   selector: 'app-business-overview',
@@ -6,10 +7,18 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./business-overview.component.css']
 })
 export class BusinessOverviewComponent implements OnInit {
+  @Input () businessOverviewData:any; 
+  subSectionWidgetData:any;
+  constructor(private common: CommonServiceService ) {}
 
-  constructor() { }
+  ngOnInit() { }
 
-  ngOnInit() {
+  ngOnChanges(changes: SimpleChanges){
+    if (!this.common.isEmpty(this.businessOverviewData)) {
+      this.subSectionWidgetData = this.businessOverviewData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+      console.log('opSubscription Business Overview Data ===================>', this.subSectionWidgetData); 
+    }
+
   }
 
 }

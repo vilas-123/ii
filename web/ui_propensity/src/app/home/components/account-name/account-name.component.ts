@@ -164,8 +164,10 @@ export class AccountNameComponent implements OnInit {
 
       setTimeout (() => {
         this.common.intro.exit();
-        if (accountData.isV3)
+        if (accountData.isV3){
+          this.common.accountId = accountData.account_id;
           this.router.navigate(['/v3-propensity']);
+        }  
         else
           this.router.navigate(['/company-info/'+accountData.account_id]);
         this.common.setAccountId(accountData.account_id);

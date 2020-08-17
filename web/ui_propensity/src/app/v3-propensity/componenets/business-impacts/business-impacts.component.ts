@@ -19,10 +19,17 @@ export class BusinessImpactsComponent implements OnInit {
     "Customer Perspective": "assets/images/v3/impact-customerperspective.svg",     
 };
   constructor(private common: CommonServiceService ) {}  
+
+  toggleWidgetPanel(widgetdata){ 
+    if (!this.common.isEmpty(widgetdata.category)) {      
+      for(let catcounter=0; catcounter < widgetdata.category.length; catcounter++) {
+        widgetdata.category[catcounter].togglestatus = !widgetdata.category[catcounter].togglestatus;
+      } 
+    }   
+  }
     
   applySubCategoryOptionFilter(subcategoryOption, widgetdata) {
 
-    
     //For All insight data will not appear.
     for (let insightdatainc = 0; insightdatainc < widgetdata.data.length;insightdatainc++){
       widgetdata.data[insightdatainc].hot_insight = false;
@@ -45,7 +52,7 @@ export class BusinessImpactsComponent implements OnInit {
         if (widgetdata.data[datacounter].sub_categories.indexOf(selectedsubOptions[selsuboptcnt]) !== -1){          
             widgetdata.data[datacounter].hot_insight = true;
           }
-        }       
+      }       
     }
     //console.log("In the impact filter AFTER FOR widgetsdata ==========>",widgetdata);   
   }
@@ -62,11 +69,25 @@ export class BusinessImpactsComponent implements OnInit {
       //console.log('opSubscription Business Impact intialsubSection WidgetData ===================>', this.intialsubSectionWidgetData); 
       //To handle toggle functionality added extra status element in sub_category_option
       for(let catcounter=0; catcounter < this.intialsubSectionWidgetData.length; catcounter++) {
+        // To add toggle status along with category name
+        let tempcatArray=[]; 
+        tempcatArray.push({
+          name:this.intialsubSectionWidgetData[catcounter]["category"],
+          togglestatus:false
+        });
+        this.intialsubSectionWidgetData[catcounter]["category"] = tempcatArray;
+
+        // To add all insight show.
+        for (let datacounter = 0; datacounter < this.intialsubSectionWidgetData[catcounter]["data"].length; datacounter++){          
+        this.intialsubSectionWidgetData[catcounter]["data"][datacounter].hot_insight = true;          
+        }
+
+        // To add the status of subcategory status default true.
         let tempArray = [];        
         for(let subcatcounter=0; subcatcounter < this.intialsubSectionWidgetData[catcounter]["sub_category_options"].length;subcatcounter++) {            
           tempArray.push({
             name:this.intialsubSectionWidgetData[catcounter]["sub_category_options"][subcatcounter],
-            status:false
+            status:true
           });
         }
         this.intialsubSectionWidgetData[catcounter]["sub_category_options"] = tempArray;

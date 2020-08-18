@@ -50,7 +50,7 @@ export class BusinessPerspectiveComponent implements OnInit {
       "widget_name" : "",
       "asmi_v3_call_type" : "fresh",
       "widget_filter" : [],
-      "account_id" : "0012000000BSom3AAD",
+      "account_id" : this.common.accountId,
     }
 
     console.log("Account Id =========> ",this.common.accountId);

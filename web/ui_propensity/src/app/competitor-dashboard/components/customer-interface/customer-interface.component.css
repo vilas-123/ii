@@ -1,0 +1,582 @@
+.main-dashboard-div {
+    margin-top: 50px;
+    position: relative;
+    padding-top: 80px;
+}
+.chart-header{
+    margin-bottom: 20px;
+}
+
+
+.account-file-download{
+    margin-right: 15px !important;
+    margin-top: -4px !important;
+  }
+  
+  /* .filter-label{
+    color: #fff;
+    margin-right: 10px;
+  } */
+  
+  /* The filter-label */
+  .filter-label {
+    /* display: block; */
+    position: relative;
+    padding-left: 27px;
+    padding-right: 20px;
+    /* margin-bottom: 12px; */
+    cursor: pointer;
+    /* font-size: 22px; */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    color: #fff;
+  }
+  
+  /* Hide the browser's default checkbox */
+  .filter-label input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    /* height: 0;
+    width: 0; */
+  }
+  
+  /* Create a custom checkbox */
+  .checkmark {
+    position: absolute;
+    top: 1px;
+    left: 0;
+    height: 17px;
+    width: 17px;
+    background-color: #eee;
+    border: 1px solid #d4d4d5;
+    border-radius: .21428571rem;
+  }
+  
+  /* On mouse-over, add a grey background color */
+  .filter-label:hover input ~ .checkmark {
+    background-color: #ccc;
+  }
+  
+  /* When the checkbox is checked, add a blue background */
+  .filter-label input:checked ~ .checkmark {
+    background-color: #32b768;
+  }
+  
+  /* Create the checkmark/indicator (hidden when not checked) */
+  .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+  }
+  
+  /* Show the checkmark when checked */
+  .filter-label input:checked ~ .checkmark:after {
+    display: block;
+  }
+  
+  /* Style the checkmark/indicator */
+  .filter-label .checkmark:after {
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+  }
+  
+  .filter-buttons{
+    /* border: 1px solid #c0c8dc !important;
+    color: #c0c8dc !important;
+    margin-bottom: 6px;
+    cursor: pointer;
+    display: inline-block !important;
+    min-height: 1em;
+    outline: 0;
+    text-transform: none;
+    text-shadow: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    will-change: '';
+    -webkit-tap-highlight-color: transparent;
+    transition: all .3s ease-in-out;
+    padding: 8px 20px !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    border-radius: 4px !important;
+    width: auto; */
+    margin-right: 10px;
+  }
+  
+  .download-excel-icon{
+    float: right;
+    margin-right: 45px;
+    font-size: 21px;
+    cursor: pointer;
+    transform: none !important;
+    -webkit-transform: none !important;
+  }
+  
+  .download-excel{
+    border: none;
+    background-color: transparent !important;
+    margin-right: 8px !important;
+    font-weight: 400;
+    cursor: pointer;
+    font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;
+    line-height: 1em;
+    font-size: 1rem !important;
+    /* margin-top: -6px; */
+    padding: 8px 7px;
+    color: #fff;
+    position: relative;
+  }
+  
+  .disable-download{
+    color: #ffffff7a;
+    cursor: auto;
+    pointer-events: none;
+    border: 1px solid #ffffff7a !important;
+  }
+  
+  .download-excel-button{
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.69);
+    padding: 8px;
+    margin-top: 0px;
+  }
+  
+  a.disabled {
+     pointer-events: none;
+     cursor: default;
+  }
+  
+  .disable-download-img{
+    opacity:0.4;
+  }
+  
+  .disable-filters{
+    pointer-events: none;
+  
+    /* for "disabled" effect */
+    opacity: 0.5;
+  }
+  
+  .download-excel.loading.loadingcustom:before {
+    position: absolute;
+    content: '';
+    top: 0;
+    left: 0;
+    background: rgba(255, 255, 255, 0.43);
+    width: 100%;
+    height: 100%;
+    border-radius: .28571429rem;
+    z-index: 100;
+  }
+  
+  .download-excel.loading.loadingcustom:after {
+      border-color: #9ca0be rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) !important;
+  }
+  
+  .download-excel.no-segmentstyle.loading::before{
+      background: linear-gradient(to left, rgba(38, 45, 125, 0.82), rgba(92, 54, 141, 0.82)) !important;
+  }
+  .download-excel.loading:after{
+    border-color: #fff1f1 rgba(0,0,0,.25) rgba(0,0,0,.25) rgba(0,0,0,.25) !important;
+    position: absolute;
+    content: '';
+    top: 50%;
+    left: 50%;
+    margin: -13px 0 0 -13px;
+    width: 2em;
+    height: 2em;
+    animation: segment-spin 0.6s linear;
+    webkit-animation: segment-spin 0.6s linear;
+    border-radius: 500rem;
+    border-style: solid;
+    border-width: .2em;
+    box-shadow: 0 0 0 1px transparent;
+    visibility: visible;
+    z-index: 101;
+    animation-iteration-count: infinite;
+    webkit-animation-iteration-count: infinite;
+  }
+  
+  .export-contacts{
+    margin-top: 0px !important;
+  }
+  
+  .disableChart{
+    pointer-events: none;
+    cursor: pointer;
+  }
+  
+  .select-box-section{
+    padding-right: 0px !important;
+  }
+  
+  .expandstyle{
+    max-height: 400px;
+    height: auto;
+  }
+  
+  .propensity-chart-section{
+    padding-left: 15px;
+    text-align: center;
+    color: #fff;
+  }
+  
+  .marketing-view-div{
+    margin-top: 60px;
+  }
+  
+  .chart-select{
+    /* width: 45%; */
+    width: 100%;
+    margin-bottom: 10px;
+    /* margin-right: 15px; */
+  }
+  
+  .radio-section{
+    margin-bottom: 0px;
+    width: 50%;
+    height: 100px;
+  }
+  .marketing-view-select>p {
+      height: 30px;
+  }
+  
+  .hideRadio{
+    display: none;
+  }
+  
+  .filter-page-filter{
+    margin-top: 0px !important;
+  }
+  
+  .account-preview-section{
+    width: 96%;
+    overflow-x: scroll;
+    overflow-y: scroll;
+    height: 280px;
+    margin-top: 2%;
+    margin-left: 2%;
+  }
+  
+  .back-button{
+    width: 100px;
+  }
+  
+  .filter-div{
+    width: 100%;
+    padding: 10px;
+  }
+  
+  .filter-title{
+    width: 94%;
+    float:left;
+    font-weight: 600;
+    color: #fff;
+  }
+  
+  .disable-back{
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  
+  .disable-back-div{
+    cursor: not-allowed;
+    display: inline-block;
+    position: relative;
+  }
+  
+  /****************************start css for tooltip on hover for next button******************************/
+  .disable-back-div .tooltiptext {
+    visibility: hidden;
+    width: 320px;
+    background-color: #49494e;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 2px;
+  
+    /* Position the tooltip */
+    position: absolute;
+    z-index: 1;
+  }
+  
+  .disable-back-div:hover .tooltiptext {
+    visibility: visible;
+  }
+  /****************************end css for tooltip on hover for next button******************************/
+  
+  .ui.modal{
+    margin-top: 20% !important;
+    margin-left: 13% !important;
+  }
+  
+  modal .modal{
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #fff;
+    width: 1200px;
+    height: 80%;
+    /* overflow: auto; */
+    overflow: hidden;
+    border-radius: 10px;
+  }
+  
+  /********************checkbox********************/
+  /* Hide the browser's default checkbox */
+  /* The container */
+  .container1 {
+    display: inline-block;
+    position: relative;
+    padding: 0 30px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+  
+  /* Hide the browser's default checkbox */
+  .container1 input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  }
+  
+  /* Create a custom checkbox */
+  .checkmark {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    height: 15px;
+    width: 15px;
+    background-color: #eee;
+    border-radius: 50%;
+  }
+  
+  /* On mouse-over, add a grey background color */
+  .container1:hover input ~ .checkmark {
+    background-color: #ccc;
+  }
+  
+  /* When the checkbox is checked, add a blue background */
+  .container1 input:checked ~ .checkmark {
+    background-color: #0e9853;
+  }
+  
+  /* Create the checkmark/indicator (hidden when not checked) */
+  .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+  }
+  
+  /* Show the checkmark when checked */
+  .container1 input:checked ~ .checkmark:after {
+    display: block;
+  }
+  
+  /* Style the checkmark/indicator */
+  .container1 .checkmark:after {
+    left: 3px;
+    top: 3px;
+    width: 7px;
+    height: 7px;
+    border: solid white;
+    /* border-width: 0 3px 3px 0; */
+    -webkit-transform: rotate(45deg);
+    transform: rotate(45deg);
+    border-radius: 50%;
+    background-color: #fff;
+  }
+  
+  .close{
+    right: 0px !important;
+    top: -10px !important;
+  }
+  
+  .ui.table{
+    font-size: 10px !important;
+  }
+  
+  .ui.pagination.menu{
+    margin-top: -11px;
+    margin-right: 40px !important;
+    font-size: 12px !important;
+  }
+  
+  .expand-icon{
+    float: right;
+    margin-top: -5px;
+    -ms-transform: rotate(40deg);
+    -webkit-transform: rotate(40deg);
+    transform: rotate(40deg);
+    cursor: pointer;
+  }
+  
+  .ui.progress{
+    background-color: #b2d8e0;
+  }
+  
+  .legend-label{
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .account-touched-legend{
+    width: 10px;
+    height: 10px;
+    background-color: #535bad;
+    border-radius: 50%;
+    float: left;
+    margin-right: 10px;
+  }
+  
+  .account-reached-legend{
+    width: 10px;
+    height: 10px;
+    background-color: #b2d8e0;
+    border-radius: 50%;
+    float: left;
+    margin-right: 10px;
+  }
+  
+  .recommendation-modal-div{
+    /* top: 25% !important;
+    left: 30% !important; */
+    background-color: #fff;
+    width: 650px !important;
+    max-height: 40%;
+    overflow: auto !important;
+    border-radius: 10px;
+    padding-top: 15px;
+    height: auto !important;
+    font-size: 13px;
+  }
+  
+  /***************************************************track form css***************************************/
+  
+  .twitter-form-input{
+    border: 0!important;
+    border-bottom: 1px solid #c7c7c7 !important;
+    width: 40%;
+    background-color: transparent;
+    padding-bottom: 8px;
+    color: #fff;
+  }
+  
+  .twitter-form-input::placeholder{
+    color: #aba7b6;
+  }
+  
+  mat-datepicker-toggle.mat-datepicker-toggle{
+    width: 5%;
+    float: left;
+    margin-top: -11px;
+    margin-left: -28px;
+    color: #ffffff82 !important;
+  }
+  
+  button.mat-icon-button{
+    color: #ffffff82 !important;
+    top: -13px !important;
+    left: -28px !important;
+  }
+  
+  .track-form-title{
+    margin-bottom: 30px;
+  }
+  
+  /**********************track form css******************/
+  .track-form-div{
+    overflow: hidden;
+    width: 100%;
+  }
+  
+  .disable-track-form, .disable-submit{
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  
+  .bar-chart-heading{
+    text-align: center;
+  }
+  
+  .count-div{
+    width: 48%;
+    float: left;
+    margin-right: 25px;
+  }
+  
+  .read-more-label{
+    color:#fff;
+    font-size:13px;
+  }
+  
+  .hottip-list{
+    /* padding: 6px; */
+  }
+  
+  .main-hottip-list li{
+    /* padding-left: 20px; */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .hottip-list-div{
+    width: 48%;
+    float: left;
+    margin-top: 0px;
+  }
+  
+  .table-checkbox{
+    border-right: solid 1px #FFF!important;
+  }
+  
+  .table{
+    border-collapse: collapse;
+  }
+  
+  .product-list{
+    font-size: 13px;
+  }
+  
+  .yes-no-filters{
+    width: 100%;
+    height: auto !important;
+    margin-top: 5px;
+    border-bottom: 1px solid #4c4a4a;
+  }
+  
+  .yes-no-filters:last-child{
+    border-bottom: none !important;
+  }
+  
+  .yes-no-labels{
+    width: 50%;
+    float: left;
+    padding-top: 6px;
+  }
+  
+  .yes-no-options{
+    width: 50%;
+    float: left;
+    text-align: right;
+  }
+  

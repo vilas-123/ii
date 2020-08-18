@@ -1,8 +1,8 @@
-<div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
+<!-- <div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
   <div class="ui doubling stackable grid container"  id="container">
-    <!----------------------------------------start div for filters----------------------------------------->
+
     <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
-      <!-- <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
         <div class="pull-left" >
             <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
                 <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
@@ -21,9 +21,9 @@
             </button>
 
         </div>
-      </div> -->
+      </div> 
     </div>
-    <!-----------------------------------------End div for filters-------------------------------------->
+    
 
     <div class="themeContainer sixteen wide column ui segment full-bg in">
       <div class="chart-header themeHeader">
@@ -57,4 +57,228 @@
       </div>
     </div>
   </div>
+</div> -->
+
+
+<div class="comanyinfo-section w-100 marketing-view-div" style="padding-top: 80px">
+  <div class="ui doubling stackable grid container" id="container">
+    <div class="six wide computer six wide tablet sixteen wide mobile column">
+      <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg">
+        <div class="pull-left filter-div">
+          <div class="filter-title">Filter1</div>
+          <div>
+            <div class="chart-select pull-left relative select-box-section">
+              <ng-select class="W-100 color-fff-imp marketing-view-select" 
+                  
+                  [virtualScroll]="true"
+                  [multiple]="true"
+                  [hideSelected]=true
+                  placeholder="Placeholder"
+                  style="cursor: pointer">
+                  <!---tooltip------->
+                  <ng-template ng-option-tmp>
+                    <div title="filter">filter</div>
+                  </ng-template>
+                </ng-select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pull-left w-100" style="overflow: hidden;margin-bottom: 15px;">
+        <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+          <img class="filtericon" [src]="filtericon" alt="">
+        </button>
+
+        <!------------------------------------------start section for back next button---------------------------------------------->
+        <!--<div style="float: right;margin-right: 10px;">
+          <div class="ui button headCustomBtn pull-left back-button" (click)="goNext()" [ngClass]="{'disable-back':((section == 'tactics' && !filterValueList[0]) || !totalContacts || disableNext)}">Next</div>
+          <span class="tooltiptext" *ngIf="(!totalContacts)">We don't have any contacts for your selection</span>
+        </div>
+
+        <div [ngClass]="{'disable-back-div':(stepCount == 0)}" style="float: right;margin-right: 10px;">
+          <div class="ui button headCustomBtn pull-left back-button" (click)="goBack()" [ngClass]="{'disable-back': (stepCount == 0 && !flowKeyFrom)}">Back</div>
+        </div> -->
+        <!------------------------------------------end section for back next button---------------------------------------------->
+      </div>
+    </div>
+    <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;">
+      <div style="width: 100%;overflow: hidden;">
+        <!-----------------------------Start Div for count--------------------------------------->
+        <div class="ui segment in dark-blue-bg count-div">
+          <div class="ui two column grid m-0 stat-padd">
+
+            <div class="column p-0 h-100">
+              <div class="w-100 d-table h-100">
+                <div class="d-table-cell w-100">
+                  <div class="d-table m-auto">
+                    <div class="grading-list-head color-fff">10</div>
+                    <div class="grading-list-subhead color-light-blue">Total Contact</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="column p-0 h-100">
+              <div class="w-100 d-table h-100">
+                <div class="d-table-cell w-100">
+                  <div class="d-table m-auto">
+                    <div class="grading-list-head color-fff">20</div>
+                    <div class="grading-list-subhead color-light-blue">Total Account</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <!-- start div for top contacts table table -->
+      <div class="ui segment in segment-mt relative segment-min-ht" style="z-index: 1;">
+
+        <!-- <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;">Export</div> -->
+
+        <div id="slideClick" class=" thumbnailShow h-100">
+          <div class="card-header head-common-padd" style="padding-bottom: 10px;">
+            <span>Customer Ref</span>
+
+            <i suiPopup popupText="Expand" popupPlacement="left" class="arrows alternate vertical icon expand-icon" (click)="expandView()"></i>
+
+            <i suiPopup popupText="Download" popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon" style="margin-right: 25px;"></i>
+
+            <!-- <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
+              <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon" [ngStyle]="(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+              <a *ngFor="let item of paginationArray; let pointIndex=index" class="{{item.class}}" (click)="changePage(item, pointIndex)">{{item.name}}</a>
+
+              <a class="item" (click)="setPagination('next')" [ngStyle]="(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret right icon" [ngStyle]="(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+            </div> -->
+
+          </div>
+          <div class="" style="overflow: auto;height: 400px;">
+            <table class="ui celled table">
+              <thead>
+                <tr>
+                  <!-- <th *ngIf="section == 'campaigns'" class="table-checkbox"></th> -->
+                  <th>
+                    <h5>Assest</h5>
+                  </th>
+                  <th>
+                    <h5>Customer Name</h5>
+                  </th>
+                  <th>
+                    <h5>Account Manager</h5>
+                  </th>
+                  <th>
+                    <h5>top 1100</h5>
+                  </th>
+                  <th>
+                    <h5>case study website link</h5>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <!-- <td *ngIf="section == 'campaigns'" class="table-checkbox" (click)="checkedVal(item1)"><sui-checkbox style="top: 5px;" [(ngModel)]="selectedCampaignNames[item1['Id']]"></sui-checkbox></td> -->
+                  <td>
+                    <span>Assest</span>
+                  </td>
+                  <td>
+                    <span>Customer Name</span>
+                  </td>
+                  <td>
+                    <span>Account Manager</span>
+                  </td>
+                  <td>
+                    <span>top 1100</span>
+                  </td>
+                  <td>
+                    <span>case study website link</span>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <!-- End Contact Table -->
+  </div>
+
 </div>
+
+
+<modal id="custom-modal-1">
+  <div class="modal">
+    <div class="ui segment in segment-mt relative segment-min-ht" style="z-index: 1;height: 100%;width: 100%;padding: 1em 1em;border: none; margin-top: 0px !important;">
+
+      <!-- <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="exportLoaderText">{{exportLoaderText}}</div> -->
+
+      <div id="slideClick" class=" thumbnailShow h-100">
+        <div class="card-header head-common-padd" style="padding-bottom: 10px;">
+          <span>Account Preview</span>
+
+          <i suiPopup popupText="Download" popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon" (click)="downloadExcel()"></i>
+
+          <!-- <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
+            <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon" [ngStyle]="(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+            <a *ngFor="let item of paginationArray; let pointIndex=index" class="{{item.class}}" (click)="changePage(item, pointIndex)">{{item.name}}</a>
+
+            <a class="item" (click)="setPagination('next')" [ngStyle]="(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret right icon" [ngStyle]="(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+          </div> -->
+
+          <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="closeModal($event);" style="right: 18px;">&times;</div>
+
+        </div>
+        <div class="" style="overflow: auto;height: 90%;">
+          <table class="ui celled table">
+            <thead>
+              <tr>
+                <th>
+                  <h5>Assest</h5>
+                </th>
+                <th>
+                  <h5>Customer Name</h5>
+                </th>
+                <th>
+                  <h5>Account Manager</h5>
+                </th>
+                <th>
+                  <h5>top 1100</h5>
+                </th>
+                <th>
+                  <h5>case study website link</h5>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span>Assest</span>
+                </td>
+                <td>
+                  <span>Customer Name</span>
+                </td>
+                <td>
+                  <span>Account Manager</span>
+                </td>
+                <td>
+                  <span>top 1100</span>
+                </td>
+                <td>
+                  <span>case study website link</span>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <div class="modal-background"></div>
+</modal>
+<!-- end div for modal table -->

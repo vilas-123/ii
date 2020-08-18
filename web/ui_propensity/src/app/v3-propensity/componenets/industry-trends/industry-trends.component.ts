@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input,SimpleChanges } from '@angular/core';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 
 @Component({
   selector: 'app-industry-trends',
@@ -6,10 +7,49 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./industry-trends.component.css']
 })
 export class IndustryTrendsComponent implements OnInit {
+  @Input () industryTrendsData:any;   
+  subSectionWidgetData: any;
+  intialsubSectionWidgetData: any;
+  industryTrendsIcon : any = {
+    "industrytrends" : "assets/images/v3/industrytrends.svg",
+    "proofpoints" : "assets/images/v3/industrytrends-proofpoints.svg",
+    "competitionstrategy" : "assets/images/v3/industrytrends-strategy.svg",
+    "initiatives" : "assets/images/v3/industrytrend-initiatives.svg"
+  };
+  constructor(private common: CommonServiceService ) {}
 
-  constructor() { }
+  TrendsSelected(widgetdata) {
+    //For All industry trend data will not appear.
+    // for (let indcount = 0; indcount < widgetdata.industry_trend.length;indcount++){
+    //   widgetdata.industry_trend[indcount].togglestatus = false;
+    // }
 
-  ngOnInit() {
+    console.log("SELECTED WIDGET:",widgetdata);
+    if (!this.common.isEmpty(widgetdata.industry_trend)) {      
+      for(let trendcounter=0; trendcounter < widgetdata.industry_trend.length; trendcounter++) {
+        widgetdata.industry_trend[trendcounter].togglestatus = !widgetdata.industry_trend[trendcounter].togglestatus;
+      } 
+    }
+  }
+  ngOnInit() { }
+
+  ngOnChanges(changes: SimpleChanges){
+    if (!this.common.isEmpty(this.industryTrendsData)) {
+      console.log('opSubscription industry Trends Data ===================>', this.industryTrendsData); 
+      this.intialsubSectionWidgetData = this.industryTrendsData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+      for(let trendcounter=0; trendcounter < this.intialsubSectionWidgetData.length; trendcounter++) {
+        // To add toggle status along with industry trend
+        let tempcatArray=[]; 
+        tempcatArray.push({
+          name:this.intialsubSectionWidgetData[trendcounter]["industry_trend"],
+          togglestatus:true
+        });
+        this.intialsubSectionWidgetData[trendcounter]["industry_trend"] = tempcatArray;
+      }
+      this.subSectionWidgetData = this.intialsubSectionWidgetData;
+      console.log('opSubscription industry Trends Widget Data ===================>', this.subSectionWidgetData); 
+    }
+
   }
 
 }

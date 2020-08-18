@@ -84,6 +84,9 @@
 	display: none;
 }
 
-.connected-circle1, .connected-circle2, .connected-circle3{
+.connected-circle,.connected-circle0 .connected-circle1, .connected-circle3,  .connected-circle4{
 	display: none!important;
 }
+
+.showtrend{display:block!important;}
+.hidetrend{display:none!important;}

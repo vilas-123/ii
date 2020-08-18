@@ -63,7 +63,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
               console.log("marketing CampaignData DATA:",this.marketingCampaignData);
             }          
           }
-            console.log('customerIntentView:  ',msg);
+          //console.log('customerIntentView:  ',msg);
       });    
   }
   ngOnInit() {    

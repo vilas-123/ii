@@ -37,12 +37,14 @@ export class BusinessPerspectiveComponent implements OnInit {
         this.subSectionName = 'business_impacts';        
       }
       else if(this.selectedTab == 'SWOT') {
-        this.subSectionName = 'business_swot';        
+        this.subSectionName = 'swot';        
       }
       else if(this.selectedTab == 'Industry Trends') {
         this.subSectionName = 'industry_trends';        
       } 
     }
+
+    
       
     this.datatosend = {
       "section_name" : "business_perspective",
@@ -53,7 +55,7 @@ export class BusinessPerspectiveComponent implements OnInit {
       "account_id" : this.common.accountId,
     }
 
-    console.log("Account Id =========> ",this.common.accountId);
+    //console.log("Account Id =========> ",this.common.accountId);
     console.log("OnInIt query requery data ========> ",this.datatosend);
 
     //To send Requsett
@@ -78,6 +80,10 @@ export class BusinessPerspectiveComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    this.common.accountId = "0010O000026hyrOQAQ";
+    //this.common.accountId = "0012000000BSom3AAD";
+
     this.subSectionName = "";  
     this.datatosend = {
       "section_name" : "business_perspective",
@@ -85,7 +91,7 @@ export class BusinessPerspectiveComponent implements OnInit {
       "widget_name" : "",
       "asmi_v3_call_type" : "fresh",
       "widget_filter" : [],
-      "account_id" : "0012000000BSom3AAD",
+      "account_id" : this.common.accountId,
     }
 
     // console.log("Account Id =========> ",this.common.accountId);

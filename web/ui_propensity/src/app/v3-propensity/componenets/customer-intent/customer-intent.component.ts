@@ -23,6 +23,7 @@ selectedTab:any;
 tempsubSelectionName:string;
 subSectionName:any;
 marketingCampaignData:any;
+accountId:any;
 constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
   private v3propensityService : V3PropensityService ) { }
   
@@ -67,9 +68,17 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       });    
   }
   ngOnInit() {    
+    //this.common.accountId = "0010O000026hyrOQAQ";
+    this.common.accountId = "0012000000BSom3AAD";
+    if (this.common.accountId){
+      this.accountId = this.common.accountId;
+    }
+    else
+    this.accountId = "";
+
     this.subSectionName = "";  
     this.datatosend = {
-        "account_id": this.common.accountId,
+        "account_id": this.accountId,
         "section_name" : "customer_intent",
         "sub_section_name" : this.subSectionName,
         "asmi_v3_call_type" : "fresh",
@@ -77,7 +86,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
         "filters" : []        
     };
 
-    console.log("Account Id =========> ",this.common.accountId);
+    //console.log("Account Id =========> ",this.common.accountId);
     console.log("OnInIt query requery data ========> ",this.datatosend);
 
     //To send Requsett

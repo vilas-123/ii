@@ -20,6 +20,7 @@ export class BusinessPerspectiveComponent implements OnInit {
   businessPerspectiveSwatData: any;
   businessPerspectiveTrendsData: any;
   subSectionList:any = ['Business Overview','Business Strategy','Business Impacts', 'SWOT', 'Industry Trends' ];
+  accountId: any;
   constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
     private v3propensityService : V3PropensityService ) { }
   
@@ -81,8 +82,14 @@ export class BusinessPerspectiveComponent implements OnInit {
 
   ngOnInit() {
 
-    this.common.accountId = "0010O000026hyrOQAQ";
+    //this.common.accountId = "0010O000026hyrOQAQ";
     //this.common.accountId = "0012000000BSom3AAD";
+    if (this.common.accountId){
+      this.accountId = this.common.accountId;
+    }
+    else
+      this.accountId = "";
+    
 
     this.subSectionName = "";  
     this.datatosend = {
@@ -91,7 +98,7 @@ export class BusinessPerspectiveComponent implements OnInit {
       "widget_name" : "",
       "asmi_v3_call_type" : "fresh",
       "widget_filter" : [],
-      "account_id" : this.common.accountId,
+      "account_id" : this.accountId,
     }
 
     // console.log("Account Id =========> ",this.common.accountId);

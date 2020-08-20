@@ -1,4 +1,18 @@
 <div class="ui stackable grid swot_container">
+  <div class="two column row" >
+    <div class="eight wide column swot_btmspace" *ngFor="let widgets of subSectionWidgetData; let i = index " >
+      <div class="swot_weakness swot_box cust-border">
+        <p class="swot_heading">{{ widgets.name | titlecase }}</p>
+        <div class="swot_desc">
+          <ul >
+            <li *ngFor="let inneritem of widgets.data;index as i" > {{ inneritem.Description}} </li>            
+          </ul>
+        </div>
+      </div>
+    </div>    
+  </div>
+</div>
+<!-- <div class="ui stackable grid swot_container">
   <div class="two column row">
     <div class="eight wide column">
       <div class="swot_weakness swot_box cust-border">
@@ -55,4 +69,4 @@
       </div>
     </div>
   </div>
-</div>
+</div> -->

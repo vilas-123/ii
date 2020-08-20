@@ -28,18 +28,26 @@ export class TabsComponent implements OnInit {
     {name:'Contacts', path:'contacts'}
   ];
   activeLink = this.links[0];
-
-  constructor(@Inject(DOCUMENT) private _document, private router: Router, private common: CommonServiceService) { 
+  accountId: any;
+  constructor(@Inject(DOCUMENT) private _document, private router: Router, private route: ActivatedRoute ,private common: CommonServiceService) { 
 
   }
 
   ngOnInit() {
+    console.log("inside tab component");
 
     // if(!this.common.accountId){
     //   console.log("IN NGONINT ACCOUNT EMPY CONDION");
     //   this.router.navigate(['']);
     // }
+    console.log('params ',this.route.snapshot.params['accountId']);
     this._document.body.classList.add('bodybg-color');
+    if (this.common.accountId){
+      this.accountId = this.common.accountId;
+    }
+    else
+      this.accountId = "";
+      
     let currentPath = this.router.url;
     let pathArr = currentPath.split("/");
     if (pathArr[2]){

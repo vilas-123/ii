@@ -1,10 +1,10 @@
 <div class="ui stackable grid business_overview"   >
   <div class="two column row"  >
-    <div class="eight wide column" *ngFor="let widgets of subSectionWidgetData; let i = index " >
+    <div class="eight wide column overview_btmspace" *ngFor="let widgets of subSectionWidgetData; let i = index " >
       <div class="business_segment white-box cust-border">
         <p class="head">{{ widgets.field_name }}</p>
          <ul>
-          <li>{{ widgets.display_value }}</li>
+          <li><div [innerHTML]="widgets.display_value"></div></li>
           <!-- <li>Blizzard 26%</li>
           <li>King 31%</li> -->
         </ul> 

@@ -1,202 +1,56 @@
-<div class="ui stackable grid industry_trends_container">
-  <!-- <div class="one column row"> -->
-      <div class="items four wide column">
-        <div class="circle active">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
+<div class="ui stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
+  <div class="items four wide column">
+    <div class="circle active" [ngClass]="trend.togglestatus ? 'showtrend' : 'hidetrend' " (click)="TrendsSelected(widgets) " *ngFor="let trend of widgets.industry_trend" >
+      <div class="circle__solid">
+        <img src="{{ industryTrendsIcon.industrytrends }}">
+        <p class="head">INDUSTRY TREND</p>
+        <p class="desc">{{ trend.name }}</p>
       </div>
-      <div class="one column row connected-circle1">
-        <div class="sub_items four wide column">
-          <div class="circle active">
-            <div class="circle__solid">
-              <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-              <p class="head">INDUSTRY TREND</p>
-              <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-            </div>
-          </div>
-        </div>
-        <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
+    </div>
+  </div>
+
+  <div class="one column row " 
+  [ngClass]="trendsubsection.togglestatus ? 'hidetrend' : 'showtrend' "
+   *ngFor="let trendsubsection of widgets.industry_trend" 
+   (click)="TrendsSelected(widgets) "
+   >
+    <div class="sub_items four wide column">
+      <div class="circle active">
+        <div class="circle__solid">
+          <img src="{{ industryTrendsIcon.industrytrends }}">
+          <p class="head">INDUSTRY TREND</p>
+          <p class="desc">{{ trendsubsection.name }}</p>
         </div>
       </div>
     </div>
-    <div class="items four wide column">
+    <div class="sub_items four wide column" *ngIf="widgets.proof_points!=''">
       <div class="circle">
         <div class="circle__solid">
-          <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-          <p class="head">INDUSTRY TREND</p>
-          <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
+          <img src="{{ industryTrendsIcon.proofpoints }}">
+          <p class="head">PROOF POINTS</p>
+          <p class="desc">{{ widgets.proof_points | slice : 0 : 200 }}... </p>
         </div>
       </div>
     </div>
-    <div class="one column row connected-circle2">
-      <div class="sub_items four wide column">
-        <div class="circle active">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-    </div>	
-    <div class="items four wide column">
+    <div class="sub_items four wide column" *ngIf="widgets.competition_strategy!=''">
       <div class="circle">
         <div class="circle__solid">
-          <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-          <p class="head">INDUSTRY TREND</p>
-          <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
+          <img src="{{ industryTrendsIcon.competitionstrategy }}">
+          <p class="head">COMPETITIONS STRATEGY </p>
+          <p class="desc">{{ widgets.competition_strategy | slice : 0 : 200 }}... </p>
         </div>
       </div>
     </div>
-    
-    <div class="items four wide column">
-      <div class="circle">
+    <div class="sub_items four wide column" *ngIf=" widgets.initiatives.length >0">
+      <div class="circle last">
         <div class="circle__solid">
-          <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-          <p class="head">INDUSTRY TREND</p>
-          <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
+          <img src="{{ industryTrendsIcon.initiatives }}">
+          <p class="head">INIITIATIVES</p> 
+          <p class="desc" *ngFor="let initiativebullets of widgets.initiatives" >{{ initiativebullets | slice : 0 : 50 }}...</p>            
         </div>
       </div>
     </div>
-    <div class="one column row connected-circle3">
-      <div class="sub_items four wide column">
-        <div class="circle active">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="items four wide column">
-      <div class="circle">
-        <div class="circle__solid">
-          <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-          <p class="head">INDUSTRY TREND</p>
-          <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-        </div>
-      </div>
-    </div>
-    <div class="one column row connected-circle4">
-      <div class="sub_items four wide column">
-        <div class="circle active">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-      <div class="sub_items four wide column">
-        <div class="circle last">
-          <div class="circle__solid">
-            <img src="assets/images/v3/INTERNAL-PROCESSES.svg">
-            <p class="head">INDUSTRY TREND</p>
-            <p class="desc">is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the dustry's standard dummy text ever since the 1500s,</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  <!-- </div> -->
+  </div>
 </div>
+ 
+

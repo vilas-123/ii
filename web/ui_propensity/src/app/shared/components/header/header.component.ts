@@ -1423,6 +1423,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.router.navigate(['/social-listening-tool']);
     }
 
+    showCustomerReference(){
+      //this.showCompetitionAnalysisDataPopup.close(); 
+      this.router.navigate(['/customer-reference']);
+    }
+
     addExcel(popup:IPopup) {
       // popup.close();
       this.uploadeExcelPopup = true;

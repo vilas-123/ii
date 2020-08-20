@@ -69,16 +69,9 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
   }
   ngOnInit() {    
     //this.common.accountId = "0010O000026hyrOQAQ";
-    this.common.accountId = "0012000000BSom3AAD";
-    if (this.common.accountId){
-      this.accountId = this.common.accountId;
-    }
-    else
-    this.accountId = "";
-
     this.subSectionName = "";  
     this.datatosend = {
-        "account_id": this.accountId,
+        "account_id": this.common.accountId,
         "section_name" : "customer_intent",
         "sub_section_name" : this.subSectionName,
         "asmi_v3_call_type" : "fresh",

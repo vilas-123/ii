@@ -84,12 +84,6 @@ export class BusinessPerspectiveComponent implements OnInit {
 
     //this.common.accountId = "0010O000026hyrOQAQ";
     //this.common.accountId = "0012000000BSom3AAD";
-    if (this.common.accountId){
-      this.accountId = this.common.accountId;
-    }
-    else
-      this.accountId = "";
-    
 
     this.subSectionName = "";  
     this.datatosend = {
@@ -98,7 +92,7 @@ export class BusinessPerspectiveComponent implements OnInit {
       "widget_name" : "",
       "asmi_v3_call_type" : "fresh",
       "widget_filter" : [],
-      "account_id" : this.accountId,
+      "account_id" : this.common.accountId,
     }
 
     // console.log("Account Id =========> ",this.common.accountId);

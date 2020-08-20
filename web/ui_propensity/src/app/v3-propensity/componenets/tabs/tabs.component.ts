@@ -34,19 +34,14 @@ export class TabsComponent implements OnInit {
   }
 
   ngOnInit() {
-    console.log("inside tab component");
-
-    // if(!this.common.accountId){
-    //   console.log("IN NGONINT ACCOUNT EMPY CONDION");
-    //   this.router.navigate(['']);
-    // }
+    
     console.log('params ',this.route.snapshot.params['accountId']);
     this._document.body.classList.add('bodybg-color');
-    if (this.common.accountId){
-      this.accountId = this.common.accountId;
-    }
-    else
-      this.accountId = "";
+    // if (this.common.accountId){
+    //   this.accountId = this.common.accountId;
+    // }
+    // else
+    //   this.accountId = "";
       
     let currentPath = this.router.url;
     let pathArr = currentPath.split("/");

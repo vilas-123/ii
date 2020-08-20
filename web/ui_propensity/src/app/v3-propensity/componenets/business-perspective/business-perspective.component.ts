@@ -20,6 +20,7 @@ export class BusinessPerspectiveComponent implements OnInit {
   businessPerspectiveSwatData: any;
   businessPerspectiveTrendsData: any;
   subSectionList:any = ['Business Overview','Business Strategy','Business Impacts', 'SWOT', 'Industry Trends' ];
+  accountId: any;
   constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
     private v3propensityService : V3PropensityService ) { }
   
@@ -81,7 +82,7 @@ export class BusinessPerspectiveComponent implements OnInit {
 
   ngOnInit() {
 
-    this.common.accountId = "0010O000026hyrOQAQ";
+    //this.common.accountId = "0010O000026hyrOQAQ";
     //this.common.accountId = "0012000000BSom3AAD";
 
     this.subSectionName = "";  

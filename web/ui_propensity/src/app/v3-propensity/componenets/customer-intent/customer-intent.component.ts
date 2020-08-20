@@ -23,6 +23,7 @@ selectedTab:any;
 tempsubSelectionName:string;
 subSectionName:any;
 marketingCampaignData:any;
+accountId:any;
 constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
   private v3propensityService : V3PropensityService ) { }
   
@@ -67,6 +68,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       });    
   }
   ngOnInit() {    
+    //this.common.accountId = "0010O000026hyrOQAQ";
     this.subSectionName = "";  
     this.datatosend = {
         "account_id": this.common.accountId,
@@ -77,7 +79,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
         "filters" : []        
     };
 
-    console.log("Account Id =========> ",this.common.accountId);
+    //console.log("Account Id =========> ",this.common.accountId);
     console.log("OnInIt query requery data ========> ",this.datatosend);
 
     //To send Requsett

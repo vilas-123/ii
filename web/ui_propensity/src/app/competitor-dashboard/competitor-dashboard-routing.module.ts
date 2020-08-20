@@ -7,7 +7,7 @@ import { CustomerInterfaceComponent } from './components/customer-interface/cust
 
 const routes: Routes = [
   {path:"social-listening-tool", component: CompetitorDashboardComponent,canActivate: [AuthGuard]},
-  {path: "customer-interface", component: CustomerInterfaceComponent}
+  {path: "customer-reference", component: CustomerInterfaceComponent}
 ];
 
 @NgModule({

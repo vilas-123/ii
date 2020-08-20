@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ModalService } from '../../../shared/services/modal-service/modal.service';
+//import { ModalService } from '../../../shared/services/modal-service/modal.service';
 
 @Component({
   selector: 'app-customer-interface',
@@ -8,18 +8,18 @@ import { ModalService } from '../../../shared/services/modal-service/modal.servi
 })
 export class CustomerInterfaceComponent implements OnInit {
 
-  constructor(private modalService: ModalService) { }
+  constructor() { }
 
   ngOnInit() {
   }
-  expandView(){
-    this.openModal('custom-modal-1');
-  }
-  openModal(id: string) {
-    this.modalService.open(id);
-  }
-  closeModal(){
-    this.modalService.close('custom-modal-1');
-  }
+  // expandView(){
+  //   this.openModal('custom-modal-1');
+  // }
+  // openModal(id: string) {
+  //   this.modalService.open(id);
+  // }
+  // closeModal(){
+  //   this.modalService.close('custom-modal-1');
+  // }
 
 }

@@ -5,7 +5,7 @@
       <a mat-tab-link *ngFor="let link of links"
       (click)="activeLink = link"
       [active]="activeLink == link"
-      [routerLink]="['/v3-propensity/'+link.path,accountId]"> {{link.name}} </a>
+      [routerLink]="['/v3-propensity/'+link.path]"> {{link.name}} </a>
     </nav>
 
     <button class="more_vert_menu" mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu">

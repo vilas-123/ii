@@ -1,0 +1,47 @@
+.it_initiative_container{
+	width: 100%;
+	background-color: #fff;
+	padding: 30px!important;
+    box-sizing: border-box;
+    margin: 0 auto!important;	
+}
+.it_initiative_graph{
+	text-align: center;
+	padding-bottom: 30px!important;
+	border-bottom: 0.5px solid #000000;
+}
+.it_initiative_info-general{
+	margin-top: 30px;
+}
+.it_initiative_info-general .head{
+	color: #000000;
+    font-size: 14px;
+    font-weight: 400;
+    margin-left: 20px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+.it_initiative_info-general ul{
+	list-style-image: url('/assets/images/v3/bullet.svg');	
+}
+.it_initiative_info-general ul li{
+	color: #262626;	
+	font-size: 12px;
+	line-height: 19px;
+	margin-bottom: 15px;
+}
+.it_initiative_info-worddesc .head{
+	display: inline-block;
+	margin-left: 10px;
+	color: #3F87C3;
+	font-size: 14px;
+}
+.it_initiative_info-worddesc{
+	margin-left: 20px;
+	margin-top: 30px;
+}
+.it_initiative_info-worddesc .desc{
+	color: #272727;
+	font-size: 12px;
+	margin-left: 46px;
+}

@@ -21,6 +21,7 @@
 }
 .ict_vendor_graph{
 	text-align: center;
+	height: 380px;
 }
 .ict_vendor_graph .head{
 	color: #707070;
@@ -48,6 +49,18 @@
 	font-weight: 400;
 	padding-bottom: 30px!important;
 }
+.addressable_chart{
+	/* display: flex;
+	flex-direction: column;
+	width: 600px;
+	align-items: center;
+	/* height: 300px; 
+	margin-bottom: 30px; */
+	margin: 0 auto;
+}
+/* .addressable_chart canvas{
+	flex: 0 0 50%;
+} */
 @media only screen and (max-width: 600px){
 	.ict_vendor_details{
 		overflow-x: auto;

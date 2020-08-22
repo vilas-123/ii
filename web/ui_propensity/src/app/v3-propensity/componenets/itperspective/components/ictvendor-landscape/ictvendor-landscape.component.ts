@@ -1,15 +1,109 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnChanges, SimpleChanges, Input } from '@angular/core';
+import { Chart } from 'chart.js';
+import 'chartjs-plugin-labels';
+import { ChartsModule } from 'ng2-charts';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 
 @Component({
   selector: 'app-ictvendor-landscape',
   templateUrl: './ictvendor-landscape.component.html',
   styleUrls: ['./ictvendor-landscape.component.css']
 })
-export class ICTVendorLandscapeComponent implements OnInit {
+export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
 
-  constructor() { }
+  barChart:any;
+  @Input() ictVendorData: any;
+  barChartData: any; 
+  constructor(private common: CommonServiceService) { }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (!this.common.isEmpty(this.ictVendorData)){
+      // console.log("tab data ",this.tabData);
+      this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];
+      if (this.barChartData.length > 0 ){
+        this.createBarChart(this.barChartData);
+      }
+
+    }
+      
+  }
   ngOnInit() {
+  }
+  
+  createBarChart(addressableData){
+    
+    if (this.barChart) {
+      this.barChart.destroy();
+    }
+
+    const e2 = <HTMLCanvasElement> document.getElementById('bar-chart');
+    var ctx = e2.getContext('2d');
+    
+    //twitterAnalysisChart
+    
+    let addressable_budget = []
+    let ict_budget = []
+    let labels = []
+
+    addressableData.map(res=>{
+        labels.push(res['lob']);
+        ict_budget.push(res['ict_budget']);
+        if (res['addressable_budget'] == "")
+        res['addressable_budget'] = 0;
+        addressable_budget.push(res['addressable_budget']);
+
+    })
+
+   
+    this.barChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+        {
+            label: 'ICT Budget',
+            data: ict_budget,
+						backgroundColor: "orange",
+				},
+        {
+            label: 'Addressable Budget',
+            data: addressable_budget,
+						backgroundColor: "slateblue",
+				},
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+     		animation: {
+        	duration: 10,
+        },
+        tooltips: {
+					mode: 'label',
+          callbacks: {
+          label: function(tooltipItem, data) { 
+            return data.datasets[tooltipItem.datasetIndex].label + ": " + tooltipItem.yLabel;
+          }
+          }
+         },
+        scales: {
+          xAxes: [{ 
+          	stacked: true, 
+            gridLines: { display: false },
+            barPercentage: 0.6
+            }],
+          yAxes: [{ 
+          	stacked: true, 
+            },
+            
+          ],
+        }, // scales
+        legend: {display: true}
+    }
+    });
+
+    
+
   }
 
 }

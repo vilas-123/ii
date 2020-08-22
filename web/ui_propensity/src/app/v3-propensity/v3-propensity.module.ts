@@ -29,6 +29,7 @@ import { ITPerspectiveComponent } from './componenets/itperspective/itperspectiv
 import { ICTVendorLandscapeComponent } from './componenets/itperspective/components/ictvendor-landscape/ictvendor-landscape.component';
 import { ITInitiativesComponent } from './componenets/itperspective/components/itinitiatives/itinitiatives.component';
 import { ITChallengesComponent } from './componenets/itperspective/components/itchallenges/itchallenges.component';
+import { PotentialOpportunitiesComponent } from './componenets/potential-opportunities/potential-opportunities.component';
 
 @NgModule({
   imports: [
@@ -47,6 +48,6 @@ import { ITChallengesComponent } from './componenets/itperspective/components/it
     NgSelectModule
     
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent]
 })
 export class V3PropensityModule { }

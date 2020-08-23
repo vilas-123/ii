@@ -1,4 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { V3PropensityService } from '../../services/v3-propensity.service';
+import { Router, ActivatedRoute, Params } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 
 @Component({
   selector: 'app-itperspective',
@@ -7,9 +11,87 @@ import { Component, OnInit } from '@angular/core';
 })
 export class ITPerspectiveComponent implements OnInit {
 
-  constructor() { }
+  ictData: any = {};
+  ictVendorData = {};
+  tabData: any = {}
+  datatosend: any ={}
+  opSubscription: Subscription;
+  subSectionName: any;
+  selectedTab: any;
+  subSectionWidgetData: any;
+  itPerspectiveICTVenderLandscpaeData: any;
+  itPerspectiveITInitiativesData:any;
+  itPerspectiveITChallengesData: any;
+  subSectionList:any = ['ICT Vendor Landscape','IT Initiatives','IT challenges'];
+  constructor( private common: CommonServiceService,     
+    private v3propensityService : V3PropensityService,
+    private route: ActivatedRoute,
+    private router: Router ) { }
+
+    selectedSubTab(subtab){
+      this.selectedTab = subtab.tab.textLabel;    
+      console.log("IT Perspective Selected Tab==========>",this.selectedTab)
+      if(this.selectedTab!=''){
+        if(this.selectedTab == 'ICT Vendor Landscape') {
+          this.subSectionName = 'ict_vendor_landscape';        
+        }
+        else if(this.selectedTab == 'IT Initiatives') {
+          this.subSectionName = 'it_initiatives';        
+        }
+        else if(this.selectedTab == 'IT challenges') {
+          this.subSectionName = 'it_challenges';        
+        }
+      }    
+        
+      
+      this.datatosend = {
+        "section_name" : "it_perspective",
+        "sub_section_name" : this.subSectionName,
+        "widget_name" : "",
+        "asmi_v3_call_type" : "fresh",
+        "widget_filter" : [],
+        "account_id" : this.common.accountId,
+      }
+  
+      //console.log("Account Id =========> ",this.common.accountId);
+      console.log("AFTER Selected Tab send data ========> ",this.datatosend);
+  
+      //To send Requsett
+      this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+      // Response of customer intent
+      this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+        (msg: any)  => {
+          console.log('<==============In IT perspective Data===========>  ',msg);
+          
+          if (!this.common.isEmpty(msg)) {
+            if(this.subSectionName == "ict_vendor_landscape" || this.subSectionName == "") this.itPerspectiveICTVenderLandscpaeData = msg;
+            if(this.subSectionName == "it_initiatives") this.itPerspectiveITInitiativesData = msg;
+            if(this.subSectionName == "it_challenges" ) this.itPerspectiveITChallengesData = msg;
+            
+          }
+      });
+
+    }
 
   ngOnInit() {
+    this.common.accountId = "0010O000026hyrOQAQ";
+    this.subSectionName = "ict_vendor_landscape"; 
+    this.datatosend = {
+      "section_name" : "it_perspective",
+      "sub_section_name" : this.subSectionName,
+      "widget_name" : "",
+      "asmi_v3_call_type" : "fresh",
+      "widget_filter" : [],
+      "account_id" : this.common.accountId,
+    }
+    //To send Requsett
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+    //Response of customer intent
+    this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+      (msg: any)  => {
+        this.ictData = msg;
+        this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+        console.log("ict data ",this.ictVendorData);
+    });
+    }
   }
-
-}

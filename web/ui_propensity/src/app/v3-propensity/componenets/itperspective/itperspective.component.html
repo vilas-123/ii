@@ -1,5 +1,7 @@
-<mat-tab-group>
-  <mat-tab label="ICT Vendor Landscape"><app-ictvendor-landscape></app-ictvendor-landscape> </mat-tab>
-  <mat-tab label="IT Initiatives">IT Initiatives</mat-tab>
-  <mat-tab label="IT challenges"> IT challenges </mat-tab>
+<mat-tab-group (selectedTabChange)="selectedSubTab($event)" >
+  <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
+    <div *ngIf="subsection == 'ICT Vendor Landscape'"><app-ictvendor-landscape [ictVendorData]="ictVendorData" ></app-ictvendor-landscape> </div>
+    <div *ngIf="subsection == 'IT Initiatives'"><app-itinitiatives [itInitiativesData]="itPerspectiveITInitiativesData" ></app-itinitiatives></div>
+    <div *ngIf="subsection == 'IT challenges'"><app-itchallenges [itChallengesData]="itPerspectiveITChallengesData" ></app-itchallenges></div>
+  </mat-tab>
 </mat-tab-group>

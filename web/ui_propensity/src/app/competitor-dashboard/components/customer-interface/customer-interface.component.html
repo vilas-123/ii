@@ -81,7 +81,7 @@
   
               <i suiPopup popupText="Expand" popupPlacement="left" class="arrows alternate vertical icon expand-icon" (click)="expandView()" *ngIf="showExpand" ></i>
   
-              <i suiPopup popupText="Download" (click)="downloadExcel()"  popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon" style="margin-right: 25px;"></i>
+              <i suiPopup popupText="Download" (click)="downloadExcel($event)"  popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon" style="margin-right: 25px;"></i>
   
               <!-- <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
                 <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon" [ngStyle]="(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
@@ -134,7 +134,7 @@
           <div class="card-header head-common-padd" style="padding-bottom: 10px;">
             <span>Account Preview</span>
   
-            <i suiPopup popupText="Download" (click)="downloadExcel()"  popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon"></i>
+            <i suiPopup popupText="Download" (click)="downloadExcel($event)"  popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon"></i>
   
             <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
               <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon" [ngStyle]="(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
@@ -143,7 +143,7 @@
               <a class="item" (click)="setPagination('next')" [ngStyle]="(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret right icon" [ngStyle]="(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
             </div> 
   
-            <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="closeModal($event);" style="right: 18px;">&times;</div>
+            <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="closeModal();" style="right: 18px;">&times;</div>
   
           </div>
           <div class="" style="overflow: auto;height: 90%;">

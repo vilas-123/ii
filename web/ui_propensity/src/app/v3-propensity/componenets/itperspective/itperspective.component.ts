@@ -34,6 +34,7 @@ export class ITPerspectiveComponent implements OnInit {
       (msg: any)  => {
         this.ictData = msg;
         this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+        console.log("ict data ",this.ictVendorData);
     });
     }
   }

@@ -13,13 +13,21 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
 
   barChart:any;
   @Input() ictVendorData: any;
-  barChartData: any; 
+  barChartData: any;
+  tabData: any = {};
+  tabName: any = [];
   constructor(private common: CommonServiceService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (!this.common.isEmpty(this.ictVendorData)){
-      // console.log("tab data ",this.tabData);
+      
       this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];
+      this.tabData = this.ictVendorData['widgets_data'][1]['widget_data'];
+      console.log("tab data ",this.tabData);
+      for(let key in this.tabData){
+        this.tabName.push(key);
+      }
+
       if (this.barChartData.length > 0 ){
         this.createBarChart(this.barChartData);
       }

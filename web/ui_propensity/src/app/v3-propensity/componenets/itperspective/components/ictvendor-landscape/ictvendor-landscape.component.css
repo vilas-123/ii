@@ -30,8 +30,18 @@
 }
 .ict_vendor_details {
 	padding: 0 30px;
+	
 }
-.ict_vendor_details table{
+.ict_vendor_details .items{
+	
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+}
+.ict_vendor_details .items{
+	flex: 0 1 25%;
+}
+/* .ict_vendor_details table{
 	border: none!important;
 }
 .ict_vendor_details table thead th{
@@ -39,7 +49,7 @@
 	border-bottom: none!important;
 	color: #989898!important;
 	font-size: 12px!important;
-	/*line-height: 28px;*/
+	
 	font-weight: 400!important;
 }
 .ict_vendor_details table tr td{
@@ -48,14 +58,8 @@
 	font-size: 12px;
 	font-weight: 400;
 	padding-bottom: 30px!important;
-}
+} */
 .addressable_chart{
-	/* display: flex;
-	flex-direction: column;
-	width: 600px;
-	align-items: center;
-	/* height: 300px; 
-	margin-bottom: 30px; */
 	margin: 0 auto;
 }
 /* .addressable_chart canvas{

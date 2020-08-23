@@ -11,13 +11,13 @@
     <div class="sixteen wide column cust-border">
       <div class= "subtab">
         <mat-tab-group>
-          <mat-tab>
+          <mat-tab *ngFor="let tab of tabName">
             <ng-template mat-tab-label>
               <mat-icon class="example-tab-icon">thumb_up</mat-icon>
-              <p class="tabname">Network</p>
+              <p class="tabname">{{tab}}</p>
             </ng-template>
             <div class="ict_vendor_details">
-              <table class="ui unstackable table">
+              <!-- <table class="ui unstackable table">
                 <thead>
                   <tr>
                     <th style="width:10%">Vendor Name</th>
@@ -43,11 +43,18 @@
                   Contract Description: N/A</td>
                   </tr>
                 </tbody>
-              </table>
+              </table> -->
+              <div class="items" *ngFor="let item of tabData[tab] | keyvalue">
+                <div *ngFor="let data of item['value'] | keyvalue">
+                <p>{{data['key'] }}</p>
+                <p>{{data['value'] }}</p>
+              </div>
+              </div>
+              
             </div>
           </mat-tab>
         
-          <mat-tab>
+          <!-- <mat-tab>
             <ng-template mat-tab-label>
               <mat-icon class="example-tab-icon">groups</mat-icon>
               <p class="tabname">Ucc</p>
@@ -82,7 +89,7 @@
               <p class="tabname">MES</p>
             </ng-template>
             MES 
-          </mat-tab>
+          </mat-tab> -->
         </mat-tab-group>
       </div>
       

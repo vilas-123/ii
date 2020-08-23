@@ -23,7 +23,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
       
       this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];
       this.tabData = this.ictVendorData['widgets_data'][1]['widget_data'];
-      console.log("tab data ",this.tabData);
+      // console.log("tab data ",this.tabData['Cloud']);
       for(let key in this.tabData){
         this.tabName.push(key);
       }

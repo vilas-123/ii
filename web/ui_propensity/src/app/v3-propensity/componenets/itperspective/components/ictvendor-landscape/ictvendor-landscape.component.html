@@ -13,83 +13,19 @@
         <mat-tab-group>
           <mat-tab *ngFor="let tab of tabName">
             <ng-template mat-tab-label>
-              <mat-icon class="example-tab-icon">thumb_up</mat-icon>
+              <!-- <mat-icon class="example-tab-icon">thumb_up</mat-icon> -->
+              <img src="assets/images/v3/ict_{{tab | lowercase}}.svg"/>
               <p class="tabname">{{tab}}</p>
             </ng-template>
             <div class="ict_vendor_details">
-              <!-- <table class="ui unstackable table">
-                <thead>
-                  <tr>
-                    <th style="width:10%">Vendor Name</th>
-                    <th style="width:10%">Existing Partner</th>
-                    <th style="width:50%">Customer Relationship with Vendor</th>
-                    <th style="width:30%">Contract Detail</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Vendor-1</td>
-                    <td>Yes</td>
-                    <td>Already engaged with another vendor ‘Vendor-1’ for Managed Services but having issues related to SLA. </td>
-                    <td>Start Date of Contract: 01-Jan-2019
-                    End Date of Contract: 31-Dec-2020
-                    Contract Description: Not Available</td>
-                  </tr>
-                  <tr>
-                    <td>Vendor-2</td>
-                    <td>No</td>
-                    <td>Not Engaged</td>
-                    <td>Start Date of Contract: N/A End Date of Contract: N/A
-                  Contract Description: N/A</td>
-                  </tr>
-                </tbody>
-              </table> -->
               <div class="items" *ngFor="let item of tabData[tab] | keyvalue">
                 <div *ngFor="let data of item['value'] | keyvalue">
-                <p>{{data['key'] }}</p>
-                <p>{{data['value'] }}</p>
+                <p class="col-head">{{data['key'] | strReplace: '_': ' '| titlecase }}</p>
+                <p class="col-desc">{{data['value'] }}</p>
               </div>
               </div>
-              
             </div>
           </mat-tab>
-        
-          <!-- <mat-tab>
-            <ng-template mat-tab-label>
-              <mat-icon class="example-tab-icon">groups</mat-icon>
-              <p class="tabname">Ucc</p>
-            </ng-template>
-            UCC
-          </mat-tab>
-        
-          <mat-tab>
-            <ng-template mat-tab-label>
-              <mat-icon class="example-tab-icon">security</mat-icon>
-              <p class="tabname">Security</p>
-            </ng-template>
-            Security
-          </mat-tab>
-          <mat-tab>
-            <ng-template mat-tab-label>
-              <mat-icon class="example-tab-icon">thumb_up</mat-icon>
-              <p class="tabname">MOBILITY & IoT</p>
-            </ng-template>
-            MOBILITY & IoT
-          </mat-tab>
-          <mat-tab>
-            <ng-template mat-tab-label>
-              <mat-icon class="example-tab-icon">cloud</mat-icon>
-              <p class="tabname">CLOUD</p>
-            </ng-template>
-            CLOUD
-          </mat-tab>
-          <mat-tab>
-            <ng-template mat-tab-label>
-              <mat-icon class="example-tab-icon">thumb_up</mat-icon>
-              <p class="tabname">MES</p>
-            </ng-template>
-            MES 
-          </mat-tab> -->
         </mat-tab-group>
       </div>
       

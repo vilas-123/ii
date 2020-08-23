@@ -4,7 +4,7 @@
     <span class="color-light-red">Marketing Campaigns</span>
   </div>
 </div>
-<div class="ui segment in w-100 pull-left" style="padding:12px !important">
+<div class="ui segment in w-100 pull-left" style="padding:12px !important" *ngIf="subSectionFilterData.length > 0">
 
   <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="tableLoader">
     <div class="ui text loader" style="top: 110px !important; color: #333 !important;">Loading</div>
@@ -29,7 +29,7 @@
     </div>
 
     <div class="filterIcon pointer" *ngIf="filterIcon" (click)="resetvAllV3Filter()"
-       suiPopup popupText="Clear filter"   popupPlacement="right"><img src="../../../../assets/images/filter.svg"
+       suiPopup popupText="Clear filter"   popupPlacement="right"><img src="{{ clearFilterIconPath }}"
         alt=""></div> 
 
   </div>
@@ -92,6 +92,15 @@
   </div> 
 
 </div>
+
+<div class="w-100 pull-left" id="custom-padd">
+  <div class="card-header color-black head-common-padd"
+    style="padding-bottom:0px !important" *ngIf="subSectionFilterData.length < 1">
+    <span>No Data found</span>
+  </div>
+</div>
+
+
 
 
 

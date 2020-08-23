@@ -8,8 +8,8 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 })
 export class IndustryTrendsComponent implements OnInit {
   @Input () industryTrendsData:any;   
-  subSectionWidgetData: any;
-  intialsubSectionWidgetData: any;
+  subSectionWidgetData: any = [];
+  intialsubSectionWidgetData: any =[];
   industryTrendsIcon : any = {
     "industrytrends" : "assets/images/v3/industrytrends.svg",
     "proofpoints" : "assets/images/v3/industrytrends-proofpoints.svg",

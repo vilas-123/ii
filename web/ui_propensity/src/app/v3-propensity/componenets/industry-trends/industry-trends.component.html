@@ -1,3 +1,5 @@
+<div *ngIf="subSectionWidgetData.length > 0 ">
+
 <div class="ui stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
   <div class="items four wide column">
     <div class="circle active" [ngClass]="trend.togglestatus ? 'showtrend' : 'hidetrend' " (click)="TrendsSelected(widgets) " *ngFor="let trend of widgets.industry_trend" >
@@ -51,6 +53,11 @@
       </div>
     </div>
   </div>
+</div>
+</div>
+
+<div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
+  <span> No Data Found </span>
 </div>
  
 

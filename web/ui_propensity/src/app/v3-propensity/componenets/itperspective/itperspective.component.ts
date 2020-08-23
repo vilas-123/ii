@@ -64,7 +64,11 @@ export class ITPerspectiveComponent implements OnInit {
           console.log('<==============In IT perspective Data===========>  ',msg);
           
           if (!this.common.isEmpty(msg)) {
-            if(this.subSectionName == "ict_vendor_landscape" || this.subSectionName == "") this.itPerspectiveICTVenderLandscpaeData = msg;
+            if(this.subSectionName == "ict_vendor_landscape" || this.subSectionName == "") {
+              this.ictData = msg;
+              this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+              //this.ictVendorData = msg;
+            }
             if(this.subSectionName == "it_initiatives") this.itPerspectiveITInitiativesData = msg;
             if(this.subSectionName == "it_challenges" ) this.itPerspectiveITChallengesData = msg;
             

@@ -8,8 +8,8 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 })
 export class BusinessStrategyComponent implements OnInit {
   @Input () businessStrategyData:any; 
-  intialsubSectionWidgetData:any;
-  subSectionWidgetData: any;
+  intialsubSectionWidgetData:any =[];
+  subSectionWidgetData: any = [];
   panelOpenState: any = [];
   strategyCategoryIcon: any = {
     "Customer Perspective": "assets/images/v3/strategy-customerperspective.svg",     

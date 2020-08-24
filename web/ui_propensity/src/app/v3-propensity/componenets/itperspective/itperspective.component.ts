@@ -64,17 +64,30 @@ export class ITPerspectiveComponent implements OnInit {
           console.log('<==============In IT perspective Data===========>  ',msg);
           
           if (!this.common.isEmpty(msg)) {
-            if(this.subSectionName == "ict_vendor_landscape" || this.subSectionName == "") this.itPerspectiveICTVenderLandscpaeData = msg;
-            if(this.subSectionName == "it_initiatives") this.itPerspectiveITInitiativesData = msg;
-            if(this.subSectionName == "it_challenges" ) this.itPerspectiveITChallengesData = msg;
-            
+            if(this.subSectionName == "ict_vendor_landscape" || this.subSectionName == "") {
+              this.ictData = msg;
+              this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+              this.itPerspectiveITInitiativesData = [];
+              this.itPerspectiveITChallengesData = [];
+              //this.ictVendorData = msg;
+            }
+            if(this.subSectionName == "it_initiatives") {
+              this.ictVendorData = [];
+              this.itPerspectiveITChallengesData = [];
+              this.itPerspectiveITInitiativesData = msg;
+            }
+            if(this.subSectionName == "it_challenges" ) {
+              this.itPerspectiveITChallengesData = msg;
+              this.ictVendorData = [];
+              this.itPerspectiveITInitiativesData = [];
+            }
           }
       });
 
     }
 
   ngOnInit() {
-    this.common.accountId = "0010O000026hyrOQAQ";
+    //this.common.accountId = "0010O000026hyrOQAQ";
     this.subSectionName = "ict_vendor_landscape"; 
     this.datatosend = {
       "section_name" : "it_perspective",

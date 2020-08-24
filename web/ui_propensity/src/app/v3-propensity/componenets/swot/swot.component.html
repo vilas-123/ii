@@ -1,5 +1,5 @@
 <div class="ui stackable grid swot_container">
-  <div class="two column row" >
+  <div class="two column row" *ngIf="subSectionWidgetData.length > 0">
     <div class="eight wide column swot_btmspace" *ngFor="let widgets of subSectionWidgetData; let i = index " >
       <div class="swot_weakness swot_box cust-border">
         <p class="swot_heading">{{ widgets.name | titlecase }}</p>
@@ -11,7 +11,11 @@
       </div>
     </div>    
   </div>
+  <div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
+    <span> No Data Found </span>
+  </div>
 </div>
+
 <!-- <div class="ui stackable grid swot_container">
   <div class="two column row">
     <div class="eight wide column">

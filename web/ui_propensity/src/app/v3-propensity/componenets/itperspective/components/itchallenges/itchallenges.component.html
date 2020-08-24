@@ -1,43 +1,44 @@
 <div class="ui stackable grid it_challenges_container">
   <div class="sixteen wide column">
-    <div class="challenges_section">
-      <div class="white-boxes" *ngFor="let widget of subSectionWidgetData;let i= index;">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>{{ widget.sub_mod_name }}</p>
-      </div>
+    
+    <div class="challenges_section" *ngIf="showITChallengeData; else datanotfound">
+      <ng-container *ngFor="let widget of subSectionWidgetData;let i= index;">
+        <div class="white-boxes" [ngClass]="{'active' : widget.showhidestatus}" (click)="selectedITChallengeWidget(widget);">
+          <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}">
+          <p>{{ widget.sub_mod_name | titlecase }}</p>
+        </div>
+      </ng-container>
     </div>
+    <ng-template #datanotfound>
+      <p class="notfound">Data not found.</p>
+    </ng-template>
   </div>
 
 
   <!-- End sixteen wide -->
   
-  <div class="sixteen wide column">
-    <div class="key-insight-sec">
-      <p class="head">Key Insight</p>
+  <div class="sixteen wide column" *ngIf="showITChallengeData" >    
+    <div class="key-insight-sec" *ngIf="keyInsightShow">
+      <p class="head">Key Insight </p>
       <ul>
-        <li>is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
-        <li>It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, </li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
-        <li>The standard chunk of Lorem Ipsum used since the 1500s is reproduced below for those interested. Sections 1.10.32 and 1.10.33 from "de Finibu Bonorum et Malorum"</li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
+        <li *ngFor="let keyinsight of keyInsight; let i =index ">{{ keyinsight }}</li>
       </ul>
     </div>
     <div class="challenges_sec">
       <div class="ui stackable grid" *ngFor="let widget of subSectionWidgetData;let i= index;"> 
-        <div class="three wide column challenges_img">
-          <img src="assets/images/v3/security.svg" alt="Security"/>
-        </div>
-        <div class="thirteen wide column challenges_desc">
-          <p class="head">{{ widget.sub_mod_name }}</p>
-          <ul>
-            <ng-container *ngFor="let insightdata of widget.insights ">
-            <li>{{ insightdata.display_insight}}</li>
-            </ng-container>
-          </ul>
-        </div>
+        <ng-container *ngIf="widget.showhidestatus">
+          <div class="three wide column challenges_img">
+            <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}"/>
+          </div>
+          <div class="thirteen wide column challenges_desc">
+            <p class="head">{{ widget.sub_mod_name | titlecase }}</p>
+            <ul>
+              <ng-container *ngFor="let insightdata of widget.insights ">
+              <li><div [innerHTML]="insightdata.display_insight"></div></li>
+              </ng-container>
+            </ul>
+          </div>
+      </ng-container>
       </div>
     </div>
   </div>

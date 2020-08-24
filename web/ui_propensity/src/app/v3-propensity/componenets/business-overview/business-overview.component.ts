@@ -8,7 +8,7 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 })
 export class BusinessOverviewComponent implements OnInit {
   @Input () businessOverviewData:any; 
-  subSectionWidgetData:any;
+  subSectionWidgetData: any = [];
   constructor(private common: CommonServiceService ) {}
 
   ngOnInit() { }

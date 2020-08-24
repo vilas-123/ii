@@ -9,7 +9,7 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 export class SwotComponent implements OnInit {
   @Input () businessSwotData:any;
  // businessSwotData:any; 
-  subSectionWidgetData:any;
+  subSectionWidgetData:any = [];
   constructor(private common: CommonServiceService ) {}
 
   ngOnInit() {

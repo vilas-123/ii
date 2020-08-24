@@ -1,4 +1,4 @@
-<mat-accordion>
+<mat-accordion *ngIf="subSectionWidgetData.length > 0">
   <mat-expansion-panel 
       class="expansion-header" 
       *ngFor="let widget of subSectionWidgetData; let i = index"     
@@ -39,3 +39,6 @@
       </ng-template>
   </mat-expansion-panel>
 </mat-accordion>
+<div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
+  <span> No Data Found </span>
+</div>

@@ -15,7 +15,7 @@ export class V3MarketingCampaignComponent implements OnInit {
   selectedFilters = {};
   filterValueList: any = [];
   @Input () marketingData:any;
-  subSectionFilterData: any;
+  subSectionFilterData: any = [];
   tableData: any;
   filtersSelectedObj: any = [];
   tempfilterSelectedObj: any = {};
@@ -25,6 +25,7 @@ export class V3MarketingCampaignComponent implements OnInit {
   opSubscription: Subscription;
   widgetFilters:any=[];
   filterIcon: boolean = false;
+  clearFilterIconPath:string;
   //filtersObj = [{filter_value:['Attended']},{filter_value:[]},{filter_value:['Digital Campaign']}];
 
   constructor(private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
@@ -140,6 +141,7 @@ export class V3MarketingCampaignComponent implements OnInit {
 
   ngOnInit() {
     console.log("Inside campaign v3 component :",this.marketingData);
+    this.clearFilterIconPath = 'assets/images/filter.svg';
   }
 
   ngOnChanges(changes: SimpleChanges){

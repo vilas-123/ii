@@ -1,7 +1,10 @@
 <div class="ui stackable grid it_initiative_container">
   <div class="sixteen wide column it_initiative_graph">
-    <div class="common-chart-div">
-      <div id="competitor-word-cloud"></div>
+    <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">
+      <p class="empty_data_msg" *ngIf="!showWordCloudD3">Data not Found.</p>
+      <div class="common-chart-div">
+        <div id="competitor-word-cloud"></div>
+      </div>
     </div>
   </div>
   <div class="sixteen wide column it_initiative_info" *ngFor="let widgets of subSectionWidgetData; let i = index; ">

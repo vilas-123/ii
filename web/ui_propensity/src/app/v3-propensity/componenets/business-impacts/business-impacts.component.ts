@@ -8,7 +8,7 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 })
 export class BusinessImpactsComponent implements OnInit {
   @Input () businessImpactData:any; 
-  subSectionWidgetData:any;
+  subSectionWidgetData: any = [];
   intialsubSectionWidgetData:any;
   panelOpenState: any = []
   impactCategoryIcon: any = {

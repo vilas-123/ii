@@ -12,6 +12,7 @@ export class ITChallengesComponent implements OnInit {
   initialsubSectionWidgetData: any = []
   keyInsight:any = [];
   keyInsightShow: boolean = true;
+  showITChallengeData : boolean = false;
   itChallengesIcon = {
     "Application Challenges" : "assets/images/v3/itchallenges-applicationchallenges.svg",
     "Bandwidth Issues" : "assets/images/v3/itchallenges-bandwidthissues.svg",
@@ -36,7 +37,7 @@ export class ITChallengesComponent implements OnInit {
     if(widgetdata.showhidestatus) {
       this.keyInsightShow = false;
     }
-    
+
     if(!widgetdata.showhidestatus) {
       this.keyInsightShow = true;
     }
@@ -46,8 +47,10 @@ export class ITChallengesComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
+
     if (!this.common.isEmpty(this.itChallengesData)) {
       this.initialsubSectionWidgetData = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+      this.showITChallengeData = false;
       this.subSectionWidgetData = [];
       for(let itchalcounter = 0; itchalcounter < this.initialsubSectionWidgetData.length; itchalcounter++) {
           let tempArray = {};
@@ -67,7 +70,10 @@ export class ITChallengesComponent implements OnInit {
       if(this.keyInsight.length > 0) {
         this.keyInsightShow = true;
       }
-      
+
+      if(this.subSectionWidgetData.length > 0) {
+        this.showITChallengeData = true;
+      }
       //this.subSectionWidgetData = this.initialsubSectionWidgetData;
       //this.keyInsight = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
       console.log("Insight data :",this.keyInsight);

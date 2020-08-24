@@ -1,6 +1,7 @@
 <div class="ui stackable grid it_challenges_container">
   <div class="sixteen wide column">
-    <div class="challenges_section">
+    
+    <div class="challenges_section" *ngIf="showITChallengeData; else datanotfound">
       <ng-container *ngFor="let widget of subSectionWidgetData;let i= index;">
         <div class="white-boxes" [ngClass]="{'active' : widget.showhidestatus}" (click)="selectedITChallengeWidget(widget);">
           <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}">
@@ -8,13 +9,16 @@
         </div>
       </ng-container>
     </div>
+    <ng-template #datanotfound>
+      <p class="notfound">Data not found.</p>
+    </ng-template>
   </div>
 
 
   <!-- End sixteen wide -->
   
-  <div class="sixteen wide column">    
-    <div class="key-insight-sec" *ngIf="keyInsightShow == true">
+  <div class="sixteen wide column" *ngIf="showITChallengeData" >    
+    <div class="key-insight-sec" *ngIf="keyInsightShow">
       <p class="head">Key Insight </p>
       <ul>
         <li *ngFor="let keyinsight of keyInsight; let i =index ">{{ keyinsight }}</li>

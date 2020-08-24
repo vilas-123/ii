@@ -7,27 +7,26 @@
       </div>
     </div>
   </div>
-  <div class="sixteen wide column it_initiative_info" *ngFor="let widgets of subSectionWidgetData; let i = index; ">
-    <div class="it_initiative_info-general"> 
+  <div class="sixteen wide column it_initiative_info">
+    <div class="it_initiative_info-general" *ngIf="!showWordInsight"> 
       <p class="head">Key Insight</p>
       <ul>
-        <ng-container *ngFor="let insightdata of widgets.insights ">
+        <!-- <ng-container *ngFor="let insightdata of widgets.insights ">
           <li >                
             <p>
               {{ insightdata.insight }}
             </p>            
           </li>
-        </ng-container>   
-        <!-- <li>is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
-        <li>It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here,</li>  -->
+        </ng-container>    -->
+        <li>is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
+        <li>It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here,</li> 
       </ul>
     </div>
-    <div class="it_initiative_info-worddesc" style="display:none;"> 
+    <div class="it_initiative_info-worddesc" *ngIf="showWordInsight"> 
       <img src="assets/images/v3/cloud.svg" alt="cloud"/>
-      <p class="head">Cloud First Strategy</p>
-      <p class="desc">Activision-Blizzard is investing strongly in new tech like shared games engines, cross-play infrastructures, and new partnerships for its business<br><br>
-      Signed a multi-year strategic relationship to power new player experiences. Google Cloud will serve as the preferred provider for Activision Blizzard's game hosting infrastructure
-      </p>
+      <p class="head">{{word}}</p>
+      <p class="desc" *ngFor="let data of wordInsignt">{{data.insight}}</p>
+      
     </div>
   </div>
 </div>

@@ -11,13 +11,14 @@ export class ITChallengesComponent implements OnInit {
   subSectionWidgetData: any = [];
   initialsubSectionWidgetData: any = []
   keyInsight:any = [];
+  keyInsightShow: boolean = true;
   itChallengesIcon = {
     "Application Challenges" : "assets/images/v3/itchallenges-applicationchallenges.svg",
     "Bandwidth Issues" : "assets/images/v3/itchallenges-bandwidthissues.svg",
     "Budget Constraint" : "assets/images/v3/itchallenges-budgetconstraints.svg",
     "Data Management" : "assets/images/v3/itchallenges-datamanagement.svg",
     "Legacy System" : "assets/images/v3/itchallenges-legacysystem.svg",
-    "Multi - vendor / vendor consolidation" : "assets/images/v3/itchallenges-multivendorconsolidation.svg",
+    "Multi - Vendor / Vendor Consolidation" : "assets/images/v3/itchallenges-multivendorconsolidation.svg",
     "New Technology Adaption" : "assets/images/v3/itchallenges-newtechnologyadoption.svg",
     "Others" : "assets/images/v3/itchallenges-others.svg",
     "Poor Service Delivery" : "assets/images/v3/itchallenges-poorservicedelivery.svg",
@@ -31,6 +32,15 @@ export class ITChallengesComponent implements OnInit {
 
   selectedITChallengeWidget(widgetdata) {
     console.log(" SELECTED IT CHALLENGES ",widgetdata);
+    widgetdata.showhidestatus = !widgetdata.showhidestatus;
+    if(widgetdata.showhidestatus) {
+      this.keyInsightShow = false;
+    }
+    
+    if(!widgetdata.showhidestatus) {
+      this.keyInsightShow = true;
+    }
+
   }
   ngOnInit() {
   }
@@ -38,6 +48,7 @@ export class ITChallengesComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges){
     if (!this.common.isEmpty(this.itChallengesData)) {
       this.initialsubSectionWidgetData = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+      this.subSectionWidgetData = [];
       for(let itchalcounter = 0; itchalcounter < this.initialsubSectionWidgetData.length; itchalcounter++) {
           let tempArray = {};
           let tempInsights={}
@@ -48,10 +59,15 @@ export class ITChallengesComponent implements OnInit {
             showhidestatus: false  
           };
           for(let insightcnt = 0; insightcnt< this.initialsubSectionWidgetData[itchalcounter]['insights'].length; insightcnt++){
-            this.keyInsight.push(this.initialsubSectionWidgetData[itchalcounter]['insights'][insightcnt]['display_insight']); 
+            this.keyInsight.push(this.initialsubSectionWidgetData[itchalcounter]['insights'][insightcnt]['insight']); 
           }
           this.subSectionWidgetData.push(tempArray);          
       }
+
+      if(this.keyInsight.length > 0) {
+        this.keyInsightShow = true;
+      }
+      
       //this.subSectionWidgetData = this.initialsubSectionWidgetData;
       //this.keyInsight = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
       console.log("Insight data :",this.keyInsight);

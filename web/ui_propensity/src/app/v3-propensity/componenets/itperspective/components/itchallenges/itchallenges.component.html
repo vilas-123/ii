@@ -2,7 +2,7 @@
   <div class="sixteen wide column">
     <div class="challenges_section">
       <ng-container *ngFor="let widget of subSectionWidgetData;let i= index;">
-        <div class="white-boxes"  (click)="selectedITChallengeWidget(widget);">
+        <div class="white-boxes" [ngClass]="{'active' : widget.showhidestatus}" (click)="selectedITChallengeWidget(widget);">
           <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}">
           <p>{{ widget.sub_mod_name | titlecase }}</p>
         </div>
@@ -14,16 +14,15 @@
   <!-- End sixteen wide -->
   
   <div class="sixteen wide column">    
-    <div class="key-insight-sec" *ngIf="keyInsight.length > 0">
-      <p class="head">Key Insight</p>
+    <div class="key-insight-sec" *ngIf="keyInsightShow == true">
+      <p class="head">Key Insight </p>
       <ul>
         <li *ngFor="let keyinsight of keyInsight; let i =index ">{{ keyinsight }}</li>
-        
       </ul>
     </div>
     <div class="challenges_sec">
       <div class="ui stackable grid" *ngFor="let widget of subSectionWidgetData;let i= index;"> 
-        <ng-container>
+        <ng-container *ngIf="widget.showhidestatus">
           <div class="three wide column challenges_img">
             <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}"/>
           </div>

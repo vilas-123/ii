@@ -28,7 +28,7 @@
 	font-size: 18px;
 	line-height: 28px;
 }
-.ict_vendor_details {
+/* .ict_vendor_details {
 	padding: 0 30px;
 	
 }
@@ -52,9 +52,36 @@
 	color: #272727;
 	font-size: 12px;
 	font-weight: 400;
+} */
+
+.ict_vendor_details {
+	padding: 0 30px;
+}
+.ict_vendor_details table{
+	border: none!important;
+}
+.ict_vendor_details table thead th{
+	background: transparent!important;
+	border-bottom: none!important;
+	color: #989898!important;
+	font-size: 12px!important;
+	/*line-height: 28px;*/
+	font-weight: 400!important;
+}
+.ict_vendor_details table tr td{
+	border-top: none!important;
+	color: #272727!important;
+	font-size: 12px;
+	font-weight: 400;
+	padding-bottom: 30px!important;
 }
 .addressable_chart{
 	margin: 0 auto;
+}
+.notfound{
+	position: absolute;
+    left: -278px;
+    top: -24px;
 }
 
 @media only screen and (max-width: 600px){

@@ -2,28 +2,45 @@
   <div class="one column row">
     <div class="sixteen wide column ict_vendor_graph">
       <div class="addressable_chart" style="position: relative; height:300px; width:600px">
-        <p class="head">Total And Addressable ICT Budget (USD)</p>
+        <p class="head" *ngIf="showIctData; else datanotfound">Total And Addressable ICT Budget (USD)</p>
         <canvas id="bar-chart"></canvas>
       </div>
+      <ng-template #datanotfound>
+        <p class="notfound">Data not found.</p>
+      </ng-template>  
     </div>
+    
   </div>
-  <div class="sixteen column row">
+  <div class="sixteen column row" *ngIf="showIctData">
     <div class="sixteen wide column cust-border">
       <div class= "subtab">
         <mat-tab-group>
-          <mat-tab *ngFor="let tab of tabName">
+          
+          <mat-tab *ngFor="let tab of tabData">
             <ng-template mat-tab-label>
               <!-- <mat-icon class="example-tab-icon">thumb_up</mat-icon> -->
-              <img src="assets/images/v3/ict_{{tab | lowercase}}.svg"/>
-              <p class="tabname">{{tab}}</p>
+              <img src="assets/images/v3/ict_{{tab.category | lowercase}}.svg"/>
+              <p class="tabname">{{tab.category}}</p>
             </ng-template>
             <div class="ict_vendor_details">
-              <div class="items" *ngFor="let item of tabData[tab] | keyvalue">
-                <div *ngFor="let data of item['value'] | keyvalue">
-                <p class="col-head">{{data['key'] | strReplace: '_': ' '| titlecase }}</p>
-                <p class="col-desc">{{data['value'] }}</p>
-              </div>
-              </div>
+              <table class="ui unstackable table">
+                <thead>
+                  <tr>
+                    <th style="width:10%">{{tab['data']['columns']['vendor_name']}}</th>
+                    <th style="width:10%">{{tab['data']['columns']['partner']}}</th>
+                    <th style="width:50%">{{tab['data']['columns']['vendor_relationship']}}</th>
+                    <th style="width:30%">{{tab['data']['columns']['contract_details']}}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let rows of tab['data']['rows']">
+                    <td>{{rows['vendor_name']}}</td>
+                    <td>{{rows['partner']}}</td>
+                    <td>{{rows['vendor_relationship']}} </td>
+                    <td>{{rows['contract_details']}}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </mat-tab>
         </mat-tab-group>

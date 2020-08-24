@@ -57,16 +57,16 @@ export class ITInitiativesComponent implements OnInit {
           size: 10 + Math.random() * 30, 
           color: getRandomColor() ,
         }
-        var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
-        if(d.tooltip.length){
-          tooltipStr += '<hr>';
-          tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
-          d.tooltip.map(function(val){
-            tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
-          });
-          tooltipStr += '</ul>';
-        }
-        tooltipStr += '</div>';
+        var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><b>Count : '+d.count+'</b></div>';
+        // if(d.tooltip.length){
+        //   tooltipStr += '<hr>';
+        //   tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
+        //   d.tooltip.map(function(val){
+        //     tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
+        //   });
+        //   tooltipStr += '</ul>';
+        // }
+        // tooltipStr += '</div>';
         retVal['tooltip'] = tooltipStr ;
         return retVal;
       });

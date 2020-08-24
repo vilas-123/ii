@@ -2,13 +2,17 @@
 
 <div class="ui stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
   <div class="items four wide column">
-    <div class="circle active" [ngClass]="trend.togglestatus ? 'showtrend' : 'hidetrend' " (click)="TrendsSelected(widgets) " *ngFor="let trend of widgets.industry_trend" >
+    <ng-container *ngFor="let trend of widgets.industry_trend">
+    <div class="circle active" *ngIf="trend.togglestatus" (click)="TrendsSelected(widgets) " >
+      
       <div class="circle__solid">
         <img src="{{ industryTrendsIcon.industrytrends }}">
         <p class="head">INDUSTRY TREND</p>
         <p class="desc">{{ trend.name }}</p>
       </div>
+    
     </div>
+  </ng-container>
   </div>
 
   <div class="one column row " 

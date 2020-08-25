@@ -1,4 +1,5 @@
-import { Component, OnInit,Input } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -39,6 +40,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
   constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
     private v3propensityService : V3PropensityService ) { }
   
+  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'}];
+  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present'];
 
   ngOnInit() {
     
@@ -82,12 +85,5 @@ export class PotentialOpportunitiesComponent implements OnInit {
          
       });
   }
-
-  
-    
-      
-  
-
-
 
 }

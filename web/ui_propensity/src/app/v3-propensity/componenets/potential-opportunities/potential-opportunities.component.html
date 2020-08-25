@@ -1,8 +1,20 @@
 <div class="ui stackable grid opportunities">
   <div class="sixteen wide column opportunities_graph">
-      <div class= "matrix-graph">
+      <div class= "matrix">
         <p class="heading">Product Affinity Matrix</p>
-        <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId"></app-propensity-chart>
+        <div class="ui secondary pointing  pull-left pointing-cutom-css
+                      relative" style="margin-top: 0px !important;margin-left: 4% !important;width: 77% !important;z-index: 99">
+              <ul class="m-0 p-0 legend-list" *ngFor="let item of productGridCategories;let pointIndex=index">
+              <!-- <li class="Focusing"><span class="legend-bg"></span>Focusing</li> -->
+              <li [ngClass]="item.class" style="color: #fff;padding: 0 18px !important;font-size: 12px;"><span class="legend-bg" style="height:12px; width: 12px;top:7px !important;"></span><span>{{item.cat}}</span><i class="exclamation circle icon pointer" style=" padding-left: 5px;color: #a8a7aa;" suiPopup [popupText]="catPopup[pointIndex]"></i></li>
+              <!-- <li class="Qualifying" style="color: #fff;"><span class="legend-bg"></span>Qualifying</li>
+              <li class="Researching" style="color: #fff;"><span class="legend-bg"></span>Researching</li> -->
+
+            </ul>
+        </div>
+        <div class="matrix-chart">
+          <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId"></app-propensity-chart>
+        </div>
     </div>
   </div>
   <div class="sixteen wide column">

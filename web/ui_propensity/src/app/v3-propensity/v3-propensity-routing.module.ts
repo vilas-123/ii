@@ -11,12 +11,12 @@ import { PotentialOpportunitiesComponent } from './componenets/potential-opportu
 const routes: Routes = [{
   path: 'v3-propensity',component: TabsComponent,
   children:[
-    { path:'',component: HomeComponent},
-    { path: 'customer-intent', component: CustomerIntentComponent},
-    { path: 'account-engagement', component: AccountEngagementComponent},
-    { path: 'business-perspective', component: BusinessPerspectiveComponent},
-    { path: 'it-perspective', component: ITPerspectiveComponent},
-    { path: 'potential-opportunities', component: PotentialOpportunitiesComponent},
+    { path:':accountId',component: HomeComponent},
+    { path: 'customer-intent/:accountId', component: CustomerIntentComponent},
+    { path: 'account-engagement/:accountId', component: AccountEngagementComponent},
+    { path: 'business-perspective/:accountId', component: BusinessPerspectiveComponent},
+    { path: 'it-perspective/:accountId', component: ITPerspectiveComponent},
+    { path: 'potential-opportunities/:accountId', component: PotentialOpportunitiesComponent},
   ]
 }];
 

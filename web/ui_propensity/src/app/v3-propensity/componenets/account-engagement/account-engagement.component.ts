@@ -1,4 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,Input } from '@angular/core';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { Router, ActivatedRoute, Params } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { V3PropensityService } from '../../services/v3-propensity.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 
 @Component({
@@ -7,55 +11,51 @@ import { NgSelectModule } from '@ng-select/ng-select';
   styleUrls: ['./account-engagement.component.css']
 })
 export class AccountEngagementComponent implements OnInit {
-  //filterList: any = [];
-  filtersData = {};
-  // filtersObj: any = {};
-  selectedFilters = {};
-  filterValueList: any = [];
 
-  filtersObj =  {
-      "Status": [
-        "Attended",
-        "Invited",
-        "Registered",
-        "Member",
-        "Touched",
-        "Reached",
-        "Visited",
-        "Accepted",
-        "Responded"
-      ],
-      "quarter": [
-        "Q3, 2019",
-        "Q2, 2019",
-        "Q1, 2019",
-        "Q4, 2018",
-        "Q3, 2018",
-        "Q2, 2018",
-        "Q1, 2018"
-      ],
-      "Tactic Type": [
-        "Tata Communications Event",
-        "Inbound",
-        "Webinar",
-        "Digital Campaign",
-        "ABM",
-        "Email Campaign",
-        "Industry Event"
-      ]
-    };
+subSectionsName:any;
+marketingData: any ;
+subSectionList = ["Marketing Campaign","Funnel Analysis"];
+subSectionData: any;  
+opSubscription: Subscription;
+funnelAnalysisView: any;
+filterData:any;
+datatosend:any;
+selectedTab:any;
+tempsubSelectionName:string;
+subSectionName:any;
+marketingCampaignData:any = [];
+accountId:any;
+
+constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
+  private v3propensityService : V3PropensityService ) { }
   
-
-  filterList = [
-    "Status",
-    "quarter",
-    "Tactic Type"
-  ];
-  // filterValueList = (arg) => ({
-  //   console.log(" In FIlter Vlue List",arg);
-  // });
-  constructor() { }
   ngOnInit() {
+
+    //this.common.accountId = "0010O000026hyrOQAQ";
+    //this.common.accountId = "0012000000BSom3AAD";
+
+    this.subSectionName = "marketing_campaign";  
+    this.datatosend = {
+      "section_name" : "account_engagement",
+      "sub_section_name" : this.subSectionName,
+      "widget_name" : "",
+      "asmi_v3_call_type" : "fresh",
+      "widget_filter" : [],
+      "account_id" : this.common.accountId,
+    }
+
+    console.log("Account Id =========> ",this.common.accountId);
+    console.log("OnInIt query requery data ========> ",this.datatosend);
+
+    //To send Request
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+    //Response of account engagement
+    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+      (msg: any)  => {
+        this.marketingCampaignData = msg;
+         console.log('<==============In Account Engagement Data===========>  ',msg);        
+    });
+
   }
 
 }

@@ -1,3 +1,34 @@
-<p>
-  potential-opportunities works!
-</p>
+<div class="ui stackable grid opportunities">
+  <div class="sixteen wide column opportunities_graph">
+      <div class= "matrix-graph">
+        <p class="heading">Product Affinity Matrix</p>
+        <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId"></app-propensity-chart>
+    </div>
+  </div>
+  <div class="sixteen wide column">
+    <div class="opportunities-main">
+      <img src="assets/images/v3/growth.svg" alt="BorderLess Growth"/>
+      <p>Borderless Growth</p>
+    </div>
+  </div>
+  <div class="sixteen wide column">
+    <div class="opportunities-table cust-border">
+      <div class="opportunities-table-col">
+        <p class="col-head">Company’s Focus Areas</p>
+        <p class="col-desc">Remote working</p>
+      </div>
+      <div class="opportunities-table-col">
+        <p class="col-head">Opportunity Trigger</p>
+        <p class="col-desc">As per some analyst firms since the company's workers have been forced out of office and into remote working due to COVID-19 this might cause delays in game development</p>
+      </div>
+      <div class="opportunities-table-col">
+        <p class="col-head">Solution Areas</p>
+        <p class="col-desc">Core Network Services, MSS, IZO WAN, SD-WAN, GVPN, GSIP</p>
+      </div>
+      <div class="opportunities-table-col">
+        <p class="col-head">How Tata Comm Can Help</p>
+        <p class="col-desc">Tata Communications can engage in a conversation to explore how their Work From Home offerings can enable Activision Blizzards employees collaborate & work remotely and thus avoid any delays in their game development plans</p>
+      </div>
+    </div>
+  </div>
+</div>

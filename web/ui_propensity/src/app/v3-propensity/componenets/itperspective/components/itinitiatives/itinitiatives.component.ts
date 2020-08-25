@@ -18,6 +18,9 @@ export class ITInitiativesComponent implements OnInit {
   wordCloudData:any = [];
   showWordcloudChart: boolean =false;
   getDataSubscription : Subscription;
+  wordInsignt: any = [];
+  showWordInsight: boolean = false;
+  word: string; 
   constructor(private common: CommonServiceService ) {}
 
  
@@ -28,6 +31,7 @@ export class ITInitiativesComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges){
     if (!this.common.isEmpty(this.itInitiativesData)) {
       this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+      // console.log("subSectionWidgetData...... ",this.subSectionWidgetData);
       this.wordCloudData = [];
       for(let datacounter = 0; datacounter < this.subSectionWidgetData.length; datacounter++){
         let tempArray = {};        
@@ -51,11 +55,13 @@ export class ITInitiativesComponent implements OnInit {
     //var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
     competitorWordCloud.innerHTML = "";
     if(words.length > 0){
-      var words = words.map(function(d) {
+      var words = words.map((d)=>{
         var retVal = {
           text: d.text, 
           size: 10 + Math.random() * 30, 
           color: getRandomColor() ,
+          displayData: d.tooltip,
+          _this: this
         }
         var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><b>Count : '+d.count+'</b></div>';
         // if(d.tooltip.length){
@@ -81,7 +87,7 @@ export class ITInitiativesComponent implements OnInit {
   }
 
   draw(words) {
-
+    let _this = this;
     if (words.length > 0){
       var index = words[0].custIndex;
       Array.from(document.querySelectorAll('div.wordCloudDiv')).forEach(function(a){
@@ -102,6 +108,7 @@ export class ITInitiativesComponent implements OnInit {
             return d.size + "px"; }
           )
           .style("font-family", "Impact")
+          .style("cursor", "pointer")
           .style("fill", function(d, i) {
             var color = ['#1f77b4','#aec7e8','#ff7f0e','#ffbb78'];
             return d['color'];
@@ -111,7 +118,10 @@ export class ITInitiativesComponent implements OnInit {
             return "translate(" + [d['x'], d['y']] + ")rotate(" + d['rotate'] + ")";
           })
           .text(function(d) { return d['text']; })
-          .on("mouseover", function(d){
+          .on("click", (d)=>{
+            d._this.word = d.text;
+            d._this.wordInsignt = d.displayData;
+            d._this.showWordInsight = true;
             tooltipDiv.transition()
                 .duration(200)
                 .style("opacity", .9);
@@ -120,14 +130,11 @@ export class ITInitiativesComponent implements OnInit {
                 .style("top", (d3.event.pageY - 28) + "px");
           // return d.text;
         })
-        .on("mouseout",function(d){
-          tooltipDiv.transition()
-            .style("opacity",0);
-        });
-    }
+      }
   }
 
 }
+
 function getRandomColor() {
   var letters = '0123456789ABCDEF';
   var color = '#';

@@ -31,7 +31,7 @@ export class CustomerInterfaceComponent implements OnInit {
   showTableLoader =   true;
   refsListData: any = [];
   headings: any=[];
-  staticTableHeadings: any = ['Customer Name','Assets','Region','Product ICP','Industry'];
+  staticTableHeadings: any = ['Customer Name','Description','Assets','Region','Product ICP','Industry'];
   recordLimit = 10;
   showRefsListTable = false;
   selectedButtons: any={};
@@ -42,6 +42,7 @@ export class CustomerInterfaceComponent implements OnInit {
   exportLoaderText = "";
   disableDownload = true;
   showClearFilter = false;
+  displayCountArray: any = [];
   
   
 //classes & data for pagination
@@ -105,6 +106,9 @@ export class CustomerInterfaceComponent implements OnInit {
           this.createFilters(this.customerReferenceData.customer_reference_dashboard.filters, this.customerReferenceData.customer_reference_dashboard.selected_filters);
         }
 
+        if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.customer_reference_dashboard) && !this.common.isEmpty(msg.customer_reference_dashboard.counts)){
+          this.displayCountArray = this.customerReferenceData.customer_reference_dashboard.counts;
+        }
         //data for accounts table for modal
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.customer_reference_dashboard) && !this.common.isEmpty(msg.customer_reference_dashboard.table_view) && !this.common.isEmpty(msg.customer_reference_dashboard.table_view.ref_list)){
           this.showTableLoader = false;
@@ -117,6 +121,7 @@ export class CustomerInterfaceComponent implements OnInit {
           this.showRefsListTable = false;
         }
 
+        
         //data for top contacts
         if(!this.common.isEmpty(this.customerReferenceData) && !this.common.isEmpty(this.customerReferenceData.customer_reference_dashboard) && !this.common.isEmpty(this.customerReferenceData.customer_reference_dashboard.table_view) && !this.common.isEmpty(this.customerReferenceData.customer_reference_dashboard.table_view.ref_list)){
           this.tableHeader = "Customer Reference List";
@@ -551,10 +556,10 @@ export class CustomerInterfaceComponent implements OnInit {
             this.common.accountsTableLoader = false;
             console.log("IN EXCEL DOWNLOAD FILE==========>:", msg);
             this.exportLoaderText = "";
-            //  if(msg && msg.customer_reference_dashboard && msg.customer_reference_dashboard.excel_path){
-            //    this.file_link = msg.customer_reference_dashboard.excel_path;
-            //    window.open(this.file_link, '_blank');
-            //  }
+             if(msg && msg.customer_reference_dashboard && msg.customer_reference_dashboard.excel_path){
+               this.file_link = msg.customer_reference_dashboard.excel_path;
+               window.open(this.file_link, '_blank');
+             }
 
           }
         });

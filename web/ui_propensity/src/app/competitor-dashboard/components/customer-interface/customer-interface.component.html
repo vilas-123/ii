@@ -43,20 +43,20 @@
         <div style="width: 100%;overflow: hidden;">
           <!-----------------------------Start Div for count--------------------------------------->
           <div class="ui segment in dark-blue-bg count-div">
-            <div class="ui two column grid m-0 stat-padd">
+            <div class="ui three column grid m-0 stat-padd">
   
-              <div class="column p-0 h-100">
+              <div class="column p-0 h-100" *ngFor="let displaycounts of displayCountArray; let i = index">
                 <div class="w-100 d-table h-100">
                   <div class="d-table-cell w-100">
                     <div class="d-table m-auto">
-                      <div class="grading-list-head color-fff">10</div>
-                      <div class="grading-list-subhead color-light-blue">Total Contact</div>
+                      <div class="grading-list-head color-fff">{{ displaycounts.value}}</div>
+                      <div class="grading-list-subhead color-light-blue">{{ displaycounts.heading }}</div>
                     </div>
                   </div>
                 </div>
               </div>
   
-              <div class="column p-0 h-100">
+              <!-- <div class="column p-0 h-100">
                 <div class="w-100 d-table h-100">
                   <div class="d-table-cell w-100">
                     <div class="d-table m-auto">
@@ -65,7 +65,7 @@
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> -->
   
             </div>
           </div>
@@ -95,20 +95,27 @@
               <table class="ui celled table">
                 <thead>
                   <tr>
-                    <!-- <th *ngIf="section == 'campaigns'" class="table-checkbox"></th> -->
-                    <th *ngFor="let heading of staticTableHeadings" >
-                      <h5 >{{heading | removeUnderscore}}</h5>
+                    <!-- <th *ngIf="section == 'campaigns'" class="table-checkbox"></th> -->                   
+                    <th *ngFor="let heading of staticTableHeadings">
+                      <ng-container *ngIf="heading == 'Customer Name' || heading == 'Description' ; else otherheaderdata">
+                        <h5 *ngIf="heading == 'Customer Name'" >{{ heading }}</h5>
+                      </ng-container>
+                      <ng-template #otherheaderdata>
+                        <h5>{{heading | removeUnderscore}}</h5>
+                      </ng-template>                    
                     </th>                    
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let item1 of refsListData; let i=index;">
-                    <!-- <td *ngIf="section == 'campaigns'" class="table-checkbox" (click)="checkedVal(item1)"><sui-checkbox style="top: 5px;" [(ngModel)]="selectedCampaignNames[item1['Id']]"></sui-checkbox></td> -->
-                    
-                    <td *ngFor="let heading of staticTableHeadings">                      
-                      <div >{{ item1[heading] }}</div>                      
+                    <td *ngFor="let heading of staticTableHeadings">
+                      <ng-container *ngIf="heading == 'Customer Name' || heading == 'Description' ; else otherheaderdata">
+                        <span *ngIf="heading == 'Customer Name'" suiPopup popupText="{{ item1.Description }}" popupPlacement="right" >{{ item1[heading] }}</span>
+                      </ng-container>
+                      <ng-template #otherheaderdata>
+                        <span>{{ item1[heading] }}</span>
+                      </ng-template>  
                     </td>
-                    
                   </tr>  
                 </tbody>
               </table>
@@ -151,42 +158,26 @@
               <thead>
                 <tr>
                   <th *ngFor="let heading of headings">
-                    <h5>{{heading | removeUnderscore}}</h5>
-                  </th>
-                  <!-- <th>
-                    <h5>Customer Name</h5>
-                  </th>
-                  <th>
-                    <h5>Account Manager</h5>
-                  </th>
-                  <th>
-                    <h5>top 1100</h5>
-                  </th>
-                  <th>
-                    <h5>case study website link</h5>
-                  </th> -->
+                    <ng-container *ngIf="heading == 'Customer Name' || heading == 'Description' ; else otherheaderdata">
+                      <h5 *ngIf="heading == 'Customer Name'" >{{ heading }}</h5>
+                    </ng-container>
+                    <ng-template #otherheaderdata>
+                      <h5>{{heading | removeUnderscore}}</h5>
+                    </ng-template>                    
+                  </th>                  
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let item1 of refsListData; let i=index;">
                   <td *ngFor="let heading of headings">
-                      {{ item1[heading] }}
-                    </td>
-                  <!-- <td >
-                    <span>Assest</span>
-                  </td>
-                  <td>
-                    <span>Customer Name</span>
-                  </td>
-                  <td>
-                    <span>Account Manager</span>
-                  </td>
-                  <td>
-                    <span>top 1100</span>
-                  </td>
-                  <td>
-                    <span>case study website link</span>
-                  </td> -->
+                    <ng-container *ngIf="heading == 'Customer Name' || heading == 'Description' ; else otherheaderdata">
+                      <span *ngIf="heading == 'Customer Name'" suiPopup popupText="{{ item1.Description }}" popupPlacement="left" >{{ item1[heading] }}</span>
+                    </ng-container>
+                    <ng-template #otherheaderdata>
+                      <span>{{ item1[heading] }}</span>
+                    </ng-template>
+
+                  </td>                  
                 </tr>
   
               </tbody>

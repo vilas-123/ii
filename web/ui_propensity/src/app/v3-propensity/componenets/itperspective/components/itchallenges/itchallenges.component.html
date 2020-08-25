@@ -18,7 +18,7 @@
   <!-- End sixteen wide -->
   
   <div class="sixteen wide column" *ngIf="showITChallengeData" >    
-    <div class="key-insight-sec" *ngIf="keyInsightShow">
+    <div class="key-insight-sec" *ngIf="showKeyInsightFlag">
       <p class="head">Key Insight </p>
       <ul>
         <li *ngFor="let keyinsight of keyInsight; let i =index ">{{ keyinsight }}</li>

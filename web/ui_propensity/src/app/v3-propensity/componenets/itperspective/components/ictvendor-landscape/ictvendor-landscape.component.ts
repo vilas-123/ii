@@ -84,7 +84,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
         responsive: true,
         maintainAspectRatio: false,
      		animation: {
-        	duration: 10,
+          duration: 10,
         },
         tooltips: {
 					mode: 'label',
@@ -98,11 +98,11 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
           xAxes: [{ 
           	stacked: true, 
             gridLines: { display: false },
-            barPercentage: 0.6
+            barPercentage: 0.6,
             }],
           yAxes: [{ 
-          	stacked: true, 
-            },
+            stacked: true,
+          },
             
           ],
         }, // scales

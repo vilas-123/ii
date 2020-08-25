@@ -1,5 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,Input } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { Router, ActivatedRoute, Params } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { V3PropensityService } from '../../services/v3-propensity.service';
 
 @Component({
   selector: 'app-potential-opportunities',
@@ -7,411 +10,84 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
   styleUrls: ['./potential-opportunities.component.css']
 })
 export class PotentialOpportunitiesComponent implements OnInit {
-
-  matrixOf: any = { y: 3, x: 3 };
-  all_product_names = [
-    "MANAGED PUBLIC CLOUD",
-    "SIEM + SOC",
-    "IZO PRIVATE CLOUD",
-    "IZO Cloud storage",
-    "MHS"
-  ]
+  opSubscription: Subscription;
+  funnelAnalysisView: any;
+  filterData:any;
+  datatosend:any;
+  selectedTab:any;
+  tempsubSelectionName:string;
+  subSectionName: any;
+  widgetName: any = "";
+  opportunitiesAreaData: any = [];
+  potentialOpportunitiesData:any = [];
+  productAffinityData: any = [];
+  accountId:any;
+  matrixOf = {};
+  //matrixOf: any = { y: 3, x: 3 };
+  all_product_names = [];
+  // all_product_names = [
+  //   "MANAGED PUBLIC CLOUD",
+  //   "SIEM + SOC",
+  //   "IZO PRIVATE CLOUD",
+  //   "IZO Cloud storage",
+  //   "MHS"
+  // ]
   
   chartData: any = {};
   accId: string;
 
-  constructor(private common: CommonServiceService) { }
+  constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
+    private v3propensityService : V3PropensityService ) { }
+  
 
   ngOnInit() {
-    this.chartData = {
-      "INTEGRATED SECURE NETWORK, VUTM, SWG , ZSCALER , MANAGED CPE": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "Yes",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Researching: Customer is currently researching solutions but has not shown relevant engagement on our website (with moderate levels of interest on B2B websites)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
+    
+      this.subSectionName = "potential_opportunities";      
+      this.datatosend = {
+        "section_name" : "potential_opportunities",
+        "sub_section_name" : this.subSectionName,
+        "widget_name" : "",
+        "asmi_v3_call_type" : "fresh",
+        "widget_filter" : [],
+        "account_id" : this.common.accountId,
+      }
+
+      console.log("Account Id =========> ",this.common.accountId);
+      console.log("OnInIt query requery data ========> ",this.datatosend);
+
+      //To send Request
+      this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+      //Response of account engagement
+      this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+        (msg: any)  => {
+          this.potentialOpportunitiesData = msg;
+          if (!this.common.isEmpty(this.potentialOpportunitiesData)) {
+            if(!this.common.isEmpty(this.potentialOpportunitiesData) && this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_name == 'product_affinity_matrix'){
+              this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
+              console.log('opSubscription product Affinity Data ===================>', this.productAffinityData);               
+              console.log('opSubscription all_product_names ===================>', Object.keys(this.productAffinityData.product_propensity_grid)); 
+              this.chartData = this.productAffinityData.product_propensity_grid;
+              this.matrixOf = this.productAffinityData.product_propensity_grid;
+              this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
+              this.chartData['flag'] = "propensity_grid";
+              this.accId = this.common.accountId;
+          
+            }
+            if(!this.common.isEmpty(this.potentialOpportunitiesData) && this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name == 'opportunities_areas'){
+              this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+              console.log('opSubscription opportunities Area Data ===================>', this.opportunitiesAreaData); 
+            }
+          
           }
-        ],
-        "engagment_rating": "1",
-        "box_type": 3,
-        "icp_rating": "2"
-      },
-      "INTERNET SERVICES": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "Yes",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Researching: Customer is currently researching solutions but has not shown relevant engagement on our website (with high levels of interest on B2B websites)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "1",
-        "box_type": 3,
-        "icp_rating": "3"
-      },
-      "SIM CONNECT": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "Yes",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Researching: Customer is currently researching solutions but has not shown relevant engagement on our website (with moderate levels of interest on B2B websites)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "1",
-        "box_type": 2,
-        "icp_rating": "2"
-      },
-      "Mobile Network enablement (MVNE)": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "Yes",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Researching: Customer is currently researching solutions but has not shown relevant engagement on our website (with moderate levels of interest on B2B websites)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "1",
-        "box_type": 2,
-        "icp_rating": "2"
-      },
-      "GHCC": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "No",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Unestablished: Customer is showing inconsistent / low interest (not able to establish a behaviour)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "0",
-        "box_type": 0,
-        "icp_rating": "2"
-      },
-      "IZO WAN / SD-WAN": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "Yes",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Researching: Customer is currently researching solutions but has not shown relevant engagement on our website (with high levels of interest on B2B websites)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "1",
-        "box_type": 1,
-        "icp_rating": "2"
-      },
-      "GSIP": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "No",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Unestablished: Customer is showing inconsistent / low interest (not able to establish a behaviour)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "0",
-        "box_type": 0,
-        "icp_rating": "3"
-      },
-      "UCAAS": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "No",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Unestablished: Customer is showing inconsistent / low interest (not able to establish a behaviour)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "0",
-        "box_type": 0,
-        "icp_rating": "1"
-      },
-      "GVPN": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "Yes",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Researching: Customer is currently researching solutions but has not shown relevant engagement on our website (with high levels of interest on B2B websites)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "1",
-        "box_type": 3,
-        "icp_rating": "2"
-      },
-      "IOT CONNECT": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "Yes",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Researching: Customer is currently researching solutions but has not shown relevant engagement on our website (with moderate levels of interest on B2B websites)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "1",
-        "box_type": 2,
-        "icp_rating": "2"
-      },
-      "ETHERNET": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "Yes",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Researching: Customer is currently researching solutions but has not shown relevant engagement on our website (with high levels of interest on B2B websites)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "1",
-        "box_type": 3,
-        "icp_rating": "3"
-      },
-      "Managed DDoS": {
-        "tooltip_data": [
-          {
-            "value": "No",
-            "key": "Engagement on Tata Communications website"
-          },
-          {
-            "value": "Yes",
-            "key": "Engagement on other Websites/ Journals/ Review portals"
-          },
-          {
-            "value": "Researching: Customer is currently researching solutions but has not shown relevant engagement on our website (with moderate levels of interest on B2B websites)",
-            "key": "Degree of Account's focus"
-          },
-          {
-            "value": "Yes",
-            "key": "Account engaging above relative threshold?"
-          },
-          {
-            "value": "No",
-            "key": "Related Qualified Lead?"
-          },
-          {
-            "value": "Yes",
-            "perform_operation": "pop_up",
-            "key": "Product related content?"
-          }
-        ],
-        "engagment_rating": "1",
-        "box_type": 3,
-        "icp_rating": "3"
-      },
-      "flag": "propensity_grid"
-    }
-    this.chartData['flag'] = "propensity_grid";
-    this.accId = this.common.accountId;
+         
+      });
   }
+
+  
+    
+      
+  
+
+
 
 }

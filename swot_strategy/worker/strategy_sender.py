@@ -339,8 +339,19 @@ class StrategySender():
             }
             # self.fileDump(dataToSend,diary["company_name"],"strategy")
             # print "DATA EMITTED : ",json.dumps(dataToSend,indent =4 )
-            socketIO.emit('tata_strategy', dataToSend)
-            print "Socket Emitted On Platfrom ..."
+            if  each_instant.get("asmi_v3",False):
+                print "ASMI v3 CALL "
+                #self.gm_client.submit_job("asmi_v3_accumulator", json.dumps({
+                #    "account_id": each_instant["company_data"][0].get("SFAccounts_Id",""),
+                #    "asmi_v3_unique_id" : each_instant["asmi_v3_unique_id"],
+                #    "socket_id" : each_instant["socket_id"],
+                #    "asmi_v3_data" : {"v3_data": dataToSend["company_data"]},
+                #    "asmi_v3_job" : each_instant["asmi_v3_job"]
+                #    }),background=True)
+                print "ASMI v3 data skipped"
+            else:
+                socketIO.emit('tata_strategy', dataToSend)
+                print "Socket Emitted On Platfrom ..."
         
         coverage_data = {'query':each_instant.get('query',''),'company_id': diary["company_id"],'tab':'strategy','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}
         coverage_data['sfdc_id'] = each_instant['company_data'][0].get('SFAccounts_Id', '')

@@ -16,7 +16,8 @@
     	        "request_on_server" : "asmi",
     	        "request_type" : "gearman",
     	        "gearman_worker_name" : "marketing_touch"
-    	    }],
+    	    }
+	],
 
 	"business_perspective" : [{
 	    	"section_name": "business_perspective",
@@ -53,8 +54,109 @@
 		"request_params" : {
 			"account_id" : ""
 		}
+	    },
+	    {
+		"section_name": "business_perspective",
+            	"sub_section_name": "industry_trends",
+            	"widget_name" : "",
+            	"filter_opt": "not_present",
+            	"request_on_server" : "reserach",
+            	"request_type" : "rest_api",
+            	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_industry_trends",
+		"request_params" : {
+			"account_id" : ""
+		}
+	    },
+	    {
+    	        "section_name": "business_perspective",
+    	        "sub_section_name": "swot",
+    	        "widget_name" : "",
+    	        "filter_opt": "not_present",
+    	        "request_on_server" : "asmi",
+    	        "request_type" : "gearman",
+    	        "gearman_worker_name" : "swot_strategy"
+    	    }
+	],
+	"it_perspective" : [{
+	    	"section_name": "it_perspective",
+            	"sub_section_name": "ict_vendor_landscape",
+            	"widget_name" : "lob_wise_budget",
+            	"filter_opt": "not_present",
+            	"request_on_server" : "reserach",
+            	"request_type" : "rest_api",
+            	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_ict_vendor_landscape",
+		"request_params" : {
+			"account_id" : ""
+		}
+	    },
+ 	    {
+	    	"section_name": "it_perspective",
+            	"sub_section_name": "ict_vendor_landscape",
+            	"widget_name" : "lob_wise_vendors",
+            	"filter_opt": "not_present",
+            	"request_on_server" : "reserach",
+            	"request_type" : "rest_api",
+            	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_lob_wise_vendors",
+		"request_params" : {
+			"account_id" : ""
+		}
+	    },
+	    {
+		"section_name": "it_perspective",
+            	"sub_section_name": "it_initiatives",
+            	"widget_name" : "",
+            	"filter_opt": "not_present",
+            	"request_on_server" : "reserach",
+            	"request_type" : "rest_api",
+            	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_it_initiatives",
+		"request_params" : {
+			"account_id" : ""
+		}
+	    },
+	    {
+		"section_name": "it_perspective",
+            	"sub_section_name": "it_challenges",
+            	"widget_name" : "",
+            	"filter_opt": "not_present",
+            	"request_on_server" : "reserach",
+            	"request_type" : "rest_api",
+            	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_it_challenges",
+		"request_params" : {
+			"account_id" : ""
+		}
 	    }
+	],
+	"potential_opportunities" : [{
+	    	"section_name": "potential_opportunities",
+            	"sub_section_name": "potential_opportunities",
+            	"widget_name" : "product_affinity_matrix",
+            	"filter_opt": "not_present",
+            	"request_on_server" : "asmi",
+            	"request_type" : "gearman",
+		"gearman_worker_name" : "icp_prediction_receiver"
+	    },
+	    {
+		"section_name": "potential_opportunities",
+            	"sub_section_name": "potential_opportunities",
+            	"widget_name" : "opportunities_areas",
+            	"filter_opt": "not_present",
+            	"request_on_server" : "reserach",
+            	"request_type" : "rest_api",
+            	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_opp_areas",
+		"request_params" : {
+			"account_id" : ""
+		}
+	    }
+	],
 
-
+	"account_engagement" : [{
+    	        "section_name": "account_engagement",
+    	        "sub_section_name": "marketing_campaign",
+    	        "widget_name" : "marketing_campaign",
+    	        "filter_opt": "present_handlePython",
+    	        "request_on_server" : "asmi",
+    	        "request_type" : "gearman",
+    	        "gearman_worker_name" : "marketing_touch"
+    	    }
 	]
 }

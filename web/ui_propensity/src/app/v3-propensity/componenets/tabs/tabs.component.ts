@@ -37,11 +37,11 @@ export class TabsComponent implements OnInit {
     
     console.log('params ',this.route.snapshot.params['accountId']);
     this._document.body.classList.add('bodybg-color');
-    // if (this.common.accountId){
-    //   this.accountId = this.common.accountId;
-    // }
-    // else
-    //   this.accountId = "";
+    if (this.common.accountId){
+      this.accountId = this.common.accountId;
+    }
+    else
+      this.accountId = "";
       
     let currentPath = this.router.url;
     let pathArr = currentPath.split("/");

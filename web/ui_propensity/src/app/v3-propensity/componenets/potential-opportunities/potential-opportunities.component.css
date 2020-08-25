@@ -5,8 +5,18 @@
     box-sizing: border-box;
     margin: 0 auto!important;
 }
+.matrix-graph{
+    padding: 20px 80px 80px 80px;
+    background: linear-gradient(to left,#262d7d,#5c368d);
+}
+.matrix-graph .heading{
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+}
 .opportunities_graph{
-	text-align: center;
+    text-align: center;
+    margin-bottom: 20px;
 }
 .opportunities-main{
 	display: flex;

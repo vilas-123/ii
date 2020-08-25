@@ -1,6 +1,9 @@
 <div class="ui stackable grid opportunities">
   <div class="sixteen wide column opportunities_graph">
-    <p>Potential Opportunity Graph</p>
+      <div class= "matrix-graph">
+        <p class="heading">Product Affinity Matrix</p>
+        <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId"></app-propensity-chart>
+    </div>
   </div>
   <div class="sixteen wide column">
     <div class="opportunities-main">

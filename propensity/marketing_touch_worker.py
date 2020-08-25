@@ -72,7 +72,8 @@ class MarketingTouch():
             else:
                 marketing_touch_data = self.get_marketing_touch(company_dict)
             json_data["asmi_v3_data"] = {
-                    "v3_data": marketing_touch_data["campaign_data"], 
+                    "v3_data": marketing_touch_data["campaign_data"],
+                    "v3_data_status": bool(marketing_touch_data["campaign_data"]),
                     "filter": [{
                             "filter_name": k,
                             "filter_value": v,

@@ -1876,11 +1876,18 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
 
             elif instant.get("asmi_v3",False):
                 print "ASMI v3 CALL "
+                asmi_v3_data = data_to_send["blended_intent"] if instant["asmi_v3_job"]["widget_name"] == "intent" else {
+                        "product_propensity_grid" : data_to_send["product_propensity_grid"],
+                        "propensity_grid_matrix" : data_to_send["propensity_grid_matrix"],
+                        "propensity_grid_insights" : data_to_send["propensity_grid_insights"]
+                        }
+                asmi_v3_status = bool(data_to_send["blended_intent"]) if instant["asmi_v3_job"]["widget_name"] == "intent" else bool(data_to_send["product_propensity_grid"])
+
                 self.gm_client.submit_job("asmi_v3_accumulator", json.dumps({
                     "account_id": diary["sfdc_id"],
                     "asmi_v3_unique_id" : instant["asmi_v3_unique_id"],
                     "socket_id" : instant["socket_id"],
-                    "asmi_v3_data" : {"v3_data": data_to_send["blended_intent"]},
+                    "asmi_v3_data" : {"v3_data": asmi_v3_data, "v3_data_status": asmi_v3_status},
                     "asmi_v3_job" : instant["asmi_v3_job"]
                     }),background=True)
                 print "ASMI v3 data sent"

@@ -16,17 +16,50 @@ class ASMI_v3_RECEIVER():
         section_name = j_data["section_name"]
         sub_section_name = j_data.get("sub_section_name", "")
         widget_name = j_data.get("widget_name", "")
+
         if not section_name:
             section_name = "customer_intent"
+
         job_config = deepcopy(self.call_config[section_name])
- 
+
         if not sub_section_name:
             sub_section_name = job_config[0]["sub_section_name"]
 
-        if sub_section_name:
-            job_config = [job for job in job_config if job["sub_section_name"] == sub_section_name]
-        if widget_name:
-            job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
+        redis_status_data = json.loads(self.gm_client.submit_job("redis_reader", json.dumps({
+            "operation" : "getASMI_v3_status",
+            "account_id": j_data["account_id"],
+            "redis_key" : j_data["account_id"] + '__asmi_v3_status_data'
+            }), background = False).result)
+
+        sub_sections_name = [job["sub_section_name"] for job in job_config]
+        sub_section_status = False
+
+        if redis_status_data and section_name in redis_status_data:
+            redis_section = redis_status_data[section_name]
+            if redis_section and set(sub_sections_name) == set(redis_section["sub_sections_name"]):
+                sub_section_status = True
+
+        if sub_section_status:
+            if sub_section_name:
+                job_config = [job for job in job_config if job["sub_section_name"] == sub_section_name]
+            if widget_name:
+                job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
+
+        asmi_v3_widgets_path = ["__".join([job["section_name"], job["sub_section_name"], job["widget_name"]]) for job in job_config]
+
+        self.gm_client.submit_job('asmi_v3_accumulator', json.dumps({
+            "account_id": j_data["account_id"],
+            "asmi_v3_unique_id": j_data["asmi_v3_unique_id"],
+            "asmi_v3_job": {
+                "section_name": section_name,
+                "sub_section_name": sub_section_name,
+                "widget_name": widget_name
+            },
+            "asmi_v3_receiver" : True,
+            "sub_sections_name" : sub_sections_name,
+            "asmi_v3_widgets_path" : asmi_v3_widgets_path
+            }), background=True)
+
         return job_config
 
     def send_gearman_call(self, job_config, j_data):
@@ -39,12 +72,11 @@ class ASMI_v3_RECEIVER():
         for each_job in job_config:
             struct_j_data = self.structure_job_data(each_job, j_data)
             research_server_data = self.get_research_server_data(struct_j_data)
-            struct_j_data["asmi_v3_data"] = {"v3_data" : research_server_data}
+            struct_j_data["asmi_v3_data"] = {"v3_data" : research_server_data["data"], "v3_data_status" : research_server_data["data_exists"]}
             self.gm_client.submit_job("asmi_v3_accumulator", json.dumps(struct_j_data), background=True) 
 
     def structure_job_data(self, each_job, j_data):
         struct_j_data = deepcopy(j_data)
-        struct_j_data['asmi_v3_unique_id'] = "#@#".join([str(v) for v in [j_data["socket_id"], self.counter, j_data["account_id"], j_data["timestamp"], each_job["section_name"], each_job["sub_section_name"]]])
         struct_j_data["asmi_v3_job"] = each_job
         return struct_j_data
 
@@ -53,15 +85,14 @@ class ASMI_v3_RECEIVER():
         for e_k,e_v in struct_j_data["asmi_v3_job"]["request_params"].items():
             if params_str: params_str += "&"
             params_str += e_k + '=' + struct_j_data[e_k]
-            #params_str += e_k + '=' + "0012000000BSom3AAD"
         return params_str
-    
+
     def hit_request(self, url,method,**kwargs):
         research_data = {}
         if method.lower() == "get":
             response = requests.get(url)
             if response.status_code == 200:
-                research_data = response.json()["data"]
+                research_data = response.json()
         return research_data
 
     def get_research_server_data(self,struct_j_data):
@@ -77,31 +108,27 @@ class ASMI_v3_RECEIVER():
             "collection_name" : "tata_company_search_sfdc"})).result)
         return company_data
 
-
     def receptionist(self, j_data):
         j_data['asmi_v3'] = True
         j_data['timestamp'] = str(int(time.time()*1000))
         j_data["company_data"] = self.get_company_metadata(j_data["account_id"])
+        j_data['asmi_v3_unique_id'] = "#@#".join([str(v) for v in [j_data["socket_id"], self.counter, j_data["account_id"], j_data["timestamp"]]])
 
     def main(self, j_data):
-        # import pdb; pdb.set_trace()
+        #import pdb; pdb.set_trace()
         print(json.dumps(j_data,indent = 4))
+        self.counter += 1
         self.receptionist(j_data)
         job_schema = self.get_call_schema(j_data)
-        self.counter += 1
         if job_schema:
             if isinstance(job_schema, dict):
                 job_schema = sum(job_schema.values(), [])
             job_schema_gearman = [job for job in job_schema if job["request_type"] == "gearman"]
             job_schema_rest_api = [job for job in job_schema if job["request_type"] == "rest_api"]
-
             if job_schema_gearman:
                 self.send_gearman_call(job_schema_gearman, j_data)
-
             if job_schema_rest_api:
                 self.send_rest_api_call(job_schema_rest_api, j_data)
-
-        return {}
 
     def interface(self, _, j_d):
         j_data = json.loads(j_d.data)
@@ -115,7 +142,7 @@ if __name__ == '__main__':
     obj.gm_worker.work()
     obj.main({
         "section_name" : "business_perspective",
-        "sub_section_name" : "business_impacts",
+        "sub_section_name" : "business_overview",
         "widget_name" : "",
         "asmi_v3_call_type" : "filter_",
         "widget_filter" : [

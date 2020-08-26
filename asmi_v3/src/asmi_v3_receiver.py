@@ -31,7 +31,7 @@ class ASMI_v3_RECEIVER():
             "redis_key" : j_data["account_id"] + '__asmi_v3_status_data'
             }), background = False).result)
 
-        sub_sections_name = [job["sub_section_name"] for job in job_config]
+        sub_sections_name = list(set([job["sub_section_name"] for job in job_config]))
         sub_section_status = False
 
         if redis_status_data and section_name in redis_status_data:

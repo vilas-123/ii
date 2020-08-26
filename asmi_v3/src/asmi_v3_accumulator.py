@@ -37,11 +37,11 @@ class ASMI_v3_ACCUMULATOR():
         data_to_send["asmi_v3_job"] = redis_data["asmi_v3_job"]
         data_to_send["redis_data"] = redis_data
         self.gm_client.submit_job("asmi_v3_sender", json.dumps(data_to_send), background=True)
-        print(json.dumps(data_to_send, indent=4))
+        # print(json.dumps(data_to_send, indent=4))
         print("SOCKET EMIT")
 
     def asmi_v3_accumulator(self, instant):
-        #import pdb; pdb.set_trace()
+        # import pdb; pdb.set_trace()
         accumulated = False
         data_key_in_redis = instant["asmi_v3_unique_id"] + "_asmi_v3_data_accumualtor"
         # status_key_in_redis = instant["account_id"] + "__asmi_v3_status_data"
@@ -79,6 +79,7 @@ class ASMI_v3_ACCUMULATOR():
     def accumulator_interface(self, _, j_d):
         j_data = json.loads(j_d.data)
         redis_data = []
+        # print(json.dumps(j_data["asmi_v3_job"],indent =4))
         accumulated, redis_data = self.asmi_v3_accumulator(j_data)
         if accumulated:
             self.asmi_v3_sender(j_data, redis_data)

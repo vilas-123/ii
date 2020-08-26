@@ -359,6 +359,18 @@ io.sockets.on("connection", function(socket) {
          delete marketing_view_data.sId
          io_redis.to(socket_id).emit("marketing_view_data_to_ui", marketing_view_data);
      });
+
+
+     /*
+     * this event added to send MarketingView data on platform
+     */
+     socket.on('cust_ref_dashboard', function(cust_ref_dashboard_data){
+         var socket_id = cust_ref_dashboard_data.sId
+         delete cust_ref_dashboard_data.sId
+         io_redis.to(socket_id).emit("cust_ref_dashboard_data_to_ui", cust_ref_dashboard_data);
+	 console.log("cust_ref_dashboard data sent!!")
+     });
+
      /*
      * this event added to send campaign_analyzer data on platform
      */

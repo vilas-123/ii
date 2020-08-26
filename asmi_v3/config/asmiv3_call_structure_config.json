@@ -22,7 +22,7 @@
 	"business_perspective" : [{
 	    	"section_name": "business_perspective",
             	"sub_section_name": "business_overview",
-            	"widget_name" : "",
+            	"widget_name" : "business_overview",
             	"filter_opt": "not_present",
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
@@ -34,7 +34,7 @@
 	    {
 		"section_name": "business_perspective",
             	"sub_section_name": "business_strategy",
-            	"widget_name" : "",
+            	"widget_name" : "business_strategy",
             	"filter_opt": "not_present",
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
@@ -46,7 +46,7 @@
 	    {
 		"section_name": "business_perspective",
             	"sub_section_name": "business_impacts",
-            	"widget_name" : "",
+            	"widget_name" : "business_impacts",
             	"filter_opt": "not_present",
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
@@ -58,7 +58,7 @@
 	    {
 		"section_name": "business_perspective",
             	"sub_section_name": "industry_trends",
-            	"widget_name" : "",
+            	"widget_name" : "industry_trends",
             	"filter_opt": "not_present",
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
@@ -70,7 +70,7 @@
 	    {
     	        "section_name": "business_perspective",
     	        "sub_section_name": "swot",
-    	        "widget_name" : "",
+    	        "widget_name" : "swot",
     	        "filter_opt": "not_present",
     	        "request_on_server" : "asmi",
     	        "request_type" : "gearman",
@@ -104,7 +104,7 @@
 	    {
 		"section_name": "it_perspective",
             	"sub_section_name": "it_initiatives",
-            	"widget_name" : "",
+            	"widget_name" : "it_initiatives",
             	"filter_opt": "not_present",
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
@@ -116,7 +116,7 @@
 	    {
 		"section_name": "it_perspective",
             	"sub_section_name": "it_challenges",
-            	"widget_name" : "",
+            	"widget_name" : "it_challenges",
             	"filter_opt": "not_present",
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",

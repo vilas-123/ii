@@ -358,7 +358,7 @@ class SWOTSender(object):
                     "account_id": each_instant["company_data"][0].get("SFAccounts_Id",""),
                     "asmi_v3_unique_id" : each_instant["asmi_v3_unique_id"],
                     "socket_id" : each_instant["socket_id"],
-                    "asmi_v3_data" : {"v3_data": [{"name" : k , "data" : v} for k,v in dataToSend["company_data"].items() if k != "source_link"]},
+                    "asmi_v3_data" : {"v3_data": [{"name" : k , "data" : v} for k,v in dataToSend["company_data"].items() if k != "source_link"], "v3_data_status" : bool(diary["data_exists"])},
                     "asmi_v3_job" : each_instant["asmi_v3_job"]
                     }),background=True)
                 print "ASMI v3 data sent"

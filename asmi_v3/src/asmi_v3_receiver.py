@@ -110,12 +110,13 @@ class ASMI_v3_RECEIVER():
 
     def receptionist(self, j_data):
         j_data['asmi_v3'] = True
+        j_data['channel'] = "asmi_v3"
         j_data['timestamp'] = str(int(time.time()*1000))
         j_data["company_data"] = self.get_company_metadata(j_data["account_id"])
         j_data['asmi_v3_unique_id'] = "#@#".join([str(v) for v in [j_data["socket_id"], self.counter, j_data["account_id"], j_data["timestamp"]]])
 
     def main(self, j_data):
-        #import pdb; pdb.set_trace()
+        # import pdb; pdb.set_trace()
         print(json.dumps(j_data,indent = 4))
         self.counter += 1
         self.receptionist(j_data)

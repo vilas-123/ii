@@ -279,6 +279,13 @@ class InitialPlatform(object):
 
             p = pool.ThreadPool(4)
             companies_data = p.map(self.get_logo, companies_data)
+            for each in companies_data:
+                each["v3"] = False
+                api_url = "https://tataresearchstag.lightinfosys.com/asmi/redirect_to_v3"
+                response = json.loads(self.io_requests.requestHandlerGET("tata_reserach",api_url, params = {"account_id": each["account_id"]})[-1])
+                if response and response["status"] == 200:
+                    each["v3"] = response["data"]
+
             insights_data["companies"] = companies_data
             insights_data["heading"] = heading
         except Exception as e:

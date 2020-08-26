@@ -120,6 +120,7 @@ class ASMI_v3_SENDER():
 
     def sender_interface(self, _, j_d):
         j_data = json.loads(j_d.data)
+        # import pdb; pdb.set_trace()
         job_config = self.get_call_schema(j_data)
         data_to_send = self.asmi_v3_sender(j_data, job_config)
         self.asmi_v3_emitter(j_data, data_to_send)

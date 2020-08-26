@@ -21,6 +21,8 @@ export class ITInitiativesComponent implements OnInit {
   wordInsignt: any = [];
   showWordInsight: boolean = false;
   word: string; 
+  keyInsight = [];
+  keyInsightShow : boolean = false;
   constructor(private common: CommonServiceService ) {}
 
  
@@ -29,9 +31,13 @@ export class ITInitiativesComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
+    this.keyInsightShow = false;
     if (!this.common.isEmpty(this.itInitiativesData)) {
       this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
-      // console.log("subSectionWidgetData...... ",this.subSectionWidgetData);
+      this.keyInsight = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
+      if(this.keyInsight.length > 0) {
+        this.keyInsightShow = true;
+      }
       this.wordCloudData = [];
       for(let datacounter = 0; datacounter < this.subSectionWidgetData.length; datacounter++){
         let tempArray = {};        

@@ -11,8 +11,7 @@ export class ITChallengesComponent implements OnInit {
   subSectionWidgetData: any = [];
   initialsubSectionWidgetData: any = []
   keyInsight:any = [];
-  keyInsightShow: boolean = true;
-  showKeyInsightFlag : boolean = true;  
+  keyInsightShow: boolean = true;  
   showITChallengeData : boolean = false;
   itChallengesIcon = {
     "Application Challenges" : "assets/images/v3/itchallenges-applicationchallenges.svg",
@@ -21,7 +20,7 @@ export class ITChallengesComponent implements OnInit {
     "Data Management" : "assets/images/v3/itchallenges-datamanagement.svg",
     "Legacy System" : "assets/images/v3/itchallenges-legacysystem.svg",
     "Multi - Vendor / Vendor Consolidation" : "assets/images/v3/itchallenges-multivendorconsolidation.svg",
-    "New Technology Adaption" : "assets/images/v3/itchallenges-newtechnologyadoption.svg",
+    "New Technology Adoption" : "assets/images/v3/itchallenges-newtechnologyadoption.svg",
     "Others" : "assets/images/v3/itchallenges-others.svg",
     "Poor Service Delivery" : "assets/images/v3/itchallenges-poorservicedelivery.svg",
     "Regulatory / Governance Issues" : "assets/images/v3/itchallenges-regulatorygovernanceissues.svg",
@@ -32,19 +31,22 @@ export class ITChallengesComponent implements OnInit {
     };
   constructor(private common: CommonServiceService ) {}
 
-  selectedITChallengeWidget(widgetdata) {
+  selectedITChallengeWidget(subcategoryselected, widgetdata) {
     console.log(" SELECTED IT CHALLENGES ",widgetdata);
+    console.log(" SELECTED IT CHALLENGES ",subcategoryselected);
     widgetdata.showhidestatus = !widgetdata.showhidestatus;
-    // if(widgetdata.showhidestatus) {
-    //   this.keyInsightShow = false;
-    // }
-
-    this.showKeyInsightFlag = true;
     for(let showcnt= 0;showcnt < this.subSectionWidgetData.length;showcnt++) {
-      if(this.subSectionWidgetData[showcnt].showhidestatus)  this.showKeyInsightFlag = false;
+      if(this.subSectionWidgetData[showcnt].sub_mod_name!= subcategoryselected)  this.subSectionWidgetData[showcnt].showhidestatus = false;
+    }
+
+    if(this.keyInsight.length > 0) {
+      this.keyInsightShow = true;
+    }
+
+    for(let showcnt= 0;showcnt < this.subSectionWidgetData.length;showcnt++) {
+      if(this.subSectionWidgetData[showcnt].showhidestatus)  this.keyInsightShow = false;
     }
     
-
   }
   ngOnInit() {
   }
@@ -56,24 +58,32 @@ export class ITChallengesComponent implements OnInit {
       this.showITChallengeData = false;
       this.subSectionWidgetData = [];
       this.keyInsight = [];
-      for(let itchalcounter = 0; itchalcounter < this.initialsubSectionWidgetData.length; itchalcounter++) {
-          let tempArray = {};
-          let tempInsights={}
-          tempArray = {
-            sub_mod_id: this.initialsubSectionWidgetData[itchalcounter]['sub_mod_id'],
-            sub_mod_name: this.initialsubSectionWidgetData[itchalcounter]['sub_mod_name'],
-            insights: this.initialsubSectionWidgetData[itchalcounter]['insights'],
-            showhidestatus: false  
-          };
-          for(let insightcnt = 0; insightcnt< this.initialsubSectionWidgetData[itchalcounter]['insights'].length; insightcnt++){
-            this.keyInsight.push(this.initialsubSectionWidgetData[itchalcounter]['insights'][insightcnt]['insight']); 
-          }
-          this.subSectionWidgetData.push(tempArray);          
+      this.keyInsightShow = false;
+      if(!this.common.isEmpty(this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'])) {
+        this.keyInsight = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
       }
 
       if(this.keyInsight.length > 0) {
         this.keyInsightShow = true;
       }
+
+      for(let itchalcounter = 0; itchalcounter < this.initialsubSectionWidgetData.length; itchalcounter++) {
+          let tempArray = {};
+          let tempInsights={}
+          let showhideflag = false;
+
+          if(!this.keyInsightShow && itchalcounter==0) {
+            showhideflag = true;
+          } 
+          console.log("KEY INSDIGT FLAG=====>",this.keyInsightShow);  
+          tempArray = {
+            sub_mod_id: this.initialsubSectionWidgetData[itchalcounter]['sub_mod_id'],
+            sub_mod_name: this.initialsubSectionWidgetData[itchalcounter]['sub_mod_name'],
+            insights: this.initialsubSectionWidgetData[itchalcounter]['insights'],
+            showhidestatus: showhideflag  
+          };          
+          this.subSectionWidgetData.push(tempArray);          
+      }      
 
       if(this.subSectionWidgetData.length > 0) {
         this.showITChallengeData = true;

@@ -259,16 +259,13 @@
                     </div>
                     <div class="item menu-item" >
                       <span (click)="showCompetitorDashboard()">Social listening tool</span>
-                    </div>
-                    <div class="item menu-item" >
-                      <span (click)="showCustomerReference()">Customer reference</span>
-                    </div>   
+                    </div>                      
                     <div class="item menu-item" *ngIf="showLearningDashboard && userType == 'analyst'" >
                           <span (click)="showAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">Learning Dashboard</span>
                       </div>  
                   </div>
               </ng-template>
-
+              <a class="ui button headCustomBtn" (click)="showCustomerReference()" >Customer reference</a>
               <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">Top Account<br> View</a>
 
               <!-- <a class="relative helpIcon"

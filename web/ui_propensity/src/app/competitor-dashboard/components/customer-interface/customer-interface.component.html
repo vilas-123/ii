@@ -44,13 +44,13 @@
           <!-----------------------------Start Div for count--------------------------------------->
           <div class="ui segment in dark-blue-bg count-div">
             <div class="ui three column grid m-0 stat-padd">
-  
-              <div class="column p-0 h-100" *ngFor="let displaycounts of displayCountArray; let i = index">
-                <div class="w-100 d-table h-100">
+
+              <div class="column p-0 rightborder " *ngFor="let displaycounts of displayCountArray; let i = index">
+                <div class="w-100 d-table h-100 " >
                   <div class="d-table-cell w-100">
                     <div class="d-table m-auto">
-                      <div class="grading-list-head color-fff">{{ displaycounts.value}}</div>
-                      <div class="grading-list-subhead color-light-blue">{{ displaycounts.heading }}</div>
+                      <div class="grading-list-head color-fff aligncenter" >{{ displaycounts.value}}</div>
+                      <div class="grading-list-subhead color-light-blue aligncenter">{{ displaycounts.heading }}</div>
                     </div>
                   </div>
                 </div>
@@ -95,27 +95,26 @@
               <table class="ui celled table">
                 <thead>
                   <tr>
-                    <!-- <th *ngIf="section == 'campaigns'" class="table-checkbox"></th> -->                   
-                    <th *ngFor="let heading of staticTableHeadings">
-                      <ng-container *ngIf="heading == 'Customer Name' || heading == 'Description' ; else otherheaderdata">
-                        <h5 *ngIf="heading == 'Customer Name'" >{{ heading }}</h5>
-                      </ng-container>
-                      <ng-template #otherheaderdata>
-                        <h5>{{heading | removeUnderscore}}</h5>
-                      </ng-template>                    
-                    </th>                    
+                    <ng-container *ngFor="let heading of staticTableHeadings" >
+                        <th *ngIf="heading != 'Description'" ><h5>{{ heading }}</h5>                        
+                    </ng-container>   
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let item1 of refsListData; let i=index;">
-                    <td *ngFor="let heading of staticTableHeadings">
-                      <ng-container *ngIf="heading == 'Customer Name' || heading == 'Description' ; else otherheaderdata">
-                        <span *ngIf="heading == 'Customer Name'" suiPopup popupText="{{ item1.Description }}" popupPlacement="right" >{{ item1[heading] }}</span>
-                      </ng-container>
+                    <ng-container *ngFor="let heading of staticTableHeadings">
+                      <td *ngIf="heading == 'Customer Name' ; else otherheaderdata" suiPopup [popupTemplate]="productDescriptionPopupTemplate" popupPlacement="right" >
+                        <span *ngIf="heading == 'Customer Name'" >{{ item1[heading] }}</span>
+                      </td>
+                      <ng-template let-popup #productDescriptionPopupTemplate>
+                        <div class="templetepopup">
+                          {{ item1['Description'] }}
+                        </div>
+                      </ng-template>
                       <ng-template #otherheaderdata>
-                        <span>{{ item1[heading] }}</span>
+                        <td *ngIf="heading != 'Description'"><span>{{ item1[heading] }}</span></td>
                       </ng-template>  
-                    </td>
+                    </ng-container>
                   </tr>  
                 </tbody>
               </table>
@@ -139,7 +138,7 @@
   
         <div id="slideClick" class=" thumbnailShow h-100">
           <div class="card-header head-common-padd" style="padding-bottom: 10px;">
-            <span>Account Preview</span>
+            <span>{{tableHeader}}</span>
   
             <i suiPopup popupText="Download" (click)="downloadExcel($event)"  popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon"></i>
   
@@ -157,27 +156,27 @@
             <table class="ui celled table">
               <thead>
                 <tr>
-                  <th *ngFor="let heading of headings">
-                    <ng-container *ngIf="heading == 'Customer Name' || heading == 'Description' ; else otherheaderdata">
-                      <h5 *ngIf="heading == 'Customer Name'" >{{ heading }}</h5>
-                    </ng-container>
-                    <ng-template #otherheaderdata>
-                      <h5>{{heading | removeUnderscore}}</h5>
-                    </ng-template>                    
-                  </th>                  
+                  <ng-container *ngFor="let heading of headings" >
+                    <th *ngIf="heading != 'Description'" ><h5>{{ heading }}</h5>                        
+                </ng-container>                  
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let item1 of refsListData; let i=index;">
-                  <td *ngFor="let heading of headings">
-                    <ng-container *ngIf="heading == 'Customer Name' || heading == 'Description' ; else otherheaderdata">
-                      <span *ngIf="heading == 'Customer Name'" suiPopup popupText="{{ item1.Description }}" popupPlacement="left" >{{ item1[heading] }}</span>
-                    </ng-container>
-                    <ng-template #otherheaderdata>
-                      <span>{{ item1[heading] }}</span>
+                  <ng-container *ngFor="let heading of headings">
+                    <td *ngIf="heading == 'Customer Name' ; else otherheaderdata" class = "wide popup" suiPopup [popupTemplate]="productDescriptionPopupTemplate" popupPlacement="right" >
+                      <span *ngIf="heading == 'Customer Name'" >{{ item1[heading] }}</span>
+                    </td>
+                    <ng-template let-popup #productDescriptionPopupTemplate>
+                      <div class="templetepopup">
+                        {{ item1['Description'] }}
+                      </div>
                     </ng-template>
-
-                  </td>                  
+                    <ng-template #otherheaderdata>
+                      <td *ngIf="heading != 'Description' && heading != 'Case Stuy Chase Links' &&  heading != 'Case Study Website Links'"><span>{{ item1[heading] }}</span></td>
+                      <td *ngIf="heading == 'Case Stuy Chase Links' ||  heading == 'Case Study Website Links'"><span *ngIf="item1[heading]==''">{{ item1[heading] }}</span><a *ngIf="item1[heading]!=''" href="{{ item1[heading] }}" target="_blank">{{ item1[heading] }}</a></td>
+                    </ng-template>  
+                  </ng-container>                  
                 </tr>
   
               </tbody>

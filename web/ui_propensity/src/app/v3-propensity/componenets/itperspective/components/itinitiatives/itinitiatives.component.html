@@ -8,18 +8,14 @@
     </div>
   </div>
   <div class="sixteen wide column it_initiative_info">
-    <div class="it_initiative_info-general" *ngIf="!showWordInsight"> 
+    <div class="it_initiative_info-general" *ngIf="(!showWordInsight && keyInsightShow)"> 
       <p class="head">Key Insight</p>
       <ul>
-        <!-- <ng-container *ngFor="let insightdata of widgets.insights ">
-          <li >                
-            <p>
-              {{ insightdata.insight }}
-            </p>            
-          </li>
-        </ng-container>    -->
-        <li>is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
-        <li>It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here,</li> 
+         <ng-container *ngFor="let insightdata of keyInsight ">
+          <li> <p [innerHTML]="insightdata.insight"></p></li>
+        </ng-container>   
+        <!-- <li >is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
+        <li>It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here,</li>  -->
       </ul>
     </div>
     <div class="it_initiative_info-worddesc" *ngIf="showWordInsight"> 

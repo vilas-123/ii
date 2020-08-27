@@ -13,7 +13,7 @@ export class CustomerIntentComponent implements OnInit {
 subSectionsName:any;
 marketingData: any ;
 subSectionList = ["Intent Report","Marketing Campaign"];
-intentChart:any;
+intentChart:any = [];
 subSectionData: any;  
 opSubscription: Subscription;
 customerIntentView: any;
@@ -24,10 +24,12 @@ tempsubSelectionName:string;
 subSectionName:any;
 marketingCampaignData:any;
 accountId:any;
+showLoader: boolean = true;
 constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
   private v3propensityService : V3PropensityService ) { }
   
   selectedSubTab(subtab){
+    
     this.selectedTab = subtab.tab.textLabel;    
     //console.log("selectedTab====>",this.selectedTab)
     if(this.selectedTab!=''){
@@ -46,12 +48,13 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       "filters" : []        
     };
       
-    
+    this.showLoader = true;
     console.log("THIS DATA TO BE SEND AFTER SELECTION OF TAB",this.datatosend);
     this.v3propensityService.requestForCustomerIntent(this.datatosend);    
     this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
       (msg: any)  => {
           this.customerIntentView = msg;
+          this.showLoader = false;
           if(msg.hasOwnProperty('section_data')){
             this.subSectionsName = msg.section_data.sub_sections_name;            
             if(msg.section_data.hasOwnProperty('sub_section_data'))
@@ -82,11 +85,13 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
     //console.log("Account Id =========> ",this.common.accountId);
     console.log("OnInIt query requery data ========> ",this.datatosend);
 
+    this.showLoader = true;
     //To send Requsett
     this.v3propensityService.requestForCustomerIntent(this.datatosend);
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
       (msg: any)  => {
+            this.showLoader = false;
             this.customerIntentView = msg;
           if(msg.hasOwnProperty('section_data')){
               this.subSectionsName = msg.section_data.sub_sections_name;

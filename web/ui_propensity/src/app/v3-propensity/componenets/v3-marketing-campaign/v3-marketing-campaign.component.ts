@@ -26,6 +26,7 @@ export class V3MarketingCampaignComponent implements OnInit {
   widgetFilters:any=[];
   filterIcon: boolean = false;
   clearFilterIconPath:string;
+  showLoader: boolean = true;
   //filtersObj = [{filter_value:['Attended']},{filter_value:[]},{filter_value:['Digital Campaign']}];
 
   constructor(private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
@@ -120,6 +121,7 @@ export class V3MarketingCampaignComponent implements OnInit {
     this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
       (msg: any)  => {
         this.marketingData = msg;
+        this.showLoader = false;
         //console.log("NG sub SECTION DATA1:",this.marketingData['section_data']['sub_section_data']);
         this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
         
@@ -147,23 +149,26 @@ export class V3MarketingCampaignComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges){
     this.tableLoader = true;
     this.filterIcon = false;
-    if (!this.common.isEmpty(this.marketingData)) {
-    // console.log('On change marketing Campaign data===================>',this.marketingData); 
-    this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+    this.showLoader = true;
+    if (!this.common.isEmpty(this.marketingData)) {      
+      // console.log('On change marketing Campaign data===================>',this.marketingData); 
+      this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+      this.showLoader = false;
+      // TO show filter Icon if filters are selected
+      for(let filtercnt = 0;filtercnt < this.subSectionFilterData.length; filtercnt++ ) {
+        if(!this.common.isEmpty(this.subSectionFilterData[filtercnt].filter_selected)){
+          this.filterIcon = true;
+        }          
+      }
 
-    // TO show filter Icon if filters are selected
-    for(let filtercnt = 0;filtercnt < this.subSectionFilterData.length; filtercnt++ ) {
-      if(!this.common.isEmpty(this.subSectionFilterData[filtercnt].filter_selected)){
-        this.filterIcon = true;
-      }          
+      this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];     
+      if (!this.common.isEmpty(this.tableData)) {
+        this.tableLoader = false;
+      }
+      
     }
-
-    this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];     
-    if (!this.common.isEmpty(this.tableData)) {
-      this.tableLoader = false;
+    else if (this.common.isEmpty(this.marketingData)) {
+      //this.showLoader = false;
     }
-    
-  }
-
   }
 }

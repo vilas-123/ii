@@ -1,5 +1,8 @@
+<div class="loader" *ngIf="showLoader">
+  <div>Loading...</div>
+</div>
+<div *ngIf="!showLoader">
 <div *ngIf="subSectionWidgetData.length > 0 ">
-
 <div class="ui stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
   <div class="items four wide column">
     <ng-container *ngFor="let trend of widgets.industry_trend">
@@ -63,5 +66,5 @@
 <div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
   <span> No Data Found </span>
 </div>
- 
+</div> 
 

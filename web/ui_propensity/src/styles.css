@@ -4468,6 +4468,9 @@ li.yes.color-fff-imp,.li.no.color-fff-imp{
     color: #ece8ff;
     cursor: pointer;
 }
+.matrix-chart .addProduct{
+    display: none;
+}
 .selectLable{
     position: absolute;
     top: -1px;

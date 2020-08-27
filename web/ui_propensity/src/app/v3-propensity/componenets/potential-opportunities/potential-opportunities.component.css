@@ -5,14 +5,19 @@
     box-sizing: border-box;
     margin: 0 auto!important;
 }
-.matrix-graph{
+.matrix{
     padding: 20px 80px 80px 80px;
     background: linear-gradient(to left,#262d7d,#5c368d);
 }
-.matrix-graph .heading{
+.matrix .heading{
     color: #fff;
     font-size: 16px;
     font-weight: 600;
+}
+.matrix-chart{
+	/* width: 70%;
+	margin: 0 auto; */
+	margin-top: 50px;
 }
 .opportunities_graph{
     text-align: center;

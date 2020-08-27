@@ -1,6 +1,6 @@
 <mat-tab-group mat-align-tabs="start"  >
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
-    <div *ngIf="subsection == 'Marketing Campaign' "><app-v3-marketing-campaign [marketingData]="[]"></app-v3-marketing-campaign></div>
+    <div *ngIf="subsection == 'Marketing Campaign' "><app-v3-marketing-campaign [marketingData]="marketingCampaignData"></app-v3-marketing-campaign></div>
     <div *ngIf="subsection == 'Funnel Analysis' "><app-funnel-analysis></app-funnel-analysis></div>    
   </mat-tab> 
 </mat-tab-group>

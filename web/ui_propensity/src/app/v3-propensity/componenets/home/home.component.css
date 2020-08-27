@@ -150,15 +150,15 @@ owl-carousel{
     flex-direction: column;
     /* flex: 0 0 54%; */
 }
- ::ng-deep .owl-nav button.owl-prev, ::ng-deep .owl-nav button.owl-next{
+ ::ng-deep .products__details .owl-nav button.owl-prev, ::ng-deep .products__details .owl-nav button.owl-next{
     position: absolute;
     top: 65px;
     font-size: 25px!important;
 }
-::ng-deep .owl-nav button.owl-prev{
+::ng-deep .products__details .owl-nav button.owl-prev{
     left: 30px;
 }
-::ng-deep .owl-nav button.owl-next{
+::ng-deep .products__details .owl-nav button.owl-next{
     right: 30px;
 }
 

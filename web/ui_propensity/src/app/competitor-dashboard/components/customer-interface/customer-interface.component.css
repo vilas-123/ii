@@ -579,4 +579,16 @@
     float: left;
     text-align: right;
   }
-  
+  /*****Added Extra**********/
+  .aligncenter{
+    text-align: center;
+  }
+  .rightborder{
+    border-right: 1px solid#b1a2ff;
+  }
+  .rightborder:last-child{
+      border-right: 0px;
+  }
+  .templetepopup{
+    width: 400px;height:auto;
+  }

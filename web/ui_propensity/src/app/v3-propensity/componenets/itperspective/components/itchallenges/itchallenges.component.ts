@@ -69,7 +69,7 @@ export class ITChallengesComponent implements OnInit {
 
       for(let itchalcounter = 0; itchalcounter < this.initialsubSectionWidgetData.length; itchalcounter++) {
           let tempArray = {};
-          let tempInsights={}
+          let tempInsights={};
           let showhideflag = false;
 
           if(!this.keyInsightShow && itchalcounter==0) {
@@ -91,7 +91,7 @@ export class ITChallengesComponent implements OnInit {
       //this.subSectionWidgetData = this.initialsubSectionWidgetData;
       //this.keyInsight = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
       console.log("Insight data :",this.keyInsight);
-      console.log('opSubscription IT Challenges Data ===================>', this.subSectionWidgetData); 
+      console.log('opSubscription IT Challenges subSectionWidgetData Data ===================>', this.subSectionWidgetData); 
     }
 
   }

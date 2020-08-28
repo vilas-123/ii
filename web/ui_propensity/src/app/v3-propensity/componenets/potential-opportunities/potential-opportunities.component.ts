@@ -22,18 +22,21 @@ export class PotentialOpportunitiesComponent implements OnInit {
   opportunitiesAreaData: any = [];
   potentialOpportunitiesData:any = [];
   productAffinityData: any = [];
-  accountId:any;
+  accountId:string;
   matrixOf = {};
   presentWidgets : any = []
   //matrixOf: any = { y: 3, x: 3 };
   all_product_names = [];
   chartData: any = {};
-  accId: string;
+  
   carausalConfig={items: 1, dots: true, nav: true};
   showLoader: boolean = true;
   dataNotFound: boolean = false;
 
-  constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
+  constructor( 
+    private common: CommonServiceService, 
+    private route: ActivatedRoute,  
+    private router: Router,
     private v3propensityService : V3PropensityService ) { }
   
   productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'}];
@@ -41,6 +44,15 @@ export class PotentialOpportunitiesComponent implements OnInit {
 
   ngOnInit() {
     
+      //Get account id from url
+      if (!this.common.accountId){
+        let accountId = this.route.snapshot.params['accountId'];
+        this.accountId = accountId;
+        this.v3propensityService.updateAccId.next(accountId);
+      }else{
+        this.accountId = this.common.accountId
+      }
+      
       this.subSectionName = "potential_opportunities";      
       this.datatosend = {
         "section_name" : "potential_opportunities",
@@ -48,7 +60,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
         "widget_name" : "",
         "asmi_v3_call_type" : "fresh",
         "widget_filter" : [],
-        "account_id" : this.common.accountId,
+        "account_id" : this.accountId,
       }
       
       //To send Request
@@ -82,8 +94,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
                     } 
                   }
               }
-              this.accId = this.common.accountId;
-              
             }
             if(this.presentWidgets.indexOf('opportunities_areas') != -1){
               this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];

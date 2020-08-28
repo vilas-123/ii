@@ -88,6 +88,14 @@ export class ITPerspectiveComponent implements OnInit {
 
   ngOnInit() {
     //this.common.accountId = "0010O000026hyrOQAQ";
+
+    //Get account id from url
+    if (!this.common.accountId){
+      let accountId = this.route.snapshot.params['accountId'];
+      this.common.accountId = accountId;
+      this.v3propensityService.updateAccId.next(accountId);
+    }
+
     this.subSectionName = "ict_vendor_landscape"; 
     this.datatosend = {
       "section_name" : "it_perspective",

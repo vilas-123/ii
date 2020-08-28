@@ -3,6 +3,7 @@ import { DOCUMENT } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { stringify } from '@angular/core/src/util';
+import { V3PropensityService } from '../../services/v3-propensity.service';
 
 interface LinksType{
   name: string,
@@ -29,31 +30,41 @@ export class TabsComponent implements OnInit {
   ];
   activeLink = this.links[0];
   accountId: any;
-  constructor(@Inject(DOCUMENT) private _document, private router: Router, private route: ActivatedRoute ,private common: CommonServiceService) { 
+  updateAccIdSub: any;
+  constructor(
+    @Inject(DOCUMENT) private _document, 
+    private router: Router, 
+    private common: CommonServiceService,
+    private v3PropensityService: V3PropensityService) { 
 
-  }
+    }
 
   ngOnInit() {
-    
-    console.log('params ',this.route.snapshot.params['accountId']);
+  
     this._document.body.classList.add('bodybg-color');
+    
+    // Handle code if account id not found
+    this.updateAccIdSub = this.v3PropensityService.updateAccId
+    .subscribe(updateAccId=>{
+      if (updateAccId){
+        setTimeout(() => this.accountId = updateAccId, 0)
+      }
+    })
     if (this.common.accountId){
       this.accountId = this.common.accountId;
     }
-    else
-      this.accountId = "";
-      
     let currentPath = this.router.url;
     let pathArr = currentPath.split("/");
     if (pathArr[2]){
       this.activeLink = this.links.find((res: LinksType)=> res.path == pathArr[2]);
     }
-  
   }
 
   ngOnDestroy() {
     // remove the class form body tag
     this._document.body.classList.remove('bodybg-color');
+    this.updateAccIdSub.unsubscribe();
+    
   }
 
 }

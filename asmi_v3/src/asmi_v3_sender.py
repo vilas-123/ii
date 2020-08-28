@@ -43,7 +43,7 @@ class ASMI_v3_SENDER():
         if widget_name:
             job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
 
-        asmi_v3_widgets_path = ["__".join([job["section_name"], job["sub_section_name"], job["widget_name"]]) for job in job_config]
+        # asmi_v3_widgets_path = ["__".join([job["section_name"], job["sub_section_name"], job["widget_name"]]) for job in job_config]
         return job_config
 
     def asmi_v3_response(self, j_data, job_config, redis_status):
@@ -57,7 +57,7 @@ class ASMI_v3_SENDER():
         response["section_data"]["sub_section_data"]["sub_section_filter"] = []
 
         response["section_name"] = j_data["asmi_v3_job"]["section_name"]
-        response["call_type"] = j_data.get("call_type", "fresh")
+        #response["asmi_v3_call_type"] = j_data.get("asmi_v3_call_type", "fresh")
         response["sections_name"] = list(self.call_config.keys())
         response["sections_present"] = list(self.call_config.keys())
 
@@ -84,17 +84,20 @@ class ASMI_v3_SENDER():
                 "widget_filter_opt": each_job["filter_opt"],
                 "widget_offset": 0
                 })
+            if j_data["redis_data"]["asmi_v3_data"][id_]["v3_data_status"]:
+                widgets_present.append(each_job["widget_name"])
+            widgets_name.append(each_job["widget_name"])
 
         for _id in j_data["redis_data"]["asmi_v3_data"]:
             section_name, sub_section_name, widget_name = _id.split("__")
-            if j_data["asmi_v3_job"]["sub_section_name"] == sub_section_name:
-                widgets_name.append(widget_name)
-                if j_data["redis_data"]["asmi_v3_data"][id_]["v3_data_status"]:
-                    widgets_present.append(widget_name)
+            #if j_data["asmi_v3_job"]["sub_section_name"] == sub_section_name:
+            #    widgets_name.append(widget_name)
+            #    if j_data["redis_data"]["asmi_v3_data"][id_]["v3_data_status"]:
+            #        widgets_present.append(widget_name)
 
             if sub_section_name not in temp :
                 temp[sub_section_name] = {}
-            temp[sub_section_name][widget_name] = j_data["redis_data"]["asmi_v3_data"][id_]["v3_data_status"]
+            temp[sub_section_name][widget_name] = j_data["redis_data"]["asmi_v3_data"][_id]["v3_data_status"]
 
         if not redis_status[each_job["section_name"]]["operated"]:
             redis_status[j_data["asmi_v3_job"]["section_name"]]["sub_sections_name"]= j_data["redis_data"]["sub_sections_name"]

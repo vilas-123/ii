@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Socket } from 'ngx-socket-io';
 import { map, take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class V3PropensityService {
 
+  updateAccId = new Subject<string>();
   constructor(private socket: Socket) { } 
 
   requestForCustomerIntent(query){

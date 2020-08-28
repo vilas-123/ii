@@ -1,7 +1,10 @@
 <div class="loader" *ngIf="showLoader">
   <div>Loading...</div>
 </div>
-<div class="ui stackable grid swot_container" *ngIf="!showLoader" >
+<div class="ui segment stackable grid swot_container">
+  <div class="ui active dimmer" *ngIf="showLoader">
+    <div class="ui medium text loader">Loading</div>
+  </div>
   <div class="two column row" *ngIf="subSectionWidgetData.length > 0">
     <div class="eight wide column swot_btmspace" *ngFor="let widgets of subSectionWidgetData; let i = index " >
       <div class="swot_weakness swot_box cust-border">

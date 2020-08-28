@@ -100,3 +100,23 @@
 	color: #707070;
 	font-size: 14px;	
 }
+.ui.segment{
+	opacity: 1;
+	transform: none;
+}
+/* .loader{
+	display: block;
+} */
+
+
+/* .loading {
+    width: calc(100% + 1px) !important;
+    left: -1px !important;
+    background: linear-gradient(to left, rgba(38, 45, 125, 0.93), rgba(92, 54, 141, 0.8)) !important;
+    top: 21px !important;
+    height: calc(100% - 59px) !important;
+}
+
+.loading {
+    border-color: #9ca0be rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) rgba(0, 0, 0, .1) !important;
+} */

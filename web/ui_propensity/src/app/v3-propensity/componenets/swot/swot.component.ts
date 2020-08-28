@@ -19,11 +19,11 @@ export class SwotComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges){
     if (!this.common.isEmpty(this.businessSwotData)) {
       this.showLoader = false;
-      //console.log('opSubscription Business SWOT Data ===================>', this.businessSwotData); 
       if(!this.common.isEmpty(this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {
         this.subSectionWidgetData = this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
       }
-      //console.log('opSubscription Business SWOT Data ===================>', this.subSectionWidgetData); 
+    }else{
+      this.showLoader = false;
     }
   }
 

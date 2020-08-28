@@ -5,6 +5,11 @@
 .ui.grid > .row{
 	padding-bottom: initial!important;
 }
+.ui.segment {	
+	transform: none;
+	opacity: 1;
+	border: none;
+}
 
 .head {
     font-size: 12px;
@@ -60,6 +65,7 @@
     /*background: rgba(255,0,0,0.8); */
     -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5); 
 }
+
 
 @media only screen and (max-width: 600px){
 	.business_overview{

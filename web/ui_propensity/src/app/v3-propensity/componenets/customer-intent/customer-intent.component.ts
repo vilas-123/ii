@@ -12,7 +12,9 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
 export class CustomerIntentComponent implements OnInit {
 subSectionsName:any;
 marketingData: any ;
-subSectionList = ["Intent Report","Marketing Campaign"];
+sectionName:any = "Customer Intent"
+subSectionList = [];
+//subSectionList = ["Intent Report","Marketing Campaign"];
 intentChart:any = [];
 subSectionData: any;  
 opSubscription: Subscription;
@@ -31,53 +33,63 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
   selectedSubTab(subtab){
     
     this.selectedTab = subtab.tab.textLabel;    
-    //console.log("selectedTab====>",this.selectedTab)
-    if(this.selectedTab!=''){
-      if(this.selectedTab == 'Marketing Campaign') {
-        this.subSectionName = 'marketing_campaign';        
-      } 
-      else this.subSectionName = "";
-    }
+    this.subSectionName = this.selectedTab; 
 
     this.datatosend = {
       "account_id": this.common.accountId,
-      "section_name" : "customer_intent",
+      "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
-      "asmi_v3_call_type" : "fresh",
+      "asmi_v3_call_type" : "sub_section_fresh_job",
       "widget_name": "",
       "filters" : []        
     };
       
     this.showLoader = true;
     console.log("THIS DATA TO BE SEND AFTER SELECTION OF TAB",this.datatosend);
-    this.v3propensityService.requestForCustomerIntent(this.datatosend);    
-    this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
+
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
+    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
+        console.log(" After changing tab data ====>", msg);
+
+        if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+          this.subSectionList = msg.section_data.sub_sections_present;
+        }
+
+        if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
+          this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
+        }
+
+        if(this.subSectionName == 'Customer Intent' || this.subSectionName == ''){
           this.customerIntentView = msg;
-          this.showLoader = false;
-          if(msg.hasOwnProperty('section_data')){
-            this.subSectionsName = msg.section_data.sub_sections_name;            
-            if(msg.section_data.hasOwnProperty('sub_section_data'))
-            this.subSectionData = msg.section_data.sub_section_data;
-            if(this.subSectionName == "" || this.subSectionName == "intent_report" || this.subSectionName == "intent"){
-              this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;
-            }
-            if(this.subSectionName == "marketing_campaign"){
-              this.marketingCampaignData = msg;
-              console.log("marketing CampaignData DATA:",this.marketingCampaignData);
-            }          
-          }
-          //console.log('customerIntentView:  ',msg);
+          this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
+          this.marketingCampaignData = [];
+        //console.log("intentChart Data:",this.intentChart);
+        }
+        
+        if(this.subSectionName == 'Marketing Campaign'){
+          this.marketingCampaignData = msg;
+          this.customerIntentView = [];
+          console.log("marketing CampaignData DATA:=======>",this.marketingCampaignData);
+
+        }
       });    
   }
   ngOnInit() {    
-    //this.common.accountId = "0010O000026hyrOQAQ";
-    this.subSectionName = "";  
+    //Get account id from url
+    if (!this.common.accountId){
+      let accountId = this.route.snapshot.params['accountId'];
+      this.common.accountId = accountId;
+      this.v3propensityService.updateAccId.next(accountId);
+    }
+
+    this.subSectionName = ""; 
+    this.sectionName = "Customer Intent"; 
     this.datatosend = {
         "account_id": this.common.accountId,
-        "section_name" : "customer_intent",
+        "section_name" : this.sectionName,
         "sub_section_name" : this.subSectionName,
-        "asmi_v3_call_type" : "fresh",
+        "asmi_v3_call_type" : "section_fresh_job",
         "widget_name": "",
         "filters" : []        
     };
@@ -91,18 +103,30 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
       (msg: any)  => {
-            this.showLoader = false;
-            this.customerIntentView = msg;
-          if(msg.hasOwnProperty('section_data')){
-              this.subSectionsName = msg.section_data.sub_sections_name;
-              //console.log("SUBSECTION NAMES LIST============>",this.subSectionsName);
-              if(msg.section_data.hasOwnProperty('sub_section_data'))
-              this.subSectionData = msg.section_data.sub_section_data;
-              //console.log("Subsection Data:",this.subSectionData);
-              this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
-              //console.log("intentChart Data:",this.intentChart);
+        this.showLoader = false;
+        if(!this.common.isEmpty(msg)) {           
+          if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+            this.subSectionList = msg.section_data.sub_sections_present;
           }
-            console.log('customerIntentView:  ',msg);
+
+          if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
+          }
+
+          if(this.subSectionName == 'Customer Intent'){
+            this.customerIntentView = msg;
+            this.marketingCampaignData = [];
+            this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
+          //console.log("intentChart Data:",this.intentChart);
+          }
+          
+          if(this.subSectionName == 'Marketing Campaign'){
+            this.marketingCampaignData = msg;
+            this.customerIntentView = [];
+            console.log("marketing CampaignData DATA:",this.marketingCampaignData);
+          } 
+          console.log('customerIntentView:  ',msg);
+        }          
       });
 
     }

@@ -101,6 +101,8 @@ export class BusinessImpactsComponent implements OnInit {
         this.subSectionWidgetData = this.intialsubSectionWidgetData;
         console.log('opSubscription Business Impact Widget Data ===================>', this.subSectionWidgetData);
       } 
+    }else{
+      this.showLoader = false;
     }
   }
 

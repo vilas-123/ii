@@ -20,7 +20,8 @@ export class BusinessPerspectiveComponent implements OnInit {
   businessPerspectiveSwatData: any;
   businessPerspectiveTrendsData: any;
   showLoader: boolean = true;
-  subSectionList:any = ['Business Overview','Business Strategy','Business Impacts', 'SWOT', 'Industry Trends' ];
+  subSectionList:any = [];
+  //subSectionList:any = ['Business Overview','Business Strategy','Business Impacts', 'SWOT', 'Industry Trends' ];
   accountId: any;
   constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
     private v3propensityService : V3PropensityService ) { }
@@ -29,27 +30,28 @@ export class BusinessPerspectiveComponent implements OnInit {
     this.selectedTab = subtab.tab.textLabel;    
     console.log("Business Perspective Selected Tab==========>",this.selectedTab)
     if(this.selectedTab!=''){
-      if(this.selectedTab == 'Business Overview') {
-        this.subSectionName = 'business_overview';        
-      }
-      else if(this.selectedTab == 'Business Strategy') {
-        this.subSectionName = 'business_strategy';        
-      }
-      else if(this.selectedTab == 'Business Impacts') {
-        this.subSectionName = 'business_impacts';        
-      }
-      else if(this.selectedTab == 'SWOT') {
-        this.subSectionName = 'swot';        
-      }
-      else if(this.selectedTab == 'Industry Trends') {
-        this.subSectionName = 'industry_trends';        
-      } 
+      this.subSectionName = this.selectedTab;
+      // if(this.selectedTab == 'Business Overview') {
+      //   this.subSectionName = 'business_overview';        
+      // }
+      // else if(this.selectedTab == 'Business Strategy') {
+      //   this.subSectionName = 'business_strategy';        
+      // }
+      // else if(this.selectedTab == 'Business Impacts') {
+      //   this.subSectionName = 'business_impacts';        
+      // }
+      // else if(this.selectedTab == 'SWOT') {
+      //   this.subSectionName = 'swot';        
+      // }
+      // else if(this.selectedTab == 'Industry Trends') {
+      //   this.subSectionName = 'industry_trends';        
+      // } 
     }
 
     
       
     this.datatosend = {
-      "section_name" : "business_perspective",
+      "section_name" : "Business Perspective",
       "sub_section_name" : this.subSectionName,
       "widget_name" : "",
       "asmi_v3_call_type" : "fresh",
@@ -64,13 +66,17 @@ export class BusinessPerspectiveComponent implements OnInit {
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         this.showLoader = false;
+        
         //console.log('<==============In business perspective Data===========>  ',msg);        
         if (!this.common.isEmpty(msg)) {
-          if(this.subSectionName == "business_overview" || this.subSectionName == "") this.businessPerspectiveOverviewData = msg;
-          if(this.subSectionName == "business_strategy") this.businessPerspectiveStrategyData = msg;
-          if(this.subSectionName == "business_impacts" ) this.businessPerspectiveImpactData = msg;
-          if(this.subSectionName == "swot") this.businessPerspectiveSwatData = msg;
-          if(this.subSectionName == "industry_trends") this.businessPerspectiveTrendsData = msg;
+          if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
+            this.subSectionList = msg.section_data.sub_sections_present;
+          }
+          if(this.subSectionName == 'Business Overview' || this.subSectionName == "") this.businessPerspectiveOverviewData = msg;
+          if(this.subSectionName == 'Business Strategy') this.businessPerspectiveStrategyData = msg;
+          if(this.subSectionName == 'Business Impacts' ) this.businessPerspectiveImpactData = msg;
+          if(this.subSectionName == 'SWOT') this.businessPerspectiveSwatData = msg;
+          if(this.subSectionName == 'Industry Trends') this.businessPerspectiveTrendsData = msg;
         }
     });
       
@@ -80,7 +86,7 @@ export class BusinessPerspectiveComponent implements OnInit {
 
     this.subSectionName = "";  
     this.datatosend = {
-      "section_name" : "business_perspective",
+      "section_name" : "Business Perspective",
       "sub_section_name" : this.subSectionName,
       "widget_name" : "",
       "asmi_v3_call_type" : "fresh",
@@ -96,7 +102,15 @@ export class BusinessPerspectiveComponent implements OnInit {
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        this.businessPerspectiveOverviewData = msg;
+        this.showLoader = false;
+        
+        //console.log('<==============In business perspective Data===========>  ',msg);        
+        if (!this.common.isEmpty(msg)) {
+          this.businessPerspectiveOverviewData = msg;
+          if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
+            this.subSectionList = msg.section_data.sub_sections_present;
+          }
+        }  
         // console.log('<==============In business perspective Business Overview Data===========>  ',msg);
         // if (!this.common.isEmpty(this.businessPerspectiveOverviewData)) {
         //   this.subSectionWidgetData = this.businessPerspectiveOverviewData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];

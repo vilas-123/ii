@@ -26,12 +26,14 @@
     </div>
     <div class="challenges_sec">
       <div class="ui stackable grid" *ngFor="let widget of subSectionWidgetData;let i= index;"> 
-        <ng-container *ngIf="widget.showhidestatus">
-          <div class="two wide column challenges_img">
-            <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}"/>
+        <ng-container *ngIf="widget.showhidestatus">          
+          <div class="sixteen wide column challenges_desc">
+            <div >
+              <div class="challenges_img">
+              <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}"/>
+              <span class ="head"> {{ widget.sub_mod_name | titlecase }} </span>
+            </div>
           </div>
-          <div class="fourteen wide column challenges_desc">
-            <p class="head">{{ widget.sub_mod_name | titlecase }}</p>
             <ul>
               <ng-container *ngFor="let insightdata of widget.insights ">
               <li><div [innerHTML]="insightdata.display_insight"></div></li>

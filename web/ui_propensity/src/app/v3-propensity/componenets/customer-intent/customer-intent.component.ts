@@ -39,7 +39,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       "account_id": this.common.accountId,
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
-      "asmi_v3_call_type" : "fresh",
+      "asmi_v3_call_type" : "sub_section_fresh_job",
       "widget_name": "",
       "filters" : []        
     };
@@ -63,12 +63,15 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
         if(this.subSectionName == 'Customer Intent' || this.subSectionName == ''){
           this.customerIntentView = msg;
           this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
+          this.marketingCampaignData = [];
         //console.log("intentChart Data:",this.intentChart);
         }
         
         if(this.subSectionName == 'Marketing Campaign'){
           this.marketingCampaignData = msg;
+          this.customerIntentView = [];
           console.log("marketing CampaignData DATA:=======>",this.marketingCampaignData);
+
         }
       });    
   }
@@ -86,7 +89,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
         "account_id": this.common.accountId,
         "section_name" : this.sectionName,
         "sub_section_name" : this.subSectionName,
-        "asmi_v3_call_type" : "fresh",
+        "asmi_v3_call_type" : "section_fresh_job",
         "widget_name": "",
         "filters" : []        
     };
@@ -110,14 +113,16 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
             this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
           }
 
-          if(this.subSectionName == 'Customer Intent' || this.subSectionName == ''){
+          if(this.subSectionName == 'Customer Intent'){
             this.customerIntentView = msg;
+            this.marketingCampaignData = [];
             this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
           //console.log("intentChart Data:",this.intentChart);
           }
           
           if(this.subSectionName == 'Marketing Campaign'){
             this.marketingCampaignData = msg;
+            this.customerIntentView = [];
             console.log("marketing CampaignData DATA:",this.marketingCampaignData);
           } 
           console.log('customerIntentView:  ',msg);

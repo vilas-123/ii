@@ -22,7 +22,7 @@
       </ul>
     </div>
     <div class="it_initiative_info-worddesc" *ngIf="showWordInsight"> 
-      <img src="assets/images/v3/cloud.svg" alt="cloud"/>
+      <img src="{{ itInitiativeIcon[word] }}" alt="cloud"/>
       <p class="head">{{word}}</p>
       <p class="desc" *ngFor="let data of wordInsignt">{{data.insight}}</p>
       

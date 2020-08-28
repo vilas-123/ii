@@ -1,8 +1,11 @@
-<div class="loader" *ngIf="showLoader">
+<!-- <div class="loader" *ngIf="showLoader">
   <div>Loading</div>
-</div>
-<div class="ui stackable grid opportunities" *ngIf="!showLoader && !dataNotFound; else noDataFound">
+</div> -->
+<div class="ui segment stackable grid opportunities" *ngIf="!dataNotFound; else noDataFound" [ngClass]="{loading: showLoader}">
   <div class="sixteen wide column opportunities_graph">
+      <div class="ui active dimmer" *ngIf="showLoader">
+        <div class="ui medium text loader">Loading</div>
+      </div>
       <div class= "matrix">
         <p class="heading">Product Affinity Matrix</p>
         <div class="matrix_container">
@@ -21,6 +24,9 @@
   </div>
   
   <div class="sixteen wide column" *ngIf="opportunitiesAreaData.length > 0 ">
+    <div class="ui active dimmer" *ngIf="showLoader">
+      <div class="ui medium text loader">Loading</div>
+    </div>
     <div class="carousal_section">
       <owl-carousel [options]="carausalConfig" [carouselClasses]="['owl-theme', 'sliding']">
         <div class="opportunities-main items" *ngFor="let opportunity of opportunitiesAreaData">
@@ -35,24 +41,9 @@
             </div>
             <div class="opportunities-table-row" *ngFor="let rows of opportunity['data']['rows']">
               <p class="col-desc" *ngFor="let column of rows | keyvalue">{{column['value'] }}</p>
-              <!-- <p class="col-desc">As per some analyst firms since the company's workers have been forced out of office and into remote working due to COVID-19 this might cause delays in game development</p>
-              <p class="col-desc">Core Network Services, MSS, IZO WAN, SD-WAN, GVPN, GSIP</p>
-              <p class="col-desc">Tata Communications can engage in a conversation to explore how their Work From Home offerings can enable Activision Blizzards employees collaborate & work remotely and thus avoid any delays in their game development plans</p>
-            </div>
-            <div class="opportunities-table-row">
-              <p class="col-desc">Remote working</p>
-              <p class="col-desc">As per some analyst firms since the company's workers have been forced out of office and into remote working due to COVID-19 this might cause delays in game development</p>
-              <p class="col-desc">Core Network Services, MSS, IZO WAN, SD-WAN, GVPN, GSIP</p>
-              <p class="col-desc">Tata Communications can engage in a conversation to explore how their Work From Home offerings can enable Activision Blizzards employees collaborate & work remotely and thus avoid any delays in their game development plans</p> -->
             </div>
           </div>
         </div>
-        <!-- <div class="opportunities-main items">
-          <div class="opportunities-head">
-            <img src="assets/images/v3/growth.svg" alt="BorderLess Growth"/>
-            <p>BorderLess Growth</p>
-          </div>
-        </div>   -->
       </owl-carousel>  
     </div>
     

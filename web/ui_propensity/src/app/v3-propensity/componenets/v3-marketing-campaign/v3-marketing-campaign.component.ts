@@ -19,6 +19,7 @@ export class V3MarketingCampaignComponent implements OnInit {
   tableData: any;
   filtersSelectedObj: any = [];
   tempfilterSelectedObj: any = {};
+  sectionName: any = "Customer Intent";
   subSectionName:any;
   widgetName: any;
   datatosend:any;
@@ -52,10 +53,10 @@ export class V3MarketingCampaignComponent implements OnInit {
     console.log("Reset all filtes =======>");
     this.filtersSelectedObj = [];
     this.widgetFilters = [];    
-    this.subSectionName = "marketing_campaign";
-    this.widgetName = "marketing_campaign";
+    this.subSectionName = "Marketing Campaign";
+    this.widgetName = "Marketing Campaign";
     this.datatosend = {
-      "section_name" : "customer_intent",
+      "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
       "widget_name" : this.widgetName,
       "asmi_v3_call_type" : "filter",
@@ -68,9 +69,9 @@ export class V3MarketingCampaignComponent implements OnInit {
 
     this.tableLoader = true;
     this.filterIcon = false;
-    this.v3propensityService.requestForCustomerIntent(this.datatosend);
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
     //Response of customer intent
-    this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
+    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         this.marketingData = msg;
         //console.log("NG sub SECTION DATA1:",this.marketingData['section_data']['sub_section_data']);
@@ -100,10 +101,10 @@ export class V3MarketingCampaignComponent implements OnInit {
 
     //console.log("WIDGET FILTER===========>",this.widgetFilters);
 
-    this.subSectionName = "marketing_campaign";
-    this.widgetName = "marketing_campaign";
+    this.subSectionName = "Marketing Campaign";
+    this.widgetName = "Marketing Campaign";
     this.datatosend = {
-      "section_name" : "customer_intent",
+      "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
       "widget_name" : this.widgetName,
       "asmi_v3_call_type" : "filter",
@@ -116,9 +117,9 @@ export class V3MarketingCampaignComponent implements OnInit {
 
     this.tableLoader = true;
     this.filterIcon = false
-    this.v3propensityService.requestForCustomerIntent(this.datatosend);
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
     //Response of customer intent
-    this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
+    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         this.marketingData = msg;
         this.showLoader = false;

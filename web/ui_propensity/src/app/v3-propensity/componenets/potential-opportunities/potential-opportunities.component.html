@@ -1,51 +1,67 @@
-<div class="ui stackable grid opportunities">
+<div class="loader" *ngIf="showLoader">
+  <div>Loading</div>
+</div>
+<div class="ui stackable grid opportunities" *ngIf="!showLoader && !dataNotFound; else noDataFound">
   <div class="sixteen wide column opportunities_graph">
       <div class= "matrix">
         <p class="heading">Product Affinity Matrix</p>
-        <div class="ui secondary pointing  pull-left pointing-cutom-css
-                      relative" style="margin-top: 0px !important;margin-left: 4% !important;width: 77% !important;z-index: 99">
+        <div class="matrix_container">
+          <div class="matrix-chart">
+            <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId"></app-propensity-chart>
+          </div>
+          <div class="ui secondary">
+            <div class="legend-sec">
               <ul class="m-0 p-0 legend-list" *ngFor="let item of productGridCategories;let pointIndex=index">
-              <!-- <li class="Focusing"><span class="legend-bg"></span>Focusing</li> -->
-              <li [ngClass]="item.class" style="color: #fff;padding: 0 18px !important;font-size: 12px;"><span class="legend-bg" style="height:12px; width: 12px;top:7px !important;"></span><span>{{item.cat}}</span><i class="exclamation circle icon pointer" style=" padding-left: 5px;color: #a8a7aa;" suiPopup [popupText]="catPopup[pointIndex]"></i></li>
-              <!-- <li class="Qualifying" style="color: #fff;"><span class="legend-bg"></span>Qualifying</li>
-              <li class="Researching" style="color: #fff;"><span class="legend-bg"></span>Researching</li> -->
-
-            </ul>
-        </div>
-        <div class="matrix-chart">
-          <app-propensity-chart [chartData]='chartData' [matrixOf]="matrixOf" [productArr]="all_product_names" [accId]="accId"></app-propensity-chart>
+                <li [ngClass]="item.class" style="color: #fff;padding: 0 18px !important;font-size: 12px;"><span class="legend-bg" style="height:12px; width: 12px;top:7px !important;border-radius: 50%;"></span><span>{{item.cat}}</span><i class="exclamation circle icon pointer" style=" padding-left: 5px;color: #a8a7aa;" suiPopup [popupText]="catPopup[pointIndex]"></i></li>
+              </ul>
+            </div>  
+          </div>
         </div>
     </div>
   </div>
-  <div class="sixteen wide column">
-    <div class="opportunities-main" *ngFor="let potentials of opportunitiesAreaData;" >
-      <img src="assets/images/v3/growth.svg" alt="BorderLess Growth"/>
-      <p>{{potentials.category}}</p>
+  
+  <div class="sixteen wide column" *ngIf="opportunitiesAreaData.length > 0 ">
+    <div class="carousal_section">
+      <owl-carousel [options]="carausalConfig" [carouselClasses]="['owl-theme', 'sliding']">
+        <div class="opportunities-main items" *ngFor="let opportunity of opportunitiesAreaData">
+          <div class="opportunities-head">
+            <img src="assets/images/v3/growth.svg" alt="BorderLess Growth"/>
+            <p>{{opportunity.category}}</p>
+          </div>
+          
+          <div class="opportunities-table cust-border">
+            <div class="opportunities-table-head">
+              <p class="col-head" *ngFor="let headNames of opportunity['data']['columns'] | keyvalue">{{headNames['value']}}</p>
+            </div>
+            <div class="opportunities-table-row" *ngFor="let rows of opportunity['data']['rows']">
+              <p class="col-desc" *ngFor="let column of rows | keyvalue">{{column['value'] }}</p>
+              <!-- <p class="col-desc">As per some analyst firms since the company's workers have been forced out of office and into remote working due to COVID-19 this might cause delays in game development</p>
+              <p class="col-desc">Core Network Services, MSS, IZO WAN, SD-WAN, GVPN, GSIP</p>
+              <p class="col-desc">Tata Communications can engage in a conversation to explore how their Work From Home offerings can enable Activision Blizzards employees collaborate & work remotely and thus avoid any delays in their game development plans</p>
+            </div>
+            <div class="opportunities-table-row">
+              <p class="col-desc">Remote working</p>
+              <p class="col-desc">As per some analyst firms since the company's workers have been forced out of office and into remote working due to COVID-19 this might cause delays in game development</p>
+              <p class="col-desc">Core Network Services, MSS, IZO WAN, SD-WAN, GVPN, GSIP</p>
+              <p class="col-desc">Tata Communications can engage in a conversation to explore how their Work From Home offerings can enable Activision Blizzards employees collaborate & work remotely and thus avoid any delays in their game development plans</p> -->
+            </div>
+          </div>
+        </div>
+        <!-- <div class="opportunities-main items">
+          <div class="opportunities-head">
+            <img src="assets/images/v3/growth.svg" alt="BorderLess Growth"/>
+            <p>BorderLess Growth</p>
+          </div>
+        </div>   -->
+      </owl-carousel>  
     </div>
+    
   </div>
-  <div class="sixteen wide column">
-    <div class="opportunities-table cust-border" *ngFor="let potentials of opportunitiesAreaData;">
-      
-      <div class="opportunities-table-col">
-        <p class="col-head">Company’s Focus Areas</p>
-        <p class="col-desc">Remote working</p>
-      </div>
-      <div class="opportunities-table-col">
-        <p class="col-head">Opportunity Trigger</p>
-        <p class="col-desc">As per some analyst firms since the company's workers have been forced out of office and into remote working due to COVID-19 this might cause delays in game development</p>
-      </div>
-      <div class="opportunities-table-col">
-        <p class="col-head">Solution Areas</p>
-        <p class="col-desc">Core Network Services, MSS, IZO WAN, SD-WAN, GVPN, GSIP</p>
-      </div>
-      <div class="opportunities-table-col">
-        <p class="col-head">How Tata Comm Can Help</p>
-        <p class="col-desc">Tata Communications can engage in a conversation to explore how their Work From Home offerings can enable Activision Blizzards employees collaborate & work remotely and thus avoid any delays in their game development plans</p>
-      </div>
-    </div>
-  </div>
+  
 </div>
-
+<ng-template #noDataFound>
+  <p *ngIf="!showLoader">Data not found.</p>
+</ng-template>
 
 <!-- <div class="ui stackable grid opportunities">
   <div class="sixteen wide column opportunities_graph">

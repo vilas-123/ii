@@ -146,7 +146,6 @@
                         <!-- {{yAxis[i]}}{{j}} -->
 
 
-
                         <span *ngFor="let row of matrixData[yAxis[i]][j]">
 
                             <span class="ui label customdiv" suiPopup
@@ -154,12 +153,18 @@
                                 popupTrigger="outsideClick"
                                 popupPlacement="bottom left" *ngIf="row.product && (chartFlag == 'propensity_grid')"
                                 (click)="sendTrackStatus($event,'Product Affinity Matrix')">
+                                
+                                
                                 <span suiPopup [popupTemplate]="productNamePopupTemplate"
                                     [ngStyle]="{'background': row.color == 'red'
                                     ? '#ffff' : (row.color == 'green' ?
                                     '#2bea4a' : row.color), 'color': row.color == 'red' ? '#333' :
                                     (row.color == 'green' ? '#333' : '#333')}">
+                                    <span class="propensity_flag" *ngIf="row.v3Flag">
+                                        <mat-icon aria-hidden="false">flags</mat-icon> 
+                                    </span>
                                     {{ row.product | words : 2 : ' ...'}}
+
                                 </span>
                             </span>
 

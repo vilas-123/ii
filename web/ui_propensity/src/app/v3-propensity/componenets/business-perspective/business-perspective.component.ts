@@ -19,6 +19,7 @@ export class BusinessPerspectiveComponent implements OnInit {
   businessPerspectiveImpactData: any;
   businessPerspectiveSwatData: any;
   businessPerspectiveTrendsData: any;
+  showLoader: boolean = true;
   subSectionList:any = ['Business Overview','Business Strategy','Business Impacts', 'SWOT', 'Industry Trends' ];
   accountId: any;
   constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
@@ -55,20 +56,15 @@ export class BusinessPerspectiveComponent implements OnInit {
       "widget_filter" : [],
       "account_id" : this.common.accountId,
     }
+    console.log("OnInIt query data ========> ",this.datatosend);
 
-    //console.log("Account Id =========> ",this.common.accountId);
-    console.log("OnInIt query requery data ========> ",this.datatosend);
-
-    //To send Requsett
+    //Request for data
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
-    // Response of customer intent
+    //Response with Data
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-         console.log('<==============In business perspective Data===========>  ',msg);
-        // if (!this.common.isEmpty(this.businessPerspectiveOverviewData)) {
-        //   this.subSectionWidgetData = this.businessPerspectiveOverviewData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-        //   console.log('opSubscription Business Overview Data ===================>', this.subSectionWidgetData); 
-        // }
+        this.showLoader = false;
+        //console.log('<==============In business perspective Data===========>  ',msg);        
         if (!this.common.isEmpty(msg)) {
           if(this.subSectionName == "business_overview" || this.subSectionName == "") this.businessPerspectiveOverviewData = msg;
           if(this.subSectionName == "business_strategy") this.businessPerspectiveStrategyData = msg;
@@ -81,9 +77,6 @@ export class BusinessPerspectiveComponent implements OnInit {
   }
 
   ngOnInit() {
-
-    //this.common.accountId = "0010O000026hyrOQAQ";
-    //this.common.accountId = "0012000000BSom3AAD";
 
     this.subSectionName = "";  
     this.datatosend = {

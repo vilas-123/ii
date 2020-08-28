@@ -1,3 +1,7 @@
+<div class="loader" *ngIf="showLoader">
+  <div>Loading...</div>
+</div>
+<div *ngIf="!showLoader">
 <mat-accordion *ngIf="subSectionWidgetData.length > 0">
   <mat-expansion-panel 
       class="expansion-header" 
@@ -41,4 +45,5 @@
 </mat-accordion>
 <div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
   <span> No Data Found </span>
+</div>
 </div>

@@ -107,3 +107,20 @@
   border: none;
   margin-top: 0px;
 }
+/* .propensity-flag::before{
+  content: "";
+  background: url('/assets/images/v3/flag.svg');
+} */
+.propensity_flag{
+  background-color: black;
+  margin-left: -4px;
+  padding-top: 3px!important;
+}
+::ng-deep .propensity_flag .mat-icon{
+  height: 12px;
+  width: 12px;
+  color: white; 
+}
+::ng-deep .propensity_flag .material-icons{
+  font-size: 12px;
+}

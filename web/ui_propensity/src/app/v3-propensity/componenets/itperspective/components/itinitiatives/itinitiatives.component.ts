@@ -23,6 +23,7 @@ export class ITInitiativesComponent implements OnInit {
   word: string; 
   keyInsight = [];
   keyInsightShow : boolean = false;
+  showLoader: boolean = true;
   constructor(private common: CommonServiceService ) {}
 
  
@@ -32,26 +33,35 @@ export class ITInitiativesComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges){
     this.keyInsightShow = false;
+    this.showLoader = true;
     if (!this.common.isEmpty(this.itInitiativesData)) {
-      this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
-      this.keyInsight = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
-      if(this.keyInsight.length > 0) {
-        this.keyInsightShow = true;
+      this.showLoader = false;
+      if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'])) {
+        this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+        this.keyInsight = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
+        if(this.keyInsight.length > 0) {
+          this.keyInsightShow = true;
+        }
+        this.wordCloudData = [];
+        for(let datacounter = 0; datacounter < this.subSectionWidgetData.length; datacounter++){
+          let tempArray = {};        
+          tempArray = {
+            'text': this.subSectionWidgetData[datacounter]['sub_mod_name'],
+            'size': this.subSectionWidgetData[datacounter]['count'],
+            'count': this.subSectionWidgetData[datacounter]['count'],
+            'tooltip': this.subSectionWidgetData[datacounter]['insights'],
+          };
+          this.wordCloudData.push(tempArray);
+        } 
+        console.log("WORD CLOUD DATA==========>",this.wordCloudData);
+        if(this.wordCloudData.length > 0) {
+          this.createWordCloud(this.wordCloudData); 
+        }
+        // if(this.wordCloudData.length < 1) {
+        //   this.showWordCloudD3 = false;
+        // }
+        console.log('opSubscription IT Initiative Data ===================>', this.subSectionWidgetData); 
       }
-      this.wordCloudData = [];
-      for(let datacounter = 0; datacounter < this.subSectionWidgetData.length; datacounter++){
-        let tempArray = {};        
-        tempArray = {
-          'text': this.subSectionWidgetData[datacounter]['sub_mod_name'],
-          'size': this.subSectionWidgetData[datacounter]['count'],
-          'count': this.subSectionWidgetData[datacounter]['count'],
-          'tooltip': this.subSectionWidgetData[datacounter]['insights'],
-        };
-        this.wordCloudData.push(tempArray);
-      } 
-      console.log("WORD CLOUD DATA==========>",this.wordCloudData);
-      this.createWordCloud(this.wordCloudData);
-      console.log('opSubscription IT Initiative Data ===================>', this.subSectionWidgetData); 
     }
   }
 
@@ -65,7 +75,7 @@ export class ITInitiativesComponent implements OnInit {
         var retVal = {
           text: d.text, 
           size: 10 + Math.random() * 30, 
-          color: getRandomColor() ,
+          color: getGrayColor() ,
           displayData: d.tooltip,
           _this: this
         }
@@ -84,7 +94,7 @@ export class ITInitiativesComponent implements OnInit {
       });
       d3Cloud().size([700, 300])
         .words(words)
-        .rotate(function() { return ~~(Math.random() * 2) * 90; })
+        .rotate(function() { return ~~(Math.random() * 2) * 1; })
         .font("Impact")
         .fontSize(function(d) { return d.size; })
         .on("end", this.draw)
@@ -124,17 +134,20 @@ export class ITInitiativesComponent implements OnInit {
             return "translate(" + [d['x'], d['y']] + ")rotate(" + d['rotate'] + ")";
           })
           .text(function(d) { return d['text']; })
-          .on("click", (d)=>{
+          .on("click", (d)=>{            
             d._this.word = d.text;
             d._this.wordInsignt = d.displayData;
-            d._this.showWordInsight = true;
-            tooltipDiv.transition()
-                .duration(200)
-                .style("opacity", .9);
-            tooltipDiv.html(d['text']+': '+d['tooltip'])
-                .style("left", (d3.event.pageX) + "px")
-                .style("top", (d3.event.pageY - 28) + "px");
-          // return d.text;
+            d._this.showWordInsight = true;    
+            console.log("sss==>",d);
+            // var bbox = this.getBBox();
+            // d3.insert("rect",":first-child")
+            //   .attr("x", bbox.x)
+            //   .attr("y", bbox.y)
+            //   .attr("width", bbox.width)
+            //   .attr("height", bbox.height)
+            //   .style("fill", "blue");
+
+           return d;
         })
       }
   }
@@ -147,5 +160,13 @@ function getRandomColor() {
   for (var i = 0; i < 6; i++) {
     color += letters[Math.floor(Math.random() * 16)];
   }
+  return color;
+}
+
+function getGrayColor() {
+  var letters = '0123456789ABCDEF';
+  var color ='#DCDCDC';
+  var colorCode = ['#DCDCDC','#D3D3D3','#C0C0C0','#A9A9A9','#808080','#696969','#778899','#708090','#2F4F4F','#000000']
+  color = colorCode[Math.floor(Math.random() * 10)];  
   return color;
 }

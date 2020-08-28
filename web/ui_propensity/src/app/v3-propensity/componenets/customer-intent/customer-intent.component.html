@@ -1,7 +1,9 @@
 <mat-tab-group mat-align-tabs="start" (selectedTabChange)="selectedSubTab($event)" >
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
-    <app-weekly-chart [chartData]="intentChart" *ngIf="subsection == 'Intent Report' "></app-weekly-chart>
-    <app-v3-marketing-campaign *ngIf="subsection == 'Marketing Campaign'" [marketingData]="marketingCampaignData"></app-v3-marketing-campaign>
+    <div *ngIf="subsection == 'Intent Report' ">      
+        <app-weekly-chart [chartData]="intentChart" ></app-weekly-chart>        
+      </div>
+    <div *ngIf="subsection == 'Marketing Campaign'"><app-v3-marketing-campaign  [marketingData]="marketingCampaignData"></app-v3-marketing-campaign></div>    
   </mat-tab>
 </mat-tab-group>
 

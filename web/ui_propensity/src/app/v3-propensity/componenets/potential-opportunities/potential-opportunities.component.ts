@@ -24,18 +24,14 @@ export class PotentialOpportunitiesComponent implements OnInit {
   productAffinityData: any = [];
   accountId:any;
   matrixOf = {};
+  presentWidgets : any = []
   //matrixOf: any = { y: 3, x: 3 };
   all_product_names = [];
-  // all_product_names = [
-  //   "MANAGED PUBLIC CLOUD",
-  //   "SIEM + SOC",
-  //   "IZO PRIVATE CLOUD",
-  //   "IZO Cloud storage",
-  //   "MHS"
-  // ]
-  
   chartData: any = {};
   accId: string;
+  carausalConfig={items: 1, dots: true, nav: true};
+  showLoader: boolean = true;
+  dataNotFound: boolean = false;
 
   constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
     private v3propensityService : V3PropensityService ) { }
@@ -54,34 +50,49 @@ export class PotentialOpportunitiesComponent implements OnInit {
         "widget_filter" : [],
         "account_id" : this.common.accountId,
       }
-
-      console.log("Account Id =========> ",this.common.accountId);
-      console.log("OnInIt query requery data ========> ",this.datatosend);
-
+      
       //To send Request
       this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
       //Response of account engagement
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
+          console.log("potential data................. ",msg);
+          this.showLoader = false;
           this.potentialOpportunitiesData = msg;
           if (!this.common.isEmpty(this.potentialOpportunitiesData)) {
-            if(!this.common.isEmpty(this.potentialOpportunitiesData) && this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_name == 'product_affinity_matrix'){
+            this.presentWidgets = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_present'];
+            if(this.presentWidgets.indexOf('product_affinity_matrix') != -1){
+              
               this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
-              console.log('opSubscription product Affinity Data ===================>', this.productAffinityData);               
-              console.log('opSubscription all_product_names ===================>', Object.keys(this.productAffinityData.product_propensity_grid)); 
               this.chartData = this.productAffinityData.product_propensity_grid;
               this.matrixOf = this.productAffinityData.product_propensity_grid;
               this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
               this.chartData['flag'] = "propensity_grid";
+              
+              if(this.presentWidgets.indexOf('opportunities_areas') != -1){
+                let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+                for (let key in this.chartData){
+                  opportunuty_loop:  for (let index in opportunityData){
+                    let rows = opportunityData[index]['data']['rows'];
+                    for (let i in rows) {
+                      if (opportunityData[index]['data']['rows'][i]['relevant_products'].indexOf(key) != -1){
+                        this.chartData[key]['v3Flag'] = true;
+                        break opportunuty_loop;
+                      }
+                    } 
+                  }
+              }
               this.accId = this.common.accountId;
-          
+              
             }
-            if(!this.common.isEmpty(this.potentialOpportunitiesData) && this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name == 'opportunities_areas'){
+            if(this.presentWidgets.indexOf('opportunities_areas') != -1){
               this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
-              console.log('opSubscription opportunities Area Data ===================>', this.opportunitiesAreaData); 
             }
-          
           }
+        }else{
+          this.dataNotFound = true;
+          this.showLoader = false;
+        }
          
       });
   }

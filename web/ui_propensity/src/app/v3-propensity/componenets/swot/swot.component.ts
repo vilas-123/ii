@@ -10,6 +10,7 @@ export class SwotComponent implements OnInit {
   @Input () businessSwotData:any;
  // businessSwotData:any; 
   subSectionWidgetData:any = [];
+  showLoader: boolean = true;
   constructor(private common: CommonServiceService ) {}
 
   ngOnInit() {
@@ -17,8 +18,11 @@ export class SwotComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges){
     if (!this.common.isEmpty(this.businessSwotData)) {
+      this.showLoader = false;
       //console.log('opSubscription Business SWOT Data ===================>', this.businessSwotData); 
-      this.subSectionWidgetData = this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+      if(!this.common.isEmpty(this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {
+        this.subSectionWidgetData = this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+      }
       //console.log('opSubscription Business SWOT Data ===================>', this.subSectionWidgetData); 
     }
   }

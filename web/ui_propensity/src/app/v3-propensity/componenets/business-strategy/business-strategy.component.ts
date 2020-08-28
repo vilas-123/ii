@@ -63,15 +63,11 @@ export class BusinessStrategyComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
-
-     //console.log('opSubscription Business Strategy Data ===================>', this.businessStrategyData); 
-     if (!this.common.isEmpty(this.businessStrategyData)) {        
+    if (!this.common.isEmpty(this.businessStrategyData)) {        
       this.showLoader = false;
 
       if(!this.common.isEmpty(this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {          
         this.intialsubSectionWidgetData = this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-        //console.log('opSubscription Business Strategy intialsubSection WidgetData ===================>', this.intialsubSectionWidgetData); 
-
         for(let catcounter=0; catcounter < this.intialsubSectionWidgetData.length; catcounter++) {
           // To add toggle status along with category name
           let tempcatArray=[]; 
@@ -102,6 +98,8 @@ export class BusinessStrategyComponent implements OnInit {
         this.subSectionWidgetData = this.intialsubSectionWidgetData;
         console.log('opSubscription Business Strategy Widget Data ===================>', this.subSectionWidgetData); 
         }
+    }else{
+      this.showLoader = false;
     }
 
   }

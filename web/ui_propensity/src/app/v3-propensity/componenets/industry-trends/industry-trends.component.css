@@ -54,6 +54,13 @@
 	width: 90%;
 }
 
+.ui.segment {	
+	transform: none;
+	opacity: 1;
+    border: none;
+    margin: 0;
+    padding: 0!important;
+}
 .sub_items .circle{
 	position: relative;
 }

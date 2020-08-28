@@ -48,8 +48,6 @@ export class BusinessPerspectiveComponent implements OnInit {
       // } 
     }
 
-    
-      
     this.datatosend = {
       "section_name" : "Business Perspective",
       "sub_section_name" : this.subSectionName,
@@ -84,6 +82,13 @@ export class BusinessPerspectiveComponent implements OnInit {
 
   ngOnInit() {
 
+    //Get account id from url
+    if (!this.common.accountId){
+      let accountId = this.route.snapshot.params['accountId'];
+      this.common.accountId = accountId;
+      this.v3propensityService.updateAccId.next(accountId);
+    }
+    
     this.subSectionName = "";  
     this.datatosend = {
       "section_name" : "Business Perspective",

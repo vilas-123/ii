@@ -101,7 +101,8 @@
 	font-size: 14px;	
 }
 .ui.segment{
-	opacity: 1!important;
+	opacity: 1;
+	transform: none;
 }
 /* .loader{
 	display: block;

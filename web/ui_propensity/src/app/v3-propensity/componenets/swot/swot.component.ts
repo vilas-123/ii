@@ -11,20 +11,26 @@ export class SwotComponent implements OnInit {
  // businessSwotData:any; 
   subSectionWidgetData:any = [];
   showLoader: boolean = true;
+  swotDataNotFound: boolean = false;
   constructor(private common: CommonServiceService ) {}
 
   ngOnInit() {
   }
 
   ngOnChanges(changes: SimpleChanges){
-    if (!this.common.isEmpty(this.businessSwotData)) {
-      this.showLoader = false;
-      if(!this.common.isEmpty(this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {
-        this.subSectionWidgetData = this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+    if (!this.common.isEmpty(changes['businessSwotData']['currentValue'])){
+      this.showLoader = true;
+      this.swotDataNotFound = false;
+      if (!this.common.isEmpty(this.businessSwotData)) {
+        this.showLoader = false;
+        if(!this.common.isEmpty(this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {
+          this.subSectionWidgetData = this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+        }
+      }else{
+        console.log("inside swot not found");
+        this.showLoader = false;
+        this.swotDataNotFound = true;
       }
-    }else{
-      this.showLoader = false;
-    }
+    }  
   }
-
 }

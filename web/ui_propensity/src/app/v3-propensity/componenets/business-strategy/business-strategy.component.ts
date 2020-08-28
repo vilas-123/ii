@@ -12,6 +12,7 @@ export class BusinessStrategyComponent implements OnInit {
   subSectionWidgetData: any = [];
   showLoader = true;
   panelOpenState: any = [];
+  strategyDataNotFound: boolean = false;
   strategyCategoryIcon: any = {
     "Customer Perspective": "assets/images/v3/strategy-customerperspective.svg",     
     "Organizational Perspective":"assets/images/v3/strategy-organisationperspective.svg",
@@ -63,45 +64,49 @@ export class BusinessStrategyComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
-    if (!this.common.isEmpty(this.businessStrategyData)) {        
-      this.showLoader = false;
+    if (!this.common.isEmpty(changes['businessStrategyData']['currentValue'])){
+      this.showLoader = true;
+      this.strategyDataNotFound = false;
+      if (!this.common.isEmpty(this.businessStrategyData)) {        
+        this.showLoader = false;
 
-      if(!this.common.isEmpty(this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {          
-        this.intialsubSectionWidgetData = this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-        for(let catcounter=0; catcounter < this.intialsubSectionWidgetData.length; catcounter++) {
-          // To add toggle status along with category name
-          let tempcatArray=[]; 
-          tempcatArray.push({
-            name:this.intialsubSectionWidgetData[catcounter]["category"],
-            togglestatus:false
-          });
-          this.intialsubSectionWidgetData[catcounter]["category"] = tempcatArray;
-
-          // To add all insight show.
-          for (let datacounter = 0; datacounter < this.intialsubSectionWidgetData[catcounter]["data"].length; datacounter++){          
-          this.intialsubSectionWidgetData[catcounter]["data"][datacounter].hot_insight = true;          
-          }
-
-          // To add the status of subcategory status default true.
-          let tempArray = [];        
-          for(let subcatcounter=0; subcatcounter < this.intialsubSectionWidgetData[catcounter]["sub_category_options"].length;subcatcounter++) {            
-            tempArray.push({
-              name:this.intialsubSectionWidgetData[catcounter]["sub_category_options"][subcatcounter],
-              status:true
+        if(!this.common.isEmpty(this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {          
+          this.intialsubSectionWidgetData = this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+          for(let catcounter=0; catcounter < this.intialsubSectionWidgetData.length; catcounter++) {
+            // To add toggle status along with category name
+            let tempcatArray=[]; 
+            tempcatArray.push({
+              name:this.intialsubSectionWidgetData[catcounter]["category"],
+              togglestatus:false
             });
+            this.intialsubSectionWidgetData[catcounter]["category"] = tempcatArray;
+
+            // To add all insight show.
+            for (let datacounter = 0; datacounter < this.intialsubSectionWidgetData[catcounter]["data"].length; datacounter++){          
+            this.intialsubSectionWidgetData[catcounter]["data"][datacounter].hot_insight = true;          
+            }
+
+            // To add the status of subcategory status default true.
+            let tempArray = [];        
+            for(let subcatcounter=0; subcatcounter < this.intialsubSectionWidgetData[catcounter]["sub_category_options"].length;subcatcounter++) {            
+              tempArray.push({
+                name:this.intialsubSectionWidgetData[catcounter]["sub_category_options"][subcatcounter],
+                status:true
+              });
+            }
+            this.intialsubSectionWidgetData[catcounter]["sub_category_options"] = tempArray;
           }
-          this.intialsubSectionWidgetData[catcounter]["sub_category_options"] = tempArray;
-        }
-        // Final Array After processing assigned to Widget data
-      
-        // Final Array After processing assigned to Widget data
-        this.subSectionWidgetData = this.intialsubSectionWidgetData;
-        console.log('opSubscription Business Strategy Widget Data ===================>', this.subSectionWidgetData); 
-        }
-    }else{
-      this.showLoader = false;
+          // Final Array After processing assigned to Widget data
+        
+          // Final Array After processing assigned to Widget data
+          this.subSectionWidgetData = this.intialsubSectionWidgetData;
+          console.log('opSubscription Business Strategy Widget Data ===================>', this.subSectionWidgetData); 
+          }
+      }else{
+        this.showLoader = false;
+        this.strategyDataNotFound =true;
+        
+      }
     }
-
   }
-
 }

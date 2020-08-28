@@ -2,12 +2,14 @@
   <div>Loading...</div>
 </div> -->
 <!-- <div *ngIf="!showLoader"> -->
-<div class="ui segment stackable grid">
+<div class="ui segment stackable grid" *ngIf="!strategyDataNotFound; else notFoundData">
   <div class="sixteen wide column">
-    <div class="ui active dimmer" *ngIf="showLoader">
-      <div class="ui medium text loader">Loading</div>
-    </div> 
-    <mat-accordion *ngIf="subSectionWidgetData.length > 0">
+    <div class="ui segment loading" *ngIf="showLoader">
+      <div class="ui active dimmer">
+        <div class="ui medium text loader">Loading</div>
+      </div>
+    </div>
+    <mat-accordion>
       <mat-expansion-panel 
           class="expansion-header" 
           *ngFor="let widget of subSectionWidgetData; let i = index"     
@@ -48,8 +50,8 @@
           </ng-template>
       </mat-expansion-panel>
     </mat-accordion>
-    <div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
-      <span> No Data Found </span>
-    </div>
   </div>
 </div>
+<ng-template #notFoundData>
+  <p>Data not found.</p>
+</ng-template>

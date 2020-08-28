@@ -59,11 +59,12 @@ export class BusinessPerspectiveComponent implements OnInit {
     console.log("OnInIt query data ========> ",this.datatosend);
 
     //Request for data
+    // this.showLoader = true;
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
     //Response with Data
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        this.showLoader = false;
+        // this.showLoader = false;
         
         //console.log('<==============In business perspective Data===========>  ',msg);        
         if (!this.common.isEmpty(msg)) {
@@ -88,7 +89,7 @@ export class BusinessPerspectiveComponent implements OnInit {
       this.common.accountId = accountId;
       this.v3propensityService.updateAccId.next(accountId);
     }
-    
+
     this.subSectionName = "";  
     this.datatosend = {
       "section_name" : "Business Perspective",
@@ -103,6 +104,7 @@ export class BusinessPerspectiveComponent implements OnInit {
     // console.log("OnInIt query requery data ========> ",this.datatosend);
 
     //To send Requsett
+    this.showLoader = true;
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(

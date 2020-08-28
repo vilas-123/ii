@@ -61,6 +61,9 @@
     margin: 0;
     padding: 0!important;
 }
+.ui.segment.loading{
+	height: 300px;
+}
 .sub_items .circle{
 	position: relative;
 }

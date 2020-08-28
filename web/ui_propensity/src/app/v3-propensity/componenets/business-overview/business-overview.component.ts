@@ -19,6 +19,8 @@ export class BusinessOverviewComponent implements OnInit {
       this.showLoader = false;
       this.subSectionWidgetData = this.businessOverviewData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
       console.log('opSubscription Business Overview Data ===================>', this.subSectionWidgetData); 
+    }else{
+      this.showLoader = false;
     }
 
   }

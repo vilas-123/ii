@@ -1,49 +1,55 @@
-<div class="loader" *ngIf="showLoader">
+<!-- <div class="loader" *ngIf="showLoader">
   <div>Loading...</div>
-</div>
-<div *ngIf="!showLoader">
-<mat-accordion *ngIf="subSectionWidgetData.length > 0">
-  <mat-expansion-panel 
-      class="expansion-header" 
-      *ngFor="let widget of subSectionWidgetData; let i = index"     
-      hideToggle>
-      <mat-expansion-panel-header *ngFor= "let widgetcategory of widget.category" >
-        <mat-panel-description  (click)="toggleWidgetPanel(widget)" >
-          <div class="strategy-img">
-            <img src="{{ strategyCategoryIcon[widgetcategory.name] }}" alt="img1">
-          </div>
-          <div class="strategy-heading">
-            <p>{{ widgetcategory.name }}</p>
-          </div>
-          <div class="strategy-toggle">            
-            <mat-icon *ngIf="!widgetcategory.togglestatus" class="toggle-icon" >arrow_drop_down</mat-icon>
-            <mat-icon *ngIf="widgetcategory.togglestatus" class="toggle-icon"  >arrow_drop_up</mat-icon>
-          </div>
-        </mat-panel-description>
-      </mat-expansion-panel-header>
-      <ng-template matExpansionPanelContent >
-        <div class="expanded-mat-row statergy_desc">
-          <div class="strategy_tabs" >
-              <span [ngClass]="{'active' : subcategoryoption.status}" *ngFor="let subcategoryoption of widget.sub_category_options " (click)="applySubCategoryOptionFilter(subcategoryoption.name, widget)" >{{ subcategoryoption.name }}</span>
-          </div>
-          <div class="statergy_desc-list" >
-            <ul>
-              <ng-container *ngFor="let insightdata of widget.data ">
-              <li *ngIf="insightdata.hot_insight" >                
-                <p>
-                  {{ insightdata.insight }}
-                </p>
-                <span *ngFor="let subcategory of insightdata.sub_categories " > #{{ subcategory }} </span>                
-              </li>
-            </ng-container>             
-            </ul>
-            
-          </div>
-        </div>
-      </ng-template>
-  </mat-expansion-panel>
-</mat-accordion>
-<div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
-  <span> No Data Found </span>
-</div>
+</div> -->
+<!-- <div *ngIf="!showLoader"> -->
+<div class="ui segment stackable grid">
+  <div class="sixteen wide column">
+    <div class="ui active dimmer" *ngIf="showLoader">
+      <div class="ui medium text loader">Loading</div>
+    </div> 
+    <mat-accordion *ngIf="subSectionWidgetData.length > 0">
+      <mat-expansion-panel 
+          class="expansion-header" 
+          *ngFor="let widget of subSectionWidgetData; let i = index"     
+          hideToggle>
+          <mat-expansion-panel-header *ngFor= "let widgetcategory of widget.category" >
+            <mat-panel-description  (click)="toggleWidgetPanel(widget)" >
+              <div class="strategy-img">
+                <img src="{{ strategyCategoryIcon[widgetcategory.name] }}" alt="img1">
+              </div>
+              <div class="strategy-heading">
+                <p>{{ widgetcategory.name }}</p>
+              </div>
+              <div class="strategy-toggle">            
+                <mat-icon *ngIf="!widgetcategory.togglestatus" class="toggle-icon" >arrow_drop_down</mat-icon>
+                <mat-icon *ngIf="widgetcategory.togglestatus" class="toggle-icon"  >arrow_drop_up</mat-icon>
+              </div>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent >
+            <div class="expanded-mat-row statergy_desc">
+              <div class="strategy_tabs" >
+                  <span [ngClass]="{'active' : subcategoryoption.status}" *ngFor="let subcategoryoption of widget.sub_category_options " (click)="applySubCategoryOptionFilter(subcategoryoption.name, widget)" >{{ subcategoryoption.name }}</span>
+              </div>
+              <div class="statergy_desc-list" >
+                <ul>
+                  <ng-container *ngFor="let insightdata of widget.data ">
+                  <li *ngIf="insightdata.hot_insight" >                
+                    <p>
+                      {{ insightdata.insight }}
+                    </p>
+                    <span *ngFor="let subcategory of insightdata.sub_categories " > #{{ subcategory }} </span>                
+                  </li>
+                </ng-container>             
+                </ul>
+                
+              </div>
+            </div>
+          </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+    <div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
+      <span> No Data Found </span>
+    </div>
+  </div>
 </div>

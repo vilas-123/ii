@@ -24,6 +24,9 @@ export class ITPerspectiveComponent implements OnInit {
   itPerspectiveITInitiativesData:any;
   itPerspectiveITChallengesData: any;
   subSectionList:any =[];
+  showLoader: boolean = false;
+  tabLoader: boolean = false;
+  
   //subSectionList:any = ['ICT Vendor Landscape','IT Initiatives','IT challenges'];
   constructor( private common: CommonServiceService,     
     private v3propensityService : V3PropensityService,

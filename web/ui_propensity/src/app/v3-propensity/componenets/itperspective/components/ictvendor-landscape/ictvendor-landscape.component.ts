@@ -96,17 +96,45 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
          },
         scales: {
           xAxes: [{ 
-          	stacked: true, 
-            gridLines: { display: false },
+            stacked: true,
+            ticks:{
+              fontColor: '#fff'
+            }, 
+            gridLines: { 
+              display: false,
+            },
             barPercentage: 0.6,
             }],
           yAxes: [{ 
             stacked: true,
+            ticks:{
+              fontColor: '#fff',
+              padding: 10
+            },
+            gridLines: { 
+              display: true,
+              borderDash: [4, 2],
+              color: '#fff',
+              drawBorder: false,
+              zeroLineColor: '#fff',
+              zeroLineBorderDash: [4,2],
+              borderDashOffset: 10   
+            }
           },
             
           ],
         }, // scales
-        legend: {display: true}
+        legend: {
+          display: true,
+          labels:{
+            fontColor: '#fff'
+          }
+        },
+        plugins: {
+          labels: {
+            render: () => {}
+          }
+        }
     }
     });
 

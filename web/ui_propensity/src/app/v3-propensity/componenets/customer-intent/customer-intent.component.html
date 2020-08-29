@@ -1,3 +1,4 @@
+<div class="ui active centered inline loader" *ngIf="showLoader"></div>
 <mat-tab-group mat-align-tabs="start" (selectedTabChange)="selectedSubTab($event)" >
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >    
     <div *ngIf="subsection == 'Intent Report' ">
@@ -6,8 +7,8 @@
           <div class="ui active">
             <div class="ui medium text loader">Loading</div>
           </div>
-        </div>
-        <app-weekly-chart [chartData]="intentChart" ></app-weekly-chart>
+        </div>        
+          <app-weekly-chart [chartData]="intentChart" ></app-weekly-chart>        
       </div>
     </div>
     <div *ngIf="subsection == 'Marketing Campaign'">

@@ -28,13 +28,14 @@ export class ITInitiativesComponent implements OnInit {
     "AR/VR" : "assets/images/v3/itinitiative-arvr.png",
     "Network transformation (sites/ offices optimization)" : "assets/images/v3/itinitiative-networktransformation.png",
     "Data Lake/ Big data analytics" : "assets/images/v3/itinitiative-datalakebigdataanalytics.png",
-    "Automation" : "assets/images/v3/itinitiative-automation.png",
+    "Automation (AI/ ML)" : "assets/images/v3/itinitiative-automation.png",
     "Blockchain" : "assets/images/v3/itinitiative-blockchain.png",
     "Security" : "assets/images/v3/itinitiative-security.png",
-    "Cyber Risk/ Breaches" : "assets/images/v3/itinitiative-cyberriskbreaches.png",
-    "Connected Ecosystem(IoT)" : "assets/images/v3/itinitiative-connectedecosystem.png",
-    "Collaboration" : "assets/images/v3/itinitiative-collaboration.png",
-    "Cloud First Strategy" : "assets/images/v3/itinitiative-cloudfirststrategy.png"
+    "Cyber-risks/ Breaches" : "assets/images/v3/itinitiative-cyberriskbreaches.png",
+    "Connected ecosystem (IoT)" : "assets/images/v3/itinitiative-connectedecosystem.png",
+    "Collaboration (employee, partners)" : "assets/images/v3/itinitiative-collaboration.png",
+    "Cloud First strategy" : "assets/images/v3/itinitiative-cloudfirststrategy.png",
+    "Others" : "assets/images/v3/itinitiative-others.png"   
   }
   constructor(private common: CommonServiceService ) {}
 

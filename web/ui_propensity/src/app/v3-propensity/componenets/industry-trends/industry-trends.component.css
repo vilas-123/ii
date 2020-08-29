@@ -53,17 +53,6 @@
 	line-height: 14px;
 	width: 90%;
 }
-
-.ui.segment {	
-	transform: none;
-	opacity: 1;
-    border: none;
-    margin: 0;
-    padding: 0!important;
-}
-.ui.segment.loading{
-	height: 300px;
-}
 .sub_items .circle{
 	position: relative;
 }

@@ -11,7 +11,6 @@ export class BusinessImpactsComponent implements OnInit {
   subSectionWidgetData: any = [];
   intialsubSectionWidgetData:any;
   panelOpenState: any = []
-  showLoader: boolean = true;
   impactsDataNotFound: boolean = false;
   impactCategoryIcon: any = {
     "Internal Processes":"assets/images/v3/impact-internalprocesses.svg",
@@ -66,12 +65,9 @@ export class BusinessImpactsComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges){
     //console.log('opSubscription Business Impact Data ===================>', this.businessImpactData); 
-    if (!this.common.isEmpty(changes['businessImpactData']['currentValue'])){
-      this.showLoader = true;
+    if (changes['businessImpactData']['currentValue'] !== undefined){
       this.impactsDataNotFound = false;
       if (!this.common.isEmpty(this.businessImpactData)) {
-        this.showLoader = false;
-        
         if(!this.common.isEmpty(this.businessImpactData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {
           this.intialsubSectionWidgetData = this.businessImpactData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
           //console.log('opSubscription Business Impact intialsubSection WidgetData ===================>', this.intialsubSectionWidgetData); 
@@ -106,7 +102,6 @@ export class BusinessImpactsComponent implements OnInit {
           console.log('opSubscription Business Impact Widget Data ===================>', this.subSectionWidgetData);
         } 
       }else{
-        this.showLoader = false;
         this.impactsDataNotFound = true;
       }
     } 

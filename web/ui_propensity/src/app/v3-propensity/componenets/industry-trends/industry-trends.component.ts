@@ -10,7 +10,6 @@ export class IndustryTrendsComponent implements OnInit {
   @Input () industryTrendsData:any;   
   subSectionWidgetData: any = [];
   intialsubSectionWidgetData: any = [];
-  showLoader: boolean = true;
   trendsDataNotFound: boolean = false;
   industryTrendsIcon : any = {
     "industrytrends" : "assets/images/v3/industrytrends.svg",
@@ -36,11 +35,9 @@ export class IndustryTrendsComponent implements OnInit {
   ngOnInit() { }
 
   ngOnChanges(changes: SimpleChanges){
-    if (!this.common.isEmpty(changes['industryTrendsData']['currentValue'])){
-      this.showLoader = true;
+    if (changes['industryTrendsData']['currentValue'] !== undefined){
       this.trendsDataNotFound = false;
       if (!this.common.isEmpty(this.industryTrendsData)) {
-        this.showLoader = false;
         console.log('opSubscription industry Trends Data ===================>', this.industryTrendsData); 
         if(!this.common.isEmpty(this.industryTrendsData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {
           this.intialsubSectionWidgetData = this.industryTrendsData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
@@ -57,7 +54,6 @@ export class IndustryTrendsComponent implements OnInit {
           console.log('opSubscription industry Trends Widget Data ===================>', this.subSectionWidgetData); 
         }
       }else{
-        this.showLoader = false;
         this.trendsDataNotFound = true;
       }
     }  

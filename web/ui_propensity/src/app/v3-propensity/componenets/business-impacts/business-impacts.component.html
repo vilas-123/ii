@@ -1,11 +1,6 @@
 
-<div class="ui segment stackable grid" *ngIf="!impactsDataNotFound; else notFoundData">
+<div class="ui stackable grid" *ngIf="!impactsDataNotFound; else notFoundData">
   <div class="sixteen wide column">
-    <div class="ui segment loading" *ngIf="showLoader">
-      <div class="ui active dimmer">
-        <div class="ui medium text loader">Loading</div>
-      </div>
-    </div>  
     <mat-accordion>
       <mat-expansion-panel 
           class="expansion-header" 

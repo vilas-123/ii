@@ -20,6 +20,7 @@ export class BusinessPerspectiveComponent implements OnInit {
   businessPerspectiveSwatData: any;
   businessPerspectiveTrendsData: any;
   showLoader: boolean = true;
+  tabLoader: boolean = false;
   subSectionList:any = [];
   //subSectionList:any = ['Business Overview','Business Strategy','Business Impacts', 'SWOT', 'Industry Trends' ];
   accountId: any;
@@ -60,17 +61,16 @@ export class BusinessPerspectiveComponent implements OnInit {
 
     //Request for data
     // this.showLoader = true;
+    this.tabLoader = true;
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
     //Response with Data
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         // this.showLoader = false;
-        
+        this.tabLoader = false;
         //console.log('<==============In business perspective Data===========>  ',msg);        
         if (!this.common.isEmpty(msg)) {
-          if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
-            this.subSectionList = msg.section_data.sub_sections_present;
-          }
+          if(!this.common.isEmpty(msg.section_data.sub_sections_present)) this.subSectionList = msg.section_data.sub_sections_present;
           if(this.subSectionName == 'Business Overview' || this.subSectionName == "") this.businessPerspectiveOverviewData = msg;
           if(this.subSectionName == 'Business Strategy') this.businessPerspectiveStrategyData = msg;
           if(this.subSectionName == 'Business Impacts' ) this.businessPerspectiveImpactData = msg;

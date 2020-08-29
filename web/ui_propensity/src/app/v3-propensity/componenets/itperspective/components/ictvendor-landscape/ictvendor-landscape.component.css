@@ -22,11 +22,16 @@
 .ict_vendor_graph{
 	text-align: center;
 	height: 380px;
+	background: #2963B8;
+    border-radius: .28571429rem;
 }
 .ict_vendor_graph .head{
 	color: #707070;
 	font-size: 18px;
 	line-height: 28px;
+}
+.ict_tab_images{
+	width: 50px;
 }
 /* .ict_vendor_details {
 	padding: 0 30px;

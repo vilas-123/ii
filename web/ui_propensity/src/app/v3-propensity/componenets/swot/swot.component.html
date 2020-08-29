@@ -1,10 +1,5 @@
-dataNotFound......{{swotDataNotFound}}
-<div class="ui segment stackable grid swot_container" *ngIf="!swotDataNotFound; else notFoundData">
-  <div class="ui segment loading" *ngIf="showLoader">
-    <div class="ui active dimmer">
-      <div class="ui medium text loader">Loading</div>
-    </div>
-  </div>
+
+<div class="ui stackable grid swot_container" *ngIf="!swotDataNotFound; else notFoundData">
   <div class="two column row">
     <div class="eight wide column swot_btmspace" *ngFor="let widgets of subSectionWidgetData; let i = index " >
       <div class="swot_weakness swot_box cust-border">

@@ -1,11 +1,5 @@
-trendsDataNotFound.......{{trendsDataNotFound}}
 <div *ngIf="!trendsDataNotFound; else notFoundData">
-<div class="ui segment stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
-  <div class="ui segment loading" *ngIf="showLoader">
-    <div class="ui active dimmer">
-      <div class="ui medium text loader">Loading</div>
-    </div>
-  </div>
+<div class="ui stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
   <div class="items four wide column">
     <ng-container *ngFor="let trend of widgets.industry_trend">
     <div class="circle active" *ngIf="trend.togglestatus" (click)="TrendsSelected(widgets) " >

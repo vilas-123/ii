@@ -24,6 +24,18 @@ export class ITInitiativesComponent implements OnInit {
   keyInsight = [];
   keyInsightShow : boolean = false;
   showLoader: boolean = true;
+  itInitiativeIcon = {
+    "AR/VR" : "assets/images/v3/itinitiative-arvr.png",
+    "Network transformation (sites/ offices optimization)" : "assets/images/v3/itinitiative-networktransformation.png",
+    "Data Lake/ Big data analytics" : "assets/images/v3/itinitiative-datalakebigdataanalytics.png",
+    "Automation" : "assets/images/v3/itinitiative-automation.png",
+    "Blockchain" : "assets/images/v3/itinitiative-blockchain.png",
+    "Security" : "assets/images/v3/itinitiative-security.png",
+    "Cyber Risk/ Breaches" : "assets/images/v3/itinitiative-cyberriskbreaches.png",
+    "Connected Ecosystem(IoT)" : "assets/images/v3/itinitiative-connectedecosystem.png",
+    "Collaboration" : "assets/images/v3/itinitiative-collaboration.png",
+    "Cloud First Strategy" : "assets/images/v3/itinitiative-cloudfirststrategy.png"
+  }
   constructor(private common: CommonServiceService ) {}
 
  

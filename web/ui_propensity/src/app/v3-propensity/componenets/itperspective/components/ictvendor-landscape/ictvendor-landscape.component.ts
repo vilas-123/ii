@@ -1,4 +1,4 @@
-import { Component, OnInit, OnChanges, SimpleChanges, Input } from '@angular/core';
+import { Component, OnInit, OnChanges, SimpleChanges, Input, ElementRef, ViewChild } from '@angular/core';
 import { Chart } from 'chart.js';
 import 'chartjs-plugin-labels';
 import { ChartsModule } from 'ng2-charts';
@@ -13,29 +13,35 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
 
   barChart:any;
   @Input() ictVendorData: any;
-  barChartData: any;
+  barChartData: any = [];
   tabData: any = [];
-  showIctData: boolean = false;
+  showIctData: boolean = true;
+  @ViewChild('childComponent') childComponent: ElementRef;
+
   constructor(private common: CommonServiceService) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (!this.common.isEmpty(this.ictVendorData)){
-      this.showIctData =  true;
-      this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];
-      this.tabData = this.ictVendorData['widgets_data'][1]['widget_data'];
-      // console.log("tab data ",this.tabData['Cloud']);
-      if (this.barChartData.length > 0 ){
-        this.createBarChart(this.barChartData);
+    if (changes['ictVendorData']['currentValue'] !== undefined){
+      if (!this.common.isEmpty(this.ictVendorData)){
+        this.showIctData =  true;
+        this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];
+        this.tabData = this.ictVendorData['widgets_data'][1]['widget_data'];
+      }else{
+        this.showIctData = false;
       }
     }
   }
+  
+  ngOnInit() {
+  }
+
   ngAfterViewInit(){
     if (!this.common.isEmpty(this.ictVendorData)){
       this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];
-      this.createBarChart(this.barChartData);
+      if (this.barChartData.length > 0){
+        this.createBarChart(this.barChartData);
+      }
     }
-  }
-  ngOnInit() {
   }
   
   createBarChart(addressableData){
@@ -44,8 +50,9 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
       this.barChart.destroy();
     }
 
-    const e2 = <HTMLCanvasElement> document.getElementById('bar-chart');
-    var ctx = e2.getContext('2d');
+    // const e2 = <HTMLCanvasElement> document.getElementById('bar-chart');
+    // var ctx = e2.getContext('2d');
+    var ctx = this.childComponent.nativeElement.getContext("2d");
     
     //twitterAnalysisChart
     

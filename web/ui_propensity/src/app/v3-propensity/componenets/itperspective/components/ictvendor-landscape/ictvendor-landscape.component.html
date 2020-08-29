@@ -1,9 +1,11 @@
-<div class="ui stackable grid ict_vendor_container">
-  <div class="one column row">
+showIctData ......{{showIctData}}
+notfound........{{notFoundData}}
+<div class="ui stackable grid ict_vendor_container" [class.show]="showIctData">
+  <div class="one column row" *ngIf="barChartData.length > 0">
     <div class="sixteen wide column ict_vendor_graph">
       <div class="addressable_chart" style="position: relative; height:300px; width:600px">
-        <p class="head" *ngIf="showIctData; else datanotfound">Total And Addressable ICT Budget (USD)</p>
-        <canvas id="bar-chart"></canvas>
+        <p class="head">Total And Addressable ICT Budget (USD)</p>
+        <canvas id="bar-chart" #childComponent></canvas>
       </div>
       <ng-template #datanotfound>
         <p class="notfound">Data not found.</p>
@@ -11,7 +13,7 @@
     </div>
     
   </div>
-  <div class="sixteen column row" *ngIf="showIctData">
+  <div class="sixteen column row" *ngIf="tabData.length > 0">
     <div class="sixteen wide column cust-border">
       <div class= "subtab">
         <mat-tab-group>
@@ -49,3 +51,7 @@
     </div>
   </div>
 </div>
+<div class="emptyData" [class.show]="!showIctData">
+  <p>Data not found.</p>
+</div>
+

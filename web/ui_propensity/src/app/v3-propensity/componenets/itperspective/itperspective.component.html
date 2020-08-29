@@ -1,7 +1,35 @@
-<mat-tab-group (selectedTabChange)="selectedSubTab($event)" >
+<div class="ui active centered inline loader" *ngIf="showLoader"></div>
+<mat-tab-group (selectedTabChange)="selectedSubTab($event)" *ngIf="!showLoader">
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
-    <div *ngIf="subsection == 'ICT Vendor Landscape'"><app-ictvendor-landscape [ictVendorData]="ictVendorData" ></app-ictvendor-landscape> </div>
-    <div *ngIf="subsection == 'IT Initiatives'"><app-itinitiatives [itInitiativesData]="itPerspectiveITInitiativesData" ></app-itinitiatives></div>
-    <div *ngIf="subsection == 'IT Challenges'"><app-itchallenges [itChallengesData]="itPerspectiveITChallengesData" ></app-itchallenges></div>
+    <div *ngIf="subsection == 'ICT Vendor Landscape'">
+      <div class="ui segment">
+        <div class="ui segment loading" *ngIf="tabLoader">
+          <div class="ui active">
+            <div class="ui medium text loader">Loading</div>
+          </div>
+        </div>  
+        <app-ictvendor-landscape [ictVendorData]="ictVendorData" ></app-ictvendor-landscape> 
+      </div>
+    </div>
+    <div *ngIf="subsection == 'IT Initiatives'">
+      <div class="ui segment">
+        <div class="ui segment loading" *ngIf="tabLoader">
+          <div class="ui active">
+            <div class="ui medium text loader">Loading</div>
+          </div>
+        </div>
+        <app-itinitiatives [itInitiativesData]="itPerspectiveITInitiativesData" ></app-itinitiatives>
+      </div>
+    </div>
+    <div *ngIf="subsection == 'IT Challenges'">
+      <div class="ui segment">
+        <div class="ui segment loading" *ngIf="tabLoader">
+          <div class="ui active">
+            <div class="ui medium text loader">Loading</div>
+          </div>
+        </div>
+        <app-itchallenges [itChallengesData]="itPerspectiveITChallengesData" ></app-itchallenges>
+      </div>
+    </div>
   </mat-tab>
 </mat-tab-group>

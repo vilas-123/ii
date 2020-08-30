@@ -68,6 +68,7 @@ export class ITPerspectiveComponent implements OnInit {
       // Response of customer intent
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
+          console.log("Subsection Name ======>",this.subSectionName);
           console.log('<==============In IT perspective Data===========>  ',msg);
           this.tabLoader = false;
           if (!this.common.isEmpty(msg)) {
@@ -124,8 +125,8 @@ export class ITPerspectiveComponent implements OnInit {
           this.subSectionList = msg.section_data.sub_sections_present;
         }
 
-        if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
-          this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
+        if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+          this.subSectionName = msg.section_data.sub_section_name;
         }
         if(this.subSectionName == "ICT Vendor Landscape" || this.subSectionName == "") {
           this.ictData = msg;

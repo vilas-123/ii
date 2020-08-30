@@ -1,29 +1,28 @@
-import { Component, OnInit, Input, SimpleChanges, Renderer2 } from '@angular/core';
+import { Component, OnInit, OnChanges, SimpleChanges, Input, ElementRef, ViewChild } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { Subscription } from 'rxjs';
 import { Chart } from 'chart.js';
 import { ChartsModule } from 'ng2-charts';
 import * as d3 from 'd3';
 import * as d3Cloud from "d3-cloud";
+import { d } from '@angular/core/src/render3';
 
 @Component({
   selector: 'app-itinitiatives',
   templateUrl: './itinitiatives.component.html',
   styleUrls: ['./itinitiatives.component.css']
 })
-export class ITInitiativesComponent implements OnInit {
+export class ITInitiativesComponent implements OnInit, OnChanges {
   @Input () itInitiativesData:any;
   subSectionWidgetData:any;
-  showWordCloudD3: boolean = true;
+  showInitiativeData: boolean = false
   wordCloudData:any = [];
-  showWordcloudChart: boolean =false;
   getDataSubscription : Subscription;
   wordInsignt: any = [];
   showWordInsight: boolean = false;
   word: string; 
   keyInsight = [];
   keyInsightShow : boolean = false;
-  showLoader: boolean = true;
   itInitiativeIcon = {
     "AR/VR" : "assets/images/v3/itinitiative-arvr.png",
     "Network transformation (sites/ offices optimization)" : "assets/images/v3/itinitiative-networktransformation.png",
@@ -36,7 +35,9 @@ export class ITInitiativesComponent implements OnInit {
     "Collaboration (employee, partners)" : "assets/images/v3/itinitiative-collaboration.png",
     "Cloud First strategy" : "assets/images/v3/itinitiative-cloudfirststrategy.png",
     "Others" : "assets/images/v3/itinitiative-others.png"   
-  }
+  };
+
+  @ViewChild('childComponent') childComponentIntiative: ElementRef;
   constructor(private common: CommonServiceService ) {}
 
  
@@ -46,77 +47,99 @@ export class ITInitiativesComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges){
     this.keyInsightShow = false;
-    this.showLoader = true;
-    if (!this.common.isEmpty(this.itInitiativesData)) {
-      this.showLoader = false;
-      if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'])) {
-        this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
-        this.keyInsight = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
-        if(this.keyInsight.length > 0) {
-          this.keyInsightShow = true;
+    console.log("changes=========>",changes);
+    if (changes['itInitiativesData']['currentValue'] !== undefined){
+      if (!this.common.isEmpty(this.itInitiativesData)) {
+        this.showInitiativeData = true;
+        if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'])) {
+          this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
         }
-        this.wordCloudData = [];
+
+        if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'])) {
+          this.keyInsight = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
+          if(this.keyInsight.length > 0) {
+            this.keyInsightShow = true;
+          }
+        }
+
+        this.wordCloudData = [];         
+        console.log("Before for loop Condition:");
         for(let datacounter = 0; datacounter < this.subSectionWidgetData.length; datacounter++){
           let tempArray = {};        
           tempArray = {
             'text': this.subSectionWidgetData[datacounter]['sub_mod_name'],
             'size': this.subSectionWidgetData[datacounter]['count'],
             'count': this.subSectionWidgetData[datacounter]['count'],
-            'tooltip': this.subSectionWidgetData[datacounter]['insights'],
+            'tooltip': this.subSectionWidgetData[datacounter]['insights']
           };
           this.wordCloudData.push(tempArray);
         } 
+        console.log("After for loop Condition:");    
         console.log("WORD CLOUD DATA==========>",this.wordCloudData);
-        if(this.wordCloudData.length > 0) {
-          this.createWordCloud(this.wordCloudData); 
+        
+        if (this.wordCloudData.length > 0) {
+          this.createWordCloud(this.wordCloudData);
         }
-        // if(this.wordCloudData.length < 1) {
-        //   this.showWordCloudD3 = false;
-        // }
-        console.log('opSubscription IT Initiative Data ===================>', this.subSectionWidgetData); 
       }
+      else{
+        this.showInitiativeData = true;
+      }      
     }
   }
 
-   /* WORD CLOUD */ 
-   createWordCloud(words){
-    var competitorWordCloud = document.getElementById('competitor-word-cloud');
-    //var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
-    competitorWordCloud.innerHTML = "";
-    if(words.length > 0){
-      var words = words.map((d)=>{
-        var retVal = {
-          text: d.text, 
-          size: 10 + Math.random() * 30, 
-          color: getGrayColor() ,
-          displayData: d.tooltip,
-          _this: this
-        }
-        var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><b>Count : '+d.count+'</b></div>';
-        // if(d.tooltip.length){
-        //   tooltipStr += '<hr>';
-        //   tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
-        //   d.tooltip.map(function(val){
-        //     tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
-        //   });
-        //   tooltipStr += '</ul>';
-        // }
-        // tooltipStr += '</div>';
-        retVal['tooltip'] = tooltipStr ;
-        return retVal;
-      });
-      d3Cloud().size([700, 300])
-        .words(words)
-        .rotate(function() { return ~~(Math.random() * 2) * 1; })
-        .font("Impact")
-        .fontSize(function(d) { return d.size; })
-        .on("end", this.draw)
-        .start();
-    }
+  ngBeforeViewInit(){
+    console.log("IN VIEW INIT ");
+    // if (!this.common.isEmpty(this.itInitiativesData)) {
+    //   if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'])) {
+    //     this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+    //   }
+    //   if (this.wordCloudData.length > 0) {
+    //     this.createWordCloud(this.wordCloudData);
+    //   }
+    // }
   }
+
+
+   /* WORD CLOUD */ 
+createWordCloud(words){
+  var competitorWordCloud = document.getElementById('competitor-word-cloud');
+
+  //var competitorWordCloud = this.childComponentIntiative.nativeElement.getContext("2d");
+  //var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
+  competitorWordCloud.innerHTML = "";
+  if(words.length > 0){
+    var wordcount = Object.keys(words).length;
+    var width = wordcount * 100+320;
+    var height = wordcount * 25+75;
+    console.log("WIDTH :"+width +"HEIGHT :"+height);
+    var words = words.map((d)=>{
+      var retVal = {
+        text: d.text, 
+        size: (8 + d.size*2), 
+        color: getGrayColor() ,
+        displayData: d.tooltip,
+        _this: this
+      }
+      var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><b>Count : '+d.count+'</b></div>';
+      retVal['tooltip'] = tooltipStr ;
+      return retVal;
+    });
+    d3Cloud().size([width, height])
+      .words(words)
+      .rotate(function() { return ~~(Math.random() * 2) * 1; })
+      .font("Impact")
+      .fontSize(function(d) { return d.size; })
+      .on("end", this.draw)
+      .start();
+  }
+}
 
   draw(words) {
     let _this = this;
+    var wordcount = Object.keys(words).length;
+    var width = wordcount * 100+320;
+    var height = wordcount * 25+75;
+    console.log("inside draw WIDTH :"+width +"HEIGHT :"+height);
     if (words.length > 0){
       var index = words[0].custIndex;
       Array.from(document.querySelectorAll('div.wordCloudDiv')).forEach(function(a){
@@ -126,10 +149,10 @@ export class ITInitiativesComponent implements OnInit {
                 .attr("class", "wordcloud-tooltip wordCloudDiv");
 
       d3.select("#competitor-word-cloud").append("svg")
-          .attr("width", 700)
-          .attr("height", 300)
+          .attr("width", width)
+          .attr("height", height)
         .append("g")
-          .attr("transform", "translate(350,150)")
+          .attr("transform", "translate("+(wordcount*33+140)+","+(wordcount*12+45)+")")
         .selectAll("text")
           .data(words)
         .enter().append("text")
@@ -151,16 +174,8 @@ export class ITInitiativesComponent implements OnInit {
             d._this.word = d.text;
             d._this.wordInsignt = d.displayData;
             d._this.showWordInsight = true;    
-            console.log("sss==>",d);
-            // var bbox = this.getBBox();
-            // d3.insert("rect",":first-child")
-            //   .attr("x", bbox.x)
-            //   .attr("y", bbox.y)
-            //   .attr("width", bbox.width)
-            //   .attr("height", bbox.height)
-            //   .style("fill", "blue");
-
-           return d;
+            console.log("sss==>",d);            
+           //return d;
         })
       }
   }

@@ -58,7 +58,9 @@
 	color: #272727!important;
 	font-size: 12px;
 	font-weight: 400;
-	padding-bottom: 30px!important;
+	padding-bottom: 15px!important;
+	padding-top: 0px;
+	
 }
 .addressable_chart{
 	margin: 0 auto;

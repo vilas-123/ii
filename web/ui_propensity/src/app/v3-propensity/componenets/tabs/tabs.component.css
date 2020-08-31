@@ -55,6 +55,9 @@ nav{
     padding: 3px!important;
     margin: 5px 20px!important;
 }
+::ng-deep .mat-tab-label{
+	opacity: 1!important;
+}
 ::ng-deep .mat-tab-label-active{
     min-width: 0!important;
     color: #3f51b5!important;

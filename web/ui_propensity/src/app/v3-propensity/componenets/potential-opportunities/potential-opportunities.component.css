@@ -91,6 +91,7 @@
 }
 .opportunities-table-head .col-head, .opportunities-table-row .col-desc{
 	flex: 0 1 23%;
+	word-break: break-all;
 }
 .opportunities-table-head .col-head{
 	color: #000000;

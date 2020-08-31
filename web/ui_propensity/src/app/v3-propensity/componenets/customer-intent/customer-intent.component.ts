@@ -15,7 +15,7 @@ marketingData: any ;
 sectionName:any = "Customer Intent"
 subSectionList = [];
 //subSectionList = ["Intent Report","Marketing Campaign"];
-intentChart:any = [];
+intentChart:any = {};
 subSectionData: any;  
 opSubscription: Subscription;
 customerIntentView: any;
@@ -27,6 +27,7 @@ subSectionName:any;
 marketingCampaignData:any;
 accountId:any;
 showLoader: boolean = true;
+tabLoader: boolean = false;
 constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
   private v3propensityService : V3PropensityService ) { }
   
@@ -45,11 +46,13 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
     };
       
     this.showLoader = true;
+    this.tabLoader = true;
     console.log("THIS DATA TO BE SEND AFTER SELECTION OF TAB",this.datatosend);
 
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
+        this.tabLoader = false;
         console.log(" After changing tab data ====>", msg);
 
         if(!this.common.isEmpty(msg.section_data.sub_section_data)){
@@ -60,11 +63,11 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
           this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
         }
 
-        if(this.subSectionName == 'Customer Intent' || this.subSectionName == ''){
+        if(this.subSectionName == 'Intent Report' || this.subSectionName == ''){
           this.customerIntentView = msg;
           this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
           this.marketingCampaignData = [];
-        //console.log("intentChart Data:",this.intentChart);
+          console.log("intentChart Data:2222222222===>",this.intentChart);
         }
         
         if(this.subSectionName == 'Marketing Campaign'){
@@ -113,11 +116,11 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
             this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
           }
 
-          if(this.subSectionName == 'Customer Intent'){
+          if(this.subSectionName == 'Intent Report'){
             this.customerIntentView = msg;
             this.marketingCampaignData = [];
             this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
-          //console.log("intentChart Data:",this.intentChart);
+            console.log("intentChart Data:=====>",this.intentChart);
           }
           
           if(this.subSectionName == 'Marketing Campaign'){

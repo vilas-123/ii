@@ -5,12 +5,6 @@
 .ui.grid > .row{
 	padding-bottom: initial!important;
 }
-.ui.segment {	
-	transform: none;
-	opacity: 1;
-	border: none;
-}
-
 .head {
     font-size: 12px;
     color: #667181;

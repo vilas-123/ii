@@ -1,10 +1,7 @@
 
-<div class="ui segment stackable grid">
+<div class="ui stackable grid" *ngIf="!impactsDataNotFound; else notFoundData">
   <div class="sixteen wide column">
-    <div class="ui active dimmer" *ngIf="showLoader">
-      <div class="ui medium text loader">Loading</div>
-    </div>  
-    <mat-accordion *ngIf="subSectionWidgetData.length > 0">
+    <mat-accordion>
       <mat-expansion-panel 
           class="expansion-header" 
           *ngFor="let widget of subSectionWidgetData; let i = index"     
@@ -18,8 +15,8 @@
                 <p>{{ widgetcategory.name }}</p>
               </div>
               <div class="strategy-toggle">            
-                <mat-icon *ngIf="!widgetcategory.togglestatus" class="toggle-icon" >arrow_drop_down</mat-icon>
-                <mat-icon *ngIf="widgetcategory.togglestatus" class="toggle-icon"  >arrow_drop_up</mat-icon>
+                <mat-icon *ngIf="!widgetcategory.togglestatus" class="toggle-icon expand-more" >expand_more</mat-icon>
+                <mat-icon *ngIf="widgetcategory.togglestatus" class="toggle-icon expand-less"  >expand_less</mat-icon>
               </div>
             </mat-panel-description>
           </mat-expansion-panel-header>
@@ -45,8 +42,8 @@
           </ng-template>
       </mat-expansion-panel>
     </mat-accordion>
-  <div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
-    <span> No Data Found </span>
   </div>
 </div>
-</div>
+<ng-template #notFoundData>
+  <p>Data not found.</p>
+</ng-template>

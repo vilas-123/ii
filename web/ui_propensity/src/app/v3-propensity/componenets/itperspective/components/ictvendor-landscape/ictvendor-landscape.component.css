@@ -3,7 +3,11 @@
 	background-color: #fff;
 	padding: 30px!important;
     box-sizing: border-box;
-    margin: 0 auto!important;	
+	margin: 0 auto!important;
+	display: none;	
+}
+.ict_vendor_container.show{
+	display: block;
 }
 .cust-border{
 	/* border: 1px solid #989898; */
@@ -21,39 +25,20 @@
 }
 .ict_vendor_graph{
 	text-align: center;
-	height: 380px;
+	height: 420px;
+	background: #2963B8;
+	border-radius: .28571429rem;
+	margin-bottom: 30px!important;
 }
 .ict_vendor_graph .head{
-	color: #707070;
 	font-size: 18px;
 	line-height: 28px;
+	color: #fff;
+    margin-top: 20px;
 }
-/* .ict_vendor_details {
-	padding: 0 30px;
-	
+.ict_tab_images{
+	width: 25px;
 }
-.ict_vendor_details .items{
-	
-	display: flex;
-	justify-content: space-between;
-	flex-wrap: wrap;
-}
-.ict_vendor_details .items{
-	flex: 0 1 25%;
-	padding-bottom: 30px!important;
-}
-.ict_vendor_details .items .col-head{
-	color: #989898;	
-	font-size: 12px;
-	font-weight: 400;
-	margin-bottom: 20px;
-}
-.ict_vendor_details .items .col-desc{
-	color: #272727;
-	font-size: 12px;
-	font-weight: 400;
-} */
-
 .ict_vendor_details {
 	padding: 0 30px;
 }
@@ -78,10 +63,11 @@
 .addressable_chart{
 	margin: 0 auto;
 }
-.notfound{
-	position: absolute;
-    left: -278px;
-    top: -24px;
+.emptyData{
+	display: none;
+}
+.emptyData.show{
+	display: block;
 }
 
 @media only screen and (max-width: 600px){

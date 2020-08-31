@@ -1,9 +1,6 @@
 
-<div class="ui segment stackable grid business_overview">
-  <div class="ui active dimmer" *ngIf="showLoader">
-    <div class="ui medium text loader">Loading</div>
-  </div>
-  <div class="two column row" *ngIf="subSectionWidgetData.length > 0">
+<div class="ui stackable grid business_overview" *ngIf="!overviewDataNotFound; else notFoundData">
+  <div class="two column row">
     <div class="eight wide column overview_btmspace" *ngFor="let widgets of subSectionWidgetData; let i = index " >
       <div class="business_segment white-box cust-border">
         <p class="head">{{ widgets.field_name }}</p>
@@ -13,7 +10,7 @@
       </div>
     </div>    
   </div>
-  <div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
-      <span> No Data Found </span>
-  </div>
 </div>
+<ng-template #notFoundData>
+  <p>Data not found.</p>
+</ng-template>

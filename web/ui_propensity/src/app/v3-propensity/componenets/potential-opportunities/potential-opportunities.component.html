@@ -3,7 +3,7 @@
 </div> -->
 <div class="ui segment stackable grid opportunities" *ngIf="!dataNotFound; else noDataFound" [ngClass]="{loading: showLoader}">
   <div class="sixteen wide column opportunities_graph">
-      <div class="ui active dimmer" *ngIf="showLoader">
+      <div class="ui active" *ngIf="showLoader">
         <div class="ui medium text loader">Loading</div>
       </div>
       <div class= "matrix">

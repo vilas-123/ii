@@ -9,20 +9,21 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 export class BusinessOverviewComponent implements OnInit {
   @Input () businessOverviewData:any; 
   subSectionWidgetData: any = [];
-  showLoader: boolean = true;
+  overviewDataNotFound: boolean = false;
   constructor(private common: CommonServiceService ) {}
 
   ngOnInit() { }
 
   ngOnChanges(changes: SimpleChanges){
-    if (!this.common.isEmpty(this.businessOverviewData)) {
-      this.showLoader = false;
-      this.subSectionWidgetData = this.businessOverviewData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-      console.log('opSubscription Business Overview Data ===================>', this.subSectionWidgetData); 
-    }else{
-      this.showLoader = false;
-    }
-
+    if (changes['businessOverviewData']['currentValue'] !== undefined){
+      this.overviewDataNotFound = false;
+      if (!this.common.isEmpty(this.businessOverviewData)) {
+        this.subSectionWidgetData = this.businessOverviewData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+        console.log('opSubscription Business Overview Data ===================>', this.subSectionWidgetData); 
+      }else{
+        this.overviewDataNotFound = true;
+      }
+    }  
   }
 
 }

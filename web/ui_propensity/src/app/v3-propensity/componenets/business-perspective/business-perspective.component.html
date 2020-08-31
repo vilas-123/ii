@@ -1,9 +1,57 @@
-<mat-tab-group mat-align-tabs="start" (selectedTabChange)="selectedSubTab($event)" >
+<div class="ui active centered inline loader" *ngIf="showLoader"></div>
+<mat-tab-group mat-align-tabs="start" (selectedTabChange)="selectedSubTab($event)" *ngIf="!showLoader">
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" (selectedTabChange)="selectedSubTab($event)" >
-    <div *ngIf="subsection == 'Business Overview' "><app-business-overview [businessOverviewData]="businessPerspectiveOverviewData"></app-business-overview></div>
-    <div *ngIf="subsection == 'Business Strategy' "><app-business-strategy [businessStrategyData]="businessPerspectiveStrategyData"></app-business-strategy></div>
-    <div *ngIf="subsection == 'Business Impacts' "><app-business-impacts [businessImpactData]="businessPerspectiveImpactData"></app-business-impacts></div>
-    <div *ngIf="subsection == 'SWOT' "><app-swot [businessSwotData]="businessPerspectiveSwatData"></app-swot></div>
-    <div *ngIf="subsection == 'Industry Trends' "><app-industry-trends [industryTrendsData]="businessPerspectiveTrendsData" ></app-industry-trends></div>
+      <div *ngIf="subsection == 'Business Overview' ">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>
+          <app-business-overview [businessOverviewData]="businessPerspectiveOverviewData"></app-business-overview>
+        </div>
+      </div>
+      <div *ngIf="subsection == 'Business Strategy' ">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>
+          <app-business-strategy [businessStrategyData]="businessPerspectiveStrategyData"></app-business-strategy>
+          </div>
+      </div>
+      <div *ngIf="subsection == 'Business Impacts' ">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>
+          <app-business-impacts [businessImpactData]="businessPerspectiveImpactData"></app-business-impacts>
+        </div>
+      </div>  
+      <div *ngIf="subsection == 'SWOT' ">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>
+          <app-swot [businessSwotData]="businessPerspectiveSwatData"></app-swot>
+        </div>  
+      </div>
+      <div *ngIf="subsection == 'Industry Trends' ">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>
+          <app-industry-trends [industryTrendsData]="businessPerspectiveTrendsData" ></app-industry-trends>
+        </div>
+      </div>
+    
   </mat-tab> 
 </mat-tab-group>
+

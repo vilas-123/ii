@@ -1,12 +1,5 @@
-<!-- <div class="loader" *ngIf="showLoader">
-  <div>Loading...</div>
-</div>
-<div *ngIf="!showLoader"> -->
-<div *ngIf="subSectionWidgetData.length > 0 ">
-<div class="ui segment stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
-  <div class="ui active dimmer" *ngIf="showLoader">
-    <div class="ui medium text loader">Loading</div>
-  </div>
+<div *ngIf="!trendsDataNotFound; else notFoundData">
+<div class="ui stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
   <div class="items four wide column">
     <ng-container *ngFor="let trend of widgets.industry_trend">
     <div class="circle active" *ngIf="trend.togglestatus" (click)="TrendsSelected(widgets) " >
@@ -64,10 +57,8 @@
     </div>
   </div>
 </div>
-
-
-<div class="two column row"  *ngIf="subSectionWidgetData.length < 1 ">
-  <span> No Data Found </span>
 </div>
-</div> 
+<ng-template #notFoundData>
+  <p>Data not found.</p>
+</ng-template> 
 

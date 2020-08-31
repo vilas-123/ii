@@ -1,14 +1,15 @@
-<!-- <div class="loader" *ngIf="showLoader">
-  <div>Loading...</div>
-</div> -->
-<div class="ui stackable grid it_initiative_container" >
-  <div class="sixteen wide column it_initiative_graph">
-    <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">
-      <p class="empty_data_msg" *ngIf="!showWordCloudD3">Data not Found.</p>
-      <div class="common-chart-div">
-        <div id="competitor-word-cloud"></div>
+<div class="ui stackable grid it_initiative_container"  >
+  <div class="one column row">
+    <div class="sixteen wide column it_initiative_graph">
+      <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">        
+        <div class="common-chart-div">
+          <div id="competitor-word-cloud" #childComponentIntiative></div>
+        </div>
       </div>
     </div>
+    <ng-template #datanotfound>
+      <p class="notfound">Data not found.</p>
+    </ng-template>
   </div>
   <div class="sixteen wide column it_initiative_info">
     <div class="it_initiative_info-general" *ngIf="(!showWordInsight && keyInsightShow)"> 
@@ -22,12 +23,15 @@
       </ul>
     </div>
     <div class="it_initiative_info-worddesc" *ngIf="showWordInsight"> 
-      <img src="assets/images/v3/cloud.svg" alt="cloud"/>
+      <img src="{{ itInitiativeIcon[word] }}" alt="cloud"/>
       <p class="head">{{word}}</p>
       <p class="desc" *ngFor="let data of wordInsignt">{{data.insight}}</p>
       
     </div>
   </div>
+</div>
+<div class="emptyData" [class.show]="!showInitiativeData">
+  <p>Data not found.</p>
 </div>
 
 

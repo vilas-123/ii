@@ -20,6 +20,7 @@ export class BusinessPerspectiveComponent implements OnInit {
   businessPerspectiveSwatData: any;
   businessPerspectiveTrendsData: any;
   showLoader: boolean = true;
+  tabLoader: boolean = true;
   subSectionList:any = [];
   //subSectionList:any = ['Business Overview','Business Strategy','Business Impacts', 'SWOT', 'Industry Trends' ];
   accountId: any;
@@ -52,23 +53,28 @@ export class BusinessPerspectiveComponent implements OnInit {
       "section_name" : "Business Perspective",
       "sub_section_name" : this.subSectionName,
       "widget_name" : "",
-      "asmi_v3_call_type" : "fresh",
+      "asmi_v3_call_type" : "sub_section_fresh_job",
       "widget_filter" : [],
       "account_id" : this.common.accountId,
     }
     console.log("OnInIt query data ========> ",this.datatosend);
 
     //Request for data
+    // this.showLoader = true;
+    this.tabLoader = true;
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
     //Response with Data
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        this.showLoader = false;
-        
+        // this.showLoader = false;
+        this.tabLoader = false;
         //console.log('<==============In business perspective Data===========>  ',msg);        
         if (!this.common.isEmpty(msg)) {
-          if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
+          if(!this.common.isEmpty(msg.section_data.sub_sections_present)) {
             this.subSectionList = msg.section_data.sub_sections_present;
+          }
+          if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
           }
           if(this.subSectionName == 'Business Overview' || this.subSectionName == "") this.businessPerspectiveOverviewData = msg;
           if(this.subSectionName == 'Business Strategy') this.businessPerspectiveStrategyData = msg;
@@ -88,13 +94,13 @@ export class BusinessPerspectiveComponent implements OnInit {
       this.common.accountId = accountId;
       this.v3propensityService.updateAccId.next(accountId);
     }
-    
+
     this.subSectionName = "";  
     this.datatosend = {
       "section_name" : "Business Perspective",
       "sub_section_name" : this.subSectionName,
       "widget_name" : "",
-      "asmi_v3_call_type" : "fresh",
+      "asmi_v3_call_type" : "section_fresh_job",
       "widget_filter" : [],
       "account_id" : this.common.accountId,
     }
@@ -103,18 +109,32 @@ export class BusinessPerspectiveComponent implements OnInit {
     // console.log("OnInIt query requery data ========> ",this.datatosend);
 
     //To send Requsett
+    this.showLoader = true;
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         this.showLoader = false;
-        
+        this.tabLoader = false;
         //console.log('<==============In business perspective Data===========>  ',msg);        
         if (!this.common.isEmpty(msg)) {
-          this.businessPerspectiveOverviewData = msg;
+          
           if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
             this.subSectionList = msg.section_data.sub_sections_present;
           }
+
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+            console.log("SUBSECTION NAME =========>",this.subSectionName);
+            if(this.subSectionName == 'Business Overview') this.businessPerspectiveOverviewData = msg;
+            if(this.subSectionName == 'Business Strategy') this.businessPerspectiveStrategyData = msg;
+            if(this.subSectionName == 'Business Impacts' ) this.businessPerspectiveImpactData = msg;
+            if(this.subSectionName == 'SWOT') this.businessPerspectiveSwatData = msg;
+            if(this.subSectionName == 'Industry Trends') this.businessPerspectiveTrendsData = msg;
+          }
+            
+         
+         
         }  
         // console.log('<==============In business perspective Business Overview Data===========>  ',msg);
         // if (!this.common.isEmpty(this.businessPerspectiveOverviewData)) {

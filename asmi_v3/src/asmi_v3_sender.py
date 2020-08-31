@@ -11,7 +11,7 @@ class ASMI_v3_SENDER():
         self.call_config = json.loads(self.gm_client.submit_job("config_reader", json.dumps({"config_name": "asmiv3_call_structure_config"})).result)
         print ("ready to receive ...")
 
-    def getSetStoredStatus(self, j_data, method = "Get", set_redis_data = []):
+    def getSetStoredStatus(self, j_data, method="Get", set_redis_data=[]):
         redis_data = {}
         if method == "Get":
             redis_data = json.loads(self.gm_client.submit_job("redis_reader", json.dumps({
@@ -33,21 +33,35 @@ class ASMI_v3_SENDER():
                 }), background=True)
         return redis_data
 
-    def get_call_schema(self, j_data):
+    def get_job_config(self, j_data):
         section_name = j_data["asmi_v3_job"]["section_name"]
-        sub_section_name = j_data["asmi_v3_job"].get("sub_section_name", "")
-        widget_name = j_data["asmi_v3_job"].get("widget_name", "")
+        sub_section_name = j_data["asmi_v3_job"]["sub_section_name"]
+        widget_name = j_data["asmi_v3_job"]["widget_name"]
+
         job_config = deepcopy(self.call_config[section_name])
+        if j_data["asmi_v3_call_type"] == "section_fresh_job":
+            sub_section_name, widget_name = self.apply_section_fresh_job_rule(j_data,section_name,sub_section_name, widget_name)
         if sub_section_name:
             job_config = [w_data for w_data in job_config if w_data['sub_section_name'] == sub_section_name]
         if widget_name:
             job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
 
-        # asmi_v3_widgets_path = ["__".join([job["section_name"], job["sub_section_name"], job["widget_name"]]) for job in job_config]
         return job_config
 
-    def asmi_v3_response(self, j_data, job_config, redis_status):
-        sub_sections_present, widgets_name, widgets_present, widgets_data = self.set_wigdet_data(j_data, redis_status, job_config)
+    def apply_section_fresh_job_rule(self, j_data, section_name, sub_section_name, widget_name):
+        if not any(j_data["asmi_v3_diary"]["sub_section_data_status"].get(sub_section_name).values()):
+            for _id in j_data["redis_data"]["asmi_v3_widgets_path"]:
+                _section_name, _sub_section_name, _widget_name = _id.split("__")
+                if any(j_data["asmi_v3_diary"]["sub_section_data_status"][_sub_section_name].values()):
+                    print("SUB SECTION CHANGED FOR {} TO {}".format(sub_section_name,_sub_section_name))
+                    sub_section_name = _sub_section_name
+                    widget_name = ""
+                    break
+        return sub_section_name, widget_name
+
+
+    def asmi_v3_response(self, j_data, redis_status):
+        sub_sections_present, widgets_name, widgets_present, widgets_data = self.set_wigdet_data(j_data, redis_status)
 
         response = {}
         response["section_filter"] = []
@@ -70,16 +84,16 @@ class ASMI_v3_SENDER():
 
         return response
 
-    def set_wigdet_data(self, j_data, redis_status, job_config):
+    def set_wigdet_data(self, j_data, redis_status):
         widgets_data = []
         sub_sections_present, widgets_name, widgets_present = [], [], []
-        temp = {}
+        job_config = self.get_job_config(j_data)
         for each_job in job_config:
             id_ = "__".join([each_job["section_name"], each_job["sub_section_name"], each_job["widget_name"]])
             widgets_data.append({
                 "widget_name": j_data["asmi_v3_job"]["widget_name"],
                 "widget_data": j_data["redis_data"]["asmi_v3_data"][id_]["v3_data"],
-                "widget_data_status" : j_data["redis_data"]["asmi_v3_data"][id_]["v3_data_status"],
+                "widget_data_status": j_data["redis_data"]["asmi_v3_data"][id_]["v3_data_status"],
                 "widget_filter": j_data["redis_data"]["asmi_v3_data"][id_].get('filter', []),
                 "widget_filter_opt": each_job["filter_opt"],
                 "widget_offset": 0
@@ -88,22 +102,11 @@ class ASMI_v3_SENDER():
                 widgets_present.append(each_job["widget_name"])
             widgets_name.append(each_job["widget_name"])
 
-        for _id in j_data["redis_data"]["asmi_v3_data"]:
-            section_name, sub_section_name, widget_name = _id.split("__")
-            #if j_data["asmi_v3_job"]["sub_section_name"] == sub_section_name:
-            #    widgets_name.append(widget_name)
-            #    if j_data["redis_data"]["asmi_v3_data"][id_]["v3_data_status"]:
-            #        widgets_present.append(widget_name)
-
-            if sub_section_name not in temp :
-                temp[sub_section_name] = {}
-            temp[sub_section_name][widget_name] = j_data["redis_data"]["asmi_v3_data"][_id]["v3_data_status"]
-
         if not redis_status[each_job["section_name"]]["operated"]:
-            redis_status[j_data["asmi_v3_job"]["section_name"]]["sub_sections_name"]= j_data["redis_data"]["sub_sections_name"]
-            redis_status[j_data["asmi_v3_job"]["section_name"]]["sub_sections_present"]= [ k for k,v in temp.items() if any(v.values())]
-            redis_status[j_data["asmi_v3_job"]["section_name"]]["operated"]= True
-            self.getSetStoredStatus(j_data, method = "Set", set_redis_data = redis_status)
+            redis_status[j_data["asmi_v3_job"]["section_name"]]["sub_sections_name"] = j_data["redis_data"]["sub_sections_name"]
+            redis_status[j_data["asmi_v3_job"]["section_name"]]["sub_sections_present"] = [k for k, v in j_data["asmi_v3_diary"]["sub_section_data_status"].items() if any(v.values())]
+            redis_status[j_data["asmi_v3_job"]["section_name"]]["operated"] = True
+            self.getSetStoredStatus(j_data, method="Set", set_redis_data=redis_status)
 
         sub_sections_present = redis_status[j_data["asmi_v3_job"]["section_name"]]["sub_sections_present"]
 
@@ -116,16 +119,24 @@ class ASMI_v3_SENDER():
         print(json.dumps(data_to_send, indent=4))
         print("SOCKET EMIT")
 
-    def asmi_v3_sender(self, j_data, job_config):
-        redis_status = self.getSetStoredStatus(j_data, method = "Get")
-        response = self.asmi_v3_response(j_data, job_config, redis_status)
+    def asmi_v3_sender(self, j_data):
+        j_data["asmi_v3_diary"] = {}
+        j_data["asmi_v3_diary"]["sub_section_data_status"] = {}
+
+        redis_status = self.getSetStoredStatus(j_data, method="Get")
+
+        for _id in j_data["redis_data"]["asmi_v3_data"]:
+            _section_name, _sub_section_name, _widget_name = _id.split("__")
+            if _sub_section_name not in j_data["asmi_v3_diary"]["sub_section_data_status"]:
+                j_data["asmi_v3_diary"]["sub_section_data_status"][_sub_section_name] = {}
+            j_data["asmi_v3_diary"]["sub_section_data_status"][_sub_section_name][_widget_name] = j_data["redis_data"]["asmi_v3_data"][_id]["v3_data_status"]
+
+        response = self.asmi_v3_response(j_data, redis_status)
         return response
 
     def sender_interface(self, _, j_d):
         j_data = json.loads(j_d.data)
-        # import pdb; pdb.set_trace()
-        job_config = self.get_call_schema(j_data)
-        data_to_send = self.asmi_v3_sender(j_data, job_config)
+        data_to_send = self.asmi_v3_sender(j_data)
         self.asmi_v3_emitter(j_data, data_to_send)
         print ("DONE WITH THE JOB")
         return ""

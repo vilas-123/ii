@@ -22,9 +22,6 @@ class ASMI_v3_RECEIVER():
 
         job_config = deepcopy(self.call_config[section_name])
 
-        if not sub_section_name:
-            sub_section_name = job_config[0]["sub_section_name"]
-
         redis_status_data = json.loads(self.gm_client.submit_job("redis_reader", json.dumps({
             "operation" : "getASMI_v3_status",
             "account_id": j_data["account_id"],
@@ -40,8 +37,9 @@ class ASMI_v3_RECEIVER():
                 sub_section_status = True
 
         if sub_section_status:
-            if sub_section_name:
-                job_config = [job for job in job_config if job["sub_section_name"] == sub_section_name]
+            if not sub_section_name:
+                sub_section_name = redis_section["sub_sections_present"][0] if redis_section["sub_sections_present"] else ""
+            job_config = [job for job in job_config if job["sub_section_name"] == sub_section_name]
             if widget_name:
                 job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
 
@@ -55,9 +53,10 @@ class ASMI_v3_RECEIVER():
                 "sub_section_name": sub_section_name,
                 "widget_name": widget_name
             },
-            "asmi_v3_receiver" : True,
-            "sub_sections_name" : sub_sections_name,
-            "asmi_v3_widgets_path" : asmi_v3_widgets_path
+            "asmi_v3_receiver": True,
+            "sub_sections_name": sub_sections_name,
+            "asmi_v3_widgets_path": asmi_v3_widgets_path,
+            "asmi_v3_call_type": j_data["asmi_v3_call_type"]
             }), background=True)
 
         return job_config
@@ -140,18 +139,27 @@ class ASMI_v3_RECEIVER():
 
 if __name__ == '__main__':
     obj = ASMI_v3_RECEIVER()
-    obj.gm_worker.work()
+    #obj.gm_worker.work()
     obj.main({
-        "section_name" : "business_perspective",
-        "sub_section_name" : "business_overview",
-        "widget_name" : "",
-        "asmi_v3_call_type" : "filter_",
-        "widget_filter" : [
-            {
-                "filter_name" : "Status",
-                "filter_selected" :['Attended', 'Invited', 'Registered']
-            }
-        ],
+        "section_name": "customer_intent",
+        "sub_section_name": "",
+        "widget_name": "",
+        #"asmi_v3_call_type": "filter",
+        "asmi_v3_call_type": "section_fresh_job",
+        #"sub_section_filter": [
+        #    {
+        #        "filter_name": "LOB",
+        #        "filter_selected":['Security']
+        #    }
+        #],
+        #"widget_filter": [
+        #    {
+        #        "filter_name": "Status",
+        #        "filter_selected":['Attended', 'Invited', 'Registered']
+        #    }
+        #],
         'socket_id': 'vishwvir_singh',
-        "account_id" : "0012000000BSom3AAD",
+        #"account_id": "0012000000BSom3AAD",
+        #"account_id": "0012000000E1z2PAAR",
+        "account_id": "0010O000026hyrOQAQ",
         })

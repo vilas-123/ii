@@ -16,6 +16,7 @@ class ASMI_v3_ACCUMULATOR():
             "asmi_v3_data": {},
             "asmi_v3_job": {},
             "asmi_v3_receiver": False,
+            "asmi_v3_call_type": "",
             "sub_sections_name" : [],
             "asmi_v3_widgets_path_received": [],
             "asmi_v3_widgets_path": [],
@@ -35,6 +36,7 @@ class ASMI_v3_ACCUMULATOR():
         data_to_send["asmi_v3_unique_id"] = j_data["asmi_v3_unique_id"]
         data_to_send["account_id"] = j_data["account_id"]
         data_to_send["asmi_v3_job"] = redis_data["asmi_v3_job"]
+        data_to_send["asmi_v3_call_type"] = redis_data["asmi_v3_call_type"]
         data_to_send["redis_data"] = redis_data
         self.gm_client.submit_job("asmi_v3_sender", json.dumps(data_to_send), background=True)
         # print(json.dumps(data_to_send, indent=4))
@@ -55,6 +57,8 @@ class ASMI_v3_ACCUMULATOR():
             redis_data["asmi_v3_job"] = instant["asmi_v3_job"]
             redis_data["asmi_v3_widgets_path"] = instant["asmi_v3_widgets_path"]
             redis_data["sub_sections_name"] = instant["sub_sections_name"]
+            redis_data["asmi_v3_call_type"] = instant["asmi_v3_call_type"]
+
         else:
             widget_path = "__".join([section_name, sub_section_name, widget_name])
             redis_data["asmi_v3_data"].update({widget_path: instant["asmi_v3_data"]})

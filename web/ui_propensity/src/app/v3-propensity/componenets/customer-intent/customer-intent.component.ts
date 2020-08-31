@@ -26,7 +26,7 @@ tempsubSelectionName:string;
 subSectionName:any;
 marketingCampaignData:any;
 accountId:any;
-showLoader: boolean = true;
+showLoader: boolean = false;
 tabLoader: boolean = false;
 constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
   private v3propensityService : V3PropensityService ) { }
@@ -45,7 +45,6 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       "filters" : []        
     };
       
-    this.showLoader = true;
     this.tabLoader = true;
     console.log("THIS DATA TO BE SEND AFTER SELECTION OF TAB",this.datatosend);
 

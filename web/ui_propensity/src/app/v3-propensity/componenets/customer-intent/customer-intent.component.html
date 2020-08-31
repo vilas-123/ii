@@ -1,5 +1,5 @@
 <div class="ui active centered inline loader" *ngIf="showLoader"></div>
-<mat-tab-group mat-align-tabs="start" (selectedTabChange)="selectedSubTab($event)" >
+<mat-tab-group mat-align-tabs="start" (selectedTabChange)="selectedSubTab($event)" *ngIf="!showLoader">
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >    
     <div *ngIf="subsection == 'Intent Report' ">
       <div class="ui segment">

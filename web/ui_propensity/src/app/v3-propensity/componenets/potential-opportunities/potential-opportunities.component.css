@@ -54,11 +54,13 @@
 .opportunities-table{
 	width: 98%;
 	margin: 0 auto;
+	max-height: 400px;
+    overflow-y: auto;
 }
 
 ::ng-deep .carousal_section  .owl-nav button.owl-prev,::ng-deep .carousal_section  .owl-nav button.owl-next{
     position: absolute;
-    top: 168px;
+    top: 245px;
     font-size: 25px!important;
 }
 
@@ -90,11 +92,12 @@
 .opportunities-table-head .col-head, .opportunities-table-row .col-desc{
 	flex: 0 1 23%;
 }
-.opportunities-table-col .col-head{
+.opportunities-table-head .col-head{
 	color: #000000;
-	font-size: 16px;
+	font-size: 14px;
 	font-weight: 400;
 	margin-bottom: 30px;
+
 }
 .opportunities-table-col .col-desc{
 	color: #707070;

@@ -15,8 +15,8 @@
                 <p>{{ widgetcategory.name }}</p>
               </div>
               <div class="strategy-toggle">            
-                <mat-icon *ngIf="!widgetcategory.togglestatus" class="toggle-icon" >arrow_drop_down</mat-icon>
-                <mat-icon *ngIf="widgetcategory.togglestatus" class="toggle-icon"  >arrow_drop_up</mat-icon>
+                <mat-icon *ngIf="!widgetcategory.togglestatus" class="toggle-icon expand-more" >expand_more</mat-icon>
+                <mat-icon *ngIf="widgetcategory.togglestatus" class="toggle-icon expand-less"  >expand_less</mat-icon>
               </div>
             </mat-panel-description>
           </mat-expansion-panel-header>

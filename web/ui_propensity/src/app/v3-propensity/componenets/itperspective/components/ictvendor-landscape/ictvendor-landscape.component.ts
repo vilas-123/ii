@@ -76,16 +76,16 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
         labels: labels,
         datasets: [
         {
-            label: 'ICT Budget',
-            data: ict_budget,
-						backgroundColor: "orange",
-				},
-        {
             label: 'Addressable Budget',
             data: addressable_budget,
-						backgroundColor: "slateblue",
-				},
-        ]
+						backgroundColor: "#F5EA0E",
+        },
+        {
+          label: 'ICT Budget',
+          data: ict_budget,
+          backgroundColor: "#12ABF8",
+        }
+      ]
     },
     options: {
         responsive: true,

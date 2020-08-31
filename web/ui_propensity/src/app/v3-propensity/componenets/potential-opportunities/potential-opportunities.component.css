@@ -10,8 +10,8 @@
 }
 .matrix{
     padding: 20px 80px 80px 80px;
-	/* background: linear-gradient(to left,#262d7d,#5c368d); */
-	background: #2963B8;
+	/* background: #2963B8; */
+	background-color: #3A88D5;
 	border-radius: .28571429rem;
 }
 .matrix .heading{
@@ -21,7 +21,7 @@
 }
 .matrix-chart{
 	/* width: 70%; */
-	flex: 0 1 60%;
+	flex: 0 1 75%;
 	margin: 0 auto;
 	margin-top: 30px;
 }

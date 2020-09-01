@@ -33,6 +33,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
   carausalConfig={items: 1, dots: true, nav: true};
   showLoader: boolean = true;
   dataNotFound: boolean = false;
+  colorCodes:any = ['#009DFF', '#35A847', '#D8DC03'];
 
   constructor( 
     private common: CommonServiceService, 
@@ -84,11 +85,13 @@ export class PotentialOpportunitiesComponent implements OnInit {
               this.chartData = this.productAffinityData.product_propensity_grid;
               this.matrixOf = this.productAffinityData.product_propensity_grid;
               this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
-              this.chartData['flag'] = "propensity_grid";
+              
               
               if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
                 let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
                 for (let key in this.chartData){
+                  const random = Math.floor(Math.random() * 3);
+                  this.chartData[key]['color'] = this.colorCodes[random];
                   opportunuty_loop:  for (let index in opportunityData){
                     let rows = opportunityData[index]['data']['rows'];
                     for (let i in rows) {
@@ -100,6 +103,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
                   }
               }
             }
+            this.chartData['flag'] = "propensity_grid";
+
             if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
               this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
             }

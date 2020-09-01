@@ -137,7 +137,7 @@
     <div class="chat-block" [ngStyle] = "(chartFlag != 'marketing_view' || chatBlockStyle != '{}') ? chatBlockStyle : {}">
 
         <div class="chat-table">
-            <span class="icp_rating" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">ICP Fit Rating</span>
+            <span class="icp_rating" [ngClass]="{'v3_rating':v3Loading}" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">ICP Fit Rating</span>
             <div class="chat-tr relative" *ngFor="let item of yAxis;index as i">
                 <div class="absolute row-num" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">{{yAxis[i]}}</div>
                 <div class="chat-td" *ngFor="let item1 of xAxis;index as j" (click)="sendCheckedDataNew(yAxis[i], j)">
@@ -153,7 +153,6 @@
                                 popupTrigger="outsideClick"
                                 popupPlacement="bottom left" *ngIf="row.product && (chartFlag == 'propensity_grid')"
                                 (click)="sendTrackStatus($event,'Product Affinity Matrix')">
-                                
                                 
                                 <span suiPopup [popupTemplate]="productNamePopupTemplate"
                                     [ngStyle]="{'background': row.color == 'red'
@@ -472,7 +471,7 @@
             </div>
             <div class="statusBar absolute statusBar_ht">
                 <span class="low">Low</span>
-                <span class="engagment_rating" *ngIf='chartFlag == "propensity_grid"'>
+                <span class="engagment_rating" [ngClass]="{'v3_rating':v3Loading}" *ngIf='chartFlag == "propensity_grid"'>
                     <span style="font-size:12px">Engagement of Customer with
                         Tata Communications</span><br> (Based on relevant
                     qualified leads, Customer’s focus areas & Engagement with

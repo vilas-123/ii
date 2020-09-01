@@ -19,6 +19,7 @@ export class PropensityChartComponent implements OnInit {
   @Input() matrixOf;
   @Input() productArr;
   @Input() accId;
+  @Input() v3Loading;
   @Output() accountsData = new EventEmitter(); //to show accounts data
   // @Output() disableExcelDownloadLink = new EventEmitter(); //to disable link
   setChartData: any = {};
@@ -32,7 +33,7 @@ export class PropensityChartComponent implements OnInit {
   showLagend: boolean = false;
   color = ['rgb(225, 252, 231)','rgb(168, 247, 185)','rgb(106, 240, 134)','rgb(48, 234, 80)']
   colorObj = {'1':'#dcde1e','2':'#32c96d','3':'#3f86ed'};
-
+  
   Level = 'low';
   MLevel = 'low';
 
@@ -213,8 +214,10 @@ export class PropensityChartComponent implements OnInit {
 
         let color = setChartData[key].color;
         let v3Flag = setChartData[key].v3Flag ? setChartData[key].v3Flag : false;
+        
         if(setChartData[key].hasOwnProperty('box_type') && setChartData[key].hasOwnProperty('box_type')){
-          color = this.colorObj[setChartData[key]['box_type']];
+          if (!color)
+            color = this.colorObj[setChartData[key]['box_type']];
           this.chatBlockStyle['padding-top'] = '20px';
         }
 

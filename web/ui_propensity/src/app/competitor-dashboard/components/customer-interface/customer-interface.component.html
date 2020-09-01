@@ -1,6 +1,6 @@
 <div class="comanyinfo-section w-100 marketing-view-div" style="padding-top: 80px">
     <div class="ui doubling stackable grid container" id="container">
-      <div class="six wide computer six wide tablet sixteen wide mobile column">
+      <div class="four wide computer four wide tablet sixteen wide mobile column">
         <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg">
           <div class="pull-left filter-div" *ngFor="let sectionItem of filterSection; let parentIndex = index;">
             <div class="filter-title">{{sectionItem.heading}}</div>
@@ -39,7 +39,7 @@
           </div>
         </div>        
       </div>
-      <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;">
+      <div class="twelve wide computer twelve wide tablet sixteen wide mobile column" style="padding-top: 1rem;">
         <div style="width: 100%;overflow: hidden;">
           <!-----------------------------Start Div for count--------------------------------------->
           <div class="ui segment in dark-blue-bg count-div">
@@ -71,7 +71,7 @@
           </div>
         </div>
         <!-- start div for top contacts table table -->
-        <div class="ui segment in segment-mt relative segment-min-ht" *ngIf="showRefsListTable" style="z-index: 1;">
+        <div class="ui segment in segment-mt relative segment-min-ht" *ngIf="showRefsListTable" [ngClass]="{loading: showTableLoader}" style="z-index: 1;" > 
   
           <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;">{{exportLoaderText}}</div>
   
@@ -83,26 +83,25 @@
   
               <i suiPopup popupText="Download" (click)="downloadExcel($event)"  popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon" style="margin-right: 25px;"></i>
   
-              <!-- <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
+              <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
                 <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon" [ngStyle]="(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
-                <a *ngFor="let item of paginationArray; let pointIndex=index" class="{{item.class}}" (click)="changePage(item, pointIndex)">{{item.name}}</a>
-  
+                <a *ngFor="let item of paginationArray; let pointIndex=index" class="{{item.class}}" (click)="changePage(item, pointIndex)">{{item.name}}</a>  
                 <a class="item" (click)="setPagination('next')" [ngStyle]="(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret right icon" [ngStyle]="(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
-              </div> -->
+              </div> 
   
             </div>
             <div class="" style="overflow: auto;height: 400px;">
               <table class="ui celled table">
                 <thead>
                   <tr>
-                    <ng-container *ngFor="let heading of staticTableHeadings" >
+                    <ng-container *ngFor="let heading of topHeadings" >
                         <th *ngIf="heading != 'Description'" ><h5>{{ heading }}</h5>                        
                     </ng-container>   
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let item1 of refsListData; let i=index;">
-                    <ng-container *ngFor="let heading of staticTableHeadings">
+                    <ng-container *ngFor="let heading of topHeadings">
                       <td *ngIf="heading == 'Customer Name' ; else otherheaderdata" suiPopup [popupTemplate]="productDescriptionPopupTemplate" popupPlacement="right" >
                         <span *ngIf="heading == 'Customer Name'" >{{ item1[heading] }}</span>
                       </td>
@@ -132,7 +131,7 @@
   
   <modal id="custom-modal-1">
     <div class="modal">
-      <div class="ui segment in segment-mt relative segment-min-ht" style="z-index: 1;height: 100%;width: 100%;padding: 1em 1em;border: none; margin-top: 0px !important;">
+      <div class="ui segment in segment-mt relative segment-min-ht" [ngClass]="{loading: showTableLoader}" style="z-index: 1;height: 100%;width: 100%;padding: 1em 1em;border: none; margin-top: 0px !important;">
   
         <!-- <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="exportLoaderText">{{exportLoaderText}}</div> -->
   
@@ -173,8 +172,11 @@
                       </div>
                     </ng-template>
                     <ng-template #otherheaderdata>
-                      <td *ngIf="heading != 'Description' && heading != 'Case Stuy Chase Links' &&  heading != 'Case Study Website Links'"><span>{{ item1[heading] }}</span></td>
-                      <td *ngIf="heading == 'Case Stuy Chase Links' ||  heading == 'Case Study Website Links'"><span *ngIf="item1[heading]==''">{{ item1[heading] }}</span><a *ngIf="item1[heading]!=''" href="{{ item1[heading] }}" target="_blank">{{ item1[heading] }}</a></td>
+                      <td *ngIf="heading != 'Description' && heading != 'Case Study Chase Links' &&  heading != 'Case Study Website Links'"><span>{{ item1[heading] }}</span></td>
+                      <td *ngIf="heading == 'Case Study Chase Links' ||  heading == 'Case Study Website Links'">
+                        <span *ngIf="item1[heading].length <= 0">{{ item1[heading] }}</span>
+                        <span *ngIf="item1[heading].length > 0" ><p *ngFor="let lnks of item1[heading]; let linkindex = index;" ><a  href="{{ lnks }}" target="_blank">{{ heading }} : {{ linkindex+1 }}</a></p></span>
+                      </td>
                     </ng-template>  
                   </ng-container>                  
                 </tr>

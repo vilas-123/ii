@@ -32,6 +32,7 @@ export class CustomerInterfaceComponent implements OnInit {
   refsListData: any = [];
   headings: any=[];
   staticTableHeadings: any = ['Customer Name','Description','Assets','Region','Product ICP','Industry'];
+  topHeadings: any = [];
   recordLimit = 10;
   showRefsListTable = false;
   selectedButtons: any={};
@@ -111,37 +112,24 @@ export class CustomerInterfaceComponent implements OnInit {
         }
         //data for accounts table for modal
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.customer_reference_dashboard) && !this.common.isEmpty(msg.customer_reference_dashboard.table_view) && !this.common.isEmpty(msg.customer_reference_dashboard.table_view.ref_list)){
-          this.showTableLoader = false;
-          this.headings = Object.keys(this.customerReferenceData.customer_reference_dashboard.table_view.ref_list[0]);          
-          this.refsListData = this.customerReferenceData.customer_reference_dashboard.table_view.ref_list;
-          this.recordCount = this.customerReferenceData.customer_reference_dashboard.table_view.total_count;
-          this.recordLimit = this.customerReferenceData.customer_reference_dashboard.table_view.limit;
-          this.createPagination();
-        } else {
-          this.showRefsListTable = false;
-        }
-
-        
-        //data for top contacts
-        if(!this.common.isEmpty(this.customerReferenceData) && !this.common.isEmpty(this.customerReferenceData.customer_reference_dashboard) && !this.common.isEmpty(this.customerReferenceData.customer_reference_dashboard.table_view) && !this.common.isEmpty(this.customerReferenceData.customer_reference_dashboard.table_view.ref_list)){
+          
           this.tableHeader = "Customer Reference List";
-
           this.showDownload = true;
           this.showExpand = true;
-
           this.showRefsListTable = true;
-
           this.showTableLoader = false;
 
           this.refsListData = [];
+          this.headings = Object.keys(this.customerReferenceData.customer_reference_dashboard.table_view.ref_list[0]);          
+          this.topHeadings = this.customerReferenceData.customer_reference_dashboard.table_view.top_columns;
           this.refsListData = this.customerReferenceData.customer_reference_dashboard.table_view.ref_list;
-          this.headings = Object.keys(this.refsListData[0]);
-
           //create pagination
           this.recordCount = this.customerReferenceData.customer_reference_dashboard.table_view.total_count;
           this.recordLimit = this.customerReferenceData.customer_reference_dashboard.table_view.limit;
           this.createPagination();
 
+        } else {
+          this.showRefsListTable = false;
         }
         
       });
@@ -529,22 +517,19 @@ export class CustomerInterfaceComponent implements OnInit {
   //download excel
   downloadExcel(e){
     this.showTableLoader = true;
-    // this.common.accountsTableLoader = true;
+    this.common.accountsTableLoader = true;
     this.exportLoaderText = "Generating Excel.....";
 
     // if(!this.common.isEmpty(this.ratingArr)){
-      this.setSelectedFilters();
+    this.setSelectedFilters();
 
     let sendData = {};    
     sendData['filters'] = this.selectedFilters;
     sendData['offset'] = this.recordOffset;
     sendData['export'] = true;
 
-
-      let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);
-     
-      this.customerInterfaceService.sendCustomerReferenceRequest(sendData);
-    
+    let newSelectedFilets = Object.assign(this.selectedFilters, this.selectedButtons);     
+    this.customerInterfaceService.sendCustomerReferenceRequest(sendData);    
 
     if(this.getExcelSubscription){
       this.getExcelSubscription.unsubscribe();
@@ -553,8 +538,7 @@ export class CustomerInterfaceComponent implements OnInit {
     this.getExcelSubscription = this.customerInterfaceService.getCustomerReferenceResponse().subscribe(
         (msg: any)  => {
           if(!this.common.isEmpty(msg)){
-            this.common.accountsTableLoader = false;
-            console.log("IN EXCEL DOWNLOAD FILE==========>:", msg);
+            this.common.accountsTableLoader = false;            
             this.exportLoaderText = "";
              if(msg && msg.customer_reference_dashboard && msg.customer_reference_dashboard.excel_path){
                this.file_link = msg.customer_reference_dashboard.excel_path;

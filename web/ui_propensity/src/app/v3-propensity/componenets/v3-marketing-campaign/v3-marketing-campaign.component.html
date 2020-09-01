@@ -1,13 +1,10 @@
-<div class="loader" *ngIf="showLoader">
-  <div>Loading</div>
-</div>
-<div class="ui segment in w-100 pull-left" style="padding:12px !important" *ngIf="subSectionFilterData.length > 0 && !showLoader">
-  <div class="w-100 pull-left" id="custom-padd">
+<div class="ui segment in w-100 pull-left" style="padding:12px !important" *ngIf="!dataNotFound; else notFound">
+  <!-- <div class="w-100 pull-left" id="custom-padd">
     <div class="card-header color-black head-common-padd"
       style="padding-bottom:0px !important">
       <span class="color-light-red">Marketing Campaigns</span>
     </div>
-  </div>
+  </div> -->
   <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="tableLoader">
     <div class="ui text loader" style="top: 110px !important; color: #333 !important;">Loading</div>
   </div>
@@ -33,7 +30,6 @@
     <div class="filterIcon pointer" *ngIf="filterIcon" (click)="resetvAllV3Filter()"
        suiPopup popupText="Clear filter"   popupPlacement="right"><img src="{{ clearFilterIconPath }}"
         alt=""></div> 
-
   </div>
 
   <div class="w-100 pull-left" id="custom-padd">
@@ -92,38 +88,8 @@
       </div>
     </div>
   </div> 
-
 </div>
-<div class="w-100 pull-left" id="custom-padd" *ngIf="!showLoader && subSectionFilterData.length < 1">
-  <div class="card-header color-black head-common-padd"  style="padding-bottom:0px !important" >
-    <span>No Data found</span>
-  </div>
-</div>
+<ng-template #notFound>
+  <p>Data not found111111.</p>
+</ng-template>
 
-
-
-
-
-
-
-
-
-
-
-
-<!-- <div class="ui stackable grid acc_engagement">  
-  <div class="two column row">
-    <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
-    *ngFor="let filters of filterList; let i = index;" >
-        <ng-select [items]="filtersObj[filters]"                 
-                   [multiple]=true
-                   [hideSelected]=true
-                   placeholder="{{ filters }}"                  
-                   [(ngModel)]="filters[i]">
-          <ng-template ng-option-tmp let-item="item">
-            <div title="{{item}}">{{item}}</div>
-          </ng-template>
-        </ng-select>        
-      </div>
-  </div>
-</div>  -->

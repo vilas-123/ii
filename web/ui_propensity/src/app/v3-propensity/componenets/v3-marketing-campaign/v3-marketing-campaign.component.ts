@@ -27,12 +27,10 @@ export class V3MarketingCampaignComponent implements OnInit {
   widgetFilters:any=[];
   filterIcon: boolean = false;
   clearFilterIconPath:string;
-  showLoader: boolean = true;
-  //filtersObj = [{filter_value:['Attended']},{filter_value:[]},{filter_value:['Digital Campaign']}];
-
+  dataNotFound: boolean = false; 
+  
   constructor(private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
     private v3propensityService : V3PropensityService ) {
-
   }
 
   pushToArray ( arr, obj ) {
@@ -50,7 +48,6 @@ export class V3MarketingCampaignComponent implements OnInit {
   };
 
   resetvAllV3Filter() {
-    console.log("Reset all filtes =======>");
     this.filtersSelectedObj = [];
     this.widgetFilters = [];    
     this.subSectionName = "Marketing Campaign";
@@ -63,29 +60,23 @@ export class V3MarketingCampaignComponent implements OnInit {
       "widget_filter" : this.widgetFilters,
       "account_id" : this.common.accountId,
     };
-
-    console.log("AFTER RESET ALL FILTERS DATA TO BE SEND=========>",this.datatosend);
+    
     //To send Requsett
-
     this.tableLoader = true;
     this.filterIcon = false;
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         this.marketingData = msg;
-        //console.log("NG sub SECTION DATA1:",this.marketingData['section_data']['sub_section_data']);
         this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];        
-        
         this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+        
         if (!this.common.isEmpty(this.tableData)) {
           this.tableLoader = false;
         }
-        //console.log("marketing Campaign tableData===================>",this.tableData);
-     });
-
-    
-
+      });
   }
     
   applyCampaignFilter(selectOptionArg,selectedFilterName) {
@@ -98,9 +89,7 @@ export class V3MarketingCampaignComponent implements OnInit {
         return res;
       }
     });
-
-    //console.log("WIDGET FILTER===========>",this.widgetFilters);
-
+    
     this.subSectionName = "Marketing Campaign";
     this.widgetName = "Marketing Campaign";
     this.datatosend = {
@@ -112,18 +101,15 @@ export class V3MarketingCampaignComponent implements OnInit {
       "account_id" : this.common.accountId,
     };
 
-    // console.log("AFTER APPLY THIS DATA TO BE SEND",this.datatosend);
     //To send Requsett
-
     this.tableLoader = true;
     this.filterIcon = false
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+    
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         this.marketingData = msg;
-        this.showLoader = false;
-        //console.log("NG sub SECTION DATA1:",this.marketingData['section_data']['sub_section_data']);
         this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
         
         // TO show filter Icon if filters are selected
@@ -132,44 +118,34 @@ export class V3MarketingCampaignComponent implements OnInit {
             this.filterIcon = true;
           }          
         }
-        
         this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
         if (!this.common.isEmpty(this.tableData)) {
           this.tableLoader = false;
         }
-        //console.log("marketing Campaign tableData===================>",this.tableData);
-     });
-
+      });
   }
 
   ngOnInit() {
-    console.log("Inside campaign v3 component :",this.marketingData);
     this.clearFilterIconPath = 'assets/images/filter.svg';
   }
 
   ngOnChanges(changes: SimpleChanges){
-    this.tableLoader = true;
-    this.filterIcon = false;
-    this.showLoader = true;
-    if (!this.common.isEmpty(this.marketingData)) {      
-      // console.log('On change marketing Campaign data===================>',this.marketingData); 
-      this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
-      this.showLoader = false;
-      // TO show filter Icon if filters are selected
-      for(let filtercnt = 0;filtercnt < this.subSectionFilterData.length; filtercnt++ ) {
-        if(!this.common.isEmpty(this.subSectionFilterData[filtercnt].filter_selected)){
-          this.filterIcon = true;
-        }          
+    if (changes['marketingData']['currentValue'] !== undefined){
+      this.filterIcon = false;
+      if (!this.common.isEmpty(this.marketingData)) {
+        this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+        this.dataNotFound = false;
+        // TO show filter Icon if filters are selected
+        for(let filtercnt = 0;filtercnt < this.subSectionFilterData.length; filtercnt++ ) {
+          if(!this.common.isEmpty(this.subSectionFilterData[filtercnt].filter_selected)){
+            this.filterIcon = true;
+          }          
+        }
+        this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];     
       }
-
-      this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];     
-      if (!this.common.isEmpty(this.tableData)) {
-        this.tableLoader = false;
+      else  {
+        this.dataNotFound = true;
       }
-      
-    }
-    else if (this.common.isEmpty(this.marketingData)) {
-      //this.showLoader = false;
-    }
+    } 
   }
 }

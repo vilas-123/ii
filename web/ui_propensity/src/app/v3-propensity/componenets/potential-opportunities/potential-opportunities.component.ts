@@ -17,6 +17,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
   datatosend:any;
   selectedTab:any;
   tempsubSelectionName:string;
+  sectionName = "Potential Opportunities";
   subSectionName: any;
   widgetName: any = "";
   opportunitiesAreaData: any = [];
@@ -52,13 +53,14 @@ export class PotentialOpportunitiesComponent implements OnInit {
       }else{
         this.accountId = this.common.accountId
       }
-      
-      this.subSectionName = "potential_opportunities";      
+      this.sectionName = "Potential Opportunities"
+      this.subSectionName = "";
+      //this.subSectionName = "potential_opportunities";      
       this.datatosend = {
-        "section_name" : "potential_opportunities",
+        "section_name" : this.sectionName,
         "sub_section_name" : this.subSectionName,
         "widget_name" : "",
-        "asmi_v3_call_type" : "fresh",
+        "asmi_v3_call_type" : "section_fresh_job",
         "widget_filter" : [],
         "account_id" : this.accountId,
       }
@@ -69,11 +71,14 @@ export class PotentialOpportunitiesComponent implements OnInit {
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
           console.log("potential data................. ",msg);
-          this.showLoader = false;
+          this.showLoader = false;          
           this.potentialOpportunitiesData = msg;
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+          }
           if (!this.common.isEmpty(this.potentialOpportunitiesData)) {
             this.presentWidgets = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_present'];
-            if(this.presentWidgets.indexOf('product_affinity_matrix') != -1){
+            if(this.presentWidgets.indexOf('Product Affinity Matrix') != -1){
               
               this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
               this.chartData = this.productAffinityData.product_propensity_grid;
@@ -81,7 +86,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
               this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
               this.chartData['flag'] = "propensity_grid";
               
-              if(this.presentWidgets.indexOf('opportunities_areas') != -1){
+              if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
                 let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
                 for (let key in this.chartData){
                   opportunuty_loop:  for (let index in opportunityData){
@@ -90,12 +95,12 @@ export class PotentialOpportunitiesComponent implements OnInit {
                       if (opportunityData[index]['data']['rows'][i]['relevant_products'].indexOf(key) != -1){
                         this.chartData[key]['v3Flag'] = true;
                         break opportunuty_loop;
-                      }
+                      } 
                     } 
                   }
               }
             }
-            if(this.presentWidgets.indexOf('opportunities_areas') != -1){
+            if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
               this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
             }
           }

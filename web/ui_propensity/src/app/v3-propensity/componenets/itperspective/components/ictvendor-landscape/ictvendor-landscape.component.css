@@ -1,7 +1,7 @@
 .ict_vendor_container{
 	width: 100%;
 	background-color: #fff;
-	padding: 30px!important;
+	padding: 0px 30px!important;
     box-sizing: border-box;
 	margin: 0 auto!important;
 	display: none;	
@@ -25,16 +25,16 @@
 }
 .ict_vendor_graph{
 	text-align: center;
-	height: 420px;
-	background: #3A88D5;
+	height: 270px;
+	/* background: #3A88D5; */
 	border-radius: .28571429rem;
 	margin-bottom: 30px!important;
 }
 .ict_vendor_graph .head{
 	font-size: 18px;
 	line-height: 28px;
-	color: #fff;
-    margin-top: 20px;
+	color: #707070;
+    margin-top: 0px;
 }
 .ict_tab_images{
 	width: 25px;

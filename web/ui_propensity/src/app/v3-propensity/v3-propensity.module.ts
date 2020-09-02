@@ -33,6 +33,7 @@ import { ITChallengesComponent } from './componenets/itperspective/components/it
 import { PotentialOpportunitiesComponent } from './componenets/potential-opportunities/potential-opportunities.component';
 import { StrReplacePipe } from './pipes/str-replace.pipe';
 import { FunnelAnalysisComponent } from './componenets/account-engagement/funnel-analysis/funnel-analysis.component';
+import { ContactsComponent } from './componenets/contacts/contacts.component';
 
 @NgModule({
   imports: [
@@ -52,6 +53,6 @@ import { FunnelAnalysisComponent } from './componenets/account-engagement/funnel
     SuiModule
     
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent]
 })
 export class V3PropensityModule { }

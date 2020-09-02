@@ -87,18 +87,6 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
     }
   }
 
-  ngBeforeViewInit(){
-    console.log("IN VIEW INIT ");
-    // if (!this.common.isEmpty(this.itInitiativesData)) {
-    //   if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'])) {
-    //     this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
-    //   }
-    //   if (this.wordCloudData.length > 0) {
-    //     this.createWordCloud(this.wordCloudData);
-    //   }
-    // }
-  }
-
 
    /* WORD CLOUD */ 
 createWordCloud(words){
@@ -145,8 +133,8 @@ createWordCloud(words){
       Array.from(document.querySelectorAll('div.wordCloudDiv')).forEach(function(a){
         a.remove()
       });
-      var tooltipDiv = d3.select("body").append("div")
-                .attr("class", "wordcloud-tooltip wordCloudDiv");
+      // var tooltipDiv = d3.select("body").append("div")
+      //           .attr("class", "wordcloud-tooltip wordCloudDiv");
 
       d3.select("#competitor-word-cloud").append("svg")
           .attr("width", width)

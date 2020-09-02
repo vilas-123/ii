@@ -124,3 +124,6 @@
 ::ng-deep .propensity_flag .material-icons{
   font-size: 12px;
 }
+.v3_rating{
+  color: #000000;
+}

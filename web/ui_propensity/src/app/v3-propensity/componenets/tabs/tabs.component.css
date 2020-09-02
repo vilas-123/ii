@@ -35,7 +35,7 @@ nav{
 .main_menu{
     display: flex;
     justify-content: space-between;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 }
 .more_vert_menu{
     align-self: center;
@@ -53,7 +53,7 @@ nav{
     min-width: 0!important;
     width: auto;
     padding: 3px!important;
-    margin: 5px 20px!important;
+    margin: 3px 20px!important;
     opacity: 1!important;
 }
 ::ng-deep .mat-tab-label{

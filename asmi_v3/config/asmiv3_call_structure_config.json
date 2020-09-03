@@ -1,10 +1,10 @@
 {
-        "Customer Intent" : [
-	    {
+    "Customer Intent" : [
+	        {
     	        "section_name": "Customer Intent",
     	        "sub_section_name": "Intent Report",
     	        "widget_name" : "Intent Report",
-		"job_id": "intent_report",
+		        "job_id": "intent_report",
     	        "filter_opt": "present_handleUI",
     	        "request_on_server" : "asmi",
     	        "request_type" : "gearman",
@@ -24,7 +24,7 @@
 	
 	"Business Perspective" : [
             {
-	    	"section_name": "Business Perspective",
+	    	    "section_name": "Business Perspective",
             	"sub_section_name": "Business Overview",
             	"widget_name" : "Business Overview",
             	"job_id" : "business_overview",
@@ -32,12 +32,12 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_business_overview",
-		"request_params" : {
-			"account_id" : ""
-		}
-	    },
-	    {
-		"section_name": "Business Perspective",
+		        "request_params" : {
+		        	"account_id" : ""
+		        }
+	        },
+	        {
+		        "section_name": "Business Perspective",
             	"sub_section_name": "Business Strategy",
             	"widget_name" : "Business Strategy",
             	"job_id" : "business_strategy",
@@ -45,12 +45,12 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_business_strategy",
-		"request_params" : {
-		        "account_id" : ""
-		}
-	    },
-	    {
-		"section_name": "Business Perspective",
+		        "request_params" : {
+		                "account_id" : ""
+		        }
+	        },
+	        {
+		        "section_name": "Business Perspective",
             	"sub_section_name": "Business Impacts",
             	"widget_name" : "Business Impacts",
             	"job_id" : "business_impacts",
@@ -58,11 +58,11 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_business_impacts",
-		"request_params" : {
-		        "account_id" : ""
-		}
-	    },
-	    {
+		        "request_params" : {
+		                "account_id" : ""
+		        }
+	        },
+	        {
     	        "section_name": "Business Perspective",
     	        "sub_section_name": "SWOT",
     	        "widget_name" : "SWOT",
@@ -72,8 +72,8 @@
     	        "request_type" : "gearman",
     	        "gearman_worker_name" : "swot_strategy"
     	    },
-	    {
-		"section_name": "Business Perspective",
+	        {
+		        "section_name": "Business Perspective",
             	"sub_section_name": "Industry Trends",
             	"widget_name" : "Industry Trends",
             	"job_id" : "industry_trends",
@@ -81,16 +81,16 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_industry_trends",
-		"request_params" : {
-		        "account_id" : ""
-		}
+		        "request_params" : {
+		                "account_id" : ""
+		        }
 	     
-	    }
+	        }
 	],
 	    
-        "IT Perspective" : [
+    "IT Perspective" : [
             {
-	        "section_name": "IT Perspective",
+	            "section_name": "IT Perspective",
             	"sub_section_name": "ICT Vendor Landscape",
             	"widget_name" : "LOB Wise Budget",
             	"job_id" : "lob_wise_budget",
@@ -98,12 +98,12 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_ict_vendor_landscape",
-		"request_params" : {
-		        "account_id" : ""
-		}
-	    },
- 	    {
-	        "section_name": "IT Perspective",
+		        "request_params" : {
+		                "account_id" : ""
+		        }
+	        },
+ 	        {
+	            "section_name": "IT Perspective",
             	"sub_section_name": "ICT Vendor Landscape",
             	"widget_name" : "LOB Wise Vendors",
             	"job_id" : "lob_wise_vendors",
@@ -111,12 +111,12 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_lob_wise_vendors",
-		"request_params" : {
-		        "account_id" : ""
-		}
-	    },
-	    {
-		"section_name": "IT Perspective",
+		        "request_params" : {
+		                "account_id" : ""
+		        }
+	        },
+	        {
+		        "section_name": "IT Perspective",
             	"sub_section_name": "IT Initiatives",
             	"widget_name" : "IT Initiatives",
             	"job_id" : "it_initiatives",
@@ -124,12 +124,12 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_it_initiatives",
-		"request_params" : {
-		        "account_id" : ""
-		}
-	    },
-	    {
-		"section_name": "IT Perspective",
+		        "request_params" : {
+		                "account_id" : ""
+		        }
+	        },
+	        {
+		        "section_name": "IT Perspective",
             	"sub_section_name": "IT Challenges",
             	"widget_name" : "IT Challenges",
             	"job_id" : "it_challenges",
@@ -137,25 +137,25 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_it_challenges",
-		"request_params" : {
-		        "account_id" : ""
-		}
-	    }
-        ],
+		        "request_params" : {
+		                "account_id" : ""
+		        }
+	        }
+    ],
 	    
-        "Potential Opportunities" : [
+    "Potential Opportunities" : [
             {
-	    	"section_name": "Potential Opportunities",
+	    	    "section_name": "Potential Opportunities",
             	"sub_section_name": "Potential Opportunities",
             	"widget_name" : "Product Affinity Matrix",
             	"job_id" : "product_affinity_matrix",
             	"filter_opt": "not_present",
             	"request_on_server" : "asmi",
             	"request_type" : "gearman",
-		"gearman_worker_name" : "icp_prediction_receiver"
-	    },
-	    {
-		"section_name": "Potential Opportunities",
+		        "gearman_worker_name" : "icp_prediction_receiver"
+	        },
+	        {
+		        "section_name": "Potential Opportunities",
             	"sub_section_name": "Potential Opportunities",
             	"widget_name" : "Opportunities Areas",
             	"job_id" : "opportunities_areas",
@@ -163,10 +163,10 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_opp_areas",
-		"request_params" : {
-		        "account_id" : ""
-		}
-	    }
+		        "request_params" : {
+		                "account_id" : ""
+		        }
+	        }
 	],
 	    
 	"Account Engagement" : [
@@ -189,13 +189,23 @@
     	        "request_on_server" : "asmi",
     	        "request_type" : "gearman",
     	        "gearman_worker_name" : "icp_prediction_receiver"
+    	    },
+            {
+    	        "section_name": "Account Engagement",
+    	        "sub_section_name": "Funnel Analysis",
+    	        "widget_name" : "Relationship Summary",
+    	        "job_id" : "relationship_summary",
+    	        "filter_opt": "present_handlePython",
+    	        "request_on_server" : "asmi",
+    	        "request_type" : "gearman",
+    	        "gearman_worker_name" : "asmi_v3_data_requests"
     	    }
 
 	],
 
-        "account_overview" : [
-	    {
-		"section_name": "",
+    "Account Overview" : [
+	        {
+		        "section_name": "",
             	"sub_section_name": "",
             	"widget_name" : "",
             	"job_id" : "",
@@ -203,15 +213,15 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/",
-		"request_params" : {
-		        "account_id" : ""
-		}
-	    }
+		        "request_params" : {
+		                "account_id" : ""
+		        }
+	        }
 	],
 
 	"Contacts" : [
-	    {
-		"section_name": "Contacts",
+	        {
+		        "section_name": "Contacts",
             	"sub_section_name": "Contacts",
             	"widget_name" : "Contacts",
             	"job_id" : "contacts",
@@ -219,10 +229,10 @@
             	"request_on_server" : "reserach",
             	"request_type" : "rest_api",
             	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_contacts",
-		"request_params" : {
-		        "account_id" : ""
-		}
-	    }
+		        "request_params" : {
+		                "account_id" : ""
+		        }
+	        }
 	]
 
 }

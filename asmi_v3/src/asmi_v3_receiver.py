@@ -23,18 +23,18 @@ class ASMI_v3_RECEIVER():
         job_config = deepcopy(self.call_config[section_name])
 
         redis_status_data = json.loads(self.gm_client.submit_job("redis_reader", json.dumps({
-            "operation" : "getRedisData",
-            "expected_format" : {},
+            "operation": "getRedisData",
+            "expected_format": {},
+            "redis_db": "3",
             "account_id": j_data["account_id"],
-            "redis_key" : j_data["account_id"] + '__asmi_v3_status_data'
-            }), background = False).result)
+            "redis_key": j_data["account_id"] + '__asmi_v3_status_data'
+            }), background=False).result)
 
         sub_sections_name = []
         for job in job_config:
             if job["sub_section_name"] not in sub_sections_name:
                 sub_sections_name.append(job["sub_section_name"])
         sub_section_status = False
-
         if redis_status_data and section_name in redis_status_data:
             redis_section = redis_status_data[section_name]
             if redis_section and set(sub_sections_name) == set(redis_section["sub_sections_name"]):
@@ -148,7 +148,7 @@ if __name__ == '__main__':
     #obj.gm_worker.work()
     obj.main({
         "section_name": "Account Engagement",
-        "sub_section_name": "",
+        "sub_section_name": "Funnel Analysis",
         "widget_name": "",
         #"asmi_v3_call_type": "filter",
         "asmi_v3_call_type": "section_fresh_job",

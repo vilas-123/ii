@@ -28,7 +28,7 @@ class ASMI_v3_SENDER():
                         }
         if method == "Set":
             self.gm_client.submit_job("redis_writer", json.dumps({
-                "operation": "storeRedisData",
+                "operation": "storeDataInRedis",
                 "redis_db": "3",
                 "method": "save",
                 "redis_key": j_data["account_id"] + '__asmi_v3_status_data',

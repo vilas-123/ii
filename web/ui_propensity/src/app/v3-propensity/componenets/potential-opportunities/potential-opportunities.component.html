@@ -25,7 +25,7 @@
       <div class="ui medium text loader">Loading</div>
     </div>
     <div class="carousal_section">
-      <owl-carousel [options]="carausalConfig" [carouselClasses]="['owl-theme', 'sliding']">
+      <owl-carousel [options]="carausalConfig" [carouselClasses]="['owl-theme']" #owlElement>
         <div class="opportunities-main items" *ngFor="let opportunity of opportunitiesAreaData">
           <div class="opportunities-head">
             <img src="assets/images/v3/growth.svg" alt="BorderLess Growth"/>
@@ -34,29 +34,44 @@
           
           <div class="opportunities-table cust-border">
             <div class="opportunities-table-head">
-              <!-- {{opportunity | json}} -->
               <p class="col-head" *ngFor="let headNames of opportunity['data']['columns'] | keyvalue">{{headNames['value']}}</p>
             </div>
-            <div class="opportunities-table-row" *ngFor="let rows of opportunity['data']['rows']">
-            
+            <div class="opportunities-table-row" *ngFor="let rows of opportunity['data']['rows']; let i = index">
               <div class="col-desc" *ngFor="let column of rows | keyvalue">
                 <p *ngIf="column['key'] != 'focus_areas'">{{column['value'] }}</p>
                 <ul class="focus_area" *ngIf="column['key'] == 'focus_areas'">
-                  <li *ngFor="let focus_area of column['value'] | slice: 0:1">{{focus_area}}</li>
+                  <li *ngFor="let focus_area of column['value'] | slice: 0:opportunity.area_focus_length[i]; let last = last">
+                    <p>{{focus_area}}</p>
+                    <p *ngIf="last && column['value'].length > 0" (click)="onReadMore(opportunity,column['value'].length,i)"><a href="javascript: void(0);">{{opportunity.read_text[i]}}</a></p>
+                  </li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
       </owl-carousel>  
-    </div>
-    
+      <div class="customNavigation" #customNavigation>
+        <a class="btn prev" [ngClass]="{'disabled': isPrevArrowDisabled}" (click)="onPreviousSlide()"><mat-icon>navigate_before</mat-icon></a>
+        <a class="btn next" [ngClass]="{'disabled': isNextArrowDisabled}" (click)="onNextSlide()"><mat-icon>navigate_next</mat-icon></a>
+      </div>
+      <sui-modal *ngIf="showValideOpportunity" [isClosable]="false" (dismissed)="show = false" #modal> 
+        <div class="content opportunities_model_content">
+            <p>Is this valid opportunity?</p>
+        </div>
+        <div class="actions opportunities_model_actions">
+            <button class="ui positive basic button" (click)="slideChange(modal, 'no');">No</button>
+            <button class="positive ui button" (click)="slideChange(modal, 'yes')" autofocus>Yes</button>
+        </div>
+      </sui-modal>  
   </div>
   
 </div>
 <ng-template #noDataFound>
   <p *ngIf="!showLoader">Data not found.</p>
 </ng-template>
+
+
+
 
 <!-- <div class="ui stackable grid opportunities">
   <div class="sixteen wide column opportunities_graph">

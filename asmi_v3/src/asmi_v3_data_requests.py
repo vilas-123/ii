@@ -141,10 +141,6 @@ class ASMI_V3_DATA_Requests:
                                     _filter["filter_selected"]
                                     )
                                 )]
-
-                response["v3_data"] = sf_deals_df.to_dict('records')
-                response["v3_data_status"] = bool(response["v3_data"])
-
                 # values_unique = [{
                 #     "filter_name": k,
                 #     "filter_value": list(sf_deals_df[k].unique()),
@@ -154,12 +150,19 @@ class ASMI_V3_DATA_Requests:
                 #         "Opportunity Type",
                 #         "LOB"]
                 #     ]
-                # print(json.dumps(
-                #     {
-                #         "filter": response["filter"],
-                #         "values_unique": values_unique,
-                #         "v3_data_status": response["v3_data_status"]
-                #     }, indent=4))
+
+                sf_deals_df = sf_deals_df[["StageName","Product"]]
+                sf_deals_df.drop_duplicates(keep=False,inplace=True)
+                response["v3_data"] = sf_deals_df.to_dict('records')
+                response["v3_data_status"] = bool(response["v3_data"])
+
+                print(json.dumps(
+                    {
+                        "filter": response["filter"],
+                        # "values_unique": values_unique,
+                        "v3_data_status": response["v3_data_status"],
+                        "v3_data": response["v3_data"]
+                    }, indent=4))
         except Exception:
             print(traceback.format_exc())
         return response

@@ -8,6 +8,7 @@
     border: none;
     margin: 0;
     padding: 0!important;
+    box-shadow: none!important;
 }
 .ui.segment.loading{
     width: 100%;
@@ -16,3 +17,7 @@
 ::ng-deep .mat-tab-header{
     margin-bottom: 40px;
 }
+/* ::ng-deep .business_pespective_tab_group .mat-tab-body-wrapper{
+    min-height: 400px;
+    
+} */

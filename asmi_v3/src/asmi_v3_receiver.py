@@ -18,7 +18,7 @@ class ASMI_v3_RECEIVER():
         widget_name = j_data.get("widget_name", "")
 
         if not section_name:
-            section_name = "customer_intent"
+            section_name = "Customer Intent"
 
         job_config = deepcopy(self.call_config[section_name])
 
@@ -29,7 +29,10 @@ class ASMI_v3_RECEIVER():
             "redis_key" : j_data["account_id"] + '__asmi_v3_status_data'
             }), background = False).result)
 
-        sub_sections_name = list(set([job["sub_section_name"] for job in job_config]))
+        sub_sections_name = []
+        for job in job_config:
+            if job["sub_section_name"] not in sub_sections_name:
+                sub_sections_name.append(job["sub_section_name"])
         sub_section_status = False
 
         if redis_status_data and section_name in redis_status_data:
@@ -40,19 +43,22 @@ class ASMI_v3_RECEIVER():
         if sub_section_status:
             if not sub_section_name:
                 sub_section_name = redis_section["sub_sections_present"][0] if redis_section["sub_sections_present"] else ""
-            job_config = [job for job in job_config if job["sub_section_name"] == sub_section_name]
+            if sub_section_name:
+                job_config = [job for job in job_config if job["sub_section_name"] == sub_section_name]
             if widget_name:
                 job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
 
         asmi_v3_widgets_path = ["__".join([job["section_name"], job["sub_section_name"], job["widget_name"]]) for job in job_config]
 
+        print(json.dumps(sub_sections_name,indent = 4))
         self.gm_client.submit_job('asmi_v3_accumulator', json.dumps({
             "account_id": j_data["account_id"],
             "asmi_v3_unique_id": j_data["asmi_v3_unique_id"],
             "asmi_v3_job": {
                 "section_name": section_name,
                 "sub_section_name": sub_section_name,
-                "widget_name": widget_name
+                "widget_name": widget_name,
+                "asmi_v3_receiver" : True
             },
             "asmi_v3_receiver": True,
             "sub_sections_name": sub_sections_name,

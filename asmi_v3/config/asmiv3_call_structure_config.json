@@ -63,6 +63,16 @@
 		}
 	    },
 	    {
+    	        "section_name": "Business Perspective",
+    	        "sub_section_name": "SWOT",
+    	        "widget_name" : "SWOT",
+    	        "job_id" : "swot",
+    	        "filter_opt": "not_present",
+    	        "request_on_server" : "asmi",
+    	        "request_type" : "gearman",
+    	        "gearman_worker_name" : "swot_strategy"
+    	    },
+	    {
 		"section_name": "Business Perspective",
             	"sub_section_name": "Industry Trends",
             	"widget_name" : "Industry Trends",
@@ -75,17 +85,7 @@
 		        "account_id" : ""
 		}
 	     
-	    },
-     	    {
-    	        "section_name": "Business Perspective",
-    	        "sub_section_name": "SWOT",
-    	        "widget_name" : "SWOT",
-    	        "job_id" : "swot",
-    	        "filter_opt": "not_present",
-    	        "request_on_server" : "asmi",
-    	        "request_type" : "gearman",
-    	        "gearman_worker_name" : "swot_strategy"
-    	    }
+	    }
 	],
 	    
         "IT Perspective" : [
@@ -143,11 +143,11 @@
 	    }
         ],
 	    
-        "potential_opportunities" : [
+        "Potential Opportunities" : [
             {
-	    	"section_name": "potential_opportunities",
-            	"sub_section_name": "potential_opportunities",
-            	"widget_name" : "product_affinity_matrix",
+	    	"section_name": "Potential Opportunities",
+            	"sub_section_name": "Potential Opportunities",
+            	"widget_name" : "Product Affinity Matrix",
             	"job_id" : "product_affinity_matrix",
             	"filter_opt": "not_present",
             	"request_on_server" : "asmi",
@@ -155,9 +155,9 @@
 		"gearman_worker_name" : "icp_prediction_receiver"
 	    },
 	    {
-		"section_name": "potential_opportunities",
-            	"sub_section_name": "potential_opportunities",
-            	"widget_name" : "opportunities_areas",
+		"section_name": "Potential Opportunities",
+            	"sub_section_name": "Potential Opportunities",
+            	"widget_name" : "Opportunities Areas",
             	"job_id" : "opportunities_areas",
             	"filter_opt": "not_present",
             	"request_on_server" : "reserach",
@@ -169,11 +169,11 @@
 	    }
 	],
 	    
-	"account_engagement" : [
+	"Account Engagement" : [
             {
-    	        "section_name": "account_engagement",
-    	        "sub_section_name": "marketing_campaign",
-    	        "widget_name" : "marketing_campaign",
+    	        "section_name": "Account Engagement",
+    	        "sub_section_name": "Marketing Campaign",
+    	        "widget_name" : "Marketing Campaign",
     	        "job_id" : "marketing_campaign",
     	        "filter_opt": "present_handlePython",
     	        "request_on_server" : "asmi",
@@ -181,19 +181,9 @@
     	        "gearman_worker_name" : "marketing_touch"
     	    },
             {
-    	        "section_name": "account_engagement",
-    	        "sub_section_name": "funnel_analysis",
-    	        "widget_name" : "product_fitment",
-    	        "job_id" : "product_fitment",
-    	        "filter_opt": "present_handlePython",
-    	        "request_on_server" : "asmi",
-    	        "request_type" : "gearman",
-    	        "gearman_worker_name" : "icp_prediction_receiver"
-    	    },
-            {
-    	        "section_name": "account_engagement",
-    	        "sub_section_name": "funnel_analysis",
-    	        "widget_name" : "qualified_lead_from_marketing",
+    	        "section_name": "Account Engagement",
+    	        "sub_section_name": "Funnel Analysis",
+    	        "widget_name" : "Qualified Lead From Marketing",
     	        "job_id" : "qualified_lead_from_marketing",
     	        "filter_opt": "present_handlePython",
     	        "request_on_server" : "asmi",

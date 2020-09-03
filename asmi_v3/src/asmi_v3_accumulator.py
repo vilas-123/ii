@@ -43,10 +43,8 @@ class ASMI_v3_ACCUMULATOR():
         print("SOCKET EMIT")
 
     def asmi_v3_accumulator(self, instant):
-        # import pdb; pdb.set_trace()
         accumulated = False
         data_key_in_redis = instant["asmi_v3_unique_id"] + "_asmi_v3_data_accumualtor"
-        # status_key_in_redis = instant["account_id"] + "__asmi_v3_status_data"
         section_name = instant["asmi_v3_job"]["section_name"]
         sub_section_name = instant["asmi_v3_job"].get("sub_section_name", "")
         widget_name = instant["asmi_v3_job"].get("widget_name", "")
@@ -83,7 +81,7 @@ class ASMI_v3_ACCUMULATOR():
     def accumulator_interface(self, _, j_d):
         j_data = json.loads(j_d.data)
         redis_data = []
-        # print(json.dumps(j_data["asmi_v3_job"],indent =4))
+        print(json.dumps(j_data["asmi_v3_job"],indent =4))
         accumulated, redis_data = self.asmi_v3_accumulator(j_data)
         if accumulated:
             self.asmi_v3_sender(j_data, redis_data)

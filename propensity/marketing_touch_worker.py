@@ -72,14 +72,14 @@ class MarketingTouch():
             else:
                 marketing_touch_data = self.get_marketing_touch(company_dict)
             json_data["asmi_v3_data"] = {
-                    "v3_data": marketing_touch_data["campaign_data"],
-                    "v3_data_status": bool(marketing_touch_data["campaign_data"]),
+                    "v3_data": marketing_touch_data.get("campaign_data",{}),
+                    "v3_data_status": bool(marketing_touch_data.get("campaign_data",{})),
                     "filter": [{
                             "filter_name": k,
                             "filter_value": v,
                             "filter_multiselect": True,
                             "filter_selected" : marketing_touch_data.get("selected_filters",{}).get(k,[])
-                        } for k, v in marketing_touch_data["filters"].items()]
+                        } for k, v in marketing_touch_data.get("filters",{}).items()]
                     }
             self.gm_client.submit_job("asmi_v3_accumulator", json.dumps(json_data), background=True)
             print "data sent to asmi v3 accumulator"

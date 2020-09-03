@@ -1,5 +1,6 @@
-<div class="ui segment stackable grid v3contactsList" [ngClass]="{'loading': showLoader }"> <!--*ngIf="!showLoader"-->
-  <div class="sixteen wide column">
+<div class="ui active centered inline loader" *ngIf="showLoader"></div>
+<div class="ui segment stackable grid v3contactsList" [ngClass]="{'loading': showLoader }" *ngIf="!common.isEmpty(contactListData); else noDataFound" > <!--*ngIf="!showLoader"-->
+  <div class="sixteen wide column" >
       <div class="contactSubtxt"> 
         <span><svg width="13" height="20" viewBox="0 0 13 20" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M0 0H13V20L6.5 15.2842L0 20V0Z" fill="#272727"/>
@@ -84,8 +85,10 @@
             </ng-template>
           </li>
         </ul>
-        <p *ngIf="common.isEmpty(contactListData)">Data not found</p>
       </div>
+    </div>
   </div>
-</div>
+  <ng-template #noDataFound>
+    <p *ngIf="common.isEmpty(contactListData) && !showLoader" style="text-align: center; margin-top: 10%; font-weight: 600;">Data not found</p>
+  </ng-template>
 

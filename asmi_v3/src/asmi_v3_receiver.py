@@ -150,8 +150,8 @@ if __name__ == '__main__':
         "section_name": "Account Engagement",
         "sub_section_name": "Funnel Analysis",
         "widget_name": "",
-        #"asmi_v3_call_type": "filter",
-        "asmi_v3_call_type": "section_fresh_job",
+        "asmi_v3_call_type": "filter",
+        #"asmi_v3_call_type": "section_fresh_job",
         #"sub_section_filter": [
         #    {
         #        "filter_name": "LOB",
@@ -161,9 +161,20 @@ if __name__ == '__main__':
         #"widget_filter": [
         #    {
         #        "filter_name": "Status",
-        #        "filter_selected":['Attended', 'Invited', 'Registered']
+        #        "filter_selected": ['Attended', 'Invited', 'Registered']
         #    }
         #],
+        "widget_filter": [
+            {
+                "filter_name": "LOB",
+                "filter_selected": ['IPVPN', 'Voice_']
+            },
+            {
+                "filter_name": "Opportunity Type",
+                "filter_selected": ['Termination','New Order_', 'Positive MAC_']
+            }
+
+        ],
         'socket_id': 'vishwvir_singh',
         #"account_id": "0012000000BSom3AAD",
         "account_id": "0012000000E1z2PAAR",

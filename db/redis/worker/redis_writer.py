@@ -11,12 +11,11 @@ class RedisWriter(object):
         self.redis_3_obj = redis.StrictRedis(host='localhost', port=6379, db=3)
         self.ttl = 86400
         self.mapper = {
-            "storeTabData":self.storeTabData,
-            "storeASMIv3StatusData":self.storeASMIv3StatusData,
-            "storeASMIv3AccumulatorData": self.storeASMIv3AccumulatorData,
-            "deleteTabData":self.deleteTabData,
-            "storeAlexaData":self.storeAlexaData,
-            "deleteCode":self.deleteCode
+            "storeTabData": self.storeTabData,
+            "storeDataInRedis": self.storeDataInRedis,
+            "deleteTabData": self.deleteTabData,
+            "storeAlexaData": self.storeAlexaData,
+            "deleteCode": self.deleteCode
         }
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("redis_writer", self.interface)
@@ -52,31 +51,32 @@ class RedisWriter(object):
             self.log_traceback(e)
         return status
 
-    def storeASMIv3StatusData(self, parameter_dict):
-        print  ("\nSAVING DATA IN REDIS FOR :")
+    def storeDataInRedis(self, parameter_dict):
+        """
+        redis_key
+        redis_db
+        method
+        redis_data
+        """
+        print(
+            "SAVING DATA IN REDIS FOR :",
+            parameter_dict["redis_key"])
         status = False
         try:
-            redis_key = str(parameter_dict["redis_key"])
+            redis_key = parameter_dict["redis_key"]
+            if parameter_dict["redis_db"] == "1":
+                redis_obj = self.redis_1_obj
+            if parameter_dict["redis_db"] == "3":
+                redis_obj = self.redis_3_obj
+            if parameter_dict["redis_db"] == "5":
+                redis_obj = self.redis_5_obj
             if parameter_dict["method"] == "delete":
-                self.redis_3_obj.delete(redis_key)
+                redis_obj.delete(redis_key)
             else:
-                self.redis_3_obj.setex(redis_key, self.ttl, json.dumps(parameter_dict["redis_data"]))
-            status = True
-        except Exception as e:
-            status = False
-            self.log_traceback(e)
-        return status
-
-
-    def storeASMIv3AccumulatorData(self, parameter_dict):
-        print  ("\nSAVING ASMI v3 DATA IN REDIS")
-        status = False
-        try:
-            redis_key = str(parameter_dict["redis_key"])
-            if parameter_dict["method"] == "delete":
-                self.redis_1_obj.delete(redis_key)
-            else:
-                self.redis_1_obj.setex(redis_key, self.ttl, json.dumps(parameter_dict["redis_data"]))
+                redis_obj.setex(
+                        redis_key,
+                        self.ttl,
+                        json.dumps(parameter_dict["redis_data"]))
             status = True
         except Exception as e:
             status = False
@@ -94,17 +94,6 @@ class RedisWriter(object):
             status = False
             self.log_traceback(e)
         return status
-
-    def interface(self,_,gd):
-        print ("RECEIVED")
-        status = False
-        try:
-            instant = json.loads(gd.data)
-            status = self.mapper[instant["operation"]](instant)
-        except Exception as e:
-            self.log_traceback(e)
-        print ("DONE WITH " + str(instant["operation"]) + " JOB.")
-        return json.dumps(status)
 
     def storeAlexaData(self, parameter_dict):
         print  ("\nSAVING DATA IN REDIS FOR :",parameter_dict["module_name"],"\n")
@@ -130,5 +119,18 @@ class RedisWriter(object):
             status = False
             self.log_traceback(e)
         return status
+
+    def interface(self,_,gd):
+        print ("RECEIVED")
+        status = False
+        try:
+            instant = json.loads(gd.data)
+            status = self.mapper[instant["operation"]](instant)
+        except Exception as e:
+            self.log_traceback(e)
+        print ("DONE WITH " + str(instant["operation"]) + " JOB.")
+        return json.dumps(status)
+
+
 if __name__ == '__main__':
     RedisWriter().gm_worker.work()

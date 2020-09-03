@@ -23,7 +23,8 @@ class ASMI_v3_RECEIVER():
         job_config = deepcopy(self.call_config[section_name])
 
         redis_status_data = json.loads(self.gm_client.submit_job("redis_reader", json.dumps({
-            "operation" : "getASMI_v3_status",
+            "operation" : "getRedisData",
+            "expected_format" : {},
             "account_id": j_data["account_id"],
             "redis_key" : j_data["account_id"] + '__asmi_v3_status_data'
             }), background = False).result)
@@ -115,7 +116,6 @@ class ASMI_v3_RECEIVER():
         j_data['asmi_v3_unique_id'] = "#@#".join([str(v) for v in [j_data["socket_id"], self.counter, j_data["account_id"], j_data["timestamp"]]])
 
     def main(self, j_data):
-        # import pdb; pdb.set_trace()
         print(json.dumps(j_data,indent = 4))
         self.counter += 1
         self.receptionist(j_data)
@@ -139,9 +139,9 @@ class ASMI_v3_RECEIVER():
 
 if __name__ == '__main__':
     obj = ASMI_v3_RECEIVER()
-    obj.gm_worker.work()
+    #obj.gm_worker.work()
     obj.main({
-        "section_name": "customer_intent",
+        "section_name": "Account Engagement",
         "sub_section_name": "",
         "widget_name": "",
         #"asmi_v3_call_type": "filter",
@@ -160,6 +160,6 @@ if __name__ == '__main__':
         #],
         'socket_id': 'vishwvir_singh',
         #"account_id": "0012000000BSom3AAD",
-        #"account_id": "0012000000E1z2PAAR",
-        "account_id": "0010O000026hyrOQAQ",
+        "account_id": "0012000000E1z2PAAR",
+        #"account_id": "0010O000026hyrOQAQ",
         })

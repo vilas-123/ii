@@ -13,7 +13,7 @@ class RedisReader(object):
         self.gm_worker.register_task("redis_reader", self.interface)
         self.mapper = {
             "getTabData":self.getTabData,
-            "getRedis1KeyData":self.getRedis1KeyData,
+            "getRedisData":self.getRedisData,
             'getASMI_v3_status' :self.getASMI_v3_status
         }
         print ("Loaded")
@@ -42,15 +42,31 @@ class RedisReader(object):
         print ("DONE WITH THE JOB")
         return redis_data
 
-    def getRedis1KeyData(self,parameter_dict):
+    def getRedisData(self,parameter_dict):
+        """
+            operation": "getRedisData
+            "expected_format": []
+            "redis_db": "redis db number"
+            "redis_key": ""
+            "avoid_json_dumps": True 
+        """
         print('JOB RECEIVED')
-        redis_data = []
+        redis_data = parameter_dict.get("expected_format", [])
         redis_key = parameter_dict["redis_key"]
         try:
-            if self.redis_1_obj.exists(redis_key):
-                redis_data = json.loads(self.redis_1_obj.get(redis_key).decode('utf-8'))
+            if parameter_dict["redis_db"] == "1":
+                redis_obj = self.redis_1_obj
+
+            elif parameter_dict["redis_db"] == "3":
+                redis_obj = self.redis_3_obj
+
+            elif parameter_dict["redis_db"] == "5":
+                redis_obj = self.redis_5_obj
+
+            if redis_obj.exists(redis_key):
+                redis_data = json.loads(redis_obj.get(redis_key).decode('utf-8'))
         except Exception as e:
-            print ("Error :" ,e)
+            print ("Error :",e)
         print ("DONE WITH THE JOB")
         return redis_data
 

@@ -15,7 +15,9 @@ class ASMI_v3_SENDER():
         redis_data = {}
         if method == "Get":
             redis_data = json.loads(self.gm_client.submit_job("redis_reader", json.dumps({
-                "operation": 'getASMI_v3_status',
+                "operation": 'getRedisData',
+                "expected_format": {},
+                "redis_db" : "3",
                 "redis_key": j_data["account_id"] + '__asmi_v3_status_data'
                 }), background=False).result)
             if j_data["asmi_v3_job"]["section_name"] not in redis_data:
@@ -26,7 +28,8 @@ class ASMI_v3_SENDER():
                         }
         if method == "Set":
             self.gm_client.submit_job("redis_writer", json.dumps({
-                "operation": "storeASMIv3StatusData",
+                "operation": "storeRedisData",
+                "redis_db": "3",
                 "method": "save",
                 "redis_key": j_data["account_id"] + '__asmi_v3_status_data',
                 "redis_data": set_redis_data

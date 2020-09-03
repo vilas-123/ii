@@ -23,7 +23,9 @@ class ASMI_v3_ACCUMULATOR():
             "asmi_v3_common_filter": [],
         }
         redis_data_ = json.loads(self.gm_client.submit_job("redis_reader", json.dumps({
-            "operation": 'getRedis1KeyData',
+            "operation": 'getRedisData',
+            "expected_format": {},
+            "redis_db": "1",
             "redis_key": key_in_redis,
             }), background=False).result)
         if redis_data_:
@@ -43,7 +45,6 @@ class ASMI_v3_ACCUMULATOR():
         print("SOCKET EMIT")
 
     def asmi_v3_accumulator(self, instant):
-        # import pdb; pdb.set_trace()
         accumulated = False
         data_key_in_redis = instant["asmi_v3_unique_id"] + "_asmi_v3_data_accumualtor"
         # status_key_in_redis = instant["account_id"] + "__asmi_v3_status_data"
@@ -67,13 +68,15 @@ class ASMI_v3_ACCUMULATOR():
         if set(redis_data["asmi_v3_widgets_path_received"]) == set(redis_data["asmi_v3_widgets_path"]) and redis_data["asmi_v3_receiver"]:
             accumulated = True
             self.gm_client.submit_job("redis_writer", json.dumps({
-                "operation": 'storeASMIv3AccumulatorData',
+                "operation": 'storeDataInRedis',
+                "redis_db": "1",
                 "redis_key": data_key_in_redis,
                 "method": "delete"
                 }), background=False)
         else:
             self.gm_client.submit_job("redis_writer", json.dumps({
-                "operation": 'storeASMIv3AccumulatorData',
+                "operation": 'storeDataInRedis',
+                "redis_db": "1",
                 "redis_key": data_key_in_redis,
                 "method": "save",
                 "redis_data": redis_data

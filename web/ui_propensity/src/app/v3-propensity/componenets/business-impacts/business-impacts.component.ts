@@ -77,8 +77,11 @@ export class BusinessImpactsComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges){
     //console.log('opSubscription Business Impact Data ===================>', this.businessImpactData); 
-    if (changes['businessImpactData']['currentValue'] !== undefined){
+    const currentValue = changes['businessImpactData']['currentValue'];
+    const previousValue = changes['businessImpactData']['previousValue'];
+    if (currentValue !== undefined && previousValue == undefined){ 
       this.impactsDataNotFound = false;
+      console.log("inside impacts ",changes);
       if (!this.common.isEmpty(this.businessImpactData)) {
         if(!this.common.isEmpty(this.businessImpactData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {
           this.intialsubSectionWidgetData = this.businessImpactData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];

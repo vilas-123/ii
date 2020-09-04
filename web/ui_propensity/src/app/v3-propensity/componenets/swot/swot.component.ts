@@ -17,7 +17,10 @@ export class SwotComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
-    if (changes['businessSwotData']['currentValue'] !== undefined){
+    const currentValue = changes['businessSwotData']['currentValue'];
+    const previousValue = changes['businessSwotData']['previousValue'];
+    if ( currentValue !== undefined && previousValue == undefined){
+      console.log("inside swot ",changes);
       this.swotDataNotFound = false;
       if (!this.common.isEmpty(this.businessSwotData)) {
         if(!this.common.isEmpty(this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {

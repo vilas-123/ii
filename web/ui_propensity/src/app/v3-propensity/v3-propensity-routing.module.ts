@@ -8,6 +8,7 @@ import { BusinessPerspectiveComponent } from './componenets/business-perspective
 import { ITPerspectiveComponent } from './componenets/itperspective/itperspective.component';
 import { PotentialOpportunitiesComponent } from './componenets/potential-opportunities/potential-opportunities.component';
 import { ContactsComponent } from './componenets/contacts/contacts.component';
+import { AccountOverviewComponent } from './componenets/account-overview/account-overview.component';
 
 const routes: Routes = [{
   path: 'v3-propensity',component: TabsComponent,
@@ -19,6 +20,7 @@ const routes: Routes = [{
     { path: 'it-perspective/:accountId', component: ITPerspectiveComponent},
     { path: 'potential-opportunities/:accountId', component: PotentialOpportunitiesComponent},
     { path: 'contacts/:accountId', component: ContactsComponent},
+    { path: 'account-overview/:accountId', component: AccountOverviewComponent},
   ]
 }];
 

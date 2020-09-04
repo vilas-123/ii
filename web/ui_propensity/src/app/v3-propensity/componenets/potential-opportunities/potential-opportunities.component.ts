@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { V3PropensityService } from '../../services/v3-propensity.service';
+import { ModalService } from '../../../shared/services/modal-service/modal.service';
+import { OwlCarousel } from 'ngx-owl-carousel';
 
 @Component({
   selector: 'app-potential-opportunities',
@@ -29,17 +31,33 @@ export class PotentialOpportunitiesComponent implements OnInit {
   //matrixOf: any = { y: 3, x: 3 };
   all_product_names = [];
   chartData: any = {};
+  isNextArrowDisabled: boolean = false;
+  isPrevArrowDisabled: boolean = false;
   
-  carausalConfig={items: 1, dots: true, nav: true};
+  carausalConfig={
+    items: 1, 
+    dots: false, 
+    nav: false,
+    navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
+    navClass: ['owl-prev', 'owl-next']
+  };
   showLoader: boolean = true;
   dataNotFound: boolean = false;
+  showValideOpportunity: boolean = false;
   colorCodes:any = ['#009DFF', '#35A847', '#D8DC03'];
+  tempPopupCond: boolean = true;
+  isPrev: boolean = false;
+  isNext: boolean = false;
+  currentSlide: number = 0;
+  totalSlide: number;
+  @ViewChild('owlElement') owlElement: OwlCarousel;
 
   constructor( 
     private common: CommonServiceService, 
     private route: ActivatedRoute,  
     private router: Router,
-    private v3propensityService : V3PropensityService ) { }
+    private v3propensityService : V3PropensityService,
+    private modalService: ModalService) { }
   
   productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'}];
   catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present'];
@@ -107,6 +125,18 @@ export class PotentialOpportunitiesComponent implements OnInit {
             }
             if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
               this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+              this.totalSlide = this.opportunitiesAreaData.length;
+              console.log("opportunitiesAreaData....... ",this.opportunitiesAreaData);
+              this.opportunitiesAreaData.map(categoryData=>{
+                let length = categoryData['data']['rows'].length;
+                categoryData['area_focus_length'] = [];
+                categoryData['read_text'] = [];
+                for (let i = 0; i< length; i++){
+                  categoryData['area_focus_length'].push(1);
+                  categoryData['read_text'].push("Read More");
+                }
+              })
+              
             }
           }
         }else{
@@ -116,5 +146,77 @@ export class PotentialOpportunitiesComponent implements OnInit {
          
       });
   }
+  onPreviousSlide(){
+    if (this.currentSlide > 0){
+      this.isNextArrowDisabled = false;
+      if (this.tempPopupCond){  
+        this.showValideOpportunity = true;
+        this.isPrev = true;
+        this.isNext = false;
+      }
+      else if (this.owlElement){
+        this.currentSlide--;
+        if (this.currentSlide == 0){
+          this.isPrevArrowDisabled = true;
+        }
+        this.owlElement.previous([200]);
+      }
+    }
+  }
+  onNextSlide(event){
+    console.log("opportunitiesAreaData ",this.totalSlide);
+    console.log("current slide.... ",this.currentSlide);
 
+    if (this.currentSlide < (this.totalSlide - 1)){
+      this.isPrevArrowDisabled = false;
+      if (this.tempPopupCond){
+        this.showValideOpportunity = true;
+        this.isPrev = false;
+        this.isNext = true;
+      }
+      else if (this.owlElement){
+        this.currentSlide++
+        if (this.currentSlide == (this.totalSlide - 1)){
+          this.isNextArrowDisabled = true;
+        }
+        this.owlElement.next([200]);
+      }
+    }
+  }
+  slideChange(modal, type){
+    
+    // modal.deny();
+    this.showValideOpportunity = false;
+    let category = this.opportunitiesAreaData[this.currentSlide].category;
+    const dataToSend = {
+      'category': category,
+      'accountId': this.accountId,
+      'answer': type
+    }
+    console.log("type ",dataToSend);
+    if (this.isNext){
+      this.currentSlide++;
+      this.owlElement.next([200]);
+      if (this.currentSlide == (this.totalSlide - 1)){
+        this.isNextArrowDisabled = true;
+      }
+    }
+    if (this.isPrev){
+      this.currentSlide--;
+      this.owlElement.previous([200]);      
+      if (this.currentSlide == 0){
+        this.isPrevArrowDisabled = true;
+      }
+    }
+      
+  }
+  onReadMore(opprotunity, length, index){
+    if (opprotunity.read_text[index] == "Read More"){
+      opprotunity.area_focus_length[index] = length;
+      opprotunity.read_text[index] = "Read Less";
+    }else{
+      opprotunity.area_focus_length[index] = 1;
+      opprotunity.read_text[index] = "Read More";
+    }
+  }
 }

@@ -35,7 +35,9 @@ export class IndustryTrendsComponent implements OnInit {
   ngOnInit() { }
 
   ngOnChanges(changes: SimpleChanges){
-    if (changes['industryTrendsData']['currentValue'] !== undefined){
+    const currentValue = changes['industryTrendsData']['currentValue'];
+    const previousValue = changes['industryTrendsData']['previousValue'];
+    if ( currentValue !== undefined && previousValue == undefined){
       this.trendsDataNotFound = false;
       if (!this.common.isEmpty(this.industryTrendsData)) {
         console.log('opSubscription industry Trends Data ===================>', this.industryTrendsData); 

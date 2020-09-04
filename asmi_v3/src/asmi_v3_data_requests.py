@@ -151,16 +151,27 @@ class ASMI_V3_DATA_Requests:
                 #         "LOB"]
                 #     ]
 
-                sf_deals_df = sf_deals_df[["StageName","Product"]]
-                sf_deals_df.drop_duplicates(keep=False,inplace=True)
-                response["v3_data"] = sf_deals_df.to_dict('records')
-                response["v3_data_status"] = bool(response["v3_data"])
+                v3_data = sf_deals_df.groupby(
+                        'StageName')['Product'].apply(
+                                lambda group_series: list(set(
+                                    group_series.tolist()))).to_dict()
+                order = list(v3_data.keys())
+                response["v3_data_status"] = bool(v3_data)
+                response["v3_data"] = {
+                    "data": v3_data,
+                    "order": order
+                }
+
+                # _sf_deals_df = sf_deals_df[["StageName", "Product"]]
+                # _sf_deals_df.drop_duplicates(keep=False, inplace=True)
+                # _v3_data = _sf_deals_df.to_dict('records')
 
                 print(json.dumps(
                     {
                         "filter": response["filter"],
                         # "values_unique": values_unique,
                         "v3_data_status": response["v3_data_status"],
+                        # "_v3_data": _v3_data,
                         "v3_data": response["v3_data"]
                     }, indent=4))
         except Exception:

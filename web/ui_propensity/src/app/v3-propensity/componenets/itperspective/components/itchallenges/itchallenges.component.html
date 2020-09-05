@@ -1,7 +1,6 @@
-<div class="ui stackable grid it_challenges_container">
+<div class="ui stackable grid it_challenges_container" *ngIf="showITChallengeData; else datanotfound">
   <div class="sixteen wide column">
-    
-    <div class="challenges_section" *ngIf="showITChallengeData; else datanotfound">
+    <div class="challenges_section">
       <ng-container *ngFor="let widget of subSectionWidgetData;let i= index;">
         <div class="white-boxes" [ngClass]="{'active' : widget.showhidestatus}" (click)="selectedITChallengeWidget(widget.sub_mod_name, widget);">
           <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}">
@@ -9,15 +8,9 @@
         </div>
       </ng-container>
     </div>
-    <ng-template #datanotfound>
-      <p class="notfound">Data not found.</p>
-    </ng-template>
   </div>
-
-
   <!-- End sixteen wide -->
-  
-  <div class="sixteen wide column" *ngIf="showITChallengeData" >    
+  <div class="sixteen wide column">    
     <div class="key-insight-sec" *ngIf="keyInsightShow">
       <p class="head">Key Insight </p>
       <ul>
@@ -45,102 +38,6 @@
     </div>
   </div>
 </div>
-
-
-<!-- <div class="ui stackable grid it_challenges_container">
-  <div class="sixteen wide column">
-    <div class="challenges_section">
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Legacy Systeam</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Bandwidth Issues</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Slas/ Tat</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>System Works In Silos</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Poor Service Delivery</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Multi – Vendor / Vendor Consolidation</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Application Challenges</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>New Technology Adoption</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Budget Constraint</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Regulatory / Governance Issues</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Vendor Capability Issues</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Data Management</p>
-      </div>
-      <div class="white-boxes active">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Security</p>
-      </div>
-      <div class="white-boxes">
-        <img src="assets/images/v3/Legacy-Systeam 1.svg" alt="Legacy System">
-        <p>Others</p>
-      </div>
-      
-    </div>
-  </div>
-
-  <div class="sixteen wide column">
-    <div class="key-insight-sec">
-      <p class="head">Key Insight</p>
-      <ul>
-        <li>is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
-        <li>It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, </li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
-        <li>The standard chunk of Lorem Ipsum used since the 1500s is reproduced below for those interested. Sections 1.10.32 and 1.10.33 from "de Finibu Bonorum et Malorum"</li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
-        <li>"de Finibus Bonorum et Malorum" by Cicero are also reproduced in their exact original form,</li>
-      </ul>
-    </div>
-    <div class="challenges_sec">
-      <div class="ui stackable grid">
-        <div class="three wide column challenges_img">
-          <img src="assets/images/v3/security.svg" alt="Security"/>
-        </div>
-        <div class="thirteen wide column challenges_desc">
-          <p class="head">Security</p>
-          <ul>
-            <li>is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
-            <li>is simply dummy text of the printing and typesetting industry.</li>
-            <li>is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
-            <li>Website Risks: Vulnerable software versions; Insecure SSL/TLS versions available; HTTP Strict Transport Security (HSTS) not enforced; Server information header exposed</li>
-            <li>Email Security: DMARC policy not found; SPF policy uses ~all</li>
-            <li>Network Security: DNSSEC not enabled</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</div> -->
+<ng-template #datanotfound>
+  <p class="notfound">Data not found.</p>
+</ng-template>

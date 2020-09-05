@@ -1,41 +1,35 @@
 <div class="ui stackable grid acc_engagement">
-  <!-- <div class="two column row">
-    <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
-    *ngFor="let filters of filterList; let i = index;" >
-        <ng-select [items]="filtersObj[filters]"                 
-                   [multiple]=true
-                   [hideSelected]=true
-                   placeholder="{{ filters }}"                  
-                   [(ngModel)]="filters[i]">
-          <ng-template ng-option-tmp let-item="item">
-            <div title="{{item}}">{{item}}</div>
-          </ng-template>
-        </ng-select>        
-      </div>
-  </div> -->
   <div class="sixteen wide column ui grid">
-    <div class="twelve wide column ui one column">
+    <div class="twelve wide column ui one column" *ngIf="showRegionalSummary">
       <div class="cust-border product_table_sec">
       <div class="sixteen wide column filter_sec">
         <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
         *ngFor="let filters of filterList; let i = index;" >
-            <ng-select [items]="filtersObj[filters]"                 
+            <ng-select [items]="filters.filter_value"                 
                        [multiple]=true
                        [hideSelected]=true
-                       placeholder="{{ filters }}"                  
-                       [(ngModel)]="filters[i]">
+                       placeholder="{{ filters.filter_name }}"                  
+                       [(ngModel)]="filters.filter_selected"
+                       (change)="onFilterApply($event,filters.filter_name)"
+                      >
               <ng-template ng-option-tmp let-item="item">
                 <div title="{{item}}">{{item}}</div>
               </ng-template>
             </ng-select>        
           </div>
+          <div class="filterIcon pointer" *ngIf="isResetFilter" (click)="resetvAllV3Filter()"
+       suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+        alt=""></div>
       </div>
       <div class="sixteen wide column">
-      <div class="funnel_analysis__table">
+        <div class="funnel_analysis__table">
       <div class="funnel_analysis__wrap cust-border">
-        <p>Product</p>
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="tableLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
+        <p class="verticle_text">Product</p>
         <div class="table_view">
-          <table>
+          <!-- <table>
             <thead>
               <tr>
                 <th>Identified Opportunity</th>
@@ -75,7 +69,13 @@
                 <td>Product Name</td>
               </tr>	
             </tbody>
-          </table>
+          </table> -->
+          <div class="table-col" *ngFor="let data of relationShipData | keyvalue">
+            <p class="col-head">{{data['key']}}</p>
+            <div class="col-row">
+              <p *ngFor="let col of data['value']">{{col}}</p>
+            </div>
+          </div>
         </div>
       </div>
       </div>
@@ -116,7 +116,15 @@
     <div class="six wide column">
       <div class="chart-section__regional-penetration cust-border">
         <p class="head">Regional Penetration</p>
-        <div>Graph comes here</div>
+        <div style="width: 370px; height: 330px; margin: 0px auto;">
+          <canvas baseChart
+            [data]="doughnutChartData1"
+            [labels]="doughnutChartLabels1"
+            [chartType]="doughnutChartType"
+            [options]="doughnutChartOptions"
+            [legend]="doughnutChartLegend"
+          ></canvas>
+        </div>
       </div>
     </div>
     <div class="ten wide column">

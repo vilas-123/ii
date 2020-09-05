@@ -118,6 +118,7 @@ export class BusinessPerspectiveComponent implements OnInit {
           if (this.common.isEmpty(this.businessPerspectiveTrendsData)){
             this.tabLoader = true;
             this.getBusinessPespectiveData(msg=>{
+              console.log("inside business perspective");
               this.tabLoader = false;
               this.businessPerspectiveTrendsData = msg;
             });

@@ -32,7 +32,7 @@ import { ITInitiativesComponent } from './componenets/itperspective/components/i
 import { ITChallengesComponent } from './componenets/itperspective/components/itchallenges/itchallenges.component';
 import { PotentialOpportunitiesComponent } from './componenets/potential-opportunities/potential-opportunities.component';
 import { StrReplacePipe } from './pipes/str-replace.pipe';
-import { FunnelAnalysisComponent } from './componenets/account-engagement/funnel-analysis/funnel-analysis.component';
+import { FunnelAnalysisComponent } from './componenets/account-engagement/components/funnel-analysis/funnel-analysis.component';
 import { ContactsComponent } from './componenets/contacts/contacts.component';
 import { AccountOverviewComponent } from './componenets/account-overview/account-overview.component';
 

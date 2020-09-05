@@ -120,6 +120,7 @@ export class ITPerspectiveComponent implements OnInit {
     this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         // console.log("msg........ ",msg);
+        console.log("inside it perspective.......");
         this.showLoader = false;
         if(!this.common.isEmpty(msg.section_data.sub_section_data)){
           this.subSectionList = msg.section_data.sub_sections_present;

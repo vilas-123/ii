@@ -1,5 +1,5 @@
 <div class="ui stackable grid acc_engagement">
-  <div class="two column row">
+  <!-- <div class="two column row">
     <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
     *ngFor="let filters of filterList; let i = index;" >
         <ng-select [items]="filtersObj[filters]"                 
@@ -12,9 +12,25 @@
           </ng-template>
         </ng-select>        
       </div>
-  </div>
-  <div class="two column row">
-    <div class="twelve wide column">
+  </div> -->
+  <div class="sixteen wide column ui grid">
+    <div class="twelve wide column ui one column">
+      <div class="cust-border product_table_sec">
+      <div class="sixteen wide column filter_sec">
+        <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+        *ngFor="let filters of filterList; let i = index;" >
+            <ng-select [items]="filtersObj[filters]"                 
+                       [multiple]=true
+                       [hideSelected]=true
+                       placeholder="{{ filters }}"                  
+                       [(ngModel)]="filters[i]">
+              <ng-template ng-option-tmp let-item="item">
+                <div title="{{item}}">{{item}}</div>
+              </ng-template>
+            </ng-select>        
+          </div>
+      </div>
+      <div class="sixteen wide column">
       <div class="funnel_analysis__table">
       <div class="funnel_analysis__wrap cust-border">
         <p>Product</p>
@@ -62,7 +78,9 @@
           </table>
         </div>
       </div>
-    </div>
+      </div>
+      </div>
+      </div>
     </div>
     <div class="four wide column sidepanel">
       <div class="sixteen wide column">
@@ -93,8 +111,8 @@
         </div>
       </div>
     </div>
-  </div>
-  <div class="two column row chart-section">
+  
+  <!-- <div class="chart-section"> -->
     <div class="six wide column">
       <div class="chart-section__regional-penetration cust-border">
         <p class="head">Regional Penetration</p>
@@ -107,5 +125,6 @@
         <div>Graph comes here</div>
       </div>
     </div>
-  </div>
+  <!-- </div> -->
+</div>
 </div>

@@ -130,7 +130,9 @@ export class V3MarketingCampaignComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
-    if (changes['marketingData']['currentValue'] !== undefined){
+    const currentValue = changes['marketingData']['currentValue'];
+    const previousValue = changes['marketingData']['previousValue'];
+    if ( currentValue !== undefined && previousValue == undefined){
       this.filterIcon = false;
       if (!this.common.isEmpty(this.marketingData)) {
         this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];

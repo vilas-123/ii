@@ -18,7 +18,7 @@
 .acc_engagement{
 	width: 100%;
 	background-color: #fff;
-	padding: 30px!important;
+	padding: 0 30px!important;
     box-sizing: border-box;
     margin: 0 auto!important;
 }
@@ -67,6 +67,15 @@
 .funnel_analysis__wrap .table_view{
 	flex: 1;
 }
+.filter_sec{
+	margin-bottom: 20px;
+}
+.product_table_sec{
+	display: flex;
+    flex-direction: column;
+    padding: 20px;
+    width: 98%;
+}
 .main-heading{
 	background-color: #EEEEEE;
 	color: #000000;
@@ -92,6 +101,9 @@
 .cust-border ul li{
 	line-height: 16px;
 	padding: 3px;
+}
+.sidepanel{
+	padding-left: 0px;
 }
 .sidepanel .sixteen:first-child{
 	margin-bottom: 10px;	

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, SimpleChange, Input } from '@angular/core';
 
 @Component({
   selector: 'app-funnel-analysis',
@@ -12,6 +12,7 @@ export class FunnelAnalysisComponent implements OnInit {
   // filtersObj: any = {};
   selectedFilters = {};
   filterValueList: any = [];
+  @Input() funnelAnalysisData;
 
   filtersObj =  {
       "Status": [
@@ -54,7 +55,13 @@ export class FunnelAnalysisComponent implements OnInit {
  
   constructor() { }
 
+  ngOnChanges(changes: SimpleChange){
+    const currentValue = changes['funnelAnalysisData']['currentValue'];
+    const previousValue = changes['funnelAnalysisData']['previousValue'];
+    if ( currentValue !== undefined && previousValue == undefined){
+      console.log("inside funnel analysis component ",this.funnelAnalysisData);
+    }
+  }
   ngOnInit() {
   }
-
 }

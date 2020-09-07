@@ -23,6 +23,14 @@ export class AccountOverviewComponent implements OnInit {
   dataNotFound: boolean = false;
   isImgLoading:boolean;
 
+  accAccountDescriptionData:any = [];
+  accFirmographicsData:any = [];
+  accCompetitorsData:any = [];
+  accGlobalPresenseData:any = [];
+  accEmployeeInsightsData:any = [];
+  showAccountDescriptionLoader: boolean = true;
+  showFirmographicsLoader: boolean = true;
+
   constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
@@ -33,7 +41,7 @@ export class AccountOverviewComponent implements OnInit {
     }else{
       this.accountId = this.common.accountId
     }
-    this.getImgSrc();
+    //this.getImgSrc();
     this.subSectionName = "";      
     this.datatosend = {
       "section_name" : "Account Overview",
@@ -51,28 +59,56 @@ export class AccountOverviewComponent implements OnInit {
         (msg: any)  => {
           var acoData = msg;
           console.log("Account Overview data................. ",msg);
-          // if(!this.common.isEmpty(acoData)){
-          //   if(acoData.section_name == "Contacts"){
-          //     console.log("section_name................. ",acoData.section_name);
-          //     if(!this.common.isEmpty(acoData.section_data)){
-          //       console.log("section_data................. ",acoData.section_data);
-          //       if(acoData.section_data.sub_section_name == "Contacts" && this.isInArray("Contacts",acoData.section_data.sub_sections_present) && !this.common.isEmpty(acoData.section_data.sub_section_data)){
-          //         console.log("sub - section_data................. ",acoData.section_data.sub_section_data);
-          //         if(this.isInArray("Contacts",acoData.section_data.sub_section_data.widgets_present) && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data)){
-          //           console.log("widgets_data - ................. ",acoData.section_data.sub_section_data.widgets_data);
-          //           if(acoData.section_data.sub_section_data.widgets_data[0].widget_data_status == true && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[0].widget_data)){
-          //             console.log('sub widget_data', acoData.section_data.sub_section_data.widgets_data[0].widget_data);
-          //             this.accountOverviewData = acoData.section_data.sub_section_data.widgets_data[0].widget_data;
-          //           }
-          //         }
-          //       }
-          //     }
-          //   }
-          //   this.showLoader = false;            
-          // }
+          if(!this.common.isEmpty(acoData)){
+            if(acoData.section_name == "Account Overview"){
+              console.log("section_name................. ",acoData.section_name);
+              if(!this.common.isEmpty(acoData.section_data)){
+                console.log("section_data................. ",acoData.section_data);
+                if(acoData.section_data.sub_section_name == "Account Overview" && this.isInArray("Account Overview",acoData.section_data.sub_sections_present) && !this.common.isEmpty(acoData.section_data.sub_section_data)){
+                  console.log("sub - section_data................. ",acoData.section_data.sub_section_data);
+                  if(!this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_name)){
+                    console.log("widgets_data - ................. ",acoData.section_data.sub_section_data.widgets_data);
+                    var widgetsNameArr = acoData.section_data.sub_section_data.widgets_name;
+                    widgetsNameArr.forEach((wele,indx) => {
+                      console.log('index==>'+indx, wele);
+                      if(wele == 'Account Description'){
+                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.accAccountDescriptionData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                          //this.companyLogoSrc = this.accAccountDescriptionData.company_logo;
+                        }
+                      }else if(wele == 'Firmographics'){
+                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.accFirmographicsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        }
+                      }else if(wele == 'Competitors'){
+                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.accCompetitorsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        }
+                      }else if(wele == 'Global Presense'){
+                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.accGlobalPresenseData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        }
+                      }else if(wele == 'Employee Insights'){
+                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.accEmployeeInsightsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        }
+                      }
+                    });
+                  }
+                }
+              }
+            }
+            this.showLoader = false;            
+            setTimeout(() => {
+              this.showAccountDescriptionLoader = false;
+              this.showFirmographicsLoader = false;
+            }, 200);
+          }
         },(error: any) => {
           console.log('API ERROR : ',error); 
           this.showLoader = false;         
+          this.showAccountDescriptionLoader = false;
+          this.showFirmographicsLoader = false;
         }
       );
   }

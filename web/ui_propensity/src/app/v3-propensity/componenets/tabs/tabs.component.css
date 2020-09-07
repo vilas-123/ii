@@ -50,7 +50,7 @@ nav{
     font-size: 14px;
 }
 ::ng-deep .mat-tab-header{
-    margin-bottom: 30px!important;
+    margin-bottom: 10px!important;
 }
 ::ng-deep .mat-tab-link{
     min-width: 0!important;

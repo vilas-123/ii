@@ -83,7 +83,7 @@
       </div>
     </div>
     <div class="four wide column sidepanel">
-      <div class="sixteen wide column">
+      <!-- <div class="sixteen wide column">
         <div class="product_fitment cust-border">
           <div class="main-heading">
             <p>Product Fitment</p>
@@ -95,9 +95,8 @@
             </ul>
           </div>
         </div>
-          
-      </div>
-      <div class="sixteen wide column">
+      </div> -->
+      <div class="sixteen wide column" *ngIf="showQualifiedLeads">
         <div class="Qualified_leads cust-border">
           <div class="main-heading">
             <p>Qualified Leads From Marketing</p>
@@ -113,13 +112,13 @@
     </div>
   
   <!-- <div class="chart-section"> -->
-    <div class="six wide column">
+    <div class="six wide column" *ngIf="showRegionalPenetration">
       <div class="chart-section__regional-penetration cust-border">
         <p class="head">Regional Penetration</p>
         <div style="width: 370px; height: 330px; margin: 0px auto;">
           <canvas baseChart
-            [data]="doughnutChartData1"
-            [labels]="doughnutChartLabels1"
+            [data]="penetrationChartData"
+            [labels]="penetrationChartLabels"
             [chartType]="doughnutChartType"
             [options]="doughnutChartOptions"
             [legend]="doughnutChartLegend"
@@ -127,12 +126,12 @@
         </div>
       </div>
     </div>
-    <div class="ten wide column">
+    <!-- <div class="ten wide column">
       <div class="chart-section__graph cust-border">
         <p class="head">&nbsp;</p>
         <div>Graph comes here</div>
       </div>
-    </div>
+    </div> -->
   <!-- </div> -->
 </div>
 </div>

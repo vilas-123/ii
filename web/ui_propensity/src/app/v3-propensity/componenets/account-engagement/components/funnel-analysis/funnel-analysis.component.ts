@@ -26,10 +26,14 @@ export class FunnelAnalysisComponent implements OnInit {
   isResetFilter: boolean = false;
   opSubscription: any;
   filterList: any = [];
+  penetrationFilter: any = []
+  showRegionalPenetration: boolean = false;
+  showQualifiedLeads: boolean = false;
 
 
-  doughnutChartLabels1:string[] = ['APAC', 'America', 'Europe'];
-  doughnutChartData1:number[] = [25, 60, 15];
+  penetrationData: any = {};
+  penetrationChartLabels:string[] = [];
+  penetrationChartData:number[] = [];
   doughnutChartType:string = 'doughnut';
   doughnutChartLegend: boolean = true;
   doughnutChartOptions: any = {
@@ -54,13 +58,17 @@ export class FunnelAnalysisComponent implements OnInit {
     responsive: true,
     maintainAspectRatio: false,
     cutoutPercentage	:70,
-    legend: { display: false   },
+    legend: { 
+      display: true,
+      position: 'right',
+      align: 'end'   
+    },
     layout: {
       padding: {
           left: 0,
           right: 0,
-          top: 60,
-          bottom: 40
+          top: 40,
+          bottom: 60
       }
     },
     plugins: {
@@ -76,7 +84,7 @@ export class FunnelAnalysisComponent implements OnInit {
         showActualPercentages: false
       }],
       outlabels: {
-          text:' %l : %v ',
+          text:' %l',
           // backgroundColor: "transparent",
           color: '#333',
           font: {
@@ -88,7 +96,7 @@ export class FunnelAnalysisComponent implements OnInit {
           },
           stretch: 20,
           lineWidth: 2, // Thickness of line between chart arc and Label
-          padding: 4,
+          padding: 6,
           borderRadius:3,
           textAlign: "right"
       }      
@@ -108,12 +116,25 @@ export class FunnelAnalysisComponent implements OnInit {
       if (this.funnelAnalysisData['section_data']['sub_section_data']['widgets_present'].indexOf('Relationship Summary') != -1){
         console.log("funnel analysis ",this.funnelAnalysisData);
         this.showRegionalSummary = true;
+        this.showQualifiedLeads = true;
         this.sectionName = this.funnelAnalysisData.section_name;
         this.subSectionName = this.funnelAnalysisData['section_data']['sub_section_name'];
         if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1])){
           this.filterList = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_filter'];
           this.widgetName = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_name'];
           this.relationShipData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_data']['data'];
+        }
+        if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2])){
+          console.log("Penetration ",this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]);  
+          this.penetrationData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]['widget_data'];
+          this.penetrationFilter = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]['widget_filter'];
+          console.log("penetrationFilter..... ",this.penetrationFilter);
+          this.showRegionalPenetration = true;
+          for (let key in this.penetrationData){
+            console.log("key ",key);
+            this.penetrationChartLabels.push(key);
+            this.penetrationChartData.push(this.penetrationData[key]);
+          }
         }
       }
     }

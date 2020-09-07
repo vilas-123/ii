@@ -21,7 +21,9 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
   constructor(private common: CommonServiceService) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['ictVendorData']['currentValue'] !== undefined){
+    const currentValue = changes['ictVendorData']['currentValue'];
+    const previousValue = changes['ictVendorData']['previousValue'];
+    if ( currentValue !== undefined && previousValue == undefined){
       if (!this.common.isEmpty(this.ictVendorData)){
         this.showIctData =  true;
         this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];

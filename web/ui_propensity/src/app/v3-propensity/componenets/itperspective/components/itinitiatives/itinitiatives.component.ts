@@ -15,7 +15,7 @@ import { d } from '@angular/core/src/render3';
 export class ITInitiativesComponent implements OnInit, OnChanges {
   @Input () itInitiativesData:any;
   subSectionWidgetData:any;
-  showInitiativeData: boolean = false
+  showInitiativeData: boolean = true;
   wordCloudData:any = [];
   getDataSubscription : Subscription;
   wordInsignt: any = [];
@@ -47,8 +47,10 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges){
     this.keyInsightShow = false;
-    console.log("changes=========>",changes);
-    if (changes['itInitiativesData']['currentValue'] !== undefined){
+    const currentValue = changes['itInitiativesData']['currentValue'];
+    const previousValue = changes['itInitiativesData']['previousValue'];
+    if ( currentValue !== undefined && previousValue == undefined){
+    
       if (!this.common.isEmpty(this.itInitiativesData)) {
         this.showInitiativeData = true;
         if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'])) {
@@ -82,7 +84,7 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
         }
       }
       else{
-        this.showInitiativeData = true;
+        this.showInitiativeData = false;
       }      
     }
   }

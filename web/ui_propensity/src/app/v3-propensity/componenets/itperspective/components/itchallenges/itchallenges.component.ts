@@ -11,8 +11,8 @@ export class ITChallengesComponent implements OnInit {
   subSectionWidgetData: any = [];
   initialsubSectionWidgetData: any = []
   keyInsight:any = [];
-  keyInsightShow: boolean = true;  
-  showITChallengeData : boolean = false;
+  keyInsightShow: boolean = false;  
+  showITChallengeData : boolean = true;
   itChallengesIcon = {
     "Application Challenges" : "assets/images/v3/itchallenges-applicationchallenges.svg",
     "Bandwidth Issues" : "assets/images/v3/itchallenges-bandwidthissues.svg",
@@ -52,46 +52,49 @@ export class ITChallengesComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
-
-    if (!this.common.isEmpty(this.itChallengesData)) {
-      this.initialsubSectionWidgetData = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
-      this.showITChallengeData = false;
-      this.subSectionWidgetData = [];
-      this.keyInsight = [];
-      this.keyInsightShow = false;
-      if(!this.common.isEmpty(this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'])) {
-        this.keyInsight = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
-      }
-
-      if(this.keyInsight.length > 0) {
-        this.keyInsightShow = true;
-      }
-
-      for(let itchalcounter = 0; itchalcounter < this.initialsubSectionWidgetData.length; itchalcounter++) {
-          let tempArray = {};
-          let tempInsights={};
-          let showhideflag = false;
-
-          if(!this.keyInsightShow && itchalcounter==0) {
-            showhideflag = true;
-          } 
-          console.log("KEY INSDIGT FLAG=====>",this.keyInsightShow);  
-          tempArray = {
-            sub_mod_id: this.initialsubSectionWidgetData[itchalcounter]['sub_mod_id'],
-            sub_mod_name: this.initialsubSectionWidgetData[itchalcounter]['sub_mod_name'],
-            insights: this.initialsubSectionWidgetData[itchalcounter]['insights'],
-            showhidestatus: showhideflag  
-          };          
-          this.subSectionWidgetData.push(tempArray);          
-      }      
-
-      if(this.subSectionWidgetData.length > 0) {
+    const currentValue = changes['itChallengesData']['currentValue'];
+    const previousValue = changes['itChallengesData']['previousValue'];
+    if ( currentValue !== undefined && previousValue == undefined){
+      if (!this.common.isEmpty(this.itChallengesData)){
+        this.initialsubSectionWidgetData = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
         this.showITChallengeData = true;
-      }
-      //this.subSectionWidgetData = this.initialsubSectionWidgetData;
-      //this.keyInsight = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
-      console.log("Insight data :",this.keyInsight);
-      console.log('opSubscription IT Challenges subSectionWidgetData Data ===================>', this.subSectionWidgetData); 
+        this.subSectionWidgetData = [];
+        this.keyInsight = [];
+        this.keyInsightShow = false;
+        if(!this.common.isEmpty(this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'])) {
+          this.keyInsight = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
+        }
+
+        if(this.keyInsight.length > 0) {
+          this.keyInsightShow = true;
+        }
+
+        for(let itchalcounter = 0; itchalcounter < this.initialsubSectionWidgetData.length; itchalcounter++) {
+            let tempArray = {};
+            let tempInsights={};
+            let showhideflag = false;
+
+            if(!this.keyInsightShow && itchalcounter==0) {
+              showhideflag = true;
+            } 
+            console.log("KEY INSDIGT FLAG=====>",this.keyInsightShow);  
+            tempArray = {
+              sub_mod_id: this.initialsubSectionWidgetData[itchalcounter]['sub_mod_id'],
+              sub_mod_name: this.initialsubSectionWidgetData[itchalcounter]['sub_mod_name'],
+              insights: this.initialsubSectionWidgetData[itchalcounter]['insights'],
+              showhidestatus: showhideflag  
+            };          
+            this.subSectionWidgetData.push(tempArray);          
+        }      
+        console.log("subsection widget data ",this.subSectionWidgetData.length);
+        if(this.subSectionWidgetData.length < 0) {
+          this.showITChallengeData = false;
+        }
+        //this.subSectionWidgetData = this.initialsubSectionWidgetData;
+        //this.keyInsight = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'];
+        console.log("Insight data :",this.keyInsight);
+        console.log('opSubscription IT Challenges subSectionWidgetData Data ===================>', this.subSectionWidgetData); 
+      } 
     }
 
   }

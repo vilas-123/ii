@@ -18,7 +18,7 @@
 .acc_engagement{
 	width: 100%;
 	background-color: #fff;
-	padding: 30px!important;
+	padding: 0 30px!important;
     box-sizing: border-box;
     margin: 0 auto!important;
 }
@@ -31,9 +31,8 @@
 	/*display: flex;*/
 	/*border: 1px solid #989898;*/
     display: flex;
-    min-height: 233px;
-    height: 233px;
-    overflow-y: auto;
+    /* max-height: 233px;
+	overflow-y: auto; */
 
 }
 .funnel_analysis__wrap table{
@@ -57,7 +56,7 @@
 .funnel_analysis__table table tr th{
 	font-weight: 500;	
 }
-.funnel_analysis__wrap p{
+.funnel_analysis__wrap .verticle_text{
 	flex: 0 0 3%;
 	writing-mode: vertical-lr;
     transform: rotate(180deg);
@@ -66,6 +65,37 @@
 }
 .funnel_analysis__wrap .table_view{
 	flex: 1;
+	display: flex;
+	max-height: 233px;
+    overflow-y: auto;
+}
+.table_view .table-col{
+	/*margin-right: 30px;*/
+	font-size: 14px;
+	line-height: 16px;
+}
+.table_view .table-col .col-head{
+	background-color: #eee;
+    color: #000;
+    padding: 15px 14px;
+    margin: 0;
+	font-weight: 500;
+	/* height: 55px; */
+}
+.table_view .table-col .col-row p{
+	padding: 15px 14px;
+	margin: 0;
+	color: #8b8b8b;
+	height: 80px;
+}
+.filter_sec{
+	margin-bottom: 20px;
+}
+.product_table_sec{
+	display: flex;
+    flex-direction: column;
+    padding: 20px;
+    width: 98%;
 }
 .main-heading{
 	background-color: #EEEEEE;
@@ -92,6 +122,9 @@
 .cust-border ul li{
 	line-height: 16px;
 	padding: 3px;
+}
+.sidepanel{
+	padding-left: 0px;
 }
 .sidepanel .sixteen:first-child{
 	margin-bottom: 10px;	

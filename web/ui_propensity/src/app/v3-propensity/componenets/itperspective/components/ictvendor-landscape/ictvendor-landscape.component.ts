@@ -107,7 +107,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
           xAxes: [{ 
             stacked: true,
             ticks:{
-              fontColor: '#8C8C8C'
+              fontColor: '#747272'
             }, 
             gridLines: { 
               display: false,
@@ -117,7 +117,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
           yAxes: [{ 
             stacked: true,
             ticks:{
-              fontColor: '#8C8C8C',
+              fontColor: '#747272',
               padding: 10
             },
             gridLines: { 
@@ -136,7 +136,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
         legend: {
           display: true,
           labels:{
-            fontColor: '#8C8C8C'
+            fontColor: '#747272'
           }
         },
         plugins: {

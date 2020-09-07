@@ -1,5 +1,12 @@
-<div class="ui active centered inline loader" *ngIf="showLoader"></div>
-<mat-tab-group mat-align-tabs="start" class="business_pespective_tab_group" [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
+<!-- <div class="ui active centered inline loader" *ngIf="showLoader"></div> -->
+<div class="ui segment" *ngIf="showLoader">
+  <div class="ui segment loading">
+    <div class="ui active">
+      <div class="ui medium text loader">Loading</div>
+    </div>
+  </div>
+</div>
+<mat-tab-group [@.disabled]="true" class="business_pespective_tab_group" [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" (selectedTabChange)="selectedSubTab($event)" >
       <div *ngIf="subsection == 'Business Overview' ">
         <div class="ui segment">

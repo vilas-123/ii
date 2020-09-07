@@ -34,7 +34,7 @@
           
           <div class="opportunities-table cust-border">
             <div class="opportunities-table-head">
-              <p class="col-head" *ngFor="let headNames of opportunity['data']['columns'] | keyvalue">{{headNames['value']}}</p>
+              <p class="col-head" *ngFor="let headNames of opportunity['data']['columns'] | keyvalue"><span claSS="opportunity_flag" *ngIf="headNames['value'] == 'SOLUTION AREAS' && opportunity.flag_available"><mat-icon aria-hidden="false">flags</mat-icon></span>{{headNames['value']}}</p>
             </div>
             <div class="opportunities-table-row" *ngFor="let rows of opportunity['data']['rows']; let i = index">
               <div class="col-desc" *ngFor="let column of rows | keyvalue">

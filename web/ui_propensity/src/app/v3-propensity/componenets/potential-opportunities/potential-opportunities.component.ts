@@ -113,10 +113,12 @@ export class PotentialOpportunitiesComponent implements OnInit {
                     this.chartData[key]['color'] = this.colorCodes[random];
                   }
                   opportunuty_loop:  for (let index in opportunityData){
+                    console.log("category ",opportunityData[index]);
                     let rows = opportunityData[index]['data']['rows'];
                     for (let i in rows) {
                       if (opportunityData[index]['data']['rows'][i]['relevant_products'].indexOf(key) != -1){
                         this.chartData[key]['v3Flag'] = true;
+                        opportunityData[index]['flag_available'] = true;
                         break opportunuty_loop;
                       } 
                     } 

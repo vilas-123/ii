@@ -59,8 +59,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
     private v3propensityService : V3PropensityService,
     private modalService: ModalService) { }
   
-  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'}];
-  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present'];
+  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'},{'cat': 'Identified Opportunity', 'class':'opportunity_flag'}];
+  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present', 'Identified Opportunity'];
 
   ngOnInit() {
     
@@ -113,10 +113,12 @@ export class PotentialOpportunitiesComponent implements OnInit {
                     this.chartData[key]['color'] = this.colorCodes[random];
                   }
                   opportunuty_loop:  for (let index in opportunityData){
+                    console.log("category ",opportunityData[index]);
                     let rows = opportunityData[index]['data']['rows'];
                     for (let i in rows) {
                       if (opportunityData[index]['data']['rows'][i]['relevant_products'].indexOf(key) != -1){
                         this.chartData[key]['v3Flag'] = true;
+                        opportunityData[index]['flag_available'] = true;
                         break opportunuty_loop;
                       } 
                     } 

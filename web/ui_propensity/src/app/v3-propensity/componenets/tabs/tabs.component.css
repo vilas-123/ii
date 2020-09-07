@@ -49,6 +49,9 @@ nav{
     color: #52575C;
     font-size: 14px;
 }
+::ng-deep .mat-tab-header{
+    margin-bottom: 10px!important;
+}
 ::ng-deep .mat-tab-link{
     min-width: 0!important;
     width: auto;

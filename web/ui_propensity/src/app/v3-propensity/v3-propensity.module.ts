@@ -8,6 +8,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SuiModule } from 'ng2-semantic-ui';
+import { ChartsModule } from 'ng2-charts';
 
 import { OwlModule } from 'ngx-owl-carousel';
 import { V3PropensityRoutingModule } from './v3-propensity-routing.module';
@@ -32,7 +33,7 @@ import { ITInitiativesComponent } from './componenets/itperspective/components/i
 import { ITChallengesComponent } from './componenets/itperspective/components/itchallenges/itchallenges.component';
 import { PotentialOpportunitiesComponent } from './componenets/potential-opportunities/potential-opportunities.component';
 import { StrReplacePipe } from './pipes/str-replace.pipe';
-import { FunnelAnalysisComponent } from './componenets/account-engagement/funnel-analysis/funnel-analysis.component';
+import { FunnelAnalysisComponent } from './componenets/account-engagement/components/funnel-analysis/funnel-analysis.component';
 import { ContactsComponent } from './componenets/contacts/contacts.component';
 import { AccountOverviewComponent } from './componenets/account-overview/account-overview.component';
 
@@ -51,7 +52,8 @@ import { AccountOverviewComponent } from './componenets/account-overview/account
     FormsModule,
     ReactiveFormsModule,
     NgSelectModule,
-    SuiModule
+    SuiModule,
+    ChartsModule
     
   ],
   declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent]

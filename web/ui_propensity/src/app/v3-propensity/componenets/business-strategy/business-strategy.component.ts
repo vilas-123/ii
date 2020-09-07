@@ -73,9 +73,12 @@ export class BusinessStrategyComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
-    if (changes['businessStrategyData']['currentValue'] !== undefined){
+    const currentValue = changes['businessStrategyData']['currentValue'];
+    const previousValue = changes['businessStrategyData']['previousValue'];
+    if ( currentValue !== undefined && previousValue == undefined){
       this.strategyDataNotFound = false;
-      if (!this.common.isEmpty(this.businessStrategyData)) {        
+      if (!this.common.isEmpty(this.businessStrategyData)) {
+
         if(!this.common.isEmpty(this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {          
           this.intialsubSectionWidgetData = this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
           for(let catcounter=0; catcounter < this.intialsubSectionWidgetData.length; catcounter++) {

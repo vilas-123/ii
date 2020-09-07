@@ -15,7 +15,9 @@ export class BusinessOverviewComponent implements OnInit {
   ngOnInit() { }
 
   ngOnChanges(changes: SimpleChanges){
-    if (changes['businessOverviewData']['currentValue'] !== undefined){
+    const currentValue = changes['businessOverviewData']['currentValue'];
+    const previousValue = changes['businessOverviewData']['previousValue'];
+    if ( currentValue !== undefined && previousValue == undefined){
       this.overviewDataNotFound = false;
       if (!this.common.isEmpty(this.businessOverviewData)) {
         this.subSectionWidgetData = this.businessOverviewData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];

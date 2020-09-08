@@ -124,6 +124,21 @@
 ::ng-deep .propensity_flag .material-icons{
   font-size: 12px;
 }
+.v3_rating.chat-tr{
+  height: 100%;
+}
 .v3_rating{
   color: #000000;
+}
+.v3_rating.statusBar{
+  background: linear-gradient(to right,#1ae7270f,#1ae727);
+}
+ul.m-0.p-0.legend-list .v3_rating.no .legend-bg{
+  background: #dcde1e;
+}
+.lagend-section.v3_rating{
+  right: 92px;
+}
+.lagend-section.v3_rating .color-fff-imp{
+  color: #000000!important;
 }

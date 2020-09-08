@@ -50,6 +50,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
   isNext: boolean = false;
   currentSlide: number = 0;
   totalSlide: number;
+  isOneByThreeMatrix: boolean = false;
   @ViewChild('owlElement') owlElement: OwlCarousel;
 
   constructor( 
@@ -101,7 +102,13 @@ export class PotentialOpportunitiesComponent implements OnInit {
               
               this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
               this.chartData = this.productAffinityData.product_propensity_grid;
-              this.matrixOf = this.productAffinityData.product_propensity_grid;
+              this.matrixOf = this.productAffinityData.propensity_grid_matrix;
+              console.log("matrix of...... ",this.matrixOf);
+              if (this.matrixOf['y'] == 1){
+                this.productGridCategories = [{'cat': 'Identified Opportunity', 'class':'opportunity_flag'}];
+                this.catPopup = ['Identified Opportunity'];
+                this.isOneByThreeMatrix = true;
+              }
               this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
               this.chartData['flag'] = "propensity_grid";  
               
@@ -110,7 +117,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
                 for (let key in this.chartData){
                   if (key != "flag"){
                     const random = Math.floor(Math.random() * 3);
-                    this.chartData[key]['color'] = this.colorCodes[random];
+                    // this.chartData[key]['color'] = this.colorCodes[random];
                   }
                   opportunuty_loop:  for (let index in opportunityData){
                     console.log("category ",opportunityData[index]);

@@ -1,46 +1,54 @@
-<div class="ui segment stackable grid accountOverviewWidgets">
-  <div class="sixteen wide column ui two column centered grid">
+<div class="ui active centered inline loader" *ngIf="showLoader"></div>
+<div class="ui segment stackable grid accountOverviewWidgets" *ngIf="!showLoader">
+  <div class="sixteen wide column ui three column centered grid">
     <div class="four wide column">
-      <div class="aoCompanyDetailsWrapper commonBoxBorder">
-        <img [src]="companyLogoSrc" alt="Company Logo"/> 
-        <h3>Activision Blizzard</h3>
-        <div class="acCompanyInfoTxt">
-          Activision Blizzard publishes, develops, and distributes interactive entertainment software and peripheral products
-          <br>
-          The Company's products covers diverse game categories, including action/adventure, action sports, racing, role playing, simulation, first-person action, music-based gaming, and strategy
+      <div class="aoCompanyDetailsWrapper commonBoxBorder" [ngClass]="{loading: showAccountDescriptionLoader}">
+        <div *ngIf="!common.isEmpty(accAccountDescriptionData)">
+          <img *ngIf="accAccountDescriptionData.company_logo" [src]="accAccountDescriptionData.company_logo" alt="Company Logo"/> 
+          <h3 *ngIf="accAccountDescriptionData.company_name">{{accAccountDescriptionData.company_name}}</h3>
+          <h3 *ngIf="!accAccountDescriptionData.company_name">Account Name</h3>
+          <div class="acCompanyInfoTxt" *ngIf="accAccountDescriptionData.company_description">
+            {{accAccountDescriptionData.company_description}}
+          </div>
         </div>
       </div>
-      <div class="aoCompanyFirmographicsWrapper commonBoxBorder">
-        <div class="ui grid">
+      <div class="aoCompanyFirmographicsWrapper commonBoxBorder"  [ngClass]="{loading: showFirmographicsLoader}">
+        <div class="ui grid" *ngIf="!common.isEmpty(accFirmographicsData)">
           <div class="eight wide column subfirmoSection">
             <p class="aoCompanyFirmographicsHeading">Headquarters</p>
-            <p class="aoCompanyFirmographicsContent">Santa Monica, California, US</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.headquarter">{{accFirmographicsData.headquarter}}</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.headquarter">-</p>
           </div>
           <div class="eight wide column subfirmoSection">
             <p class="aoCompanyFirmographicsHeading">Industry</p>
-            <p class="aoCompanyFirmographicsContent">Media & Entertainment</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.industry">{{accFirmographicsData.industry}}</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.industry">-</p>
           </div>
           <div class="eight wide column subfirmoSection">
             <p class="aoCompanyFirmographicsHeading">Sub-industry</p>
-            <p class="aoCompanyFirmographicsContent">Entertainment</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.sub_industry">{{accFirmographicsData.sub_industry}}</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.sub_industry">-</p>
           </div>
           <div class="eight wide column subfirmoSection">
             <p class="aoCompanyFirmographicsHeading">Latest Turnover (in $ Mn)</p>
-            <p class="aoCompanyFirmographicsContent">6,489</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.turnover">{{accFirmographicsData.turnover}}</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.turnover">-</p>
           </div>
           <div class="eight wide column subfirmoSection">
             <p class="aoCompanyFirmographicsHeading">No. of Employees</p>
-            <p class="aoCompanyFirmographicsContent">9,200</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.num_employees">{{accFirmographicsData.num_employees}}</p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.num_employees">-</p>
           </div>
           <div class="fourteen wide column" style="padding: 1rem 0.6rem !important;">
             <p class="aoCompanyFirmographicsHeading">Domain</p>
-            <p class="aoCompanyFirmographicsContent"><a href="www.activisionblizzard.com/home" target="_blank">www.activisionblizzard.com/home</a></p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.domain"><a href="{{accFirmographicsData.domain}}" target="_blank">{{accFirmographicsData.domain}}</a></p>
+            <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.domain">-</p>
           </div>
         </div>
       </div>
     </div>
     <div class="eight wide column ui two column grid">
-      <div class="row">
+      <div class="row" style="display:none;">
         <div class="column" style="padding-left: 0px;padding-right: 5px;">
           <div class="acMarginWrapper commonBoxBorder">
             <div class="acSubHeading">Margin</div>
@@ -55,7 +63,7 @@
           </div>
         </div>
       </div>
-      <div class="row" style="padding-top: 0;">
+      <div class="row" style="display:none; padding-top: 0;">
         <div class="column" style="padding-left: 0px;padding-right: 5px;">
           <div class="acBusinessGrowthOberLastYrWrapper commonBoxBorder">
             <div class="acSubHeading">Business Growth Over Last FY (in %)</div>
@@ -73,41 +81,59 @@
           </div>
         </div>
       </div>
-      <div class="row" style="padding-top: 0;">
+      <div class="row" *ngIf="!common.isEmpty(accEmployeeInsightsData)">
         <div class="acEmployeeInsightsWrapper commonBoxBorder">
             <div class="acSubHeading">Employee Insights</div>
-            <p class="acEmployeeInsightsContent">Announced plans to lay off around 8% of its workforce, or more than 750 employees, as part of restructuring that included de-prioritizing initiatives that are not meeting expectations & reducing some non-development and administrative</p>
+            <div class="acEmployeeInsightsContent">
+              <ul>
+                <li *ngFor="let empInsightVal of accEmployeeInsightsData" [ngClass]="{'hotInsight': empInsightVal.hot_insight}">
+                  {{ empInsightVal.insight }}
+                </li>
+              </ul>
+            </div>
         </div>        
       </div>
-      <div class="row" style="padding-top: 0;">
+      <div class="row" *ngIf="!common.isEmpty(accCompetitorsData)" [ngStyle]="{'padding-top': common.isEmpty(accEmployeeInsightsData) ?  'inherit' : '0' }" >
         <div class="acCompititorWrapper commonBoxBorder">
             <div class="acSubHeading">Competition</div>
-            <ul>
+            <owl-carousel [options]="{items: 4, dots: true, nav: true}"
+                [carouselClasses]="['owl-theme', 'sliding']">
+                <div class="item compImgWrap" *ngFor="let compImage of accCompetitorsData; let i = index">
+                  <div class="thumb-image">
+                    <div class="search-company-logo"><img [src]="compImage.logo" class="w-100 d-inline-block"
+                      alt="img" />
+                    </div>
+                    <p style="font-size: 0.89rem;margin-bottom: 5px;margin-top: 10px;">{{compImage.account_name}}</p>
+                    <p style="font-size: 0.89rem; margin-bottom: 5px;"><a href="{{compImage.asmi_link}}" target="_blank">ASMI Link</a></p>
+                  </div>
+                </div>
+            </owl-carousel>
+            <!-- <ul>
               <li>
-                <!-- <img src="" alt=""> --> image
+                image
                 <p>name</p>
                 <p><a href="#" target="_blank">ASMI Link</a></p>
               </li>
               <li>
-                <!-- <img src="" alt=""> --> image
+                image
                 <p>name</p>
                 <p><a href="#" target="_blank">ASMI Link</a></p>
               </li>
               <li>
-                <!-- <img src="" alt=""> --> image
+                image
                 <p>name</p>
                 <p><a href="#" target="_blank">ASMI Link</a></p>
               </li>
               <li>
-                <!-- <img src="" alt=""> --> image
+                image
                 <p>name</p>
                 <p><a href="#" target="_blank">ASMI Link</a></p>
               </li>
-            </ul>            
+            </ul>             -->
         </div>        
       </div>
     </div>
-    <div class="four wide column">
+    <div class="four wide column" style="display: none;">
       <div class="acComapnyNewsWrapper commonBoxBorder">
         <div class="acSubHeading">News</div>
         <div class="acNewsContent">
@@ -124,8 +150,66 @@
         </div>
       </div>
     </div>
-    <div class="twelve wide column" style="float: left;margin-left: 1rem;clear: both;padding-top: 0px;">
-      <div class="acoGlobalPresensWrapper commonBoxBorder">
+    <div class="twelve wide column" style="margin-left: 1rem;clear: both;padding-top: 0px;" *ngIf="!common.isEmpty(accGlobalPresenseData)">
+      <div class="acoGlobalPresensWrapper">
+        <div *ngFor="let gpVal of accGlobalPresenseData" style="position: relative;">
+          <div *ngIf="gpVal.region == 'Americas' && ((gpVal.num_offices && gpVal.num_offices != 0) || (gpVal.num_countries  && gpVal.num_countries != 0) || (gpVal.num_employees && gpVal.num_employees != 0))">
+            <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #ff8f59;border-radius: 50%;top: 189px;left: 238px;border: 1px solid white;"></span>
+            <span style="position: absolute;height: 60px;width: 0px;background-color: white;top: 129px;left: 245px;border: 1px solid white;"></span>
+            <div style="position: absolute;width: 170px;background-color: #ff8f59f0;top: 90px;left: 165px;border: 1px solid white;font-size: 13px;line-height: 18px;border-radius: 12px; color: white;font-weight: 600;min-height: 50px;"> 
+              <ul style="margin: 0;padding: 5px 10px;list-style-type: none;">
+                <li *ngIf="gpVal.num_offices && (gpVal.num_offices != 0)">Americas : {{gpVal.num_offices}} Offices</li>
+                <li *ngIf="gpVal.num_countries && (gpVal.num_countries != 0)">Country presence : {{gpVal.num_countries}}</li>
+                <li *ngIf="gpVal.num_employees && (gpVal.num_employees != 0)">Employees : {{gpVal.num_employees}} </li>
+              </ul>
+            </div>
+          </div>
+          <div *ngIf="gpVal.region == 'India' && ((gpVal.num_offices && gpVal.num_offices != 0) || (gpVal.num_countries  && gpVal.num_countries != 0) || (gpVal.num_employees && gpVal.num_employees != 0))">
+            <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #5c49b7;border-radius: 50%;top: 223px;left: 654px;border: 1px solid white;"></span>
+            <span style="position: absolute;height: 40px;width: 0px;background-color: white;top: 183px;left: 660px;border: 1px solid white;"></span>
+            <div style="position: absolute;min-width: 170px;background-color: #5c49b7eb;top: 135px;left: 580px;border: 1px solid white;font-size: 13px;line-height: 18px;border-radius: 12px; color: white;font-weight: 600;min-height: 50px;"> 
+              <ul style="margin: 0;padding: 5px 15px;list-style-type: none;">
+                <li *ngIf="gpVal.num_offices && (gpVal.num_offices != 0)">India : {{gpVal.num_offices}} Offices</li>
+                <li *ngIf="gpVal.num_countries && (gpVal.num_countries != 0)">Country presence : {{gpVal.num_countries}}</li>
+                <li *ngIf="gpVal.num_employees && (gpVal.num_employees != 0)">Employees : {{gpVal.num_employees}} </li>
+              </ul>
+            </div>
+          </div>
+          <div *ngIf="gpVal.region == 'Europe' && ((gpVal.num_offices && gpVal.num_offices != 0) || (gpVal.num_countries  && gpVal.num_countries != 0) || (gpVal.num_employees && gpVal.num_employees != 0))">
+            <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #984cab;border-radius: 50%;top: 150px;left: 525px;border: 1px solid white;"></span>
+            <span style="position: absolute;height: 45px;width: 0px;background-color: white;top: 105px;left: 532px;border: 1px solid white;"></span>
+            <div style="position: absolute;min-width: 170px;background-color: #984cabf0;top: 40px;left: 450px;border: 1px solid white;font-size: 13px;line-height: 18px;border-radius: 12px; color: white;font-weight: 600;min-height: 65px;"> 
+              <ul style="margin: 0;padding: 5px 10px;list-style-type: none;">
+                <li *ngIf="gpVal.num_offices && (gpVal.num_offices != 0)">Europe : {{gpVal.num_offices}} Offices</li>
+                <li *ngIf="gpVal.num_countries && (gpVal.num_countries != 0)">Country presence : {{gpVal.num_countries}}</li>
+                <li *ngIf="gpVal.num_employees && (gpVal.num_employees != 0)">Employees : {{gpVal.num_employees}} </li>
+              </ul>
+            </div>
+          </div>
+          <div *ngIf="gpVal.region == 'APAC' && ((gpVal.num_offices && gpVal.num_offices != 0) || (gpVal.num_countries  && gpVal.num_countries != 0) || (gpVal.num_employees && gpVal.num_employees != 0))">
+            <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #147fac;border-radius: 50%;top: 215px;left: 714px;border: 1px solid white;"></span>
+            <span style="position: absolute;height: 40px;width: 0;background-color: white;top: 230px;left: 722px;border: 1px solid white;"></span>
+            <div style="position: absolute;min-width: 170px;background-color: #147facf0;top: 250px;left: 680px;border: 1px solid white;font-size: 13px;line-height: 18px;border-radius: 12px; color: white;font-weight: 600;min-height: 50px;"> 
+              <ul style="margin: 0;padding: 5px 10px;list-style-type: none;">
+                <li *ngIf="gpVal.num_offices && (gpVal.num_offices != 0)">APAC : {{gpVal.num_offices}} Offices</li>
+                <li *ngIf="gpVal.num_countries && (gpVal.num_countries != 0)">Country presence : {{gpVal.num_countries}}</li>
+                <li *ngIf="gpVal.num_employees && (gpVal.num_employees != 0)">Employees : {{gpVal.num_employees}} </li>
+              </ul>
+            </div>
+          </div>
+          <div *ngIf="gpVal.region == 'MECAA' && ((gpVal.num_offices && gpVal.num_offices != 0) || (gpVal.num_countries  && gpVal.num_countries != 0) || (gpVal.num_employees && gpVal.num_employees != 0))">
+            <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #a46f0b;border-radius: 50%;top: 225px;left: 535px;border: 1px solid white;"></span>
+            <span style="position: absolute;height: 30px;width: 0px;background-color: white;top: 240px;left: 542px;border: 1px solid white;"></span>
+            <div style="position: absolute;min-width: 170px;background-color: #a46f0be3;top: 269px;left: 465px;border: 1px solid white;font-size: 13px;line-height: 18px;border-radius: 12px; color: white;font-weight: 600;min-height: 50px;"> 
+              <ul style="margin: 0;padding: 5px 15px;list-style-type: none;">
+                <li *ngIf="gpVal.num_offices && (gpVal.num_offices != 0)">MECAA : {{gpVal.num_offices}} Offices</li>
+                <li *ngIf="gpVal.num_countries && (gpVal.num_countries != 0)">Country presence : {{gpVal.num_countries}}</li>
+                <li *ngIf="gpVal.num_employees && (gpVal.num_employees != 0)">Employees : {{gpVal.num_employees}} </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
         <svg width="979" height="443" style="padding:1px;" viewBox="0 0 979 443" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
           <rect width="979" height="443" fill="url(#pattern0)"/>
           <defs>

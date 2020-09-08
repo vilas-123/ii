@@ -18,12 +18,17 @@ export class FunnelAnalysisComponent implements OnInit {
   showRegionalSummary: boolean = false;
   relationShipData: any = []
   filtersSelectedObj: any = [];
+  penetrationFiltersSelectedObj: any = [];
   widgetFilters:any=[];
+  penetrationWidgetFilters: any = [];
   sectionName: string;
   subSectionName: string;
   widgetName: string;
+  penetrationWidgetName: string;
   tableLoader: boolean = false;
+  penetrationLoader: boolean = false;
   isResetFilter: boolean = false;
+  isPenetrationResetFilter: boolean = false;
   opSubscription: any;
   filterList: any = [];
   penetrationFilter: any = []
@@ -67,15 +72,15 @@ export class FunnelAnalysisComponent implements OnInit {
       padding: {
           left: 0,
           right: 0,
-          top: 40,
-          bottom: 60
+          top: 80,
+          bottom: 80
       }
     },
     plugins: {
       legend: false,
       labels: [{
         render: function (args) {
-          return  args.value;
+          return  args.value + '%';
         },
         fontSize: 8,
         fontColor: '#333',
@@ -128,12 +133,13 @@ export class FunnelAnalysisComponent implements OnInit {
           console.log("Penetration ",this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]);  
           this.penetrationData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]['widget_data'];
           this.penetrationFilter = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]['widget_filter'];
+          this.penetrationWidgetName = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]['widget_name'];
           console.log("penetrationFilter..... ",this.penetrationFilter);
           this.showRegionalPenetration = true;
           for (let key in this.penetrationData){
             console.log("key ",key);
             this.penetrationChartLabels.push(key);
-            this.penetrationChartData.push(this.penetrationData[key]);
+            this.penetrationChartData.push(Math.trunc(this.penetrationData[key]));
           }
         }
       }
@@ -159,38 +165,88 @@ export class FunnelAnalysisComponent implements OnInit {
       this.isResetFilter = false;
     }
 
-    this.requestWithFilter();
+    console.log("widget filter ",this.widgetFilters);
+
+    this.requestWithFilter(this.widgetFilters, this.widgetName, 'section1');
   }
-  requestWithFilter(){
+  onPenetrationFilterApply(selectOptionArg,selectedFilterName){
+    let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
+    this.penetrationFiltersSelectedObj= this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+    
+    this.penetrationWidgetFilters = this.penetrationFiltersSelectedObj.filter(res=>{
+      if (res.filter_selected.length > 0){
+        return res;
+      }
+    });
+
+    if (!this.common.isEmpty(this.penetrationWidgetFilters)){
+      this.isPenetrationResetFilter = true;
+    }else{
+      this.isPenetrationResetFilter = false;
+    }
+
+    console.log("widget filter ",this.penetrationWidgetFilters);
+
+    this.requestWithFilter(this.penetrationWidgetFilters,this.penetrationWidgetName, 'section2');
+  }
+  requestWithFilter(filters,widgetName, section){
 
     const dataToSend = {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
-      "widget_name" : this.widgetName,
+      "widget_name" : widgetName,
       "asmi_v3_call_type" : "filter",
-      "widget_filter" : this.widgetFilters,
+      "widget_filter" : filters,
       "account_id" : this.common.accountId,
     };
 
     // //To send Requsett
-    this.tableLoader = true;
+    if (section == 'section1'){
+      this.tableLoader = true;
+    }else if (section == 'section2'){
+      this.penetrationLoader = true;
+    }
+    console.log("data to send........ ",dataToSend);
     this.v3propensityService.requestForAsmiv3FromUItoDev(dataToSend);
     
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        this.tableLoader = false;
+        if (section == 'section1'){
+          this.tableLoader = false;
+        }else if (section == 'section2'){
+          this.penetrationLoader = false;
+        }
+        
         if (!this.common.isEmpty(msg)){
-          this.filterList = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
-          this.relationShipData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+          console.log("fileter response..... ",msg);
+          if (section == 'section1'){
+            this.filterList = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+            this.relationShipData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+          }else if (section == 'section2'){
+            this.penetrationFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+            this.penetrationData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+            this.penetrationChartLabels = [];
+            this.penetrationChartData = [];
+            for (let key in this.penetrationData){
+              this.penetrationChartLabels.push(key);
+              this.penetrationChartData.push(Math.trunc(this.penetrationData[key]));
+            }
+          }
         }
       });
   }
 
-  resetvAllV3Filter() {
+  resetvRelationalFilter() {
     this.filtersSelectedObj = [];
     this.widgetFilters = [];    
-    this.requestWithFilter();
+    this.requestWithFilter(this.widgetFilters,this.widgetName,'section1');
+  }
+  
+  resetvPenetrationFilter() {
+    this.penetrationFiltersSelectedObj = []
+    this.penetrationFilter = []
+    this.requestWithFilter(this.penetrationFilter,this.penetrationWidgetName,'section2');
   }
 
   pushToArray ( arr, obj ) {

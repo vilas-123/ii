@@ -138,6 +138,10 @@
 .chart-section__regional-penetration div, .chart-section__graph div{
 	text-align: center;
 }
+.chart-select{
+	min-width: 6em!important;
+	width: 12em;
+}
 
 @media only screen and (max-width: 600px) {
 	.funnel_analysis__table{

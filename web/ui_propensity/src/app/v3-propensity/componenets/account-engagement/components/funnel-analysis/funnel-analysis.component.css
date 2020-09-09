@@ -73,6 +73,7 @@
 	/*margin-right: 30px;*/
 	font-size: 14px;
 	line-height: 16px;
+	width: 25%;
 }
 .table_view .table-col .col-head{
 	background-color: #eee;
@@ -86,7 +87,7 @@
 	padding: 15px 14px;
 	margin: 0;
 	color: #8b8b8b;
-	height: 80px;
+	height: 70px;
 }
 .filter_sec{
 	margin-bottom: 20px;
@@ -131,6 +132,8 @@
 }
 .chart-section__regional-penetration{
 	margin-right: 10px;
+	display: flex;
+	flex-direction: column;
 }
 .chart-section__regional-penetration, .chart-section__graph{
 	padding: 10px 20px;
@@ -141,6 +144,12 @@
 .chart-select{
 	min-width: 6em!important;
 	width: 12em;
+}
+/* .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder{
+	font-size: 12px;
+} */
+::ng-deep .chart-select .ng-value-container .ng-placeholder{
+	font-size: 12px;
 }
 
 @media only screen and (max-width: 600px) {

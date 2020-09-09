@@ -1,24 +1,29 @@
 .it_challenges_container{
 	width: 100%;
 	background-color: #fff;
-	padding: 30px!important;
+	padding: 0px 20px!important;
     box-sizing: border-box;
     margin: 0 auto!important;	
 }
 .challenges_section{
-	display: flex;
-	flex-wrap: wrap;
+	overflow: hidden;
+	display: inline-block;
+	text-align: left;
 }
 .white-boxes{
+	/* flex: 0 1 13.57%;
+	display: flex; */
 	border: 1px solid #BEBEBE;
-	flex: 0 1 13.57%;
-	margin: 0 10px 10px 0;
 	height: 80px;
-	display: flex;
 	justify-content: center;
 	align-items: center;
+	display: inline-flex;
+	margin: 0 8px 15px 8px !important;
+	cursor: pointer;
+	background: #fff;
+	padding: 5px 10px;
 }
-.white-boxes:nth-child(7n+0) {
+.white-boxes:nth-child(6n+0) {
 	margin-right: 0px;
 }
 .white-boxes p{
@@ -42,8 +47,8 @@
 	color: #000000;
 	text-transform: uppercase;
 	font-size: 14px;
-	font-weight: 400;
-	margin-left: 20px;
+	font-weight: 600;
+	/* margin-left: 20px; */
 }
 
 .key-insight-sec .head{
@@ -56,7 +61,7 @@
 }
 .key-insight-sec ul,.challenges_desc ul{
 	list-style-image: url('/assets/images/v3/bullet.svg');	
-	
+	padding: 0 0 0 15px;
 }
 .key-insight-sec ul{
 	height: 190px;
@@ -65,7 +70,8 @@
 .key-insight-sec ul li, .challenges_desc ul li{
 	color: #262626;
 	font-size: 12px;
-	margin-bottom: 15px;
+	padding-left: 10px;
+	padding-bottom: 8px !important;
 }
 
 .key-insight-sec ul::-webkit-scrollbar {
@@ -90,7 +96,20 @@
 	padding: 20px 30px;
 }    
 .challenges_img{
-	display: flex!important;
+	/* display: flex!important; */
     /* justify-content: center; */
-    align-items: center;
+	/* align-items: center; */
+	width: 40px;
+	float: left;
+	margin-right: 10px;
+	text-align: center;
+}
+.challenges_img img{
+	max-height: 40px;
+	max-width: 40px;
+	margin: 0px auto;
+}
+.challenges_content{
+	float: left;
+	width: calc(95% - 60px);
 }

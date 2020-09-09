@@ -1,9 +1,9 @@
 .it_initiative_container{
 	width: 100%;
 	background-color: #fff;
-	padding: 30px!important;
-    box-sizing: border-box;
-    margin: 0 auto!important;	
+	box-sizing: border-box;
+	margin: 0 auto !important;
+	padding: 0px 20px 20px 10px;	
 }
 .it_initiative_graph{
 	text-align: center;
@@ -17,44 +17,53 @@
 }
 .it_initiative_info-general .head{
 	color: #000000;
-    font-size: 14px;
-    font-weight: 400;
-    margin-left: 20px;
-	margin-bottom: 20px;
-	margin-top: 40px;
+    font-size: 1rem;
+    font-weight: 600;
+    /* margin-left: 20px; */
+	/* margin-bottom: 20px; */
+	margin-top: 20px;
     text-transform: uppercase;
 }
 .word-insight{
-	margin-top: 40px;
+	margin-top: 20px;
 }
 .it_initiative_info-general ul{
 	list-style-image: url('/assets/images/v3/bullet.svg');	
 }
 .it_initiative_info-general ul li{
 	color: #262626;	
-	font-size: 12px;
-	line-height: 19px;
-	margin-bottom: 15px;
+	font-size: 0.899rem;
+	padding-left: 10px;
+	padding-bottom: 8px !important;
+}
+.it_initiative_info-worddesc_content {
+	float: left;
+	width: calc(95% - 60px);
 }
 .it_initiative_info-worddesc .head{
-	display: inline-block;
-	margin-left: 10px;
+	margin-top: 10px;
 	color: #3F87C3;
-	font-size: 14px;
-	vertical-align: middle;
+	font-size: 1rem;
+	font-weight: 600;
 }
 .it_initiative_info-worddesc{
-	margin-left: 20px;
-	margin-top: 30px;
+	/* margin-left: 20px; */
+	/* margin-top: 30px; */
 }
 .it_initiative_info-worddesc .desc{
 	color: #272727;
-	font-size: 12px;
-	margin-left: 46px;
+	font-size: 0.899rem;
 }
-.it_initiative_info-worddesc img {
-	height: 25px;	
+.it_initiative_info-worddesc .imgWordWrap{
 	width: 50px;
+	float: left;
+	margin-right: 10px;
+	text-align: center;
+}
+.it_initiative_info-worddesc .imgWordWrap img {
+	max-height: 40px;
+	max-width: 50px;
+	margin: 0px auto;
 }
 
 .emptyData{

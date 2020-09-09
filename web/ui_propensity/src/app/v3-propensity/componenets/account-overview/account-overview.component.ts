@@ -28,6 +28,7 @@ export class AccountOverviewComponent implements OnInit {
   accCompetitorsData:any = [];
   accGlobalPresenseData:any = [];
   accEmployeeInsightsData:any = [];
+  accRecentNewsData:any = [];
   showAccountDescriptionLoader: boolean = true;
   showFirmographicsLoader: boolean = true;
 
@@ -91,6 +92,10 @@ export class AccountOverviewComponent implements OnInit {
                       }else if(wele == 'Employee Insights'){
                         if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                           this.accEmployeeInsightsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        }
+                      }else if(wele == 'Recent News'){
+                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.accRecentNewsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                         }
                       }
                     });

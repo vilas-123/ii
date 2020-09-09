@@ -4,6 +4,8 @@
     border: none;
     margin: 0;
     padding: 0!important;
+    /* background: transparent;
+    box-shadow: none; */
 }
 .ui.segment.loading{
     width: 100%;
@@ -42,7 +44,7 @@
 .accountOverviewWidgets .aoCompanyFirmographicsWrapper .subfirmoSection{
     padding: 1rem 0.6rem !important;
 }
-.accountOverviewWidgets .commonBoxBorder{ border: 1px solid #989898; border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3),0 1px 3px 1px rgba(60,64,67,0.15); }
+.accountOverviewWidgets .commonBoxBorder{ background: #FFFFFF; border: 1px solid #989898; border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3),0 1px 3px 1px rgba(60,64,67,0.15); }
 .accountOverviewWidgets .acSubHeading{ color:#707070; font-size:0.852rem; line-height: 14px; text-transform: capitalize; }
 
 .accountOverviewWidgets .acComapnyNewsWrapper{ padding:10px; }

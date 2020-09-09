@@ -1,7 +1,7 @@
 <div class="ui stackable grid it_initiative_container"  >
   <div class="one column row">
     <div class="sixteen wide column it_initiative_graph">
-      <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">        
+      <div style="width: 100%;padding: 0px;position: relative;clear: both;">        
         <div class="common-chart-div">
           <div id="competitor-word-cloud" #childComponentIntiative></div>
         </div>
@@ -11,7 +11,7 @@
       <p class="notfound">Data not found.</p>
     </ng-template> -->
   </div>
-  <div class="sixteen wide column it_initiative_info">
+  <div class="sixteen wide column it_initiative_info" *ngIf="showWordInsight || keyInsightShow">
     <div class="it_initiative_info-general borderTop" *ngIf="(!showWordInsight && keyInsightShow)"> 
       <p class="head">Key Insight</p>
       <ul>
@@ -24,9 +24,11 @@
     </div>
     <div class="it_initiative_info-worddesc borderTop" *ngIf="showWordInsight"> 
       <div class="word-insight">
-      <img src="{{ itInitiativeIcon[word] }}" alt="cloud"/>
-      <p class="head">{{word}}</p>
-      <p class="desc" *ngFor="let data of wordInsignt">{{data.insight}}</p>
+        <div class="imgWordWrap"><img src="{{ itInitiativeIcon[word] }}" alt="cloud"/></div>
+        <div class="it_initiative_info-worddesc_content">
+          <p class="head">{{word}}</p>
+          <p class="desc" *ngFor="let data of wordInsignt">{{data.insight}}</p>
+        </div>
     </div>
     </div>
   </div>

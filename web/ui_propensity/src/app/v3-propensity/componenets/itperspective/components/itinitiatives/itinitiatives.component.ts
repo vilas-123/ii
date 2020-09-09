@@ -93,19 +93,30 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
    /* WORD CLOUD */ 
 createWordCloud(words){
   var competitorWordCloud = document.getElementById('competitor-word-cloud');
-
+console.log('words====>',words);
   //var competitorWordCloud = this.childComponentIntiative.nativeElement.getContext("2d");
   //var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
   competitorWordCloud.innerHTML = "";
   if(words.length > 0){
     var wordcount = Object.keys(words).length;
-    var width = wordcount * 100+320;
-    var height = wordcount * 25+75;
-    console.log("WIDTH :"+width +"HEIGHT :"+height);
+    var width = wordcount * 100+220;
+    var height = wordcount * 25+50;
+    var sizMultiplier = 12;
+    if(wordcount > 10){
+      sizMultiplier = 12;
+      width = wordcount * 100+220;
+    }else if(wordcount < 10 && wordcount > 5){
+      sizMultiplier = 15;
+      width = wordcount * 100+320;
+    }else{
+      sizMultiplier = 20;
+      width = wordcount * 100+420;
+    }
+    console.log("wordcount :"+wordcount+" WIDTH :"+width +" HEIGHT :"+height);
     var words = words.map((d)=>{
       var retVal = {
         text: d.text, 
-        size: (8 + d.size*2), 
+        size: (sizMultiplier + d.size*2), 
         color: getGrayColor() ,
         displayData: d.tooltip,
         _this: this
@@ -114,6 +125,7 @@ createWordCloud(words){
       retVal['tooltip'] = tooltipStr ;
       return retVal;
     });
+    console.log('New words====>',words);
     d3Cloud().size([width, height])
       .words(words)
       .rotate(function() { return ~~(Math.random() * 2) * 1; })
@@ -127,8 +139,15 @@ createWordCloud(words){
   draw(words) {
     let _this = this;
     var wordcount = Object.keys(words).length;
-    var width = wordcount * 100+320;
-    var height = wordcount * 25+75;
+    var width = wordcount * 100+220;
+    var height = wordcount * 25+50;
+    if(wordcount > 10){
+      width = wordcount * 100+220;
+    }else if(wordcount < 10 && wordcount > 5){
+      width = wordcount * 100+320;
+    }else{
+      width = wordcount * 100+420;
+    }
     console.log("inside draw WIDTH :"+width +"HEIGHT :"+height);
     if (words.length > 0){
       var index = words[0].custIndex;
@@ -142,7 +161,7 @@ createWordCloud(words){
           .attr("width", width)
           .attr("height", height)
         .append("g")
-          .attr("transform", "translate("+(wordcount*33+140)+","+(wordcount*12+45)+")")
+          .attr("transform", "translate("+(width/2)+","+(height/2)+")")
         .selectAll("text")
           .data(words)
         .enter().append("text")

@@ -61,7 +61,8 @@
 	writing-mode: vertical-lr;
     transform: rotate(180deg);
     align-self: center;
-    color: #000000;
+	color: #000000;
+	font-weight: 600;
 }
 .funnel_analysis__wrap .table_view{
 	flex: 1;
@@ -86,11 +87,16 @@
 .table_view .table-col .col-row p{
 	padding: 15px 14px;
 	margin: 0;
-	color: #8b8b8b;
+	/* color: #8b8b8b; */
+	color: rgba(0,0,0,.87);
 	height: 70px;
 }
 .filter_sec{
 	margin-bottom: 20px;
+}
+.penetration_filter{
+	display: flex;
+	justify-content: flex-end;
 }
 .product_table_sec{
 	display: flex;
@@ -112,9 +118,10 @@
 }
 .cust-border ul{
 	list-style: none;
-	color: #8B8B8B;
+	/* color: #8B8B8B; */
 	font-size: 14px;
 	padding: 0 20px;
+	color: rgba(0,0,0,.87);
 }
 .Qualified_leads ul{
 	list-style: decimal;

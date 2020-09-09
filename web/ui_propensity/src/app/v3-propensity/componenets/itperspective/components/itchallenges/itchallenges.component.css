@@ -6,18 +6,22 @@
     margin: 0 auto!important;	
 }
 .challenges_section{
-	display: flex;
-	flex-wrap: wrap;
+	overflow: hidden;
+	display: inline-block;
+	text-align: left;
 }
 .white-boxes{
+	/* flex: 0 1 13.57%;
+	display: flex; */
 	border: 1px solid #BEBEBE;
-	flex: 0 1 13.57%;
-	margin: 0 10px 10px 0;
 	height: 80px;
-	display: flex;
 	justify-content: center;
 	align-items: center;
+	display: inline-flex;
+	margin: 0 8px 15px 8px !important;
 	cursor: pointer;
+	background: #fff;
+	padding: 5px 10px;
 }
 .white-boxes:nth-child(6n+0) {
 	margin-right: 0px;

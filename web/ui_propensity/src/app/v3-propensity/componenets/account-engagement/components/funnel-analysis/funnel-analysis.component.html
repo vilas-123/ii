@@ -17,7 +17,7 @@
               </ng-template>
             </ng-select>        
           </div>
-          <div class="filterIcon pointer" *ngIf="isResetFilter" (click)="resetvAllV3Filter()"
+          <div class="filterIcon pointer" *ngIf="isResetFilter" (click)="resetvRelationalFilter()"
        suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
         alt=""></div>
       </div>
@@ -73,7 +73,11 @@
           <div class="table-col" *ngFor="let data of relationShipData | keyvalue">
             <p class="col-head">{{data['key']}}</p>
             <div class="col-row">
-              <p *ngFor="let col of data['value']">{{col}}</p>
+              <ng-container *ngFor="let col of data['value']">
+                <p *ngIf="col">{{col}}</p>
+                <p *ngIf="!col">-</p>
+            </ng-container>
+              <!-- <p *ngFor="let col of data['value']" *ngIf="col == null">-</p> -->
             </div>
           </div>
         </div>
@@ -115,15 +119,42 @@
     <div class="six wide column" *ngIf="showRegionalPenetration">
       <div class="chart-section__regional-penetration cust-border">
         <p class="head">Regional Penetration</p>
-        <div style="width: 370px; height: 330px; margin: 0px auto;">
+        <div class="sixteen wide column filter_sec">
+          <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+          *ngFor="let filters1 of penetrationFilter; let i = index;" >
+              <ng-select [items]="filters1.filter_value"                 
+                         [multiple]=true
+                         [hideSelected]=true
+                         placeholder="{{ filters1.filter_name }}"                  
+                         [(ngModel)]="filters1.filter_selected"
+                         (change)="onPenetrationFilterApply($event,filters1.filter_name)"
+                        >
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>        
+            </div>
+            <div class="filterIcon pointer" *ngIf="isPenetrationResetFilter" (click)="resetvPenetrationFilter()"
+         suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+          alt=""></div>
+        </div>
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="penetrationLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
+        <div style="width: 370px; height: 330px; margin: 0px auto;" *ngIf="penetrationChartData.length > 0; else penetrationNotFound">
           <canvas baseChart
             [data]="penetrationChartData"
             [labels]="penetrationChartLabels"
             [chartType]="doughnutChartType"
             [options]="doughnutChartOptions"
             [legend]="doughnutChartLegend"
+            [colors] = "penetrationbackgroundColor"
           ></canvas>
         </div>
+        <ng-template #penetrationNotFound>
+          <div>
+            <p>Data not found.</p></div>
+        </ng-template>
       </div>
     </div>
     <!-- <div class="ten wide column">

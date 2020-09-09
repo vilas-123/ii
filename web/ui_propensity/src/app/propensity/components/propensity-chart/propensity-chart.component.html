@@ -123,12 +123,12 @@
 </ng-template>
 
 
-<div class="lagend-section" *ngIf="showLagend && chartFlag != 'marketing_view'">
+<div class="lagend-section" [ngClass]="{'v3_rating':v3Loading}" *ngIf="showLagend && chartFlag != 'marketing_view'">
     <div class="ui secondary">
         <div class="W-100 CustomlabelField color-fff-imp">ICP Fitment</div>
         <ul class="m-0 p-0 legend-list">
             <li class="yes color-fff-imp"><span class="legend-bg"></span>Yes</li>
-            <li class="no color-fff-imp"><span class="legend-bg"></span>No</li>
+            <li class="no color-fff-imp" [ngClass]="{'v3_rating':v3Loading}"><span class="legend-bg"></span>No</li>
         </ul>
     </div>
 </div>
@@ -138,7 +138,7 @@
 
         <div class="chat-table">
             <span class="icp_rating" [ngClass]="{'v3_rating':v3Loading}" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">ICP Fit Rating</span>
-            <div class="chat-tr relative" *ngFor="let item of yAxis;index as i">
+            <div class="chat-tr relative" [ngClass]="{'v3_rating':manageHeight}" *ngFor="let item of yAxis;index as i">
                 <div class="absolute row-num" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">{{yAxis[i]}}</div>
                 <div class="chat-td" *ngFor="let item1 of xAxis;index as j" (click)="sendCheckedDataNew(yAxis[i], j)">
                     <div class="table-inner-text" id="id{{xAxis[i]}}{{3-item1}}"
@@ -153,7 +153,7 @@
                                 popupTrigger="outsideClick"
                                 popupPlacement="bottom left" *ngIf="row.product && (chartFlag == 'propensity_grid')"
                                 (click)="sendTrackStatus($event,'Product Affinity Matrix')">
-                                
+                               
                                 <span suiPopup [popupTemplate]="productNamePopupTemplate"
                                     [ngStyle]="{'background': row.color == 'red'
                                     ? '#ffff' : (row.color == 'green' ?
@@ -469,8 +469,8 @@
                     </div>
                 </div>
             </div>
-            <div class="statusBar absolute statusBar_ht">
-                <span class="low">Low</span>
+            <div class="statusBar absolute statusBar_ht" [ngClass]="{'v3_rating':v3Loading}">
+                <span class="low" [ngClass]="{'v3_rating':v3Loading}">Low</span>
                 <span class="engagment_rating" [ngClass]="{'v3_rating':v3Loading}" *ngIf='chartFlag == "propensity_grid"'>
                     <span style="font-size:12px">Engagement of Customer with
                         Tata Communications</span><br> (Based on relevant
@@ -482,7 +482,7 @@
                     <span style="font-size:12px">Engagement Rating</span>
                 </span>
 
-                <span class="high">High</span>
+                <span class="high" [ngClass]="{'v3_rating':v3Loading}">High</span>
             </div>
         </div>
     </div>

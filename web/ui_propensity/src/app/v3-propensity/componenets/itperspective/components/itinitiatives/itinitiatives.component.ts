@@ -104,7 +104,8 @@ console.log('words====>',words);
     var sizMultiplier = 12;
     if(wordcount > 10){
       sizMultiplier = 12;
-      width = wordcount * 100+220;
+      width = wordcount * 100;
+      height = wordcount * 25;
     }else if(wordcount < 10 && wordcount > 5){
       sizMultiplier = 15;
       width = wordcount * 100+320;
@@ -142,7 +143,8 @@ console.log('words====>',words);
     var width = wordcount * 100+220;
     var height = wordcount * 25+50;
     if(wordcount > 10){
-      width = wordcount * 100+220;
+      width = wordcount * 100;
+      height = wordcount * 25;
     }else if(wordcount < 10 && wordcount > 5){
       width = wordcount * 100+320;
     }else{

@@ -8,6 +8,10 @@
     color: #667181;
     line-height: 18px;
 }
+.chart-section__regional-penetration .head{
+	margin-top: 15px;
+	margin-bottom: 0px;
+}
 
 .cust-border{
     /* border: 1px solid #989898; */
@@ -160,6 +164,10 @@
 } */
 ::ng-deep .chart-select .ng-value-container .ng-placeholder{
 	font-size: 12px;
+}
+.chart-section__regional-penetration .chart-select{
+	top: -40px;
+	width: 7em;
 }
 
 @media only screen and (max-width: 600px) {

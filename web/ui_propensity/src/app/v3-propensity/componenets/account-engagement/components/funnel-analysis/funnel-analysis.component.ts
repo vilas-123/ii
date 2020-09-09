@@ -87,8 +87,8 @@ export class FunnelAnalysisComponent implements OnInit {
       padding: {
           left: 0,
           right: 0,
-          top: 60,
-          bottom: 80
+          top: 42,
+          bottom: 60
       }
     },
     plugins: {
@@ -143,7 +143,6 @@ export class FunnelAnalysisComponent implements OnInit {
           if (!this.common.isEmpty(this.qualifiedLeads)){
             this.showQualifiedLeads = true;
           }
-          console.log("qualified leads...... ",this.qualifiedLeads);
         }
         if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1])){
           this.filterList = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_filter'];
@@ -190,7 +189,7 @@ export class FunnelAnalysisComponent implements OnInit {
   }
   onPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
     let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
-    this.penetrationFiltersSelectedObj= this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+    this.penetrationFiltersSelectedObj= this.pushToArray(this.penetrationFiltersSelectedObj, tempfilterSelectedObj );
     
     this.penetrationWidgetFilters = this.penetrationFiltersSelectedObj.filter(res=>{
       if (res.filter_selected.length > 0){
@@ -203,11 +202,10 @@ export class FunnelAnalysisComponent implements OnInit {
     }else{
       this.isPenetrationResetFilter = false;
     }
-
     this.requestWithFilter(this.penetrationWidgetFilters,this.penetrationWidgetName, 'section2');
   }
   requestWithFilter(filters,widgetName, section){
-
+    
     const dataToSend = {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
@@ -223,13 +221,12 @@ export class FunnelAnalysisComponent implements OnInit {
     }else if (section == 'section2'){
       this.penetrationLoader = true;
     }
-    console.log("data to send................... ",dataToSend);
+    
     this.v3propensityService.requestForAsmiv3FromUItoDev(dataToSend);
     
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        console.log("Filter response..... ",msg);
         if (!this.common.isEmpty(msg)){
           const currentWidget = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_name'];
           if (currentWidget == this.widgetName){

@@ -116,10 +116,10 @@
     </div>
   
   <!-- <div class="chart-section"> -->
-    <div class="six wide column" *ngIf="showRegionalPenetration">
+    <div class="six wide column" *ngIf="penetrationChartData.length > 0">
       <div class="chart-section__regional-penetration cust-border">
         <p class="head">Regional Penetration</p>
-        <div class="sixteen wide column filter_sec">
+        <div class="sixteen wide column filter_sec penetration_filter">
           <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
           *ngFor="let filters1 of penetrationFilter; let i = index;" >
               <ng-select [items]="filters1.filter_value"                 
@@ -141,7 +141,7 @@
         <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="penetrationLoader">
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
-        <div style="width: 370px; height: 330px; margin: 0px auto;" *ngIf="penetrationChartData.length > 0; else penetrationNotFound">
+        <div style="width: 370px; height: 370px; margin: 0px auto;">
           <canvas baseChart
             [data]="penetrationChartData"
             [labels]="penetrationChartLabels"
@@ -151,10 +151,10 @@
             [colors] = "penetrationbackgroundColor"
           ></canvas>
         </div>
-        <ng-template #penetrationNotFound>
+        <!-- <ng-template #penetrationNotFound>
           <div>
             <p>Data not found.</p></div>
-        </ng-template>
+        </ng-template> -->
       </div>
     </div>
     <!-- <div class="ten wide column">

@@ -87,7 +87,7 @@ export class FunnelAnalysisComponent implements OnInit {
       padding: {
           left: 0,
           right: 0,
-          top: 30,
+          top: 60,
           bottom: 80
       }
     },
@@ -151,7 +151,7 @@ export class FunnelAnalysisComponent implements OnInit {
           this.showRegionalPenetration = true;
           for (let key in this.penetrationData){
             this.penetrationChartLabels.push(key);
-            this.penetrationChartData.push(Math.trunc(this.penetrationData[key]));
+            this.penetrationChartData.push(Math.round(this.penetrationData[key]));
           }
         }  
       }
@@ -217,11 +217,13 @@ export class FunnelAnalysisComponent implements OnInit {
     }else if (section == 'section2'){
       this.penetrationLoader = true;
     }
+    console.log("data to send................... ",dataToSend);
     this.v3propensityService.requestForAsmiv3FromUItoDev(dataToSend);
     
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
+        console.log("Filter response..... ",msg);
         if (!this.common.isEmpty(msg)){
           const currentWidget = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_name'];
           if (currentWidget == this.widgetName){
@@ -236,7 +238,7 @@ export class FunnelAnalysisComponent implements OnInit {
             this.penetrationChartData = [];
             for (let key in this.penetrationData){
               this.penetrationChartLabels.push(key);
-              this.penetrationChartData.push(Math.trunc(this.penetrationData[key]));
+              this.penetrationChartData.push(Math.round(this.penetrationData[key]));
             }
           }
         }
@@ -244,12 +246,14 @@ export class FunnelAnalysisComponent implements OnInit {
   }
 
   resetvRelationalFilter() {
+    this.isResetFilter = false;
     this.filtersSelectedObj = [];
     this.widgetFilters = [];    
     this.requestWithFilter(this.widgetFilters,this.widgetName,'section1');
   }
   
   resetvPenetrationFilter() {
+    this.isPenetrationResetFilter = false;
     this.penetrationFiltersSelectedObj = []
     this.penetrationFilter = []
     this.requestWithFilter(this.penetrationFilter,this.penetrationWidgetName,'section2');

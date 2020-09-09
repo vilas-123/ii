@@ -42,7 +42,7 @@
                 <ul class="focus_area" *ngIf="column['key'] == 'focus_areas'">
                   <li *ngFor="let focus_area of column['value'] | slice: 0:opportunity.area_focus_length[i]; let last = last">
                     <p>{{focus_area}}</p>
-                    <p *ngIf="last && column['value'].length > 0" (click)="onReadMore(opportunity,column['value'].length,i)"><a href="javascript: void(0);">{{opportunity.read_text[i]}}</a></p>
+                    <p *ngIf="last && column['value'].length > 1" (click)="onReadMore(opportunity,column['value'].length,i)"><a href="javascript: void(0);">{{opportunity.read_text[i]}}</a></p>
                   </li>
                 </ul>
               </div>

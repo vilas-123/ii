@@ -134,6 +134,9 @@
 .sidepanel{
 	padding-left: 0px;
 }
+.marginRight{
+	margin-right: 20px;
+}
 .sidepanel .sixteen:first-child{
 	margin-bottom: 10px;	
 }

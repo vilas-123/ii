@@ -39,7 +39,7 @@ export class FunnelAnalysisComponent implements OnInit {
   showRegionalPenetration: boolean = false;
   showQualifiedLeads: boolean = false;
 
-
+  qualifiedLeads: any = []
   penetrationData: any = {};
   penetrationChartLabels:string[] = [];
   penetrationChartData:number[] = [];
@@ -136,9 +136,15 @@ export class FunnelAnalysisComponent implements OnInit {
       if (this.funnelAnalysisData['section_data']['sub_section_data']['widgets_present'].indexOf('Relationship Summary') != -1){
         console.log("funnelAnalysisData ",this.funnelAnalysisData);
         this.showRegionalSummary = true;
-        this.showQualifiedLeads = true;
         this.sectionName = this.funnelAnalysisData.section_name;
         this.subSectionName = this.funnelAnalysisData['section_data']['sub_section_name'];
+        if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][0])){
+          this.qualifiedLeads = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+          if (!this.common.isEmpty(this.qualifiedLeads)){
+            this.showQualifiedLeads = true;
+          }
+          console.log("qualified leads...... ",this.qualifiedLeads);
+        }
         if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1])){
           this.filterList = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_filter'];
           this.widgetName = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_name'];

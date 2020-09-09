@@ -131,6 +131,8 @@
 }
 .chart-section__regional-penetration{
 	margin-right: 10px;
+	display: flex;
+	flex-direction: column;
 }
 .chart-section__regional-penetration, .chart-section__graph{
 	padding: 10px 20px;

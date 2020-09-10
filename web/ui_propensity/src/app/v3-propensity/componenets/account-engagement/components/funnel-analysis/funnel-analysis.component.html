@@ -145,14 +145,14 @@
                 </ng-template>
               </ng-select>        
             </div>
-            <div class="filterIcon pointer" *ngIf="isPenetrationResetFilter" (click)="resetvPenetrationFilter()"
+            <div class="filterIcon penetration_filter_icon pointer" *ngIf="isPenetrationResetFilter" (click)="resetvPenetrationFilter()"
          suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
           alt=""></div>
         </div>
         <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="penetrationLoader">
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
-        <div style="width: 370px; height: 370px; margin: 0px auto;">
+        <div style="width: 350px; height: 350px; margin: 0px auto;">
           <canvas baseChart
             [data]="penetrationChartData"
             [labels]="penetrationChartLabels"
@@ -162,10 +162,6 @@
             [colors] = "penetrationbackgroundColor"
           ></canvas>
         </div>
-        <!-- <ng-template #penetrationNotFound>
-          <div>
-            <p>Data not found.</p></div>
-        </ng-template> -->
       </div>
     </div>
     <!-- <div class="ten wide column">

@@ -169,6 +169,13 @@
 	top: -40px;
 	width: 7em;
 }
+.penetration_chart_area{
+	width: 370px;
+	height: 370px;
+}
+.penetration_filter_icon{
+	top: -16px;
+}
 
 @media only screen and (max-width: 600px) {
 	.funnel_analysis__table{

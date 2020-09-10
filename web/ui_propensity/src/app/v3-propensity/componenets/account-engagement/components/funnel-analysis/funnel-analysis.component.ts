@@ -44,7 +44,7 @@ export class FunnelAnalysisComponent implements OnInit {
   penetrationChartLabels:string[] = [];
   penetrationChartData:number[] = [];
   doughnutChartType:string = 'pie';
-  doughnutChartLegend: boolean = true;
+  doughnutChartLegend: boolean = true;  
   penetrationbackgroundColor: any = [
     {
       backgroundColor: [
@@ -79,15 +79,16 @@ export class FunnelAnalysisComponent implements OnInit {
     responsive: true,
     maintainAspectRatio: false,
     cutoutPercentage	:70,
-    legend: { 
-      display: false,
-      position: 'bottom'
-    },
+    // legend: { 
+    //   display: true,
+    //   position: 'bottom',
+      
+    // },
     layout: {
       padding: {
-          left: 0,
-          right: 0,
-          top: 42,
+          left: 50,
+          right: 50,
+          top: 50,
           bottom: 60
       }
     },
@@ -98,7 +99,7 @@ export class FunnelAnalysisComponent implements OnInit {
           return  args.value + '%';
         },
         fontSize: 8,
-        fontColor: '#fff',
+        fontColor: '#333',
         fontStyle: 'normal',
         fontFamily: 'regular-font',
         showActualPercentages: false,
@@ -109,16 +110,16 @@ export class FunnelAnalysisComponent implements OnInit {
           color: '#333',
           font: {
               resizable: true,
-              minSize: 12,
+              minSize: 10,
               maxSize: 18,
-              size:12,
+              size:10,
               weight:'bold'
           },
-          stretch: 40,
+          stretch: 30,
           lineWidth: 2, // Thickness of line between chart arc and Label
-          padding: 20,
+          padding: 0,
           borderRadius:3,
-          textAlign: "center"
+          textAlign: "right"
       }      
     },
 
@@ -165,9 +166,11 @@ export class FunnelAnalysisComponent implements OnInit {
   
   ngOnInit() {
     // Chart.Legend.prototype.afterFit = function() {
-    //   console.log("inside here");
-    //   this.height = this.height + 10;
+    //   console.log("inside here ",this);
+    //   this.height =  350;
     // };
+
+    
   }
   
   onFilterApply(selectOptionArg,selectedFilterName){

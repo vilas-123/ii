@@ -39,12 +39,12 @@ export class FunnelAnalysisComponent implements OnInit {
   showRegionalPenetration: boolean = false;
   showQualifiedLeads: boolean = false;
 
-
+  qualifiedLeads: any = []
   penetrationData: any = {};
   penetrationChartLabels:string[] = [];
   penetrationChartData:number[] = [];
   doughnutChartType:string = 'pie';
-  doughnutChartLegend: boolean = true;
+  doughnutChartLegend: boolean = true;  
   penetrationbackgroundColor: any = [
     {
       backgroundColor: [
@@ -79,16 +79,17 @@ export class FunnelAnalysisComponent implements OnInit {
     responsive: true,
     maintainAspectRatio: false,
     cutoutPercentage	:70,
-    legend: { 
-      display: false,
-      position: 'bottom'
-    },
+    // legend: { 
+    //   display: true,
+    //   position: 'bottom',
+      
+    // },
     layout: {
       padding: {
-          left: 0,
-          right: 0,
-          top: 60,
-          bottom: 80
+          left: 50,
+          right: 50,
+          top: 50,
+          bottom: 60
       }
     },
     plugins: {
@@ -98,7 +99,7 @@ export class FunnelAnalysisComponent implements OnInit {
           return  args.value + '%';
         },
         fontSize: 8,
-        fontColor: '#fff',
+        fontColor: '#333',
         fontStyle: 'normal',
         fontFamily: 'regular-font',
         showActualPercentages: false,
@@ -109,16 +110,16 @@ export class FunnelAnalysisComponent implements OnInit {
           color: '#333',
           font: {
               resizable: true,
-              minSize: 12,
+              minSize: 10,
               maxSize: 18,
-              size:12,
+              size:10,
               weight:'bold'
           },
-          stretch: 40,
+          stretch: 30,
           lineWidth: 2, // Thickness of line between chart arc and Label
-          padding: 20,
+          padding: 0,
           borderRadius:3,
-          textAlign: "center"
+          textAlign: "right"
       }      
     },
 
@@ -136,9 +137,14 @@ export class FunnelAnalysisComponent implements OnInit {
       if (this.funnelAnalysisData['section_data']['sub_section_data']['widgets_present'].indexOf('Relationship Summary') != -1){
         console.log("funnelAnalysisData ",this.funnelAnalysisData);
         this.showRegionalSummary = true;
-        this.showQualifiedLeads = true;
         this.sectionName = this.funnelAnalysisData.section_name;
         this.subSectionName = this.funnelAnalysisData['section_data']['sub_section_name'];
+        if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][0])){
+          this.qualifiedLeads = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+          if (!this.common.isEmpty(this.qualifiedLeads)){
+            this.showQualifiedLeads = true;
+          }
+        }
         if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1])){
           this.filterList = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_filter'];
           this.widgetName = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_name'];
@@ -160,9 +166,11 @@ export class FunnelAnalysisComponent implements OnInit {
   
   ngOnInit() {
     // Chart.Legend.prototype.afterFit = function() {
-    //   console.log("inside here");
-    //   this.height = this.height + 10;
+    //   console.log("inside here ",this);
+    //   this.height =  350;
     // };
+
+    
   }
   
   onFilterApply(selectOptionArg,selectedFilterName){
@@ -184,7 +192,7 @@ export class FunnelAnalysisComponent implements OnInit {
   }
   onPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
     let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
-    this.penetrationFiltersSelectedObj= this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+    this.penetrationFiltersSelectedObj= this.pushToArray(this.penetrationFiltersSelectedObj, tempfilterSelectedObj );
     
     this.penetrationWidgetFilters = this.penetrationFiltersSelectedObj.filter(res=>{
       if (res.filter_selected.length > 0){
@@ -197,11 +205,10 @@ export class FunnelAnalysisComponent implements OnInit {
     }else{
       this.isPenetrationResetFilter = false;
     }
-
     this.requestWithFilter(this.penetrationWidgetFilters,this.penetrationWidgetName, 'section2');
   }
   requestWithFilter(filters,widgetName, section){
-
+    
     const dataToSend = {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
@@ -217,13 +224,12 @@ export class FunnelAnalysisComponent implements OnInit {
     }else if (section == 'section2'){
       this.penetrationLoader = true;
     }
-    console.log("data to send................... ",dataToSend);
+    
     this.v3propensityService.requestForAsmiv3FromUItoDev(dataToSend);
     
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        console.log("Filter response..... ",msg);
         if (!this.common.isEmpty(msg)){
           const currentWidget = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_name'];
           if (currentWidget == this.widgetName){

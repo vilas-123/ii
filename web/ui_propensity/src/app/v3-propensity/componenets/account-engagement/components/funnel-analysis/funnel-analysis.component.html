@@ -1,6 +1,6 @@
 <div class="ui stackable grid acc_engagement">
   <div class="sixteen wide column ui grid">
-    <div class="twelve wide column ui one column" *ngIf="showRegionalSummary">
+    <div class="twelve wide column" *ngIf="showRegionalSummary">
       <div class="cust-border product_table_sec">
       <div class="sixteen wide column filter_sec">
         <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
@@ -86,7 +86,7 @@
       </div>
       </div>
     </div>
-    <div class="four wide column sidepanel">
+    <div class="four wide column sidepanel" [ngClass]="{'marginRight': !showRegionalSummary}">
       <!-- <div class="sixteen wide column">
         <div class="product_fitment cust-border">
           <div class="main-heading">
@@ -107,8 +107,19 @@
           </div>
           <div class="content">
             <ul>
-              <li>IP Transit</li>
-              <li>Internet Access Service</li>	
+              <li *ngFor = "let leadsData of qualifiedLeads | keyvalue">
+                <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" >{{leadsData['key']}}</span>
+                <ng-template let-popup #popupTemplate>
+                  <div class="content">
+                      <div style="font-weight: 600;">Qualified Leads:</div>
+                      <ol class="ui list bloack">
+                        <li class="item" *ngFor="let item of leadsData['value'];index as i">
+                          <a href="{{item.link}}" target="blank" class="innerLink">{{item.name}}</a>
+                        </li>
+                      </ol>
+                  </div>
+                </ng-template>
+              </li>
             </ul>
           </div>
         </div>
@@ -134,14 +145,14 @@
                 </ng-template>
               </ng-select>        
             </div>
-            <div class="filterIcon pointer" *ngIf="isPenetrationResetFilter" (click)="resetvPenetrationFilter()"
+            <div class="filterIcon penetration_filter_icon pointer" *ngIf="isPenetrationResetFilter" (click)="resetvPenetrationFilter()"
          suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
           alt=""></div>
         </div>
         <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="penetrationLoader">
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
-        <div style="width: 370px; height: 370px; margin: 0px auto;">
+        <div style="width: 350px; height: 350px; margin: 0px auto;">
           <canvas baseChart
             [data]="penetrationChartData"
             [labels]="penetrationChartLabels"
@@ -151,10 +162,6 @@
             [colors] = "penetrationbackgroundColor"
           ></canvas>
         </div>
-        <!-- <ng-template #penetrationNotFound>
-          <div>
-            <p>Data not found.</p></div>
-        </ng-template> -->
       </div>
     </div>
     <!-- <div class="ten wide column">

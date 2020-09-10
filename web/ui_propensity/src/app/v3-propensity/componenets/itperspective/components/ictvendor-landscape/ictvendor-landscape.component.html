@@ -1,16 +1,11 @@
 <div class="ui stackable grid ict_vendor_container" [class.show]="showIctData">
-  <div class="one column row" *ngIf="barChartData.length > 0">
-    <div class="sixteen wide column ict_vendor_graph">
+  <div class="one column row">
+    <div class="sixteen wide column ict_vendor_graph" *ngIf="barChartData.length > 0">
       <div class="addressable_chart" style="position: relative; height:220px; width:600px">
         <p class="head">Total And Addressable ICT Budget (USD)</p>
         <canvas id="bar-chart" #childComponent></canvas>
       </div>
-      <ng-template #datanotfound>
-        <p class="notfound">Data not found111.</p>
-      </ng-template>  
     </div>
-    
-  </div>
   <div class="sixteen column row" *ngIf="tabData.length > 0">
     <div class="sixteen wide column cust-border">
       <div class= "subtab">
@@ -19,7 +14,8 @@
           <mat-tab *ngFor="let tab of tabData">
             <ng-template mat-tab-label>
               <!-- <mat-icon class="example-tab-icon">thumb_up</mat-icon> -->
-              <img class="ict_tab_images" src="assets/images/v3/ict_{{tab.category | lowercase}}.png"/>
+              <img class="ict_tab_images" *ngIf="tab.category == 'Mobility & IOT'" src="assets/images/v3/ict_mobility_lob.png"/>
+              <img class="ict_tab_images" *ngIf="tab.category != 'Mobility & IOT'" src="assets/images/v3/ict_{{tab.category | lowercase}}.png"/>
               <p class="tabname">{{tab.category}}</p>
             </ng-template>
             <div class="ict_vendor_details">

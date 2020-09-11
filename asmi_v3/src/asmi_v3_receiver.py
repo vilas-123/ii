@@ -228,7 +228,7 @@ class ASMI_v3_RECEIVER():
 
 if __name__ == '__main__':
     obj = ASMI_v3_RECEIVER()
-    #obj.gm_worker.work()
+    obj.gm_worker.work()
     obj.main({
         "email": "vishwvir@lightinfosys.com",
         "username": "vishwvir",

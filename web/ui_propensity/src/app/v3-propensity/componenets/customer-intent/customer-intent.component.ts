@@ -59,11 +59,9 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
         if(this.subSectionName == 'Intent Report' || this.subSectionName == ''){
           this.customerIntentView = msg;
           this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
-          this.marketingCampaignData = [];
         }
         if(this.subSectionName == 'Marketing Campaign'){
           this.marketingCampaignData = msg;
-          this.customerIntentView = [];
         }
       });    
   }
@@ -98,18 +96,16 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
           if(!this.common.isEmpty(msg.section_data.sub_section_data)){
             this.subSectionList = msg.section_data.sub_sections_present;
           }
-          if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
-            this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+            if(this.subSectionName == 'Intent Report'){
+              this.customerIntentView = msg;
+              this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
+            }
+            if(this.subSectionName == 'Marketing Campaign'){
+              this.marketingCampaignData = msg;
+            } 
           }
-          if(this.subSectionName == 'Intent Report'){
-            this.customerIntentView = msg;
-            this.marketingCampaignData = [];
-            this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
-          }
-          if(this.subSectionName == 'Marketing Campaign'){
-            this.marketingCampaignData = msg;
-            this.customerIntentView = [];
-          } 
         }          
       });
     }

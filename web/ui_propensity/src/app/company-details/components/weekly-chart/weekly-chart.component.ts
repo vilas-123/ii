@@ -18,6 +18,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
   @Input() chartData: any;
   @Output() valueChange = new EventEmitter();
   @Output() hottipChange = new EventEmitter();
+  @ViewChild('firstChart') firstChart: ElementRef;
   chart: Chart ; // This will hold our chart info
   temp_max: any;
   temp_min: any;
@@ -93,7 +94,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
 
 
   }
-
+  
   hidedata(data){
     for (let i = 0; i < data.length; i++) {
       // const element = data[i];
@@ -705,7 +706,14 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
     };
 
 
-    var ctx = el.getContext('2d');
+    let ctx: any;
+    if (el)
+      ctx = el.getContext('2d');
+    else {
+      ctx = this.firstChart.nativeElement.getContext("2d");
+    }
+      
+
     chartObject = new Chart(ctx, {
         type: 'horizontalBar',
         data: {

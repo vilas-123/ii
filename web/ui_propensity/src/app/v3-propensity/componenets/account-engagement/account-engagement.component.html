@@ -15,7 +15,7 @@
             <div class="ui medium text loader">Loading</div>
           </div>
         </div>
-        <app-v3-marketing-campaign  [marketingData]="marketingCampaignData"></app-v3-marketing-campaign>
+        <app-v3-marketing-campaign *ngIf="!common.isEmpty(marketingCampaignData)" [marketingData]="marketingCampaignData" [sectionName]="sectionName"></app-v3-marketing-campaign>
       </div>
     </div>    
     <div *ngIf="subsection == 'Funnel Analysis'">
@@ -25,7 +25,7 @@
             <div class="ui medium text loader">Loading</div>
           </div>
         </div>
-        <app-funnel-analysis [funnelAnalysisData]="funnelAnalysisData"></app-funnel-analysis>
+        <app-funnel-analysis *ngIf="!common.isEmpty(funnelAnalysisData)" [funnelAnalysisData]="funnelAnalysisData"></app-funnel-analysis>
       </div>
     </div>    
   </mat-tab> 

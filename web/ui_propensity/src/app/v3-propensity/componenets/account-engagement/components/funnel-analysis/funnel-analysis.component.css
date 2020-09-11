@@ -100,7 +100,8 @@
 }
 .penetration_filter{
 	display: flex;
-	justify-content: flex-end;
+	justify-content: space-between;
+	margin-bottom: 0px;
 }
 .product_table_sec{
 	display: flex;
@@ -166,16 +167,15 @@
 	font-size: 12px;
 }
 .chart-section__regional-penetration .chart-select{
-	top: -40px;
 	width: 7em;
 }
 .penetration_chart_area{
 	width: 370px;
 	height: 370px;
 }
-.penetration_filter_icon{
+/* .penetration_filter_icon{
 	top: -16px;
-}
+} */
 
 @media only screen and (max-width: 600px) {
 	.funnel_analysis__table{

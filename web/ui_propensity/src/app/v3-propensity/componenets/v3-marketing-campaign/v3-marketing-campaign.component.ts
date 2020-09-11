@@ -14,12 +14,13 @@ export class V3MarketingCampaignComponent implements OnInit {
   filtersData = {};
   selectedFilters = {};
   filterValueList: any = [];
-  @Input () marketingData:any;
+  @Input() marketingData:any;
+  @Input() sectionName: any;
   subSectionFilterData: any = [];
-  tableData: any;
+  tableData: any = [];
   filtersSelectedObj: any = [];
   tempfilterSelectedObj: any = {};
-  sectionName: any = "Customer Intent";
+  // sectionName: any = "Customer Intent";
   subSectionName:any;
   widgetName: any;
   datatosend:any;
@@ -104,6 +105,7 @@ export class V3MarketingCampaignComponent implements OnInit {
     //To send Requsett
     this.tableLoader = true;
     this.filterIcon = false
+    console.log("marketing data to send........ ",this.datatosend);
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
     
     //Response of customer intent

@@ -1884,7 +1884,7 @@ class ICP_Predict(ICP_RULES,ICP_DATA,ICP_RULES_HELPER):
                 # asmi_v3_status = bool(data_to_send["blended_intent"]) if instant["asmi_v3_job"]["widget_name"] == "intent" else bool(data_to_send["product_propensity_grid"])
                 if instant["asmi_v3_job"]["job_id"] == "intent_report":
                     asmi_v3_data = data_to_send["blended_intent"] 
-                    asmi_v3_status = bool(data_to_send["blended_intent"])
+                    asmi_v3_status = bool(data_to_send["blended_intent"].get("intent_data",{}))
                 elif instant["asmi_v3_job"]["job_id"] == "product_affinity_matrix":
                     asmi_v3_data ={
                         "product_propensity_grid": data_to_send["product_propensity_grid"],

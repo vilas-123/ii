@@ -26,6 +26,7 @@ export class ITPerspectiveComponent implements OnInit {
   subSectionList:any =[];
   showLoader: boolean = false;
   tabLoader: boolean = false;
+  callType = "section_fresh_job";
 
   //subSectionList:any = ['ICT Vendor Landscape','IT Initiatives','IT challenges'];
   constructor( private common: CommonServiceService,     
@@ -35,6 +36,7 @@ export class ITPerspectiveComponent implements OnInit {
 
     selectedSubTab(subtab){
       this.subSectionName = subtab.tab.textLabel;
+      this.callType = "sub_section_fresh_job";
     }
 
   onAnimationDone(){
@@ -117,7 +119,7 @@ export class ITPerspectiveComponent implements OnInit {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
       "widget_name" : "",
-      "asmi_v3_call_type" : "sub_section_fresh_job",
+      "asmi_v3_call_type" : this.callType,
       "widget_filter" : [],
       "account_id" : this.common.accountId,
     }

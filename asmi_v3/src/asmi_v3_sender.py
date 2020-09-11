@@ -47,8 +47,10 @@ class ASMI_v3_SENDER():
             j_data["asmi_v3_job"]["sub_section_name"] = sub_section_name
         if sub_section_name:
             job_config = [w_data for w_data in job_config if w_data['sub_section_name'] == sub_section_name]
-        if widget_name:
-            job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
+            if widget_name:
+                job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
+        
+        #print (json.dumps([section_name,sub_section_name,widget_name],indent =4))
         return job_config
 
     def apply_section_fresh_job_rule(self, j_data, section_name, sub_section_name, widget_name):
@@ -91,6 +93,7 @@ class ASMI_v3_SENDER():
         widgets_data = []
         sub_sections_present, widgets_name, widgets_present = [], [], []
         job_config = self.get_job_config(j_data)
+        #print (json.dumps(job_config,indent =4))
         for each_job in job_config:
             id_ = "__".join([each_job["section_name"], each_job["sub_section_name"], each_job["widget_name"]])
             widgets_data.append({

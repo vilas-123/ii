@@ -45,8 +45,8 @@ class ASMI_v3_RECEIVER():
                 sub_section_name = redis_section["sub_sections_present"][0] if redis_section["sub_sections_present"] else ""
             if sub_section_name:
                 job_config = [job for job in job_config if job["sub_section_name"] == sub_section_name]
-            if widget_name:
-                job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
+                if widget_name:
+                    job_config = [w_data for w_data in job_config if w_data['widget_name'] == widget_name]
 
         asmi_v3_widgets_path = ["__".join([job["section_name"], job["sub_section_name"], job["widget_name"]]) for job in job_config]
 
@@ -145,13 +145,13 @@ class ASMI_v3_RECEIVER():
 
 if __name__ == '__main__':
     obj = ASMI_v3_RECEIVER()
-    #obj.gm_worker.work()
+    obj.gm_worker.work()
     obj.main({
         "section_name": "Account Engagement",
-        "sub_section_name": "Funnel Analysis",
+        "sub_section_name": "",
         "widget_name": "",
-        "asmi_v3_call_type": "filter",
-        #"asmi_v3_call_type": "section_fresh_job",
+        #"asmi_v3_call_type": "filter",
+        "asmi_v3_call_type": "section_fresh_job",
         #"sub_section_filter": [
         #    {
         #        "filter_name": "LOB",

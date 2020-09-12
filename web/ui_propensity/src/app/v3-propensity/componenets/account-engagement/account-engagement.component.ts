@@ -31,6 +31,7 @@ showLoader:boolean = true;
 tabLoader:boolean = false;
 accountEngagementRes: any;
 callType: any = "section_fresh_job";
+dataNotFound: boolean = false;
 
 constructor( 
   private common: CommonServiceService, 
@@ -141,22 +142,25 @@ constructor(
     console.log("Inside ng on init");
     this.getAccountEngagementData(msg=>{
       this.showLoader = false;
+      if (!this.common.isEmpty(msg)){
+        if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+          this.subSectionList = msg.section_data.sub_sections_present;
+        }
 
-      if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-        this.subSectionList = msg.section_data.sub_sections_present;
-      }
+        if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+          this.subSectionName = msg.section_data.sub_section_name;
+        }
 
-      if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-        this.subSectionName = msg.section_data.sub_section_name;
-      }
-
-      switch(this.subSectionName){
-        case 'Marketing Campaign':
-          this.marketingCampaignData = msg;
-          break;
-        case 'Funnel Analysis':
-          this.funnelAnalysisData = msg;
-          break; 
+        switch(this.subSectionName){
+          case 'Marketing Campaign':
+            this.marketingCampaignData = msg;
+            break;
+          case 'Funnel Analysis':
+            this.funnelAnalysisData = msg;
+            break; 
+        }
+      }else{
+        this.dataNotFound = true;
       }
     })
   } 

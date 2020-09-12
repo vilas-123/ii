@@ -27,6 +27,7 @@ export class ITPerspectiveComponent implements OnInit {
   showLoader: boolean = false;
   tabLoader: boolean = false;
   callType = "section_fresh_job";
+  dataNotfound: boolean = false;
 
   //subSectionList:any = ['ICT Vendor Landscape','IT Initiatives','IT challenges'];
   constructor( private common: CommonServiceService,     
@@ -145,24 +146,28 @@ export class ITPerspectiveComponent implements OnInit {
     this.showLoader = true;
     this.getItPespectiveData(msg=>{
       this.showLoader = false;
-      if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-        this.subSectionList = msg.section_data.sub_sections_present;
-      }
+      if (!this.common.isEmpty(msg)){
+        if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+          this.subSectionList = msg.section_data.sub_sections_present;
+        }
 
-      if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-        this.subSectionName = msg.section_data.sub_section_name;
-      }
-      switch (this.subSectionName){
-        case 'ICT Vendor Landscape':
-          this.ictData = msg;
-          this.ictVendorData = this.ictData['section_data']['sub_section_data'];
-          break;
-        case 'IT Initiatives':
-          this.itPerspectiveITInitiativesData = msg;
-          break;
-        case 'IT Challenges':
-          this.itPerspectiveITChallengesData = msg;
-          break;
+        if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+          this.subSectionName = msg.section_data.sub_section_name;
+        }
+        switch (this.subSectionName){
+          case 'ICT Vendor Landscape':
+            this.ictData = msg;
+            this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+            break;
+          case 'IT Initiatives':
+            this.itPerspectiveITInitiativesData = msg;
+            break;
+          case 'IT Challenges':
+            this.itPerspectiveITChallengesData = msg;
+            break;
+        }
+      }else{
+        this.dataNotfound = true;
       }
     })
     // this.sectionName = "IT Perspective";

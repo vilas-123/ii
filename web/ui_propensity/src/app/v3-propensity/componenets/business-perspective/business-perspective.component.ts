@@ -24,6 +24,7 @@ export class BusinessPerspectiveComponent implements OnInit {
   subSectionList:any = [];
   accountId: any;
   callType = "section_fresh_job";
+  dataNotfount: boolean = false;
   
   constructor( 
     private common: CommonServiceService, 
@@ -70,6 +71,8 @@ export class BusinessPerspectiveComponent implements OnInit {
             break;
         }
       }
+    }else{
+      this.dataNotfount = true;
     }
   });
   }

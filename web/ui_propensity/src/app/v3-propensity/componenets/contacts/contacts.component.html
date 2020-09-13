@@ -1,94 +1,94 @@
 <!-- <div class="ui active centered inline loader" *ngIf="showLoader"></div> -->
-<div class="ui segment stackable grid v3contactsList" [ngClass]="{'loading': showLoader }" *ngIf="!common.isEmpty(contactListData); else noDataFound" > <!--*ngIf="!showLoader"-->
-  <div class="sixteen wide column" >
-      <div class="contactSubtxt"> 
-        <span><svg width="13" height="20" viewBox="0 0 13 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 0H13V20L6.5 15.2842L0 20V0Z" fill="#272727"/>
-        </svg></span> Currently Engaged with TCL 
-      </div>
-      <div class="contactListMainWrap">
-        <ul *ngIf="!common.isEmpty(contactListData)">
-          <li *ngFor="let conLst of contactListData; let i = index">
-            <a class="contactListWrapper"suiPopup #popup="suiPopup" [popupTemplate]="contactDetailsPopup" popupTrigger="outsideClick" popupPlacement="right" (click)="loadContactsDetails(popup, conLst)">
-              <span class="relbadget" *ngIf="conLst.existing_relationship == 'Yes'">
-                <svg width="13" height="20" viewBox="0 0 13 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M0 0H13V20L6.5 15.2842L0 20V0Z" fill="#272727"/>
+<div class="ui segment stackable grid v3contactsList"  [ngClass]="{'loading': showLoader, 'noDataFound': common.isEmpty(contactListData) }"> <!--*ngIf="!showLoader"-->
+  <div class="sixteen wide column"  *ngIf="!common.isEmpty(contactListData); else noDataFound">
+    <div class="contactSubtxt"> 
+      <span><svg width="13" height="20" viewBox="0 0 13 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 0H13V20L6.5 15.2842L0 20V0Z" fill="#272727"/>
+      </svg></span> Currently Engaged with TCL 
+    </div>
+    <div class="contactListMainWrap">
+      <ul *ngIf="!common.isEmpty(contactListData)">
+        <li *ngFor="let conLst of contactListData; let i = index">
+          <a class="contactListWrapper"suiPopup #popup="suiPopup" [popupTemplate]="contactDetailsPopup" popupTrigger="outsideClick" popupPlacement="right" (click)="loadContactsDetails(popup, conLst)">
+            <span class="relbadget" *ngIf="conLst.existing_relationship == 'Yes'">
+              <svg width="13" height="20" viewBox="0 0 13 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 0H13V20L6.5 15.2842L0 20V0Z" fill="#272727"/>
+              </svg>
+            </span>
+            <div class="contactListImg">
+              <img *ngIf="conLst.profile_img != '' && conLst.profile_img; else defaultImgTag" [src]="conLst.profile_img" alt="{{conLst.name}} image">
+              <ng-template #defaultImgTag>
+                <svg *ngIf="!conLst.profile_img" width="45" height="45" viewBox="0 0 45 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M20.3418 0.00297824C9.29807 -0.185701 0.191659 8.6143 0.00298021 19.6581C-0.10419 25.92 2.68675 31.5479 7.13053 35.2905C7.42109 35.0369 7.73279 34.8045 8.07921 34.6158L14.0468 31.3607C14.8294 30.9335 15.3169 30.1132 15.3169 29.2211V26.7758C15.3169 26.7758 13.5652 24.6807 12.8973 21.7698C12.3434 21.4113 11.972 20.7917 11.972 20.086V17.4098C11.972 16.8211 12.2339 16.2951 12.6407 15.9268V12.0581C12.6407 12.0581 11.846 6.03769 19.9992 6.03769C28.1524 6.03769 27.3577 12.0581 27.3577 12.0581V15.9268C27.7652 16.2951 28.0264 16.8211 28.0264 17.4098V20.086C28.0264 20.9856 27.4226 21.7426 26.603 21.9954C26.1464 23.4151 25.4875 24.7683 24.6166 25.9984C24.3969 26.3086 24.1917 26.5713 24.012 26.7758V29.283C24.012 30.206 24.5335 31.0505 25.3592 31.4626L31.7494 34.6573C32.1328 34.849 32.4792 35.0913 32.7985 35.3607C37.1079 31.7668 39.892 26.3932 39.9954 20.3418C40.1856 9.29807 31.3864 0.191657 20.3418 0.00297824Z" fill="#556080"/>
                 </svg>
-              </span>
-              <div class="contactListImg">
-                <img *ngIf="conLst.profile_img != '' && conLst.profile_img; else defaultImgTag" [src]="conLst.profile_img" alt="{{conLst.name}} image">
-                <ng-template #defaultImgTag>
-                  <svg *ngIf="!conLst.profile_img" width="45" height="45" viewBox="0 0 45 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+              </ng-template>
+            </div>
+            <p class="contactListName">{{conLst.name}}</p>
+            <p class="contactListDesignation">{{conLst.designation}}</p>
+          </a>
+          <ng-template let-popup #contactDetailsPopup>
+            <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close()">&times;</div>
+            <div class="header"  style="width: 300px; padding:10px 5px; clear: both;">
+              <div class="contactListImg" style="float:left; width: 30%;text-align: center;">
+                <img *ngIf="conLst.profile_img != ''  && conLst.profile_img; else defaultImgTag1" [src]="conLst.profile_img" alt="{{conLst.name}} image" (load)="hideLoader()" (error)="hideLoader()" [ngStyle]="{visibility:isImgLoading ? 'hidden':'',height:'60px',width:'60px'}" style="width: 60px;height: 60px;border: 1px solid #ccc;border-radius: 50%;padding: 2px;margin: 0 auto;">
+                <ng-template #defaultImgTag1>
+                  <svg *ngIf="!conLst.profile_img" width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" >
                     <path d="M20.3418 0.00297824C9.29807 -0.185701 0.191659 8.6143 0.00298021 19.6581C-0.10419 25.92 2.68675 31.5479 7.13053 35.2905C7.42109 35.0369 7.73279 34.8045 8.07921 34.6158L14.0468 31.3607C14.8294 30.9335 15.3169 30.1132 15.3169 29.2211V26.7758C15.3169 26.7758 13.5652 24.6807 12.8973 21.7698C12.3434 21.4113 11.972 20.7917 11.972 20.086V17.4098C11.972 16.8211 12.2339 16.2951 12.6407 15.9268V12.0581C12.6407 12.0581 11.846 6.03769 19.9992 6.03769C28.1524 6.03769 27.3577 12.0581 27.3577 12.0581V15.9268C27.7652 16.2951 28.0264 16.8211 28.0264 17.4098V20.086C28.0264 20.9856 27.4226 21.7426 26.603 21.9954C26.1464 23.4151 25.4875 24.7683 24.6166 25.9984C24.3969 26.3086 24.1917 26.5713 24.012 26.7758V29.283C24.012 30.206 24.5335 31.0505 25.3592 31.4626L31.7494 34.6573C32.1328 34.849 32.4792 35.0913 32.7985 35.3607C37.1079 31.7668 39.892 26.3932 39.9954 20.3418C40.1856 9.29807 31.3864 0.191657 20.3418 0.00297824Z" fill="#556080"/>
                   </svg>
-                </ng-template>
+                </ng-template>                  
               </div>
-              <p class="contactListName">{{conLst.name}}</p>
-              <p class="contactListDesignation">{{conLst.designation}}</p>
-            </a>
-            <ng-template let-popup #contactDetailsPopup>
-              <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close()">&times;</div>
-              <div class="header"  style="width: 300px; padding:10px 5px; clear: both;">
-                <div class="contactListImg" style="float:left; width: 30%;text-align: center;">
-                  <img *ngIf="conLst.profile_img != ''  && conLst.profile_img; else defaultImgTag1" [src]="conLst.profile_img" alt="{{conLst.name}} image" (load)="hideLoader()" (error)="hideLoader()" [ngStyle]="{visibility:isImgLoading ? 'hidden':'',height:'60px',width:'60px'}" style="width: 60px;height: 60px;border: 1px solid #ccc;border-radius: 50%;padding: 2px;margin: 0 auto;">
-                  <ng-template #defaultImgTag1>
-                    <svg *ngIf="!conLst.profile_img" width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" >
-                      <path d="M20.3418 0.00297824C9.29807 -0.185701 0.191659 8.6143 0.00298021 19.6581C-0.10419 25.92 2.68675 31.5479 7.13053 35.2905C7.42109 35.0369 7.73279 34.8045 8.07921 34.6158L14.0468 31.3607C14.8294 30.9335 15.3169 30.1132 15.3169 29.2211V26.7758C15.3169 26.7758 13.5652 24.6807 12.8973 21.7698C12.3434 21.4113 11.972 20.7917 11.972 20.086V17.4098C11.972 16.8211 12.2339 16.2951 12.6407 15.9268V12.0581C12.6407 12.0581 11.846 6.03769 19.9992 6.03769C28.1524 6.03769 27.3577 12.0581 27.3577 12.0581V15.9268C27.7652 16.2951 28.0264 16.8211 28.0264 17.4098V20.086C28.0264 20.9856 27.4226 21.7426 26.603 21.9954C26.1464 23.4151 25.4875 24.7683 24.6166 25.9984C24.3969 26.3086 24.1917 26.5713 24.012 26.7758V29.283C24.012 30.206 24.5335 31.0505 25.3592 31.4626L31.7494 34.6573C32.1328 34.849 32.4792 35.0913 32.7985 35.3607C37.1079 31.7668 39.892 26.3932 39.9954 20.3418C40.1856 9.29807 31.3864 0.191657 20.3418 0.00297824Z" fill="#556080"/>
-                    </svg>
-                  </ng-template>                  
-                </div>
-                <div style="float:left; width: 70%;padding: 0px 5px;">
-                  <p style="font-size: 13px;">{{conLst.name}}</p>
-                  <p style="font-size: 11px;font-weight: normal;">{{conLst.designation}}</p>
-                </div>
+              <div style="float:left; width: 70%;padding: 0px 5px;">
+                <p style="font-size: 13px;">{{conLst.name}}</p>
+                <p style="font-size: 11px;font-weight: normal;">{{conLst.designation}}</p>
               </div>
-              
-              <div style="width:100%;clear: both;">
-                <div style="width:100%;padding: 15px 10px 10px 10px !important;" *ngIf="conLst.lob">
-                  <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">LOB</p>
-                  <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-                    {{conLst.lob.join(', ')}}
-                  </p>    
-                </div>
-                <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.user_role">
-                  <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">User Role</p>
-                  <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-                    {{conLst.user_role}}
-                  </p>    
-                </div>
-                <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.linkedin_link">
-                  <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Linkedin Link</p>
-                  <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-                    <a href="{{conLst.linkedin_link}}" target="_blank">{{conLst.linkedin_link}}</a>
-                  </p>    
-                </div>
-                <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.email_id">
-                  <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Email</p>
-                  <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-                    {{conLst.email_id}}
-                  </p>    
-                </div>
-                <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.phone_num">
-                  <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Phone Number</p>
-                  <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-                    {{conLst.phone_num}}
-                  </p>    
-                </div>
-                <div style="width:100%;padding: 0px 10px 10px 10px !important;">
-                  <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Location</p>
-                  <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-                    {{conLst.location}}
-                  </p>    
-                </div>
+            </div>
+            
+            <div style="width:100%;clear: both;">
+              <div style="width:100%;padding: 15px 10px 10px 10px !important;" *ngIf="conLst.lob">
+                <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">LOB</p>
+                <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
+                  {{conLst.lob.join(', ')}}
+                </p>    
               </div>
-              
-            </ng-template>
-          </li>
-        </ul>
-      </div>
+              <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.user_role">
+                <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">User Role</p>
+                <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
+                  {{conLst.user_role}}
+                </p>    
+              </div>
+              <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.linkedin_link">
+                <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Linkedin Link</p>
+                <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
+                  <a href="{{conLst.linkedin_link}}" target="_blank">{{conLst.linkedin_link}}</a>
+                </p>    
+              </div>
+              <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.email_id">
+                <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Email</p>
+                <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
+                  {{conLst.email_id}}
+                </p>    
+              </div>
+              <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.phone_num">
+                <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Phone Number</p>
+                <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
+                  {{conLst.phone_num}}
+                </p>    
+              </div>
+              <div style="width:100%;padding: 0px 10px 10px 10px !important;">
+                <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Location</p>
+                <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
+                  {{conLst.location}}
+                </p>    
+              </div>
+            </div>
+            
+          </ng-template>
+        </li>
+      </ul>
     </div>
   </div>
-  <ng-template #noDataFound>
-    <p *ngIf="common.isEmpty(contactListData) && !showLoader" style="text-align: center; margin-top: 10%; font-weight: 600;">Data not found</p>
-  </ng-template>
+</div>
+<ng-template #noDataFound>
+  <div *ngIf="common.isEmpty(contactListData) && !showLoader" style="text-align: center; margin-top: 10%; font-weight: 600; width: 100%;">Data not found</div>
+</ng-template>
 

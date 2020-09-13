@@ -1,6 +1,6 @@
 <!-- <div class="ui active centered inline loader" *ngIf="showLoader"></div> -->
-<div class="ui segment stackable grid accountOverviewWidgets"  [ngClass]="{loading: showLoader}">  <!--*ngIf="!showLoader"-->
-  <div class="sixteen wide column ui three column centered grid">
+<div class="ui segment stackable grid accountOverviewWidgets "  [ngClass]="{loading: showLoader, noDataFound: common.isEmpty(accAccountDescriptionData) && common.isEmpty(accFirmographicsData) && common.isEmpty(accGlobalPresenseData) && common.isEmpty(accEmployeeInsightsData) && common.isEmpty(accCompetitorsData) && common.isEmpty(accRecentNewsData) }">  <!--*ngIf="!showLoader"-->
+  <div class="sixteen wide column ui three column centered grid" *ngIf="!common.isEmpty(accAccountDescriptionData) || !common.isEmpty(accFirmographicsData) || !common.isEmpty(accGlobalPresenseData) || !common.isEmpty(accEmployeeInsightsData) || !common.isEmpty(accCompetitorsData) || !common.isEmpty(accRecentNewsData); else noDataFound">
     <div class="four wide column">
       <div class="aoCompanyDetailsWrapper commonBoxBorder" *ngIf="!common.isEmpty(accAccountDescriptionData)"> 
         <div *ngIf="!common.isEmpty(accAccountDescriptionData)">
@@ -105,7 +105,12 @@
               </div>
             </div>
           </div>
-  
+          <div style="position: absolute; bottom: 50px;left: 50px; display: none;">
+            <h6 style="font-size: 1.3rem;margin: 0px;color: #156fb5;font-weight: 600;">Global Footprint</h6>
+            <p style="margin-bottom: 5px !important;color: #156fb5;">(Total Countries)</p>
+            <p style="font-size: 20px;font-weight: bold;padding: 0 5px;">0</p>
+          </div>
+          
           <svg width="979" height="443" style="padding:1px;" viewBox="0 0 979 443" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
             <rect width="979" height="443" fill="url(#pattern0)"/>
             <defs>
@@ -182,22 +187,30 @@
         </div>        
       </div>
     </div>
-    <div class="four wide column" style="display: none;" *ngIf="!common.isEmpty(accRecentNewsData)">
+    <div class="four wide column" *ngIf="!common.isEmpty(accRecentNewsData)">
       <div class="acComapnyNewsWrapper commonBoxBorder">
         <div class="acSubHeading">News</div>
         <div class="acNewsContent">
-          <ul>
+          <!-- <ul>
             <li *ngFor="let recNews of accRecentNewsData">
               <h5 class="acNewsContentTitle">{{recNews.headline}}</h5>
               <p class="acNewsContentDesc">
-                {{recNews.snippet}}
-                <!-- <app-ui-read-more
-                  [content]="recNews.snippet"
-                  [limit]="100"
-                  [completeWords]="true"
-                >
-                </app-ui-read-more> -->
+                <!- {{recNews.snippet}} ->
+                <app-v3-read-more [text]="recNews.snippet" [maxLength]="100"></app-v3-read-more>
               </p>
+            </li>
+          </ul> -->
+          <ul class="newsFeedItems">
+            <li *ngFor="let recNews of categoryWiseNews[defaultSelectedCategory]">
+              <h5 class="acNewsContentTitle">{{recNews.headline}}</h5>
+              <p class="acNewsContentDesc">
+                <app-v3-read-more [text]="recNews.snippet" [maxLength]="140"></app-v3-read-more>
+              </p>
+            </li>
+          </ul>
+          <ul class="recNewkeySection" *ngIf="!common.isEmpty(categoryNewsKeys)" style="list-style-type: none; margin: 0; padding: 0;">
+            <li *ngFor="let recNewsKeys of categoryNewsKeys" style="display:inline-block; margin: 0 10px 0 0px !important;">
+              <span (click)="applyRecentNewsFilter(recNewsKeys)" class="recNewsKeyBtn" [ngClass]="{'active': recNewsKeys == defaultSelectedCategory }">{{recNewsKeys}}</span>
             </li>
           </ul>
         </div>
@@ -205,3 +218,7 @@
     </div>
   </div>
 </div>
+<ng-template #noDataFound>
+  <!-- {{common.isEmpty(accAccountDescriptionData) +'======'+ common.isEmpty(accFirmographicsData) +'======'+ common.isEmpty(accGlobalPresenseData) +'======'+common.isEmpty(accRecentNewsData) +'======'+ common.isEmpty(accEmployeeInsightsData) +'======'+ common.isEmpty(accCompetitorsData) +'======'+ !showLoader}} -->
+  <div *ngIf="!showLoader" style="text-align: center; margin-top: 10%; font-weight: 600; width: 100%;">Data not found</div>
+</ng-template>

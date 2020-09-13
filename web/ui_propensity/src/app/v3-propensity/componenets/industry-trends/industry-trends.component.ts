@@ -1,5 +1,6 @@
 import { Component, OnInit, Input,SimpleChanges } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 
 @Component({
   selector: 'app-industry-trends',
@@ -11,6 +12,7 @@ export class IndustryTrendsComponent implements OnInit {
   subSectionWidgetData: any = [];
   intialsubSectionWidgetData: any = [];
   trendsDataNotFound: boolean = false;
+  currentPopUpOpenFlag: boolean = false;
   industryTrendsIcon : any = {
     "industrytrends" : "assets/images/v3/industrytrends.svg",
     "proofpoints" : "assets/images/v3/industrytrends-proofpoints.svg",
@@ -28,7 +30,9 @@ export class IndustryTrendsComponent implements OnInit {
     console.log("SELECTED WIDGET:",widgetdata);
     if (!this.common.isEmpty(widgetdata.industry_trend)) {      
       for(let trendcounter=0; trendcounter < widgetdata.industry_trend.length; trendcounter++) {
-        widgetdata.industry_trend[trendcounter].togglestatus = !widgetdata.industry_trend[trendcounter].togglestatus;
+        if(!this.currentPopUpOpenFlag){
+          widgetdata.industry_trend[trendcounter].togglestatus = !widgetdata.industry_trend[trendcounter].togglestatus;
+        }
       } 
     }
   }
@@ -60,6 +64,19 @@ export class IndustryTrendsComponent implements OnInit {
       }
     }  
 
+  }
+  
+  loadAccInitiativeDetails(popup:IPopup, widgets){
+    popup.close();
+    console.log('IT widgets==>',widgets);
+    this.currentPopUpOpenFlag = true;    
+    popup.open();
+  }
+  
+  accItPopUpClose(popup:IPopup, widgets){
+    popup.close();
+    this.currentPopUpOpenFlag = false;
+    this.TrendsSelected(widgets);
   }
 
 }

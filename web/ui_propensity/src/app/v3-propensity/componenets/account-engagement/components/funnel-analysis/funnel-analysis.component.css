@@ -1,8 +1,11 @@
-.ui.grid > .column:not(.row), .ui.grid > .row > .column{
+/* .ui.grid > .column:not(.row), .ui.grid > .row > .column{
 	padding-left: initial!important;
 	padding-right: initial!important;
+} */
+.ui.grid>*{
+	padding-left: 0px!important;
+	padding-right: 0px!important;
 }
-
 .head {
     font-size: 12px;
     color: #667181;
@@ -26,7 +29,16 @@
     box-sizing: border-box;
     margin: 0 auto!important;
 }
-
+/* .acc_engagement .ui.grid{
+	padding-left: 0px!important;
+	padding-right: 0px!important;
+} */
+.acc_engagement .twelve{
+	width: 75%;
+}
+.acc_engagement .fullWidth .product_table_sec{
+	width: 100%;
+}
 .funnel_analysis__table{
 	/*flex: 0 0 74%;*/
 	margin-right: 10px;

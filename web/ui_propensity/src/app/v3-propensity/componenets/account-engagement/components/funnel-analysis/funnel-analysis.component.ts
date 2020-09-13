@@ -178,14 +178,14 @@ export class FunnelAnalysisComponent implements OnInit {
   ngOnInit(){}
   ngAfterViewInit(){
     if (!this.common.isEmpty(this.penetrationData)){
-      // this.drawRegionalPenetration(this.penetrationData);
+      this.drawRegionalPenetration(this.penetrationData);
     }
   }
   drawRegionalPenetration(data){
     
     var width = 370;
     var height = 350;
-    var margin = 20;
+    var margin = 0;
 
     // The radius of the pieplot is half the width or half the height (smallest one). I subtract a bit of margin.
     var radius = Math.min(width, height) / 2 - margin
@@ -199,7 +199,7 @@ export class FunnelAnalysisComponent implements OnInit {
     .attr("transform", "translate(" + width / 2 + "," + height / 2 + ")");
 
 // Create dummy data
-// var data = {APAC: 96, America: 3, Europe:2}
+// var data = {APAC: 96, America: 3, Europe:1}
 
 // set the color scale
 

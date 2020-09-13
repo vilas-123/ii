@@ -30,6 +30,8 @@ accountId:any;
 showLoader:boolean = true;
 tabLoader:boolean = false;
 accountEngagementRes: any;
+callType: any = "section_fresh_job";
+dataNotFound: boolean = false;
 
 constructor( 
   private common: CommonServiceService, 
@@ -39,7 +41,8 @@ constructor(
   selectedSubTab(subtab){
     // this.selectedTab = subtab.tab.textLabel;    
     console.log("inside funnel analysis");
-    this.subSectionName = subtab.tab.textLabel;       
+    this.subSectionName = subtab.tab.textLabel;
+    this.callType = "sub_section_fresh_job";       
   }
 
   onAnimationDone(){
@@ -100,12 +103,12 @@ constructor(
       "account_id": this.common.accountId,
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
-      "asmi_v3_call_type" : "sub_section_fresh_job",
+      "asmi_v3_call_type" : this.callType,
       "widget_name": "",
       "filters" : []        
     };
 
-    console.log("data to send ",this.datatosend);
+    console.log("account engagement data to send.................. ",this.datatosend);
 
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
@@ -139,22 +142,25 @@ constructor(
     console.log("Inside ng on init");
     this.getAccountEngagementData(msg=>{
       this.showLoader = false;
+      if (!this.common.isEmpty(msg)){
+        if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+          this.subSectionList = msg.section_data.sub_sections_present;
+        }
 
-      if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-        this.subSectionList = msg.section_data.sub_sections_present;
-      }
+        if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+          this.subSectionName = msg.section_data.sub_section_name;
+        }
 
-      if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-        this.subSectionName = msg.section_data.sub_section_name;
-      }
-
-      switch(this.subSectionName){
-        case 'Marketing Campaign':
-          this.marketingCampaignData = msg;
-          break;
-        case 'Funnel Analysis':
-          this.funnelAnalysisData = msg;
-          break; 
+        switch(this.subSectionName){
+          case 'Marketing Campaign':
+            this.marketingCampaignData = msg;
+            break;
+          case 'Funnel Analysis':
+            this.funnelAnalysisData = msg;
+            break; 
+        }
+      }else{
+        this.dataNotFound = true;
       }
     })
   } 

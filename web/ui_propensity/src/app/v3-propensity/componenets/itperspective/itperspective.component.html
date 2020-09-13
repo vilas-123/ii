@@ -6,37 +6,42 @@
     </div>
   </div>
 </div>
-<mat-tab-group [@.disabled]="true" class="it_perspective_tab" [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
-  <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
-    <div *ngIf="subsection == 'ICT Vendor Landscape'">
-      <div class="ui segment">
-        <div class="ui segment loading" *ngIf="tabLoader">
-          <div class="ui active">
-            <div class="ui medium text loader">Loading</div>
-          </div>
-        </div>  
-        <app-ictvendor-landscape [ictVendorData]="ictVendorData" ></app-ictvendor-landscape> 
-      </div>
-    </div>
-    <div *ngIf="subsection == 'IT Initiatives'">
-      <div class="ui segment">
-        <div class="ui segment loading" *ngIf="tabLoader">
-          <div class="ui active">
-            <div class="ui medium text loader">Loading</div>
-          </div>
+<div *ngIf="!dataNotfound; else noDataFound">
+  <mat-tab-group [@.disabled]="true" class="it_perspective_tab" [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
+    <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
+      <div *ngIf="subsection == 'ICT Vendor Landscape'">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>  
+          <app-ictvendor-landscape [ictVendorData]="ictVendorData" ></app-ictvendor-landscape> 
         </div>
-        <app-itinitiatives [itInitiativesData]="itPerspectiveITInitiativesData" ></app-itinitiatives>
       </div>
-    </div>
-    <div *ngIf="subsection == 'IT Challenges'">
-      <div class="ui segment">
-        <div class="ui segment loading" *ngIf="tabLoader">
-          <div class="ui active">
-            <div class="ui medium text loader">Loading</div>
+      <div *ngIf="subsection == 'IT Initiatives'">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
           </div>
+          <app-itinitiatives [itInitiativesData]="itPerspectiveITInitiativesData" ></app-itinitiatives>
         </div>
-        <app-itchallenges [itChallengesData]="itPerspectiveITChallengesData" ></app-itchallenges>
       </div>
-    </div>
-  </mat-tab>
-</mat-tab-group>
+      <div *ngIf="subsection == 'IT Challenges'">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>
+          <app-itchallenges [itChallengesData]="itPerspectiveITChallengesData" ></app-itchallenges>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+<ng-template #noDataFound>
+  <p style="text-align: center; margin-top: 10%; font-weight: 600;">Data not found</p>
+</ng-template>

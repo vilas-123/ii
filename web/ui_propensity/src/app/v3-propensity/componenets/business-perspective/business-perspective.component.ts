@@ -23,6 +23,9 @@ export class BusinessPerspectiveComponent implements OnInit {
   tabLoader: boolean = false;
   subSectionList:any = [];
   accountId: any;
+  callType = "section_fresh_job";
+  dataNotfount: boolean = false;
+  
   constructor( 
     private common: CommonServiceService, 
     private route: ActivatedRoute,  
@@ -68,11 +71,14 @@ export class BusinessPerspectiveComponent implements OnInit {
             break;
         }
       }
+    }else{
+      this.dataNotfount = true;
     }
   });
   }
   selectedSubTab(subtab){
-    this.selectedTab = subtab.tab.textLabel;    
+    this.selectedTab = subtab.tab.textLabel;
+    this.callType = "sub_section_fresh_job";    
   }
   onAnimationDone(){
     if(this.selectedTab!=''){
@@ -134,7 +140,7 @@ export class BusinessPerspectiveComponent implements OnInit {
       "section_name" : "Business Perspective",
       "sub_section_name" : this.subSectionName,
       "widget_name" : "",
-      "asmi_v3_call_type" : "sub_section_fresh_job",
+      "asmi_v3_call_type" : this.callType,
       "widget_filter" : [],
       "account_id" : this.common.accountId,
     }

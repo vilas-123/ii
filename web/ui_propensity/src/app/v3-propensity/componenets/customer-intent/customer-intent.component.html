@@ -1,5 +1,12 @@
-<div class="ui active centered inline loader" *ngIf="showLoader"></div>
-<mat-tab-group mat-align-tabs="start" (selectedTabChange)="selectedSubTab($event)" *ngIf="!showLoader">
+<!-- <div class="ui active centered inline loader" *ngIf="showLoader"></div> -->
+<div class="ui segment" *ngIf="showLoader">
+  <div class="ui segment loading">
+    <div class="ui active">
+      <div class="ui medium text loader">Loading</div>
+    </div>
+  </div>
+</div>
+<mat-tab-group [@.disabled]="true"  [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" *ngIf="!showLoader">
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >    
     <div *ngIf="subsection == 'Intent Report' ">
       <div class="ui segment">
@@ -18,7 +25,7 @@
             <div class="ui medium text loader">Loading</div>
           </div>
         </div>
-        <app-v3-marketing-campaign  [marketingData]="marketingCampaignData"></app-v3-marketing-campaign>
+        <app-v3-marketing-campaign [marketingData]="marketingCampaignData" [sectionName]="'Customer Intent'"></app-v3-marketing-campaign>
       </div>
     </div>    
   </mat-tab>

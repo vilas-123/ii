@@ -1,12 +1,19 @@
-.ui.grid > .column:not(.row), .ui.grid > .row > .column{
+/* .ui.grid > .column:not(.row), .ui.grid > .row > .column{
 	padding-left: initial!important;
 	padding-right: initial!important;
+} */
+.ui.grid>*{
+	padding-left: 0px!important;
+	padding-right: 0px!important;
 }
-
 .head {
     font-size: 12px;
     color: #667181;
     line-height: 18px;
+}
+.chart-section__regional-penetration .head{
+	margin-top: 15px;
+	margin-bottom: 0px;
 }
 
 .cust-border{
@@ -22,7 +29,16 @@
     box-sizing: border-box;
     margin: 0 auto!important;
 }
-
+/* .acc_engagement .ui.grid{
+	padding-left: 0px!important;
+	padding-right: 0px!important;
+} */
+.acc_engagement .twelve{
+	width: 75%;
+}
+.acc_engagement .fullWidth .product_table_sec{
+	width: 100%;
+}
 .funnel_analysis__table{
 	/*flex: 0 0 74%;*/
 	margin-right: 10px;
@@ -61,7 +77,8 @@
 	writing-mode: vertical-lr;
     transform: rotate(180deg);
     align-self: center;
-    color: #000000;
+	color: #000000;
+	font-weight: 600;
 }
 .funnel_analysis__wrap .table_view{
 	flex: 1;
@@ -86,11 +103,17 @@
 .table_view .table-col .col-row p{
 	padding: 15px 14px;
 	margin: 0;
-	color: #8b8b8b;
+	/* color: #8b8b8b; */
+	color: rgba(0,0,0,.87);
 	height: 70px;
 }
 .filter_sec{
 	margin-bottom: 20px;
+}
+.penetration_filter{
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 0px;
 }
 .product_table_sec{
 	display: flex;
@@ -112,9 +135,10 @@
 }
 .cust-border ul{
 	list-style: none;
-	color: #8B8B8B;
+	/* color: #8B8B8B; */
 	font-size: 14px;
 	padding: 0 20px;
+	color: rgba(0,0,0,.87);
 }
 .Qualified_leads ul{
 	list-style: decimal;
@@ -126,6 +150,9 @@
 }
 .sidepanel{
 	padding-left: 0px;
+}
+.marginRight{
+	margin-right: 20px;
 }
 .sidepanel .sixteen:first-child{
 	margin-bottom: 10px;	
@@ -151,6 +178,16 @@
 ::ng-deep .chart-select .ng-value-container .ng-placeholder{
 	font-size: 12px;
 }
+.chart-section__regional-penetration .chart-select{
+	width: 7em;
+}
+.penetration_chart_area{
+	width: 370px;
+	height: 370px;
+}
+/* .penetration_filter_icon{
+	top: -16px;
+} */
 
 @media only screen and (max-width: 600px) {
 	.funnel_analysis__table{

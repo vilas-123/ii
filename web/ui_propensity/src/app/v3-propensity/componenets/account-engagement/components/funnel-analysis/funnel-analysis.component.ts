@@ -1,4 +1,4 @@
-import { Component, OnInit, SimpleChange, Input } from '@angular/core';
+import { Component, OnInit, SimpleChange, Input, ViewChild, ElementRef } from '@angular/core';
 
 import { Chart } from 'chart.js';
 // import { ChartsModule } from 'ng2-charts';
@@ -6,6 +6,8 @@ import { Chart } from 'chart.js';
 import 'chartjs-plugin-labels';
 import 'chartjs-plugin-piechart-outlabels';
 import 'chartjs-plugin-doughnutlabel';
+import * as d3 from 'd3';
+
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { V3PropensityService } from '../../../../services/v3-propensity.service';
 
@@ -20,6 +22,10 @@ export class FunnelAnalysisComponent implements OnInit {
   
   @Input() funnelAnalysisData;
   showRegionalSummary: boolean = false;
+  @ViewChild('penetrationChart') penetrationChart: ElementRef<SVGElement>;
+  @ViewChild('penetrationLegend') penetrationLegend: ElementRef<SVGElement>;
+
+  showView: boolean = false;
   relationShipData: any = []
   filtersSelectedObj: any = [];
   penetrationFiltersSelectedObj: any = [];
@@ -39,12 +45,13 @@ export class FunnelAnalysisComponent implements OnInit {
   showRegionalPenetration: boolean = false;
   showQualifiedLeads: boolean = false;
 
-
+  penetrationSvg: any;
+  qualifiedLeads: any = []
   penetrationData: any = {};
   penetrationChartLabels:string[] = [];
   penetrationChartData:number[] = [];
   doughnutChartType:string = 'pie';
-  doughnutChartLegend: boolean = true;
+  doughnutChartLegend: boolean = true;  
   penetrationbackgroundColor: any = [
     {
       backgroundColor: [
@@ -79,16 +86,17 @@ export class FunnelAnalysisComponent implements OnInit {
     responsive: true,
     maintainAspectRatio: false,
     cutoutPercentage	:70,
-    legend: { 
-      display: false,
-      position: 'bottom'
-    },
+    // legend: { 
+    //   display: true,
+    //   position: 'bottom',
+      
+    // },
     layout: {
       padding: {
-          left: 0,
-          right: 0,
-          top: 30,
-          bottom: 80
+          left: 50,
+          right: 50,
+          top: 50,
+          bottom: 60
       }
     },
     plugins: {
@@ -98,7 +106,7 @@ export class FunnelAnalysisComponent implements OnInit {
           return  args.value + '%';
         },
         fontSize: 8,
-        fontColor: '#fff',
+        fontColor: '#333',
         fontStyle: 'normal',
         fontFamily: 'regular-font',
         showActualPercentages: false,
@@ -109,16 +117,16 @@ export class FunnelAnalysisComponent implements OnInit {
           color: '#333',
           font: {
               resizable: true,
-              minSize: 12,
+              minSize: 10,
               maxSize: 18,
-              size:12,
+              size:10,
               weight:'bold'
           },
-          stretch: 40,
+          stretch: 30,
           lineWidth: 2, // Thickness of line between chart arc and Label
-          padding: 20,
+          padding: 0,
           borderRadius:3,
-          textAlign: "center"
+          textAlign: "right"
       }      
     },
 
@@ -134,11 +142,17 @@ export class FunnelAnalysisComponent implements OnInit {
     const previousValue = changes['funnelAnalysisData']['previousValue'];
     if ( currentValue !== undefined && previousValue == undefined){
       if (this.funnelAnalysisData['section_data']['sub_section_data']['widgets_present'].indexOf('Relationship Summary') != -1){
+        this.showView = true;
         console.log("funnelAnalysisData ",this.funnelAnalysisData);
         this.showRegionalSummary = true;
-        this.showQualifiedLeads = true;
         this.sectionName = this.funnelAnalysisData.section_name;
         this.subSectionName = this.funnelAnalysisData['section_data']['sub_section_name'];
+        if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][0])){
+          this.qualifiedLeads = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+          if (!this.common.isEmpty(this.qualifiedLeads)){
+            this.showQualifiedLeads = true;
+          }
+        }
         if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1])){
           this.filterList = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_filter'];
           this.widgetName = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_name'];
@@ -151,20 +165,158 @@ export class FunnelAnalysisComponent implements OnInit {
           this.showRegionalPenetration = true;
           for (let key in this.penetrationData){
             this.penetrationChartLabels.push(key);
-            this.penetrationChartData.push(Math.trunc(this.penetrationData[key]));
+            this.penetrationChartData.push(Math.round(this.penetrationData[key]));
+            
           }
+          // this.drawRegionalPenetration(this.penetrationData);
+          
+          
         }  
       }
     }
   }
-  
-  ngOnInit() {
-    // Chart.Legend.prototype.afterFit = function() {
-    //   console.log("inside here");
-    //   this.height = this.height + 10;
-    // };
+  ngOnInit(){}
+  ngAfterViewInit(){
+    if (!this.common.isEmpty(this.penetrationData)){
+      this.drawRegionalPenetration(this.penetrationData);
+    }
   }
-  
+  drawRegionalPenetration(data){
+    
+    var width = 370;
+    var height = 350;
+    var margin = 0;
+
+    // The radius of the pieplot is half the width or half the height (smallest one). I subtract a bit of margin.
+    var radius = Math.min(width, height) / 2 - margin
+
+    // append the svg object to the div called 'my_dataviz'
+    var svg = d3.select(this.penetrationChart.nativeElement)
+    .append("svg")
+    .attr("width", width)
+    .attr("height", height)
+    .append("g")
+    .attr("transform", "translate(" + width / 2 + "," + height / 2 + ")");
+
+// Create dummy data
+// var data = {APAC: 96, America: 3, Europe:1}
+
+// set the color scale
+
+const colorsScale = ['#0066cc', '#ff5c33', '#00ffff', '#ffff66', '#9933ff']
+var color = d3.scaleOrdinal()
+  .domain(data)
+  .range(colorsScale);
+
+// Compute the position of each group on the pie:
+var pie = d3.pie()
+  .sort(null) // Do not sort group by size
+  .value(function(d) {return d.value; })
+var data_ready = pie(d3.entries(data))
+
+// The arc generator
+var arc = d3.arc()
+  .innerRadius(radius * 0.5)         // This is the size of the donut hole
+  .outerRadius(radius * 0.7)
+
+// Another arc that won't be drawn. Just for labels positioning
+var outerArc = d3.arc()
+  .innerRadius(radius * 0.8)
+  .outerRadius(radius * 0.8)
+
+// Build the pie chart: Basically, each part of the pie is a path that we build using the arc function.
+svg
+  .selectAll('allSlices')
+  .data(data_ready)
+  .enter()
+  .append('path')
+  .attr('d', arc)
+  .attr('fill', function(d){ return(color(d.data.key)) })
+  .attr("stroke", "white")
+  .style("stroke-width", "2px")
+  .style("opacity", 0.7)
+
+// Add the polylines between chart and labels:
+svg
+  .selectAll('allPolylines')
+  .data(data_ready)
+  .enter()
+  .append('polyline')
+    .attr("stroke", function(d){ return(color(d.data.key)) })
+    .style("fill", "none")
+    .attr("stroke-width", 1)
+    .attr('points', function(d) {
+      var posA = arc.centroid(d) // line insertion in the slice
+      var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
+      var posC = outerArc.centroid(d); // Label position = almost the same as posB
+      var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
+      posC[0] = radius * 0.75 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
+      return [posA, posB, posC]
+    })
+
+// Add the polylines between chart and labels:
+svg
+  .selectAll('allLabels')
+  .data(data_ready)
+  .enter()
+  .append('text')
+    .text( function(d) { console.log(d.data.key) ; return d.data.key } )
+    .style('font-size','12px')
+    .attr('transform', function(d) {
+        var pos = outerArc.centroid(d);
+        var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+        pos[0] = radius * 0.79 * (midangle < Math.PI ? 1 : -1);
+        return 'translate(' + pos + ')';
+    })
+    .style('text-anchor', function(d) {
+        var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+        return (midangle < Math.PI ? 'start' : 'end')
+    })
+
+     const l = svg.append('g')
+        	.attr('transform', `translate(0,${height-20})`);
+        ;
+
+     const xl = d3.scaleBand()
+        	.range([0, width])
+        	.padding(0.3)
+        	.domain(data_ready.map((d,i) => {
+        		console.log("d ",d.data.key);
+        		return d.data.key;
+        	}))
+        ;
+
+    var legend = d3.select(this.penetrationLegend.nativeElement).append('svg')
+    .attr('width',350)
+	  .attr('height', 20)
+
+	  var circles = legend.selectAll('circle')
+	  .data(data_ready)
+
+    circles.enter()
+	  .append('circle')
+    .attr('cx',(d,i)=>{
+      console.log("d ",d);
+      return (i * 90) + 5;
+    })
+    .attr('cy', 10)
+    .attr('r', 5)
+    .attr('fill', function(d){ return(color(d.data.key)) })
+
+    var texts = legend.selectAll('text')
+    .data(data_ready);
+      
+    texts.enter()
+    .append('text')
+    .attr('x',(d,i)=>{
+      return (i * 90) + 15;
+    })
+    .attr('y',15)
+    .attr('fill', '#333')
+    .text((d,i)=>{
+      return d.data.key;
+    })
+  }
   onFilterApply(selectOptionArg,selectedFilterName){
     let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
     this.filtersSelectedObj = this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
@@ -184,7 +336,7 @@ export class FunnelAnalysisComponent implements OnInit {
   }
   onPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
     let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
-    this.penetrationFiltersSelectedObj= this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+    this.penetrationFiltersSelectedObj= this.pushToArray(this.penetrationFiltersSelectedObj, tempfilterSelectedObj );
     
     this.penetrationWidgetFilters = this.penetrationFiltersSelectedObj.filter(res=>{
       if (res.filter_selected.length > 0){
@@ -197,11 +349,10 @@ export class FunnelAnalysisComponent implements OnInit {
     }else{
       this.isPenetrationResetFilter = false;
     }
-
     this.requestWithFilter(this.penetrationWidgetFilters,this.penetrationWidgetName, 'section2');
   }
   requestWithFilter(filters,widgetName, section){
-
+    
     const dataToSend = {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
@@ -217,6 +368,7 @@ export class FunnelAnalysisComponent implements OnInit {
     }else if (section == 'section2'){
       this.penetrationLoader = true;
     }
+    
     this.v3propensityService.requestForAsmiv3FromUItoDev(dataToSend);
     
     //Response of customer intent
@@ -232,24 +384,29 @@ export class FunnelAnalysisComponent implements OnInit {
             this.penetrationLoader = false;
             this.penetrationFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
             this.penetrationData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-            this.penetrationChartLabels = [];
-            this.penetrationChartData = [];
-            for (let key in this.penetrationData){
-              this.penetrationChartLabels.push(key);
-              this.penetrationChartData.push(Math.trunc(this.penetrationData[key]));
-            }
+            // this.drawRegionalPenetration(this.penetrationData);
+            // this.penetrationChartLabels = [];
+            // this.penetrationChartData = [];
+            // for (let key in this.penetrationData){
+            //   this.penetrationChartLabels.push(key);
+            //   this.penetrationChartData.push(Math.round(this.penetrationData[key]));
+            // }
+            d3.selectAll("svg").remove();
+            this.drawRegionalPenetration(this.penetrationData);
           }
         }
       });
   }
 
   resetvRelationalFilter() {
+    this.isResetFilter = false;
     this.filtersSelectedObj = [];
     this.widgetFilters = [];    
     this.requestWithFilter(this.widgetFilters,this.widgetName,'section1');
   }
   
   resetvPenetrationFilter() {
+    this.isPenetrationResetFilter = false;
     this.penetrationFiltersSelectedObj = []
     this.penetrationFilter = []
     this.requestWithFilter(this.penetrationFilter,this.penetrationWidgetName,'section2');

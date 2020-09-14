@@ -118,16 +118,16 @@ export class AccountOverviewComponent implements OnInit {
               }
             }
             this.showLoader = false;
-            if(this.common.isEmpty(this.accCompetitorsData) && this.common.isEmpty(this.accEmployeeInsightsData)){
-              //  && this.common.isEmpty(this.accRecentNewsData)
+            if(this.common.isEmpty(this.accCompetitorsData) && this.common.isEmpty(this.accEmployeeInsightsData) && this.common.isEmpty(this.accRecentNewsData)){
+              //  
               if((!this.common.isEmpty(this.accAccountDescriptionData) || !this.common.isEmpty(this.accFirmographicsData) && !this.common.isEmpty(this.accGlobalPresenseData))){
                 this.onlyFirstSectionDataActive = true;            
               }
             }
-            setTimeout(() => {
-              this.showAccountDescriptionLoader = false;
-              this.showFirmographicsLoader = false;
-            }, 200);
+            this.showAccountDescriptionLoader = false;
+            this.showFirmographicsLoader = false;
+            // setTimeout(() => {
+            // }, 200);
           }
         },(error: any) => {
           console.log('API ERROR : ',error); 

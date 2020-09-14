@@ -58,7 +58,7 @@
 .accountOverviewWidgets .acCompititorWrapper ul{ list-style-type: none; padding:0px; margin:0px; }
 .accountOverviewWidgets .acCompititorWrapper ul li{ display: inline-block; padding:0px 10px; margin:0px; }
 
-.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems {  list-style-type: none; margin: 0 0 10px 0; padding: 10px 0px; max-height: 600px; overflow: auto;}
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems {  list-style-type: none; margin: 0 0 10px 0; padding: 10px 0px; max-height: 500px; overflow: auto;}
 .accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems li {  display: block; padding-bottom: 20px !important; border-bottom: 1px solid #dedede; margin-bottom: 20px !important; } 
 .accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems li:last-child{ border: none; margin-bottom: 0px !important; }
 .accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent .acNewsContentTitle{ /*font-size: 0.952rem;*/ color: #272727; font-weight: 500; margin-bottom: 8px; }

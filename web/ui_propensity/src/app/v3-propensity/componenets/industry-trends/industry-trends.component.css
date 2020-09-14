@@ -63,12 +63,15 @@
 	padding: 10px 5px;
 }
 .industry_trends_wrapper{
-	float: left;
+	/* float: left; */
 	padding: 15px 20px;
+	vertical-align: top;
+	display: inline-block;
 }
 .expendedTrendView .sub_items {
 	display: inline-block;
-	float: left;
+	vertical-align: top;
+	/* float: left; */
 	width: 297px;
 	margin-bottom: 15px;
 }

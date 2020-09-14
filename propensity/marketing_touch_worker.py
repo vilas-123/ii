@@ -65,13 +65,32 @@ class MarketingTouch():
         print "Call received..!!"
         json_data = json.loads(gdata.data)
         company_dict = json_data["company_data"][0]
-        data_to_send = {
-            "timestamp": json_data["timestamp"],
-            "uId":json_data['socket_id'],
-            "propensity_data":{"marketing_touch_data": self.get_marketing_touch(company_dict)}
-        }
-        self.gm_client.submit_job("propensity_page_accumulator", json.dumps(data_to_send), background=True)
-        print "Call to propensity accumulator"
+        if json_data.get("asmi_v3", False):
+            if json_data.get("asmi_v3_call_type") == "filter":
+                filters = dict([(e["filter_name"], e["filter_selected"]) for e in json_data["widget_filter"]])
+                marketing_touch_data = self.get_filtered_campaigns(json_data["account_id"],filters)
+            else:
+                marketing_touch_data = self.get_marketing_touch(company_dict)
+            json_data["asmi_v3_data"] = {
+                    "v3_data": marketing_touch_data.get("campaign_data",{}),
+                    "v3_data_status": bool(marketing_touch_data.get("campaign_data",{})),
+                    "filter": [{
+                            "filter_name": k,
+                            "filter_value": v,
+                            "filter_multiselect": True,
+                            "filter_selected" : marketing_touch_data.get("selected_filters",{}).get(k,[])
+                        } for k, v in marketing_touch_data.get("filters",{}).items()]
+                    }
+            self.gm_client.submit_job("asmi_v3_accumulator", json.dumps(json_data), background=True)
+            print "data sent to asmi v3 accumulator"
+        else:
+            data_to_send = {
+                "timestamp": json_data["timestamp"],
+                "uId":json_data['socket_id'],
+                "propensity_data":{"marketing_touch_data": self.get_marketing_touch(company_dict)}
+            }
+            self.gm_client.submit_job("propensity_page_accumulator", json.dumps(data_to_send), background=True)
+            print "Call to propensity accumulator"
         print "-----"*15
         return json.dumps({})
 

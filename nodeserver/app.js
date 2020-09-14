@@ -1610,6 +1610,58 @@ app.get('/api/get_company_id', function (req, res) {
     }
 })
 
+/* Added for ASMI V3 view */ 
+app.get('/ui/v3-propensity', function(req,res){ 
+      // TODO: add auth code here 
+      console.log("inside v3 ") 
+          req.session.prev_path = ""; 
+          req.session.prev_path = req.originalUrl; 
+ 
+          if(req.query.tUrl) { 
+            req.session.prev_path = req.query.tUrl.replace('%23', '#'); 
+          } 
+ 
+ 
+       console.log("login flag ==>", config.production_server); 
+       if (config.production_server){                //explicity for server 
+          if (req.isAuthenticated()) { 
+ 
+            var invalid_user = checkUserValidation(req.session.passport.user); 
+            if (!invalid_user) { 
+                return res.redirect('/notaccess'); 
+            } else { 
+              if (req.session.username && req.session.type ) { 
+                  //if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){ 
+                  //    req.session.email = "vineet.anshuman@tatacommunications.com" 
+                  //} 
+                  getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){}); 
+                  res.render('asmiv3-propensity', {message: ''}); 
+                  return; 
+              } 
+            } 
+         } else { 
+           res.redirect('/'); 
+         } 
+        } else  {
+            console.log("manual entry............") 
+            req.session.email = "sanjeev.nair2@contractor.tatacommunications.com" 
+            req.session.username = 'sanjeev'; 
+            req.session.type = "analyst" 
+            req.session.user_id = 4; 
+            req.session.time_for_login = Math.floor((new Date()).getTime() / 1000); 
+        } 
+ 
+        if (req.session.username && req.session.type ) { 
+        //   if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){ 
+        //      req.session.email = "hemanathan.mani@tatacommunications.com" 
+        //   } 
+            getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){}); 
+            res.render('asmiv3-propensity', {message: ''}); 
+        } 
+ 
+});
+
+
 /*
 * End Fucntionality for routing ------------------------------------------------------------
 *
@@ -2320,6 +2372,37 @@ socket.on("connected", function(data) {
         // console.log("pppppppppp",data);
         var dataToSend = JSON.stringify(data);
         var job = gearman_client.submitJob("tata_ppt", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+    
+    // ASMI v3 Get Data call
+    socket.on('asmi_v3_from_ui_to_dev', function(data){
+        if(data) {
+          data['socket_id'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email.toLowerCase();
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("asmi_v3_receiver", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
+
+    // event to get data for Customer Reference Dashboard on ASMI
+    socket.on('get_cust_ref_dashboard_data', function(data){
+	    console.log("Received cust ref " + data)
+        if(data) {
+          data['uId'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email.toLowerCase();
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("customer_reference_dashboard", dataToSend, background = true);
         job.on("error", function(error){
                console.log(error.message);
             });

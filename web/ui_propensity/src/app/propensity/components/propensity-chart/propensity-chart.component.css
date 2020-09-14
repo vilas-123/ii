@@ -107,3 +107,38 @@
   border: none;
   margin-top: 0px;
 }
+/* .propensity-flag::before{
+  content: "";
+  background: url('/assets/images/v3/flag.svg');
+} */
+.propensity_flag{
+  background-color: black;
+  margin-left: -4px;
+  padding-top: 3px!important;
+}
+::ng-deep .propensity_flag .mat-icon{
+  height: 12px;
+  width: 12px;
+  color: white; 
+}
+::ng-deep .propensity_flag .material-icons{
+  font-size: 12px;
+}
+.v3_rating.chat-tr{
+  height: 100%;
+}
+.v3_rating{
+  color: #000000;
+}
+.v3_rating.statusBar{
+  background: linear-gradient(to right,#1ae72733,#1ae727);
+}
+ul.m-0.p-0.legend-list .v3_rating.no .legend-bg{
+  background: #dcde1e;
+}
+.lagend-section.v3_rating{
+  right: 92px;
+}
+.lagend-section.v3_rating .color-fff-imp{
+  color: #000000!important;
+}

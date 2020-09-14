@@ -52,7 +52,8 @@ class MongoReader(object):
           "getAsmiCoverageData"         :   self.getAsmiCoverageData,
           "getSFAccountsEnrichment"     :   self.getSFAccountsEnrichment,
           "getKableRawData"             :   self.getKableRawData,
-          "getFilteredProducts"         :   self.getFilteredProducts
+          "getFilteredProducts"         :   self.getFilteredProducts,
+          "getMongoData"                :   self.getMongoData
         }
         print ("LOADED")
 
@@ -135,10 +136,15 @@ class MongoReader(object):
     def getCompanyData(self, req_obj):
         result = []
         company_id = req_obj["company_id"]
+        account_id = req_obj.get("account_id","")
         collection_name = req_obj["collection_name"]
+        records = []
         try:
             source_collection = self.source_db[str(collection_name)]
-            records = source_collection.find({"company_id": company_id})
+            if company_id:
+                records = source_collection.find({"company_id": company_id})
+            elif account_id:
+                records = source_collection.find({"SFAccounts_Id": account_id})
             for record  in records:
                 del record["_id"]
                 result.append(record)
@@ -558,6 +564,16 @@ class MongoReader(object):
         # status is true only for the data found for values to search
         if values_to_search and result["data"]: result["status"] = True
         return result
+
+    def getMongoData(self, job):
+        try:
+            response = job["expected_format"]
+            source_collection = self.client[job["db_name"]][job["collection_name"]]
+            if job.get("aggregate"):
+                response = list(source_collection.aggregate(job["query"]))
+        except Exception as e:
+            self.log_traceback(e)
+        return response
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

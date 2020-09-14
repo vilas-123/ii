@@ -123,12 +123,12 @@
 </ng-template>
 
 
-<div class="lagend-section" *ngIf="showLagend && chartFlag != 'marketing_view'">
+<div class="lagend-section" [ngClass]="{'v3_rating':v3Loading}" *ngIf="showLagend && chartFlag != 'marketing_view'">
     <div class="ui secondary">
         <div class="W-100 CustomlabelField color-fff-imp">ICP Fitment</div>
         <ul class="m-0 p-0 legend-list">
             <li class="yes color-fff-imp"><span class="legend-bg"></span>Yes</li>
-            <li class="no color-fff-imp"><span class="legend-bg"></span>No</li>
+            <li class="no color-fff-imp" [ngClass]="{'v3_rating':v3Loading}"><span class="legend-bg"></span>No</li>
         </ul>
     </div>
 </div>
@@ -137,14 +137,13 @@
     <div class="chat-block" [ngStyle] = "(chartFlag != 'marketing_view' || chatBlockStyle != '{}') ? chatBlockStyle : {}">
 
         <div class="chat-table">
-            <span class="icp_rating" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">ICP Fit Rating</span>
-            <div class="chat-tr relative" *ngFor="let item of yAxis;index as i">
+            <span class="icp_rating" [ngClass]="{'v3_rating':v3Loading}" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">ICP Fit Rating</span>
+            <div class="chat-tr relative" [ngClass]="{'v3_rating':manageHeight}" *ngFor="let item of yAxis;index as i">
                 <div class="absolute row-num" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">{{yAxis[i]}}</div>
                 <div class="chat-td" *ngFor="let item1 of xAxis;index as j" (click)="sendCheckedDataNew(yAxis[i], j)">
                     <div class="table-inner-text" id="id{{xAxis[i]}}{{3-item1}}"
                         [class]="(chartFlag == 'propensity_grid') ? 'text-left' : 'count-text'" *ngIf="matrixData[yAxis[i]]">
                         <!-- {{yAxis[i]}}{{j}} -->
-
 
 
                         <span *ngFor="let row of matrixData[yAxis[i]][j]">
@@ -154,12 +153,17 @@
                                 popupTrigger="outsideClick"
                                 popupPlacement="bottom left" *ngIf="row.product && (chartFlag == 'propensity_grid')"
                                 (click)="sendTrackStatus($event,'Product Affinity Matrix')">
+                               
                                 <span suiPopup [popupTemplate]="productNamePopupTemplate"
                                     [ngStyle]="{'background': row.color == 'red'
                                     ? '#ffff' : (row.color == 'green' ?
                                     '#2bea4a' : row.color), 'color': row.color == 'red' ? '#333' :
                                     (row.color == 'green' ? '#333' : '#333')}">
+                                    <span class="propensity_flag" *ngIf="row.v3Flag">
+                                        <mat-icon aria-hidden="false">flags</mat-icon> 
+                                    </span>
                                     {{ row.product | words : 2 : ' ...'}}
+
                                 </span>
                             </span>
 
@@ -465,9 +469,9 @@
                     </div>
                 </div>
             </div>
-            <div class="statusBar absolute statusBar_ht">
-                <span class="low">Low</span>
-                <span class="engagment_rating" *ngIf='chartFlag == "propensity_grid"'>
+            <div class="statusBar absolute statusBar_ht" [ngClass]="{'v3_rating':v3Loading}">
+                <span class="low" [ngClass]="{'v3_rating':v3Loading}">Low</span>
+                <span class="engagment_rating" [ngClass]="{'v3_rating':v3Loading}" *ngIf='chartFlag == "propensity_grid"'>
                     <span style="font-size:12px">Engagement of Customer with
                         Tata Communications</span><br> (Based on relevant
                     qualified leads, Customer’s focus areas & Engagement with
@@ -478,7 +482,7 @@
                     <span style="font-size:12px">Engagement Rating</span>
                 </span>
 
-                <span class="high">High</span>
+                <span class="high" [ngClass]="{'v3_rating':v3Loading}">High</span>
             </div>
         </div>
     </div>

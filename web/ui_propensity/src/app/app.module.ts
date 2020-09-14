@@ -19,6 +19,7 @@ import { CompetitorAnalysisModule } from './competitor-analysis/competitor-analy
 import { TwitterModule } from './twitter/twitter.module';
 import { MarketingDependencyModule } from './marketing-dependency/marketing-dependency.module';
 import { ExportContactsModule } from './export-contacts/export-contacts.module';
+import { V3PropensityModule } from './v3-propensity/v3-propensity.module';
 import { CampaignAnalyzerModule } from './campaign-analyzer/campaign-analyzer.module';
 import { CompetitorDashboardModule } from './competitor-dashboard/competitor-dashboard.module';
 import {MatSelectModule} from '@angular/material/select';
@@ -52,6 +53,7 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     CampaignAnalyzerModule,
     CompetitorDashboardModule,
     MatSelectModule,
+    V3PropensityModule,
     ToastrModule.forRoot({
       timeOut: 5000,
       positionClass: 'toast-bottom-right',

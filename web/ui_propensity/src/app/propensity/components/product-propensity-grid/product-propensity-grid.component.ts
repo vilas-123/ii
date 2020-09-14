@@ -22,6 +22,7 @@ import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog
 import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt-popup/researchppt-popup.component';
 import { environment } from 'src/environments/environment';
 import pptxgen from "pptxgenjs";
+import htmlToImage from 'html-to-image';
 
 @Component({
   selector: 'app-product-propensity-grid',
@@ -230,6 +231,8 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   researchReportTableData:any = [];
   researchPptPopup:IPopup;
   showGenerateAdpReport:boolean = false;
+  insightReportAccountName = '';
+  showGenerateInsightReport: boolean = true;
   constructor(
     private scrollService: ScrollToService,
     private propensityService: ProductPropensityGridService,
@@ -348,7 +351,8 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                   //   this.logo = msg.propensity_data.header_data.logo_path;
                   // }
                   if (!this.common.isEmpty(msg.propensity_data.header_data.account_name)) {
-                    this.account_name = msg.propensity_data.header_data.account_name
+                    this.account_name = msg.propensity_data.header_data.account_name;
+                    this.insightReportAccountName = this.account_name;
                   }
 
                   if (!this.common.isEmpty(msg.propensity_data) && msg.propensity_data.hasOwnProperty('following')) {
@@ -1862,6 +1866,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
       }
     });
   }
+
   adpReportName = "ADP REPORT";
   adpAccountName = '';
   pptGeneration(event){ 
@@ -3793,5 +3798,2401 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     } else {
       return true;
     }
+  }
+
+  insightsReportName:string;
+  productAffinityMatrixGraphImg:any = "";
+  insightPptGeneration(event){ 
+    var __this = this;
+    __this.commonLoader = true;
+    var orignalMsg = this.common.propGridMsg;
+    this.common.propGridMsg = "Generating Insights Report...This may take a minute...!";
+    var accountId = this.accId;
+    console.log('accountId', accountId);
+    if(this.productPropensityGridLoader == false){
+      // let productAffinityMatrixEle: HTMLElement;
+      // productAffinityMatrixEle = document.getElementsByClassName('productAffinityMatrixEle')[0] as HTMLElement;
+      // productAffinityMatrixEle.style.display = 'block';
+      let iconplusEle: HTMLElement;
+      iconplusEle = document.getElementsByClassName('plus square')[0] as HTMLElement;
+      iconplusEle.style.display = 'none';
+      htmlToImage.toPng(document.querySelector("#propensityChart"))
+      .then((dataUrl) => {
+        console.log('dataUrl====>',dataUrl);
+        this.productAffinityMatrixGraphImg = dataUrl;
+        // productAffinityMatrixEle.style.display = 'none';
+        iconplusEle.style.display = 'block';
+      }).catch(function (error) {
+        console.error('oops, something went wrong!', error);
+        // productAffinityMatrixEle.style.display = 'none';
+        iconplusEle.style.display = 'block';
+      });
+    }
+    setTimeout(() => {
+      this.http.get<any>(environment.api_url+ '/api/get_insight_report_data?account_id='+accountId).subscribe(
+        (resData:any) => { 
+          console.log('PPT Generation Started - ADP data=====>', resData);
+          if(resData.status == 200){
+            console.log('Insight PPT Generation Started - ADP data=====>', resData);
+            var pptData = resData.data;
+            var setFontStyle = 'Trebuchet MS';
+            var tblGrayBg = '404040';
+            var slideHeaderTitleClr = '1267b5';//'002db3';//pptx.SchemeColor.accent1
+            var titleBgColor = '974806';
+            var titleBackBgColor = '5A5A5A';
+            var pptx = new pptxgen();
+            pptx.layout = 'LAYOUT_WIDE';
+            var pptLen = Object.keys(pptData).length;
+            
+            if(!this.isEmpty(pptData)){
+              this.ppt_welcome_header_slide(pptx,setFontStyle);
+              for (const key in pptData) {
+                if (pptData.hasOwnProperty(key)) {
+                  const element = pptData[key];
+                  console.log('element==>'+key, element);
+                  if (key == 'overview'){
+                    this.ppt_companyOverview_slide(pptx,setFontStyle,titleBackBgColor,titleBgColor,element);  
+                  } else if(key == 'global_presence'){
+                    this.ppt_globalPresense_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'decision_makers'){
+                    this.ppt_itnBusinessDecisionMakers_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'business_strategy'){
+                    this.ppt_businessStrategy_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'business_impacts'){
+                    this.ppt_businessImpact_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'opportunity_areas'){
+                    this.ppt_opportunityAreas_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'digital_strategy'){
+                    this.ppt_digitalStrategy_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'vendor_landscape'){
+                    this.ppt_ictVendors_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'industry_trends'){
+                    this.ppt_industryTrends_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'relationship_data'){
+                    this.ppt_relationshipData_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'it_challenges'){
+                    this.ppt_itChallenges_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  }
+                }
+              }
+              this.ppt_thanksYou_slide(pptx,slideHeaderTitleClr,setFontStyle);
+              var newFileName = this.insightsReportName.replace(/[^a-z0-9\s]/gi, '').replace(/[_\s]/g, '-') +".pptx";
+              pptx.writeFile(newFileName)
+                .then(function(fileName){ 
+                  console.log('Saved! File Name: '+fileName);
+                  __this.commonLoader = false;
+                  __this.common.propGridMsg = orignalMsg;
+                  __this.toastr.success('', 'Insights report generated successfully!');
+                })
+                .catch((err:any) =>  {
+                  console.log("ERROR : ",err);
+                  __this.commonLoader = false;
+                  __this.common.propGridMsg = orignalMsg;
+                  //alert('Something went wrong...Please try again later!');
+                  __this.toastr.error('', 'Something went wrong...Please try again later !');
+                });      
+            } else {
+              __this.commonLoader = false;
+              __this.common.propGridMsg = orignalMsg;
+              __this.toastr.error('', 'Something went wrong...Please try again later !');
+            }
+          } else {
+            __this.commonLoader = false;
+            __this.common.propGridMsg = orignalMsg;
+            __this.toastr.error('', 'Something went wrong...Please try again later !');
+          }
+      },(error: any) => {
+        console.log('API ERROR : ',error);
+        __this.commonLoader = false;
+        __this.common.propGridMsg = orignalMsg;
+        //alert('Something went wrong...Please try again later!');
+        __this.toastr.error('', 'Something went wrong...Please try again later !');
+        return false;
+      });
+    }, 2000);
+  }
+  
+  ppt_welcome_header_slide(pptx,setFontStyle){
+    if(this.insightReportAccountName){
+      this.insightsReportName = this.insightReportAccountName;
+    } else {
+      this.insightsReportName = 'INSIGHT REPORT'; 
+    }
+    pptx.defineSlideMaster({
+      title: 'MASTER_SLIDE',
+      bkgd:  { path: require('../../../../assets/insight_ppt_img/insight_bg_img.jpg') }  ,
+      objects: [
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_black.png'), x:0.7, y:0.1, w: 9, h:1.3, sizing: { type:'contain', w:3, h:1.3 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img.png') , x:'90%', y:'0%' } }
+      ]  
+    });
+    var m_names = ['January', 'February', 'March','April', 'May', 'June', 'July','August', 'September', 'October', 'November', 'December'];
+
+    var d = new Date();
+    var monthName = m_names[d.getMonth()].toUpperCase(); 
+    var monthNameYrTxt = monthName +' '+d.getFullYear(); 
+    var slide = pptx.addSlide('MASTER_SLIDE');
+    slide.addText("ASMI RESEARCH PLATFORM", { x:0.69, y:2.83, w:10.22, h:0.84, fontSize:54.7 , color:'ffffff', fontFace: setFontStyle});
+    slide.addText("PRESENTATION VIEW", { x:0.7, y:3.81, w:9.55, h:0.55, fontSize:28, color: 'ffffff', breakLine:true,fontFace: setFontStyle });
+    slide.addText(monthNameYrTxt, { x:0.66, y:6.2, w:8.12, h:0.31, fontSize:18.7, color: 'ffffff',fontFace: setFontStyle } );
+  }
+
+  ppt_header_slide(pptx,slideHeaderTitleName,setFontStyle){
+    pptx.defineSlideMaster({
+      title: 'HEADER_SLIDE',
+      bkgd:  { path: require('../../../../assets/insight_ppt_img/insight_bg_img.jpg') }  ,
+      objects: [
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_black.png'), x:0.7, y:0.1, w: 9, h:1.3, sizing: { type:'contain', w:3, h:1.3 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img.png') , x:'90%', y:'0%' } }
+      ]    
+    });
+    var slide = pptx.addSlide('HEADER_SLIDE');
+    slide.addText(slideHeaderTitleName, { x:0.45, y:6.23, w:12.36, h:1, fontSize:54 , color:'ffffff', bold:true, fontFace: setFontStyle});
+  }
+
+  ppt_companyOverview_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    var borderColor = 'E36C09';
+    var txtClr = '595959';
+    pptx.defineSlideMaster({
+      title: 'COMPANY_OVERVIEW_SLIDE',
+      bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    if(!this.isEmpty(resData)){
+      var descriptionTxt = '';
+      var firmographicsTxt = { headquarter: "-",industry: "-",sub_industry: "-",num_employees: "-",turnover: "-",domain: "-" };
+      var customer_segments = { business_segment: "", regional_performance: "", customer_segment: "", core_competencies: "" };
+      var employee_insights = '';
+      if(resData.hasOwnProperty('description')){
+        descriptionTxt = resData.description; 
+      }
+      if(resData.hasOwnProperty('firmographics')){
+        firmographicsTxt.headquarter = resData.firmographics.headquarter; 
+        firmographicsTxt.industry = resData.firmographics.industry;
+        firmographicsTxt.sub_industry = resData.firmographics.sub_industry;
+        firmographicsTxt.num_employees = resData.firmographics.num_employees;
+        firmographicsTxt.turnover = resData.firmographics.turnover;
+        firmographicsTxt.domain = resData.firmographics.domain;
+      }
+      if(resData.hasOwnProperty('customer_segments')){
+        customer_segments.business_segment = resData.customer_segments.business_segment;
+        customer_segments.regional_performance = resData.customer_segments.regional_performance;
+        customer_segments.customer_segment = resData.customer_segments.customer_segment;
+        customer_segments.core_competencies = resData.customer_segments.core_competencies;
+      }
+      if(resData.hasOwnProperty('employee_insights')){
+        employee_insights = resData.employee_insights.join(' \n'); 
+      }
+      this.ppt_header_slide(pptx,'COMPANY OVERVIEW',setFontStyle);  
+      // 1st page - company overview
+      var slide = pptx.addSlide('COMPANY_OVERVIEW_SLIDE');    
+      slide.addShape( pptx.ShapeType.line, { x:0.58, y:1.24, w:12.26, h:0, lineSize:2, line: titleBackBgColor,lineHead:'oval', lineTail:'oval' });
+      slide.addShape( pptx.ShapeType.roundRect, { x:3.68, y:1.15, w:5.97, h:0.19, fill: titleBackBgColor, rectRadius:10 });
+      slide.addText('COMPANY OVERVIEW', { shape:pptx.ShapeType.roundRect, x:3.79, y:1.04, w:5.75, h:0.40, valign:'middle', align:'center', fontSize:20, fill: titleBgColor,color:'ffffff', fontFace: setFontStyle, bold:true, rectRadius:10, lineSize:4, line:'ffffff' });
+  
+      slide.addText( '', { shape:pptx.ShapeType.rect, x:0.17, y:2.01, w:13.03, h:5.33, fill: 'ffffff', shadow: { type: "outer", color: "C7C7C7",size:2, blur: 4, offset: 2, angle: 90 }}); //, line:{pt:'2',color:'C7C7C7'}
+      if(resData.hasOwnProperty('company_logo')){
+        slide.addImage({ path:resData.company_logo, x:0.57, y:2.2, w:1.6, h:1.6, line:{pt:'1',color: titleBgColor}, valign:'middle', align:'center' });
+      }else{
+        slide.addText( 'Company Logo', { shape:pptx.ShapeType.rect, x:0.57, y:2.2, w:1.6, h:1.6, fontFace: setFontStyle,fontSize:18,  color: txtClr, line:{pt:'1',color: titleBgColor}, valign:'middle', align:'center', shadow: { type: "outer", color: "C7C7C7", blur: 2, offset: 3, angle: 45 }}); 
+      }
+  
+      slide.addText( 'COMPANY DESCRIPTION', { shape:pptx.ShapeType.rect, x:2.43, y:2.2, w:6.02, h:0.27, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
+      
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/hooks.png') , h:0.34, w:5.52, x:2.59, y:2.34 });
+      slide.addText( descriptionTxt, { shape:pptx.ShapeType.rect, x:2.43, y:2.53, w:6.02, h:1.26, fontFace: setFontStyle, fontSize:12, color: txtClr, line:{ pt:'1',color: titleBgColor}, valign:'top', align:'left', autoFit:true }); 
+      
+      slide.addText( 'REVENUE AND OTHER FINANCIAL INFORMATION', { shape:pptx.ShapeType.rect, x:0.57, y:4.01, w:7.88, h:0.27, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
+      
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/hooks.png') , h:0.34, w:7.23, x:0.89, y:4.17 });
+      
+      slide.addText( '', { shape:pptx.ShapeType.rect, x:0.57, y:4.35, w:7.88, h:2.77, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
+  
+      var arrBorder = [ 
+        { type:'none', pt:0, color:'FFFFFF'}, 
+        { type:'none', pt:0, color:'FFFFFF'}, 
+        { type:'dash', pt:1, color:'717171'}, 
+        { type:'none',pt:0, color:'FFFFFF'} 
+      ];
+  
+      var arrBorderLast = [ 
+        { type:'none', pt:0, color:'FFFFFF'}, 
+        { type:'none', pt:0, color:'FFFFFF'}, 
+        { type:'dash', pt:1, color:'FFFFFF'}, 
+        { type:'none',pt:0, color:'FFFFFF'} 
+      ];
+  
+      slide.addTable([
+        [
+          { text: "Operating Margin %", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: "-", options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "Gross Margin %", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: "-", options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "Most Profitable Business Segment (Among their Segments)", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: "-", options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "Growth In Business Over Last FY (in %)", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: "-", options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "Financial Priority For Customer (Growth, Profitability, ROI, Cashflow)", options: { fontSize: 12, bold:true, border:arrBorderLast } },
+          { text: "-", options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
+        ] 
+      ], { x:0.60, y:4.5, w:7.8, h:2.5, color: "717171", valign:'middle', align:'left',border:{ pt:1, type:'dash', color:'FFFFFF' } });
+  
+      slide.addText( 'FIRMOGRAPHICS', { shape:pptx.ShapeType.rect, x:8.66, y:2.19, w:4.18, h:0.27, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
+      
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/hooks.png') , h:0.34, w:3.38, x:9.08, y:2.28 });
+      
+      slide.addText( '', { shape:pptx.ShapeType.rect, x:8.66, y:2.52, w:4.18, h:4.59, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
+  
+      slide.addTable([
+        [
+          { text: "Headquarters", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: firmographicsTxt.headquarter, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "Industry", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: firmographicsTxt.industry, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "Sub-industry", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: firmographicsTxt.sub_industry, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "No. of Employees", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: firmographicsTxt.num_employees, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "Latest Turnover (in $ Mn)", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: firmographicsTxt.turnover, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "Domain", options: { fontSize: 12, bold:true, border:arrBorderLast } },
+          { text: firmographicsTxt.domain, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
+        ] 
+      ], { x:8.80, y:3.05, w:3.81, h:3.6, color: "717171", valign:'middle', align:'left',border:{ pt:1, type:'dash', color:'FFFFFF' } });
+  
+      // 2nd page - business segment
+      if(!this.isEmpty(resData.customer_segments)) {
+        var slide = pptx.addSlide('COMPANY_OVERVIEW_SLIDE');    
+        this.headerSection(pptx, slide, setFontStyle, 'COMPANY OVERVIEW', titleBackBgColor, titleBgColor);
+        slide.addText( '', { shape:pptx.ShapeType.rect, x:0.17, y:1.6, w:13.03, h:5.7, fill: 'ffffff', shadow: { type: "outer", color: "C7C7C7",size:2, blur: 4, offset: 2, angle: 90 }});
+    
+        slide.addText( 'BUSINESS AND CUSTOMER SEGMENTS', { shape:pptx.ShapeType.rect, x:0.57, y:1.7, w:12.2, h:0.3, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
+        
+        slide.addImage({ path: require('../../../../assets/insight_ppt_img/hooks.png') , h:0.34, w:6.1, x:3.5, y:1.85 });
+        
+        slide.addText( '', { shape:pptx.ShapeType.rect, x:0.57, y:2.08, w:12.2, h:5, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
+        slide.addTable([
+          [
+            { text: "Business Segments", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorder } },
+            { text: customer_segments.business_segment, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+          ],[
+            { text: "Regional Performance", options: { fontFace: setFontStyle,fontSize: 12, bold:true, border:arrBorder } },
+            { text: customer_segments.regional_performance, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+          ],[
+            { text: "Customer Segments", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorder } },
+            { text: customer_segments.customer_segment, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+          ],[
+            { text: "Core Competencies", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorderLast } },
+            { text: customer_segments.core_competencies, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
+          ] 
+        ], { x:0.67, y:2.10, w:12, h:4.9, color: "717171", margin:5, colW:[3,9], valign:'middle', align:'left',border:{ pt:1, type:'dash', color:'FFFFFF' } });
+      }
+      
+      if(employee_insights != '' || !this.isEmpty(resData.competitors)){
+        var slide = pptx.addSlide('COMPANY_OVERVIEW_SLIDE');    
+        this.headerSection(pptx, slide, setFontStyle, 'COMPANY OVERVIEW', titleBackBgColor, titleBgColor);
+        slide.addText( '', { shape:pptx.ShapeType.rect, x:0.17, y:1.6, w:13.03, h:5.7, fill: 'ffffff', shadow: { type: "outer", color: "C7C7C7",size:2, blur: 4, offset: 2, angle: 90 }});
+        
+        if(!this.isEmpty(resData.competitors)){
+          var companyName = this.insightsReportName.toUpperCase();
+          slide.addText( companyName +' COMPETITION', { shape:pptx.ShapeType.rect, x:0.57, y:1.75, w:12.2, h:0.3, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
+          
+          slide.addImage({ path: require('../../../../assets/insight_ppt_img/hooks.png') , h:0.35, w:5.53, x:3.8, y:1.9 });
+          
+          slide.addText( '', { shape:pptx.ShapeType.rect, x:0.57, y:2.12, w:12.2, h:1.5, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
+          resData.competitors.forEach((eleComp,indx) => {
+            if(indx == 0){
+              if(eleComp.hasOwnProperty('logo')){
+                slide.addImage({ path:eleComp.logo, x:0.8, y:2.4, w:0.75, h:0.86, line:{pt:'1',color: titleBgColor}, valign:'middle', align:'center' });
+              } else {
+                slide.addText( 'Company Logo', { shape:pptx.ShapeType.rect, x:0.8, y:2.4, w:0.75, h:0.86, fontFace: setFontStyle,fontSize:9,color: '717171', line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', }); 
+              }
+              slide.addText( eleComp.account_name, { x:1.64, y:2.5, h:0.55, w:0.95, fontFace: setFontStyle,fontSize:10,color: '717171', valign:'middle', align:'center', underline:true }); 
+              slide.addText( [{ text: 'ASMI Link', options:{ underline:true, hyperlink: { url: eleComp.asmi_link }}} ], 
+              { x:2.71, y:2.6, w:0.92, h:0.36, fontFace: setFontStyle,fontSize:10, color: '717171', valign:'middle', align:'center' }); 
+            } else if(indx == 1){
+              if(eleComp.hasOwnProperty('logo')){
+                slide.addImage({ path:eleComp.logo, x:3.77, y:2.4, w:0.75, h:0.86, line:{pt:'1',color: titleBgColor}, valign:'middle', align:'center' });
+              } else {
+                slide.addText( 'Company Logo', { shape:pptx.ShapeType.rect, x:3.77, y:2.4, w:0.75, h:0.86, fontFace: setFontStyle,fontSize:9,color: '717171', line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', }); 
+              }
+              slide.addText( eleComp.account_name, { x:4.59, y:2.6, h:0.55, w:0.95, fontFace: setFontStyle,fontSize:10,color: '717171', valign:'middle', align:'center', underline:true }); 
+              slide.addText( [{ text: 'ASMI Link', options:{ underline:true, hyperlink: { url: eleComp.asmi_link }}} ], 
+              { x:5.67, y:2.6, w:0.92, h:0.36, fontFace: setFontStyle,fontSize:10, color: '717171', valign:'middle', align:'center' }); 
+            } else if(indx == 2){
+              if(eleComp.hasOwnProperty('logo')){
+                slide.addImage({ path:eleComp.logo, x:6.95, y:2.4, w:0.75, h:0.86, line:{pt:'1',color: titleBgColor}, valign:'middle', align:'center' });
+              } else {
+                slide.addText( 'Company Logo', { shape:pptx.ShapeType.rect, x:6.95, y:2.4, w:0.75, h:0.86, fontFace: setFontStyle,fontSize:9,color: '717171', line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', }); 
+              }
+              slide.addText( eleComp.account_name, { x:7.79, y:2.6, h:0.55, w:0.95, fontFace: setFontStyle,fontSize:10,color: '717171', valign:'middle', align:'center', underline:true }); 
+              slide.addText( [{ text: 'ASMI Link', options:{ underline:true, hyperlink: { url: eleComp.asmi_link }}} ], 
+              { x:8.86, y:2.6, w:0.92, h:0.36, fontFace: setFontStyle,fontSize:10, color: '717171', valign:'middle', align:'center' }); 
+            } else if(indx == 3){
+              if(eleComp.hasOwnProperty('logo')){
+                slide.addImage({ path:eleComp.logo, x:9.97, y:2.4, w:0.75, h:0.86, line:{pt:'1',color: titleBgColor}, valign:'middle', align:'center' });
+              } else {
+                slide.addText( 'Company Logo', { shape:pptx.ShapeType.rect, x:9.97, y:2.4, w:0.75, h:0.86, fontFace: setFontStyle,fontSize:9,color: '717171', line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', }); 
+              }
+              slide.addText( eleComp.account_name, { x:10.79, y:2.6, h:0.55, w:0.92, fontFace: setFontStyle,fontSize:10,color: '717171', valign:'middle', align:'center', underline:true }); 
+              slide.addText( [{ text: 'ASMI Link', options:{ underline:true, hyperlink: { url: eleComp.asmi_link }}} ], 
+              { x:11.87, y:2.6, w:0.92, h:0.36, fontFace: setFontStyle,fontSize:10, color: '717171', valign:'middle', align:'center' }); 
+            }
+          });
+        }
+
+        if(employee_insights != '' && !this.isEmpty(resData.employee_insights)){
+          var hdrSec = { x:0.57, y:3.8, w:12.2, h:0.3, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 };
+          var hookSec = { path: require('../../../../assets/insight_ppt_img/hooks.png') , h:0.35, w:5.53, x:3.8, y:3.96 };
+          var tSec = { shape:pptx.ShapeType.rect, x:0.57, y:4.18, w:12.2, h:3, fontFace: setFontStyle,fontSize:12, color: txtClr, line:{ pt:'1',color: titleBgColor}, valign:'top', align:'left', bullet:true, autoFit:true };
+          if(this.isEmpty(resData.competitors)){
+            hdrSec.y = 1.75;
+            hookSec.y = 1.9;
+            tSec.y = 2.12; tSec.h = 5;
+          }
+          slide.addText( 'EMPLOYEE INSIGHTS', hdrSec );
+          slide.addImage(hookSec);
+          slide.addText( employee_insights, tSec); 
+        }
+
+      }
+    }
+  }
+
+  ppt_globalPresense_slide(pptx,setFontStyle,titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({
+      title: 'GLOBAL_PRESENSE_SLIDE',
+      bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    this.ppt_header_slide(pptx,'GLOBAL PRESENCE',setFontStyle);  
+    var slide = pptx.addSlide('GLOBAL_PRESENSE_SLIDE');    
+    this.headerSection(pptx, slide, setFontStyle, 'GLOBAL PRESENCE', titleBackBgColor, titleBgColor);
+    slide.addText( '', { shape:pptx.ShapeType.rect, x:0.17, y:2.01, w:13.03, h:5.33, fill: 'ffffff', shadow: { type: "outer", color: "696969",size:2, blur: 4, offset: 3, angle: 90 }});
+    slide.addImage({ path: require('../../../../assets/insight_ppt_img/global_presense.png') , x:0.87, y:2.11, w:11.4, h:4.83 });
+    if(!this.isEmpty(resData.data)){
+      var contryData = resData.data;
+      for (let index = 0; index < contryData.length; index++) {
+        var regionName = contryData[index]['region'].toUpperCase();
+        var strTemp = contryData[index]['region']+'\n #Office : '+contryData[index]['num_offices']+'\n#Employees : '+contryData[index]['num_employees']+'\n#Countries : '+contryData[index]['num_countries'];
+        if(regionName == 'INDIA'){
+          slide.addText(strTemp, { x:8.45, y:3.85, w:2.26, h:0.71, fontSize:12, bold:true, color: '000000', breakLine:true, fontFace: setFontStyle });
+        } else if(regionName == 'EUROPE'){
+          slide.addText(strTemp, { x:8.35, y:2.69, w:2.26, h:0.71, fontSize:12, bold:true, color: '000000', breakLine:true, fontFace: setFontStyle });
+        } else if(regionName == 'MECAA'){
+          slide.addText(strTemp, { x:7.03, y:3.81, w:2.26, h:0.80, fontSize:12, bold:true, color: '000000', breakLine:true, fontFace: setFontStyle });
+        } else if(regionName == 'AMERICAS'){
+          slide.addText(strTemp, { x:2.72, y:3.28, w:2.26, h:0.80, fontSize:12, bold:true, color: '000000', breakLine:true, fontFace: setFontStyle });
+        } else if(regionName == 'APAC'){
+          slide.addText(strTemp, { x:9.69, y:4.32, w:2.26, h:0.71, fontSize:12, bold:true, color: '000000', breakLine:true, fontFace: setFontStyle });
+        }
+      }
+    }
+    if(resData.hasOwnProperty('countries') && resData.countries != '' && resData.countries != 0 ){
+      slide.addText( 'Global Footprint (Total Countries):' + resData.countries, { shape:pptx.ShapeType.rect, x:0.36, y:6.46, w:3.43, h:0.47, color:'FF0000', fill: 'ffffff',fontSize:12, fontFace: setFontStyle, bold:true, line:{ pt:'1', color: titleBackBgColor}});
+    }
+  }
+
+  ppt_itnBusinessDecisionMakers_slide(pptx,setFontStyle,titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({
+      title: 'IT_AND_BUSINESS_DECISION_MAKERS_SLIDE',
+      bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    var tableData = resData;
+    if(!this.isEmpty(tableData)){
+        this.ppt_header_slide(pptx,'IT & BUSINESS DECISION MAKERS',setFontStyle);  
+        var slide = pptx.addSlide('IT_AND_BUSINESS_DECISION_MAKERS_SLIDE');    
+        this.headerSection(pptx, slide, setFontStyle, 'IT & BUSINESS DECISION MAKERS', titleBackBgColor, titleBgColor);
+        var tableArr = [];
+        var tableArrTEST = []; var tableArrTemp = [];
+        var tableColArr = [];
+        var colKey = [];
+        for (const key in tableData) {
+          if (tableData.hasOwnProperty(key)) {
+            const elementRowCol = tableData[key];
+            if(key == 'columns'){
+              for (const keyCol in elementRowCol) {
+                if (elementRowCol.hasOwnProperty(keyCol)) {
+                  colKey.push(keyCol);
+                  var colTempArr = { text: elementRowCol[keyCol], options:{ valign:'middle',align:'center', fontFace: setFontStyle, fontSize: 10,color:'ffffff',fill:'BA5911', bold:true } };
+                  tableColArr.push(colTempArr);                  
+                }
+              }
+              tableArr.push(tableColArr);
+            } 
+            if(key == 'rows'){
+              var pageSize = 10;
+              if(elementRowCol.length >= pageSize){
+                var pageCount =  Math.ceil(elementRowCol.length / pageSize);
+                console.log('pageCount===>',pageCount);
+                for (let pg = 1; pg <= pageCount; pg++) {
+                  var page = pg;                  
+                  //console.log('page===>',page);
+                  tableArrTEST.push(tableColArr);
+                  elementRowCol.forEach((eleRow,j) => {
+                    var rowTempArr = [];
+                    if (j >= pageSize * (page - 1) && j < pageSize * page){
+                      var rowTempArr = [];
+                      if (j % 2) { // even
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'left', fontFace: setFontStyle, fontSize: 10, color:'000000',fill:'FBE4D4' }});
+                        }
+                      }else{  // odd
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'left', fontFace: setFontStyle, fontSize: 10, color:'000000',fill:'ffffff' }});
+                        }
+                      }
+                      if(rowTempArr){
+                        tableArrTEST.push(rowTempArr);
+                      }
+                    }
+                  });  
+                  if(tableArrTEST){
+                    tableArrTemp.push(tableArrTEST);   
+                    tableArrTEST = [];           
+                  }
+                }
+              } else {
+                elementRowCol.forEach((eleRow,j) => {
+                  var rowTempArr = [];
+                  if (j % 2) { // even
+                    for (let index = 0; index < colKey.length; index++) {
+                      const Ckey = colKey[index];
+                      rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'left', fontFace: setFontStyle, fontSize: 10, color:'000000',fill:'FBE4D4' }});
+                    }
+                  }else{  // odd
+                    for (let index = 0; index < colKey.length; index++) {
+                      const Ckey = colKey[index];
+                      rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'left', fontFace: setFontStyle, fontSize: 10, color:'000000',fill:'FFFFFF' }});
+                    }
+                  }
+                  tableArr.push(rowTempArr);
+                });
+              }
+            }
+          }
+        }
+        
+        if(!this.isEmpty(tableArrTemp)){
+          for (let k = 0; k < tableArrTemp.length; k++) {
+            const eleTBL = tableArrTemp[k];
+            if(k==0){
+              slide.addTable(eleTBL, { x:0.39, y:1.68, w:12.55, margin:[2,2,5,5], valign:'middle', align:'center', border:{ pt:1, color:'F4BC92' } });
+            }else{
+              var slide = pptx.addSlide('IT_AND_BUSINESS_DECISION_MAKERS_SLIDE');    
+              this.headerSection(pptx, slide, setFontStyle, 'IT & BUSINESS DECISION MAKERS', titleBackBgColor, titleBgColor);
+              slide.addTable(eleTBL, { x:0.39, y:1.68, w:12.55, margin:[2,2,5,5], valign:'middle', align:'center', border:{ pt:1, color:'F4BC92' } });
+            }
+          }
+        } else if (!this.isEmpty(tableArr)){
+          slide.addTable(tableArr, { x:0.39, y:1.68, w:12.55, margin:[2,2,5,5], valign:'middle', align:'center', border:{ pt:1, color:'F4BC92' } });
+        }
+    }
+  }
+
+  ppt_businessStrategy_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({ 
+      title: 'BUSINESS_STRATEGY_SLIDE', bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    this.ppt_header_slide(pptx,'BUSINESS STRATEGY',setFontStyle);  
+    var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+    this.headerSection(pptx, slide, setFontStyle, 'BUSINESS STRATEGY', titleBackBgColor, titleBgColor = '045F6F');
+    var Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_cp_img_bg.png');
+    var Growth_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_gp_img_bg.png');
+    var Organizational_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_op_img_bg.png');
+    var Internal_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_ip_img_bg.png');
+    var cp_Clr = '3D86C6'; var op_Clr = '1D4364'; var gp_Clr = '8BB6DD'; var ip_Clr = '2C6496';
+    var cp_Clr_main = '3D86C6'; var op_Clr_main = '1D4364'; var gp_Clr_main = '8BB6DD'; var ip_Clr_main = '2C6496';
+    var disabledTxtClr = 'D8D8D8';
+    if(!this.isEmpty(resData)){
+      if(resData.active_cat){
+        if(resData.active_cat.Customer_Perspective) {
+          Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_cp_img_bg.png'); 
+        } else {
+          Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_cp_img_bg_gray.png');
+          cp_Clr = 'D8D8D8';
+        }
+
+        if(resData.active_cat.Organizational_Perspective) {
+          Organizational_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_op_img_bg.png'); 
+        } else { 
+          Organizational_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_op_img_bg_gray.png'); 
+          op_Clr = 'D8D8D8';
+        }
+
+        if(resData.active_cat.Growth_Perspective) { 
+          Growth_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_gp_img_bg.png'); 
+        } else {
+          Growth_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_gp_img_bg_gray.png'); 
+          gp_Clr = 'D8D8D8';
+        } 
+
+        if(resData.active_cat.Internal_Perspective) {
+          Internal_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_ip_img_bg.png'); 
+        } else {
+          Internal_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_ip_img_bg_gray.png'); 
+          ip_Clr = 'D8D8D8'; 
+        } 
+      }
+      slide.addImage({ path: Customer_Perspective_path, x:4.19, y:1.82, w:2.5, h:2.49 }); 
+      slide.addImage({ path: Organizational_Perspective_path, x:6.67, y:1.82, w:2.5, h:2.49 }); 
+      slide.addImage({ path: Growth_Perspective_path, x:6.67, y:4.3, w:2.49, h:2.49 }); 
+      slide.addImage({ path: Internal_Perspective_path, x:4.2, y:4.3, w:2.49, h:2.49 }); 
+
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_cp_img.png'), x:5.27, y:3.02, w:0.63, h:0.52 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_op_img.png'), x:7.49, y:2.96, w:0.63, h:0.59 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_gp_img.png'), x:7.56, y:4.86, w:0.56, h:0.56 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_ip_img.png'), x:5.08, y:5.12, w:0.71, h:0.37 }); 
+      slide.addText('BUSINESS STRATEGY', { x:5.93, y:3.94,w:1.56, h:0.77, valign:'middle', align:'center', fontSize:20, fontFace: setFontStyle, color:'3F3F3F', bold:true, autoFit:true });
+      if(!this.isEmpty(resData.status)){
+        var mainCat = resData.status;
+        for (let index = 0; index < mainCat.length; index++) {
+          const mainCategoryPoints = mainCat[index];
+          if(mainCategoryPoints.category == 'Customer Perspective'){
+            slide.addText('CUSTOMER PERSPECTIVE', { x:0.58, y:1.55,w:3.4, h:0.27, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color: cp_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:16, color:subCatTxtClr }});
+              if((subCatLen-1) != j){
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:16 }});
+              }
+            });
+            slide.addText(subCatPoints, { x:0.3, y:1.9,w:3.95, h:2.1, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+          } else if(mainCategoryPoints.category == 'Internal Perspective'){
+            slide.addText('INTERNAL PERSPECTIVE', { x:0.26, y:4.16,w:4.05, h:0.27, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color: ip_Clr, bold:true, autoFit:true, charSpacing:2 }); 
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:16, color:subCatTxtClr }});
+              if((subCatLen-1) != j){
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:16 }});
+              }
+            });
+            slide.addText(subCatPoints, { x:0.3, y:4.5, w:3.95, h:2.8, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+          } else if(mainCategoryPoints.category == 'Growth Perspective'){
+            slide.addText('GROWTH PERSPECTIVE', { x:9.45, y:4.21, w:3.13, h:0.27, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color: gp_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:16, color:subCatTxtClr }});
+              if((subCatLen-1) != j){
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:16 }});
+              }
+            });
+            slide.addText(subCatPoints, { x:9.2, y:4.5, w:3.95, h:2.8, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+          } else if(mainCategoryPoints.category == 'Organizational Perspective'){
+            slide.addText('ORGANIZATIONAL PERSPECTIVE', { x:8.79, y:1.55, w:4.45, h:0.27, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color: op_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:16, color:subCatTxtClr }});
+              if((subCatLen-1) != j){
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:16 }});
+              }
+            });
+            slide.addText(subCatPoints, { x:9.2, y:1.9, w:3.95, h:2.1, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+          }
+        }
+      }
+
+      if(!this.isEmpty(resData.insights)){
+        var insightSubData = resData.insights;
+        for (let index = 0; index < insightSubData.length; index++) {
+          const insightBsdata = insightSubData[index];
+          
+          if(insightBsdata.category ==  'Customer Perspective') {
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                slide.addText('BUSINESS STRATEGY: CUSTOMER PERSPECTIVE', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: cp_Clr_main, bold:true, autoFit:true });
+                slide.addImage({path:require('../../../../assets/insight_ppt_img/business_strategy_cp_clr_img.png'),x:6.35,y:1.53,w:0.63,h:0.52}); 
+                slide.addShape( pptx.ShapeType.rect , { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: cp_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:cp_Clr_main });
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:3.8, y:2.14, w:6, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: cp_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+                var subDataCatPoints = [];
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                  });
+                  slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                }
+              });
+            }
+          } else if(insightBsdata.category == 'Internal Perspective'){
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                slide.addText('BUSINESS STRATEGY: INTERNAL PERSPECTIVE', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: ip_Clr_main, bold:true, autoFit:true });
+                slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_ip_clr_img.png'), x:6.32, y:1.6, w:0.7, h:0.37 }); 
+                slide.addText( '', { shape:pptx.ShapeType.rect, x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: ip_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:ip_Clr_main });
+                
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:3.8, y:2.14, w:6, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: ip_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+                var subDataCatPoints = [];
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                  });
+                  slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                }
+              });
+            }
+          } else if(insightBsdata.category == 'Growth Perspective'){
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                slide.addText('BUSINESS STRATEGY: GROWTH PERSPECTIVE', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: gp_Clr_main, bold:true, autoFit:true });
+                slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_gp_clr_img.png'), x:6.39, y:1.54, w:0.49, h:0.49 }); 
+                slide.addText( '', { shape:pptx.ShapeType.rect, x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: gp_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:gp_Clr_main });
+                
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:3.8, y:2.14, w:6, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: gp_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+                var subDataCatPoints = [];
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                  });
+                  slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25}); 
+                }
+              });
+            }
+          } else if(insightBsdata.category == 'Organizational Perspective'){
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                slide.addText('BUSINESS STRATEGY: ORGANIZATIONAL PERSPECTIVE', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: op_Clr_main, bold:true, autoFit:true });
+                slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_op_clr_img.png'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
+                slide.addText( '', { shape:pptx.ShapeType.rect, x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: op_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:op_Clr_main });
+                
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:3.8, y:2.14, w:6, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: op_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+                var subDataCatPoints = [];
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                  });
+                  slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                }
+              });
+            }
+          }
+        }
+      }
+    }  
+  }
+
+  ppt_businessImpact_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({ 
+      title: 'BUSINESS_IMPACT_SLIDE', bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    
+    var txt_Clr_main = '068DA5';
+    var biSubHeaderTxtClr = '1B60AB';
+    var disabledTxtClr = 'D8D8D8';
+    var cp_Clr = '068DA5'; var hr_Clr = '068DA5'; var ef_Clr = '068DA5'; var ip_Clr = '068DA5'; var m_Clr = '068DA5';
+    var External_Factors_path =  require('../../../../assets/insight_ppt_img/business_impacts_1_bg_img.png'); 
+    var Management_path =  require('../../../../assets/insight_ppt_img/business_impacts_2_bg_img.png'); 
+    var Customer_Perspective_path =  require('../../../../assets/insight_ppt_img/business_impacts_3_bg_img.png'); 
+    var HR_path =  require('../../../../assets/insight_ppt_img/business_impacts_4_bg_img.png'); 
+    var Internal_Processes_path = require('../../../../assets/insight_ppt_img/business_impacts_5_bg_img.png'); 
+    if(!this.isEmpty(resData)){
+      if(resData.active_cat){
+        if(resData.active_cat.External_Factors) {
+          External_Factors_path = require('../../../../assets/insight_ppt_img/business_impacts_1_bg_img.png'); 
+        } else {
+          External_Factors_path = require('../../../../assets/insight_ppt_img/business_impacts_1_bg_img_gray.png'); 
+          ef_Clr = 'D8D8D8'; 
+        }
+
+        if(resData.active_cat.Management) {
+          Management_path = require('../../../../assets/insight_ppt_img/business_impacts_2_bg_img.png'); 
+        } else {
+          Management_path = require('../../../../assets/insight_ppt_img/business_impacts_2_bg_img_gray.png'); 
+          m_Clr = 'D8D8D8'; 
+        }
+
+        if(resData.active_cat.Customer_Perspective) {
+          Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_impacts_3_bg_img.png'); 
+        } else { 
+          Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_impacts_3_bg_img_gray.png'); 
+          cp_Clr = 'D8D8D8';
+        }
+
+        if(resData.active_cat.HR) { 
+          HR_path = require('../../../../assets/insight_ppt_img/business_impacts_4_bg_img.png'); 
+        } else {
+          HR_path = require('../../../../assets/insight_ppt_img/business_impacts_4_bg_img_gray.png'); 
+          hr_Clr = 'D8D8D8';
+        }
+
+        if(resData.active_cat.Internal_Processes) {
+          Internal_Processes_path = require('../../../../assets/insight_ppt_img/business_impacts_5_bg_img.png'); 
+        } else {
+          Internal_Processes_path = require('../../../../assets/insight_ppt_img/business_impacts_5_bg_img_gray.png');
+          ip_Clr = 'D8D8D8';
+        }
+         
+      }
+      this.ppt_header_slide(pptx,'BUSINESS IMPACT',setFontStyle);  
+      var slide = pptx.addSlide('BUSINESS_IMPACT_SLIDE');    
+      this.headerSection(pptx, slide, setFontStyle, 'BUSINESS IMPACT', titleBackBgColor, titleBgColor = '09BDDD');
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impact_round_arrow_img.png'), x:5.4, y:2.02, w:2.37, h:0.51 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impact_circle_img.png'), x:5.31, y:2.42, w:2.39, h:2.39 }); 
+      slide.addImage({ path: External_Factors_path, x:4.38, y:2.15, w:1.69, h:1.37, rotate:2 }); 
+      slide.addImage({ path: Management_path, x:4.49, y:3.6, w:1.58, h:1.43, rotate:5 }); 
+      slide.addImage({ path: Customer_Perspective_path, x:5.78, y:4.22, w:1.45, h:1.57, rotate:7 }); 
+      slide.addImage({ path: HR_path, x:6.8, y:3.8, w:1.67, h:1.39, rotate:7 }); 
+      slide.addImage({ path: Internal_Processes_path, x:6.9, y:2.2, w:1.58, h:1.42 });
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impacts_1_img.png'), x:4.85, y:2.6, w:0.45, h:0.52 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impacts_2_img.png'), x:4.85, y:4, w:0.54, h:0.56 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impacts_3_img.png'), x:6.2, y:4.96, w:0.4, h:0.53 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impacts_4_img.png'), x:7.45, y:4.3, w:0.59, h:0.43 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impacts_5_img.png'), x:7.6, y:2.65, w:0.53, h:0.57 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impact_small_circle_img.png'), x:5.81, y:2.92, w:1.38, h:1.39 }); 
+      slide.addText('BUSINESS IMPACT', { x:5.84, y:1.71,w:1.41, h:0.67, valign:'middle', align:'center', fontSize:20, fontFace: setFontStyle, color:'3F3F3F', bold:true, autoFit:true, fill:'FFFFFF' });
+
+      if(!this.isEmpty(resData.status)){
+        var mainCat = resData.status;
+        for (let index = 0; index < mainCat.length; index++) {
+          const mainCategoryPoints = mainCat[index];
+          if(mainCategoryPoints.category == 'External Factors'){
+            slide.addText('EXTERNAL FACTORS', { x:0.3, y:2.1,w:4, h:0.24, valign:'middle', align:'right', fontSize:14, fontFace: setFontStyle, color: ef_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:14, color:subCatTxtClr, bullet:{ code:"25BA" } }});
+              // if((subCatLen-1) != j){
+              //   subCatPoints.push({ text: '-------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:14 }});
+              // }
+            });
+            slide.addText(subCatPoints, { x:0.3, y:2.47,w:4, h:1.5, valign:'top', align:'left', fontFace: setFontStyle, color:'000000', autoFit:true });
+          } else if(mainCategoryPoints.category == 'Management'){
+            slide.addText('MANAGEMENT', { x:1, y:4.18, w:3.3, h:0.24, valign:'middle', align:'right', fontSize:14, fontFace: setFontStyle, color: m_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:14, color:subCatTxtClr, bullet:{ code:"25BA" } }});
+              // if((subCatLen-1) != j){
+              //   subCatPoints.push({ text: '-------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:14, breakLine:false }});
+              // }
+            });
+            slide.addText(subCatPoints, { x:0.8, y:4.5, w:3.95, h:1.4, valign:'top', align:'left', fontFace: setFontStyle, color:'000000', autoFit:true });
+          } else if(mainCategoryPoints.category == 'Customer Perspective'){
+            slide.addText('CUSTOMER PERSPECTIVE', { x:4.98, y:5.82, w:4, h:0.24, valign:'middle', align:'left', fontSize:14, fontFace: setFontStyle, color: cp_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:14, color:subCatTxtClr, bullet:{ code:"25BA" } }});
+              // if((subCatLen-1) != j){
+              //   subCatPoints.push({ text: '-------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:12 }});
+              // }
+            });
+            slide.addText(subCatPoints, { x:5, y:6.1, w:4.5, h:1.3, valign:'top', align:'left', fontFace: setFontStyle, color:'000000', autoFit:true });
+          } else if(mainCategoryPoints.category == 'HR'){
+            slide.addText('HUMAN RESOURCE', { x:8.5, y:4.33, w:3, h:0.24, valign:'middle', align:'left', fontSize:14, fontFace: setFontStyle, color: hr_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:14, color:subCatTxtClr, bullet:{ code:"25BA" } }});
+              // if((subCatLen-1) != j){
+              //   subCatPoints.push({ text: '-------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:14, breakLine:false }});
+              // }
+            });
+            slide.addText(subCatPoints, { x:8.5, y:4.7, w:4, h:1.4, valign:'top', align:'left', fontFace: setFontStyle, color:'000000', autoFit:true });
+          } else if(mainCategoryPoints.category == 'Internal Processes'){
+            slide.addText('INTERNAL PROCESSES', { x:8.48, y:2.1,w:3, h:0.24, valign:'middle', align:'center', fontSize:14, fontFace: setFontStyle, color: ip_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:14, color:subCatTxtClr, bullet:{ code:"25BA" } }});
+              // if((subCatLen-1) != j){
+              //   subCatPoints.push({ text: '-------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:14, breakLine:false }});
+              // }
+            });
+            slide.addText(subCatPoints, { x:8.7, y:2.4, w:4, h:1.8, valign:'top', align:'left', fontFace: setFontStyle, color:'000000', autoFit:true });
+          } 
+        }
+      }
+
+      // Business Impacts - SUB Slide Pages
+      if(!this.isEmpty(resData.insights)){
+        var insightSubData = resData.insights;
+        for (let index = 0; index < insightSubData.length; index++) {
+          const insightBsdata = insightSubData[index];
+          
+          if(insightBsdata.category ==  'External Factors') {
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_IMPACT_SLIDE');    
+                slide.addText('BUSINESS IMPACT: EXTERNAL FACTORS', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: biSubHeaderTxtClr, bold:true, autoFit:true });
+                slide.addImage({path:require('../../../../assets/insight_ppt_img/business_impacts_1_img_clr.png'),x:6.4,y:1.5,w:0.5,h:0.52}); 
+                slide.addShape( pptx.ShapeType.rect , { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: txt_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:txt_Clr_main });
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:3.8, y:2.14, w:6, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: txt_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+                var subDataCatPoints = [];
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                  });
+                  slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                }
+              });
+            }
+          } else if(insightBsdata.category == 'Management'){
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_IMPACT_SLIDE');    
+                slide.addText('BUSINESS IMPACT: MANAGEMENT', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: biSubHeaderTxtClr, bold:true, autoFit:true });
+                slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impacts_2_img_clr.png'), x:6.35, y:1.51, w:0.55, h:0.56 }); 
+                slide.addText( '', { shape:pptx.ShapeType.rect, x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: txt_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:txt_Clr_main });
+                
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:3.8, y:2.14, w:6, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: txt_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+                var subDataCatPoints = [];
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                  });
+                  slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                }
+              });
+            }
+          } else if(insightBsdata.category ==  'Customer Perspective') {
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_IMPACT_SLIDE');    
+                slide.addText('BUSINESS IMPACT: CUSTOMER PERSPECTIVE', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: biSubHeaderTxtClr, bold:true, autoFit:true });
+                slide.addImage({path:require('../../../../assets/insight_ppt_img/business_impacts_3_img_clr.png'),x:6.45,y:1.5,w:0.4, h:0.53}); 
+                slide.addShape( pptx.ShapeType.rect , { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: txt_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:txt_Clr_main });
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:3.8, y:2.14, w:6, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: txt_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+                var subDataCatPoints = [];
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                  });
+                  slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                }
+              });
+            }
+          } else if(insightBsdata.category == 'HR'){
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_IMPACT_SLIDE');    
+                slide.addText('BUSINESS IMPACT: HUMAN RESOURCE', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: biSubHeaderTxtClr, bold:true, autoFit:true });
+                slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impacts_4_img_clr.png'), x:6.4, y:1.5, w:0.6, h:0.43 }); 
+                slide.addText( '', { shape:pptx.ShapeType.rect, x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: txt_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:txt_Clr_main });
+                
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:3.8, y:2.14, w:6, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: txt_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+                var subDataCatPoints = [];
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                  });
+                  slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25}); 
+                }
+              });
+            }
+          } else if(insightBsdata.category == 'Internal Processes'){
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_IMPACT_SLIDE');    
+                slide.addText('BUSINESS IMPACT: INTERNAL PROCESSES', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: biSubHeaderTxtClr, bold:true, autoFit:true });
+                slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_impacts_5_img_clr.png'), x:6.41, y:1.5, w:0.53, h:0.57 }); 
+                slide.addText( '', { shape:pptx.ShapeType.rect, x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: txt_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:txt_Clr_main });
+                
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:3.8, y:2.14, w:6, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: txt_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+                var subDataCatPoints = [];
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                  });
+                  slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                }
+              });
+            }
+          }
+        }
+      }
+    }
+
+  }
+
+  ppt_opportunityAreas_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({ 
+      title: 'OPPORTUNITY_AREAS_SLIDE', bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    if(!this.isEmpty(resData)){
+      this.ppt_header_slide(pptx,'OPPORTUNITY AREAS',setFontStyle);  
+      for (let index = 0; index < resData.length; index++) {
+        const element = resData[index];
+        console.log('OPPPPPP'+element.category_key, element);  
+        if(element.category_key == 'opp_area_1'){
+          var oppClr = 'FFCD00';
+          var txtClr = '7F7F7F';
+          var evenRowClr = 'FFFFFF'; var oddRowClr = 'FFF2CC';
+          var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE');    
+          this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+          var oppAreaName = element.category.toUpperCase();
+          slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+          slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+          
+          if(!this.isEmpty(element.data)){
+            var tableData = element.data;
+            var tableArr = [];
+            var tableArrTEST = []; var tableArrTemp = [];
+            var tableColArr = [];
+            var colKey = [];
+            for (const key in tableData) {
+              if (tableData.hasOwnProperty(key)) {
+                const elementRowCol = tableData[key];
+                if(key == 'columns'){
+                  for (const keyCol in elementRowCol) {
+                    if (elementRowCol.hasOwnProperty(keyCol)) {
+                      colKey.push(keyCol);
+                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                      tableColArr.push(colTempArr);                  
+                    }
+                  }
+                  tableArr.push(tableColArr);
+                } 
+                if(key == 'rows'){
+                  var pageSize = 6;
+                  if(elementRowCol.length >= pageSize){
+                    var pageCount =  Math.ceil(elementRowCol.length / pageSize);
+                    console.log('pageCount===>',pageCount);
+                    for (let pg = 1; pg <= pageCount; pg++) {
+                      var page = pg;                  
+                      //console.log('page===>',page);
+                      tableArrTEST.push(tableColArr);
+                      elementRowCol.forEach((eleRow,j) => {
+                        var rowTempArr = [];
+                        if (j >= pageSize * (page - 1) && j < pageSize * page){
+                          var rowTempArr = [];
+                          if (j % 2) { // even
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                              }
+                              
+                            }
+                          }else{  // odd
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                              }
+                            }
+                          }
+                          if(rowTempArr){
+                            tableArrTEST.push(rowTempArr);
+                          }
+                        }
+                      });  
+                      if(tableArrTEST){
+                        tableArrTemp.push(tableArrTEST);   
+                        tableArrTEST = [];           
+                      }
+                    }
+                  } else {
+                    elementRowCol.forEach((eleRow,j) => {
+                      var rowTempArr = [];
+                      if (j % 2) { // even
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                          }
+                        }
+                      }else{  // odd
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                          }
+                        }
+                      }
+                      tableArr.push(rowTempArr);
+                    });
+                  }
+                }
+              }
+            }
+            console.log('opp_area_1 tableArrTemp------------->',tableArrTemp);
+            console.log('opp_area_1 tableArr------------->',tableArr);
+            if(!this.isEmpty(tableArrTemp)){
+              for (let k = 0; k < tableArrTemp.length; k++) {
+                const eleTBL = tableArrTemp[k];
+                if(k==0){
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr } });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }else{
+                  var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
+                  this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+                  var oppAreaName = element.category.toUpperCase();
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+                  slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr} });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }
+              }
+            } else if (!this.isEmpty(tableArr)){
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color:oppClr} });
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+            }
+          }
+
+        } else if(element.category_key == 'opp_area_2'){
+          var oppClr = 'AF328A';
+          var evenRowClr = 'FFFFFF'; var oddRowClr = 'f9ebf5';//'f4d7eb';
+          var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE');    
+          this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+          var oppAreaName = element.category.toUpperCase();
+          slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_dce2_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+          slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+
+          if(!this.isEmpty(element.data)){
+            var tableData = element.data;
+            var tableArr = [];
+            var tableArrTEST = []; var tableArrTemp = [];
+            var tableColArr = [];
+            var colKey = [];
+            for (const key in tableData) {
+              if (tableData.hasOwnProperty(key)) {
+                const elementRowCol = tableData[key];
+                if(key == 'columns'){
+                  for (const keyCol in elementRowCol) {
+                    if (elementRowCol.hasOwnProperty(keyCol)) {
+                      colKey.push(keyCol);
+                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                      tableColArr.push(colTempArr);                  
+                    }
+                  }
+                  tableArr.push(tableColArr);
+                } 
+                if(key == 'rows'){
+                  var pageSize = 6;
+                  if(elementRowCol.length >= pageSize){
+                    var pageCount =  Math.ceil(elementRowCol.length / pageSize);
+                    console.log('pageCount===>',pageCount);
+                    for (let pg = 1; pg <= pageCount; pg++) {
+                      var page = pg;                  
+                      //console.log('page===>',page);
+                      tableArrTEST.push(tableColArr);
+                      elementRowCol.forEach((eleRow,j) => {
+                        var rowTempArr = [];
+                        if (j >= pageSize * (page - 1) && j < pageSize * page){
+                          var rowTempArr = [];
+                          if (j % 2) { // even
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                              }
+                              
+                            }
+                          }else{  // odd
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                              }
+                            }
+                          }
+                          if(rowTempArr){
+                            tableArrTEST.push(rowTempArr);
+                          }
+                        }
+                      });  
+                      if(tableArrTEST){
+                        tableArrTemp.push(tableArrTEST);   
+                        tableArrTEST = [];           
+                      }
+                    }
+                  } else {
+                    elementRowCol.forEach((eleRow,j) => {
+                      var rowTempArr = [];
+                      if (j % 2) { // even
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                          }
+                        }
+                      }else{  // odd
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                          }
+                        }
+                      }
+                      tableArr.push(rowTempArr);
+                    });
+                  }
+                }
+              }
+            }
+            console.log('tableArrTemp------------->',tableArrTemp);
+            console.log('tableArr------------->',tableArr);
+            if(!this.isEmpty(tableArrTemp)){
+              for (let k = 0; k < tableArrTemp.length; k++) {
+                const eleTBL = tableArrTemp[k];
+                if(k==0){
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr } });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }else{
+                  var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
+                  this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+                  var oppAreaName = element.category.toUpperCase();
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+                  slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr} });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }
+              }
+            } else if (!this.isEmpty(tableArr)){
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color:oppClr} });
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+            }
+          }
+          
+        } else if(element.category_key == 'opp_area_3'){
+          var oppClr = 'EA7926';
+          var evenRowClr = 'FFFFFF'; var oddRowClr = 'fdf1e8'; // 'fae2d1';
+          var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE');    
+          this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+          var oppAreaName = element.category.toUpperCase();
+          slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_epe3_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+          slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+          
+          if(!this.isEmpty(element.data)){
+            var tableData = element.data;
+            var tableArr = [];
+            var tableArrTEST = []; var tableArrTemp = [];
+            var tableColArr = [];
+            var colKey = [];
+            for (const key in tableData) {
+              if (tableData.hasOwnProperty(key)) {
+                const elementRowCol = tableData[key];
+                if(key == 'columns'){
+                  for (const keyCol in elementRowCol) {
+                    if (elementRowCol.hasOwnProperty(keyCol)) {
+                      colKey.push(keyCol);
+                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                      tableColArr.push(colTempArr);                  
+                    }
+                  }
+                  tableArr.push(tableColArr);
+                } 
+                if(key == 'rows'){
+                  var pageSize = 6;
+                  if(elementRowCol.length >= pageSize){
+                    var pageCount =  Math.ceil(elementRowCol.length / pageSize);
+                    console.log('pageCount===>',pageCount);
+                    for (let pg = 1; pg <= pageCount; pg++) {
+                      var page = pg;                  
+                      //console.log('page===>',page);
+                      tableArrTEST.push(tableColArr);
+                      elementRowCol.forEach((eleRow,j) => {
+                        var rowTempArr = [];
+                        if (j >= pageSize * (page - 1) && j < pageSize * page){
+                          var rowTempArr = [];
+                          if (j % 2) { // even
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                              }
+                              
+                            }
+                          }else{  // odd
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                              }
+                            }
+                          }
+                          if(rowTempArr){
+                            tableArrTEST.push(rowTempArr);
+                          }
+                        }
+                      });  
+                      if(tableArrTEST){
+                        tableArrTemp.push(tableArrTEST);   
+                        tableArrTEST = [];           
+                      }
+                    }
+                  } else {
+                    elementRowCol.forEach((eleRow,j) => {
+                      var rowTempArr = [];
+                      if (j % 2) { // even
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                          }
+                        }
+                      }else{  // odd
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                          }
+                        }
+                      }
+                      tableArr.push(rowTempArr);
+                    });
+                  }
+                }
+              }
+            }
+            console.log('tableArrTemp------------->',tableArrTemp);
+            console.log('tableArr------------->',tableArr);
+            if(!this.isEmpty(tableArrTemp)){
+              for (let k = 0; k < tableArrTemp.length; k++) {
+                const eleTBL = tableArrTemp[k];
+                if(k==0){
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr } });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }else{
+                  var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
+                  this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+                  var oppAreaName = element.category.toUpperCase();
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+                  slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr} });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }
+              }
+            } else if (!this.isEmpty(tableArr)){
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color:oppClr} });
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+            }
+          }
+          
+        } else if(element.category_key == 'opp_area_4'){
+          var oppClr = '09BDDD';
+          var evenRowClr = 'FFFFFF'; var oddRowClr = 'E7FAFE'; // 'CEF6FD';
+          var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE');    
+          this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+          var oppAreaName = element.category.toUpperCase();
+          slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_mr4_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+          slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+
+          if(!this.isEmpty(element.data)){
+            var tableData = element.data;
+            var tableArr = [];
+            var tableArrTEST = []; var tableArrTemp = [];
+            var tableColArr = [];
+            var colKey = [];
+            for (const key in tableData) {
+              if (tableData.hasOwnProperty(key)) {
+                const elementRowCol = tableData[key];
+                if(key == 'columns'){
+                  for (const keyCol in elementRowCol) {
+                    if (elementRowCol.hasOwnProperty(keyCol)) {
+                      colKey.push(keyCol);
+                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                      tableColArr.push(colTempArr);                  
+                    }
+                  }
+                  tableArr.push(tableColArr);
+                } 
+                if(key == 'rows'){
+                  var pageSize = 6;
+                  if(elementRowCol.length >= pageSize){
+                    var pageCount =  Math.ceil(elementRowCol.length / pageSize);
+                    console.log('pageCount===>',pageCount);
+                    for (let pg = 1; pg <= pageCount; pg++) {
+                      var page = pg;                  
+                      //console.log('page===>',page);
+                      tableArrTEST.push(tableColArr);
+                      elementRowCol.forEach((eleRow,j) => {
+                        var rowTempArr = [];
+                        if (j >= pageSize * (page - 1) && j < pageSize * page){
+                          var rowTempArr = [];
+                          if (j % 2) { // even
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                              }
+                              
+                            }
+                          }else{  // odd
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                              }
+                            }
+                          }
+                          if(rowTempArr){
+                            tableArrTEST.push(rowTempArr);
+                          }
+                        }
+                      });  
+                      if(tableArrTEST){
+                        tableArrTemp.push(tableArrTEST);   
+                        tableArrTEST = [];           
+                      }
+                    }
+                  } else {
+                    elementRowCol.forEach((eleRow,j) => {
+                      var rowTempArr = [];
+                      if (j % 2) { // even
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                          }
+                        }
+                      }else{  // odd
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                          }
+                        }
+                      }
+                      tableArr.push(rowTempArr);
+                    });
+                  }
+                }
+              }
+            }
+            console.log('tableArrTemp------------->',tableArrTemp);
+            console.log('tableArr------------->',tableArr);
+            if(!this.isEmpty(tableArrTemp)){
+              for (let k = 0; k < tableArrTemp.length; k++) {
+                const eleTBL = tableArrTemp[k];
+                if(k==0){
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr } });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }else{
+                  var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
+                  this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+                  var oppAreaName = element.category.toUpperCase();
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+                  slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr} });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }
+              }
+            } else if (!this.isEmpty(tableArr)){
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color:oppClr} });
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+            }
+          }
+          
+        } else if(element.category_key == 'opp_area_5'){
+          var oppClr = 'B0BC25';
+          var evenRowClr = 'FFFFFF'; var oddRowClr = 'f9fbea'; // 'f4f7d4';
+          var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE');    
+          this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+          var oppAreaName = element.category.toUpperCase();
+          slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_ba5_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+          slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+
+          if(!this.isEmpty(element.data)){
+            var tableData = element.data;
+            var tableArr = [];
+            var tableArrTEST = []; var tableArrTemp = [];
+            var tableColArr = [];
+            var colKey = [];
+            for (const key in tableData) {
+              if (tableData.hasOwnProperty(key)) {
+                const elementRowCol = tableData[key];
+                if(key == 'columns'){
+                  for (const keyCol in elementRowCol) {
+                    if (elementRowCol.hasOwnProperty(keyCol)) {
+                      colKey.push(keyCol);
+                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                      tableColArr.push(colTempArr);                  
+                    }
+                  }
+                  tableArr.push(tableColArr);
+                } 
+                if(key == 'rows'){
+                  var pageSize = 6;
+                  if(elementRowCol.length >= pageSize){
+                    var pageCount =  Math.ceil(elementRowCol.length / pageSize);
+                    console.log('pageCount===>',pageCount);
+                    for (let pg = 1; pg <= pageCount; pg++) {
+                      var page = pg;                  
+                      //console.log('page===>',page);
+                      tableArrTEST.push(tableColArr);
+                      elementRowCol.forEach((eleRow,j) => {
+                        var rowTempArr = [];
+                        if (j >= pageSize * (page - 1) && j < pageSize * page){
+                          var rowTempArr = [];
+                          if (j % 2) { // even
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                              }
+                              
+                            }
+                          }else{  // odd
+                            for (let index = 0; index < colKey.length; index++) {
+                              const Ckey = colKey[index];
+                              if(typeof eleRow[Ckey] == 'object'){
+                                var rwtxt =  eleRow[Ckey].join('\n'); 
+                                rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                              } else {
+                                rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                              }
+                            }
+                          }
+                          if(rowTempArr){
+                            tableArrTEST.push(rowTempArr);
+                          }
+                        }
+                      });  
+                      if(tableArrTEST){
+                        tableArrTemp.push(tableArrTEST);   
+                        tableArrTEST = [];           
+                      }
+                    }
+                  } else {
+                    elementRowCol.forEach((eleRow,j) => {
+                      var rowTempArr = [];
+                      if (j % 2) { // even
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                          }
+                        }
+                      }else{  // odd
+                        for (let index = 0; index < colKey.length; index++) {
+                          const Ckey = colKey[index];
+                          if(typeof eleRow[Ckey] == 'object'){
+                            var rwtxt =  eleRow[Ckey].join('\n'); 
+                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                          } else {
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                          }
+                        }
+                      }
+                      tableArr.push(rowTempArr);
+                    });
+                  }
+                }
+              }
+            }
+            console.log('tableArrTemp------------->',tableArrTemp);
+            console.log('tableArr------------->',tableArr);
+            if(!this.isEmpty(tableArrTemp)){
+              for (let k = 0; k < tableArrTemp.length; k++) {
+                const eleTBL = tableArrTemp[k];
+                if(k==0){
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr } });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }else{
+                  var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
+                  this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
+                  var oppAreaName = element.category.toUpperCase();
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
+                  slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
+                  slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr} });
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                }
+              }
+            } else if (!this.isEmpty(tableArr)){
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color:oppClr} });
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+            }
+          }
+          
+        } 
+      }
+    }
+
+  }
+
+  ppt_digitalStrategy_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({ 
+      title: 'DIGITAL_STRATEGY_SLIDE', bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    if(!this.isEmpty(resData)){
+      this.ppt_header_slide(pptx,'DIGITAL STRATEGY',setFontStyle);  
+      var slide = pptx.addSlide('DIGITAL_STRATEGY_SLIDE');    
+      this.headerSection(pptx, slide, setFontStyle, 'DIGITAL STRATEGY', titleBackBgColor, titleBgColor = '571845');
+      var ascColorArr = ['FFFFFF','F7EAF3','EFD6E8','E7C1DC','DFADD0','D798C4','CF84B9','C770AD','BF5BA1','B74796','AF328A'];
+      
+      if(!this.isEmpty(resData.status)){
+        var clrTbl = [];
+        var initPos = 0.5;
+        var initPosTxt = 0.37;
+        var imgArr = {
+          M_9_1:{ path: require('../../../../assets/insight_ppt_img/ds_networkTransformation_icon.png'), w:0.7, h:0.62 },
+          M_9_2:{ path: require('../../../../assets/insight_ppt_img/ds_cyberRisk_icon.png'), w:0.4, h:0.53 }, 
+          M_9_3:{ path: require('../../../../assets/insight_ppt_img/ds_collaboration_icon.png'), w:0.63, h:0.52 },
+          M_9_4:{ path: require('../../../../assets/insight_ppt_img/ds_cloudFirstStrategy_icon.png'), w:0.6, h:0.34 },
+          M_9_5:{ path: require('../../../../assets/insight_ppt_img/ds_automation_icon.png'), w:0.61, h:0.61 },
+          M_9_6:{ path: require('../../../../assets/insight_ppt_img/ds_connectedEcosystem_icon.png'), w:0.67, h:0.65 },
+          M_9_7:{ path: require('../../../../assets/insight_ppt_img/ds_dataLakeBD_icon.png'), w:0.69, h:0.54 },
+          M_9_8:{ path: require('../../../../assets/insight_ppt_img/ds_security_cion.png'), w:0.45, h:0.54 },
+          M_9_9:{ path: require('../../../../assets/insight_ppt_img/ds_blockchain_icon.png'), w:0.67, h:0.67 },
+          M_9_10:{ path: require('../../../../assets/insight_ppt_img/ds_arvr_icon.png'), w:0.64, h:0.64 }
+        };
+        resData.status.forEach((eleDS,index) => {
+          clrTbl.push({ text:'',options:{ fill : ascColorArr[eleDS.color_val] }});
+          if(eleDS.active){
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_img_pink.png'), x: initPos, y:1.87, w:1.07, h:1.16 }); 
+          }else{
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_img_gray.png'), x: initPos, y:1.87, w:1.07, h:1.16 }); 
+          }
+          initPos = initPos + 1.24;
+          if(index == 0){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_networkTransformation_icon.png'), x: 0.66, y:2.03, w:0.7, h:0.62 }); 
+            imgArr[eleDS.sub_mod_id].x = 0.66;
+            imgArr[eleDS.sub_mod_id].y = 2.03;
+          } else if(index == 1){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_cyberRisk_icon.png'), x: 2.08, y:2.11, w:0.4, h:0.53 }); 
+            imgArr[eleDS.sub_mod_id].x = 2.08;
+            imgArr[eleDS.sub_mod_id].y = 2.11;
+          } else if(index == 2){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_collaboration_icon.png'), x: 3.2, y:2.12, w:0.63, h:0.52 }); 
+            imgArr[eleDS.sub_mod_id].x = 3.2;
+            imgArr[eleDS.sub_mod_id].y = 2.12;
+          } else if(index == 3){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_cloudFirstStrategy_icon.png'), x: 4.45, y:2.22, w:0.6, h:0.34 }); 
+            imgArr[eleDS.sub_mod_id].x = 4.45;
+            imgArr[eleDS.sub_mod_id].y = 2.22;
+          } else if(index == 4){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_automation_icon.png'), x: 5.65, y:2.08, w:0.61, h:0.61 }); 
+            imgArr[eleDS.sub_mod_id].x = 5.65;
+            imgArr[eleDS.sub_mod_id].y = 2.08;
+          } else if(index == 5){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_connectedEcosystem_icon.png'), x: 6.91, y:2.1, w:0.67, h:0.65 }); 
+            imgArr[eleDS.sub_mod_id].x = 7;
+            imgArr[eleDS.sub_mod_id].y = 2.1;
+          } else if(index == 6){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_dataLakeBD_icon.png'), x: 8.15, y:2.14, w:0.69, h:0.54 }); 
+            imgArr[eleDS.sub_mod_id].x = 8.15;
+            imgArr[eleDS.sub_mod_id].y = 2.14;
+          } else if(index == 7){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_security_cion.png'), x: 9.5, y:2.14, w:0.45, h:0.54 }); 
+            imgArr[eleDS.sub_mod_id].x = 9.5;
+            imgArr[eleDS.sub_mod_id].y = 2.14;
+          } else if(index == 8){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_blockchain_icon.png'), x: 10.6, y:2.05, w:0.67, h:0.67 }); 
+            imgArr[eleDS.sub_mod_id].x = 10.6;
+            imgArr[eleDS.sub_mod_id].y = 2.05;
+          } else if(index == 9){
+            //slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_arvr_icon.png'), x: 11.9, y:2.07, w:0.64, h:0.64 }); 
+            imgArr[eleDS.sub_mod_id].x = 11.9;
+            imgArr[eleDS.sub_mod_id].y = 2.07;
+          }
+          //console.log('eleDS.sub_mod_id@@@@@@@@@@@@->'+eleDS.sub_mod_id,imgArr[eleDS.sub_mod_id]);
+          slide.addImage(imgArr[eleDS.sub_mod_id]); 
+          slide.addText( eleDS.category, { shape:pptx.ShapeType.rect, x: initPosTxt, y:3.16, w:1.5, h:0.51, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true });
+          initPosTxt = initPosTxt + 1.24;
+        });
+        //console.log('clrTbl',clrTbl);
+        slide.addTable([clrTbl], {  x:0.37, y:4, w:12.46, h:2.45, valign:'middle', align:'center', fontSize:10, border:{ pt:1, color:'000000'} });
+      }
+      if(!this.isEmpty(resData.insights)){
+        resData.insights.forEach(dsInsightsEle => {
+          var clrTbl = [];
+          var initPos = 0.5;
+          var initPosTxt = 0.37;
+          var imgArr = {
+            M_9_1:{ path: require('../../../../assets/insight_ppt_img/ds_networkTransformation_icon.png'), w:0.7, h:0.62 },
+            M_9_2:{ path: require('../../../../assets/insight_ppt_img/ds_cyberRisk_icon.png'), w:0.4, h:0.53 }, 
+            M_9_3:{ path: require('../../../../assets/insight_ppt_img/ds_collaboration_icon.png'), w:0.63, h:0.52 },
+            M_9_4:{ path: require('../../../../assets/insight_ppt_img/ds_cloudFirstStrategy_icon.png'), w:0.6, h:0.34 },
+            M_9_5:{ path: require('../../../../assets/insight_ppt_img/ds_automation_icon.png'), w:0.61, h:0.61 },
+            M_9_6:{ path: require('../../../../assets/insight_ppt_img/ds_connectedEcosystem_icon.png'), w:0.67, h:0.65 },
+            M_9_7:{ path: require('../../../../assets/insight_ppt_img/ds_dataLakeBD_icon.png'), w:0.69, h:0.54 },
+            M_9_8:{ path: require('../../../../assets/insight_ppt_img/ds_security_cion.png'), w:0.45, h:0.54 },
+            M_9_9:{ path: require('../../../../assets/insight_ppt_img/ds_blockchain_icon.png'), w:0.67, h:0.67 },
+            M_9_10:{ path: require('../../../../assets/insight_ppt_img/ds_arvr_icon.png'), w:0.64, h:0.64 }
+          };
+          var slide = pptx.addSlide('DIGITAL_STRATEGY_SLIDE');
+          var headStr = 'DIGITAL STRATEGY :' + dsInsightsEle.category;    
+          slide.addText(headStr.toUpperCase(), { x:0.44, y:0.95, w:12.25, h:0.5, valign:'middle', align:'left', fontSize:28, color:'1B60AB', fontFace: setFontStyle, bold:true });  
+          resData.status.forEach((eleDS,index) => {
+            if(eleDS.sub_mod_id == dsInsightsEle.sub_mod_id){
+              clrTbl.push({ text:'',options:{ fill : ascColorArr[eleDS.color_val] }});
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_img_pink.png'), x: initPos, y:1.87, w:1.07, h:1.16 }); 
+            }else{
+              clrTbl.push({ text:'',options:{ fill : '7F7F7F' }});
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/ds_img_gray.png'), x: initPos, y:1.87, w:1.07, h:1.16 }); 
+            }
+            initPos = initPos + 1.24;
+            if(index == 0){
+              imgArr[eleDS.sub_mod_id].x = 0.66; imgArr[eleDS.sub_mod_id].y = 2.03;
+            } else if(index == 1){
+              imgArr[eleDS.sub_mod_id].x = 2.08; imgArr[eleDS.sub_mod_id].y = 2.11;
+            } else if(index == 2){
+              imgArr[eleDS.sub_mod_id].x = 3.2; imgArr[eleDS.sub_mod_id].y = 2.12;
+            } else if(index == 3){
+              imgArr[eleDS.sub_mod_id].x = 4.45; imgArr[eleDS.sub_mod_id].y = 2.22;
+            } else if(index == 4){
+              imgArr[eleDS.sub_mod_id].x = 5.65; imgArr[eleDS.sub_mod_id].y = 2.08;
+            } else if(index == 5){
+              imgArr[eleDS.sub_mod_id].x = 7; imgArr[eleDS.sub_mod_id].y = 2.1;
+            } else if(index == 6){
+              imgArr[eleDS.sub_mod_id].x = 8.15; imgArr[eleDS.sub_mod_id].y = 2.14;
+            } else if(index == 7){
+              imgArr[eleDS.sub_mod_id].x = 9.5; imgArr[eleDS.sub_mod_id].y = 2.14;
+            } else if(index == 8){
+              imgArr[eleDS.sub_mod_id].x = 10.6; imgArr[eleDS.sub_mod_id].y = 2.05;
+            } else if(index == 9){
+              imgArr[eleDS.sub_mod_id].x = 11.9; imgArr[eleDS.sub_mod_id].y = 2.07;
+            }
+            //console.log('eleDS.sub_mod_id@@@@@@@@@@@@->'+eleDS.sub_mod_id,imgArr[eleDS.sub_mod_id]);
+            slide.addImage(imgArr[eleDS.sub_mod_id]); 
+            slide.addText( eleDS.category, { shape:pptx.ShapeType.rect, x: initPosTxt, y:3.16, w:1.5, h:0.51, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true });
+            initPosTxt = initPosTxt + 1.24;
+          });
+          //console.log('clrTbl',clrTbl);
+          slide.addTable([clrTbl], {  x:0.4, y:3.7, w:12.46, h:0.4, valign:'middle', align:'center', fontSize:10, border:{ pt:1, color:'000000'} });
+          var insData = [];
+          if(!this.isEmpty(dsInsightsEle.insight_data)){
+            dsInsightsEle.insight_data.forEach(eleInsData => {
+              insData.push({text:eleInsData.insight, options:{ bullet:true }});
+            });
+          }
+          slide.addText( insData, { shape:pptx.ShapeType.rect, x:0.37, y:4.5,w:12.47, h:2.8, margin:5, valign:'top', align:'left', fontSize:12, fontFace: setFontStyle, color:'595959', autoFit:true, lineSize:2, line:'AF328A', lineSpacing:20 });
+        });
+      }
+    }
+  }
+
+  ppt_ictVendors_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({ 
+      title: 'ICT_VENDOR_SLIDE', bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    var lobColor = '585E12'; var lobborderClr = 'B0BC25';
+    var dmiFlag = false;
+    if(!this.isEmpty(resData)){
+      this.ppt_header_slide(pptx,'ICT VENDOR LANDSCAPE',setFontStyle);  
+      if(!this.isEmpty(resData.ict_data_bar_graph) || !this.isEmpty(resData.ict_data) || !this.isEmpty(resData.decision_making_insights)){
+        var slide = pptx.addSlide('ICT_VENDOR_SLIDE');    
+        this.headerSection(pptx, slide, setFontStyle, 'ICT VENDOR/ PARTNER LANDSCAPE', titleBackBgColor, titleBgColor = lobColor);
+      }
+  
+      // Stack bar graph 
+      if(!this.isEmpty(resData.ict_data_bar_graph)){
+        dmiFlag = true;
+        var arrDataRegions = resData.ict_data_bar_graph;
+        // var arrDataRegions = [
+        //   {
+        //     name  : 'Addressable Budget',
+        //     labels: ['Network', 'Security', 'Cloud', 'UCC', 'Mobility and loT', 'Mes'],
+        //     values: [17, 26, 53, 100, 75, 22]
+        //   },
+        //   {
+        //     name  : 'Total Budget',
+        //     labels: ['Network', 'Security', 'Cloud', 'UCC', 'Mobility and loT', 'Mes'],
+        //     values: [55, 43, 70, 90, 80, 44]
+        //   }
+        // ];
+        var optsChartBar2 = { x:0.4, y:1.8, w:7.90, h:5.45,
+          barDir: 'col',
+          barGrouping: 'stacked',
+          barGapWidthPct: 140,
+          dataLabelColor   : 'FFFFFF',
+          dataLabelFontFace: setFontStyle,
+          dataLabelFontSize: 12,
+          dataLabelFontBold: true,
+          showValue        : false,
+    
+          catAxisLabelColor   : '595959',
+          catAxisLabelFontFace: setFontStyle,
+          catAxisLabelFontSize: 11,
+          catAxisOrientation  : 'minMax',
+          
+          catGridLine: { style: 'none' },
+          valGridLine: { style: 'none' },
+          valAxisLabelColor:'595959',
+          valAxisLabelFontFace: setFontStyle,
+          valAxisLabelFontSize: 12,
+          valAxisLineShow:false,
+    
+          chartColors: ['DAE370','848D1C'],
+          
+          showLegend: true,
+          legendPos :  'b',
+          legendFontFace: setFontStyle,
+          legendFontSize: 12,
+          legendColor: '595959',
+    
+          showTitle : true,
+          title: 'TOTAL AND ADDRESSABLE ICT BUDGET (USD)',
+          titleFontSize: 14,
+          titleColor: lobColor,
+          titleFontFace:setFontStyle
+        };
+        slide.addChart( pptx.charts.BAR, arrDataRegions, optsChartBar2 );
+      }
+
+      // ICT VENDOR TABLE
+      if(!this.isEmpty(resData.ict_data)){
+        dmiFlag = true;
+        var tableData = resData.ict_data;
+          var tableArr = [];
+          var tableColArr = [];
+          var colKey = [];
+          for (const key in tableData) {
+            if (tableData.hasOwnProperty(key)) {
+              const elementRowCol = tableData[key];
+              if(key == 'columns'){
+                for (const keyCol in elementRowCol) {
+                  if (elementRowCol.hasOwnProperty(keyCol)) {
+                    colKey.push(keyCol);
+                    var colTempArr = { text: elementRowCol[keyCol], options:{ valign:'middle',align:'center', fontFace: setFontStyle, fontSize: 14,color:'595959',fill:'FFFFFF', bold:true } };
+                    tableColArr.push(colTempArr);                  
+                  }
+                }
+                tableArr.push(tableColArr);
+              } 
+              if(key == 'rows'){                
+                elementRowCol.forEach((eleRow,j) => {
+                  var rowTempArr = [];
+                  if (j % 2) { // even
+                    for (let index = 0; index < colKey.length; index++) {
+                      const Ckey = colKey[index];
+                      rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace: setFontStyle, fontSize: 12, color:'595959',fill:'EFF2D3' }});
+                    }
+                  }else{  // odd
+                    for (let index = 0; index < colKey.length; index++) {
+                      const Ckey = colKey[index];
+                      rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace: setFontStyle, fontSize: 12, color:'595959',fill:'FFFFFF' }});
+                    }
+                  }
+                  tableArr.push(rowTempArr);
+                });
+                
+              }
+            }
+          }
+          
+          if (!this.isEmpty(tableArr)){
+            slide.addTable(tableArr, { x:8.45, y:2.1, w:4.56, margin:[10,5,10,5], valign:'middle', align:'center', border:{ type:'dash', pt:1, color:'cccccc' } });
+          }
+      }
+
+      if(!this.isEmpty(resData.decision_making_insights)){
+        var dmData = resData.decision_making_insights.join(' \n');
+        if(dmiFlag){
+          if(dmData.length > 30){
+            var slide = pptx.addSlide('ICT_VENDOR_SLIDE');    
+            this.headerSection(pptx, slide, setFontStyle, 'ICT VENDOR/ PARTNER LANDSCAPE', titleBackBgColor, titleBgColor = lobColor);
+            // slide.addText([
+            //   { text:'Decision Making (Centralized/ De-centralized/ Hybrid): ',options:{fontSize: 12, color:'595959', bold:true}},
+            //   { text:dmData,options:{ fontSize: 12, bullet:true, color:'595959', lineSpacing:20 }}],
+            // { shape:pptx.ShapeType.roundRect, x:0.5, y:1.7, w:12.5, margin:5, autoFit:true,fill:'E5EBAD', valign:'top', align:'left', fontFace: setFontStyle, shadow: { type: "outer", color: 'CCCCCC', blur: 1, offset: 2, angle: 90 } });
+            slide.addText([
+              { text:'Decision Making (Centralized/ De-centralized/ Hybrid): ',options:{fontSize: 12, color:'595959', bold:true}},
+              { text:dmData,options:{ fontSize: 12, bullet:true, color:'595959', lineSpacing:25 }}],
+            { x:0.5, y:1.7, w:12.5, h:5.6, margin:5, autoFit:true, valign:'top', align:'left', fontFace: setFontStyle });
+          }else{
+            slide.addText([
+              { text:'Decision Making (Centralized/ De-centralized/ Hybrid): ',options:{fontSize: 12, color:'595959', bold:true}},
+              { text:dmData,options:{ fontSize: 12, bullet:true, color:'595959', lineSpacing:20 }}],
+            { shape:pptx.ShapeType.roundRect, x:8.45, y:6.4, w:4.56, h:0.79,  autoFit:true,margin:5, fill:'E5EBAD', valign:'top', align:'left', fontFace: setFontStyle, fontSize: 12, shadow: { type: "outer", color: 'CCCCCC', blur: 1, offset: 2, angle: 90 } });
+          }
+        }else{
+          // slide.addText([
+          //   { text:'Decision Making (Centralized/ De-centralized/ Hybrid): ',options:{fontSize: 12, color:'595959', bold:true}},
+          //   { text:dmData,options:{ fontSize: 12, bullet:true, color:'595959', lineSpacing:20 }}],
+          // { shape:pptx.ShapeType.roundRect, x:0.5, y:1.7, w:12.5, margin:5, autoFit:true, fill:'E5EBAD', valign:'top', align:'left', fontFace: setFontStyle, shadow: { type: "outer", color: 'CCCCCC', blur: 1, offset: 2, angle: 90 } });
+          slide.addText([
+            { text:'Decision Making (Centralized/ De-centralized/ Hybrid): ',options:{fontSize: 12, color:'595959', bold:true}},
+            { text:dmData,options:{ fontSize: 12, bullet:true, color:'595959', lineSpacing:25 }}],
+          { x:0.5, y:1.7, w:12.5, h:5.6, margin:5, autoFit:true, valign:'top', align:'left', fontFace: setFontStyle });
+        }
+      }
+
+      // ICT LOB VENDOR SUB-slide
+      if(!this.isEmpty(resData.lob_vendors)){
+        this.ppt_lobVendors_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData.lob_vendors);
+      }
+    }
+  }
+
+  ppt_lobVendors_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({ 
+      title: 'ICT_VENDOR_LANDSCAPE_SLIDE', bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    var lobColor = '585E12'; var lobborderClr = 'B0BC25';
+    //this.ppt_header_slide(pptx,'ICT VENDOR LANDSCAPE',setFontStyle);  
+    var slide = pptx.addSlide('ICT_VENDOR_LANDSCAPE_SLIDE');    
+    this.subHeaderSection(pptx, slide, setFontStyle, 'ICT VENDOR/ PARTNER LANDSCAPE','LOB WISE VENDOR DETAILS', titleBackBgColor, titleBgColor = lobColor);
+    
+    slide.addText('LOB', { x:0.28, y:2.1, w:1.3, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+    slide.addText('VENDOR NAME', { x:1.66, y:2.1, w:1.48, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+    slide.addText('EXISTING PARTNER', { x:3.21, y:2.1, w:0.97, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+    slide.addText('CUSTOMER RELATIONSHIP WITH VENDOR', { x:4.26, y:2.1, w:5.63, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+    slide.addText('CONTRACT DETAILS', { x:9.97, y:2.1, w:3.08, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+    
+    var tableData = resData;
+    if(!this.isEmpty(tableData)){
+      var colKey = [];
+      var colArr = [];
+      for (const key in tableData) {
+        if (tableData.hasOwnProperty(key)) {
+          const elementRowCol = tableData[key];
+          if(key == 'columns'){
+            for (const keyCol in elementRowCol) {
+              if (elementRowCol.hasOwnProperty(keyCol)) {
+                colKey.push(keyCol);
+                colArr.push(elementRowCol[keyCol]);
+              }
+            }
+          } 
+          if(key == 'data'){
+            var pgC = 1;
+            elementRowCol.forEach((eleRowArr,k) => {
+              var tableArr = [];
+              var ln = Object.keys(eleRowArr.rows).length;
+              eleRowArr.rows.forEach((eleRow,j) => {
+                var rowTempArr = [];
+                if(ln == 1 && j == 0){
+                  rowTempArr.push({text: eleRowArr.lob, options:{ valign:'middle', align:'center', fontFace: setFontStyle, fontSize: 16, color:'7F7F7F' }});
+                }else if(ln > 1 && j == 0){
+                  rowTempArr.push({text: eleRowArr.lob, options:{ rowspan: ln, valign:'middle', align:'center', fontFace: setFontStyle, fontSize: 16, color:'7F7F7F' }});
+                }
+                for (let index = 0; index < colKey.length; index++) {
+                  const Ckey = colKey[index];
+                  if(typeof eleRow[Ckey] == 'object'){
+                    var rwtxt =  eleRow[Ckey].join('\n'); 
+                    rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace: setFontStyle, fontSize: 12, color:'7F7F7F' ,bullet: { marginPt: 10 } }});
+                  }else{
+                    rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace: setFontStyle, fontSize: 12, color:'7F7F7F' }});
+                  }
+                }
+                tableArr.push(rowTempArr);
+              });
+              console.log('LOB VENDOR KKKKKKKKKKKKKKKKKKKKK',tableArr);
+              if(pgC == 1){
+                if(k !== 0){
+                  slide = pptx.addSlide('ICT_VENDOR_LANDSCAPE_SLIDE');    
+                  this.subHeaderSection(pptx, slide, setFontStyle, 'ICT VENDOR/ PARTNER LANDSCAPE','LOB WISE VENDOR DETAILS', titleBackBgColor, titleBgColor = lobColor);
+                  slide.addText('LOB', { x:0.28, y:2.1, w:1.3, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+                  slide.addText('VENDOR NAME', { x:1.66, y:2.1, w:1.48, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+                  slide.addText('EXISTING PARTNER', { x:3.21, y:2.1, w:0.97, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+                  slide.addText('CUSTOMER RELATIONSHIP WITH VENDOR', { x:4.26, y:2.1, w:5.63, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+                  slide.addText('CONTRACT DETAILS', { x:9.97, y:2.1, w:3.08, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+                }
+
+                // slide.addText(eleRowArr.lob, { x:0.28, y:2.8, w:1.3, h:1.99, valign:'middle', align:'center', fontSize:16, color:'7F7F7F' , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' }); 
+                
+                // if(eleRowArr.lob == 'Network'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_newtwork_icon.png'), x: 0.64, y:3.1, w:0.59, h:0.56 }); 
+                // }else if(eleRowArr.lob == 'UCC'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_ucc_icon.png'), x: 0.64, y:3.1, w:0.5, h:0.42 }); 
+                // }else if(eleRowArr.lob == 'Security'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_security_icon.png'), x: 0.64, y:3.1, w:0.43, h:0.53 }); 
+                // }else if(eleRowArr.lob == 'Mobility & IOT'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_mobility_icon.png'), x: 0.64, y:3.1, w:0.44, h:0.42 }); 
+                // }else if(eleRowArr.lob == 'Cloud'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_cloud_icon.png'), x: 0.6, y:3.2, w:0.65, h:0.37 }); 
+                // }else if(eleRowArr.lob == 'MES'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_mes_icon.png'), x: 0.54, y:3.0, w:0.74, h:0.54 }); 
+                // }
+                //slide.addTable(tableArr, { x:1.66, y:2.8, w:11.4, valign:'middle', margin:5, colW:[1.5,1,5.75,3.15], align:'center', border:{ pt:2, color:lobborderClr } });
+                slide.addTable(tableArr, { x:0.28, y:2.8, w:12.75, valign:'middle', margin:5, colW:[1.35,1.5,1,5.75,3.15], align:'center', border:{ pt:2, color:lobborderClr } });
+                pgC++;
+              }else if(pgC == 2){
+                // slide.addText(eleRowArr.lob, { x:0.28, y:5.07, w:1.3, h:1.99, valign:'middle', align:'center', fontSize:16, color:'7F7F7F' , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' }); 
+                
+                // if(eleRowArr.lob == 'Network'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_newtwork_icon.png'), x: 0.67, y:5.49, w:0.59, h:0.56 }); 
+                // }else if(eleRowArr.lob == 'UCC'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_ucc_icon.png'), x: 0.67, y:5.49, w:0.5, h:0.42 }); 
+                // }else if(eleRowArr.lob == 'Security'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_security_icon.png'), x: 0.67, y:5.4, w:0.43, h:0.53 }); 
+                // }else if(eleRowArr.lob == 'Mobility & IOT'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_mobility_icon.png'), x: 0.67, y:5.49, w:0.44, h:0.42 }); 
+                // }else if(eleRowArr.lob == 'Cloud'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_cloud_icon.png'), x: 0.67, y:5.49, w:0.65, h:0.37 }); 
+                // }else if(eleRowArr.lob == 'MES'){
+                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_mes_icon.png'), x: 0.54, y:5.41, w:0.74, h:0.54 }); 
+                // }
+                slide.addTable(tableArr, { x:0.28, y:5.07, w:12.75, valign:'middle', align:'center',margin:5, colW:[1.35,1.5,1,5.75,3.15], border:{ pt:2, color:lobborderClr } });
+                pgC = 1;
+              }
+            });
+          }
+        }
+      }
+    }
+  }
+
+  ppt_industryTrends_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({ 
+      title: 'INDUSTRY_TRENDS_SLIDE', bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    
+    if(!this.isEmpty(resData.data)){
+      var tableData = resData.data;
+      this.ppt_header_slide(pptx,'INDUSTRY TRENDS',setFontStyle);  
+      var slide = pptx.addSlide('INDUSTRY_TRENDS_SLIDE');    
+      var indName = (resData.industry_name) ? resData.industry_name : '';
+      this.headerSection(pptx, slide, setFontStyle, indName+' INDUSTRY TRENDS', titleBackBgColor, titleBgColor = '000000');
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_1_icon.png'), x: 1.89, y:1.63, w:0.44, h:0.43 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_2_icon.png'), x: 4.88, y:1.62, w:0.5, h:0.5 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_3_icon.png'), x: 7.99, y:1.69, w:0.43, h:0.43 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_4_icon.png'), x: 11.06, y:1.67, w:0.44, h:0.44 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_col_header_img1.png'), x: 0.4, y:2.15, w:12.5, h:0.73 }); 
+      
+      var tableArr = [];
+      var tableArrTEST = []; var tableArrTemp = [];
+      var tableColArr = [];
+      var colKey = [];
+      var colArr = [];
+      for (const key in tableData) {
+        if (tableData.hasOwnProperty(key)) {
+          const elementRowCol = tableData[key];
+          if(key == 'columns'){
+            for (const keyCol in elementRowCol) {
+              if (elementRowCol.hasOwnProperty(keyCol)) {
+                colKey.push(keyCol);
+                colArr.push(elementRowCol[keyCol]);
+                var colTempArr = { text: elementRowCol[keyCol], options:{ valign:'middle',align:'center', fontFace: setFontStyle, fontSize: 12,color:'ffffff',fill:'BA5911', bold:true } };
+                //tableColArr.push(colTempArr);                  
+              }
+            }
+            //tableArr.push(tableColArr);
+          } 
+          if(key == 'rows'){
+            var pageSize = 3;
+            if(elementRowCol.length >= pageSize){
+              var pageCount =  Math.ceil(elementRowCol.length / pageSize);
+              for (let pg = 1; pg <= pageCount; pg++) {
+                var page = pg;                  
+                //tableArrTEST.push(tableColArr);
+                elementRowCol.forEach((eleRow,j) => {
+                  var rowTempArr = [];
+                  if (j >= pageSize * (page - 1) && j < pageSize * page){
+                    var rowTempArr = [];
+                    for (let index = 0; index < colKey.length; index++) {
+                      const Ckey = colKey[index];
+                      if(typeof eleRow[Ckey] == 'object') {
+                        var rwtxt =  eleRow[Ckey].join('\n'); 
+                        rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace: setFontStyle, fontSize: 11, color:'000000',fill:'FFFFFF', bullet: { marginPt: 10 } }});
+                      } else {
+                        rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace: setFontStyle, fontSize: 11, color:'000000',fill:'FFFFFF' }});
+                      }
+                    }
+                    if(rowTempArr){
+                      tableArrTEST.push(rowTempArr);
+                    }
+                  }
+                });  
+                if(tableArrTEST){
+                  tableArrTemp.push(tableArrTEST);   
+                  tableArrTEST = [];           
+                }
+              }
+            } else {
+              elementRowCol.forEach((eleRow,j) => {
+                var rowTempArr = [];
+                for (let index = 0; index < colKey.length; index++) {
+                  const Ckey = colKey[index];
+                  if(typeof eleRow[Ckey] == 'object'){
+                    var rwtxt =  eleRow[Ckey].join('\n'); 
+                    rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace: setFontStyle, fontSize: 11, color:'000000',fill:'FFFFFF', bullet: { marginPt: 10 } }});
+                  }else{
+                    rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace: setFontStyle, fontSize: 11, color:'000000',fill:'FFFFFF' }});
+                  }
+                }
+                tableArr.push(rowTempArr);
+              });
+            }
+          }
+        }
+      }
+      console.log('INDUSTRY trend tableArr======>',tableArr);
+      console.log('INDUSTRY trend tableArrTemp===>',tableArrTemp);
+      if(!this.isEmpty(tableArrTemp)){
+        for (let k = 0; k < tableArrTemp.length; k++) {
+          const eleTBL = tableArrTemp[k];
+          if(k==0){
+            for (let index = 0; index < colArr.length; index++) {
+              const colVal = colArr[index];
+              if(index == 0){
+                slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 0.88, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+              } else if(index == 1){
+                slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 3.9, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+              } else if(index == 2){
+                slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 6.97, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+              } else if(index == 3){
+                slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 9.95, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1,rectRadius:10  });
+              }
+            }
+            slide.addTable(eleTBL, { x:0.4, y:3, w:12.5, valign:'middle', align:'center', border:{ pt:1, color:'404040' } });
+          }else{
+            var slide = pptx.addSlide('INDUSTRY_TRENDS_SLIDE');    
+            this.headerSection(pptx, slide, setFontStyle, 'INDUSTRY TRENDS', titleBackBgColor, titleBgColor = '000000');
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_1_icon.png'), x: 1.89, y:1.63, w:0.44, h:0.43 }); 
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_2_icon.png'), x: 4.88, y:1.62, w:0.5, h:0.5 }); 
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_3_icon.png'), x: 7.99, y:1.69, w:0.43, h:0.43 }); 
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_4_icon.png'), x: 11.06, y:1.67, w:0.44, h:0.44 }); 
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/industrytrends_col_header_img1.png'), x: 0.4, y:2.15, w:12.5, h:0.73 });
+            for (let index = 0; index < colArr.length; index++) {
+              const colVal = colArr[index];
+              if(index == 0){
+                slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 0.88, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+              } else if(index == 1){
+                slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 3.9, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+              } else if(index == 2){
+                slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 6.97, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+              } else if(index == 3){
+                slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 9.95, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10  });
+              }
+            } 
+            slide.addTable(eleTBL, { x:0.4, y:3, w:12.5, valign:'middle', align:'center', border:{ pt:1, color:'404040' } });
+          }
+        }
+      } else if (!this.isEmpty(tableArr)){
+        for (let index = 0; index < colArr.length; index++) {
+          const colVal = colArr[index];
+          if(index == 0){
+            slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 0.88, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+          } else if(index == 1){
+            slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 3.9, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+          } else if(index == 2){
+            slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 6.97, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+          } else if(index == 3){
+            slide.addText( colVal, { shape:pptx.ShapeType.roundRect, x: 9.95, y:2.32, w:2.33, h:0.39, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, color:'000000',bold:true, autoFit:true, fill:'FFFFFF', charSpacing: 1.5,rectRadius:10 });
+          }
+        }
+        slide.addTable(tableArr, { x:0.4, y:3, w:12.5, valign:'middle', align:'center', border:{ pt:1, color:'404040' } });
+      }
+    }
+  }
+
+  ppt_relationshipData_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({ 
+      title: 'RELATIONSHIP_DATA_SLIDE', bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    if(!this.isEmpty(resData)){
+      this.ppt_header_slide(pptx,'RELATIONSHIP WITH TATA COMM',setFontStyle);  
+      var slide = pptx.addSlide('RELATIONSHIP_DATA_SLIDE');    
+      this.headerSection(pptx, slide, setFontStyle, 'RELATIONSHIP WITH TATA COMM', titleBackBgColor, titleBgColor = '7C3B0B');
+      if(resData.hasOwnProperty('fy_range')){
+        slide.addText( resData.fy_range, { x: 5.43, y:1.48, w:2.5, h:0.2, valign:'middle', align:'center', fontSize:12, fontFace: setFontStyle, bold:true, autoFit:true, color:'000000' });
+      }
+      slide.addShape( pptx.ShapeType.rect , { x:0.51, y:1.73, w:12.26, h:2.3, fill: 'ffffff', shadow: { type: "outer", color: '595959', size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:'595959' });
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/rel_prod_bg.png'), x: 0.59, y:1.88, w:8.53, h:0.49 }); 
+      slide.addText( "PRODUCT", { shape:pptx.ShapeType.rect, x: 0.01, y:3.03, w:1.47, h:0.28, valign:'middle', align:'center', fontSize:10, fontFace: setFontStyle, fill:'595959',bold:true, autoFit:true, color:'FFFFFF', rotate:270 });
+      if(!this.isEmpty(resData.pipeline_products)){
+        var piplineProductArr = resData.pipeline_products;
+        piplineProductArr.forEach(elePip => {
+          if(elePip.stage == 'IDENTIFIED OPPORTUNITY'){
+            slide.addText( "IDENTIFIED OPPORTUNITY", { x:1.2, y:1.95, w:1.2, h:0.35, valign:'middle', align:'center', fontSize:10, fontFace: setFontStyle, bold:true, color:'FFFFFF' });
+            if(!this.isEmpty(elePip.products)){
+              var pipTxt = elePip.products.join('\n');
+              slide.addText( pipTxt, { x:1, y:2.45, w:1.5, h:1.62, valign:'top', align:'left', fontSize:9, fontFace: setFontStyle, color:'717171', bullet:{ marginPt:10 }, autoFit:true, bold:true });
+            }
+            slide.addShape( pptx.ShapeType.line , { x:2.58, y:2.48, w:0, h:1.47, line: '717171', lineSize:2, lineDash:'sysDash' });
+          } else if(elePip.stage == 'QUALIFIED OPPORTUNITY'){
+            slide.addText( "QUALIFIED OPPORTUNITY", { x:2.78, y:1.95, w:1.2, h:0.35, valign:'middle', align:'center', fontSize:10, fontFace: setFontStyle, bold:true, color:'FFFFFF' });
+            if(!this.isEmpty(elePip.products)){
+              var pipTxt = elePip.products.join('\n');
+              slide.addText( pipTxt, { x:2.8, y:2.45, w:1.5, h:1.62, valign:'top', align:'left', fontSize:9, fontFace: setFontStyle, color:'717171', bullet:{ marginPt:10 }, autoFit:true, bold:true });
+            }
+            slide.addShape( pptx.ShapeType.line , { x:4.3, y:2.48, w:0, h:1.47, line: '717171', lineSize:2, lineDash:'sysDash' });
+          } else if(elePip.stage == 'PROPOSAL SENT'){
+            slide.addText( "PROPOSAL SENT", { x:4.4, y:1.95, w:0.98, h:0.35, valign:'middle', align:'center', fontSize:10, fontFace: setFontStyle, bold:true, color:'FFFFFF' });
+            if(!this.isEmpty(elePip.products)){
+              var pipTxt = elePip.products.join('\n');
+              slide.addText( pipTxt, { x:4.4, y:2.45, w:1.4, h:1.62, valign:'top', align:'left', fontSize:9, fontFace: setFontStyle, color:'717171', bullet:{ marginPt:10 }, autoFit:true, bold:true });
+            }
+            slide.addShape( pptx.ShapeType.line , { x:5.8, y:2.48, w:0, h:1.47, line: '717171', lineSize:2, lineDash:'sysDash' });
+          } else if(elePip.stage == 'SHORTLISTED'){
+            slide.addText( "SHORTLISTED", { x:5.9, y:1.95, w:1.1, h:0.35, valign:'middle', align:'center', fontSize:10, fontFace: setFontStyle, bold:true, color:'FFFFFF' });
+            if(!this.isEmpty(elePip.products)){
+              var pipTxt = elePip.products.join('\n');
+              slide.addText( pipTxt, { x:5.9, y:2.45, w:1.5, h:1.62, valign:'top', align:'left', fontSize:9, fontFace: setFontStyle, color:'717171', bullet:{ marginPt:10 }, autoFit:true, bold:true });
+            }
+            slide.addShape( pptx.ShapeType.line , { x:7.4, y:2.48, w:0, h:1.47, line: '717171', lineSize:2, lineDash:'sysDash' });
+          } else if(elePip.stage == 'VERBAL AGREEMENT'){
+            slide.addText( "VERBAL AGREEMENT", { x:7.55, y:1.95, w:1, h:0.35, valign:'middle', align:'center', fontSize:10, fontFace: setFontStyle, bold:true, color:'FFFFFF' });
+            if(!this.isEmpty(elePip.products)){
+              var pipTxt = elePip.products.join('\n');
+              slide.addText( pipTxt, { x:7.5, y:2.45, w:1.6, h:1.62, valign:'top', align:'left', fontSize:9, fontFace: setFontStyle, color:'717171', bullet:{ marginPt:10 }, autoFit:true, bold:true });
+            }
+          }
+        });
+      }
+      if(!this.isEmpty(resData.closed_products)){
+        var closedProd = resData.closed_products;
+        closedProd.forEach(eleCloseProd => {
+          if(eleCloseProd.stage == 'CLOSED WON'){
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/rel_closedWon.png'), x: 9.45, y:2, h:0.64, w:0.09 }); 
+            slide.addShape( pptx.ShapeType.roundRect , { x:9.5, y:1.78, w:3.2, h:1, fill: 'ffffff', lineSize:1, line:'595959', r:0.05 });
+            slide.addText( "CLOSED WON", { x:9.47, y:2.1, w:1.27, h:0.48, valign:'middle', align:'center', fontSize:10, fontFace: setFontStyle, bold:true, fill:'848D1B', color:'FFFFFF' });
+            if(!this.isEmpty(eleCloseProd.products)){
+              var pipTxt = eleCloseProd.products.join('\n');
+              slide.addText( pipTxt, { x:10.8, y:1.8, w:1.85, h:2.1, valign:'top', align:'left', fontSize:9, fontFace: setFontStyle, color:'717171', bullet:{ marginPt:10 }, autoFit:true, bold:true });
+            }
+          } else if(eleCloseProd.stage == 'CLOSED LOST AND DROPPED'){
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/rel_closedWonWithDrop.png'), x: 9.45, y:3.1, h:0.64, w:0.09 }); 
+            slide.addShape( pptx.ShapeType.roundRect , { x:9.5, y:2.85, w:3.2, h:1.1, fill: 'ffffff', lineSize:1, line:'595959', r:0.05 });
+            slide.addText( "CLOSED LOST AND DROPPED", { x:9.47, y:3.18, w:1.27, h:0.48, valign:'middle', align:'center', fontSize:10, fontFace: setFontStyle, bold:true, fill:'BA5911', color:'FFFFFF' });
+            if(!this.isEmpty(eleCloseProd.products)){
+              var pipTxt = eleCloseProd.products.join('\n');
+              slide.addText( pipTxt, { x:10.74, y:2.9, w:1.91, h:1, valign:'top', align:'left', fontSize:9, fontFace: setFontStyle, color:'717171', bullet:{ marginPt:10 }, autoFit:true, bold:true });
+            }
+          }
+        });
+      }
+
+      // Pie CHART 
+      if(!this.isEmpty(resData.regional_penetration)){
+        var pieData = resData.regional_penetration;
+        pieData.forEach((elePi,i) => {
+          var dataChartPieStat = []; 
+          if(i == 0){
+             slide.addShape( pptx.ShapeType.rect , { x:1.8, y:4.2, w:4.2, h:3.15, fill: 'ffffff', shadow: { type: "outer", color: '595959', size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:'595959' });
+             slide.addText( "REGIONAL PENETRATION (COUNT)", { shape:pptx.ShapeType.rect, x: 2.6, y:4.1, w:3.1, h:0.29, valign:'middle', align:'center', fontSize:11, fontFace: setFontStyle, fill:'FFFFFF',bold:true, autoFit:true, color:'000000' });
+             dataChartPieStat.push(elePi);
+             // var dataChartPieStat = [
+             //   {
+             //     name  : 'REGIONAL PENETRATION',
+             //     labels: ['APAC', 'Americas', 'Europe', 'India', 'MECAA'],
+             //     values: [25, 4, 5, 6, 7]
+             //   }
+             // ];
+             var optsChartPie1 = { x:1.9, y:4.56, w:3.95, h:2.36,
+               chartColors: ['3D86C6','B0BC25','EA7926','AF328A','1D4364'],
+               dataLabelColor   : 'FFFFFF',
+               dataLabelFontSize: 10,
+               legendPos : 'b',
+               showLabel  : false, showValue  : false, showPercent: false, showLegend : true, showTitle  : false,
+               holeSize: 80,
+               title        : 'REGIONAL PENETRATION',
+               titleColor   : '717171',
+               titleFontFace: setFontStyle,
+               titleFontSize: 10
+             };
+             slide.addText( '.', {x:1.9, y:4.56, w:3.95, h:2.36, fill:'FFFFFF', color:'F1F1F1'} );
+             slide.addChart(pptx.charts.DOUGHNUT, dataChartPieStat, optsChartPie1 );
+             slide.addImage({ path: require('../../../../assets/insight_ppt_img/rel_pie_img.png'), x: 3.5, y:5.14, w:0.81, h:0.81 }); 
+           } else if(i == 1) {            
+              slide.addShape( pptx.ShapeType.rect , { x:7.4, y:4.2, w:4.2, h:3.15, fill: 'ffffff', shadow: { type: "outer", color: '595959', size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:'595959' });
+              slide.addText( "REGIONAL PENETRATION (ACV)", { shape:pptx.ShapeType.rect, x: 8, y:4.1, w:3, h:0.29, valign:'middle', align:'center', fontSize:11, fontFace: setFontStyle, fill:'FFFFFF',bold:true, autoFit:true, color:'000000' });
+              dataChartPieStat.push(elePi);
+              var optsChartPie1 = { x:7.5, y:4.56, w:3.95, h:2.36,
+                chartColors: ['3D86C6','B0BC25','EA7926','AF328A','1D4364'],
+                dataLabelColor   : 'FFFFFF',
+                dataLabelFontSize: 10,
+                legendPos : 'b',
+                showLabel  : false, showValue  : false, showPercent: false, showLegend : true, showTitle  : false,
+                holeSize: 80,
+                title        : 'REGIONAL PENETRATION',
+                titleColor   : '717171',
+                titleFontFace: setFontStyle,
+                titleFontSize: 10
+              };
+              slide.addText( '.', {x:7.5, y:4.56, w:3.95, h:2.36, fill:'FFFFFF', color:'F1F1F1'} );
+              slide.addChart(pptx.charts.DOUGHNUT, dataChartPieStat, optsChartPie1 );
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/rel_pie_img.png'), x: 9.1, y:5.14, w:0.81, h:0.81 });             
+           }
+        });
+      }
+
+      // product affinity matrix
+      if(this.productAffinityMatrixGraphImg){
+        var slide = pptx.addSlide('RELATIONSHIP_DATA_SLIDE');    
+        this.headerSection(pptx, slide, setFontStyle, 'RELATIONSHIP WITH TATA COMM', titleBackBgColor, titleBgColor = '7C3B0B');
+        console.log('Product affinity matrix added to slide');
+        slide.addShape( pptx.ShapeType.rect , { x:0.53, y:1.95, w:12.3, h:4, fill: 'ffffff', shadow: { type: "outer", color: '595959', size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:'595959' });
+        slide.addText( "PRODUCT AFFINITY MATRIX", { shape:pptx.ShapeType.rect, x: 5.2, y:1.8, w:3, h:0.29, valign:'middle', align:'center', fontSize:11, fontFace: setFontStyle, fill:'FFFFFF',bold:true, autoFit:true, color:'000000' });
+        slide.addImage({ data: this.productAffinityMatrixGraphImg, x: 0.6, y:2.1, w:12.2, h:3.7 }); 
+      }
+    }
+  }
+
+  ppt_itChallenges_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, resData){
+    pptx.defineSlideMaster({ 
+      title: 'IT_CHALLENGES_SLIDE', bkgd:  'ffffff'  ,
+      objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
+    });
+    if(!this.isEmpty(resData)){      
+      this.ppt_header_slide(pptx,'IT CHALLENGES',setFontStyle);  
+      var slide = pptx.addSlide('IT_CHALLENGES_SLIDE');    
+      this.headerSection(pptx, slide, setFontStyle, 'IT CHALLENGES', titleBackBgColor, titleBgColor = '832567');
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_arrow_bg_img.png'), x: 0.2, y:2.5, w:12.39, h:0.76 }); 
+      var mainTxtClr = '832567';
+      var itShapeImgIcon = {
+        M_6_1: { path: require('../../../../assets/insight_ppt_img/it_legacySystem_icon.png'), w: 0.67, h:0.67 } ,
+        M_6_2: { path: require('../../../../assets/insight_ppt_img/it_bandwidthIssues_icon.png'), w: 0.69, h:0.69 } ,
+        M_6_3: { path: require('../../../../assets/insight_ppt_img/it_slasTat_icon.png'), w: 0.72, h:0.72 } ,
+        M_6_4: { path: require('../../../../assets/insight_ppt_img/it_systemWorksInSilos_icon.png'), w: 0.62, h:0.62 } ,
+        M_6_5: { path: require('../../../../assets/insight_ppt_img/it_poorServiceDelivery_icon.png'), w: 0.85, h:0.85 } ,
+        M_6_6: { path: require('../../../../assets/insight_ppt_img/it_multiVendor_icon.png'), w: 0.71, h:0.71 } ,
+        M_6_7: { path: require('../../../../assets/insight_ppt_img/it_newTechAdoption_icon.png'), w: 0.67, h:0.67 } ,
+        M_6_8: { path: require('../../../../assets/insight_ppt_img/it_budgetConstraint_icon.png'), w: 0.71, h:0.71 } ,
+        M_6_9: { path: require('../../../../assets/insight_ppt_img/it_regulatoryIssues_icon.png'), w: 0.62, h:0.61 } ,
+        M_6_10: { path: require('../../../../assets/insight_ppt_img/it_vendorCapabilityIssues_icon.png'), w: 0.65, h:0.47 } ,
+        M_6_11: { path: require('../../../../assets/insight_ppt_img/it_dataMgmt_icon.png'), w: 0.81, h:0.81 } ,
+        M_6_12: { path: require('../../../../assets/insight_ppt_img/it_others_icon.png'), w: 0.65, h:0.65 } ,
+        M_6_13: { path: require('../../../../assets/insight_ppt_img/it_security_icon.png'), w: 0.61, h:0.62 } ,
+      }
+      resData.forEach((eleItc,i) => {
+        if(i%2 == 0){ // even
+          if(i != 0){
+            slide = pptx.addSlide('IT_CHALLENGES_SLIDE');    
+            this.headerSection(pptx, slide, setFontStyle, 'IT CHALLENGES', titleBackBgColor, titleBgColor = '832567');
+            slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_arrow_bg_img.png'), x: 0.2, y:2.5, w:12.39, h:0.76 }); 
+          }
+          slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_bgShape_img.png'), x: 2.7, y:1.9, w:1.66, h:1.87 }); 
+          itShapeImgIcon[eleItc.sub_mod_id].x = 3.2;
+          itShapeImgIcon[eleItc.sub_mod_id].y = 2.5;
+          slide.addImage(itShapeImgIcon[eleItc.sub_mod_id]); 
+          slide.addText( eleItc.category, { shape:pptx.ShapeType.rect, x: 0.6, y:3.9, w:6, h:0.4, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, bold:true, autoFit:true, color:mainTxtClr });
+          var subDataCatPoints = [];
+          if(!this.isEmpty(eleItc.insight_data)){
+            eleItc.insight_data.forEach((mainsubDataEle,k) => {
+              subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+            });
+            slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0, y:4.3, w:6.6, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'center',lineSpacing:20});
+          }
+        } else { //odd
+          slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_bgShape_img.png'), x: 8.5, y:1.9, w:1.66, h:1.87 }); 
+          itShapeImgIcon[eleItc.sub_mod_id].x = 8.95;
+          itShapeImgIcon[eleItc.sub_mod_id].y = 2.5;
+          slide.addImage(itShapeImgIcon[eleItc.sub_mod_id]); 
+          slide.addText( eleItc.category, { shape:pptx.ShapeType.rect, x: 6.5, y:3.9, w:6, h:0.4, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, bold:true, autoFit:true, color:mainTxtClr });
+          var subDataCatPoints = [];
+          if(!this.isEmpty(eleItc.insight_data)){
+            eleItc.insight_data.forEach((mainsubDataEle,k) => {
+              subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+            });
+            slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:6.5, y:4.3, w:6.6, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'center',lineSpacing:20});
+          }
+        }
+      });
+    }
+  }
+
+  ppt_thanksYou_slide(pptx,slideHeaderTitleClr,setFontStyle){
+    pptx.defineSlideMaster({
+      title: 'THANK_YOU_SLIDE',
+      bkgd:  'ffffff'  ,
+      objects: [
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } },
+        { text: { text :'THANK YOU', options: { x:1.8, y:1.2,w:10, h:2.5, valign:'bottom', align:'center', fontSize:60, fontFace: setFontStyle, color:slideHeaderTitleClr, bold:true }}},
+        { text : { text: 'tatacommunications.com', options: { x:1.8, y:4.2,w:10, h:0.51, valign:'middle', align:'center', fontSize:32, fontFace: setFontStyle, color:slideHeaderTitleClr, bold:true }}}
+      ]    
+    });
+    var slide = pptx.addSlide('THANK_YOU_SLIDE');    
+    //slide.addText('THANK YOU', { x:1.8, y:1.2,w:10, h:2.5, valign:'bottom', align:'center', fontSize:60, fontFace: setFontStyle, color:slideHeaderTitleClr, bold:true });
+  }
+  
+  headerSection(pptx, slide,setFontStyle, headingName, titleBackBgColor, titleBgColor){
+    slide.addShape( pptx.ShapeType.line, { x:0.58, y:1.24, w:12.26, h:0, lineSize:2, line: titleBackBgColor,lineHead:'oval', lineTail:'oval' });
+    slide.addShape( pptx.ShapeType.roundRect, { x:3.68, y:1.15, w:5.97, h:0.19, fill: titleBackBgColor, rectRadius:10 });
+    slide.addText(headingName, { shape:pptx.ShapeType.roundRect, x:3.79, y:1.04, w:5.75, h:0.40, valign:'middle', align:'center', fontSize:20, fill: titleBgColor, color:'ffffff', fontFace: setFontStyle, bold:true, rectRadius:10, lineSize:4, line:'ffffff' });    
+  }
+
+  subHeaderSection(pptx, slide,setFontStyle, mainHeadingName, headingName, titleBackBgColor, titleBgColor){
+    slide.addText(mainHeadingName, { x:0.44, y:0.95, w:12.25, h:0.5, valign:'middle', align:'left', fontSize:28, color:'1B60AB', fontFace: setFontStyle, bold:true });  
+    slide.addShape( pptx.ShapeType.line, { x:2.9, y:1.75, w:7.61, h:0, lineSize:2, line: titleBackBgColor,lineHead:'oval', lineTail:'oval' });
+    slide.addShape( pptx.ShapeType.roundRect, { x:3.68, y:1.65, w:5.97, h:0.19, fill: titleBackBgColor, rectRadius:10 });
+    slide.addText(headingName, { shape:pptx.ShapeType.roundRect, x:3.79, y:1.55, w:5.75, h:0.40, valign:'middle', align:'center', fontSize:14, fill: titleBgColor, color:'ffffff', fontFace: setFontStyle, bold:true, rectRadius:10, lineSize:4, line:'ffffff' });    
   }
 }

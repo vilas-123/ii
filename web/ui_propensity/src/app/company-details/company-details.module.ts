@@ -13,6 +13,7 @@ import { TotalRevenueComponent } from './components/total-revenue/total-revenue.
 import { TruncateModule } from 'ng2-truncate';
 import {SuiModule} from 'ng2-semantic-ui';
 import { FormsModule } from '@angular/forms'
+import { WeeklyChartComponent } from './components/weekly-chart/weekly-chart.component';
 
 @NgModule({
   imports: [
@@ -32,6 +33,7 @@ import { FormsModule } from '@angular/forms'
     SharepointAssetsComponent,
     RecommendationsComponent,
     // SWOTAnalysiComponent,
-  ]
+  ],
+  exports: [WeeklyChartComponent]
 })
 export class CompanyDetailsModule { }

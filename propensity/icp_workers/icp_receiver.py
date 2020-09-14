@@ -132,6 +132,7 @@ class icpReceiver():
                 }),background = False).result)
 
 
+            # if mongo_status and mongo_status["calculated_icp"] :  # For Dev Purpose
             if mongo_status and mongo_status["calculated_icp"] and not self.check_crawl_timestamp(mongo_status):
                 instant["icp_prediction"] = {
                     "calculated_icp" :mongo_status["calculated_icp"]["response"],
@@ -179,12 +180,13 @@ class icpReceiver():
         present_hq_country = bool(instant["icp_prediction"]["icp_data"].get("hq_country"))
         present_industry = bool(instant["icp_prediction"]["icp_data"]["industry"])
         present_revenue = bool(instant["icp_prediction"]["icp_data"]["turnover_mn"])
-        if present_no_of_countries and present_no_of_countries:
+        if present_no_of_countries and present_no_of_officess:
             instant["inessential"].append("geography")
         if present_revenue:
             instant["inessential"].append("finance")
         # if present_employees and present_hq_region and present_hq_country and present_industry:
         #     instant["inessential"].append("overview")
+        # instant['inessential'] = ["geography","finance","overview"]   #REMOVE AFTER CHANGES
         print ("INESSENTIALS :",instant["inessential"])
 
     def accumulator_interface(self,instant):
@@ -208,6 +210,7 @@ class icpReceiver():
             self.sender_interface(instant)
         else:
             self.receptionist(instant)
+            # print(json.dumps(instant,indent=4))
             self.mongo_interface(instant)
             if not instant["icp_prediction"].get("calculated_icp"):
                 self.authority(instant)

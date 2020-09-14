@@ -11,6 +11,7 @@ import {MatChipsModule} from '@angular/material/chips';
 import { ThemesWordcloudComponent } from './components/themes-wordcloud/themes-wordcloud.component';
 import { MatButtonToggleModule, MatButtonModule } from '@angular/material';
 import { ChartsModule } from 'ng2-charts';
+import { CustomerInterfaceComponent } from './components/customer-interface/customer-interface.component';
 
 @NgModule({
   imports: [
@@ -26,6 +27,6 @@ import { ChartsModule } from 'ng2-charts';
     MatButtonModule,
     ChartsModule
   ],
-  declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent]
+  declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent, CustomerInterfaceComponent]
 })
 export class CompetitorDashboardModule { }

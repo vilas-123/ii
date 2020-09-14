@@ -1,0 +1,43 @@
+<div class="ui stackable grid it_challenges_container" *ngIf="showITChallengeData; else datanotfound">
+  <div class="sixteen wide column">
+    <div class="challenges_section">
+      <ng-container *ngFor="let widget of subSectionWidgetData;let i= index;">
+        <div class="white-boxes" [ngClass]="{'active' : widget.showhidestatus}" (click)="selectedITChallengeWidget(widget.sub_mod_name, widget);">
+          <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}">
+          <p>{{ widget.sub_mod_name | titlecase }}</p>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+  <!-- End sixteen wide -->
+  <div class="sixteen wide column">    
+    <div class="key-insight-sec" *ngIf="keyInsightShow">
+      <p class="head">Key Insight </p>
+      <ul>
+        <li *ngFor="let keyinsight of keyInsight; let i =index ">{{ keyinsight.insight }}</li>
+      </ul>
+    </div>
+    <div class="challenges_sec">
+      <div class="ui stackable grid" *ngFor="let widget of subSectionWidgetData;let i= index;"> 
+        <ng-container *ngIf="widget.showhidestatus">          
+          <div class="sixteen wide column challenges_desc">
+            <div class="challenges_img">
+              <img src="{{itChallengesIcon[widget.sub_mod_name | titlecase]}}" alt="{{ widget.sub_mod_name | titlecase }}"/>
+            </div>
+            <div class="challenges_content">
+              <span class ="head"> {{ widget.sub_mod_name | titlecase }} </span>
+              <ul>
+                <ng-container *ngFor="let insightdata of widget.insights ">
+                <li><div [innerHTML]="insightdata.display_insight"></div></li>
+                </ng-container>
+              </ul>
+            </div>
+          </div>
+      </ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+<ng-template #datanotfound>
+  <p class="notfound">Data not found.</p>
+</ng-template>

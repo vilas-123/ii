@@ -19,6 +19,7 @@ export class PropensityChartComponent implements OnInit {
   @Input() matrixOf;
   @Input() productArr;
   @Input() accId;
+  @Input() v3Loading;
   @Output() accountsData = new EventEmitter(); //to show accounts data
   // @Output() disableExcelDownloadLink = new EventEmitter(); //to disable link
   setChartData: any = {};
@@ -32,7 +33,8 @@ export class PropensityChartComponent implements OnInit {
   showLagend: boolean = false;
   color = ['rgb(225, 252, 231)','rgb(168, 247, 185)','rgb(106, 240, 134)','rgb(48, 234, 80)']
   colorObj = {'1':'#dcde1e','2':'#32c96d','3':'#3f86ed'};
-
+  manageHeight: boolean = false;
+  
   Level = 'low';
   MLevel = 'low';
 
@@ -187,11 +189,13 @@ export class PropensityChartComponent implements OnInit {
     }else{
       this.showYaxisLable =  false;
       this.showLagend = true;
+      if (this.v3Loading)
+        this.manageHeight = true;
     }
     for(let i=1; i<=this.yAxislenght; i++ ) {
       matData[i] = {};
       for(let x=0; x<=this.xAxislenght; x++){
-        matData[i][x] = [{ product: "", tooltip: [],color:''}];
+        matData[i][x] = [{ product: "", tooltip: [],color:'',v3flag: false}];
       }
     }
     return matData;
@@ -199,12 +203,16 @@ export class PropensityChartComponent implements OnInit {
 
   chartinIt(setChartData) {
 
-    // console.log("ssss", setChartData)
+    console.log("ssss.......", setChartData)
 
     this.matrixData = {};
     this.showStatusBar = false;
     let matData = {};
     matData = this.createMatrix(matData);
+    if (this.v3Loading){
+      this.colorObj['0'] = "#dcde1e";
+    }
+    
     for (const key in setChartData) {
       if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag' && key != 'checkRatingArr') {
 
@@ -212,12 +220,19 @@ export class PropensityChartComponent implements OnInit {
         let productName = (setChartData[key].hasOwnProperty('count')) ? setChartData[key]['count'].toString() : key;
 
         let color = setChartData[key].color;
+        if (this.v3Loading){
+          if (color == 'red')
+            color = '#dcde1e';
+        }
+        let v3Flag = setChartData[key].v3Flag ? setChartData[key].v3Flag : false;
+        
         if(setChartData[key].hasOwnProperty('box_type') && setChartData[key].hasOwnProperty('box_type')){
+          // if (!color)
           color = this.colorObj[setChartData[key]['box_type']];
           this.chatBlockStyle['padding-top'] = '20px';
         }
 
-        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": productName, "tooltip": tooltipData,'color': color} );
+        matData[parseInt(setChartData[key].icp_rating)][parseInt(setChartData[key].engagment_rating)].push({"product": productName, "tooltip": tooltipData,'color': color, 'v3Flag': v3Flag} );
         this.matrixData = matData;
 
         if(this.checkedBoxArr.indexOf(parseInt(setChartData[key].icp_rating)) == -1){

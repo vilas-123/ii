@@ -1,0 +1,157 @@
+import { Component, OnInit,Input } from '@angular/core';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { ActivatedRoute, Params } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { V3PropensityService } from '../../services/v3-propensity.service';
+
+@Component({
+  selector: 'app-business-perspective',
+  templateUrl: './business-perspective.component.html',
+  styleUrls: ['./business-perspective.component.css']
+})
+export class BusinessPerspectiveComponent implements OnInit {
+  opSubscription: Subscription;
+  subSectionName: any = "";
+  datatosend: any;
+  selectedTab: any;
+  businessPerspectiveOverviewData: any;
+  businessPerspectiveStrategyData:any;
+  businessPerspectiveImpactData: any;
+  businessPerspectiveSwatData: any;
+  businessPerspectiveTrendsData: any;
+  showLoader: boolean = false;
+  tabLoader: boolean = false;
+  subSectionList:any = [];
+  accountId: any;
+  callType = "section_fresh_job";
+  dataNotfount: boolean = false;
+  
+  constructor( 
+    private common: CommonServiceService, 
+    private route: ActivatedRoute,  
+    private v3propensityService : V3PropensityService ) { }
+  
+  
+  ngOnInit() {
+
+    //Get account id from url
+    if (!this.common.accountId){
+      let accountId = this.route.snapshot.params['accountId'];
+      this.common.accountId = accountId;
+      this.v3propensityService.updateAccId.next(accountId);
+    }
+    this.showLoader = true;
+    this.getBusinessPespectiveData((msg)=>{
+      this.showLoader = false;
+      
+    if (!this.common.isEmpty(msg)) {
+          
+      if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
+        this.subSectionList = msg.section_data.sub_sections_present;
+      }
+
+      if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+        this.subSectionName = msg.section_data.sub_section_name;
+        
+        switch(this.subSectionName){
+          case 'Business Overview':
+            this.businessPerspectiveOverviewData = msg;
+            break;
+          case 'Business Strategy':
+            this.businessPerspectiveStrategyData = msg;
+            break;
+          case 'Business Impacts':
+            this.businessPerspectiveImpactData = msg;
+            break;
+          case 'SWOT':
+            this.businessPerspectiveSwatData = msg;
+            break;
+          case 'Industry Trends':
+            this.businessPerspectiveTrendsData = msg;
+            break;
+        }
+      }
+    }else{
+      this.dataNotfount = true;
+    }
+  });
+  }
+  selectedSubTab(subtab){
+    this.selectedTab = subtab.tab.textLabel;
+    this.callType = "sub_section_fresh_job";    
+  }
+  onAnimationDone(){
+    if(this.selectedTab!=''){
+      this.subSectionName = this.selectedTab;
+      switch(this.subSectionName){
+        case 'Business Overview':
+          if (this.common.isEmpty(this.businessPerspectiveOverviewData)){
+            this.tabLoader = true;
+            this.getBusinessPespectiveData(msg=>{
+              this.tabLoader = false;
+              this.businessPerspectiveOverviewData = msg;
+            });
+          }
+          break;
+        case 'Business Strategy':
+          if (this.common.isEmpty(this.businessPerspectiveStrategyData)){
+            this.tabLoader = true;
+            this.getBusinessPespectiveData(msg=>{
+              this.tabLoader = false;
+              this.businessPerspectiveStrategyData = msg;
+            });
+          }
+          break;
+        case 'Business Impacts':
+          if (this.common.isEmpty(this.businessPerspectiveImpactData)){
+            this.tabLoader = true;
+            this.getBusinessPespectiveData(msg=>{
+              this.tabLoader = false;
+              this.businessPerspectiveImpactData = msg;
+            });
+          }
+          break;
+        case 'SWOT':
+          if (this.common.isEmpty(this.businessPerspectiveSwatData)){
+            this.tabLoader = true;
+            this.getBusinessPespectiveData(msg=>{
+              this.tabLoader = false;
+              this.businessPerspectiveSwatData = msg;
+            });
+          }
+          break;
+        case 'Industry Trends':
+          if (this.common.isEmpty(this.businessPerspectiveTrendsData)){
+            this.tabLoader = true;
+            this.getBusinessPespectiveData(msg=>{
+              console.log("inside business perspective");
+              this.tabLoader = false;
+              this.businessPerspectiveTrendsData = msg;
+            });
+          }
+          break;
+      }
+    }
+  }
+  
+  getBusinessPespectiveData(cb){
+
+    this.datatosend = {
+      "section_name" : "Business Perspective",
+      "sub_section_name" : this.subSectionName,
+      "widget_name" : "",
+      "asmi_v3_call_type" : this.callType,
+      "widget_filter" : [],
+      "account_id" : this.common.accountId,
+    }
+    
+    //Request for data
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+    
+    //Response with Data
+    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+      (msg: any)  => {
+        return cb(msg);
+    });
+  }
+}

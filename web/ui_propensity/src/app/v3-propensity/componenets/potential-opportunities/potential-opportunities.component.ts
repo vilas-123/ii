@@ -1,0 +1,240 @@
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { Router, ActivatedRoute, Params } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { V3PropensityService } from '../../services/v3-propensity.service';
+import { ModalService } from '../../../shared/services/modal-service/modal.service';
+import { OwlCarousel } from 'ngx-owl-carousel';
+import { AnalystModule } from 'src/app/analyst/analyst.module';
+
+@Component({
+  selector: 'app-potential-opportunities',
+  templateUrl: './potential-opportunities.component.html',
+  styleUrls: ['./potential-opportunities.component.css']
+})
+export class PotentialOpportunitiesComponent implements OnInit {
+  opSubscription: Subscription;
+  funnelAnalysisView: any;
+  filterData:any;
+  datatosend:any;
+  selectedTab:any;
+  tempsubSelectionName:string;
+  sectionName = "Potential Opportunities";
+  subSectionName: any;
+  widgetName: any = "";
+  opportunitiesAreaData: any = [];
+  potentialOpportunitiesData:any = [];
+  productAffinityData: any = [];
+  accountId:string;
+  matrixOf = {};
+  presentWidgets : any = []
+  //matrixOf: any = { y: 3, x: 3 };
+  all_product_names = [];
+  chartData: any = {};
+  isNextArrowDisabled: boolean = false;
+  isPrevArrowDisabled: boolean = false;
+  
+  carausalConfig={
+    items: 1, 
+    dots: false, 
+    nav: false,
+    navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
+    navClass: ['owl-prev', 'owl-next']
+  };
+  showLoader: boolean = true;
+  dataNotFound: boolean = false;
+  showValideOpportunity: boolean = false;
+  colorCodes:any = ['#009DFF', '#35A847', '#D8DC03'];
+  tempPopupCond: boolean = true;
+  isPrev: boolean = false;
+  isNext: boolean = false;
+  currentSlide: number = 0;
+  totalSlide: number;
+  isOneByThreeMatrix: boolean = false;
+  @ViewChild('owlElement') owlElement: OwlCarousel;
+
+  constructor( 
+    private common: CommonServiceService, 
+    private route: ActivatedRoute,  
+    private router: Router,
+    private v3propensityService : V3PropensityService,
+    private modalService: ModalService) { }
+  
+  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'},{'cat': 'Identified Opportunity', 'class':'opportunity_flag'}];
+  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present', 'Identified Opportunity'];
+
+  ngOnInit() {
+    
+      //Get account id from url
+      if (!this.common.accountId){
+        let accountId = this.route.snapshot.params['accountId'];
+        this.accountId = accountId;
+        this.v3propensityService.updateAccId.next(accountId);
+      }else{
+        this.accountId = this.common.accountId
+      }
+      this.sectionName = "Potential Opportunities"
+      this.subSectionName = "";
+      //this.subSectionName = "potential_opportunities";      
+      this.datatosend = {
+        "section_name" : this.sectionName,
+        "sub_section_name" : this.subSectionName,
+        "widget_name" : "",
+        "asmi_v3_call_type" : "section_fresh_job",
+        "widget_filter" : [],
+        "account_id" : this.accountId,
+      }
+      
+      //To send Request
+      this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+      //Response of account engagement
+      this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+        (msg: any)  => {
+          console.log("potential data................. ",msg);
+          this.showLoader = false;          
+          this.potentialOpportunitiesData = msg;
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+          }
+          if (!this.common.isEmpty(this.potentialOpportunitiesData)) {
+            this.presentWidgets = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_present'];
+            if(this.presentWidgets.indexOf('Product Affinity Matrix') != -1){
+              
+              this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
+              this.chartData = this.productAffinityData.product_propensity_grid;
+              this.matrixOf = this.productAffinityData.propensity_grid_matrix;
+              console.log("matrix of...... ",this.matrixOf);
+              if (this.matrixOf['y'] == 1){
+                this.productGridCategories = [{'cat': 'Identified Opportunity', 'class':'opportunity_flag'}];
+                this.catPopup = ['Identified Opportunity'];
+                this.isOneByThreeMatrix = true;
+              }
+              this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
+              this.chartData['flag'] = "propensity_grid";  
+              
+              if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
+                let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+                for (let key in this.chartData){
+                  if (key != "flag"){
+                    const random = Math.floor(Math.random() * 3);
+                    // this.chartData[key]['color'] = this.colorCodes[random];
+                  }
+                  opportunuty_loop:  for (let index in opportunityData){
+                    console.log("category ",opportunityData[index]);
+                    let rows = opportunityData[index]['data']['rows'];
+                    for (let i in rows) {
+                      if (opportunityData[index]['data']['rows'][i]['relevant_products'].indexOf(key) != -1){
+                        this.chartData[key]['v3Flag'] = true;
+                        opportunityData[index]['flag_available'] = true;
+                        break opportunuty_loop;
+                      } 
+                    } 
+                  }
+              }
+            }
+            if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
+              this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+              this.totalSlide = this.opportunitiesAreaData.length;
+              console.log("opportunitiesAreaData....... ",this.opportunitiesAreaData);
+              this.opportunitiesAreaData.map(categoryData=>{
+                let length = categoryData['data']['rows'].length;
+                categoryData['area_focus_length'] = [];
+                categoryData['read_text'] = [];
+                for (let i = 0; i< length; i++){
+                  categoryData['area_focus_length'].push(1);
+                  categoryData['read_text'].push("Read More");
+                }
+              })
+              
+            }
+          }
+        }else{
+          this.dataNotFound = true;
+          this.showLoader = false;
+        }
+         
+      });
+  }
+  onPreviousSlide(){
+    if (this.currentSlide > 0){
+      const feedbackGiven = this.opportunitiesAreaData[this.currentSlide].feedback_given;
+      this.isNextArrowDisabled = false;
+      if (!feedbackGiven){  
+        this.showValideOpportunity = true;
+        this.isPrev = true;
+        this.isNext = false;
+      }
+      else if (this.owlElement){
+        this.currentSlide--;
+        if (this.currentSlide == 0){
+          this.isPrevArrowDisabled = true;
+        }
+        this.owlElement.previous([200]);
+      }
+    }
+  }
+  onNextSlide(event){
+    console.log("opportunitiesAreaData ",this.totalSlide);
+    console.log("current slide.... ",this.currentSlide);
+    console.log("opportunity areas...... ",this.opportunitiesAreaData[this.currentSlide]);
+    if (this.currentSlide < (this.totalSlide - 1)){
+      this.isPrevArrowDisabled = false;
+      const feedbackGiven = this.opportunitiesAreaData[this.currentSlide].feedback_given;
+      if (!feedbackGiven){
+        this.showValideOpportunity = true;
+        this.isPrev = false;
+        this.isNext = true;
+      }
+      else if (this.owlElement){
+        this.currentSlide++
+        if (this.currentSlide == (this.totalSlide - 1)){
+          this.isNextArrowDisabled = true;
+        }
+        this.owlElement.next([200]);
+      }
+    }
+  }
+  slideChange(modal, type){
+    
+    this.showValideOpportunity = false;
+    let category = this.opportunitiesAreaData[this.currentSlide].category;
+    const userInfo: any = JSON.parse(localStorage.getItem("==0"));
+    
+    const data = new FormData(); 
+    data.append("fid", this.opportunitiesAreaData[this.currentSlide].fid); 
+    data.append("theme", category); 
+    data.append("email_id", userInfo.email); 
+    data.append("valid", type); 
+    data.append("account_id", this.accountId)
+    
+    this.v3propensityService.opportunitiesAreasFeedBack(data).subscribe(res=>{
+      if (res['status'] == 200){
+        this.opportunitiesAreaData[this.currentSlide].feedback_given = true;
+        if (this.isNext){
+          this.currentSlide++;
+          this.owlElement.next([200]);
+          if (this.currentSlide == (this.totalSlide - 1)){
+            this.isNextArrowDisabled = true;
+          }
+        }
+        if (this.isPrev){
+          this.currentSlide--;
+          this.owlElement.previous([200]);      
+          if (this.currentSlide == 0){
+            this.isPrevArrowDisabled = true;
+          }
+        }
+      }
+    });
+  }
+  onReadMore(opprotunity, length, index){
+    if (opprotunity.read_text[index] == "Read More"){
+      opprotunity.area_focus_length[index] = length;
+      opprotunity.read_text[index] = "Read Less";
+    }else{
+      opprotunity.area_focus_length[index] = 1;
+      opprotunity.read_text[index] = "Read More";
+    }
+  }
+}

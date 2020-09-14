@@ -1,0 +1,159 @@
+.industry_trends_container{
+	width: 100%;
+	background-color: #fff;
+	padding: 8px 15px!important;
+    box-sizing: border-box;
+    margin: 0 auto!important;	
+}
+.industry_trends_container .items{
+	margin-bottom: 20px;
+}
+.circle{
+	width: 258px;
+	height: 258px;
+	display: flex;
+    border: 1px dashed #707070;
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+}
+.circle.active { cursor: pointer; }
+
+.circle__solid{
+	width: 246px;
+	height: 246px;
+	display: flex;
+    border-radius: 50%;
+    background-color: #F9F9F9;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+}
+.sub_items .active .circle__solid{
+	border: 3px solid #009DFF;
+	background-color: #F9F9F9;
+}
+.sub_items .circle__solid{
+	background-color: #E0F1FF;
+}
+.circle__solid img{
+	display: block;
+    margin-bottom: 10px;
+}
+.circle__solid .head{
+	color: #8C8C8C;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 16px;
+	text-transform: uppercase;
+}
+.circle__solid .desc{
+	color: #000000;
+	font-size: 12px;
+	/* line-height: 14px; */
+	width: 90%;
+}
+.circle__solid .initiativeConent{
+	height: 45px;
+	overflow: hidden;
+}
+.expendedTrendView{
+	padding: 10px 5px;
+}
+.industry_trends_wrapper{
+	float: left;
+	padding: 15px 20px;
+}
+.expendedTrendView .sub_items {
+	display: inline-block;
+	float: left;
+	width: 297px;
+	margin-bottom: 15px;
+}
+.expendedTrendView  .sub_items.last{
+	width: 260px !important;
+}
+.sub_items .circle{
+	position: relative;
+}
+.sub_items .circle::before{
+	content: "";
+    position: absolute;
+    top: 48%;
+    left: 283px;
+    width: 6%;
+    height: 14px;
+    background: url('/assets/images/v3/dot.svg') no-repeat;
+    z-index: 1;
+}
+.sub_items .circle::after {
+	content: "";
+	position: absolute;
+    top: 50%;
+    left: 258px;
+    width: 14%;
+    height: 2px;
+    background: url('/assets/images/v3/Line.svg');
+    z-index: 1;
+}
+.sub_items .circle.last::after{
+	display: none;
+}
+.sub_items .circle.last::before{
+	display: none;
+}
+
+.connected-circle,.connected-circle0 .connected-circle1, .connected-circle3,  .connected-circle4{
+	display: none!important;
+}
+
+.showtrend{display:block!important;}
+.hidetrend{display:none!important;}
+
+@media only screen and (min-width: 768px) and (max-width: 991px){
+   .circle{
+		width: calc(258px - 40px);
+		height: calc(258px - 40px);
+	}
+	.circle__solid{
+		width: calc(246px - 40px);
+		height: calc(246px - 40px);
+	}
+	.expendedTrendView  .sub_items.last{
+		width: calc(260px - 40px) !important;
+	}
+	.expendedTrendView .sub_items {
+		width: calc(297px - 40px);
+	}
+	.sub_items .circle::before{
+		left: calc(283px - 40px);
+	}
+	.sub_items .circle::after {
+		left: calc(258px - 40px);
+	}
+}
+
+@media only screen and (min-width: 1280px) and (max-width: 1366px){
+	.circle{
+		 width: calc(258px - 40px);
+		 height: calc(258px - 40px);
+	 }
+	 .circle__solid{
+		 width: calc(246px - 40px);
+		 height: calc(246px - 40px);
+	 }
+	 .expendedTrendView  .sub_items.last{
+		 width: calc(260px - 40px) !important;
+	 }
+	 .expendedTrendView .sub_items {
+		 width: calc(297px - 40px);
+	 }
+	 .sub_items .circle::before{
+		 left: calc(283px - 40px);
+	 }
+	 .sub_items .circle::after {
+		 left: calc(258px - 40px);
+	 }
+ }

@@ -1,0 +1,61 @@
+<div class="ui stackable grid it_initiative_container"  >
+  <div class="one column row">
+    <div class="sixteen wide column it_initiative_graph">
+      <div style="width: 100%;padding: 0px;position: relative;clear: both;">        
+        <div class="common-chart-div">
+          <div id="competitor-word-cloud" #childComponentIntiative></div>
+        </div>
+      </div>
+    </div>
+    <!-- <ng-template #datanotfound>
+      <p class="notfound">Data not found.</p>
+    </ng-template> -->
+  </div>
+  <div class="sixteen wide column it_initiative_info" *ngIf="showWordInsight || keyInsightShow">
+    <div class="it_initiative_info-general borderTop" *ngIf="(!showWordInsight && keyInsightShow)"> 
+      <p class="head">Key Insight</p>
+      <ul>
+         <ng-container *ngFor="let insightdata of keyInsight ">
+          <li> <p [innerHTML]="insightdata.insight"></p></li>
+        </ng-container>   
+        <!-- <li >is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
+        <li>It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here,</li>  -->
+      </ul>
+    </div>
+    <div class="it_initiative_info-worddesc borderTop" *ngIf="showWordInsight"> 
+      <div class="word-insight">
+        <div class="imgWordWrap"><img src="{{ itInitiativeIcon[word] }}" alt="cloud"/></div>
+        <div class="it_initiative_info-worddesc_content">
+          <p class="head">{{word}}</p>
+          <p class="desc" *ngFor="let data of wordInsignt">{{data.insight}}</p>
+        </div>
+    </div>
+    </div>
+  </div>
+</div>
+<div class="emptyData" [class.show]="!showInitiativeData">
+  <p>Data not found.</p>
+</div>
+
+
+<!-- <div class="ui stackable grid it_initiative_container">
+  <div class="sixteen wide column it_initiative_graph">
+    <p>Worcloud graph here</p>
+  </div>
+  <div class="sixteen wide column it_initiative_info">
+    <div class="it_initiative_info-general"> 
+      <p class="head">Key Insight</p>
+      <ul>
+        <li>is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy</li>
+        <li>It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here,</li> 
+      </ul>
+    </div>
+    <div class="it_initiative_info-worddesc" style="display:none;"> 
+      <img src="assets/images/v3/cloud.svg" alt="cloud"/>
+      <p class="head">Cloud First Strategy</p>
+      <p class="desc">Activision-Blizzard is investing strongly in new tech like shared games engines, cross-play infrastructures, and new partnerships for its business<br><br>
+      Signed a multi-year strategic relationship to power new player experiences. Google Cloud will serve as the preferred provider for Activision Blizzard's game hosting infrastructure
+      </p>
+    </div>
+  </div>
+</div> -->

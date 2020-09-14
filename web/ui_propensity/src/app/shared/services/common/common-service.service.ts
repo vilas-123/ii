@@ -50,6 +50,7 @@ export class CommonServiceService {
   pdfSwotData: any;
   reportForWidgets = <any>[];
   marketingEmailIds:any = [];
+  accountId: any;
   
   constructor() {
     this.opportunityPageDataStatus = [];

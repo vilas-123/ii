@@ -30,9 +30,9 @@ export class IndustryTrendsComponent implements OnInit {
     console.log("SELECTED WIDGET:",widgetdata);
     if (!this.common.isEmpty(widgetdata.industry_trend)) {      
       for(let trendcounter=0; trendcounter < widgetdata.industry_trend.length; trendcounter++) {
-        if(!this.currentPopUpOpenFlag){
+        //if(!this.currentPopUpOpenFlag){
           widgetdata.industry_trend[trendcounter].togglestatus = !widgetdata.industry_trend[trendcounter].togglestatus;
-        }
+        //}
       } 
     }
   }

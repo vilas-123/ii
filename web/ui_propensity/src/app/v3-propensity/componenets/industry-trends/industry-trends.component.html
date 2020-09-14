@@ -99,7 +99,7 @@
             <p class="head">PROOF POINTS</p>
             <p class="desc pointer" suiPopup #popup="suiPopup" [popupTemplate]="accProofpointsConentPopup" popupTrigger="hover" popupPlacement="bottom">{{ widgets.proof_points | words : 10 : '...' }}</p>
             <ng-template let-popup #accProofpointsConentPopup>
-              <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close()">&times;</div>
+              <!-- <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close()">&times;</div> -->
               <div class="header"  style="width: 300px; padding:8px 0px; clear: both;">
                 <div class="" style="float:left; width: 20%;text-align: center;">
                   <img [src]="industryTrendsIcon.proofpoints" alt="image" style="width: 40px;height: 40px;padding: 2px;margin: 0 auto;">
@@ -122,7 +122,7 @@
             <p class="head">COMPETITIONS STRATEGY </p>
             <p class="desc pointer" suiPopup #popup="suiPopup" [popupTemplate]="acccompetitionStrategyConentPopup" popupTrigger="hover" popupPlacement="bottom">{{ widgets.competition_strategy  | words : 6 : '...' }}</p>
             <ng-template let-popup #acccompetitionStrategyConentPopup>
-              <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close()">&times;</div>
+              <!-- <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close()">&times;</div> -->
               <div class="header"  style="width: 300px; padding:8px 0px; clear: both;">
                 <div class="" style="float:left; width: 20%;text-align: center;">
                   <img [src]="industryTrendsIcon.competitionstrategy" alt="image" style="width: 40px;height: 40px;padding: 2px;margin: 0 auto;">
@@ -143,13 +143,13 @@
           <div class="circle__solid">
             <img src="{{ industryTrendsIcon.initiatives }}">
             <p class="head">ACCOUNT INITIATIVES</p> 
-            <div class="initiativeConent pointer" suiPopup #popup="suiPopup" [popupTemplate]="accInitiativeConentPopup" popupTrigger="hover" popupPlacement="right" (click)="loadAccInitiativeDetails(popup, widgets, i)"> <!--popupTrigger="manual"-->
+            <div class="initiativeConent pointer" suiPopup #popup="suiPopup" [popupTemplate]="accInitiativeConentPopup" popupTrigger="hover" popupPlacement="right"> <!--popupTrigger="manual" (click)="loadAccInitiativeDetails(popup, widgets, i)"-->
               <p class="desc" *ngFor="let initiativebullets of widgets.initiatives" >
                 {{ initiativebullets | words : 4 : '...' }}            
               </p>            
             </div>
             <ng-template let-popup #accInitiativeConentPopup>
-              <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="accItPopUpClose(popup, widgets)">&times;</div>
+              <!-- <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="accItPopUpClose(popup, widgets)">&times;</div> -->
               <div class="header"  style="width: 300px; padding:8px 0px; clear: both;">
                 <div class="" style="float:left; width: 20%;text-align: center;">
                   <img [src]="industryTrendsIcon.initiatives" alt="image" style="width: 40px;height: 40px;padding: 2px;margin: 0 auto;">

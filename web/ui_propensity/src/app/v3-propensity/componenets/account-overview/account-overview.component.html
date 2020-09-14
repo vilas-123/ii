@@ -204,7 +204,8 @@
             <li *ngFor="let recNews of categoryWiseNews[defaultSelectedCategory]">
               <h5 class="acNewsContentTitle">{{recNews.headline}}</h5>
               <p class="acNewsContentDesc">
-                <app-v3-read-more [text]="recNews.snippet" [maxLength]="140"></app-v3-read-more>
+                <span *ngIf="recNews.snippet.length <= 140">{{recNews.snippet}}</span>
+                <app-v3-read-more *ngIf="recNews.snippet.length > 140" [text]="recNews.snippet" [maxLength]="140"></app-v3-read-more>
               </p>
             </li>
           </ul>

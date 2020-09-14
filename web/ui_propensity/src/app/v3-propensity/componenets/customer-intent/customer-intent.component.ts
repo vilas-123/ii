@@ -28,6 +28,7 @@ marketingCampaignData:any;
 accountId:any;
 showLoader: boolean = false;
 tabLoader: boolean = false;
+
 constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
   private v3propensityService : V3PropensityService ) { }
   

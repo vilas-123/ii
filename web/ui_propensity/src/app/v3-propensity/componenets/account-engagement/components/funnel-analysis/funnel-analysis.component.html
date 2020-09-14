@@ -1,6 +1,7 @@
-<div class="ui stackable grid acc_engagement">
+<div class="ui stackable grid acc_engagement" *ngIf= "showView">
   <div class="sixteen wide column ui grid">
-    <div class="twelve wide column" *ngIf="showRegionalSummary">
+    <!-- showQualifiedLeads...{{showQualifiedLeads}} -->
+    <div [ngClass]="{'twelve wide column': showQualifiedLeads}" [ngClass]="{'sixteen wide column fullWidth': !showQualifiedLeads}" *ngIf="showRegionalSummary">
       <div class="cust-border product_table_sec">
       <div class="sixteen wide column filter_sec">
         <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
@@ -86,7 +87,7 @@
       </div>
       </div>
     </div>
-    <div class="four wide column sidepanel" [ngClass]="{'marginRight': !showRegionalSummary}">
+    <div class="four wide column sidepanel" [ngClass]="{'marginRight': !showRegionalSummary}" *ngIf="showQualifiedLeads">
       <!-- <div class="sixteen wide column">
         <div class="product_fitment cust-border">
           <div class="main-heading">
@@ -100,7 +101,7 @@
           </div>
         </div>
       </div> -->
-      <div class="sixteen wide column" *ngIf="showQualifiedLeads">
+      <div class="sixteen wide column">
         <div class="Qualified_leads cust-border">
           <div class="main-heading">
             <p>Qualified Leads From Marketing</p>
@@ -127,10 +128,10 @@
     </div>
   
   <!-- <div class="chart-section"> -->
-    <div class="six wide column" *ngIf="penetrationChartData.length > 0">
+    <div class="seven wide column" *ngIf="penetrationChartData.length > 0">
       <div class="chart-section__regional-penetration cust-border">
-        <p class="head">Regional Penetration</p>
         <div class="sixteen wide column filter_sec penetration_filter">
+          <p class="head">Regional Penetration</p>
           <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
           *ngFor="let filters1 of penetrationFilter; let i = index;" >
               <ng-select [items]="filters1.filter_value"                 
@@ -152,7 +153,7 @@
         <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="penetrationLoader">
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
-        <div style="width: 350px; height: 350px; margin: 0px auto;">
+        <!-- <div style="width: 350px; height: 350px; margin: 0px auto;">
           <canvas baseChart
             [data]="penetrationChartData"
             [labels]="penetrationChartLabels"
@@ -161,10 +162,12 @@
             [legend]="doughnutChartLegend"
             [colors] = "penetrationbackgroundColor"
           ></canvas>
-        </div>
+        </div> -->
+        <div id="my_dataviz" #penetrationChart></div>
+				<div class="chart-legend" #penetrationLegend></div>
       </div>
     </div>
-    <!-- <div class="ten wide column">
+    <!-- <div class="nine wide column">
       <div class="chart-section__graph cust-border">
         <p class="head">&nbsp;</p>
         <div>Graph comes here</div>

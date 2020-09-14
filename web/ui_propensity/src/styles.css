@@ -5089,7 +5089,7 @@ modal .modal-background {
     display: none;
 }
 .ta-results{
-    z-index: 11;
+    z-index: 111;
 }
 .introjs-showElement #search-box{
     color:#72638a;

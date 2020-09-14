@@ -7,7 +7,6 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
 import { OwlCarousel } from 'ngx-owl-carousel';
 import { AnalystModule } from 'src/app/analyst/analyst.module';
-import { DataRowOutlet } from 'node_modules_old/@angular/cdk/typings/esm5/table';
 
 @Component({
   selector: 'app-potential-opportunities',

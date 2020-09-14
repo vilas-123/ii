@@ -18,7 +18,14 @@ export class BusinessImpactsComponent implements OnInit {
     "HR": "assets/images/v3/impact-humanresources.svg",
     "Management": "assets/images/v3/impact-management.svg",
     "Customer Perspective": "assets/images/v3/impact-customerperspective.svg",     
-};
+  };
+  impactCategoryWhiteIcon: any = {
+    "Internal Processes":"assets/images/v3/impact-internalprocesses-white.png",
+    "External Factors": "assets/images/v3/impact-externalfactor-white.png",
+    "HR": "assets/images/v3/impact-humanresources-white.png",
+    "Management": "assets/images/v3/impact-management-white.png",
+    "Customer Perspective": "assets/images/v3/impact-customerperspective-white.png",     
+  };
   constructor(private common: CommonServiceService ) {}  
 
   toggleWidgetPanel(widgetdata){ 

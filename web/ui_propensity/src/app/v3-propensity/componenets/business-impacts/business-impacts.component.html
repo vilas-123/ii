@@ -9,7 +9,8 @@
           <mat-expansion-panel-header *ngFor= "let widgetcategory of widget.category" >
             <mat-panel-description  (click)="toggleWidgetPanel(widget)" >
               <div class="strategy-img">
-                <img src="{{ impactCategoryIcon[widgetcategory.name] }}" alt="img1">
+                <img *ngIf="!widgetcategory.togglestatus" src="{{ impactCategoryIcon[widgetcategory.name] }}" alt="{{widgetcategory.name}}">
+                <img *ngIf="widgetcategory.togglestatus" src="{{ impactCategoryWhiteIcon[widgetcategory.name] }}" alt="{{widgetcategory.name}}">
               </div>
               <div class="strategy-heading">
                 <p>{{ widgetcategory.name }}</p>

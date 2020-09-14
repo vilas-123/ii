@@ -18,6 +18,12 @@ export class BusinessStrategyComponent implements OnInit {
     "Growth Perspective": "assets/images/v3/strategy-growthperspective.svg",
     "Internal Perspective": "assets/images/v3/strategy-internalperspective.svg",    
   };
+  strategyCategoryWhiteIcon: any = {
+    "Customer Perspective": "assets/images/v3/strategy-customerperspective-white.png",     
+    "Organizational Perspective":"assets/images/v3/strategy-organisationperspective-white.png",
+    "Growth Perspective": "assets/images/v3/strategy-growthperspective-white.png",
+    "Internal Perspective": "assets/images/v3/strategy-internalperspective-white.png",    
+  };
   constructor(private common: CommonServiceService ) {}
 
   toggleWidgetPanel(widgetdata){

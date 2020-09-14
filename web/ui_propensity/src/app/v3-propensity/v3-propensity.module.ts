@@ -36,7 +36,8 @@ import { StrReplacePipe } from './pipes/str-replace.pipe';
 import { FunnelAnalysisComponent } from './componenets/account-engagement/components/funnel-analysis/funnel-analysis.component';
 import { ContactsComponent } from './componenets/contacts/contacts.component';
 import { AccountOverviewComponent } from './componenets/account-overview/account-overview.component';
-
+import { TruncateModule } from 'ng2-truncate';
+import { V3ReadMoreComponent } from './componenets/v3-read-more/v3-read-more.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -53,9 +54,12 @@ import { AccountOverviewComponent } from './componenets/account-overview/account
     ReactiveFormsModule,
     NgSelectModule,
     SuiModule,
-    ChartsModule
-    
+    ChartsModule,
+    TruncateModule
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent]
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent],
+  exports: [
+    V3ReadMoreComponent
+  ]
 })
 export class V3PropensityModule { }

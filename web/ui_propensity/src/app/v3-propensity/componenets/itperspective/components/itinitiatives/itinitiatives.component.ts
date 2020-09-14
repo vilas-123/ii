@@ -64,6 +64,15 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
           }
         }
 
+        if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['preselect_data'])) {
+          var tmpData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['preselect_data'];
+          if(!this.keyInsightShow) {
+            this.word = tmpData.sub_mod_name;
+            this.wordInsignt = tmpData.insights;
+            this.showWordInsight = true; 
+          }
+        }
+
         this.wordCloudData = [];         
         console.log("Before for loop Condition:");
         for(let datacounter = 0; datacounter < this.subSectionWidgetData.length; datacounter++){
@@ -103,7 +112,7 @@ console.log('words====>',words);
     var height = wordcount * 25+50;
     var sizMultiplier = 12;
     if(wordcount > 10){
-      sizMultiplier = 12;
+      sizMultiplier = 13;
       width = wordcount * 100;
       height = wordcount * 25;
     }else if(wordcount < 10 && wordcount > 5){
@@ -118,7 +127,7 @@ console.log('words====>',words);
       var retVal = {
         text: d.text, 
         size: (sizMultiplier + d.size*2), 
-        color: getGrayColor() ,
+        color: getGrayColor(d.size) ,
         displayData: d.tooltip,
         _this: this
       }
@@ -138,7 +147,7 @@ console.log('words====>',words);
 }
 
   draw(words) {
-    let _this = this;
+    let _this = this; var __this = this;
     var wordcount = Object.keys(words).length;
     var width = wordcount * 100+220;
     var height = wordcount * 25+50;
@@ -177,6 +186,7 @@ console.log('words====>',words);
             return d['color'];
           })
           .attr("text-anchor", "middle")
+          .attr("class", "")
           .attr("transform", function(d) {
             return "translate(" + [d['x'], d['y']] + ")rotate(" + d['rotate'] + ")";
           })
@@ -187,12 +197,20 @@ console.log('words====>',words);
             d._this.showWordInsight = true;    
             console.log("sss==>",d);            
            //return d;
-        })
+          })
+          .on('mouseover', handleMouseOver)
+          .on('mouseout', handleMouseOut);
       }
   }
 
 }
-
+function handleMouseOver(d){
+  d.old_color = d.color;
+  d3.select(this).style("fill", "rgb(61, 134, 198)");
+}
+function handleMouseOut(d){
+  d3.select(this).style("fill", d.old_color);
+}
 function getRandomColor() {
   var letters = '0123456789ABCDEF';
   var color = '#';
@@ -202,10 +220,13 @@ function getRandomColor() {
   return color;
 }
 
-function getGrayColor() {
-  var letters = '0123456789ABCDEF';
-  var color ='#DCDCDC';
-  var colorCode = ['#DCDCDC','#D3D3D3','#C0C0C0','#A9A9A9','#808080','#696969','#778899','#708090','#2F4F4F','#000000']
-  color = colorCode[Math.floor(Math.random() * 10)];  
+function getGrayColor(sizeInx) {
+  // var letters = '0123456789ABCDEF';
+  // var color ='#DCDCDC';
+  // var colorCode = ['#DCDCDC','#D3D3D3','#C0C0C0','#A9A9A9','#808080','#696969','#778899','#708090','#2F4F4F','#000000']
+  // color = colorCode[Math.floor(Math.random() * 10)];  
+  // return color;
+  var colorCode = ['#bfbfbf', '#b3b3b3', '#a6a6a6', '#999999', '#8c8c8c', '#808080', '#737373', '#666666', '#595959', '#4d4d4d', '#404040', '#333333', '#262626', '#1a1a1a', '#0d0d0d', '#000000'];
+  var color = colorCode[sizeInx];  
   return color;
 }

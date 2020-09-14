@@ -21,18 +21,19 @@
                     <div class="sixteen wide column" id="custom-padd">
                         <div class="w-100">
                             <div class="chart-select relative Opportunityselect pull-left AccountWt">
-                                <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;">
+                                <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;width: 375px;">
                                   Account
                                   <!-- <div class="pull-right notification relative" *ngIf="following"> -->
                                     <a class="ui button followCustomButton" (click)="sendFollowStatus($event)" (mouseover)="changeFollowLabel();" (mouseout)="changeFollowLabel();" *ngIf="following" style="margin-left: 10px;">{{followLabel}}</a>
 
                                     <a class="ui button followButton" *ngIf="!following" style="margin-left: 10px;" (click)="sendFollow($event)">Follow</a>
-                                    <a class="ui button followButton" style="margin-left: 10px;" (click)="pptGeneration($event)" *ngIf="showGenerateAdpReport" >Download ADP Report</a>
+                                    <a class="ui button followButton" style="margin-left: 10px;" (click)="pptGeneration($event)" *ngIf="showGenerateAdpReport" >ADP Report</a>
+                                    <a class="ui button followButton" style="margin-left: 10px;" (click)="insightPptGeneration($event)" *ngIf="showGenerateAdpReport">Insights Report</a>
                                   <!-- </div> -->
                                 </div>
                                 <div class="color-fff" style="font-size:16px;" suiPopup popupText="{{account_name}}" popupPlacement="bottom left">{{ account_name | words : 3 : ' ...'}}</div>
                             </div>
-                            <div class="pull-right makeFull PortfolioWt" *ngIf="lob_names.length !== 0">
+                            <div class="pull-right makeFull PortfolioWt" style="width: 60% !important;" *ngIf="lob_names.length !== 0">
                                 <div class="W-100 CustomlabelField" style="color:#8caaf8;position:relative;top: 0;text-align: right">Portfolio Penetration</div>
                                 <div class="grading-list-head color-fff text-right">
                                     <span class="lob_names_list" *ngFor="let item of lob_names">

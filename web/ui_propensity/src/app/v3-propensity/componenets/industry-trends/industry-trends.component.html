@@ -1,4 +1,4 @@
-<div *ngIf="!trendsDataNotFound; else notFoundData">
+<!-- <div *ngIf="!trendsDataNotFound; else notFoundData">
 <div class="ui stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
   <div class="items four wide column">
     <ng-container *ngFor="let trend of widgets.industry_trend">
@@ -29,36 +29,147 @@
       </div>
     </div>
     <div class="sub_items four wide column" *ngIf="widgets.proof_points!=''">
-      <div class="circle">
+      <div class="circle" [ngClass]="{ last: (widgets.competition_strategy == '') }">
         <div class="circle__solid">
           <img src="{{ industryTrendsIcon.proofpoints }}">
           <p class="head">PROOF POINTS</p>
-          <p class="desc">{{ widgets.proof_points | slice : 0 : 200 }}... </p>
+          <p class="desc">{{ widgets.proof_points | words : 10 : ' ...' }}</p>
         </div>
       </div>
     </div>
     <div class="sub_items four wide column" *ngIf="widgets.competition_strategy!=''">
-      <div class="circle">
+      <div class="circle" [ngClass]="{ last: (widgets.initiatives.length == 0) }">
         <div class="circle__solid">
           <img src="{{ industryTrendsIcon.competitionstrategy }}">
           <p class="head">COMPETITIONS STRATEGY </p>
-          <p class="desc">{{ widgets.competition_strategy | slice : 0 : 200 }}... </p>
+          <p class="desc">{{ widgets.competition_strategy  | words : 10 : ' ...' }}... </p>
         </div>
       </div>
     </div>
-    <div class="sub_items four wide column" *ngIf=" widgets.initiatives.length >0">
+    <div class="sub_items four wide column" *ngIf="widgets.initiatives.length > 0">
       <div class="circle last">
         <div class="circle__solid">
           <img src="{{ industryTrendsIcon.initiatives }}">
           <p class="head">ACCOUNT INIITIATIVES</p> 
-          <p class="desc" *ngFor="let initiativebullets of widgets.initiatives" >{{ initiativebullets | slice : 0 : 50 }}...</p>            
+          <p class="desc" *ngFor="let initiativebullets of widgets.initiatives" >
+            {{ initiativebullets | words : 10 : '...' }}            
+          </p>            
         </div>
       </div>
     </div>
   </div>
 </div>
-</div>
+</div> -->
 <ng-template #notFoundData>
   <p>Data not found.</p>
 </ng-template> 
 
+<div *ngIf="!trendsDataNotFound; else notFoundData">
+  <div class="industry_trends_wrapper" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
+    <div class="items">
+      <ng-container *ngFor="let trend of widgets.industry_trend">
+        <div class="circle active" *ngIf="trend.togglestatus" (click)="TrendsSelected(widgets) " >
+          
+          <div class="circle__solid">
+            <img src="{{ industryTrendsIcon.industrytrends }}">
+            <p class="head">INDUSTRY TREND</p>
+            <p class="desc">{{ trend.name }}</p>
+          </div>
+        
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="expendedTrendView" [ngClass]="trendsubsection.togglestatus ? 'hidetrend' : 'showtrend' "
+    *ngFor="let trendsubsection of widgets.industry_trend; let indx = index" 
+    (click)="TrendsSelected(widgets)" >
+      <div class="sub_items">
+        <div class="circle active">
+          <div class="circle__solid">
+            <img src="{{ industryTrendsIcon.industrytrends }}"> 
+            <p class="head">INDUSTRY TREND</p>
+            <p class="desc">{{ trendsubsection.name }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="sub_items" *ngIf="widgets.proof_points!=''" [ngClass]="{ last: (widgets.competition_strategy == '') && (widgets.initiatives.length == 0) }">
+        <div class="circle" [ngClass]="{ last: (widgets.competition_strategy == '') && (widgets.initiatives.length == 0) }">
+          <div class="circle__solid">
+            <img src="{{ industryTrendsIcon.proofpoints }}">
+            <p class="head">PROOF POINTS</p>
+            <p class="desc pointer" suiPopup #popup="suiPopup" [popupTemplate]="accProofpointsConentPopup" popupTrigger="hover" popupPlacement="bottom">{{ widgets.proof_points | words : 10 : '...' }}</p>
+            <ng-template let-popup #accProofpointsConentPopup>
+              <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close()">&times;</div>
+              <div class="header"  style="width: 300px; padding:8px 0px; clear: both;">
+                <div class="" style="float:left; width: 20%;text-align: center;">
+                  <img [src]="industryTrendsIcon.proofpoints" alt="image" style="width: 40px;height: 40px;padding: 2px;margin: 0 auto;">
+                </div>
+                <div style="float:left; width: 80%;padding: 10px 5px 0px 5px;">
+                  <p style="font-size: 14px;">PROOF POINTS </p>
+                </div>
+              </div>              
+              <div style="width:300px; max-height: 600px; overflow: auto; clear: both;">
+                <p style="padding: 5px 10px; text-align: left;">{{ widgets.proof_points }}</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+      <div class="sub_items" *ngIf="widgets.competition_strategy!=''" [ngClass]="{ last: (widgets.initiatives.length == 0) }">
+        <div class="circle"  [ngClass]="{ last: (widgets.initiatives.length == 0) }">
+          <div class="circle__solid">
+            <img src="{{ industryTrendsIcon.competitionstrategy }}">
+            <p class="head">COMPETITIONS STRATEGY </p>
+            <p class="desc pointer" suiPopup #popup="suiPopup" [popupTemplate]="acccompetitionStrategyConentPopup" popupTrigger="hover" popupPlacement="bottom">{{ widgets.competition_strategy  | words : 6 : '...' }}</p>
+            <ng-template let-popup #acccompetitionStrategyConentPopup>
+              <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close()">&times;</div>
+              <div class="header"  style="width: 300px; padding:8px 0px; clear: both;">
+                <div class="" style="float:left; width: 20%;text-align: center;">
+                  <img [src]="industryTrendsIcon.competitionstrategy" alt="image" style="width: 40px;height: 40px;padding: 2px;margin: 0 auto;">
+                </div>
+                <div style="float:left; width: 80%;padding: 10px 5px 0px 5px;">
+                  <p style="font-size: 14px;">COMPETITIONS STRATEGY </p>
+                </div>
+              </div>              
+              <div style="width:300px; max-height: 600px; overflow: auto; clear: both;">
+                <p style="padding: 5px 10px; text-align: left;">{{ widgets.competition_strategy }}</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+      <div class="sub_items last" *ngIf="widgets.initiatives.length > 0">
+        <div class="circle last">
+          <div class="circle__solid">
+            <img src="{{ industryTrendsIcon.initiatives }}">
+            <p class="head">ACCOUNT INITIATIVES</p> 
+            <div class="initiativeConent pointer" suiPopup #popup="suiPopup" [popupTemplate]="accInitiativeConentPopup" popupTrigger="hover" popupPlacement="right" (click)="loadAccInitiativeDetails(popup, widgets, i)"> <!--popupTrigger="manual"-->
+              <p class="desc" *ngFor="let initiativebullets of widgets.initiatives" >
+                {{ initiativebullets | words : 4 : '...' }}            
+              </p>            
+            </div>
+            <ng-template let-popup #accInitiativeConentPopup>
+              <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="accItPopUpClose(popup, widgets)">&times;</div>
+              <div class="header"  style="width: 300px; padding:8px 0px; clear: both;">
+                <div class="" style="float:left; width: 20%;text-align: center;">
+                  <img [src]="industryTrendsIcon.initiatives" alt="image" style="width: 40px;height: 40px;padding: 2px;margin: 0 auto;">
+                </div>
+                <div style="float:left; width: 80%;padding: 10px 5px 0px 5px;">
+                  <p style="font-size: 14px;">ACCOUNT INITIATIVES</p>
+                </div>
+              </div>
+              
+              <div style="width:300px; max-height: 600px; overflow: auto; clear: both;">
+                <ul *ngIf="widgets.initiatives.length > 0" style="display: inline-block; padding-left:20px;">
+                  <li *ngFor="let initiativebullets of widgets.initiatives" style="padding-bottom:8px !important; padding-left:5px;">
+                    {{ initiativebullets }}
+                  </li>
+                </ul>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

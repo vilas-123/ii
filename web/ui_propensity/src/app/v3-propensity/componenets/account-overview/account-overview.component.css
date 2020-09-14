@@ -45,7 +45,7 @@
     padding: 1rem 0.6rem !important;
 }
 .accountOverviewWidgets .commonBoxBorder{ background: #FFFFFF; border: 1px solid #989898; border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3),0 1px 3px 1px rgba(60,64,67,0.15); }
-.accountOverviewWidgets .acSubHeading{ color:#707070; font-size:0.852rem; line-height: 14px; text-transform: capitalize; }
+.accountOverviewWidgets .acSubHeading{ color:#707070; font-size:0.852rem; line-height: 20px; text-transform: capitalize; }
 
 .accountOverviewWidgets .acComapnyNewsWrapper{ padding:10px; }
 .accountOverviewWidgets .acMarginWrapper{ padding:10px; height: 200px; }
@@ -58,15 +58,15 @@
 .accountOverviewWidgets .acCompititorWrapper ul{ list-style-type: none; padding:0px; margin:0px; }
 .accountOverviewWidgets .acCompititorWrapper ul li{ display: inline-block; padding:0px 10px; margin:0px; }
 
-.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul {  list-style-type: none; margin: 0; padding: 10px 0px; }
-.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent li {  display: block; margin-bottom: 20px !important; } 
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems {  list-style-type: none; margin: 0; padding: 10px 0px; }
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems li {  display: block; padding-bottom: 20px !important; border-bottom: 1px solid #dedede; margin-bottom: 20px !important; } 
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems li:last-child{ border: none; margin-bottom: 0px !important; }
 .accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent .acNewsContentTitle{ /*font-size: 0.952rem;*/ color: #272727; font-weight: 500; margin-bottom: 8px; }
 .accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent .acNewsContentDesc{ font-size: 12px; color: #707070; }
 
 .accountOverviewWidgets .acoGlobalPresensWrapper{ width:981px; height:445px; }
 
 .accountOverviewWidgets .acEmployeeInsightsWrapper .acEmployeeInsightsContent{ padding: 10px 20px;}
-
 .accountOverviewWidgets .acEmployeeInsightsWrapper .acEmployeeInsightsContent ul{
     padding-left: 10px; margin: 0;
 }
@@ -114,3 +114,29 @@
     margin: 0 auto;
 } */
 
+.noDataFound{
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    text-align: center;
+}
+.acComapnyNewsWrapper .recNewkeySection .recNewsKeyBtn{
+    display: inline-block;
+    padding: 6px 15px;
+    color: #000 !important;
+    border: 1px solid #b8aee3 !important;
+    border-radius: 20px;
+    background-color: #f8f7fc !important;
+    overflow: hidden;
+    text-decoration: none !important;
+    transition: background-color 0.5s ease-out;
+    cursor: pointer;
+}
+.acComapnyNewsWrapper .recNewkeySection .recNewsKeyBtn:hover,
+.acComapnyNewsWrapper .recNewkeySection .recNewsKeyBtn.active{
+    color: #FFFFFF !important;
+    border: 1px solid #b8aee3 !important;
+    background-color: #7764ca !important;
+    transition: background-color 0.5s ease-out;
+    cursor: pointer;
+}

@@ -6,7 +6,7 @@
 	padding: 0px 20px 20px 10px;	
 }
 .it_initiative_graph{
-	text-align: center;
+	/* text-align: center; */
 	/* padding-bottom: 30px!important; */
 	/* border-bottom: 0.5px solid #000000; */
 	padding-top: 0!important;
@@ -71,4 +71,8 @@
 }
 .emptyData.show{
 	display: block;
+}
+.it_initiative_container div#competitor-word-cloud svg g text:hover {
+	fill: rgb(61 134 198) !important;
+	color: rgb(61 134 198) !important;
 }

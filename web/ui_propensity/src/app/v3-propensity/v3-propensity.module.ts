@@ -9,6 +9,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SuiModule } from 'ng2-semantic-ui';
 import { ChartsModule } from 'ng2-charts';
+import { HttpClientModule } from '@angular/common/http';
 
 import { OwlModule } from 'ngx-owl-carousel';
 import { V3PropensityRoutingModule } from './v3-propensity-routing.module';
@@ -55,7 +56,8 @@ import { V3ReadMoreComponent } from './componenets/v3-read-more/v3-read-more.com
     NgSelectModule,
     SuiModule,
     ChartsModule,
-    TruncateModule
+    TruncateModule,
+    HttpClientModule
   ],
   declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent],
   exports: [

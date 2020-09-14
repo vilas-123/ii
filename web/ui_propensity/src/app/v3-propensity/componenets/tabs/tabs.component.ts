@@ -40,7 +40,7 @@ export class TabsComponent implements OnInit {
   constructor(
     @Inject(DOCUMENT) private _document, 
     private router: Router, 
-    private common: CommonServiceService,
+    public common: CommonServiceService,
     private http: HttpClient,
     private toastr: ToastrService,
     private v3PropensityService: V3PropensityService) { 

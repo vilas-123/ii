@@ -188,7 +188,20 @@
 /* .penetration_filter_icon{
 	top: -16px;
 } */
-
+#penetration_tooltip{
+	background: #eee;                                             
+	box-shadow: 0 0 5px #999999;                                    
+	color: #333;                                                    
+	opacity: 0;
+	font-size: 12px;                                                
+	left: 179px;                                                    
+	padding: 5px;                                                  
+	position: absolute;                                             
+	text-align: center;                                            
+	top: 131px;                                                      
+	width: 80px;                                                   
+	z-index: 10;                                                  
+}
 @media only screen and (max-width: 600px) {
 	.funnel_analysis__table{
 		flex: 0 0 100%;

@@ -65,39 +65,116 @@ export class TabsComponent implements OnInit {
     if (pathArr[2]){
       this.activeLink = this.links.find((res: LinksType)=> res.path == pathArr[2]);
     }
-    
-    this.updateAccIdSub = this.v3PropensityService.updateAccId.subscribe((updateAccId:any) =>{
-      if (updateAccId){
-        console.log('updateAccId', updateAccId);
-        setTimeout(() => {
-          this.accountId = updateAccId;          
-          if(this.accountId){
-            this.http.get<any>(environment.api_url+ '/api/get_product_affinity_matrix?account_id='+this.accountId).subscribe(
-              (resData:any) => { 
-                console.log('product affinity data=====>', resData);
-                if(!this.isEmpty(resData.data)){
-                  if(!this.isEmpty(resData.data.matrix)){
-                    this.matrixOfV3 = resData.data.matrix;
-                    this.showAffinityLegendsV3 = (this.matrixOfV3.y == 1) ? false : true;
-                  }
-                  
-                  if (!this.isEmpty(resData.data.grid_data)) {
-                    this.chartDataV3 = resData.data.grid_data;
-                    this.chartDataV3['flag'] = "propensity_grid";
-                    this.all_product_namesV3 = Object.keys(resData.data.grid_data);
-                    this.productPropensityGridLoaderV3 = false;
-                  }
-                }
-              },(error: any) => {
-              console.log('API ERROR : ',error);
-            });
+    if(this.accountId){
+      this.http.get<any>(environment.api_url+ '/api/get_product_affinity_matrix?account_id='+this.accountId).subscribe(
+        (resData:any) => { 
+          console.log('product affinity data=====>', resData);
+          if(!this.isEmpty(resData.data)){
+            if(!this.isEmpty(resData.data.matrix)){
+              this.matrixOfV3 = resData.data.matrix;
+              this.showAffinityLegendsV3 = (this.matrixOfV3.y == 1) ? false : true;
+            }
+            
+            if (!this.isEmpty(resData.data.grid_data)) {
+              this.chartDataV3 = resData.data.grid_data;
+              this.chartDataV3['flag'] = "propensity_grid";
+              this.all_product_namesV3 = Object.keys(resData.data.grid_data);
+              this.productPropensityGridLoaderV3 = false;
+            }
           }
-        }, 0);
-      }
-    })
-    
+        },(error: any) => {
+        console.log('API ERROR : ',error);
+      });
+    } else{
+      this.v3PropensityService.updateAccId.subscribe((updateAccId:any) =>{
+        if (updateAccId){
+          console.log('updateAccId', updateAccId);
+          setTimeout(() => {
+            this.accountId = updateAccId;          
+            if(this.accountId){
+              this.http.get<any>(environment.api_url+ '/api/get_product_affinity_matrix?account_id='+this.accountId).subscribe(
+                (resData:any) => { 
+                  console.log('product affinity data=====>', resData);
+                  if(!this.isEmpty(resData.data)){
+                    if(!this.isEmpty(resData.data.matrix)){
+                      this.matrixOfV3 = resData.data.matrix;
+                      this.showAffinityLegendsV3 = (this.matrixOfV3.y == 1) ? false : true;
+                    }
+                    
+                    if (!this.isEmpty(resData.data.grid_data)) {
+                      this.chartDataV3 = resData.data.grid_data;
+                      this.chartDataV3['flag'] = "propensity_grid";
+                      this.all_product_namesV3 = Object.keys(resData.data.grid_data);
+                      this.productPropensityGridLoaderV3 = false;
+                    }
+                  }
+                },(error: any) => {
+                console.log('API ERROR : ',error);
+              });
+            }
+          }, 0);
+        }
+      })
+    }
   }
-
+  // ngDoCheck() {
+  //   console.log('TAB on ngDoCheck',this.accountId);
+  // }
+  
+  ngAfterViewInit() {
+    console.log('TAB on AfterViewInit',this.accountId);
+    if(this.accountId){
+      this.http.get<any>(environment.api_url+ '/api/get_product_affinity_matrix?account_id='+this.accountId).subscribe(
+        (resData:any) => { 
+          console.log('product affinity data=====>', resData);
+          if(!this.isEmpty(resData.data)){
+            if(!this.isEmpty(resData.data.matrix)){
+              this.matrixOfV3 = resData.data.matrix;
+              this.showAffinityLegendsV3 = (this.matrixOfV3.y == 1) ? false : true;
+            }
+            
+            if (!this.isEmpty(resData.data.grid_data)) {
+              this.chartDataV3 = resData.data.grid_data;
+              this.chartDataV3['flag'] = "propensity_grid";
+              this.all_product_namesV3 = Object.keys(resData.data.grid_data);
+              this.productPropensityGridLoaderV3 = false;
+            }
+          }
+        },(error: any) => {
+        console.log('API ERROR : ',error);
+      });
+    } else{
+      this.v3PropensityService.updateAccId.subscribe((updateAccId:any) =>{
+        if (updateAccId){
+          console.log('updateAccId', updateAccId);
+          setTimeout(() => {
+            this.accountId = updateAccId;          
+            if(this.accountId){
+              this.http.get<any>(environment.api_url+ '/api/get_product_affinity_matrix?account_id='+this.accountId).subscribe(
+                (resData:any) => { 
+                  console.log('product affinity data=====>', resData);
+                  if(!this.isEmpty(resData.data)){
+                    if(!this.isEmpty(resData.data.matrix)){
+                      this.matrixOfV3 = resData.data.matrix;
+                      this.showAffinityLegendsV3 = (this.matrixOfV3.y == 1) ? false : true;
+                    }
+                    
+                    if (!this.isEmpty(resData.data.grid_data)) {
+                      this.chartDataV3 = resData.data.grid_data;
+                      this.chartDataV3['flag'] = "propensity_grid";
+                      this.all_product_namesV3 = Object.keys(resData.data.grid_data);
+                      this.productPropensityGridLoaderV3 = false;
+                    }
+                  }
+                },(error: any) => {
+                console.log('API ERROR : ',error);
+              });
+            }
+          }, 0);
+        }
+      })
+    }
+  }
   ngOnDestroy() {
     // remove the class form body tag
     this._document.body.classList.remove('bodybg-color');
@@ -2062,15 +2139,17 @@ export class TabsComponent implements OnInit {
       let productAffinityMatrixEle: HTMLElement;
       productAffinityMatrixEle = document.getElementsByClassName('productAffinityMatrixEle')[0] as HTMLElement;
       productAffinityMatrixEle.style.display = 'block';
-      htmlToImage.toPng(document.querySelector("#productAffinityMatrixGraph"))
-      .then((dataUrl) => {
-        console.log('dataUrl====>',dataUrl);
-        this.productAffinityMatrixGraphImg = dataUrl;
-        productAffinityMatrixEle.style.display = 'none';
-      }).catch(function (error) {
-        console.error('oops, something went wrong!', error);
-        productAffinityMatrixEle.style.display = 'none';
-      });
+      setTimeout(() => {
+        htmlToImage.toPng(document.querySelector("#productAffinityMatrixGraph"))
+        .then((dataUrl) => {
+          console.log('dataUrl====>',dataUrl);
+          this.productAffinityMatrixGraphImg = dataUrl;
+          productAffinityMatrixEle.style.display = 'none';
+        }).catch(function (error) {
+          console.error('oops, something went wrong!', error);
+          productAffinityMatrixEle.style.display = 'none';
+        });
+      }, 1000);
     }
     setTimeout(() => {
       this.http.get<any>(environment.api_url+ '/api/get_insight_report_data?account_id='+accountId).subscribe(
@@ -2116,6 +2195,9 @@ export class TabsComponent implements OnInit {
                     this.ppt_relationshipData_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
                   } else if(key == 'it_challenges'){
                     this.ppt_itChallenges_slide(pptx,setFontStyle, titleBackBgColor, titleBgColor, element);
+                  } else if(key == 'account_name'){
+                    this.insightReportAccountName = element;
+                    this.insightsReportName = element;
                   }
                 }
               }

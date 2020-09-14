@@ -269,9 +269,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
                 let marketingids = [];
                 marketingids = msg.marketing_user_email_id;
                 this.common.setMarketingEmailIds(marketingids);
+                this.topAccountsViewArr = marketingids;
               }else{
                 let marketingids = [];
                 this.common.setMarketingEmailIds(marketingids);                
+                this.topAccountsViewArr = marketingids;
               }
               this.accessEmailArray = this.common.getMarketingEmailIds();
               this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;

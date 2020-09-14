@@ -235,6 +235,15 @@ svg
   .attr("stroke", "white")
   .style("stroke-width", "2px")
   .style("opacity", 0.7)
+  .on("mouseover",function(d){
+    d3.select("#penetration_tooltip")
+      .style("opacity", 1)
+      .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+ Math.round(d.value) + '%</p>');
+  })
+  .on("mouseout",function(d){
+    d3.select("#penetration_tooltip")
+      .style("opacity", 0);
+  })
 
 // Add the polylines between chart and labels:
 svg

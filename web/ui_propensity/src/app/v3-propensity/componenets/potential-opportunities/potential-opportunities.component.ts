@@ -6,6 +6,8 @@ import { Subscription } from 'rxjs';
 import { V3PropensityService } from '../../services/v3-propensity.service';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
 import { OwlCarousel } from 'ngx-owl-carousel';
+import { AnalystModule } from 'src/app/analyst/analyst.module';
+import { DataRowOutlet } from 'node_modules_old/@angular/cdk/typings/esm5/table';
 
 @Component({
   selector: 'app-potential-opportunities',
@@ -157,8 +159,9 @@ export class PotentialOpportunitiesComponent implements OnInit {
   }
   onPreviousSlide(){
     if (this.currentSlide > 0){
+      const feedbackGiven = this.opportunitiesAreaData[this.currentSlide].feedback_given;
       this.isNextArrowDisabled = false;
-      if (this.tempPopupCond){  
+      if (!feedbackGiven){  
         this.showValideOpportunity = true;
         this.isPrev = true;
         this.isNext = false;
@@ -175,10 +178,11 @@ export class PotentialOpportunitiesComponent implements OnInit {
   onNextSlide(event){
     console.log("opportunitiesAreaData ",this.totalSlide);
     console.log("current slide.... ",this.currentSlide);
-
+    console.log("opportunity areas...... ",this.opportunitiesAreaData[this.currentSlide]);
     if (this.currentSlide < (this.totalSlide - 1)){
       this.isPrevArrowDisabled = false;
-      if (this.tempPopupCond){
+      const feedbackGiven = this.opportunitiesAreaData[this.currentSlide].feedback_given;
+      if (!feedbackGiven){
         this.showValideOpportunity = true;
         this.isPrev = false;
         this.isNext = true;
@@ -194,30 +198,36 @@ export class PotentialOpportunitiesComponent implements OnInit {
   }
   slideChange(modal, type){
     
-    // modal.deny();
     this.showValideOpportunity = false;
     let category = this.opportunitiesAreaData[this.currentSlide].category;
-    const dataToSend = {
-      'category': category,
-      'accountId': this.accountId,
-      'answer': type
-    }
-    console.log("type ",dataToSend);
-    if (this.isNext){
-      this.currentSlide++;
-      this.owlElement.next([200]);
-      if (this.currentSlide == (this.totalSlide - 1)){
-        this.isNextArrowDisabled = true;
+    const userInfo: any = JSON.parse(localStorage.getItem("==0"));
+    
+    const data = new FormData(); 
+    data.append("fid", this.opportunitiesAreaData[this.currentSlide].fid); 
+    data.append("theme", category); 
+    data.append("email_id", userInfo.email); 
+    data.append("valid", type); 
+    data.append("account_id", this.accountId)
+    
+    this.v3propensityService.opportunitiesAreasFeedBack(data).subscribe(res=>{
+      if (res['status'] == 200){
+        this.opportunitiesAreaData[this.currentSlide].feedback_given = true;
+        if (this.isNext){
+          this.currentSlide++;
+          this.owlElement.next([200]);
+          if (this.currentSlide == (this.totalSlide - 1)){
+            this.isNextArrowDisabled = true;
+          }
+        }
+        if (this.isPrev){
+          this.currentSlide--;
+          this.owlElement.previous([200]);      
+          if (this.currentSlide == 0){
+            this.isPrevArrowDisabled = true;
+          }
+        }
       }
-    }
-    if (this.isPrev){
-      this.currentSlide--;
-      this.owlElement.previous([200]);      
-      if (this.currentSlide == 0){
-        this.isPrevArrowDisabled = true;
-      }
-    }
-      
+    });
   }
   onReadMore(opprotunity, length, index){
     if (opprotunity.read_text[index] == "Read More"){

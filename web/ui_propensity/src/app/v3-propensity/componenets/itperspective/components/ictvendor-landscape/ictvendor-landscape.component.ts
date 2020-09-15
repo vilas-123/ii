@@ -16,6 +16,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
   barChartData: any = [];
   tabData: any = [];
   showIctData: boolean = true;
+  vendorDecision: any = [];
   @ViewChild('childComponent') childComponent: ElementRef;
 
   constructor(private common: CommonServiceService) { }
@@ -28,6 +29,8 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
         this.showIctData =  true;
         this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];
         this.tabData = this.ictVendorData['widgets_data'][1]['widget_data'];
+        this.vendorDecision = this.ictVendorData['widgets_data'][2]['widget_data'];
+        console.log("vendor decision..... ",this.vendorDecision);
       }else{
         this.showIctData = false;
       }

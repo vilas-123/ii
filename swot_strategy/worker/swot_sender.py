@@ -352,19 +352,31 @@ class SWOTSender(object):
             }
             # self.fileDump(dataToSend,diary["company_name"],"swot")
 
-            if each_instant.get("redirect_page_name", "") == "propensity_page":
-                print "\tCall from Propensity Page | getting previous data requests on widget"
-                dataToSend["account_id"] = each_instant["company_data"][0].get("SFAccounts_Id","") if each_instant.get("company_data",[]) else ""
-                dataToSend = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
-                    "operation":"getPropensityDataRequests",
+            if  each_instant.get("asmi_v3",False):
+                print "ASMI v3 CALL "
+                self.gm_client.submit_job("asmi_v3_accumulator", json.dumps({
                     "account_id": each_instant["company_data"][0].get("SFAccounts_Id",""),
-                    "email_id": each_instant["email_id"],
-                    "user_type": each_instant["user_type"],
-                    "widget_key": "swot",
-                    "data_dict": dataToSend,
-                    }),background=False).result)
-            socketIO.emit('tata_swot', dataToSend)
-            print "Socket Emitted On Platfrom ..."
+                    "asmi_v3_unique_id" : each_instant["asmi_v3_unique_id"],
+                    "socket_id" : each_instant["socket_id"],
+                    "asmi_v3_data" : {"v3_data": [{"name" : k , "data" : v} for k,v in dataToSend["company_data"].items() if k != "source_link"], "v3_data_status" : bool(diary["data_exists"])},
+                    "asmi_v3_job" : each_instant["asmi_v3_job"]
+                    }),background=True)
+                print "ASMI v3 data sent"
+
+            else:
+                if each_instant.get("redirect_page_name", "") == "propensity_page":
+                    print "\tCall from Propensity Page | getting previous data requests on widget"
+                    dataToSend["account_id"] = each_instant["company_data"][0].get("SFAccounts_Id","") if each_instant.get("company_data",[]) else ""
+                    dataToSend = json.loads(self.gm_client.submit_job('mongo_reader', json.dumps({
+                        "operation":"getPropensityDataRequests",
+                        "account_id": each_instant["company_data"][0].get("SFAccounts_Id",""),
+                        "email_id": each_instant["email_id"],
+                        "user_type": each_instant["user_type"],
+                        "widget_key": "swot",
+                        "data_dict": dataToSend,
+                        }),background=False).result)
+                socketIO.emit('tata_swot', dataToSend)
+                print "Socket Emitted On Platfrom ..."
         
         coverage_data = {'query':each_instant.get('query',''),'company_id': diary["company_id"],'tab':'swot','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}
         coverage_data['sfdc_id'] = each_instant['company_data'][0].get('SFAccounts_Id', '')

@@ -168,9 +168,6 @@ export class FunnelAnalysisComponent implements OnInit {
             this.penetrationChartData.push(Math.round(this.penetrationData[key]));
             
           }
-          // this.drawRegionalPenetration(this.penetrationData);
-          
-          
         }  
       }
     }
@@ -178,7 +175,19 @@ export class FunnelAnalysisComponent implements OnInit {
   ngOnInit(){}
   ngAfterViewInit(){
     if (!this.common.isEmpty(this.penetrationData)){
-      this.drawRegionalPenetration(this.penetrationData);
+      console.log("penetration data..... ",this.penetrationData);
+      this.sortPenetrationData();
+    }
+  }
+  sortPenetrationData(){
+    const data: any = {}
+    for (let key in this.penetrationData){
+      if (Math.round(this.penetrationData[key]) > 0){
+        data[key] = Math.round(this.penetrationData[key]);
+      }
+    }
+    if (!this.common.isEmpty(data)){
+      this.drawRegionalPenetration(data);
     }
   }
   drawRegionalPenetration(data){
@@ -259,7 +268,7 @@ svg
       var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
       var posC = outerArc.centroid(d); // Label position = almost the same as posB
       var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
-      posC[0] = radius * 0.75 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
+      posC[0] = radius * 0.70 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
       return [posA, posB, posC]
     })
 
@@ -274,7 +283,7 @@ svg
     .attr('transform', function(d) {
         var pos = outerArc.centroid(d);
         var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
-        pos[0] = radius * 0.79 * (midangle < Math.PI ? 1 : -1);
+        pos[0] = radius * 0.74 * (midangle < Math.PI ? 1 : -1);
         return 'translate(' + pos + ')';
     })
     .style('text-anchor', function(d) {
@@ -401,7 +410,8 @@ svg
             //   this.penetrationChartData.push(Math.round(this.penetrationData[key]));
             // }
             d3.selectAll("svg").remove();
-            this.drawRegionalPenetration(this.penetrationData);
+            // this.drawRegionalPenetration(this.penetrationData);
+            this.sortPenetrationData();
           }
         }
       });

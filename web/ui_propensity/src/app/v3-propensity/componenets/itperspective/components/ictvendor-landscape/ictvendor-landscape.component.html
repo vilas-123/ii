@@ -1,9 +1,19 @@
 <div class="ui stackable grid ict_vendor_container" [class.show]="showIctData">
   <div class="one column row">
-    <div class="sixteen wide column ict_vendor_graph" *ngIf="barChartData.length > 0">
-      <div class="addressable_chart" style="position: relative; height:220px; width:600px">
-        <p class="head">Total And Addressable ICT Budget (USD)</p>
-        <canvas id="bar-chart" #childComponent></canvas>
+    <div class="sixteen wide column ict_vendor_graph" *ngIf="barChartData.length > 0 || vendorDecision.length > 0">
+      <div class="addressable_area">
+        <div class="addressable_area-chart" [ngClass]="{'fullWidth': vendorDecision.length <= 0}" *ngIf="barChartData.length > 0">
+          <div class="addressable_chart" style="position: relative; height:220px; width:600px">
+            <p class="head">Total And Addressable ICT Budget (USD)</p>
+            <canvas id="bar-chart" #childComponent></canvas>
+          </div>
+        </div>
+        <div class="decision_making" [ngClass]="{'fullWidth': barChartData.length <= 0}" *ngIf="vendorDecision.length > 0">
+          <p class="decision_head">Decision Making</p>
+          <div>
+            <p class="item" *ngFor="let decision of vendorDecision"><img src="assets/images/v3/bullet.svg" alt="Hot Insight" *ngIf="!decision.hot_insight" /> {{decision.insight}}</p>
+          </div>
+        </div>
       </div>
     </div>
   <div class="sixteen column row" *ngIf="tabData.length > 0">

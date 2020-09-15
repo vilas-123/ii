@@ -14,6 +14,7 @@
 .chart-section__regional-penetration .head{
 	margin-top: 15px;
 	margin-bottom: 0px;
+	flex: 1;
 }
 
 .cust-border{
@@ -166,7 +167,7 @@
 	padding: 10px 20px;
 }
 .chart-section__regional-penetration div, .chart-section__graph div{
-	text-align: center;
+	/* text-align: center; */
 }
 .chart-select{
 	min-width: 6em!important;
@@ -185,9 +186,10 @@
 	width: 370px;
 	height: 370px;
 }
-/* .penetration_filter_icon{
-	top: -16px;
-} */
+.penetration_filter_icon{
+	/* top: 19px; */
+	margin-left: 12px;
+}
 #penetration_tooltip{
 	background: #eee;                                             
 	box-shadow: 0 0 5px #999999;                                    

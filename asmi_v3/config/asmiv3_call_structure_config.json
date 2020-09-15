@@ -1,60 +1,350 @@
 {
-    	"customer_intent" : [{
-    	        "section_name": "customer_intent",
-    	        "sub_section_name": "intent",
-    	        "widget_name" : "intent",
-    	        "filter_opt": "present_handleUI",
-    	        "request_on_server" : "asmi",
-    	        "request_type" : "gearman",
-    	        "gearman_worker_name" : "icp_prediction_receiver"
-    	    },
-    	    {
-    	        "section_name": "customer_intent",
-    	        "sub_section_name": "marketing_campaign",
-    	        "widget_name" : "marketing_campaign",
-    	        "filter_opt": "present_handlePython",
-    	        "request_on_server" : "asmi",
-    	        "request_type" : "gearman",
-    	        "gearman_worker_name" : "marketing_touch"
-    	    }],
+    "Customer Intent" : [{
+        "section_name": "Customer Intent",
+        "sub_section_name": "Intent Report",
+        "widget_name" : "Intent Report",
+        "job_id": "intent_report",
+        "job_type" : "get_data_job",
+        "filter_opt": "present_handleUI",
+        "request_on_server" : "asmi",
+        "request_type" : "gearman",
+        "gearman_worker_name" : "icp_prediction_receiver"
+    },
+    {
+        "section_name": "Customer Intent",
+        "sub_section_name": "Marketing Campaign",
+        "widget_name" : "Marketing Campaign",
+        "job_id" : "marketing_campaign",
+        "job_type" : "get_data_job",
+        "filter_opt": "present_handlePython",
+        "request_on_server" : "asmi",
+        "request_type" : "gearman",
+        "gearman_worker_name" : "marketing_touch"
+    }],
 
-	"business_perspective" : [{
-	    	"section_name": "business_perspective",
-            	"sub_section_name": "business_overview",
-            	"widget_name" : "",
-            	"filter_opt": "not_present",
-            	"request_on_server" : "reserach",
-            	"request_type" : "rest_api",
-            	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_business_overview",
-		"request_params" : {
-			"account_id" : ""
-		}
-	    },
-	    {
-		"section_name": "business_perspective",
-            	"sub_section_name": "business_strategy",
-            	"widget_name" : "",
-            	"filter_opt": "not_present",
-            	"request_on_server" : "reserach",
-            	"request_type" : "rest_api",
-            	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_business_strategy",
-		"request_params" : {
-			"account_id" : ""
-		}
-	    },
-	    {
-		"section_name": "business_perspective",
-            	"sub_section_name": "business_impacts",
-            	"widget_name" : "",
-            	"filter_opt": "not_present",
-            	"request_on_server" : "reserach",
-            	"request_type" : "rest_api",
-            	"request_url" : "https://tataresearchstag.lightinfosys.com/asmi/get_business_impacts",
-		"request_params" : {
-			"account_id" : ""
-		}
-	    }
+    "Business Perspective" : [{
+        "section_name": "Business Perspective",
+        "sub_section_name": "Business Overview",
+        "widget_name" : "Business Overview",
+        "job_id" : "business_overview",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_business_overview",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "Business Perspective",
+        "sub_section_name": "Business Strategy",
+        "widget_name" : "Business Strategy",
+        "job_id" : "business_strategy",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_business_strategy",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "Business Perspective",
+        "sub_section_name": "Business Impacts",
+        "widget_name" : "Business Impacts",
+        "job_id" : "business_impacts",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_business_impacts",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "Business Perspective",
+        "sub_section_name": "SWOT",
+        "widget_name" : "SWOT",
+        "job_id" : "swot",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "asmi",
+        "request_type" : "gearman",
+        "gearman_worker_name" : "swot_strategy"
+    },
+    {
+        "section_name": "Business Perspective",
+        "sub_section_name": "Industry Trends",
+        "widget_name" : "Industry Trends",
+        "job_id" : "industry_trends",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_industry_trends",
+        "request_params" : {
+            "account_id" : ""
+        }
+    }],
 
+    "IT Perspective" : [{
+        "section_name": "IT Perspective",
+        "sub_section_name": "ICT Vendor Landscape",
+        "widget_name" : "LOB Wise Budget",
+        "job_id" : "lob_wise_budget",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_ict_vendor_landscape",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "IT Perspective",
+        "sub_section_name": "ICT Vendor Landscape",
+        "widget_name" : "LOB Wise Vendors",
+        "job_id" : "lob_wise_vendors",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_lob_wise_vendors",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "IT Perspective",
+        "sub_section_name": "ICT Vendor Landscape",
+        "widget_name" : "Vendor Decisions",
+        "job_id" : "vendor_decisions",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_vendor_decisions",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "IT Perspective",
+        "sub_section_name": "IT Initiatives",
+        "widget_name" : "IT Initiatives",
+        "job_id" : "it_initiatives",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_it_initiatives",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "IT Perspective",
+        "sub_section_name": "IT Challenges",
+        "widget_name" : "IT Challenges",
+        "job_id" : "it_challenges",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_it_challenges",
+        "request_params" : {
+            "account_id" : ""
+        }
+    }],
 
-	]
+    "Potential Opportunities" : [{
+        "section_name": "Potential Opportunities",
+        "sub_section_name": "Potential Opportunities",
+        "widget_name" : "Product Affinity Matrix",
+        "job_id" : "product_affinity_matrix",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "asmi",
+        "request_type" : "gearman",
+        "gearman_worker_name" : "icp_prediction_receiver"
+    },
+    {
+        "section_name": "Potential Opportunities",
+        "sub_section_name": "Potential Opportunities",
+        "widget_name" : "Opportunities Areas",
+        "job_id" : "opportunities_areas",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_opp_areas",
+        "request_params" : {
+		"account_id": "",
+		"email": ""
+        }
+    },
+    {
+        "section_name": "Potential Opportunities",
+        "sub_section_name": "Potential Opportunities",
+        "widget_name" : "Opportunities Areas",
+        "job_id" : "set_opportunities_areas_feedback",
+        "job_type" : "set_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "set_opp_areas_feedback",
+        "request_params" : {
+            "account_id" : "",
+            "email": "",
+            "userId": "",
+            "username": "",
+            "set_asmi_v3_data": {}
+        }
+    }],
+
+    "Account Engagement" : [{
+	"section_name": "Account Engagement",
+	"sub_section_name": "Funnel Analysis",
+	"widget_name" : "Qualified Lead From Marketing",
+	"job_id" : "qualified_lead_from_marketing",
+	"job_type" : "get_data_job",
+	"filter_opt": "present_handlePython",
+	"request_on_server" : "asmi",
+	"request_type" : "gearman",
+	"gearman_worker_name" : "icp_prediction_receiver"
+    },
+    {
+        "section_name": "Account Engagement",
+        "sub_section_name": "Funnel Analysis",
+        "widget_name" : "Relationship Summary",
+        "job_id" : "relationship_summary",
+        "job_type" : "get_data_job",
+        "filter_opt": "present_handlePython",
+        "request_on_server" : "asmi",
+        "request_type" : "gearman",
+        "gearman_worker_name" : "asmi_v3_data_requests"
+    },
+    {
+        "section_name": "Account Engagement",
+        "sub_section_name": "Funnel Analysis",
+        "widget_name" : "Regional Penetration",
+        "job_id" : "regional_penetration",
+        "job_type" : "get_data_job",
+        "filter_opt": "present_handlePython",
+        "request_on_server" : "asmi",
+        "request_type" : "gearman",
+        "gearman_worker_name" : "asmi_v3_data_requests"
+    },
+    {
+	"section_name": "Account Engagement",
+	"sub_section_name": "Marketing Campaign",
+	"widget_name" : "Marketing Campaign",
+	"job_id" : "marketing_campaign",
+	"job_type" : "get_data_job",
+	"filter_opt": "present_handlePython",
+	"request_on_server" : "asmi",
+	"request_type" : "gearman",
+	"gearman_worker_name" : "marketing_touch"
+    }],
+
+    "Account Overview" : [{
+        "section_name": "Account Overview",
+        "sub_section_name": "Account Overview",
+        "widget_name" : "Account Description",
+        "job_id" : "account_description",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_account_description",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "Account Overview",
+        "sub_section_name": "Account Overview",
+        "widget_name" : "Firmographics",
+        "job_id" : "firmographics",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_firmographics",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "Account Overview",
+        "sub_section_name": "Account Overview",
+        "widget_name" : "Employee Insights",
+        "job_id" : "employee_insights",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_employee_insights",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "Account Overview",
+        "sub_section_name": "Account Overview",
+        "widget_name" : "Competitors",
+        "job_id" : "competitors",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_competitors",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "Account Overview",
+        "sub_section_name": "Account Overview",
+        "widget_name" : "Global Presense",
+        "job_id" : "global_presence",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_global_presence",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "Account Overview",
+        "sub_section_name": "Account Overview",
+        "widget_name" : "Recent News",
+        "job_id" : "recent_news",
+        "job_type" : "get_data_job",
+        "filter_opt": "present_handlePython",
+        "request_on_server" : "asmi",
+        "request_type" : "gearman",
+        "gearman_worker_name" : "tata_recent_development"
+    }],
+
+    "Contacts" : [{
+        "section_name": "Contacts",
+        "sub_section_name": "Contacts",
+        "widget_name" : "Contacts",
+        "job_id" : "contacts",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_contacts",
+        "request_params" : {
+            "account_id" : ""
+        }
+    }]
 }

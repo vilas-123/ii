@@ -409,6 +409,24 @@ class Helper(object):
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()
 
+    def asmiv3Merchant(self, instant, diary, each_instant):
+        print "ASMI v3 CALL "
+        keys_to_consider = ["category","headline","snippet","source_name","date"]
+        news_data = diary.get("recent_data",[])
+        news_data = list(map(lambda nd:dict(filter(lambda x:x[0] in keys_to_consider, nd.items())), news_data))
+        data_to_send = {
+            "account_id": each_instant["company_data"][0].get("SFAccounts_Id",""),
+            "asmi_v3_unique_id" : each_instant["asmi_v3_unique_id"],
+            "socket_id" : each_instant["socket_id"],
+            "asmi_v3_data" : {
+                "v3_data": news_data,
+                "v3_data_status": bool(news_data)
+                },
+            "asmi_v3_job" : each_instant["asmi_v3_job"]
+            }
+        self.gm_client.submit_job("asmi_v3_accumulator", json.dumps(data_to_send),background=True)
+        print "ASMI v3 data sent"
+
     def newsletterMerchant(self, instant, diary,each_instant):
         newsletter = self.getWeeklyNews(diary["recent_data"])
         channel = each_instant['channel']
@@ -456,7 +474,10 @@ class Helper(object):
             try:
                 if each_instant["channel"] in ["newsletter","analyst_newsletter"]:
                     self.newsletterMerchant(instant, diary,each_instant)
-                else:self.sfbMerchant(instant, diary,each_instant)
+                elif each_instant["channel"] in ["asmi_v3"]:
+                    self.asmiv3Merchant(instant, diary, each_instant)
+                else:
+                    self.sfbMerchant(instant, diary,each_instant)
             except Exception:
                 print traceback.format_exc()
 

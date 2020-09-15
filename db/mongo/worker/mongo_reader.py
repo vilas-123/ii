@@ -52,7 +52,8 @@ class MongoReader(object):
           "getAsmiCoverageData"         :   self.getAsmiCoverageData,
           "getSFAccountsEnrichment"     :   self.getSFAccountsEnrichment,
           "getKableRawData"             :   self.getKableRawData,
-          "getFilteredProducts"         :   self.getFilteredProducts
+          "getFilteredProducts"         :   self.getFilteredProducts,
+          "getMongoData"                :   self.getMongoData
         }
         print ("LOADED")
 
@@ -563,6 +564,16 @@ class MongoReader(object):
         # status is true only for the data found for values to search
         if values_to_search and result["data"]: result["status"] = True
         return result
+
+    def getMongoData(self, job):
+        try:
+            response = job["expected_format"]
+            source_collection = self.client[job["db_name"]][job["collection_name"]]
+            if job.get("aggregate"):
+                response = list(source_collection.aggregate(job["query"]))
+        except Exception as e:
+            self.log_traceback(e)
+        return response
 
     def interface(self,_,g_d):
         print("CALL RECEIVED...")

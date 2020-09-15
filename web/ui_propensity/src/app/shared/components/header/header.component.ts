@@ -226,7 +226,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
     })
     this.accessEmailArray = this.common.getMarketingEmailIds();  
-    
+    this.topAccountsViewArr = this.accessEmailArray;
     console.log('hederflag',this.hideVal)
     if (this.hideVal == true ){
       this.hide= 'hidden';
@@ -269,11 +269,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
                 let marketingids = [];
                 marketingids = msg.marketing_user_email_id;
                 this.common.setMarketingEmailIds(marketingids);
+                this.topAccountsViewArr = marketingids;
               }else{
                 let marketingids = [];
                 this.common.setMarketingEmailIds(marketingids);                
+                this.topAccountsViewArr = marketingids;
               }
               this.accessEmailArray = this.common.getMarketingEmailIds();
+              this.topAccountsViewArr = this.accessEmailArray;
               this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
             });
             

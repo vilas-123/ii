@@ -1,69 +1,3 @@
-<!-- <div *ngIf="!trendsDataNotFound; else notFoundData">
-<div class="ui stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
-  <div class="items four wide column">
-    <ng-container *ngFor="let trend of widgets.industry_trend">
-    <div class="circle active" *ngIf="trend.togglestatus" (click)="TrendsSelected(widgets) " >
-      
-      <div class="circle__solid">
-        <img src="{{ industryTrendsIcon.industrytrends }}">
-        <p class="head">INDUSTRY TREND</p>
-        <p class="desc">{{ trend.name }}</p>
-      </div>
-    
-    </div>
-  </ng-container>
-  </div>
-
-  <div class="one column row " 
-  [ngClass]="trendsubsection.togglestatus ? 'hidetrend' : 'showtrend' "
-   *ngFor="let trendsubsection of widgets.industry_trend" 
-   (click)="TrendsSelected(widgets) "
-   >
-    <div class="sub_items four wide column">
-      <div class="circle active">
-        <div class="circle__solid">
-          <img src="{{ industryTrendsIcon.industrytrends }}">
-          <p class="head">INDUSTRY TREND</p>
-          <p class="desc">{{ trendsubsection.name }}</p>
-        </div>
-      </div>
-    </div>
-    <div class="sub_items four wide column" *ngIf="widgets.proof_points!=''">
-      <div class="circle" [ngClass]="{ last: (widgets.competition_strategy == '') }">
-        <div class="circle__solid">
-          <img src="{{ industryTrendsIcon.proofpoints }}">
-          <p class="head">PROOF POINTS</p>
-          <p class="desc">{{ widgets.proof_points | words : 10 : ' ...' }}</p>
-        </div>
-      </div>
-    </div>
-    <div class="sub_items four wide column" *ngIf="widgets.competition_strategy!=''">
-      <div class="circle" [ngClass]="{ last: (widgets.initiatives.length == 0) }">
-        <div class="circle__solid">
-          <img src="{{ industryTrendsIcon.competitionstrategy }}">
-          <p class="head">COMPETITIONS STRATEGY </p>
-          <p class="desc">{{ widgets.competition_strategy  | words : 10 : ' ...' }}... </p>
-        </div>
-      </div>
-    </div>
-    <div class="sub_items four wide column" *ngIf="widgets.initiatives.length > 0">
-      <div class="circle last">
-        <div class="circle__solid">
-          <img src="{{ industryTrendsIcon.initiatives }}">
-          <p class="head">ACCOUNT INIITIATIVES</p> 
-          <p class="desc" *ngFor="let initiativebullets of widgets.initiatives" >
-            {{ initiativebullets | words : 10 : '...' }}            
-          </p>            
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-</div> -->
-<ng-template #notFoundData>
-  <p>Data not found.</p>
-</ng-template> 
-
 <div *ngIf="!trendsDataNotFound; else notFoundData">
   <div class="industry_trends_wrapper" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
     <div class="items">
@@ -159,7 +93,7 @@
                 </div>
               </div>
               
-              <div style="width:300px; max-height: 600px; overflow: auto; clear: both;">
+              <div style="width:300px; max-width:400px; max-height: 600px; overflow: auto; clear: both;">
                 <ul *ngIf="widgets.initiatives.length > 0" style="display: inline-block; padding-left:20px;">
                   <li *ngFor="let initiativebullets of widgets.initiatives" style="padding-bottom:8px !important; padding-left:5px;">
                     {{ initiativebullets }}
@@ -173,3 +107,68 @@
     </div>
   </div>
 </div>
+<ng-template #notFoundData>
+  <p>Data not found.</p>
+</ng-template> 
+<!-- <div *ngIf="!trendsDataNotFound; else notFoundData">
+<div class="ui stackable grid industry_trends_container" *ngFor="let widgets of subSectionWidgetData;let i = index;">  
+  <div class="items four wide column">
+    <ng-container *ngFor="let trend of widgets.industry_trend">
+    <div class="circle active" *ngIf="trend.togglestatus" (click)="TrendsSelected(widgets) " >
+      
+      <div class="circle__solid">
+        <img src="{{ industryTrendsIcon.industrytrends }}">
+        <p class="head">INDUSTRY TREND</p>
+        <p class="desc">{{ trend.name }}</p>
+      </div>
+    
+    </div>
+  </ng-container>
+  </div>
+
+  <div class="one column row " 
+  [ngClass]="trendsubsection.togglestatus ? 'hidetrend' : 'showtrend' "
+   *ngFor="let trendsubsection of widgets.industry_trend" 
+   (click)="TrendsSelected(widgets) "
+   >
+    <div class="sub_items four wide column">
+      <div class="circle active">
+        <div class="circle__solid">
+          <img src="{{ industryTrendsIcon.industrytrends }}">
+          <p class="head">INDUSTRY TREND</p>
+          <p class="desc">{{ trendsubsection.name }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="sub_items four wide column" *ngIf="widgets.proof_points!=''">
+      <div class="circle" [ngClass]="{ last: (widgets.competition_strategy == '') }">
+        <div class="circle__solid">
+          <img src="{{ industryTrendsIcon.proofpoints }}">
+          <p class="head">PROOF POINTS</p>
+          <p class="desc">{{ widgets.proof_points | words : 10 : ' ...' }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="sub_items four wide column" *ngIf="widgets.competition_strategy!=''">
+      <div class="circle" [ngClass]="{ last: (widgets.initiatives.length == 0) }">
+        <div class="circle__solid">
+          <img src="{{ industryTrendsIcon.competitionstrategy }}">
+          <p class="head">COMPETITIONS STRATEGY </p>
+          <p class="desc">{{ widgets.competition_strategy  | words : 10 : ' ...' }}... </p>
+        </div>
+      </div>
+    </div>
+    <div class="sub_items four wide column" *ngIf="widgets.initiatives.length > 0">
+      <div class="circle last">
+        <div class="circle__solid">
+          <img src="{{ industryTrendsIcon.initiatives }}">
+          <p class="head">ACCOUNT INIITIATIVES</p> 
+          <p class="desc" *ngFor="let initiativebullets of widgets.initiatives" >
+            {{ initiativebullets | words : 10 : '...' }}            
+          </p>            
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div> -->

@@ -113,8 +113,11 @@ nav{
     background: #3f86ed;
   }
   #productAffinityMatrixGraph .opportunity_flag .mat-icon{
-	height: 14px;
+	  height: 14px;
     width: 14px;
     color: black;
     font-size: 14px;
+  }
+  ::ng-deep .container-fluid .ng-select .ng-clear-wrapper {
+    display: none;
 }

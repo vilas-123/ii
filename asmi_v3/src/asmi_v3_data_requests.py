@@ -1,6 +1,8 @@
+import re
 import json
 import traceback
 import pandas as pd
+from unidecode import unidecode
 from python3_gearman import GearmanClient, GearmanWorker
 
 class ASMI_V3_DATA_Requests:
@@ -14,6 +16,32 @@ class ASMI_V3_DATA_Requests:
                 "relationship_summary": self.get_relationship_summary,
                 "regional_penetration": self.get_regional_penetration
                 }
+        self.sfdeals_stage_mapping = {
+            "closed_won": [
+                "Closed Won - Order Accepted",
+                "Closed Won – COF Received",
+                "Closed Won – Order Accepted",
+                "Closed Won – Order Processing",
+                "Closed Won- Cof Received"
+            ],
+            "pipeline": [
+                "Identified Opportunity",
+                "Proposal Sent",
+                "Qualified Opportunity",
+                "Short listed",
+                "Verbal Agreement"
+            ],
+            "closed_dropped": [
+                "Closed Drop",
+                "Closed Dropped"
+            ],
+            "closed_lost": [
+                "Closed Lost"
+            ],
+            "closed_dupicate": [
+                "Closed Duplicate"
+            ]
+        }
         print("LOADED")
 
     def generate_filter(self, df, key, j_data):
@@ -33,26 +61,63 @@ class ASMI_V3_DATA_Requests:
             dropdown = sorted(list(df[key].dropna().unique()),reverse = True)
         return dropdown
 
-    def edit_stage_name(self, value):
-        stage_name_mapping = {
-            "Short listed": "Pipeline",
-            "Proposal Sent": "Pipeline",
-            "Verbal Agreement": "Pipeline",
-            "Qualified Opportunity": "Pipeline",
-            "Identified Opportunity": "Pipeline",
-            "Closed Lost": "Closed Lost",
-            "Closed Drop": "Closed Dropped",
-            "Closed Dropped": "Closed Dropped",
-            "Closed Duplicate": "Closed Duplicate",
-    	    "Closed Won - Order Accepted": "Closed Won",
-    	    "Closed Won – COF Received": "Closed Won",
-    	    "Closed Won – Order Accepted": "Closed Won",
-    	    "Closed Won – Order Processing": "Closed Won",
-    	    "Closed Won- Cof Received": "Closed Won"
-        }
-        if not value:
-            value = "--"
-        return stage_name_mapping.get(value,value) 
+    def handle_encoding(self, text):
+        try:
+            text = unidecode(text)
+        except Exception:
+            print(traceback.format_exc())
+        return text
+
+    def edit_lob_name(self, row):
+        product_dict = row.to_dict()
+        lob_name = "-"
+        try:
+            product_type = self.handle_encoding(product_dict.get("Product",""))
+            product_lob = product_dict.get("LOB","")
+            if product_type:
+                priority_queries = [
+                    [
+                        {"$match":{
+                        "product_service_type": {
+                            "$regex":r"^" + re.escape(product_type) + r'$',
+                            "$options":"i"
+                            },
+                        "sfdc_lob": {
+                            "$regex":r"^" + re.escape(product_lob) + r'$',
+                            "$options":"i"
+                            }
+                        }},
+                        {"$project":{"_id":0}}
+                    ],
+                    [
+                        {"$match":{
+                        "product_service_type": {
+                            "$regex":r"^" + re.escape(product_type) + r'$',
+                            "$options":"i"}
+                        }},
+                        {"$project":{"_id":0}}
+                    ]
+                ]
+
+                for query in priority_queries:
+                    data_to_send = {
+                            "operation": "getMongoData",
+                            "expected_format": {},
+                            "aggregate": True,
+                            "db_name": "tata_sfdc_data",
+                            "collection_name": "lob_mapping",
+                            "query": query
+                        }
+                    mongo_data = json.loads(
+                        self.gm_client.submit_job(
+                            "mongo_reader",
+                            json.dumps(data_to_send),
+                            background=False).result)
+                    if mongo_data:
+                        lob_name = mongo_data[0]["updated_lob"]
+        except Exception:
+            print(traceback.format_exc())
+        return lob_name 
 
     def edit_opp_region(self, value):
         opp_region_mapping = {
@@ -100,13 +165,7 @@ class ASMI_V3_DATA_Requests:
             "filter": [],
             "v3_data_status": False
         }
-        columns =  [
-            "Pipeline",
-            "Closed Won",
-            "Closed Duplicate",
-            "Closed Lost",
-            "Closed Dropped"
-            ]
+        columns = self.sfdeals_stage_mapping['pipeline']
         try:
             redis_data = json.loads(
                     self.gm_client.submit_job(
@@ -124,8 +183,17 @@ class ASMI_V3_DATA_Requests:
             sf_deals_df = pd.DataFrame(redis_data)
             if sf_deals_df.empty:
                 query = [
-                    {"$match": {"AccountId": j_data["account_id"]}},
+                    {"$match": {
+                        "AccountId": j_data["account_id"],
+                        "StageName": {
+                            "$in":  self.sfdeals_stage_mapping['pipeline']
+                            }
+                        }},
                     {"$unwind": "$Products_Services__r.records"},
+                    {"$match":{
+                        "Products_Services__r.records.Product_Type__c":{"$ne":None},
+                        "Products_Services__r.records.Product_Line_of_Business__c":{"$ne":None}
+                        }},
                     {
                         "$project": {
                             "_id": 0,
@@ -162,7 +230,8 @@ class ASMI_V3_DATA_Requests:
                     if not sf_deals_df.empty:
                         # pre operations
                         sf_deals_df["Financial Year"] = sf_deals_df["Financial Year"].apply(edit_financial_year)
-                        sf_deals_df["StageName"] = sf_deals_df["StageName"].apply(self.edit_stage_name)
+                        # sf_deals_df["StageName"] = sf_deals_df["StageName"].apply(self.edit_stage_name)
+                        sf_deals_df["LOB"] = sf_deals_df.apply(self.edit_lob_name, axis=1)
                         sf_deals_df["Opportunity Owner Region"] = sf_deals_df["Opportunity Owner Region"].apply(self.edit_opp_region)
                         sf_deals_df.dropna(subset = ["Product"], inplace=True)
                         sf_deals_df.dropna(subset = ["StageName"], inplace=True)
@@ -280,18 +349,18 @@ class ASMI_V3_DATA_Requests:
                             "AccountId": j_data["account_id"],
                             # "CreatedDate": {"$gte": thres_date},
                             "Opportunity_Type_Category__c": "New Order",
-                            "StageName": {"$in": [
-                                         "Closed Won - Order Accepted",
-                                         "Closed Won – COF Received",
-                                         "Closed Won – Order Accepted",
-                                         "Closed Won – Order Processing",
-                                         "Closed Won- Cof Received"]}
+                            "StageName": {"$in": self.sfdeals_stage_mapping['closed_won']}
                          }
                     },
                     {"$unwind": "$Products_Services__r.records"},
+                    {"$match":{
+                        "Products_Services__r.records.Product_Type__c":{"$ne":None},
+                        "Products_Services__r.records.Product_Line_of_Business__c":{"$ne":None}
+                        }},
                     {
                         "$project": {
                             "_id": 0,
+                            "Product": "$Products_Services__r.records.Product_Type__c",
                             "Opportunity Type": "$Opportunity_Type_Category__c",
                             "Opportunity Owner Region": "$Opportunity_Owner_s_Region__c",
                             "ACV": {
@@ -323,6 +392,7 @@ class ASMI_V3_DATA_Requests:
                     if not sf_deals_df.empty:
                         # pre operations
                         sf_deals_df["Opportunity Owner Region"] = sf_deals_df["Opportunity Owner Region"].apply(self.edit_opp_region)
+                        sf_deals_df["LOB"] = sf_deals_df.apply(self.edit_lob_name, axis=1)
                         sf_deals_df.dropna(subset = ["Opportunity Owner Region"], inplace=True)
                         # Update mongo data
                         mongo_data = sf_deals_df.to_dict('records')

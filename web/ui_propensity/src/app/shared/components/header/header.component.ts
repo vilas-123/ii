@@ -227,6 +227,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     })
     this.accessEmailArray = this.common.getMarketingEmailIds();  
     this.topAccountsViewArr = this.accessEmailArray;
+    
     console.log('hederflag',this.hideVal)
     if (this.hideVal == true ){
       this.hide= 'hidden';
@@ -255,29 +256,31 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     // this.mainLoader = true;
 
-    this.router.events.pipe(
-             filter(event => event instanceof NavigationEnd)
-         ).subscribe((event) => {
-          //  console.log("events", event);
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event) => {
+        console.log("OnInit router events", event);
         let userData: any = this.common.getLocalData(0);
         console.log("events11",userData);
         if(!this.common.isEmpty(userData)) {
           
           this.opSubscription = this.opService.getInit().subscribe(
             (msg: any)  => {
-              if(msg.hasOwnProperty('marketing_user_email_id') && !this.common.isEmpty(msg.marketing_user_email_id)){
-                let marketingids = [];
-                marketingids = msg.marketing_user_email_id;
-                this.common.setMarketingEmailIds(marketingids);
-                this.topAccountsViewArr = marketingids;
-              }else{
-                let marketingids = [];
-                this.common.setMarketingEmailIds(marketingids);                
-                this.topAccountsViewArr = marketingids;
+              if(msg.hasOwnProperty('home_page')){
+                if(msg.home_page){
+                  if(msg.hasOwnProperty('marketing_user_email_id') && !this.common.isEmpty(msg.marketing_user_email_id)){
+                    let marketingids = [];
+                    marketingids = msg.marketing_user_email_id;
+                    this.common.setMarketingEmailIds(marketingids);
+                    this.topAccountsViewArr = marketingids;
+                  }else{
+                    let marketingids = [];
+                    this.common.setMarketingEmailIds(marketingids);                
+                    this.topAccountsViewArr = marketingids;
+                  }
+                  this.accessEmailArray = this.common.getMarketingEmailIds();
+                  this.topAccountsViewArr = this.accessEmailArray;
+                  this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+                }
               }
-              this.accessEmailArray = this.common.getMarketingEmailIds();
-              this.topAccountsViewArr = this.accessEmailArray;
-              this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
             });
             
             this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email) != -1) ? true : false;
@@ -369,7 +372,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   ngAfterViewInit(){
-
+    
     setTimeout(() => {
       // this.openDialog();
       this.common.headerStyle = true;
@@ -1308,8 +1311,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     // only for Propensity
  sendQuery(query){
-
-  if(query) {
+   if(query) {
+    
     console.log('send_query===>',query);
     this.headerService.setSendInit('searchCall');
     // console.log("headerpath",this.common.tourHeaderWindow);

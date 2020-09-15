@@ -250,10 +250,19 @@ getNextIntroValue(){ console.log("next2",this.setNextIntro)
   // }
 
   getMarketingEmailIds(){
-    return this.marketingEmailIds;
+    var marketingEmailIdsTmp = this.getLocalData(1);
+    var marketingEmailIdsTmp1;
+    if(marketingEmailIdsTmp){
+      marketingEmailIdsTmp1 = Object.values(marketingEmailIdsTmp);
+    }else{
+      marketingEmailIdsTmp1 = [];
+    }
+    return marketingEmailIdsTmp1;
+    //return this.marketingEmailIds;
   }
   setMarketingEmailIds(data){
     this.marketingEmailIds = JSON.parse(JSON.stringify(data));
+    this.setLocalData(this.marketingEmailIds, 1);
   }
 
 }

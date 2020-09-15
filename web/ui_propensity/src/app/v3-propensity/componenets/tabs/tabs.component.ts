@@ -62,59 +62,14 @@ export class TabsComponent implements OnInit {
     }
     let currentPath = this.router.url;
     let pathArr = currentPath.split("/"); 
+    console.log('pathArr===>',pathArr[2]);
     if (pathArr[2]){
       this.activeLink = this.links.find((res: LinksType)=> res.path == pathArr[2]);
-    }
-    if(this.accountId){
-      this.http.get<any>(environment.api_url+ '/api/get_product_affinity_matrix?account_id='+this.accountId).subscribe(
-        (resData:any) => { 
-          console.log('product affinity data=====>', resData);
-          if(!this.isEmpty(resData.data)){
-            if(!this.isEmpty(resData.data.matrix)){
-              this.matrixOfV3 = resData.data.matrix;
-              this.showAffinityLegendsV3 = (this.matrixOfV3.y == 1) ? false : true;
-            }
-            
-            if (!this.isEmpty(resData.data.grid_data)) {
-              this.chartDataV3 = resData.data.grid_data;
-              this.chartDataV3['flag'] = "propensity_grid";
-              this.all_product_namesV3 = Object.keys(resData.data.grid_data);
-              this.productPropensityGridLoaderV3 = false;
-            }
-          }
-        },(error: any) => {
-        console.log('API ERROR : ',error);
-      });
-    } else{
-      this.v3PropensityService.updateAccId.subscribe((updateAccId:any) =>{
-        if (updateAccId){
-          console.log('updateAccId', updateAccId);
-          setTimeout(() => {
-            this.accountId = updateAccId;          
-            if(this.accountId){
-              this.http.get<any>(environment.api_url+ '/api/get_product_affinity_matrix?account_id='+this.accountId).subscribe(
-                (resData:any) => { 
-                  console.log('product affinity data=====>', resData);
-                  if(!this.isEmpty(resData.data)){
-                    if(!this.isEmpty(resData.data.matrix)){
-                      this.matrixOfV3 = resData.data.matrix;
-                      this.showAffinityLegendsV3 = (this.matrixOfV3.y == 1) ? false : true;
-                    }
-                    
-                    if (!this.isEmpty(resData.data.grid_data)) {
-                      this.chartDataV3 = resData.data.grid_data;
-                      this.chartDataV3['flag'] = "propensity_grid";
-                      this.all_product_namesV3 = Object.keys(resData.data.grid_data);
-                      this.productPropensityGridLoaderV3 = false;
-                    }
-                  }
-                },(error: any) => {
-                console.log('API ERROR : ',error);
-              });
-            }
-          }, 0);
-        }
-      })
+      if(typeof this.activeLink === 'undefined'){
+        //console.log('this.activeLink===>'+pathArr[2],this.activeLink);
+        this.activeLink = this.links[0];
+        this.accountId = pathArr[2];
+      }
     }
   }
   // ngDoCheck() {

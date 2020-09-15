@@ -132,8 +132,8 @@ export class PropensityHomeComponent implements OnInit {
                   marketingids = msg.marketing_user_email_id;
                   this.common.setMarketingEmailIds(marketingids);
                 }else{
-                  let marketingids = [];
-                  this.common.setMarketingEmailIds(marketingids);
+                  // let marketingids = [];
+                  // this.common.setMarketingEmailIds(marketingids);
                 }
                 this.researchTableLoader = false;
                 if(msg.hasOwnProperty('research_ppt') && !this.common.isEmpty(msg.research_ppt)){

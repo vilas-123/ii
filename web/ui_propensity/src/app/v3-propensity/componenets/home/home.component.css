@@ -170,7 +170,9 @@ owl-carousel{
 	padding: 20px;
 }
 .sitemap .head{
-	color: #262626;
+    color: #262626;
+    font-weight: 600;
+    font-size: 1rem;
 }
 .sitemap__graph{
 	width: 80%;
@@ -211,7 +213,7 @@ owl-carousel{
 }
 .text-wrap .sitemap-title {
 	font-size: 12px;
-    
+    font-weight: 600;
 }
 .text-wrap .sitemap-subtitle, .text-wrap .sitemap-desc{
 	font-size: 10px;

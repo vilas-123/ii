@@ -2392,6 +2392,21 @@ socket.on("connected", function(data) {
             });
     });
 
+    // event to get data for Customer Reference Dashboard on ASMI
+    socket.on('get_cust_ref_dashboard_data', function(data){
+	    console.log("Received cust ref " + data)
+        if(data) {
+          data['uId'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email.toLowerCase();
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("customer_reference_dashboard", dataToSend, background = true);
+        job.on("error", function(error){
+               console.log(error.message);
+            });
+    });
 
   //alexa call to generate OTP
   socket.on('alexa_otp_call', function(data){

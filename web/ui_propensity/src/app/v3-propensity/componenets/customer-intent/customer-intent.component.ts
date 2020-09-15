@@ -33,10 +33,10 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
   private v3propensityService : V3PropensityService ) { }
   
   selectedSubTab(subtab){
-    
     this.selectedTab = subtab.tab.textLabel;    
-    this.subSectionName = this.selectedTab; 
-
+    this.subSectionName = this.selectedTab;
+  }
+  onAnimationDone(){
     this.datatosend = {
       "account_id": this.common.accountId,
       "section_name" : this.sectionName,
@@ -49,22 +49,22 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
     this.tabLoader = true;
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-      (msg: any)  => {
-        this.tabLoader = false;
-        if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-          this.subSectionList = msg.section_data.sub_sections_present;
-        }
-        if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
-          this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
-        }
-        if(this.subSectionName == 'Intent Report' || this.subSectionName == ''){
-          this.customerIntentView = msg;
-          this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
-        }
-        if(this.subSectionName == 'Marketing Campaign'){
-          this.marketingCampaignData = msg;
-        }
-      });    
+    (msg: any)  => {
+      this.tabLoader = false;
+      if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+        this.subSectionList = msg.section_data.sub_sections_present;
+      }
+      if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
+        this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
+      }
+      if(this.subSectionName == 'Intent Report' || this.subSectionName == ''){
+        this.customerIntentView = msg;
+        this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
+      }
+      if(this.subSectionName == 'Marketing Campaign'){
+        this.marketingCampaignData = msg;
+      }
+    });
   }
   ngOnInit() {    
     //Get account id from url

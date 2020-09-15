@@ -6,7 +6,7 @@
     </div>
   </div>
 </div>
-<mat-tab-group [@.disabled]="true"  [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" *ngIf="!showLoader">
+<mat-tab-group [@.disabled]="true"  [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
   <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >    
     <div *ngIf="subsection == 'Intent Report' ">
       <div class="ui segment">
@@ -15,7 +15,7 @@
             <div class="ui medium text loader">Loading</div>
           </div>
         </div>        
-          <app-weekly-chart [chartData]="intentChart" ></app-weekly-chart>        
+          <app-weekly-chart [chartData]="intentChart" *ngIf="!tabLoader"></app-weekly-chart>        
       </div>
     </div>
     <div *ngIf="subsection == 'Marketing Campaign'">
@@ -25,7 +25,7 @@
             <div class="ui medium text loader">Loading</div>
           </div>
         </div>
-        <app-v3-marketing-campaign [marketingData]="marketingCampaignData" [sectionName]="'Customer Intent'"></app-v3-marketing-campaign>
+        <app-v3-marketing-campaign [marketingData]="marketingCampaignData" [sectionName]="'Customer Intent'" *ngIf="!tabLoader"></app-v3-marketing-campaign>
       </div>
     </div>    
   </mat-tab>

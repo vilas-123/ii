@@ -6,30 +6,35 @@
     </div>
   </div>
 </div>
-<mat-tab-group [@.disabled]="true"  [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
-  <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >    
-    <div *ngIf="subsection == 'Intent Report' ">
-      <div class="ui segment">
-        <div class="ui segment loading" *ngIf="tabLoader">
-          <div class="ui active">
-            <div class="ui medium text loader">Loading</div>
-          </div>
-        </div>        
-          <app-weekly-chart [chartData]="intentChart" *ngIf="!tabLoader"></app-weekly-chart>        
-      </div>
-    </div>
-    <div *ngIf="subsection == 'Marketing Campaign'">
-      <div class="ui segment">
-        <div class="ui segment loading" *ngIf="tabLoader">
-          <div class="ui active">
-            <div class="ui medium text loader">Loading</div>
-          </div>
+<div *ngIf="!dataNotfound; else noDataFound">
+  <mat-tab-group [@.disabled]="true"  [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
+    <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >    
+      <div *ngIf="subsection == 'Intent Report' ">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>        
+            <app-weekly-chart [chartData]="intentChart" *ngIf="!tabLoader"></app-weekly-chart>        
         </div>
-        <app-v3-marketing-campaign [marketingData]="marketingCampaignData" [sectionName]="'Customer Intent'" *ngIf="!tabLoader"></app-v3-marketing-campaign>
       </div>
-    </div>    
-  </mat-tab>
-</mat-tab-group>
+      <div *ngIf="subsection == 'Marketing Campaign'">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>
+          <app-v3-marketing-campaign [marketingData]="marketingCampaignData" [sectionName]="'Customer Intent'" *ngIf="!tabLoader"></app-v3-marketing-campaign>
+        </div>
+      </div>    
+    </mat-tab>
+  </mat-tab-group>
+</div>
+<ng-template #noDataFound>
+  <p style="text-align: center; margin-top: 10%; font-weight: 600;">Data not found</p>
+</ng-template>
 
 
 

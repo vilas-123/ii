@@ -28,6 +28,7 @@ marketingCampaignData:any;
 accountId:any;
 showLoader: boolean = false;
 tabLoader: boolean = false;
+dataNotfound: boolean = false;
 
 constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
   private v3propensityService : V3PropensityService ) { }
@@ -107,6 +108,8 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
               this.marketingCampaignData = msg;
             } 
           }
+        }else{
+          this.dataNotfound = true;
         }          
       });
     }

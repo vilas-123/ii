@@ -7,7 +7,20 @@
           <div class="circle__solid">
             <img src="{{ industryTrendsIcon.industrytrends }}">
             <p class="head">INDUSTRY TREND</p>
-            <p class="desc">{{ trend.name }}</p>
+            <p class="desc" suiPopup #popup="suiPopup" [popupTemplate]="accMainIndustryTrendsConentPopup" popupTrigger="hover" popupPlacement="bottom">{{ trend.name | words : 10 : '...' }}</p>
+            <ng-template let-popup #accMainIndustryTrendsConentPopup>
+              <div class="header"  style="width: 300px; padding:8px 0px; clear: both;">
+                <div class="" style="float:left; width: 20%;text-align: center;">
+                  <img [src]="industryTrendsIcon.industrytrends" alt="image" style="width: 40px;height: 40px;padding: 2px;margin: 0 auto;">
+                </div>
+                <div style="float:left; width: 80%;padding: 10px 5px 0px 5px;">
+                  <p style="font-size: 14px;">INDUSTRY TREND </p>
+                </div>
+              </div>              
+              <div style="width:300px; max-height: 600px; overflow: auto; clear: both;">
+                <p style="padding: 5px 10px; text-align: left;">{{ trend.name }}</p>
+              </div>
+            </ng-template>
           </div>
         
         </div>
@@ -22,7 +35,20 @@
           <div class="circle__solid">
             <img src="{{ industryTrendsIcon.industrytrends }}"> 
             <p class="head">INDUSTRY TREND</p>
-            <p class="desc">{{ trendsubsection.name }}</p>
+            <p class="desc pointer" suiPopup #popup="suiPopup" [popupTemplate]="accIndustryTrendsConentPopup" popupTrigger="hover" popupPlacement="bottom">{{ trendsubsection.name | words : 10 : '...'  }}</p>
+            <ng-template let-popup #accIndustryTrendsConentPopup>
+              <div class="header"  style="width: 300px; padding:8px 0px; clear: both;">
+                <div class="" style="float:left; width: 20%;text-align: center;">
+                  <img [src]="industryTrendsIcon.industrytrends" alt="image" style="width: 40px;height: 40px;padding: 2px;margin: 0 auto;">
+                </div>
+                <div style="float:left; width: 80%;padding: 10px 5px 0px 5px;">
+                  <p style="font-size: 14px;">INDUSTRY TREND </p>
+                </div>
+              </div>              
+              <div style="width:300px; max-height: 600px; overflow: auto; clear: both;">
+                <p style="padding: 5px 10px; text-align: left;">{{ trendsubsection.name }}</p>
+              </div>
+            </ng-template>
           </div>
         </div>
       </div>

@@ -67,7 +67,9 @@ class MarketingTouch():
         company_dict = json_data["company_data"][0]
         if json_data.get("asmi_v3", False):
             if json_data.get("asmi_v3_call_type") == "filter":
-                filters = dict([(e["filter_name"], e["filter_selected"]) for e in json_data["widget_filter"]])
+                filters = dict([(
+                    "quarter" if e["filter_name"] == "Quarter" else e["filter_name"],
+                    e["filter_selected"]) for e in json_data["widget_filter"]])
                 marketing_touch_data = self.get_filtered_campaigns(json_data["account_id"],filters)
             else:
                 marketing_touch_data = self.get_marketing_touch(company_dict)
@@ -75,7 +77,7 @@ class MarketingTouch():
                     "v3_data": marketing_touch_data.get("campaign_data",{}),
                     "v3_data_status": bool(marketing_touch_data.get("campaign_data",{})),
                     "filter": [{
-                            "filter_name": k,
+                            "filter_name": "Quarter" if k == "quarter" else k,
                             "filter_value": v,
                             "filter_multiselect": True,
                             "filter_selected" : marketing_touch_data.get("selected_filters",{}).get(k,[])

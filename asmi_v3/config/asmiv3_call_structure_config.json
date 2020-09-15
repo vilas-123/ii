@@ -120,6 +120,20 @@
     },
     {
         "section_name": "IT Perspective",
+        "sub_section_name": "ICT Vendor Landscape",
+        "widget_name" : "Vendor Decisions",
+        "job_id" : "vendor_decisions",
+        "job_type" : "get_data_job",
+        "filter_opt": "not_present",
+        "request_on_server" : "reserach",
+        "request_type" : "rest_api",
+        "request_url" : "get_vendor_decisions",
+        "request_params" : {
+            "account_id" : ""
+        }
+    },
+    {
+        "section_name": "IT Perspective",
         "sub_section_name": "IT Initiatives",
         "widget_name" : "IT Initiatives",
         "job_id" : "it_initiatives",
@@ -169,7 +183,8 @@
         "request_type" : "rest_api",
         "request_url" : "get_opp_areas",
         "request_params" : {
-            "account_id" : ""
+		"account_id": "",
+		"email": ""
         }
     },
     {
@@ -192,26 +207,15 @@
     }],
 
     "Account Engagement" : [{
-        "section_name": "Account Engagement",
-        "sub_section_name": "Marketing Campaign",
-        "widget_name" : "Marketing Campaign",
-        "job_id" : "marketing_campaign",
-        "job_type" : "get_data_job",
-        "filter_opt": "present_handlePython",
-        "request_on_server" : "asmi",
-        "request_type" : "gearman",
-        "gearman_worker_name" : "marketing_touch"
-    },
-    {
-        "section_name": "Account Engagement",
-        "sub_section_name": "Funnel Analysis",
-        "widget_name" : "Qualified Lead From Marketing",
-        "job_id" : "qualified_lead_from_marketing",
-        "job_type" : "get_data_job",
-        "filter_opt": "present_handlePython",
-        "request_on_server" : "asmi",
-        "request_type" : "gearman",
-        "gearman_worker_name" : "icp_prediction_receiver"
+	"section_name": "Account Engagement",
+	"sub_section_name": "Funnel Analysis",
+	"widget_name" : "Qualified Lead From Marketing",
+	"job_id" : "qualified_lead_from_marketing",
+	"job_type" : "get_data_job",
+	"filter_opt": "present_handlePython",
+	"request_on_server" : "asmi",
+	"request_type" : "gearman",
+	"gearman_worker_name" : "icp_prediction_receiver"
     },
     {
         "section_name": "Account Engagement",
@@ -234,6 +238,17 @@
         "request_on_server" : "asmi",
         "request_type" : "gearman",
         "gearman_worker_name" : "asmi_v3_data_requests"
+    },
+    {
+	"section_name": "Account Engagement",
+	"sub_section_name": "Marketing Campaign",
+	"widget_name" : "Marketing Campaign",
+	"job_id" : "marketing_campaign",
+	"job_type" : "get_data_job",
+	"filter_opt": "present_handlePython",
+	"request_on_server" : "asmi",
+	"request_type" : "gearman",
+	"gearman_worker_name" : "marketing_touch"
     }],
 
     "Account Overview" : [{

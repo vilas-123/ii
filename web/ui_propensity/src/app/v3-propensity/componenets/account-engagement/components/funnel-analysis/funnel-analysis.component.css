@@ -111,10 +111,16 @@
 .filter_sec{
 	margin-bottom: 20px;
 }
-.penetration_filter{
+.penetration_filter, .timegraph_filter{
 	display: flex;
 	justify-content: space-between;
 	margin-bottom: 0px;
+}
+.timegraph_filter{
+	margin-bottom: 30px;
+}
+.timegraph_filter .head{
+	flex: 1;
 }
 .product_table_sec{
 	display: flex;
@@ -166,9 +172,6 @@
 .chart-section__regional-penetration, .chart-section__graph{
 	padding: 10px 20px;
 }
-.chart-section__regional-penetration div, .chart-section__graph div{
-	/* text-align: center; */
-}
 .chart-select{
 	min-width: 6em!important;
 	width: 12em;
@@ -203,6 +206,21 @@
 	top: 131px;                                                      
 	width: 80px;                                                   
 	z-index: 10;                                                  
+}
+#my_dataviz{
+	text-align: center;
+}
+.chart-section__graph .slider{
+	position: relative;
+}
+.chart-section__graph .prev{
+	position: absolute;
+	top: -207px
+}
+.chart-section__graph .next{
+	position: absolute;
+	top: -207px;
+	right: 0;
 }
 @media only screen and (max-width: 600px) {
 	.funnel_analysis__table{

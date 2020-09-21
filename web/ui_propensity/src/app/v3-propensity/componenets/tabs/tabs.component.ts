@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewEncapsulation, Inject } from '@angular/core';
 import { DOCUMENT } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { stringify } from '@angular/core/src/util';
 import { V3PropensityService } from '../../services/v3-propensity.service';
@@ -10,7 +10,7 @@ import htmlToImage from 'html-to-image';
 import { environment } from 'src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
-
+import { map, filter,} from 'rxjs/operators';
 interface LinksType{
   name: string,
   path: string
@@ -60,7 +60,7 @@ export class TabsComponent implements OnInit {
     if (this.common.accountId){
       this.accountId = this.common.accountId;
     }
-    let currentPath = this.router.url;
+    let currentPath = this.router.url; 
     let pathArr = currentPath.split("/"); 
     console.log('pathArr===>',pathArr[2]);
     if (pathArr[2]){
@@ -71,6 +71,17 @@ export class TabsComponent implements OnInit {
         this.accountId = pathArr[2];
       }
     }
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
+      console.log("Tabbbbbbb router Changes ::::::::"+event.url, event);
+      let currentPath = event.url;
+      let pathArr = currentPath.split("/"); 
+      if (pathArr[2]){
+        this.activeLink = this.links.find((res: LinksType)=> res.path == pathArr[2]);
+        if(typeof this.activeLink === 'undefined'){
+          this.activeLink = this.links[0];
+        }
+      }
+    });
   }
   // ngDoCheck() {
   //   console.log('TAB on ngDoCheck',this.accountId);

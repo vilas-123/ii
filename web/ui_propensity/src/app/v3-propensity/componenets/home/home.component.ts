@@ -1,55 +1,266 @@
 import { Component, OnInit } from '@angular/core';
-
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { V3PropensityService } from '../../services/v3-propensity.service';
+import { SlideInOutAnimation } from './slideInOutAnimation';
+import { ToastrService } from 'ngx-toastr';
+import { ClickEvent, HoverRatingChangeEvent, RatingChangeEvent } from 'angular-star-rating';
+import { HttpClient } from '@angular/common/http';
+import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt-popup/researchppt-popup.component';
+import { MatDialog } from '@angular/material';
+import { environment } from 'src/environments/environment';
+import { IPopup } from 'ng2-semantic-ui';
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css']
+  styleUrls: ['./home.component.css'],
+  animations: [SlideInOutAnimation]
 })
 export class HomeComponent implements OnInit {    
-  myCarouselOptions={items: 1, dots: true, nav: true};
+  myCarouselOptions = {
+    items: 1, 
+    dots: true, 
+    nav: true
+    // navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
+    // navClass: ['owl-prev', 'owl-next']
+  }; //  {items: 1, dots: true, nav: true};
   myCarouselData =["ss1","ss2","ss3","sdf4","sdfdf5","ffff6"];
   loadProductFitment: boolean;
-  productFitmentInfo = ["NLP", "Global VPN", "Global VPN2", "Global VPN3" ,"Global VPN4"];
-  intentSummaryInfo = ["IntentSummary", "Intent Sumary VPN", "Intent Sumary VPN 2", "Intent Sumary VPN 3" ,"Intent Sumary VPN4"];
-  researchReportTxt = "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.";  
-  newInsightPlaceholderTxt = "Lorem Ipsum Place Holder txt";
-  newInsightTxt = " Lorem Ipsum text";
+  
+  newInsightPlaceholderTxt = "Do you know something about the account that you would like to share with us?";
+  
   sitemapContentInfo = { "sitemapheadtitle": "Sitemap - Where to Find What",
     sitemapInfoList: [{
-    "sitemaptitle": "Potential Opurtunities1",
-    "sitemapsubtitle": "What can Tata Communication Do for Customers1",
-    "sitemapdesc": "What is the next proposition we could pitch to the account and why1"
+    "sitemaptitle": "Customer Intent",
+    "sitemapsubtitle": "Analyse The Customer’s Intent",
+    "sitemapdesc": "What is the customer searching for? How is marketing engaging with them?",
+    "sitemapKey": 'customer-intent'
   },
   {
-    "sitemaptitle": "Potential Opurtunities2",
-    "sitemapsubtitle": "What can Tata Communication Do for Customers2",
-    "sitemapdesc": "What is the next proposition we could pitch to the account and why2"
+    "sitemaptitle": "Account Overview",
+    "sitemapsubtitle": "Company Overview",
+    "sitemapdesc": "The first step to discovering your customer is knowing about them",
+    "sitemapKey": 'account-overview'
   },
   {
-    "sitemaptitle": "Potential Opurtunities3",
-    "sitemapsubtitle": "What can Tata Communication Do for Customers3",
-    "sitemapdesc": "What is the next proposition we could pitch to the account and why3"
+    "sitemaptitle": "IT Perspective",
+    "sitemapsubtitle": "Understand Customer’s It Landscape, Digital Strategy And Related Challenges",
+    "sitemapdesc": "Who are they buying from? How digitally mature is the company? What issues are they facing digitally? Let ASMI help you streamline the product bundle",
+    "sitemapKey": 'it-perspective'
   },
   {
-    "sitemaptitle": "Potential Opurtunities4",
-    "sitemapsubtitle": "What can Tata Communication Do for Customers4",
-    "sitemapdesc": "What is the next proposition we could pitch to the account and why4"
+    "sitemaptitle": "Business perspective",
+    "sitemapsubtitle": "Understand Customer’s Market, Business And Strategy",
+    "sitemapdesc": "To build a PoV, one needs to know the long-term and short-term plans of the company. Let ASMI help you “Qualify the Impact” of your solution.",
+    "sitemapKey": 'business-perspective'
   },
   {
-    "sitemaptitle": "Potential Opurtunities5",
-    "sitemapsubtitle": "What can Tata Communication Do for Customers5",
-    "sitemapdesc": "What is the next proposition we could pitch to the account and why5"
+    "sitemaptitle": "Potential Opportunities",
+    "sitemapsubtitle": "What Can Tata Communications Do For Customers",
+    "sitemapdesc": "What is the next proposition we could pitch to the account and why",
+    "sitemapKey": 'potential-opportunities'
   },
   {
-    "sitemaptitle": "Potential Opurtunities6",
-    "sitemapsubtitle": "What can Tata Communication Do for Customers6",
-    "sitemapdesc": "What is the next proposition we could pitch to the account and why5"
+    "sitemaptitle": "Account Engagements",
+    "sitemapsubtitle": "Current Account Relationship",
+    "sitemapdesc": "Pipeline analysis: a view of product sold, regional breakdown, campaigns influenced and ongoing opportunities",
+    "sitemapKey": 'account-engagement'
   }]
-};
-
-  constructor() { }
+  };
+  accountId:string;
+  datatosend:any;
+  homePageSubscription: Subscription;
+  showLoader: boolean = true;
+  dataNotFound: boolean = false;
+  oppAreaData:any = [];
+  productFitmentData:any = [];
+  intentSummaryInfo:any = [];
+  researchReportTableData:any = [];
+  accResearchReportCount:any = 0;
+  animationState = 'out';
+  researchPptPopup:IPopup;
+  constructor(
+    public common: CommonServiceService, 
+    private route: ActivatedRoute,  
+    private router: Router, 
+    private v3propensityService : V3PropensityService,
+    private http: HttpClient,
+    private toastr: ToastrService,
+    public dialog: MatDialog
+    ) { }
   ngOnInit() {
-    console.log("inside home component");
+    if (!this.common.accountId){
+      let accountId = this.route.snapshot.params['accountId'];
+      this.accountId = accountId;
+      this.v3propensityService.updateAccId.next(accountId);
+    }else{
+      this.accountId = this.common.accountId
+    }
+    console.log("inside home component",this.accountId);
+    
+    this.datatosend = {
+      "section_name" : "Home",
+      "sub_section_name" : "",
+      "widget_name" : "",
+      "asmi_v3_call_type" : "section_fresh_job",
+      "widget_filter" : [],
+      "account_id" : this.accountId,
+    }
+    
+    //To send Request
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+    //Response of account home 
+    this.homePageSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+      (msg: any)  => {
+        var homeResData = msg;
+        console.log("Home data................. ",msg);
+        if(!this.common.isEmpty(homeResData)){
+          if(homeResData.section_name == "Home"){
+            console.log("section_name................. ",homeResData.section_name);
+            if(!this.common.isEmpty(homeResData.section_data)){
+              console.log("section_data................. ",homeResData.section_data);
+              if(homeResData.section_data.sub_section_name == "Home" && this.isInArray("Home",homeResData.section_data.sub_sections_present) && !this.common.isEmpty(homeResData.section_data.sub_section_data)){
+                console.log("sub - section_data................. ",homeResData.section_data.sub_section_data);
+                if(!this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_name)){
+                  console.log("widgets_data - ................. ",homeResData.section_data.sub_section_data.widgets_data);
+                  var widgetsNameArr = homeResData.section_data.sub_section_data.widgets_name;
+                  widgetsNameArr.forEach((wele,indx) => {
+                    console.log('index==>'+indx, wele);
+                    if(wele == 'Opportunities Areas'){
+                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.oppAreaData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        this.oppAreaData.map( categoryData=>{
+                          if(categoryData.focus_areas.length > 1){
+                            categoryData['area_focus_length'] = 1;
+                            categoryData['read_text'] = "Read More";
+                          }else{
+                            categoryData['area_focus_length'] = 1;
+                            categoryData['read_text'] = '';
+                          }
+                        });
+                      }
+                    }else if(wele == 'Product Fitment'){
+                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.productFitmentData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                      }
+                    }else if(wele == 'Intent Summary'){
+                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.intentSummaryInfo = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                      }
+                    }else if(wele == 'Research Report'){
+                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.researchReportTableData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        if(!this.common.isEmpty(this.researchReportTableData)){
+                          this.accResearchReportCount = Object.keys(this.researchReportTableData).length;
+                        }else{
+                          this.accResearchReportCount = 0;
+                        }
+                      }
+                    }
+                  });
+                }
+              }
+            }
+          }
+          this.showLoader = false;            
+        }
+      },(error: any) => {
+        console.log('API ERROR : ',error); 
+        this.showLoader = false;         
+      }
+    );
+  }
+
+  onClickResult: ClickEvent;
+  onHoverRatingChangeResult: HoverRatingChangeEvent;
+  onRatingChangeResult: RatingChangeEvent;
+  onClick = ($event: ClickEvent, doc_id, prevRatingVal, i) => {
+    //console.log('onClick $event: '+doc_id +'@@@@@@'+prevRatingVal, $event);
+    let userData: any = this.common.getLocalData(0);
+    this.onClickResult = $event;
+    var rating = JSON.stringify(this.onClickResult.rating);    
+    const formData = new FormData();
+    formData.append('doc_id', doc_id);
+    formData.append('rating', rating);
+    formData.append('email_id', userData.email);
+    
+    this.http.post<any>(environment.api_url+'/asmi/update_req_report', formData).subscribe((data:any) => {
+      //console.log('------ RATING --->',data);
+      if(data.status == 200){
+        this.toastr.success('', 'Rating added successfully!');
+      }else{
+        prevRatingVal = data.data.rating;
+        this.researchReportTableData[i]['rating'] = prevRatingVal;
+        this.toastr.error('', data.message+', Please try again later !');
+        return false;
+      }
+    });
+  };
+
+  onRatingChange = ($event: RatingChangeEvent) => {
+    //console.log('onRatingUpdated $event: ', $event);
+    this.onRatingChangeResult = $event;
+  };
+
+  onHoverRatingChange = ($event: HoverRatingChangeEvent) => {
+    this.onHoverRatingChangeResult = $event;
+  };
+
+  openReasearchPPTPopup(event , document_link, doc_id, doc_name, pdf_link, showDownloadBtnFlag, i){
+    let userData: any = this.common.getLocalData(0);
+    //console.log(document_link,doc_id);
+    if(this.researchPptPopup){
+      this.researchPptPopup.close();
+    }
+    const dialogRef = this.dialog.open(ResearchpptPopupComponent, {
+      width: '70%',
+      disableClose: true,
+      data: {
+        'document_link':document_link,
+        'pdf_link':pdf_link,
+        'doc_id': doc_id, 
+        'doc_name': doc_name,
+        'email':userData.email,
+        'show_download_btn_flag': showDownloadBtnFlag
+      }
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      //console.log('Dialog result:', result);
+      if(result.downloadFlag){
+        this.researchReportTableData[i]['feedback_ques'] = false;
+      }
+    });
+  }
+  toggleShowDiv(divName: string) {
+    if (divName === 'researchReportWrapperDiv') {
+      console.log(this.animationState);
+      this.animationState = this.animationState === 'out' ? 'in' : 'out';
+      console.log(this.animationState);
+    }
+  }
+  onReadMore(opprotunity, length, index){
+    if (opprotunity.read_text == "Read More"){
+      opprotunity.area_focus_length = length;
+      opprotunity.read_text = "Read Less";
+    }else{
+      opprotunity.area_focus_length = 1;
+      opprotunity.read_text = "Read More";
+    }
+  }
+
+  redirectTabsMenu(selectedMenuName){
+    this.router.navigate(['/v3-propensity/'+selectedMenuName, this.accountId]);
+  }
+
+  ngOnDestroy(): void {
+    if(this.homePageSubscription){
+      this.homePageSubscription.unsubscribe();
+    }
+  }
+
+  isInArray(value, array) {
+    return array.indexOf(value) > -1;
   }
 
 }

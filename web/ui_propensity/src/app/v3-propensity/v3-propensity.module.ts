@@ -39,6 +39,7 @@ import { ContactsComponent } from './componenets/contacts/contacts.component';
 import { AccountOverviewComponent } from './componenets/account-overview/account-overview.component';
 import { TruncateModule } from 'ng2-truncate';
 import { V3ReadMoreComponent } from './componenets/v3-read-more/v3-read-more.component';
+import { StarRatingModule } from 'angular-star-rating';
 @NgModule({
   imports: [
     CommonModule,
@@ -57,7 +58,8 @@ import { V3ReadMoreComponent } from './componenets/v3-read-more/v3-read-more.com
     SuiModule,
     ChartsModule,
     TruncateModule,
-    HttpClientModule
+    HttpClientModule,
+    StarRatingModule.forRoot()
   ],
   declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent],
   exports: [

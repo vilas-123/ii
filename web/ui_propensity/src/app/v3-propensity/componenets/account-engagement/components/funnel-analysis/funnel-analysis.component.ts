@@ -24,6 +24,7 @@ export class FunnelAnalysisComponent implements OnInit {
   showRegionalSummary: boolean = false;
   @ViewChild('penetrationChart') penetrationChart: ElementRef<SVGElement>;
   @ViewChild('penetrationLegend') penetrationLegend: ElementRef<SVGElement>;
+  @ViewChild('timegraph') timegraph: ElementRef<SVGAElement>;
 
   showView: boolean = false;
   relationShipData: any = []
@@ -39,11 +40,15 @@ export class FunnelAnalysisComponent implements OnInit {
   penetrationLoader: boolean = false;
   isResetFilter: boolean = false;
   isPenetrationResetFilter: boolean = false;
+  isTimegraphResetFilter: boolean = false;
   opSubscription: any;
   filterList: any = [];
-  penetrationFilter: any = []
+  penetrationFilter: any = [];
+  timegraphFilter: any = [];
   showRegionalPenetration: boolean = false;
   showQualifiedLeads: boolean = false;
+  timegraphFresh: boolean = true;
+  timegraphData: any = {}
 
   penetrationSvg: any;
   qualifiedLeads: any = []
@@ -166,8 +171,15 @@ export class FunnelAnalysisComponent implements OnInit {
           for (let key in this.penetrationData){
             this.penetrationChartLabels.push(key);
             this.penetrationChartData.push(Math.round(this.penetrationData[key]));
-            
           }
+        }
+        if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][3])){
+          this.timegraphData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][3]['widget_data'];
+          this.timegraphFilter = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][3]['widget_filter'];
+
+          console.log("timegraph data............... ",this.timegraphData);
+          console.log("timegraph filter....................... ",this.timegraphFilter);
+          
         }  
       }
     }
@@ -177,6 +189,15 @@ export class FunnelAnalysisComponent implements OnInit {
     if (!this.common.isEmpty(this.penetrationData)){
       console.log("penetration data..... ",this.penetrationData);
       this.sortPenetrationData();
+    }
+    if (!this.common.isEmpty(this.timegraphData)){
+      let data = [];
+      if (this.timegraphData.length > 3){
+        data = this.timegraphData.slice(0,3);
+      }else{
+        data = this.timegraphData;
+      }
+      this.drawTimegraph(data);
     }
   }
   sortPenetrationData(){
@@ -189,6 +210,178 @@ export class FunnelAnalysisComponent implements OnInit {
     if (!this.common.isEmpty(data)){
       this.drawRegionalPenetration(data);
     }
+  }
+  drawTimegraph(data){
+    // const data = this.getData() // temporary function
+
+    console.log("time data............ ",data);
+
+    var svg = d3.select(this.timegraph.nativeElement).append('svg')
+      .attr('width',850)
+      .attr('height', 350)
+
+      const link = d3.linkHorizontal()
+      .source(function(d) {
+          return [d.source[1], d.source[0]];
+      })
+      .target(function(d) {
+          return [d.target[1], d.target[0]];
+      });
+
+      const g = svg.append('g');
+      let distance = 220;
+      let yPosition = 175;
+
+      let linkData = [];
+      const totalData = 2;
+      let circleData = [];
+
+      for (var key in data){
+        console.log("res.......",key);
+        circleData.push(data[key]); 
+        var circles = svg.selectAll('circle')
+        .data(circleData);
+        
+        circles.enter()
+        .append('circle')
+        .attr('cx',(d,i)=>{
+          console.log("d value ",d);
+          var top = 80;
+          var bottom = 80;
+          var topDistance = yPosition - 25;
+          var bottomDistance = yPosition + 25;
+          var endTopDistance = yPosition - (yPosition - Math.round(yPosition/4)) ;
+          var endBottomDistance = yPosition + (yPosition - Math.round(yPosition/4));
+          
+          var products = [];
+          if (this.timegraphFresh){
+              products = d.earlybird_product;
+              products = products.slice(0,3);
+          }
+          console.log("products ",products);
+          for(let product of products){
+              console.log("product ",product);
+              var stringLength;
+              if (i% 2 == 0){
+                  if (this.timegraphFresh){
+                      linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, source: [topDistance,(i * distance) + 80], target: [endTopDistance,(i * distance) + top]});
+                      stringLength = product.length;
+                  }
+                  if (stringLength < 6)
+                      stringLength = 8;            
+                  top = top + stringLength * 5;
+                  endTopDistance += 25;  
+              }else{
+                  if (this.timegraphFresh){
+                      linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, source: [bottomDistance,(i * distance) + 80], target: [endBottomDistance,(i * distance) + bottom]}); 
+                      stringLength = product.length;;
+                  }
+                  if (stringLength < 6)
+                      stringLength = 8;
+                  bottom = bottom + stringLength * 7;
+                  endBottomDistance -= 25;
+              }
+          }
+          return (i * distance) + 80;
+        })
+        .attr('cy', yPosition)
+        .attr('r', 25)
+        .attr('fill', '#ffcc00')
+        .classed("custom_circle", true); 
+  
+        var lines = svg.selectAll('line')
+        .data(circleData);
+  
+        var line = lines.enter()
+        .append('line')
+        .attr('x1',(d,i)=>{
+          if (i < totalData)
+            return (i * distance) + 105;
+        })
+        .attr('y1',yPosition)
+        .attr('x2',(d,i)=>{
+          console.log("i value ",i);
+          if (i < totalData)
+            return (i * distance) + distance + 80;
+        })
+        .attr('y2',yPosition)
+        .attr('stroke', 'grey')
+        
+        var texts = svg.selectAll('text')
+        .data(circleData);
+  
+        texts.enter()
+        .append('text')
+        .attr('x',(d,i)=>{
+          return (i * distance) + 65;
+        })
+        .attr('y',(yPosition + 5))
+        .attr('fill', '#000000')
+        .text((d,i)=>{
+          return d.year;
+        })
+      }
+      svg.selectAll("path")
+      .data(linkData)
+      .enter()
+      .append("path")
+      .attr('fill', 'none')
+      .attr('stroke', '#ffcc00')
+      .attr('stroke-width','2px')
+      .attr("d", link)
+      .classed("link", true);
+
+    g.selectAll("circle")
+        .data(linkData)
+        .enter()
+        .append("circle")
+        .attr("cx", d => {
+          console.log("link data.......... ",d);
+          return d.target[1];
+        })
+        .attr("cy", d => {
+          return d.target[0];
+        })
+        .attr("r", 3)
+        .attr('fill', '#ffcc00')
+        .classed("circle", true);
+
+    var text1 = g
+      .selectAll("text")
+      .data(linkData)
+      .enter()
+      .append('text')
+
+    text1.append('tspan')
+    .attr("font-size", "12px")
+    .attr("color","#000000")
+    .attr("font-weight", "600")
+    .attr("text-anchor", "right")
+    .attr('x',(d,i)=>{
+      return d.target[1]+10;
+    })
+    .attr('y',(d,i)=>{
+      return d.target[0];
+    })
+    .text(d => {
+      return d.product_data;
+    })
+    if (this.timegraphFresh){
+      text1.append('tspan')
+      .attr("font-size", "12px")
+      .attr("color", "#cccccc")
+      .attr("text-anchor", "right")
+      .attr('x',(d,i)=>{
+        return d.target[1]+10;
+      })
+      .attr('y',(d,i)=>{
+        return d.target[0] + 15;
+      })
+      .text(d => {
+        return d.present_region;
+      })
+    }
+
   }
   drawRegionalPenetration(data){
     
@@ -369,6 +562,10 @@ svg
     }
     this.requestWithFilter(this.penetrationWidgetFilters,this.penetrationWidgetName, 'section2');
   }
+  onTimegraphFilterApply(selectOptionArg,selectedFilterName){
+
+    this.isTimegraphResetFilter = true;
+  }
   requestWithFilter(filters,widgetName, section){
     
     const dataToSend = {
@@ -430,7 +627,10 @@ svg
     this.penetrationFilter = []
     this.requestWithFilter(this.penetrationFilter,this.penetrationWidgetName,'section2');
   }
-
+  resetvTimegraphFilter() {
+    this.isTimegraphResetFilter = false;
+    // this.requestWithFilter(this.penetrationFilter,this.penetrationWidgetName,'section2');
+  }
   pushToArray ( arr, obj ) {
     var existingIds = arr.map((obj) => obj.filter_name);  
       if (! existingIds.includes(obj.filter_name)) {

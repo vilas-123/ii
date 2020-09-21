@@ -210,7 +210,7 @@ export class PropensityChartComponent implements OnInit {
     let matData = {};
     matData = this.createMatrix(matData);
     if (this.v3Loading){
-      this.colorObj['0'] = "#dcde1e";
+      this.colorObj['0'] = "#a8a7aa";
     }
     
     for (const key in setChartData) {
@@ -222,7 +222,7 @@ export class PropensityChartComponent implements OnInit {
         let color = setChartData[key].color;
         if (this.v3Loading){
           if (color == 'red')
-            color = '#dcde1e';
+            color = '#a8a7aa';
         }
         let v3Flag = setChartData[key].v3Flag ? setChartData[key].v3Flag : false;
         

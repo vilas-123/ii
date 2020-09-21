@@ -128,10 +128,10 @@
     </div>
   
   <!-- <div class="chart-section"> -->
-    <div class="seven wide column" *ngIf="penetrationChartData.length > 0">
+    <div class="six wide column" *ngIf="penetrationChartData.length > 0">
       <div class="chart-section__regional-penetration cust-border">
         <div class="sixteen wide column filter_sec penetration_filter">
-          <p class="head">Regional Penetration</p>
+          <p class="head">Regional Penetration  (% ACV Closed won)</p>
           <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
           *ngFor="let filters1 of penetrationFilter; let i = index;" >
               <ng-select [items]="filters1.filter_value"                 
@@ -172,12 +172,35 @@
         </div>
       </div>
     </div>
-    <!-- <div class="nine wide column">
+    <div class="ten wide column">
       <div class="chart-section__graph cust-border">
-        <p class="head">&nbsp;</p>
-        <div>Graph comes here</div>
+        <div class="sixteen wide column filter_sec timegraph_filter">
+          <p class="head">&nbsp;</p>
+          <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+          *ngFor="let filters2 of timegraphFilter; let i = index;" >
+              <ng-select [items]="filters2.filter_value"                 
+                         [multiple]=true
+                         [hideSelected]=true
+                         placeholder="{{ filters2.filter_name }}"                  
+                         [(ngModel)]="filters2.filter_selected"
+                         (change)="onTimegraphFilterApply($event,filters2.filter_name)"
+                        >
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>        
+            </div>
+            <div class="filterIcon timegraph_filter_icon pointer" *ngIf="isTimegraphResetFilter" (click)="resetvTimegraphFilter()"
+         suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+          alt=""></div>
+        </div>
+        <div id="sf_timechart" style="text-align: center;" #timegraph></div>
+        <div class="slider">
+          <a href="javascript:void(0)" class="prev"><mat-icon>navigate_before</mat-icon></a>
+          <a href="javascript:void(0)" class="next"><mat-icon>navigate_next</mat-icon></a>
+        </div>
       </div>
-    </div> -->
+    </div>
   <!-- </div> -->
 </div>
 </div>

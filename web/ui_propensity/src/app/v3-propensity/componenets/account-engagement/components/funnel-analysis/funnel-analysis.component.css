@@ -16,13 +16,10 @@
 	margin-bottom: 0px;
 	flex: 1;
 }
-
 .cust-border{
-    /* border: 1px solid #989898; */
-    border-radius: .28571429rem;
+	border-radius: .28571429rem;
     border: 1px solid rgba(34,36,38,.15);
 }
-
 .acc_engagement{
 	width: 100%;
 	background-color: #fff;
@@ -30,10 +27,6 @@
     box-sizing: border-box;
     margin: 0 auto!important;
 }
-/* .acc_engagement .ui.grid{
-	padding-left: 0px!important;
-	padding-right: 0px!important;
-} */
 .acc_engagement .twelve{
 	width: 75%;
 }
@@ -41,16 +34,11 @@
 	width: 100%;
 }
 .funnel_analysis__table{
-	/*flex: 0 0 74%;*/
 	margin-right: 10px;
+	position: relative;
 }
 .funnel_analysis__wrap{
-	/*display: flex;*/
-	/*border: 1px solid #989898;*/
-    display: flex;
-    /* max-height: 233px;
-	overflow-y: auto; */
-
+	display: flex;
 }
 .funnel_analysis__wrap table{
 	width: 100%;
@@ -117,10 +105,11 @@
 	margin-bottom: 0px;
 }
 .timegraph_filter{
-	margin-bottom: 30px;
+	margin-bottom: 27px;
 }
 .timegraph_filter .head{
 	flex: 1;
+	align-self: center;
 }
 .product_table_sec{
 	display: flex;
@@ -142,7 +131,6 @@
 }
 .cust-border ul{
 	list-style: none;
-	/* color: #8B8B8B; */
 	font-size: 14px;
 	padding: 0 20px;
 	color: rgba(0,0,0,.87);
@@ -176,9 +164,6 @@
 	min-width: 6em!important;
 	width: 12em;
 }
-/* .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder{
-	font-size: 12px;
-} */
 ::ng-deep .chart-select .ng-value-container .ng-placeholder{
 	font-size: 12px;
 }
@@ -190,7 +175,6 @@
 	height: 370px;
 }
 .penetration_filter_icon{
-	/* top: 19px; */
 	margin-left: 12px;
 }
 #penetration_tooltip{
@@ -213,13 +197,14 @@
 .chart-section__graph .slider{
 	position: relative;
 }
-.chart-section__graph .prev{
-	position: absolute;
-	top: -207px
-}
-.chart-section__graph .next{
+.chart-section__graph .slide_btn{
 	position: absolute;
 	top: -207px;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+}
+.chart-section__graph .next{
 	right: 0;
 }
 @media only screen and (max-width: 600px) {

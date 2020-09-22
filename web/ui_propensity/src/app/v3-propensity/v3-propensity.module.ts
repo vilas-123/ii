@@ -40,6 +40,7 @@ import { AccountOverviewComponent } from './componenets/account-overview/account
 import { TruncateModule } from 'ng2-truncate';
 import { V3ReadMoreComponent } from './componenets/v3-read-more/v3-read-more.component';
 import { StarRatingModule } from 'angular-star-rating';
+import { V3NoDataFoundMsgComponent } from './componenets/v3-no-data-found-msg/v3-no-data-found-msg.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -61,7 +62,7 @@ import { StarRatingModule } from 'angular-star-rating';
     HttpClientModule,
     StarRatingModule.forRoot()
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent],
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent, V3NoDataFoundMsgComponent],
   exports: [
     V3ReadMoreComponent
   ]

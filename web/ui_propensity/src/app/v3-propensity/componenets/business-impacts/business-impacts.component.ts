@@ -30,23 +30,23 @@ export class BusinessImpactsComponent implements OnInit {
 
   toggleWidgetPanel(widgetdata){ 
     if (!this.common.isEmpty(widgetdata.category)) {      
-      this.setCategoryExpandLess(this.intialsubSectionWidgetData, widgetdata.category[0].name); 
+      // this.setCategoryExpandLess(this.intialsubSectionWidgetData, widgetdata.category[0].name); 
       for(let catcounter=0; catcounter < widgetdata.category.length; catcounter++) {
         widgetdata.category[catcounter].togglestatus = !widgetdata.category[catcounter].togglestatus;
       } 
     }   
   }
 
-  setCategoryExpandLess(categoryData, activeCategory){
-    if (categoryData.length > 0){
-      categoryData.forEach(data=>{
-        data['category'].forEach(category=>{
-          if (category.name != activeCategory)
-            category.togglestatus = false;
-        })
-      })
-    }
-  }
+  // setCategoryExpandLess(categoryData, activeCategory){
+  //   if (categoryData.length > 0){
+  //     categoryData.forEach(data=>{
+  //       data['category'].forEach(category=>{
+  //         if (category.name != activeCategory)
+  //           category.togglestatus = false;
+  //       })
+  //     })
+  //   }
+  // }
     
   applySubCategoryOptionFilter(subcategoryOption, widgetdata) {
 

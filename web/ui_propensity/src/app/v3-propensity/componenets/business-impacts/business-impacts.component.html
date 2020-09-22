@@ -5,9 +5,9 @@
       <mat-expansion-panel 
           class="expansion-header" 
           *ngFor="let widget of subSectionWidgetData; let i = index"     
-          hideToggle>
+          hideToggle (opened)="toggleWidgetPanel(widget)" (closed)="toggleWidgetPanel(widget)">
           <mat-expansion-panel-header *ngFor= "let widgetcategory of widget.category" >
-            <mat-panel-description  (click)="toggleWidgetPanel(widget)" >
+            <mat-panel-description>
               <div class="strategy-img">
                 <img *ngIf="!widgetcategory.togglestatus" src="{{ impactCategoryIcon[widgetcategory.name] }}" alt="{{widgetcategory.name}}">
                 <img *ngIf="widgetcategory.togglestatus" src="{{ impactCategoryWhiteIcon[widgetcategory.name] }}" alt="{{widgetcategory.name}}">

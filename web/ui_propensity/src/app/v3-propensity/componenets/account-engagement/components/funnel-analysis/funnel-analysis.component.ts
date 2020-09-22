@@ -262,8 +262,8 @@ export class FunnelAnalysisComponent implements OnInit {
     // const data = this.getData() // temporary function
     console.log("draw timegraph.................");
     var svg = d3.select(this.timegraph.nativeElement).append('svg')
-      .attr('width',850)
-      .attr('height', 350)
+      .attr('width','93%') //850
+      .attr('height', 350) //350
 
       const link = d3.linkHorizontal()
       .source(function(d) {

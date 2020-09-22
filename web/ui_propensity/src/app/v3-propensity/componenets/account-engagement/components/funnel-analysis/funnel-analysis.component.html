@@ -1,7 +1,8 @@
 <div class="ui stackable grid acc_engagement" *ngIf= "showView">
   <div class="sixteen wide column ui grid">
     <!-- showQualifiedLeads...{{showQualifiedLeads}} -->
-    <div [ngClass]="{'twelve wide column': showQualifiedLeads}" [ngClass]="{'sixteen wide column fullWidth': !showQualifiedLeads}" *ngIf="showRegionalSummary">
+    <!-- <div [ngClass]="{'twelve wide column': showQualifiedLeads, 'sixteen wide column fullWidth': showQualifiedLeads == false }" *ngIf="showRegionalSummary"> -->
+    <div class="{{relationalClass}} wide column" [ngClass]="{'fullWidth': showQualifiedLeads == false}" *ngIf="showRegionalSummary">
       <div class="cust-border product_table_sec">
       <div class="sixteen wide column filter_sec">
         <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
@@ -175,7 +176,8 @@
     <div class="ten wide column">
       <div class="chart-section__graph cust-border">
         <div class="sixteen wide column filter_sec timegraph_filter">
-          <p class="head">&nbsp;</p>
+          <p class="head" *ngIf="timegraphProductSelected ==''">&nbsp;</p>
+          <p class="head" *ngIf="timegraphProductSelected !=''">{{timegraphProductSelected}}</p>
           <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
           *ngFor="let filters2 of timegraphFilter; let i = index;" >
               <ng-select [items]="filters2.filter_value"                 
@@ -194,10 +196,13 @@
          suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
           alt=""></div>
         </div>
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="timegraphLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
         <div id="sf_timechart" style="text-align: center;" #timegraph></div>
         <div class="slider">
-          <a href="javascript:void(0)" class="prev"><mat-icon>navigate_before</mat-icon></a>
-          <a href="javascript:void(0)" class="next"><mat-icon>navigate_next</mat-icon></a>
+          <button class="slide_btn prev" (click)="onSlideTimegraph('prev', currentSlide)" [disabled]="!isPrev"><mat-icon>navigate_before</mat-icon></button>
+          <button class="slide_btn next" (click)="onSlideTimegraph('next', currentSlide)" [disabled]="!isNext"><mat-icon>navigate_next</mat-icon></button>
         </div>
       </div>
     </div>

@@ -30,14 +30,18 @@ export class FunnelAnalysisComponent implements OnInit {
   relationShipData: any = []
   filtersSelectedObj: any = [];
   penetrationFiltersSelectedObj: any = [];
+  timegraphFiltersSelectedObj: any = [];
   widgetFilters:any=[];
   penetrationWidgetFilters: any = [];
+  timegraphWidgetFilters: any = [];
   sectionName: string;
   subSectionName: string;
   widgetName: string;
   penetrationWidgetName: string;
+  timegraphWidgetName: string;
   tableLoader: boolean = false;
   penetrationLoader: boolean = false;
+  timegraphLoader: boolean = false;
   isResetFilter: boolean = false;
   isPenetrationResetFilter: boolean = false;
   isTimegraphResetFilter: boolean = false;
@@ -47,8 +51,17 @@ export class FunnelAnalysisComponent implements OnInit {
   timegraphFilter: any = [];
   showRegionalPenetration: boolean = false;
   showQualifiedLeads: boolean = false;
+  relationalClass: string = "sixteen";
   timegraphFresh: boolean = true;
   timegraphData: any = {}
+  totalTimeGraphSlide: number;
+  start: number = 0;
+  end: number = 3;
+  step: number = 3;
+  currentSlide: number = 1;
+  isPrev: boolean = false;
+  isNext: boolean = true;
+  timegraphProductSelected: string = "";
 
   penetrationSvg: any;
   qualifiedLeads: any = []
@@ -156,6 +169,7 @@ export class FunnelAnalysisComponent implements OnInit {
           this.qualifiedLeads = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
           if (!this.common.isEmpty(this.qualifiedLeads)){
             this.showQualifiedLeads = true;
+            this.relationalClass = 'twelve';
           }
         }
         if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1])){
@@ -176,7 +190,8 @@ export class FunnelAnalysisComponent implements OnInit {
         if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][3])){
           this.timegraphData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][3]['widget_data'];
           this.timegraphFilter = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][3]['widget_filter'];
-
+          this.timegraphWidgetName = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][3]['widget_name'];
+          this.totalTimeGraphSlide = Math.ceil(this.timegraphData.length / 3);
           console.log("timegraph data............... ",this.timegraphData);
           console.log("timegraph filter....................... ",this.timegraphFilter);
           
@@ -192,11 +207,12 @@ export class FunnelAnalysisComponent implements OnInit {
     }
     if (!this.common.isEmpty(this.timegraphData)){
       let data = [];
-      if (this.timegraphData.length > 3){
-        data = this.timegraphData.slice(0,3);
+      if (this.timegraphData.length > this.step){
+        data = this.timegraphData.slice(this.start,this.end);
       }else{
         data = this.timegraphData;
       }
+      console.log("inside timegrap after init");
       this.drawTimegraph(data);
     }
   }
@@ -211,14 +227,43 @@ export class FunnelAnalysisComponent implements OnInit {
       this.drawRegionalPenetration(data);
     }
   }
+  onSlideTimegraph(slide, slideNo){
+    
+    let data = [];
+    if (slide == 'next'){
+      if (this.currentSlide < this.totalTimeGraphSlide){
+        this.currentSlide +=1;
+        if (this.currentSlide == (this.totalTimeGraphSlide - 1)){
+          this.isNext = false;
+        }
+        this.start = this.start + this.step;
+        this.end = this.end + this.step;
+        this.isPrev = true;
+        data = this.timegraphData.slice(this.start,this.end);
+        d3.selectAll("#sf_timechart svg").remove();
+        this.drawTimegraph(data);
+      }
+    }
+    if (slide == 'prev'){
+      if (this.currentSlide > 1){
+        this.currentSlide -=1;
+        if (this.currentSlide == 1)
+          this.isPrev = false;
+        this.start = this.start - this.step;
+        this.end = this.end - this.step;
+        this.isNext = true;
+        data = this.timegraphData.slice(this.start,this.end);
+        d3.selectAll("#sf_timechart svg").remove();
+        this.drawTimegraph(data);
+      }
+    }
+  }
   drawTimegraph(data){
     // const data = this.getData() // temporary function
-
-    console.log("time data............ ",data);
-
+    console.log("draw timegraph.................");
     var svg = d3.select(this.timegraph.nativeElement).append('svg')
-      .attr('width',850)
-      .attr('height', 350)
+      .attr('width','93%') //850
+      .attr('height', 350) //350
 
       const link = d3.linkHorizontal()
       .source(function(d) {
@@ -246,12 +291,12 @@ export class FunnelAnalysisComponent implements OnInit {
         .append('circle')
         .attr('cx',(d,i)=>{
           console.log("d value ",d);
-          var top = 80;
-          var bottom = 80;
-          var topDistance = yPosition - 25;
-          var bottomDistance = yPosition + 25;
-          var endTopDistance = yPosition - (yPosition - Math.round(yPosition/4)) ;
-          var endBottomDistance = yPosition + (yPosition - Math.round(yPosition/4));
+          let top = 80;
+          let bottom = 80;
+          let topDistance = yPosition - 25;
+          let bottomDistance = yPosition + 25;
+          let endTopDistance = yPosition - (yPosition - Math.round(yPosition/4)) ;
+          let endBottomDistance = yPosition + (yPosition - Math.round(yPosition/4));
           
           var products = [];
           if (this.timegraphFresh){
@@ -357,6 +402,7 @@ export class FunnelAnalysisComponent implements OnInit {
     .attr("color","#000000")
     .attr("font-weight", "600")
     .attr("text-anchor", "right")
+    .style("cursor", "pointer")
     .attr('x',(d,i)=>{
       return d.target[1]+10;
     })
@@ -366,6 +412,12 @@ export class FunnelAnalysisComponent implements OnInit {
     .text(d => {
       return d.product_data;
     })
+    .on("click", d=>{
+      console.log("product click ",d.product_data);
+      this.timegraphProductSelected = d.product_data;
+      this.applyTimegraphFilter();
+    })
+    
     if (this.timegraphFresh){
       text1.append('tspan')
       .attr("font-size", "12px")
@@ -382,6 +434,9 @@ export class FunnelAnalysisComponent implements OnInit {
       })
     }
 
+  }
+  applyTimegraphFilter(){
+    console.log("timegraph product............. ",this.timegraphProductSelected);
   }
   drawRegionalPenetration(data){
     
@@ -546,6 +601,7 @@ svg
     this.requestWithFilter(this.widgetFilters, this.widgetName, 'section1');
   }
   onPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
+    
     let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
     this.penetrationFiltersSelectedObj= this.pushToArray(this.penetrationFiltersSelectedObj, tempfilterSelectedObj );
     
@@ -564,7 +620,22 @@ svg
   }
   onTimegraphFilterApply(selectOptionArg,selectedFilterName){
 
-    this.isTimegraphResetFilter = true;
+    let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
+    this.timegraphFiltersSelectedObj= this.pushToArray(this.timegraphFiltersSelectedObj, tempfilterSelectedObj );
+    
+    this.timegraphWidgetFilters = this.timegraphFiltersSelectedObj.filter(res=>{
+      if (res.filter_selected.length > 0){
+        return res;
+      }
+    });
+
+    if (!this.common.isEmpty(this.timegraphWidgetFilters)){
+      this.isTimegraphResetFilter = true;
+    }else{
+      this.isTimegraphResetFilter = false;
+    }
+    this.requestWithFilter(this.timegraphWidgetFilters,this.timegraphWidgetName, 'section3');
+
   }
   requestWithFilter(filters,widgetName, section){
     
@@ -582,6 +653,8 @@ svg
       this.tableLoader = true;
     }else if (section == 'section2'){
       this.penetrationLoader = true;
+    }else if (section == 'section3'){
+      this.timegraphLoader = true;
     }
     
     this.v3propensityService.requestForAsmiv3FromUItoDev(dataToSend);
@@ -599,16 +672,26 @@ svg
             this.penetrationLoader = false;
             this.penetrationFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
             this.penetrationData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-            // this.drawRegionalPenetration(this.penetrationData);
-            // this.penetrationChartLabels = [];
-            // this.penetrationChartData = [];
-            // for (let key in this.penetrationData){
-            //   this.penetrationChartLabels.push(key);
-            //   this.penetrationChartData.push(Math.round(this.penetrationData[key]));
+            d3.selectAll("#my_dataviz svg").remove();
+            d3.selectAll('.chart-legend svg').remove();
+            // if (this.common.isEmpty(this.penetrationData)){
+              this.sortPenetrationData();
             // }
-            d3.selectAll("svg").remove();
-            // this.drawRegionalPenetration(this.penetrationData);
-            this.sortPenetrationData();
+          }else if (currentWidget == this.timegraphWidgetName){
+            this.timegraphLoader = false;
+            this.timegraphData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+            this.timegraphFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+            d3.selectAll("#sf_timechart svg").remove();
+            if (!this.common.isEmpty(this.timegraphData)){
+              this.totalTimeGraphSlide = Math.ceil(this.timegraphData.length / 3);
+              let data = [];
+              if (this.timegraphData.length > this.step){
+                data = this.timegraphData.slice(this.start,this.end);
+              }else{
+                data = this.timegraphData;
+              }
+              this.drawTimegraph(data);
+            } 
           }
         }
       });
@@ -629,7 +712,9 @@ svg
   }
   resetvTimegraphFilter() {
     this.isTimegraphResetFilter = false;
-    // this.requestWithFilter(this.penetrationFilter,this.penetrationWidgetName,'section2');
+    this.timegraphFiltersSelectedObj = []
+    this.timegraphFilter = []
+    this.requestWithFilter(this.timegraphFilter,this.timegraphWidgetName,'section3');
   }
   pushToArray ( arr, obj ) {
     var existingIds = arr.map((obj) => obj.filter_name);  

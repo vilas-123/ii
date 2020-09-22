@@ -39,14 +39,12 @@ constructor(
   private v3propensityService : V3PropensityService ) { }
 
   selectedSubTab(subtab){
-    // this.selectedTab = subtab.tab.textLabel;    
-    console.log("inside funnel analysis");
     this.subSectionName = subtab.tab.textLabel;
     this.callType = "sub_section_fresh_job";       
   }
 
   onAnimationDone(){
-    console.log("subsection name...... ",this.subSectionName);
+    
     if (this.subSectionName){
       switch(this.subSectionName){
         case 'Marketing Campaign':
@@ -70,31 +68,6 @@ constructor(
           break;
       }
     }
-    
-      
-    // this.tabLoader = true;
-    // this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
-    // this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-    //   (msg: any)  => {
-    //     this.tabLoader = false;
-    //     if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-    //       this.subSectionList = msg.section_data.sub_sections_present;
-    //     }
-    //     if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
-    //       this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
-    //     }
-
-    //     if(this.subSectionName == 'Marketing Campaign'){
-    //       this.marketingCampaignData = msg;          
-    //       this.funnelAnalysisData = [];
-    //     }
-
-    //     if(this.subSectionName == 'Funnel Analysis'){
-    //       this.funnelAnalysisData = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
-    //       this.marketingCampaignData = [];
-    //     }
-        
-    //   });
   }
 
   getAccountEngagementData(cb){
@@ -107,8 +80,6 @@ constructor(
       "widget_name": "",
       "filters" : []        
     };
-
-    console.log("account engagement data to send.................. ",this.datatosend);
 
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
@@ -125,21 +96,7 @@ constructor(
       this.common.accountId = accountId;
       this.v3propensityService.updateAccId.next(accountId);
     }
-    // this.sectionName = "Account Engagement"; 
-    // this.datatosend = {
-    //     "account_id": this.common.accountId,
-    //     "section_name" : this.sectionName,
-    //     "sub_section_name" : this.subSectionName,
-    //     "asmi_v3_call_type" : "section_fresh_job",
-    //     "widget_name": "",
-    //     "filters" : []        
-    // };
-
-    // console.log("Account Id =========> ",this.common.accountId);
-    // console.log("OnInIt query requery data ========> ",this.datatosend);
-
     this.showLoader = true;
-    console.log("Inside ng on init");
     this.getAccountEngagementData(msg=>{
       this.showLoader = false;
       if (!this.common.isEmpty(msg)){
@@ -166,10 +123,8 @@ constructor(
   } 
   ngOnDestroy(){
     if (this.opSubscription){
-      console.log("successfully destroy");
-      // this.opSubscription.unsubscibe();
+      this.opSubscription.unsubscribe();
     }
-    
   }
 
 }

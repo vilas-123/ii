@@ -83,12 +83,12 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
         {
             label: 'Addressable Budget',
             data: addressable_budget,
-						backgroundColor: "#C4C4C4",
+						backgroundColor: "#737373", //#C4C4C4
         },
         {
           label: 'ICT Budget',
           data: ict_budget,
-          backgroundColor: "#5B5A5A",
+          backgroundColor: "#000000", //#5B5A5A
         }
       ]
     },
@@ -110,7 +110,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
           xAxes: [{ 
             stacked: true,
             ticks:{
-              fontColor: '#747272'
+              fontColor: '#737373' //#747272
             }, 
             gridLines: { 
               display: false,
@@ -120,7 +120,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
           yAxes: [{ 
             stacked: true,
             ticks:{
-              fontColor: '#747272',
+              fontColor: '#737373', //#747272
               padding: 10
             },
             gridLines: { 
@@ -139,7 +139,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
         legend: {
           display: true,
           labels:{
-            fontColor: '#747272'
+            fontColor: '#737373' //#747272
           }
         },
         plugins: {

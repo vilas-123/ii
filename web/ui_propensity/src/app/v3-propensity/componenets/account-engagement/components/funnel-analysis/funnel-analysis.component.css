@@ -3,7 +3,6 @@
 	padding-right: initial!important;
 } */
 .ui.grid>*{
-	padding-left: 0px!important;
 	padding-right: 0px!important;
 }
 .head {
@@ -23,7 +22,7 @@
 .acc_engagement{
 	width: 100%;
 	background-color: #fff;
-	padding: 0 30px!important;
+	/* padding: 0 30px!important; */
     box-sizing: border-box;
     margin: 0 auto!important;
 }
@@ -199,7 +198,7 @@
 }
 .chart-section__graph .slide_btn{
 	position: absolute;
-	top: -207px;
+	top: -234px;
 	border: none;
 	background: transparent;
 	cursor: pointer;

@@ -311,7 +311,7 @@ export class FunnelAnalysisComponent implements OnInit {
       .append('text')
 
     text1.append('tspan')
-    .attr("font-size", "12px")
+    .attr("font-size", "10px")
     .attr("color","#000000")
     .attr("font-weight", "600")
     .attr("text-anchor", "right")
@@ -327,7 +327,7 @@ export class FunnelAnalysisComponent implements OnInit {
     
     if (this.timegraphFresh){
       text1.append('tspan')
-      .attr("font-size", "12px")
+      .attr("font-size", "10px")
       .attr("color", "#cccccc")
       .attr("text-anchor", "right")
       .attr('x',(d,i)=>{

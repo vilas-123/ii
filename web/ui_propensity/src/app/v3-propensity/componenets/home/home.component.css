@@ -215,11 +215,12 @@
     float: right;
 }
 owl-carousel{
-    max-width: 660px;
+    max-width: 95%;/* max-width: 660px; */
     /* overflow: hidden; */
     display: flex;
     flex-direction: column;
     /* flex: 0 0 54%; */
+    margin: 0 auto;
 }
  ::ng-deep .products__details .owl-nav button.owl-prev, ::ng-deep .products__details .owl-nav button.owl-next{
     position: absolute;

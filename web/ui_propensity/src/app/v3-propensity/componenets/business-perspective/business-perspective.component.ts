@@ -154,4 +154,9 @@ export class BusinessPerspectiveComponent implements OnInit {
         return cb(msg);
     });
   }
+  ngOnDestroy(){
+    if (this.opSubscription){
+      this.opSubscription.unsubscribe();
+    }
+  }
 }

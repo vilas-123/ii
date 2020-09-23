@@ -89,19 +89,6 @@
       </div>
     </div>
     <div class="four wide column sidepanel" [ngClass]="{'marginRight': !showRegionalSummary}" *ngIf="showQualifiedLeads">
-      <!-- <div class="sixteen wide column">
-        <div class="product_fitment cust-border">
-          <div class="main-heading">
-            <p>Product Fitment</p>
-          </div>
-          <div class="content">
-            <ul>
-              <li>IP Transit</li>
-              <li>Internet Access Service</li>	
-            </ul>
-          </div>
-        </div>
-      </div> -->
       <div class="sixteen wide column">
         <div class="Qualified_leads cust-border">
           <div class="main-heading">
@@ -154,21 +141,10 @@
         <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="penetrationLoader">
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
-        <!-- <div style="width: 350px; height: 350px; margin: 0px auto;">
-          <canvas baseChart
-            [data]="penetrationChartData"
-            [labels]="penetrationChartLabels"
-            [chartType]="doughnutChartType"
-            [options]="doughnutChartOptions"
-            [legend]="doughnutChartLegend"
-            [colors] = "penetrationbackgroundColor"
-          ></canvas>
-        </div> -->
         <div style="position: relative;">
           <div id="my_dataviz" #penetrationChart></div>
           <div class="chart-legend" #penetrationLegend></div>
           <div id="penetration_tooltip">
-            
           </div>
         </div>
       </div>

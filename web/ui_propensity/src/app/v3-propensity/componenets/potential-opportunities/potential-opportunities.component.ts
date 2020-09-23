@@ -91,7 +91,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
       //Response of account engagement
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
-          console.log("potential data................. ",msg);
           this.showLoader = false;          
           this.potentialOpportunitiesData = msg;
           if(!this.common.isEmpty(msg.section_data.sub_section_name)){
@@ -104,7 +103,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
               this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
               this.chartData = this.productAffinityData.product_propensity_grid;
               this.matrixOf = this.productAffinityData.propensity_grid_matrix;
-              console.log("matrix of...... ",this.matrixOf);
               if (this.matrixOf['y'] == 1){
                 this.productGridCategories = [{'cat': 'Identified Opportunity', 'class':'opportunity_flag'}];
                 this.catPopup = ['Identified Opportunity'];
@@ -121,7 +119,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
                     // this.chartData[key]['color'] = this.colorCodes[random];
                   }
                   opportunuty_loop:  for (let index in opportunityData){
-                    console.log("category ",opportunityData[index]);
                     let rows = opportunityData[index]['data']['rows'];
                     for (let i in rows) {
                       if (opportunityData[index]['data']['rows'][i]['relevant_products'].indexOf(key) != -1){
@@ -136,7 +133,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
             if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
               this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
               this.totalSlide = this.opportunitiesAreaData.length;
-              console.log("opportunitiesAreaData....... ",this.opportunitiesAreaData);
               this.opportunitiesAreaData.map(categoryData=>{
                 let length = categoryData['data']['rows'].length;
                 categoryData['area_focus_length'] = [];
@@ -175,9 +171,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
     }
   }
   onNextSlide(event){
-    console.log("opportunitiesAreaData ",this.totalSlide);
-    console.log("current slide.... ",this.currentSlide);
-    console.log("opportunity areas...... ",this.opportunitiesAreaData[this.currentSlide]);
     if (this.currentSlide < (this.totalSlide - 1)){
       this.isPrevArrowDisabled = false;
       const feedbackGiven = this.opportunitiesAreaData[this.currentSlide].feedback_given;
@@ -235,6 +228,11 @@ export class PotentialOpportunitiesComponent implements OnInit {
     }else{
       opprotunity.area_focus_length[index] = 1;
       opprotunity.read_text[index] = "Read More";
+    }
+  }
+  ngOnDestroy(){
+    if (this.opSubscription){
+      this.opSubscription.unsubscribe();
     }
   }
 }

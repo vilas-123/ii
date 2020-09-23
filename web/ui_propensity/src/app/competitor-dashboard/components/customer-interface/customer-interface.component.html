@@ -122,6 +122,10 @@
   
           </div>
         </div>
+        <div style="width: 100%;overflow: hidden; background: #bfbfbf;padding: 5px 10px; border-radius: .28571429rem;margin-top: 5px;">
+          <div style="font-size: 0.899rem;color: #686868;">For further customer references queries contact</div>
+          <p style="margin: 0 0 0.55em;color: #000000;font-size: 1rem;"><a href="mailto:Sagar.Khandekar@contractor.tatacommunications.com" target="_blank" style="color: #000000;">Sagar.Khandekar@contractor.tatacommunications.com</a></p>
+        </div>
       </div>
       <!-- End Contact Table -->
     </div>
@@ -172,11 +176,16 @@
                       </div>
                     </ng-template>
                     <ng-template #otherheaderdata>
-                      <td *ngIf="heading != 'Description' && heading != 'Case Study Chase Links' &&  heading != 'Case Study Website Links'"><span>{{ item1[heading] }}</span></td>
-                      <td *ngIf="heading == 'Case Study Chase Links' ||  heading == 'Case Study Website Links'">
+                      <td *ngIf="heading != 'Description' && heading != 'Assets Chase Links' &&  heading != 'Assets Website Links'"><span>{{ item1[heading] }}</span></td>
+                      <td *ngIf="heading == 'Assets Chase Links' ||  heading == 'Assets Website Links'">
+                        <span *ngIf="item1[heading].length <= 0">{{ item1[heading] }}</span>
+                        <span *ngIf="item1[heading].length > 0" ><p *ngFor="let lnks of item1[heading]; let linkindex = index;" ><a  href="{{ lnks }}" target="_blank">Asset link : {{ linkindex+1 }}</a></p></span>
+                      </td>
+                      <!-- <td *ngIf="heading != 'Description' && heading != 'Case Study Chase Links' &&  heading != 'Assets Website Links'"><span>{{ item1[heading] }}</span></td>
+                      <td *ngIf="heading == 'Case Study Chase Links' ||  heading == 'Assets Website Links'">
                         <span *ngIf="item1[heading].length <= 0">{{ item1[heading] }}</span>
                         <span *ngIf="item1[heading].length > 0" ><p *ngFor="let lnks of item1[heading]; let linkindex = index;" ><a  href="{{ lnks }}" target="_blank">{{ heading }} : {{ linkindex+1 }}</a></p></span>
-                      </td>
+                      </td> -->
                     </ng-template>  
                   </ng-container>                  
                 </tr>

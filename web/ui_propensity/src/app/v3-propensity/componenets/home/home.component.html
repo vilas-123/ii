@@ -1,8 +1,8 @@
 <div class="ui doubling stackable grid container homePageWidgets" id="container">
-  <div class="nine wide computer sixteen wide tablet sixteen wide mobile column padd-top0 custom-home-h">
+  <div class="nine wide computer sixteen wide tablet sixteen wide mobile column padd-top0 custom-home-h" style="padding-left: 0px !important;">
     <div class="ui segment h-100" [ngClass]="{'loading': showLoader }">
       <div class="products__details">
-        <owl-carousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" *ngIf="!common.isEmpty(oppAreaData)">
+        <owl-carousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" *ngIf="!common.isEmpty(oppAreaData); else emptyOppDataData">
           <div class="item opportunities-main" *ngFor="let opportunity of oppAreaData; let i = index">
             <div class="products__details-main">
               <p class="products__details-product-head">{{opportunity.product}}</p>
@@ -29,6 +29,9 @@
         </owl-carousel>
       
         <a *ngIf="!common.isEmpty(oppAreaData)" [routerLink]="['/v3-propensity/potential-opportunities/', accountId]" class="products__learn-more">Learn More</a>
+        <ng-template #emptyOppDataData>
+          <app-v3-no-data-found-msg class="w-100 h-100" *ngIf="common.isEmpty(oppAreaData) && !showLoader" [smallNoDataFoundFlag]="true" style="margin-top: 10% !important; display: inline-block;"></app-v3-no-data-found-msg>
+        </ng-template>
       </div>
     </div>
   </div>
@@ -60,6 +63,11 @@
   </div>
   <div class="four wide computer sixteen wide tablet sixteen wide mobile column padd-top0 padd-left0 custom-home-h">
     <div class="products__research w-100">
+      <div class="products__research-insight">
+        <p class="head">Add New Insights</p>
+        <textarea col="3" rows="3" placeholder="{{ newInsightPlaceholderTxt }}"></textarea>
+        <div class="Rleft"><a href="#" class="btn newInsightbtn">SUBMIT</a></div>
+      </div>
       <div class="ui segment products__research-reports" style="padding: 10px !important;margin-bottom: 10px;height: calc(40% - 10px);overflow-y: auto;border-radius: 0;" [ngClass]="{'loading': showLoader }">
         <p class="head">Research Report</p>
         <div class="descResearchContent" style="text-align: center;" *ngIf="!common.isEmpty(researchReportTableData); else noDataFound1">
@@ -71,14 +79,9 @@
           <div *ngIf="!showLoader" style="text-align: center; margin-top: 10%; font-weight: 600; width: 100%;">Data not found</div>
         </ng-template>
       </div>
-      <div class="products__research-insight">
-        <p class="head">Add New Insights</p>
-        <textarea col="3" rows="3" placeholder="{{ newInsightPlaceholderTxt }}"></textarea>
-        <div class="Rleft"><a href="#" class="btn newInsightbtn">SUBMIT</a></div>
-      </div>
     </div>
   </div>
-  <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column padd-top0 researchReportWrapperDiv" [@slideInOut]="animationState">
+  <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column padd-top0 researchReportWrapperDiv" [@slideInOut]="animationState" style="padding-left: 0px !important;">
     <div id="researchReportWidgetsDiv" class="ui segment stackable grid researchReportWidgetsDiv relative" >
       <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: 5px;right: 15px;" (click)="toggleShowDiv('researchReportWrapperDiv')">&times;</div>
       <div class="w-100 pull-left" id="custom-padd">
@@ -150,7 +153,7 @@
      </div>
     </div>
   </div>
-  <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column padd-top0">
+  <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column padd-top0" style="padding-left: 0px !important;">
     <div class="ui segment">
       <div class="sitemap"> 
         <div class="head head card-header color-black head-common-padd" style="padding: 0px 10px !important;color: #262626;font-size: 1rem !important;">{{ sitemapContentInfo.sitemapheadtitle }}</div>

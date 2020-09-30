@@ -163,13 +163,17 @@ export class HomeComponent implements OnInit {
               }
             }
           }
+          if(homeResData.hasOwnProperty('account_name') && homeResData.hasOwnProperty('account_logo')){
+            var v3companyLogo = homeResData.account_logo+'#@@@#'+homeResData.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
           this.showLoader = false;            
         }
       },(error: any) => {
         console.log('API ERROR : ',error); 
         this.showLoader = false;         
       }
-    );
+    );    
   }
 
   onClickResult: ClickEvent;

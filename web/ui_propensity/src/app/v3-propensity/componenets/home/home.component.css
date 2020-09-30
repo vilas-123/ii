@@ -84,9 +84,12 @@
     margin-right: 30px;
     margin-top: -25px;
     text-decoration: none;
-    /* color: #009DFF; */
     color: #4853a2;
     font-size: 12px;
+    float: right;
+    z-index: 10;
+    position: absolute;
+    right: 0;
 }
 .products__details-product-head{
 	
@@ -180,7 +183,6 @@
 
 .products__research-reports{
 	padding: 10px;
-    margin-bottom: 10px;	
     height: calc(40% - 10px);
     overflow-y: auto;
 }
@@ -189,6 +191,7 @@
     padding: 10px 15px;
     height: 60%;
     overflow: auto;
+    margin-bottom: 10px;
 	/* display: flex;
 	flex-wrap: wrap;
 	flex-direction: column; */
@@ -273,11 +276,12 @@ owl-carousel{
 }
 
 .blue_ball {
-    background: url('/assets/images/v3/image 17.svg') no-repeat 16px;
+    background: url('/assets/images/company-icon.png') no-repeat center center;
     height: 100px;
     width: 100px;
     border-radius: 50%;
     border: 3px solid #ccc;
+    background-size: 75% !important;
 }
 .text-wrap{
 	position: absolute;
@@ -432,6 +436,10 @@ owl-carousel{
     	margin-top: 10px;
     	margin-bottom: 10px;
         font-size: 12px;
+        float: right;
+        z-index: 10;
+        position: absolute;
+        right: 0;
     }
     .sitemap{
         display: none;

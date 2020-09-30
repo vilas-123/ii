@@ -132,6 +132,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   helpInfo: any;
   sampleImg: string;
   settingIconImg: string;
+  newGifIconImg: string;
   hideVal: boolean;
   interval: any;
 
@@ -210,6 +211,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.pdfElementsUrlArr = [];
     this.sampleImg = 'assets/images/helpIcon.png';
     this.settingIconImg = 'assets/images/gearIcon.png';
+    this.newGifIconImg ='assets/images/new_icon.png';
     this.AccessReqData = [];
     this.tableData = [];
     this.modalType = '';

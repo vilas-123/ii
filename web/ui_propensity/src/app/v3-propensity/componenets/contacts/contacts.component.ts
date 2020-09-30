@@ -68,6 +68,10 @@ export class ContactsComponent implements OnInit, OnDestroy {
                 }
               }
             }
+            if(contactResData.hasOwnProperty('account_name') && contactResData.hasOwnProperty('account_logo')){
+              var v3companyLogo = contactResData.account_logo+'#@@@#'+contactResData.account_name;
+              this.v3propensityService.v3SendData(v3companyLogo);
+            }
             this.showLoader = false;            
           }
         },(error: any) => {

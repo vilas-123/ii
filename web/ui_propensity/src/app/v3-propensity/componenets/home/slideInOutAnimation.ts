@@ -3,7 +3,7 @@ import { trigger, state, style, transition, animate, group, query, stagger, keyf
 export const SlideInOutAnimation = [
     trigger('slideInOut', [
         state('in', style({
-            'max-height': '500px', 'opacity': '1', 'visibility': 'visible','padding': '0px 1rem 1rem 1rem'
+            'max-height': '500px', 'opacity': '1', 'visibility': 'visible','padding': '0px 1rem 1rem 0px'
         })),
         state('out', style({
             'max-height': '0px', 'opacity': '0', 'visibility': 'hidden','padding': '0px'
@@ -34,7 +34,7 @@ export const SlideInOutAnimation = [
                 'opacity': '1'
             })),
             animate('800ms ease-in-out', style({
-                'padding': '0px 1rem 1rem 1rem'
+                'padding': '0px 1rem 1rem 0px'
             }))
         ]
         )])

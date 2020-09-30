@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-v3-no-data-found-msg',
@@ -6,7 +6,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./v3-no-data-found-msg.component.css']
 })
 export class V3NoDataFoundMsgComponent implements OnInit {
-
+  @Input() smallNoDataFoundFlag:boolean = false;
+  
   constructor() { }
 
   ngOnInit() {

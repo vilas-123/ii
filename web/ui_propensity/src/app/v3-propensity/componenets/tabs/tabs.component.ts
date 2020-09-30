@@ -11,6 +11,8 @@ import { environment } from 'src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
 import { map, filter,} from 'rxjs/operators';
+import { Subscription } from 'rxjs/Subscription';
+import 'rxjs/add/operator/filter';  
 interface LinksType{
   name: string,
   path: string
@@ -37,6 +39,12 @@ export class TabsComponent implements OnInit {
   activeLink = this.links[0];
   accountId: any;
   updateAccIdSub: any;
+  v3CompanyLogoImgSrc:string = '';
+  v3CompanyLogoName:string = '';
+  v3CompanyLogoImgSrcFlag = false;
+  private _routerSub = Subscription.EMPTY;
+  dataPassedFromChild: any;
+  dpsubscription: Subscription;
   constructor(
     @Inject(DOCUMENT) private _document, 
     private router: Router, 
@@ -71,7 +79,7 @@ export class TabsComponent implements OnInit {
         this.accountId = pathArr[2];
       }
     }
-    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
+    this._routerSub = this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       console.log("Tabbbbbbb router Changes ::::::::"+event.url, event);
       let currentPath = event.url;
       let pathArr = currentPath.split("/"); 
@@ -81,6 +89,13 @@ export class TabsComponent implements OnInit {
           this.activeLink = this.links[0];
         }
       }
+    });
+    this.dpsubscription = this.v3PropensityService.v3GetData().subscribe(x => {                  
+      this.v3CompanyLogoImgSrcFlag = true;
+      this.dataPassedFromChild = x; 
+      var tmpD = this.dataPassedFromChild.split('#@@@#');
+      this.v3CompanyLogoImgSrc = tmpD[0];
+      this.v3CompanyLogoName =  tmpD[1];
     });
   }
   // ngDoCheck() {
@@ -145,7 +160,9 @@ export class TabsComponent implements OnInit {
     // remove the class form body tag
     this._document.body.classList.remove('bodybg-color');
     this.updateAccIdSub.unsubscribe();
-    
+    this._routerSub.unsubscribe();
+    this.dpsubscription.unsubscribe();
+    this.v3CompanyLogoImgSrcFlag = false;
   }
 
   // PPT Report Code STRAT

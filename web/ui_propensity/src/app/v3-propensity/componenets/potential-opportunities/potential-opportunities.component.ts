@@ -145,6 +145,10 @@ export class PotentialOpportunitiesComponent implements OnInit {
               
             }
           }
+          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
         }else{
           this.dataNotFound = true;
           this.showLoader = false;

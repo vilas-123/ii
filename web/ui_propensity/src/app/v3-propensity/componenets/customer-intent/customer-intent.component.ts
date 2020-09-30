@@ -108,6 +108,10 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
               this.marketingCampaignData = msg;
             } 
           }
+          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
         }else{
           this.dataNotfound = true;
         }          

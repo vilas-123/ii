@@ -89,6 +89,6 @@
   </div>
 </div>
 <ng-template #noDataFound>
-  <app-v3-no-data-found-msg class="w-100 h-100" *ngIf="common.isEmpty(contactListData) && !showLoader"></app-v3-no-data-found-msg>
+  <app-v3-no-data-found-msg class="w-100 h-100" *ngIf="common.isEmpty(contactListData) && !showLoader" [smallNoDataFoundFlag]="false"></app-v3-no-data-found-msg>
 </ng-template>
 

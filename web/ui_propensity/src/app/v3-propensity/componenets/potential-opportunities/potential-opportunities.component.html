@@ -67,7 +67,7 @@
 </div>
 </div>
 <ng-template #noDataFound>
-  <p *ngIf="!showLoader">Data not found.</p>
+  <app-v3-no-data-found-msg class="w-100 h-100" *ngIf="!showLoader" [smallNoDataFoundFlag]="false"></app-v3-no-data-found-msg>
 </ng-template>
 
 

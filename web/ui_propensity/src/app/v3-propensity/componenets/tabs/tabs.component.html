@@ -8,6 +8,9 @@
 <!-- <div class="comanyinfo-section w-100 marketing-view-div"> -->
   <div class="main_menu">
     <nav mat-tab-nav-bar>
+      <div class="v3CompanyLogoImg" *ngIf="v3CompanyLogoImgSrcFlag" style="float:left; width: 60px; min-height: 48px; height: auto; max-height: 48px;  position: relative; margin-top: 6px;border: 1px solid #cccccc85;border-radius: 4px 4px 0px 0px; background: white;">
+        <img alt="Company Logo" [src]="v3CompanyLogoImgSrc" style="position: absolute;top: 50%; left: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); padding: 4px; width: 100%; display: inline-block;height: auto;max-height: 48px;" suiPopup popupText="{{v3CompanyLogoName}}" popupPlacement="top left"/>
+      </div>
       <a mat-tab-link *ngFor="let link of links"
       (click)="activeLink = link"
       [active]="activeLink == link"

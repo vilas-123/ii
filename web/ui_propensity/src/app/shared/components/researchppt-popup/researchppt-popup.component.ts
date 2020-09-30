@@ -41,7 +41,8 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
     this.ppt_name = this.data.doc_name;  
     this.srcPath = this.data.pdf_link;
     this.downloadLink = this.data.document_link;
-    this.showDownloadBtnFlag =this.data.show_download_btn_flag;
+    this.showDownloadBtnFlag = this.data.show_download_btn_flag;
+    this.sendStatusToDev('view');
   }
 
   onSidebarVisible(event){
@@ -123,6 +124,7 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
             link.download = this.ppt_name;
             link.href = this.downloadLink;
             link.target = '_blank';
+            this.sendStatusToDev('download');
             link.click();
             this.closeDialog(false);
           }else{
@@ -131,6 +133,7 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
             link.download = this.ppt_name;
             link.href = this.downloadLink;
             link.target = '_blank';
+            this.sendStatusToDev('download');
             link.click();
             this.closeDialog(false);
           }
@@ -140,6 +143,7 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
         link.download = this.ppt_name;
         link.href = this.downloadLink;
         link.target = '_blank';
+        this.sendStatusToDev('download');
         link.click();
         this.closeDialog(false);
       }
@@ -163,6 +167,18 @@ export class ResearchpptPopupComponent implements OnInit,OnDestroy {
 
   onPDFDownloaded(event){
     console.log('downloaded successfully....!!!');
+  }
+  sendStatusToDev(status){
+    console.log('ppt track status :::',status);
+    let userData: any = this.common.getLocalData(0);
+    const formData = new FormData();
+    formData.append('doc_id', this.data.doc_id);
+    formData.append('status', status);
+    formData.append('email_id', userData.email);
+    
+    this.http.post<any>(environment.api_url+'/asmi/track_user_report_activity', formData).subscribe((data:any) => {
+      console.log('ppt track sssssssssssss',data);
+    });
   }
 
 }

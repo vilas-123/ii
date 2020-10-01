@@ -19,7 +19,7 @@
             <app-weekly-chart [chartData]="intentChart" *ngIf="!tabLoader"></app-weekly-chart>        
         </div>
       </div>
-      <div *ngIf="subsection == 'Marketing Campaign'">
+      <div *ngIf="subsection == 'Marketing Engagement'">
         <div class="ui segment">
           <div class="ui segment loading" *ngIf="tabLoader">
             <div class="ui active">
@@ -33,7 +33,7 @@
   </mat-tab-group>
 </div>
 <ng-template #noDataFound>
-  <app-v3-no-data-found-msg class="w-100 h-100" [smallNoDataFoundFlag]="false"></app-v3-no-data-found-msg>
+  <p style="text-align: center; margin-top: 10%; font-weight: 600;">Data not found</p>
 </ng-template>
 
 

@@ -51,8 +51,8 @@ export class V3MarketingCampaignComponent implements OnInit {
   resetvAllV3Filter() {
     this.filtersSelectedObj = [];
     this.widgetFilters = [];    
-    this.subSectionName = "Marketing Campaign";
-    this.widgetName = "Marketing Campaign";
+    this.subSectionName = "Marketing Engagement";
+    this.widgetName = "Marketing Engagement";
     this.datatosend = {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
@@ -70,7 +70,7 @@ export class V3MarketingCampaignComponent implements OnInit {
     //Response of customer intent
     this.opSubscription2 = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        if (msg['section_data']['sub_section_name'] == 'Marketing Campaign'){
+        if (msg['section_data']['sub_section_name'] == 'Marketing Engagement'){
           this.marketingData = msg;
           this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];        
           this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
@@ -93,8 +93,8 @@ export class V3MarketingCampaignComponent implements OnInit {
       }
     });
     
-    this.subSectionName = "Marketing Campaign";
-    this.widgetName = "Marketing Campaign";
+    this.subSectionName = "Marketing Engagement";
+    this.widgetName = "Marketing Engagement";
     this.datatosend = {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
@@ -112,7 +112,7 @@ export class V3MarketingCampaignComponent implements OnInit {
     //Response of customer intent
     this.opSubscription2 = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        if (msg['section_data']['sub_section_name'] == 'Marketing Campaign'){
+        if (msg['section_data']['sub_section_name'] == 'Marketing Engagement'){
           this.marketingData = msg;
           this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
           

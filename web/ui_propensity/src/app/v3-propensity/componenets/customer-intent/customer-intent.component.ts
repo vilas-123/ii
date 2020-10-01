@@ -62,7 +62,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
         this.customerIntentView = msg;
         this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
       }
-      if(this.subSectionName == 'Marketing Campaign'){
+      if(this.subSectionName == 'Marketing Engagement'){
         this.marketingCampaignData = msg;
       }
     });
@@ -104,13 +104,9 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
               this.customerIntentView = msg;
               this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
             }
-            if(this.subSectionName == 'Marketing Campaign'){
+            if(this.subSectionName == 'Marketing Engagement'){
               this.marketingCampaignData = msg;
             } 
-          }
-          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
-            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
-            this.v3propensityService.v3SendData(v3companyLogo);
           }
         }else{
           this.dataNotfound = true;

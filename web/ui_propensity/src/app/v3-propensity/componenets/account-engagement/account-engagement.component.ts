@@ -47,7 +47,7 @@ constructor(
     
     if (this.subSectionName){
       switch(this.subSectionName){
-        case 'Marketing Campaign':
+        case 'Marketing Engagement':
           if (this.common.isEmpty(this.marketingCampaignData)){
             this.tabLoader = true;
             this.getAccountEngagementData(msg=>{
@@ -109,7 +109,7 @@ constructor(
         }
 
         switch(this.subSectionName){
-          case 'Marketing Campaign':
+          case 'Marketing Engagement':
             this.marketingCampaignData = msg;
             break;
           case 'Funnel Analysis':

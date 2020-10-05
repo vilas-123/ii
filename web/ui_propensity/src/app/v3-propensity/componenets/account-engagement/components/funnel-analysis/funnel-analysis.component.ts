@@ -105,8 +105,8 @@ export class FunnelAnalysisComponent implements OnInit {
           this.timegraphWidgetName = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][3]['widget_name'];
           
           if (window.innerWidth > 1600){
-            this.end = 4;
-            this.step = 4;
+            this.end = 3;
+            this.step = 3;
           }
           this.totalTimeGraphSlide = Math.ceil(this.timegraphData.length / this.step);
         }  
@@ -185,12 +185,13 @@ export class FunnelAnalysisComponent implements OnInit {
     let distance;
     let linkData = [];
     let circleData = [];
+    const colorArr = ['#ff9999', '#ff0000', '#6666ff', '#33cc33', '#cccc00', '#ff8000', '#66ffff', '#cc66ff', '#6600cc', '#ff6666', '#ff6699', '#c6538c']
     const totalData = data.length - 1;
     
     if (window.innerWidth > 1600)
-      distance = 220;
+      distance = 300;
     else  
-      distance = 180;
+      distance = 210;
 
     var svg = d3.select(this.timegraph.nativeElement).append('svg')
       .attr('width','93%')
@@ -203,7 +204,9 @@ export class FunnelAnalysisComponent implements OnInit {
       .target(function(d) {
           return [d.target[1], d.target[0]];
       });
-      const g = svg.append('g');
+      const g = svg.append('g'); //group for product text and region
+      const g1 = svg.append('g'); // group for verticle top lines
+      const g2 = svg.append('g'); // group for verticle bottom lines
       
       for (var key in data){
         
@@ -216,39 +219,39 @@ export class FunnelAnalysisComponent implements OnInit {
         .append('circle')
         .attr('cx',(d,i)=>{
           // create data for path generator
-          let top = 80;
-          let bottom = 80;
-          let topDistance = yPosition - 25;
-          let bottomDistance = yPosition + 25;
-          let endTopDistance = yPosition - (yPosition - Math.round(yPosition/4)) ;
-          let endBottomDistance = yPosition + (yPosition - Math.round(yPosition/4));
+          let top = 160;
+          let bottom = 160;
+          // let topDistance = yPosition - 25;
+          // let bottomDistance = yPosition + 25;
+          // let endTopDistance = yPosition - (yPosition - Math.round(yPosition/4)) ;
+          // let endBottomDistance = yPosition + (yPosition - Math.round(yPosition/4));
           
           var products = [];
+          var counter = 0;
           if (this.timegraphFresh){
               products = d.earlybird_product;
-              products = products.slice(0,3);
+              if (products.length > 0 && products.length <= 4){
+                d.topLine = true;
+                d.bottomLine = false;
+              }else if (products.length > 4){
+                d.topLine = true;
+                d.bottomLine = true;
+              }
+              products = products.slice(0,8);
           }
           for(let product of products){
-              var stringLength;
-              if (i% 2 == 0){
+              if (counter < 4){
                   if (this.timegraphFresh){
-                      linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, source: [topDistance,(i * distance) + 80], target: [endTopDistance,(i * distance) + top]});
-                      stringLength = product.length;
+                    linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, color: d['product_data'][product].product_color, source: [yPosition - top,(i * distance) + 80], target: [yPosition - top,(i * distance) + 100]});
                   }
-                  if (stringLength < 6)
-                      stringLength = 8;            
-                  top = top + stringLength * 2;
-                  endTopDistance += 35;  
+                  top = top - 40;
               }else{
                   if (this.timegraphFresh){
-                      linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, source: [bottomDistance,(i * distance) + 80], target: [endBottomDistance,(i * distance) + bottom]}); 
-                      stringLength = product.length;;
+                    linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, color: d['product_data'][product].product_color, source: [yPosition + bottom,(i * distance) + 80], target: [yPosition + bottom,(i * distance) + 100]}); 
                   }
-                  if (stringLength < 6)
-                      stringLength = 8;
-                  bottom = bottom + stringLength * 2;
-                  endBottomDistance -= 35;
-              }
+                  bottom = bottom - 40;
+                }
+              counter++;
           }
           return (i * distance) + 80;
         })
@@ -258,10 +261,10 @@ export class FunnelAnalysisComponent implements OnInit {
         .classed("custom_circle", true); 
   
         // line connector for year circle
-        var lines = svg.selectAll('line')
-        .data(circleData);
-  
-        var line = lines.enter()
+        // var lines = svg.selectAll('line')
+        g.selectAll('line')
+        .data(circleData)
+        .enter()
         .append('line')
         .attr('x1',(d,i)=>{
           if (i < totalData)
@@ -275,6 +278,54 @@ export class FunnelAnalysisComponent implements OnInit {
         .attr('y2',yPosition)
         .attr('stroke', 'grey')
         
+        // verticle top lines
+        g1.selectAll('line')
+        .data(circleData)
+        .enter()
+        .append('line')
+        .attr('x1',(d,i)=>{
+          if (d.topLine)
+              return (i * distance) + 80
+        })
+        .attr('y1',(d,i)=>{
+          if (d.topLine)  
+              return yPosition - 25
+        })
+        .attr('x2',(d,i)=>{
+          if (d.topLine)
+              return (i * distance) + 80
+        })
+        .attr('y2',d=>{
+          if (d.topLine)  
+              return yPosition - 160
+        })
+        .attr('stroke-width','2px')
+        .attr('stroke', '#ffcc00')
+
+        // Verticle bottom lines
+        g2.selectAll('line')
+        .data(circleData)
+        .enter()
+        .append('line')
+        .attr('x1',(d,i)=>{
+          if (d.bottomLine)
+              return (i * distance) + 80
+        })
+        .attr('y1',(d,i)=>{
+          if (d.bottomLine)  
+              return yPosition + 25
+        })
+        .attr('x2',(d,i)=>{
+          if (d.bottomLine)
+              return (i * distance) + 80
+        })
+        .attr('y2',d=>{
+          if (d.bottomLine)  
+              return yPosition + 160
+        })
+        .attr('stroke-width','2px')
+        .attr('stroke', '#ffcc00')
+
         // Show year inside circle
         var texts = svg.selectAll('text')
         .data(circleData);
@@ -329,6 +380,7 @@ export class FunnelAnalysisComponent implements OnInit {
     .attr("color","#000000")
     .attr("font-weight", "600")
     .attr("text-anchor", "right")
+    .attr("fill", d=> colorArr[d.color])
     .attr('x',(d,i)=>{
       return d.target[1]+10;
     })
@@ -344,6 +396,7 @@ export class FunnelAnalysisComponent implements OnInit {
       .attr("font-size", "10px")
       .attr("color", "#cccccc")
       .attr("text-anchor", "right")
+      .attr("fill", d=> colorArr[d.color])
       .attr('x',(d,i)=>{
         return d.target[1]+10;
       })

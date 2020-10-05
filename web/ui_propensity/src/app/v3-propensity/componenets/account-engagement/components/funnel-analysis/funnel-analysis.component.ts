@@ -56,8 +56,8 @@ export class FunnelAnalysisComponent implements OnInit {
   timegraphData: any = {}
   totalTimeGraphSlide: number;
   start: number = 0;
-  end: number = 2;
-  step: number = 2;
+  end: number = 3;
+  step: number = 3;
   currentSlide: number = 1;
   isPrev: boolean = false;
   isNext: boolean = true;
@@ -190,7 +190,7 @@ export class FunnelAnalysisComponent implements OnInit {
     if (window.innerWidth > 1600)
       distance = 300;
     else  
-      distance = 260;
+      distance = 210;
 
     var svg = d3.select(this.timegraph.nativeElement).append('svg')
       .attr('width','93%')

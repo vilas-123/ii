@@ -133,7 +133,9 @@ export class PotentialOpportunitiesComponent implements OnInit {
             if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
               this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
               this.totalSlide = this.opportunitiesAreaData.length;
+              console.log('categoryData',this.opportunitiesAreaData);
               this.opportunitiesAreaData.map(categoryData=>{
+                categoryData['txtcolor'] = this.getRandomRolor();
                 let length = categoryData['data']['rows'].length;
                 categoryData['area_focus_length'] = [];
                 categoryData['read_text'] = [];
@@ -239,4 +241,14 @@ export class PotentialOpportunitiesComponent implements OnInit {
       this.opSubscription.unsubscribe();
     }
   }
+  getRandomRolor() {
+    var letters = '012345'.split('');
+    var color = '#';        
+    color += letters[Math.round(Math.random() * 5)];
+    letters = '0123456789ABCDEF'.split('');
+    for (var i = 0; i < 5; i++) {
+        color += letters[Math.round(Math.random() * 15)];
+    }
+    return color;
+  } 
 }

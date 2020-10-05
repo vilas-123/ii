@@ -30,7 +30,7 @@
 .homePageWidgets .custom-home-h{
     height:310px;
     max-height: 310px;
-    overflow: auto;
+    overflow: hidden;
 }
 .homePageWidgets .padd-top0{
     padding-top:0px !important;
@@ -58,7 +58,8 @@
     justify-content: space-between; */
     width: 100%;
     display: block;
-    height: 296px;
+    /* height: 296px; */
+    height: calc(310px - 1rem);
 }
 .products__research{
     /* flex: 1;
@@ -74,9 +75,10 @@
 	/* width: 100%; */
 	margin: 20px 0 10px 33px;
 }
-.products__details-main p{
-	margin: 0 20px;
-	font-size: 14px;
+.products__details-main p.products__details-product-head{
+	margin: 0 12px;
+    font-size: 14px;
+    font-weight: 600;
 }
 .products__learn-more{
 	display: flex;
@@ -90,6 +92,7 @@
     z-index: 10;
     position: absolute;
     right: 0;
+    bottom: 5px;
 }
 .products__details-product-head{
 	
@@ -103,7 +106,7 @@
 .products__details-company__area{
 	width: 85%;
     margin: 0 auto;
-    border: 1px solid #A7ADAF;
+    border: 2px solid #A7ADAF;
     display: flex;
     padding: 20px;	
     height: 200px;
@@ -127,7 +130,8 @@
 .head{
 	font-size: 12px;
 	color: #667181;
-	line-height: 18px;
+    line-height: 18px;
+    font-weight: 600;
 }
 .products__fitmap-section{
     margin-bottom: 10px;
@@ -141,12 +145,12 @@
 .products__fitmap .products__fitmap-section{
     padding: 10px;
     height: calc(50% - 10px);
-    overflow-y: auto;
+    overflow-y: hidden;
 }
 .products__fitmap .products__fitmap-summary{
     padding: 10px;
     height: 50%;
-    overflow-y: auto;
+    overflow-y: hidden;
 }
 
 .desc{
@@ -245,7 +249,10 @@ owl-carousel{
 	width: 100%;
 	background-color: #fff;
 	box-sizing: border-box;
-	padding: 1rem;
+    padding: 1rem;
+    height: 450px;
+    max-height: 95vh;
+    min-height: auto;
 }
 .sitemap .head{
     color: #262626;
@@ -253,7 +260,7 @@ owl-carousel{
     font-size: 1rem;
 }
 .sitemap__graph{
-	width: 80%;
+	width: 100%;
 	margin: 0 auto;
 	display: flex;
     justify-content: center;
@@ -262,7 +269,7 @@ owl-carousel{
 
 .ball_wrap {
     position: relative;
-    margin: 150px;
+    margin: 120px 100px;
     width: 100px;
 }
 
@@ -279,7 +286,7 @@ owl-carousel{
     background: url('/assets/images/company-icon.png') no-repeat center center;
     height: 100px;
     width: 100px;
-    border-radius: 50%;
+    border-radius: 5px;
     border: 3px solid #ccc;
     background-size: 75% !important;
 }
@@ -317,19 +324,31 @@ owl-carousel{
 }
 
 
+.ball_wrap div:nth-of-type(2):before {
+    content: "";
+    position: absolute;
+    top: 40%;
+    left: 47px;
+    width: 30%;
+    height: 13px;
+    background: url('/assets/images/v3/dot.svg') no-repeat;
+    z-index: 1;
+    background-size: 80%;
+}
 .ball_wrap div:nth-of-type(2):after {
     content: "";
-    display: block;
-    border-bottom: 1px solid #000;
     position: absolute;
-    width: 50px;
-    right: -50px;
     top: 50%;
+    left: 50px;
+    width: 100%;
+    height: 2px;
+    background: url('/assets/images/v3/Line.svg');
+    z-index: 1;
 }
 
 .ball_wrap div:nth-of-type(3) {
     top: 20px;
-    right: -108px;
+    right: -96px;
     background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
     background-color: #BEBEBE;
 }
@@ -342,86 +361,142 @@ owl-carousel{
     top: 0px;
 }
 
+.ball_wrap div:nth-of-type(3):before {
+    content: "";
+    position: absolute;
+    top: 40%;
+    right: 44px;
+    width: 30%;
+    height: 13px;
+    background: url('/assets/images/v3/dot.svg') no-repeat;
+    z-index: 1;
+    background-size: 80%;
+}
 .ball_wrap div:nth-of-type(3):after {
     content: "";
-    display: block;
-    border-bottom: 1px solid #000;
     position: absolute;
-    width: 60px;
-    left: -62px;
     top: 50%;
+    right: 50px;
+    width: 100%;
+    height: 2px;
+    background: url('/assets/images/v3/Line.svg');
+    z-index: 1;
 }
 
 .ball_wrap div:nth-of-type(4) {
-    right: 100px;
+    right: 120px;
     bottom: -71px;
     background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
     background-color: #BEBEBE;
 }
 
+.ball_wrap div:nth-of-type(4):before {
+    content: "";
+    position: absolute;
+    top: -12%;
+    left: 38px;
+    width: 30%;
+    height: 13px;
+    background: url('/assets/images/v3/dot.svg') no-repeat;
+    z-index: 1;
+    background-size: 80%;
+}
 .ball_wrap div:nth-of-type(4):after {
     content: "";
-    display: block;
-    border-left: 1px solid #000;
     position: absolute;
-    height: 50px;
-    left: 49px;
-    top: -42px;
-    -webkit-transform: rotate(35deg);
-    transform: rotate(35deg);
+    top: -32%;
+    right: -30px;
+    width: 80%;
+    height: 2px;
+    background: url('/assets/images/v3/Line.svg');
+    z-index: 1;
+    transform: rotate(135deg);
 }
 .ball_wrap div:nth-of-type(5) {
-	bottom: -70px;
-    right: -68px;
+	bottom: -71px;
+    right: -70px;
     background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
     background-color: #BEBEBE;
 }
 
+.ball_wrap div:nth-of-type(5):before {
+    content: "";
+    position: absolute;
+    top: -14%;
+    right: 35px;
+    width: 30%;
+    height: 13px;
+    background: url('/assets/images/v3/dot.svg') no-repeat;
+    z-index: 1;
+    background-size: 80%;
+}
 .ball_wrap div:nth-of-type(5):after {
     content: "";
-    display: block;
-    border-left: 1px solid #000;
     position: absolute;
-    height: 60px;
-    left: -16px;
-    top: -47px;
-    -webkit-transform: rotate(136deg);
-    transform: rotate(136deg);
+    top: -34%;
+    left: -29px;
+    width: 80%;
+    height: 2px;
+    background: url('/assets/images/v3/Line.svg');
+    z-index: 1;
+    transform: rotate(45deg);
 }
 .ball_wrap div:nth-of-type(6) {
-	top: -78px;
-    left: -58px;
+	top: -75px;
+    left: -72px;
     background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
     background-color: #BEBEBE;
+}
+.ball_wrap div:nth-of-type(6):before {
+    content: "";
+    position: absolute;
+    top: 89%;
+    left: 38px;
+    width: 30%;
+    height: 13px;
+    background: url('/assets/images/v3/dot.svg') no-repeat;
+    z-index: 1;
+    background-size: 80%;
 }
 .ball_wrap div:nth-of-type(6):after {
     content: "";
-    display: block;
-    border-bottom: 1px solid #000;
     position: absolute;
-    width: 59px;
-    right: -41px;
-    top: 145%;
-    -webkit-transform: rotate(53deg);
-    transform: rotate(50deg);
+    top: 135%;
+    right: -32px;
+    width: 80%;
+    height: 2px;
+    background: url('/assets/images/v3/Line.svg');
+    z-index: 1;
+    transform: rotate(45deg);
 }
 .ball_wrap div:nth-of-type(7) {
-	top: -84px;
-    left: 100px;
+	top: -75px;
+    left: 117px;
     background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
     background-color: #BEBEBE;
 }
 
+.ball_wrap div:nth-of-type(7):before {
+    content: "";
+    position: absolute;
+    top: 93%;
+    right: 32px;
+    width: 30%;
+    height: 13px;
+    background: url('/assets/images/v3/dot.svg') no-repeat;
+    z-index: 1;
+    background-size: 80%;
+}
 .ball_wrap div:nth-of-type(7):after {
     content: "";
-    display: block;
-    border-bottom: 1px solid #000;
     position: absolute;
-    width: 60px;
-    right: 20px;
-    bottom: -25px;/* top: 152%; */
-    -webkit-transform: rotate(116deg);
-    transform: rotate(121deg);
+    top: 135%;
+    left: -27px;
+    width: 80%;
+    height: 2px;
+    background: url('/assets/images/v3/Line.svg');
+    z-index: 1;
+    transform: rotate(135deg);
 }
 /* End sitemap css */
     
@@ -440,6 +515,7 @@ owl-carousel{
         z-index: 10;
         position: absolute;
         right: 0;
+        bottom: 5px;
     }
     .sitemap{
         display: none;

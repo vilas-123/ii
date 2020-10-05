@@ -27,7 +27,7 @@ export class HomeComponent implements OnInit {
   }; //  {items: 1, dots: true, nav: true};
   myCarouselData =["ss1","ss2","ss3","sdf4","sdfdf5","ffff6"];
   loadProductFitment: boolean;
-  
+  siteCompanyLogoImg:string =  '';
   newInsightPlaceholderTxt = "Do you know something about the account that you would like to share with us?";
   
   sitemapContentInfo = { "sitemapheadtitle": "Sitemap - Where to Find What",
@@ -131,6 +131,7 @@ export class HomeComponent implements OnInit {
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.oppAreaData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                         this.oppAreaData.map( categoryData=>{
+                          categoryData['txtcolor'] = this.getRandomRolor();
                           if(categoryData.focus_areas.length > 1){
                             categoryData['area_focus_length'] = 1;
                             categoryData['read_text'] = "Read More";
@@ -166,6 +167,7 @@ export class HomeComponent implements OnInit {
           if(homeResData.hasOwnProperty('account_name') && homeResData.hasOwnProperty('account_logo')){
             var v3companyLogo = homeResData.account_logo+'#@@@#'+homeResData.account_name;
             this.v3propensityService.v3SendData(v3companyLogo);
+            this.siteCompanyLogoImg = homeResData.account_logo;
           }
           this.showLoader = false;            
         }
@@ -266,5 +268,15 @@ export class HomeComponent implements OnInit {
   isInArray(value, array) {
     return array.indexOf(value) > -1;
   }
+  getRandomRolor() {
+    var letters = '012345'.split('');
+    var color = '#';        
+    color += letters[Math.round(Math.random() * 5)];
+    letters = '0123456789ABCDEF'.split('');
+    for (var i = 0; i < 5; i++) {
+        color += letters[Math.round(Math.random() * 15)];
+    }
+    return color;
+  } 
 
 }

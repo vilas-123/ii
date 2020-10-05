@@ -29,22 +29,26 @@
         <div class="opportunities-main items" *ngFor="let opportunity of opportunitiesAreaData">
           <div class="opportunities-head">
             <img src="assets/images/v3/growth.svg" alt="BorderLess Growth"/>
-            <p>{{opportunity.category}}</p>
+            <p [ngStyle]="{'color': (opportunity.txtcolor) ? opportunity.txtcolor : '#000000'}">{{opportunity.category}}</p>
           </div>
           
-          <div class="opportunities-table cust-border">
+          <div class="opportunities-table cust-border" [ngStyle]="{'border-color': (opportunity.txtcolor) ? opportunity.txtcolor : '#A7ADAF'}">
             <div class="opportunities-table-head">
-              <p class="col-head" *ngFor="let headNames of opportunity['data']['columns'] | keyvalue"><span claSS="opportunity_flag" *ngIf="headNames['value'] == 'SOLUTION AREAS' && opportunity.flag_available"><mat-icon aria-hidden="false">flags</mat-icon></span>{{headNames['value']}}</p>
+              <p class="col-head" *ngFor="let headNames of opportunity['data']['columns'] | keyvalue">
+                <span class="opportunity_flag" *ngIf="headNames['value'] == 'SOLUTION AREAS' && opportunity.flag_available"><mat-icon  aria-hidden="false">flags</mat-icon>
+                </span>
+                {{headNames['value']}}
+              </p>
             </div>
             <div class="opportunities-table-row" *ngFor="let rows of opportunity['data']['rows']; let i = index">
               <div class="col-desc" *ngFor="let column of rows | keyvalue">
                 <p *ngIf="column['key'] != 'focus_areas'">{{column['value'] }}</p>
-                <ul class="focus_area" *ngIf="column['key'] == 'focus_areas'">
+                <!-- <ul class="focus_area" *ngIf="column['key'] == 'focus_areas'">
                   <li *ngFor="let focus_area of column['value'] | slice: 0:opportunity.area_focus_length[i]; let last = last">
                     <p>{{focus_area}}</p>
                     <p *ngIf="last && column['value'].length > 1" (click)="onReadMore(opportunity,column['value'].length,i)"><a href="javascript: void(0);">{{opportunity.read_text[i]}}</a></p>
                   </li>
-                </ul>
+                </ul> -->
               </div>
             </div>
           </div>

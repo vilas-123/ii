@@ -106,7 +106,7 @@
 .products__details-company__area{
 	width: 85%;
     margin: 0 auto;
-    border: 2px solid #A7ADAF;
+    border: 1px solid #A7ADAF;
     display: flex;
     padding: 20px;	
     height: 200px;
@@ -287,7 +287,7 @@ owl-carousel{
     height: 100px;
     width: 100px;
     border-radius: 5px;
-    border: 3px solid #ccc;
+    border: 2px solid #156fb5;
     background-size: 75% !important;
 }
 .text-wrap{

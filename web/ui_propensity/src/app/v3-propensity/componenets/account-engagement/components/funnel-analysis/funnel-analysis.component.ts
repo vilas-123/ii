@@ -185,6 +185,7 @@ export class FunnelAnalysisComponent implements OnInit {
     let distance;
     let linkData = [];
     let circleData = [];
+    const colorArr = ['#ff9999', '#ff0000', '#6666ff', '#33cc33', '#cccc00', '#ff8000', '#66ffff', '#cc66ff', '#6600cc', '#ff6666', '#ff6699', '#c6538c']
     const totalData = data.length - 1;
     
     if (window.innerWidth > 1600)
@@ -241,12 +242,12 @@ export class FunnelAnalysisComponent implements OnInit {
           for(let product of products){
               if (counter < 4){
                   if (this.timegraphFresh){
-                    linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, source: [yPosition - top,(i * distance) + 80], target: [yPosition - top,(i * distance) + 100]});
+                    linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, color: d['product_data'][product].product_color, source: [yPosition - top,(i * distance) + 80], target: [yPosition - top,(i * distance) + 100]});
                   }
                   top = top - 40;
               }else{
                   if (this.timegraphFresh){
-                    linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, source: [yPosition + bottom,(i * distance) + 80], target: [yPosition + bottom,(i * distance) + 100]}); 
+                    linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, color: d['product_data'][product].product_color, source: [yPosition + bottom,(i * distance) + 80], target: [yPosition + bottom,(i * distance) + 100]}); 
                   }
                   bottom = bottom - 40;
                 }
@@ -379,6 +380,7 @@ export class FunnelAnalysisComponent implements OnInit {
     .attr("color","#000000")
     .attr("font-weight", "600")
     .attr("text-anchor", "right")
+    .attr("fill", d=> colorArr[d.color])
     .attr('x',(d,i)=>{
       return d.target[1]+10;
     })
@@ -394,6 +396,7 @@ export class FunnelAnalysisComponent implements OnInit {
       .attr("font-size", "10px")
       .attr("color", "#cccccc")
       .attr("text-anchor", "right")
+      .attr("fill", d=> colorArr[d.color])
       .attr('x',(d,i)=>{
         return d.target[1]+10;
       })

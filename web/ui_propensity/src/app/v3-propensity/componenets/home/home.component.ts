@@ -6,13 +6,22 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
 import { SlideInOutAnimation } from './slideInOutAnimation';
 import { ToastrService } from 'ngx-toastr';
 import { ClickEvent, HoverRatingChangeEvent, RatingChangeEvent } from 'angular-star-rating';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt-popup/researchppt-popup.component';
 import { MatDialog } from '@angular/material';
 import { environment } from 'src/environments/environment';
 import { IPopup } from 'ng2-semantic-ui';
 import { NewRequestFormComponent } from '../new-request-form/new-request-form.component';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+const AccountUrl = environment.api_url;
 
+let headers = new HttpHeaders({  
+  'Accept':'*/*'
+});
+
+let options = {
+  headers: headers
+}
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -31,7 +40,6 @@ export class HomeComponent implements OnInit {
   myCarouselData =["ss1","ss2","ss3","sdf4","sdfdf5","ffff6"];
   loadProductFitment: boolean;
   siteCompanyLogoImg:string =  '';
-  newInsightPlaceholderTxt = "Do you know something about the account that you would like to share with us?";
   
   sitemapContentInfo = { "sitemapheadtitle": "Sitemap - Where to Find What",
     sitemapInfoList: [{
@@ -84,6 +92,9 @@ export class HomeComponent implements OnInit {
   accResearchReportCount:any = 0;
   animationState = 'out';
   researchPptPopup:IPopup;
+  newInsightsForm: FormGroup;
+  insightsFormSubmited:boolean = false;
+  userEmailId:string = '';
   constructor(
     public common: CommonServiceService, 
     private route: ActivatedRoute,  
@@ -91,6 +102,7 @@ export class HomeComponent implements OnInit {
     private v3propensityService : V3PropensityService,
     private http: HttpClient,
     private toastr: ToastrService,
+    private fb: FormBuilder, 
     public dialog: MatDialog
     ) { }
   ngOnInit() {
@@ -101,8 +113,11 @@ export class HomeComponent implements OnInit {
     }else{
       this.accountId = this.common.accountId
     }
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      this.userEmailId = userData.email;
+    }
     console.log("inside home component",this.accountId);
-    
     this.datatosend = {
       "section_name" : "Home",
       "sub_section_name" : "",
@@ -180,9 +195,46 @@ export class HomeComponent implements OnInit {
         console.log('API ERROR : ',error); 
         this.showLoader = false;         
       }
-    );    
+    );   
+    this.newInsightsForm = this.fb.group({
+      insightText: [null, Validators.required]
+    }); 
   }
-
+  addNewInsights(){
+    this.insightsFormSubmited = true;
+    if (this.newInsightsForm.invalid) {
+      return;
+    }
+    
+    var formData: any = new FormData();
+    
+    formData.append("account_name", this.v3CompanyLogoName);
+    formData.append("account_id",this.accountId);
+    formData.append("requester_email_id", this.userEmailId);
+    formData.append("text", this.newInsightsForm.value.insightText);
+    
+    this.http.post(AccountUrl+'/scratchpad/save_new_insight',formData,options)
+    .subscribe(
+      (reqData1: any) => {
+        console.log(reqData1);          
+        if(reqData1.status == 200){
+          this.toastr.success('', 'New insight added successfully...!');
+          setTimeout(() => {
+            this.insightsFormSubmited = false;
+            this.newInsightsForm.patchValue({
+              insightText: ''
+            });
+          }, 0);   
+        }else{
+          this.toastr.error('', reqData1.message+', Please try again later !');
+        }          
+      },
+      (error:any) => {
+        console.log('error',error);
+        this.toastr.error('', error.message+', Please try again later !');
+      }
+    ); 
+  }
   onClickResult: ClickEvent;
   onHoverRatingChangeResult: HoverRatingChangeEvent;
   onRatingChangeResult: RatingChangeEvent;

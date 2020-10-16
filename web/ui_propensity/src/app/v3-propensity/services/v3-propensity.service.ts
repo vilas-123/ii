@@ -2,8 +2,18 @@ import { Injectable } from '@angular/core';
 import { Socket } from 'ngx-socket-io';
 import { map, take } from 'rxjs/operators';
 import { Subject, Observable } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from 'src/environments/environment';
 
+const AccountUrl = environment.api_url;
+
+let headers = new HttpHeaders({  
+  'Accept':'*/*'
+});
+
+let options = {
+  headers: headers
+}
 
 @Injectable({
   providedIn: 'root'
@@ -37,7 +47,7 @@ export class V3PropensityService {
         .pipe(map( data => { return data; } ));
   }
   opportunitiesAreasFeedBack(query){
-    return this.http.post('https://tataresearchstag.lightinfosys.com/asmi/set_opp_areas_feedback',query);
+    return this.http.post(AccountUrl+'/asmi/set_opp_areas_feedback',query);
   }
 
   private v3subject = new Subject<any>(); 
@@ -51,5 +61,11 @@ export class V3PropensityService {
 
   v3GetData(): Observable<any> {
       return this.v3subject.asObservable();
+  }
+  getAllregion(){
+    return this.http.get(AccountUrl + '/scratchpad/get_dropdowns?field=region');
+  }
+  getAlllob(){
+    return this.http.get(AccountUrl + '/scratchpad/get_dropdowns?field=lob');
   }
 }

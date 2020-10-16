@@ -1,0 +1,26 @@
+.newReqFormWrapper{
+    position: relative;
+}
+
+.newReqFormWrapper .mat-form-field{
+    width: 100%;
+}
+
+.newReqFormWrapper .form-group {
+    margin-bottom: 30px;
+}
+.newReqFormWrapper .invalid-error{
+    color: red;
+    font-size: 12px;
+}
+.newReqMainWrapper .mat-dialog-title {
+    margin: 0 0 10px;
+}
+::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder{
+    color: #8caaf8 !important;
+    text-transform: uppercase !important;
+}
+.btn-newReq{
+    color: #fff;
+    background-color: #35a847;
+}

@@ -21,7 +21,7 @@
       <mat-icon>more_vert</mat-icon>
     </button>
     <mat-menu #menu="matMenu">
-      <button mat-menu-item>
+      <button mat-menu-item (click)="openNewRequestForm($event)">
         <mat-icon>dialpad</mat-icon>
         <span>New Request</span>
       </button>
@@ -35,7 +35,7 @@
       </button>
     </mat-menu>
   </div>
-  <router-outlet></router-outlet>
+  <router-outlet (activate)="onActivate($event)"></router-outlet>
 
   <div class="row productAffinityMatrixEle" id="productAffinityMatrixGraph" style="padding: 1.6em !important; background-color: #fff; width:80%; display: none; position: relative; margin-top: 5px; clear: both;" *ngIf="!productPropensityGridLoaderV3">
     <div class="" style="height: 100%; width: 100%; margin: 0;">

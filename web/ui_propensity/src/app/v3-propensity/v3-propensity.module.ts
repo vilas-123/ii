@@ -41,6 +41,8 @@ import { TruncateModule } from 'ng2-truncate';
 import { V3ReadMoreComponent } from './componenets/v3-read-more/v3-read-more.component';
 import { StarRatingModule } from 'angular-star-rating';
 import { V3NoDataFoundMsgComponent } from './componenets/v3-no-data-found-msg/v3-no-data-found-msg.component';
+import { NewRequestFormComponent } from './componenets/new-request-form/new-request-form.component';
+import { MatAutocompleteModule, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule } from '@angular/material';
 @NgModule({
   imports: [
     CommonModule,
@@ -60,9 +62,14 @@ import { V3NoDataFoundMsgComponent } from './componenets/v3-no-data-found-msg/v3
     ChartsModule,
     TruncateModule,
     HttpClientModule,
-    StarRatingModule.forRoot()
+    StarRatingModule.forRoot(),
+    MatFormFieldModule,
+    MatInputModule,
+    //MatButtonModule,
+    MatDatepickerModule
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent, V3NoDataFoundMsgComponent],
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent, V3NoDataFoundMsgComponent, NewRequestFormComponent],
+  entryComponents: [NewRequestFormComponent],
   exports: [
     V3ReadMoreComponent
   ]

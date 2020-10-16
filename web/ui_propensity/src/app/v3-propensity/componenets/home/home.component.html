@@ -69,9 +69,9 @@
         <div class="Rleft"><a href="#" class="btn newInsightbtn">SUBMIT</a></div>
       </div>
       <div class="ui segment products__research-reports" style="padding: 10px !important;margin-bottom: 10px;height: calc(40% - 10px);overflow-y: auto;border-radius: 0;" [ngClass]="{'loading': showLoader }">
-        <p class="head">Research Report</p>
+        <p class="head" style="margin-bottom: 5px !important;" >Research Report</p>
         <div class="descResearchContent" style="text-align: center;" *ngIf="!common.isEmpty(researchReportTableData); else noDataFound1">
-          <a (click)="toggleShowDiv('researchReportWrapperDiv')" class="btn pointer" style="padding: 5px 5px;border: 1px solid #35a847;color: #35a847;text-transform: uppercase;text-decoration: none;margin: 0 auto;background: white;font-size: 0.899rem;">View Account Insights Reports</a>
+          <a (click)="toggleShowDiv('researchReportWrapperDiv')" class="ui positive basic button" >View Account Insights Reports</a>
           <br/>
           <small>Insights Report Count : {{accResearchReportCount}} </small>
         </div>
@@ -156,7 +156,16 @@
   <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column padd-top0" style="padding-left: 0px !important;">
     <div class="ui segment">
       <div class="sitemap"> 
-        <div class="head head card-header color-black head-common-padd" style="padding: 0px 10px !important;color: #262626;font-size: 1rem !important;">{{ sitemapContentInfo.sitemapheadtitle }}</div>
+        <div class="head head card-header color-black head-common-padd" style="padding: 0px 10px !important;color: #262626;font-size: 1rem !important;">{{ sitemapContentInfo.sitemapheadtitle }}
+          <div style="float: right;">
+            <button class="ui positive basic button" (click)="openNewRequestForm($event)">
+              New Request
+            </button>
+            <button class="ui positive basic button" (click)="insightReportGeneration($event)">
+              Insights Report
+            </button>
+          </div>
+        </div>
         <div class="sitemap__graph">
             <div class="ball_wrap">
             <div class="blue_ball" [ngStyle]="{'background': (siteCompanyLogoImg) ? 'url(' + siteCompanyLogoImg +' ) no-repeat center center' : 'url(/assets/images/company-icon.png) no-repeat center center'}"></div>

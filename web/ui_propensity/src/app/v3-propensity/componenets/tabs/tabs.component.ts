@@ -13,6 +13,8 @@ import { ToastrService } from 'ngx-toastr';
 import { map, filter,} from 'rxjs/operators';
 import { Subscription } from 'rxjs/Subscription';
 import 'rxjs/add/operator/filter';  
+import { NewRequestFormComponent } from '../new-request-form/new-request-form.component';
+import { MatDialog } from '@angular/material';
 interface LinksType{
   name: string,
   path: string
@@ -51,7 +53,8 @@ export class TabsComponent implements OnInit {
     public common: CommonServiceService,
     private http: HttpClient,
     private toastr: ToastrService,
-    private v3PropensityService: V3PropensityService) { 
+    private v3PropensityService: V3PropensityService,
+    public dialog: MatDialog) { 
   }
 
   ngOnInit() {
@@ -98,10 +101,7 @@ export class TabsComponent implements OnInit {
       this.v3CompanyLogoName =  tmpD[1];
     });
   }
-  // ngDoCheck() {
-  //   console.log('TAB on ngDoCheck',this.accountId);
-  // }
-  
+    
   ngAfterViewInit() {
     console.log('TAB on AfterViewInit',this.accountId);
     if(this.accountId){
@@ -164,7 +164,38 @@ export class TabsComponent implements OnInit {
     this.dpsubscription.unsubscribe();
     this.v3CompanyLogoImgSrcFlag = false;
   }
+  openNewRequestForm(){
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '600px',
+      disableClose: true,
+      data: {
+        accountId: this.accountId,
+        accountName: this.v3CompanyLogoName,
+        reuesterEmailId: userEmailId
+      }
+    });
 
+    // dialogRef.afterClosed().subscribe(result => {
+    //   console.log('NewRequestFormComponent The dialog was closed',result);
+    // });
+  }
+  onActivate(componentReference) {
+    if(componentReference.hasOwnProperty('insightReportItem')){
+      console.log('componentReference===>', componentReference);
+      componentReference.insightReportItem.subscribe((data) => {
+        console.log('call from child',data);
+        if(data.key == 'callInsightReportGerenationFunc'){
+          var event:any;
+          this.insightPptGeneration(event);
+        }
+      });
+    }
+  }
   // PPT Report Code STRAT
   commonLoader = true;
   adpReportName = "ADP REPORT";

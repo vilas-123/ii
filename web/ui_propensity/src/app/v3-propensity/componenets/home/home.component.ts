@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
@@ -11,6 +11,8 @@ import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt
 import { MatDialog } from '@angular/material';
 import { environment } from 'src/environments/environment';
 import { IPopup } from 'ng2-semantic-ui';
+import { NewRequestFormComponent } from '../new-request-form/new-request-form.component';
+
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -18,6 +20,7 @@ import { IPopup } from 'ng2-semantic-ui';
   animations: [SlideInOutAnimation]
 })
 export class HomeComponent implements OnInit {    
+  @Output() insightReportItem: EventEmitter<any> = new EventEmitter();
   myCarouselOptions = {
     items: 1, 
     dots: true, 
@@ -69,6 +72,7 @@ export class HomeComponent implements OnInit {
   }]
   };
   accountId:string;
+  v3CompanyLogoName:string;
   datatosend:any;
   homePageSubscription: Subscription;
   showLoader: boolean = true;
@@ -168,6 +172,7 @@ export class HomeComponent implements OnInit {
             var v3companyLogo = homeResData.account_logo+'#@@@#'+homeResData.account_name;
             this.v3propensityService.v3SendData(v3companyLogo);
             this.siteCompanyLogoImg = homeResData.account_logo;
+            this.v3CompanyLogoName = homeResData.account_name;
           }
           this.showLoader = false;            
         }
@@ -279,4 +284,24 @@ export class HomeComponent implements OnInit {
     return color;
   } 
 
+  openNewRequestForm(){
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '600px',
+      disableClose: true,
+      data: {
+        accountId: this.accountId,
+        accountName: this.v3CompanyLogoName,
+        reuesterEmailId: userEmailId
+      }
+    });
+  }
+  
+  insightReportGeneration(){
+    this.insightReportItem.emit({ key: 'callInsightReportGerenationFunc'});
+  }
 }

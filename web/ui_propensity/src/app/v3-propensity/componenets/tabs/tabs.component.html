@@ -21,7 +21,7 @@
       <mat-icon>more_vert</mat-icon>
     </button>
     <mat-menu #menu="matMenu">
-      <button mat-menu-item (click)="openNewRequestForm($event)">
+      <button mat-menu-item (click)="openNewRequestForm()">
         <mat-icon>dialpad</mat-icon>
         <span>New Request</span>
       </button>
@@ -29,7 +29,7 @@
         <mat-icon>save_alt</mat-icon>
         <span>ADP Report</span>
       </button>
-      <button mat-menu-item (click)="insightPptGeneration($event)" *ngIf="showGenerateInsightReport">
+      <button mat-menu-item (click)="insightPptGeneration()" *ngIf="showGenerateInsightReport">
         <mat-icon>save_alt</mat-icon>
         <span>Insights Report</span>
       </button>

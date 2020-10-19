@@ -190,8 +190,7 @@ export class TabsComponent implements OnInit {
       componentReference.insightReportItem.subscribe((data) => {
         console.log('call from child',data);
         if(data.key == 'callInsightReportGerenationFunc'){
-          var event:any;
-          this.insightPptGeneration(event);
+          this.insightPptGeneration();
         }
       });
     }
@@ -2142,7 +2141,7 @@ export class TabsComponent implements OnInit {
 
   insightsReportName:string;
   productAffinityMatrixGraphImg:any = "";
-  insightPptGeneration(event){ 
+  insightPptGeneration(){ 
     var __this = this;
     __this.commonLoader = true;
     var orignalMsg = this.common.propGridMsg;

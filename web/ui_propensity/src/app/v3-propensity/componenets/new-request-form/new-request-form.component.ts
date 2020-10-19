@@ -39,6 +39,7 @@ export class NewRequestFormComponent implements OnInit {
   newReqSubscription:Subscription;
   usageData: any = [];
   lobData: any = [];
+  formLoader = true;
   constructor(
     private fb: FormBuilder, 
     private elRef:ElementRef,
@@ -77,6 +78,7 @@ export class NewRequestFormComponent implements OnInit {
         this.lobData = data;
       }
     );
+    this.formLoader = false;
     this.RequestForm = this.fb.group({
       account_name: [this.account_name, Validators.required],
       requester_name: [this.requester_name, [Validators.required]],

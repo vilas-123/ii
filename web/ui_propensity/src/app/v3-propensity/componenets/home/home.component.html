@@ -66,7 +66,7 @@
       <div class="products__research-insight">
         <p class="head" style="margin-bottom: 5px;">Add New Insights <span style="color: red;">*</span></p>
         <form [formGroup]="newInsightsForm" (ngSubmit)="addNewInsights()" method="post"  autocomplete="off" class="example-form">
-            <textarea matInput col="3" rows="3" placeholder="Do you know something about the account that you would like to share with us?"  name="insightText" formControlName="insightText" class="form-control"  required></textarea>
+            <textarea matInput col="3" rows="2" placeholder="Do you know something about the account that you would like to share with us?"  name="insightText" formControlName="insightText" class="form-control"  required></textarea>
             <mat-error *ngIf="insightsFormSubmited && newInsightsForm.get('insightText').errors" class="alert alert-danger">
               <mat-error *ngIf="newInsightsForm.get('insightText').errors.required">
                 New insights is required.
@@ -99,32 +99,18 @@
          <span class="">Account Insights Reports</span>
        </div>
      </div>
-     <div class="ui in w-100 pull-left" style="padding:10px 15px 15px 15px !important; height: 80%; width: 100%; ">     
+     <div class="ui in w-100 pull-left" style="padding:10px 15px 15px 15px !important; height: 80%; width: 100%; max-height: 400px; overflow: auto; margin-bottom: 1rem;">     
         <div *ngIf="!common.isEmpty(researchReportTableData)"> 
           <table class="ui celled table">
             <thead>
               <tr>
-                <th width="17.5%">
-                  <h5>Document Link</h5>
-                </th>
-                <th width="15%">
-                  <h5>Modules Covered</h5>
-                </th>
-                <th width="15%">
-                  <h5>Request Type</h5>
-                </th>
-                <th width="15%">
-                  <h5>Request Status</h5>
-                </th>
-                <th width="15%">
-                  <h5>Delivery Date</h5>
-                </th>
-                <th width="15%">
-                  <h5>Analyst</h5>
-                </th>
-                <th width="15%">
-                  <h5>Rating</h5>
-                </th>
+                <th width="15%"><h5>Document Link</h5></th>
+                <th width="25%"><h5>Modules Covered</h5></th>
+                <th width="10%"><h5>Request Type</h5></th>
+                <th width="10%"><h5>Request Status</h5></th>
+                <th width="15%"><h5>Delivery Date</h5></th>
+                <th width="15%"><h5>Analyst</h5></th>
+                <th width="10%"><h5>Rating</h5></th>
               </tr>
             </thead>
             <tbody>
@@ -133,7 +119,9 @@
                   <a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link, researchItem.feedback_ques, i)" class="pointer ui">{{researchItem.document_name}}</a>
                 </td>  
                 <td>
-                  {{researchItem.modules_covered}}
+                  <span *ngIf="researchItem.modules_covered.length <= 80">{{researchItem.modules_covered}}</span>
+                  <app-v3-read-more *ngIf="researchItem.modules_covered.length > 80" [text]="researchItem.modules_covered" [maxLength]="80"></app-v3-read-more>
+                  <!-- {{researchItem.modules_covered}} -->
                 </td>
                 <td>
                   {{researchItem.request_type}}

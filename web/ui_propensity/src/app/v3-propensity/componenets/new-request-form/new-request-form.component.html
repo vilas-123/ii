@@ -75,7 +75,7 @@
           <div class="row form-group" *ngIf="potential_meeting_date_flag">
             <mat-form-field class="example-full-width">
               <mat-label>Potential meeting date</mat-label>
-              <input matInput [matDatepicker]="picker" name="potential_meeting_date"  formControlName="potential_meeting_date"  autocomplete="off" readonly required>
+              <input matInput [matDatepicker]="picker" name="potential_meeting_date"  formControlName="potential_meeting_date"  autocomplete="off" (focus)="picker.open()" required readonly>
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.potential_meeting_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
@@ -86,7 +86,7 @@
           <div class="row form-group" *ngIf="review_date_flag">
             <mat-form-field class="example-full-width">
               <mat-label>Review date</mat-label>
-              <input matInput [matDatepicker]="picker" name="review_date"  formControlName="review_date"  autocomplete="off" readonly required>
+              <input matInput [matDatepicker]="picker" name="review_date"  formControlName="review_date"  autocomplete="off" (focus)="picker.open()" required readonly>
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.review_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
@@ -97,7 +97,7 @@
           <div class="row form-group" *ngIf="meeting_date_flag">
             <mat-form-field class="example-full-width">
               <mat-label>Meeting date</mat-label>
-              <input matInput [matDatepicker]="picker" name="meeting_date"  formControlName="meeting_date"  autocomplete="off" readonly required>
+              <input matInput [matDatepicker]="picker" name="meeting_date"  formControlName="meeting_date"  autocomplete="off" (focus)="picker.open()" required readonly>
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.meeting_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
@@ -108,7 +108,7 @@
           <div class="row form-group" *ngIf="launch_date_flag">
             <mat-form-field class="example-full-width">
               <mat-label>Campaign Launch date</mat-label>
-              <input matInput [matDatepicker]="picker" name="launch_date"  formControlName="launch_date"  autocomplete="off" readonly required>
+              <input matInput [matDatepicker]="picker" name="launch_date"  formControlName="launch_date"  autocomplete="off" (focus)="picker.open()" required readonly>
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.launch_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
@@ -120,7 +120,7 @@
           <div class="row form-group">
             <mat-form-field class="example-full-width">
               <mat-label>Expected delivery date</mat-label>
-              <input matInput [matDatepicker]="picker" name="exp_delivery_date"  formControlName="exp_delivery_date"  autocomplete="off" readonly required>
+              <input matInput [matDatepicker]="picker" name="exp_delivery_date"  formControlName="exp_delivery_date"  autocomplete="off"  (focus)="picker.open()" required readonly>
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.exp_delivery_date.invalid" class="alert alert-danger" style="padding-top: 15px;">

@@ -343,7 +343,7 @@ export class HomeComponent implements OnInit {
       userEmailId = userData.email;
     }
     const dialogRef = this.dialog.open(NewRequestFormComponent, {
-      width: '600px',
+      width: '50%',
       disableClose: true,
       data: {
         accountId: this.accountId,

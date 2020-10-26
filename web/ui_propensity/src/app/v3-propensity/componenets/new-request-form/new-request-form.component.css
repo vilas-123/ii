@@ -24,3 +24,7 @@
     color: #fff;
     background-color: #35a847;
 }
+::ng-deep .newReqMainWrapper .mat-form-field-appearance-legacy .mat-form-field-prefix .mat-datepicker-toggle-default-icon,
+::ng-deep .newReqMainWrapper .mat-form-field-appearance-legacy .mat-form-field-suffix .mat-datepicker-toggle-default-icon{
+    width: 1.5em !important;
+}

@@ -41,7 +41,7 @@ export class HomeComponent implements OnInit {
   loadProductFitment: boolean;
   siteCompanyLogoImg:string =  '';
   
-  sitemapContentInfo = { "sitemapheadtitle": "Sitemap - Where to Find What",
+  sitemapContentInfo = { "sitemapheadtitle": "Sitemap",
     sitemapInfoList: [{
     "sitemaptitle": "Customer Intent",
     "sitemapsubtitle": "Analyse The Customer’s Intent",
@@ -160,11 +160,11 @@ export class HomeComponent implements OnInit {
                           }
                         });
                       }
-                    }else if(wele == 'Product Fitment'){
+                    }else if(wele == 'Portfolio Penetration'){
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.productFitmentData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                       }
-                    }else if(wele == 'Intent Summary'){
+                    }else if(wele == 'Qualified Lead From Marketing'){
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.intentSummaryInfo = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                       }

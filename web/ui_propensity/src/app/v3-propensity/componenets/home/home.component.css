@@ -161,25 +161,23 @@
 .products__fitmap-section ul{
 	font-size: 12px;
     color: #000000;
-    line-height: 14px;
+    line-height: 20px;
     margin: 0;
     padding: 0;
     height: 75%;
     overflow: auto;
 } 
-.products__fitmap-summary ul{
+.products__fitmap-summary ul.content{
 	font-size: 12px;
     color: #000000;
-    line-height: 14px;
     margin: 0;
-    padding: 0;
+    padding: 0 20px;
     height: 75%;
     overflow: auto;
+    list-style: decimal;
+    line-height: 20px;
 } 
-.products__fitmap-summary ul li{
-	list-style: none;
-	line-height: 19px;
-}
+
 .products__fitmap-section ul li{
 	list-style: none;
 	line-height: 19px;

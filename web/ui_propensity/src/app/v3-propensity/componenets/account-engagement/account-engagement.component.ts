@@ -26,6 +26,7 @@ tempsubSelectionName:string;
 subSectionName:any = "";
 marketingCampaignData:any;
 funnelAnalysisData:any;
+contactsData:any;
 accountId:any;
 showLoader:boolean = true;
 tabLoader:boolean = false;
@@ -63,6 +64,15 @@ constructor(
               this.tabLoader = false;
               this.funnelAnalysisData = msg;
               console.log("funel analysis data ",this.funnelAnalysisData);
+            })
+          }
+          break;
+        case 'Contacts':
+          if (this.common.isEmpty(this.contactsData)){
+            this.tabLoader = true;
+            this.getAccountEngagementData(msg=>{
+              this.tabLoader = false;
+              this.contactsData = msg;
             })
           }
           break;
@@ -114,6 +124,9 @@ constructor(
             break;
           case 'Funnel Analysis':
             this.funnelAnalysisData = msg;
+            break; 
+          case 'Contacts':
+            this.contactsData = msg;
             break; 
         }
       }else{

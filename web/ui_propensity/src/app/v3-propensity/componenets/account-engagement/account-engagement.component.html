@@ -29,6 +29,16 @@
           <app-funnel-analysis *ngIf="!common.isEmpty(funnelAnalysisData)" [funnelAnalysisData]="funnelAnalysisData"></app-funnel-analysis>
         </div>
       </div>    
+      <div *ngIf="subsection == 'Contacts'">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>
+          <app-contacts *ngIf="!common.isEmpty(contactsData)" [contactsData]="contactsData"></app-contacts>
+        </div>
+      </div>    
     </mat-tab> 
   </mat-tab-group>
 </div>

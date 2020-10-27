@@ -35,8 +35,8 @@ export class TabsComponent implements OnInit {
     {name:'Business Perspective', path:'business-perspective'},
     {name:'IT Perspective', path:'it-perspective'},
     {name:'Customer Intent', path:'customer-intent'},
-    {name:'Potential Opportunities', path:'potential-opportunities'},
-    {name:'Contacts', path:'contacts'}
+    {name:'Potential Opportunities', path:'potential-opportunities'}
+    // {name:'Contacts', path:'contacts'}
   ];
   activeLink = this.links[0];
   accountId: any;

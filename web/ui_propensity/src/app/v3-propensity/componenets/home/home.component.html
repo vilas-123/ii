@@ -38,25 +38,47 @@
   <div class="three wide computer sixteen wide tablet sixteen wide mobile column padd-top0 padd-left0 custom-home-h ">
     <div class="products__fitmap w-100">
       <div class="products__fitmap-section" *ngIf="showLoader">
-        <p class="head">Product Fitment</p>
+        <p class="head">Portfolio Penetration</p>
         <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(productFitmentData)"></div>
       </div>
       <div class="products__fitmap-summary" *ngIf="showLoader">
-        <p class="head">Product Fitment</p>
-        <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(productFitmentData)"></div>
+        <p class="head">Qualified Lead From Marketing</p>
+        <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(intentSummaryInfo)"></div>
       </div>
-      <div class="products__fitmap-section" [ngStyle]="{'height': (common.isEmpty(intentSummaryInfo) && !common.isEmpty(productFitmentData)) ? '100%' : 'calc(50% - 10px)', 'display': (!showLoader && !common.isEmpty(productFitmentData)) ? 'block' : 'none'}" >
-        <p class="head">Product Fitment</p>
-        <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(productFitmentData)"></div>
+
+      <div class="products__fitmap-section" *ngIf="!showLoader && common.isEmpty(productFitmentData) && common.isEmpty(intentSummaryInfo)">
+        <p class="head">Portfolio Penetration</p>
+        <p style="font-size: 12px;font-weight: 600;text-align: center;margin-top: 15%;">Not Available Now</p>
+      </div>
+      <div class="products__fitmap-summary" *ngIf="!showLoader && common.isEmpty(productFitmentData) && common.isEmpty(intentSummaryInfo)">
+        <p class="head">Qualified Lead From Marketing</p>
+        <p style="font-size: 12px;font-weight: 600;text-align: center;margin-top: 15%;">Not Available Now</p>
+      </div>
+
+      <div class="products__fitmap-section"  *ngIf="!showLoader" [ngStyle]="{'height': (common.isEmpty(intentSummaryInfo) && !common.isEmpty(productFitmentData)) ? '100%' : 'calc(50% - 10px)', 'display': !common.isEmpty(productFitmentData) ? 'block' : 'none'}" >
+        <p class="head">Portfolio Penetration</p>
+        <!-- <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(productFitmentData)"></div> -->
         <ul *ngIf="!common.isEmpty(productFitmentData)">
           <li *ngFor='let productfitment of productFitmentData'>{{productfitment}}</li>
         </ul>
       </div>
-      <div class="products__fitmap-summary" [ngStyle]="{'height': (!common.isEmpty(intentSummaryInfo) && common.isEmpty(productFitmentData)) ? '100%' : '50%', 'display': (!showLoader && !common.isEmpty(intentSummaryInfo)) ? 'block' : 'none'}">
-        <p class="head">Intent Summary</p>
-        <div class="ui active centered inline loader" style="height: 75%;" *ngIf="showLoader && common.isEmpty(intentSummaryInfo)"></div>
-        <ul *ngIf="!common.isEmpty(intentSummaryInfo)">
-          <li *ngFor='let intentsummary of intentSummaryInfo'>{{intentsummary}}</li>
+      <div class="products__fitmap-summary"  *ngIf="!showLoader" [ngStyle]="{'height': (!common.isEmpty(intentSummaryInfo) && common.isEmpty(productFitmentData)) ? '100%' : '50%', 'display': !common.isEmpty(intentSummaryInfo) ? 'block' : 'none'}">
+        <p class="head">Qualified Lead From Marketing</p>
+        <!-- <div class="ui active centered inline loader" style="height: 75%;" *ngIf="showLoader && common.isEmpty(intentSummaryInfo)"></div> -->
+        <ul class="content"*ngIf="!common.isEmpty(intentSummaryInfo)">
+          <li *ngFor = "let leadsData of intentSummaryInfo | keyvalue">
+            <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" >{{leadsData['key']}}</span>
+            <ng-template let-popup #popupTemplate>
+              <div class="content">
+                  <div style="font-weight: 600;">Qualified Leads:</div>
+                  <ol class="ui ordered list">
+                    <li class="item" *ngFor="let item of leadsData['value'];index as i">
+                      <a href="{{item.link}}" target="blank" class="innerLink">{{item.name}}</a>
+                    </li>
+                  </ol>
+              </div>
+            </ng-template>
+          </li>
         </ul>
       </div>
     </div> 

@@ -61,8 +61,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
     private v3propensityService : V3PropensityService,
     private modalService: ModalService) { }
   
-  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'},{'cat': 'Identified Opportunity', 'class':'opportunity_flag'}];
-  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present', 'Identified Opportunity'];
+  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'},{'cat': 'Analyst Identified Opportunity', 'class':'opportunity_flag'}];
+  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present', 'Analyst Identified Opportunity'];
 
   ngOnInit() {
     
@@ -104,8 +104,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
               this.chartData = this.productAffinityData.product_propensity_grid;
               this.matrixOf = this.productAffinityData.propensity_grid_matrix;
               if (this.matrixOf['y'] == 1){
-                this.productGridCategories = [{'cat': 'Identified Opportunity', 'class':'opportunity_flag'}];
-                this.catPopup = ['Identified Opportunity'];
+                this.productGridCategories = [{'cat': 'Analyst Identified Opportunity', 'class':'opportunity_flag'}];
+                this.catPopup = ['Analyst Identified Opportunity'];
                 this.isOneByThreeMatrix = true;
               }
               this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);

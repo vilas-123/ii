@@ -2,6 +2,41 @@
   <div class="sixteen wide column ui grid">
     <!-- showQualifiedLeads...{{showQualifiedLeads}} -->
     <!-- <div [ngClass]="{'twelve wide column': showQualifiedLeads, 'sixteen wide column fullWidth': showQualifiedLeads == false }" *ngIf="showRegionalSummary"> -->
+    <!--TIME GRAPH START -->
+    <div class="sixteen wide column pad-top0">
+      <div class="chart-section__graph cust-border">
+        <div class="sixteen wide column pad-top0 filter_sec timegraph_filter">
+          <p class="head" *ngIf="timegraphProductSelected ==''">&nbsp;</p>
+          <p class="head" *ngIf="timegraphProductSelected !=''">{{timegraphProductSelected}}</p>
+          <div class="chart-select relative pull-left relative time-graph-selectBox"  style="margin-right:2px;margin-bottom: 10px;margin-top: 0 !important" 
+          *ngFor="let filters2 of timegraphFilter; let i = index;" >
+              <ng-select [items]="filters2.filter_value"                 
+                         [multiple]=true
+                         [hideSelected]=true
+                         placeholder="{{ filters2.filter_name }}"                  
+                         [(ngModel)]="filters2.filter_selected"
+                         (change)="onTimegraphFilterApply($event,filters2.filter_name)" class="auto-grow"
+                        >
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>        
+            </div>
+            <div class="filterIcon timegraph_filter_icon pointer" *ngIf="isTimegraphResetFilter" (click)="resetvTimegraphFilter()"
+         suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+          alt=""></div>
+        </div>
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="timegraphLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
+        <div id="sf_timechart" style="text-align: center; display: flex; justify-content: center; margin-bottom: 1rem; font-family: regular-font !important;" #timegraph></div>
+        <div class="slider">
+          <button class="slide_btn prev" (click)="onSlideTimegraph('prev', currentSlide)" [disabled]="!isPrev"><mat-icon>navigate_before</mat-icon></button>
+          <button class="slide_btn next" (click)="onSlideTimegraph('next', currentSlide)" [disabled]="!isNext"><mat-icon>navigate_next</mat-icon></button>
+        </div>
+      </div>
+    </div>
+    <!--TIMW GRAPH END-->
     <div class="{{relationalClass}} wide column" [ngClass]="{'fullWidth': showQualifiedLeads == false}" *ngIf="showRegionalSummary">
       <div class="cust-border product_table_sec">
       <div class="sixteen wide column filter_sec">
@@ -88,7 +123,7 @@
       </div>
       </div>
     </div>
-    <div class="four wide column sidepanel" [ngClass]="{'marginRight': !showRegionalSummary}" *ngIf="showQualifiedLeads">
+    <div class="four wide column " [ngClass]="{'marginRight': !showRegionalSummary}" *ngIf="showQualifiedLeads">
       <div class="sixteen wide column">
         <div class="Qualified_leads cust-border">
           <div class="main-heading">
@@ -115,8 +150,8 @@
       </div>
     </div>
   
-  <!-- <div class="chart-section"> -->
-    <div class="six wide column" *ngIf="showRegionalPenetration">
+    <!-- Regional Penetration -->
+    <div class="eight wide column" *ngIf="showRegionalPenetration">
       <div class="chart-section__regional-penetration cust-border">
         <div class="sixteen wide column filter_sec penetration_filter">
           <p class="head">Regional Penetration  (% ACV Closed won)</p>
@@ -148,40 +183,38 @@
           </div>
         </div>
       </div>
-    </div>
-    <div class="ten wide column">
-      <div class="chart-section__graph cust-border">
-        <div class="sixteen wide column filter_sec timegraph_filter">
-          <p class="head" *ngIf="timegraphProductSelected ==''">&nbsp;</p>
-          <p class="head" *ngIf="timegraphProductSelected !=''">{{timegraphProductSelected}}</p>
-          <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
-          *ngFor="let filters2 of timegraphFilter; let i = index;" >
-              <ng-select [items]="filters2.filter_value"                 
-                         [multiple]=true
-                         [hideSelected]=true
-                         placeholder="{{ filters2.filter_name }}"                  
-                         [(ngModel)]="filters2.filter_selected"
-                         (change)="onTimegraphFilterApply($event,filters2.filter_name)"
-                        >
+    </div>    
+    <!-- LOB Penetration -->
+    <div class="eight wide column" *ngIf="showLobPenetration">
+      <div class="chart-section__regional-penetration cust-border" style="margin-right: 0;">
+        <div class="sixteen wide column filter_sec penetration_filter">
+          <p class="head">LOB Penetration</p>
+          <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px; margin-top: 0 !important;" *ngFor="let filters1 of lobPenetrationFilter; let i = index;" >
+              <ng-select [items]="filters1.filter_value"                 
+                [multiple]=true
+                [hideSelected]=true
+                placeholder="{{ filters1.filter_name }}"                  
+                [(ngModel)]="filters1.filter_selected"
+                (change)="onLobPenetrationFilterApply($event,filters1.filter_name)"
+              >
                 <ng-template ng-option-tmp let-item="item">
                   <div title="{{item}}">{{item}}</div>
                 </ng-template>
               </ng-select>        
-            </div>
-            <div class="filterIcon timegraph_filter_icon pointer" *ngIf="isTimegraphResetFilter" (click)="resetvTimegraphFilter()"
-         suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
-          alt=""></div>
+          </div>
+          <div class="filterIcon penetration_filter_icon pointer" *ngIf="isLobPenetrationResetFilter" (click)="resetLobPenetrationFilter()" suiPopup popupText="Clear filter" popupPlacement="right">
+            <img src="assets/images/filter.svg" alt="Clear Filter">
+          </div>
         </div>
-        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="timegraphLoader">
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;"  *ngIf="lobPenetrationLoader">
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
-        <div id="sf_timechart" style="text-align: center;" #timegraph></div>
-        <div class="slider">
-          <button class="slide_btn prev" (click)="onSlideTimegraph('prev', currentSlide)" [disabled]="!isPrev"><mat-icon>navigate_before</mat-icon></button>
-          <button class="slide_btn next" (click)="onSlideTimegraph('next', currentSlide)" [disabled]="!isNext"><mat-icon>navigate_next</mat-icon></button>
+        <div style="position: relative;" class="h-100 w-100">
+          <div id="lobPenetrationChart" #lobPenetrationChart></div>
+          <div class="lob-chart-legend" #lobPenetrationLegend></div>
+          <div id="lobPenetration_tooltip"></div>
         </div>
       </div>
-    </div>
-  <!-- </div> -->
-</div>
+    </div>    
+  </div>
 </div>

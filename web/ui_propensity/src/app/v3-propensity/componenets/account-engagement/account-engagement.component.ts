@@ -128,6 +128,10 @@ constructor(
           case 'Contacts':
             this.contactsData = msg;
             break; 
+          default:
+            console.log("No such subTab exists!",this.subSectionName);
+            this.dataNotFound = true;
+            break;
         }
       }else{
         this.dataNotFound = true;

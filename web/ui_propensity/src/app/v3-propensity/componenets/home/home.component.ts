@@ -13,6 +13,7 @@ import { environment } from 'src/environments/environment';
 import { IPopup } from 'ng2-semantic-ui';
 import { NewRequestFormComponent } from '../new-request-form/new-request-form.component';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 const AccountUrl = environment.api_url;
 
 let headers = new HttpHeaders({  
@@ -26,7 +27,8 @@ let options = {
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
-  animations: [SlideInOutAnimation]
+  animations: [SlideInOutAnimation],
+  providers:[DatePipe]
 })
 export class HomeComponent implements OnInit {    
   @Output() insightReportItem: EventEmitter<any> = new EventEmitter();
@@ -95,6 +97,8 @@ export class HomeComponent implements OnInit {
   newInsightsForm: FormGroup;
   insightsFormSubmited:boolean = false;
   userEmailId:string = '';
+  lastUpdatedDate:string = '';
+  lastUpdatedByName:string = '';
   constructor(
     public common: CommonServiceService, 
     private route: ActivatedRoute,  
@@ -103,6 +107,7 @@ export class HomeComponent implements OnInit {
     private http: HttpClient,
     private toastr: ToastrService,
     private fb: FormBuilder, 
+    private datePipe: DatePipe,
     public dialog: MatDialog
     ) { }
   ngOnInit() {
@@ -167,6 +172,12 @@ export class HomeComponent implements OnInit {
                     }else if(wele == 'Qualified Lead From Marketing'){
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.intentSummaryInfo = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                      }
+                    }else if(wele == 'Account Last Update Status'){
+                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        var ldate = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_date;
+                        this.lastUpdatedDate = this.datePipe.transform(ldate, 'dd-MM-yyyy, hh:mm a'); 
+                        this.lastUpdatedByName = (homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by) ? homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by : ''; 
                       }
                     }else if(wele == 'Research Report'){
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){

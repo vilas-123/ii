@@ -3,7 +3,8 @@
 	background-color: #fff;
 	padding: 30px!important;
     box-sizing: border-box;
-    margin: 0 auto!important;
+	margin: 0 auto!important;
+	font-family: regular-font !important;
 }
 .opportunities_graph{
 	padding: 0px!important;
@@ -41,7 +42,8 @@
 .opportunities-head{
 	display: flex;
     margin-bottom: 20px;
-    align-items: center;
+	/* align-items: center; */
+	align-items: baseline;
 }
 .opportunities-head img{
 	margin-right: 15px;
@@ -89,19 +91,20 @@
 	padding: 15px 20px 0px 20px;
 	justify-content: space-between;
 	flex-wrap: wrap;
+	font-size: 12px;
 }
 .cust-border{
 	border: 1px solid #989898;
 }
 .opportunities-table-head .col-head, .opportunities-table-row .col-desc{
-	flex: 0 1 23%;
+	flex: 0 1 33%;/* flex: 0 1 23%; */
 	white-space: normal;
     word-break: break-word;
 }
 .opportunities-table-head .col-head{
 	color: #000000;
-	font-size: 14px;
-	font-weight: 400;
+	font-size: 13px;
+	font-weight: 600;
 }
 .opportunities-table-col .col-desc{
 	color: #707070;
@@ -129,7 +132,8 @@
 	right: -30px;
 }
 .customNavigation .disabled{
-	opacity: 0.5;
+	opacity: 0.2;
+	cursor: not-allowed;
 }
 ::ng-deep .ui.modal{
 	width: 743px;
@@ -160,14 +164,16 @@
 .mat-icon{
 	height: 40px;
     width: 40px;
-    color: grey;
+    color: rgba(0,0,0,0.8);
     font-size: 40px;
 }
 .opportunity_flag .mat-icon{
 	height: 14px;
     width: 14px;
     color: black;
-    font-size: 14px;
+	font-size: 14px;
+	text-align: center;
+	vertical-align: middle;
 }
 .marginTop{
 	margin-top: 20px!important;

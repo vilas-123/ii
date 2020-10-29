@@ -135,7 +135,21 @@ export class PotentialOpportunitiesComponent implements OnInit {
               this.totalSlide = this.opportunitiesAreaData.length;
               console.log('categoryData',this.opportunitiesAreaData);
               this.opportunitiesAreaData.map(categoryData=>{
-                categoryData['txtcolor'] = this.getRandomRolor();
+                // categoryData['txtcolor'] = this.getRandomRolor();
+                var themeName = categoryData.category;
+                if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
+                  categoryData['txtcolor'] = '#ffcd00';
+                }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
+                  categoryData['txtcolor'] = '#af328a';
+                }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
+                  categoryData['txtcolor'] = '#ea7926';
+                }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
+                  categoryData['txtcolor'] = '#00008b';
+                }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
+                  categoryData['txtcolor'] = '#006400';
+                }else{
+                  categoryData['txtcolor'] = this.getRandomRolor();
+                }
                 let length = categoryData['data']['rows'].length;
                 categoryData['area_focus_length'] = [];
                 categoryData['read_text'] = [];

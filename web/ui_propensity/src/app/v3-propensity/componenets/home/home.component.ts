@@ -44,12 +44,7 @@ export class HomeComponent implements OnInit {
   siteCompanyLogoImg:string =  '';
   
   sitemapContentInfo = { "sitemapheadtitle": "Sitemap",
-    sitemapInfoList: [{
-    "sitemaptitle": "Customer Intent",
-    "sitemapsubtitle": "Analyse The Customer’s Intent",
-    "sitemapdesc": "What is the customer searching for? How is marketing engaging with them?",
-    "sitemapKey": 'customer-intent'
-  },
+    sitemapInfoList: [
   {
     "sitemaptitle": "Account Overview",
     "sitemapsubtitle": "Company Overview",
@@ -57,10 +52,10 @@ export class HomeComponent implements OnInit {
     "sitemapKey": 'account-overview'
   },
   {
-    "sitemaptitle": "IT Perspective",
-    "sitemapsubtitle": "Understand Customer’s It Landscape, Digital Strategy And Related Challenges",
-    "sitemapdesc": "Who are they buying from? How digitally mature is the company? What issues are they facing digitally? Let ASMI help you streamline the product bundle",
-    "sitemapKey": 'it-perspective'
+    "sitemaptitle": "Customer Intent",
+    "sitemapsubtitle": "Analyse The Customer’s Intent",
+    "sitemapdesc": "What is the customer searching for? How is marketing engaging with them?",
+    "sitemapKey": 'customer-intent'
   },
   {
     "sitemaptitle": "Business perspective",
@@ -79,7 +74,14 @@ export class HomeComponent implements OnInit {
     "sitemapsubtitle": "Current Account Relationship",
     "sitemapdesc": "Pipeline analysis: a view of product sold, regional breakdown, campaigns influenced and ongoing opportunities",
     "sitemapKey": 'account-engagement'
-  }]
+  },
+  {
+    "sitemaptitle": "IT Perspective",
+    "sitemapsubtitle": "Understand Customer’s It Landscape, Digital Strategy And Related Challenges",
+    "sitemapdesc": "Who are they buying from? How digitally mature is the company? What issues are they facing digitally? Let ASMI help you streamline the product bundle",
+    "sitemapKey": 'it-perspective'
+  }
+  ]
   };
   accountId:string;
   v3CompanyLogoName:string;
@@ -155,7 +157,20 @@ export class HomeComponent implements OnInit {
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.oppAreaData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                         this.oppAreaData.map( categoryData=>{
-                          categoryData['txtcolor'] = this.getRandomRolor();
+                          var themeName = categoryData.theme;
+                          if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
+                            categoryData['txtcolor'] = '#ffcd00';
+                          }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
+                            categoryData['txtcolor'] = '#af328a';
+                          }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
+                            categoryData['txtcolor'] = '#ea7926';
+                          }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
+                            categoryData['txtcolor'] = '#00008b';
+                          }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
+                            categoryData['txtcolor'] = '#006400';
+                          }else{
+                            categoryData['txtcolor'] = this.getRandomRolor();
+                          }
                           if(categoryData.focus_areas.length > 1){
                             categoryData['area_focus_length'] = 1;
                             categoryData['read_text'] = "Read More";

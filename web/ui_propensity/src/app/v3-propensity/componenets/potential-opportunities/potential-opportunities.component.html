@@ -29,7 +29,7 @@
         <div class="opportunities-main items" *ngFor="let opportunity of opportunitiesAreaData">
           <div class="opportunities-head">
             <img src="assets/images/v3/growth.svg" alt="BorderLess Growth"/>
-            <p [ngStyle]="{'color': (opportunity.txtcolor) ? opportunity.txtcolor : '#000000'}">{{opportunity.category}}</p>
+            <p [ngStyle]="{'color': (opportunity.txtcolor) ? opportunity.txtcolor : '#000000'}" style="font-weight: bold;">{{opportunity.category}}</p>
           </div>
           
           <div class="opportunities-table cust-border" [ngStyle]="{'border-color': (opportunity.txtcolor) ? opportunity.txtcolor : '#A7ADAF'}">

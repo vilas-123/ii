@@ -6,7 +6,7 @@
     <div class="sixteen wide column pad-top0">
       <div class="chart-section__graph cust-border">
         <div class="sixteen wide column pad-top0 filter_sec timegraph_filter">
-          <p class="head" *ngIf="timegraphProductSelected ==''">&nbsp;</p>
+          <p class="head" *ngIf="timegraphProductSelected ==''">Product Penetration Journey of the Account</p>
           <p class="head" *ngIf="timegraphProductSelected !=''">{{timegraphProductSelected}}</p>
           <div class="chart-select relative pull-left relative time-graph-selectBox"  style="margin-right:2px;margin-bottom: 10px;margin-top: 0 !important" 
           *ngFor="let filters2 of timegraphFilter; let i = index;" >
@@ -65,58 +65,35 @@
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
         <p class="verticle_text">Product</p>
-        <div class="table_view">
-          <!-- <table>
+        <div class="table_view relationShipSummertTbl">
+          <table>
             <thead>
               <tr>
-                <th>Identified Opportunity</th>
-                <th>Qualified Opportunity</th>
-                <th>Proposal Sent</th>
-                <th>Shortlisted</th>
-                <th>Verbal Agreement</th>
+                <th *ngFor="let col_lbl of relationShipData.columns">{{col_lbl}}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
+                <td *ngFor="let col_lbl of relationShipData.rows">
+                  <ul style="list-style: none; margin: 0; padding: 0;" *ngFor="let col_val of col_lbl | keyvalue">
+                    <li class="relRowli" style="display: block; height: 70px; font-size: 12px; overflow: auto;" *ngFor="let col_v of col_val['value']">
+                      <p *ngIf="col_v">{{col}}</p>
+                      <p *ngIf="!col_v">-</p>{{col_v}}
+                    </li>
+                  </ul>
+                </td>
               </tr>
-              <tr>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-              </tr>
-              <tr>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-              </tr>
-              <tr>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-              </tr>	
             </tbody>
-          </table> -->
-          <div class="table-col" *ngFor="let data of relationShipData | keyvalue">
+          </table>
+          <!-- <div class="table-col" *ngFor="let data of relationShipData | keyvalue">
             <p class="col-head">{{data['key']}}</p>
             <div class="col-row">
               <ng-container *ngFor="let col of data['value']">
                 <p *ngIf="col">{{col}}</p>
                 <p *ngIf="!col">-</p>
-            </ng-container>
-              <!-- <p *ngFor="let col of data['value']" *ngIf="col == null">-</p> -->
+              </ng-container>
             </div>
-          </div>
+          </div> -->
         </div>
       </div>
       </div>

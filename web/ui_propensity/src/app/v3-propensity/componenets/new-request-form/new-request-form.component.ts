@@ -153,7 +153,7 @@ export class NewRequestFormComponent implements OnInit {
         console.log(reqData1);          
         if(reqData1.status == 200){
           //alert('form submitted');
-          this.toastr.success('', 'Your Request has been sent to an Analyst!');
+          this.toastr.success('', 'New Request sent to regional analysts!');
           this.closeDialog();
         }else{
           this.toastr.error('', reqData1.message+', Please try again later !');

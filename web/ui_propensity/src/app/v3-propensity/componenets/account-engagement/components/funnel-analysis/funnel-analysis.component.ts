@@ -125,7 +125,13 @@ export class FunnelAnalysisComponent implements OnInit {
           } else if(eleW.widget_name == 'Relationship Summary'){
             this.filterList = eleW.widget_filter;
             this.widgetName = eleW.widget_name;
-            this.relationShipData = eleW.widget_data.data;
+            this.relationShipData = eleW.widget_data;
+            eleW.widget_filter.forEach(element => {
+              if(element.filter_selected.length > 0){
+                let tempfilterSelectedObj = { "filter_name": element.filter_name, "filter_selected": element.filter_selected};
+                this.filtersSelectedObj = this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+              }
+            });
           }
         });
       }
@@ -738,12 +744,13 @@ export class FunnelAnalysisComponent implements OnInit {
         return res;
       }
     });
-
+    
     if (!this.common.isEmpty(this.widgetFilters)){
       this.isResetFilter = true;
     }else{
       this.isResetFilter = false;
     }
+    
     this.requestWithFilter(this.widgetFilters, this.widgetName, 'section1');
   }
   onPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
@@ -833,7 +840,14 @@ export class FunnelAnalysisComponent implements OnInit {
           if (currentWidget == this.widgetName){
             this.tableLoader = false;
             this.filterList = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
-            this.relationShipData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+            this.relationShipData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+            var wdgtFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+            wdgtFilter.forEach(element => {
+              if(element.filter_selected.length > 0){
+                let tempfilterSelectedObj = { "filter_name": element.filter_name, "filter_selected": element.filter_selected};
+                this.filtersSelectedObj = this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+              }
+            });
           }else if (currentWidget == this.penetrationWidgetName){
             this.penetrationLoader = false;
             this.penetrationFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];

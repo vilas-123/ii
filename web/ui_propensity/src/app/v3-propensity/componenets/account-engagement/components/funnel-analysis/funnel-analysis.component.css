@@ -6,9 +6,10 @@
 	padding-right: 0px!important;
 }
 .head {
-    font-size: 12px;
-    color: #667181;
-    line-height: 18px;
+    font-size: 14px;
+	color: #667181;
+	line-height: 18px;
+	font-weight: bold;
 }
 .chart-section__regional-penetration .head{
 	margin-top: 15px;
@@ -24,7 +25,8 @@
 	background-color: #fff;
 	/* padding: 0 30px!important; */
     box-sizing: border-box;
-    margin: 0 auto!important;
+	margin: 0 auto!important;
+	font-family: regular-font !important;
 }
 .acc_engagement .twelve{
 	width: 75%;
@@ -46,6 +48,7 @@
 .funnel_analysis__table table thead{
 	background-color: #EEEEEE;
 	color: #000000;
+	width: 100%;
 }
 .funnel_analysis__table table tbody{
 	color: #8B8B8B;	
@@ -53,11 +56,11 @@
 .funnel_analysis__table table tr td, .funnel_analysis__table table tr th{
 	padding: 15px 10px;
     text-align: left;
-    font-size: 14px;	
+    font-size: 13px;	
     line-height: 16px;
 }
 .funnel_analysis__table table tr th{
-	font-weight: 500;	
+	font-weight: 600;	
 }
 .funnel_analysis__wrap .verticle_text{
 	flex: 0 0 3%;
@@ -70,7 +73,7 @@
 .funnel_analysis__wrap .table_view{
 	flex: 1;
 	display: flex;
-	max-height: 233px;
+	max-height: 300px;
     overflow-y: auto;
 }
 .table_view .table-col{
@@ -251,4 +254,38 @@
 		margin-bottom: 30px;
 		box-sizing: border-box;
 	}
+}
+
+.relationShipSummertTbl table {
+	width: 100%;
+  }
+  
+.relationShipSummertTbl table, td {
+	border-collapse: collapse;
+}
+  
+.relationShipSummertTbl thead {
+	display: table; 
+	width: calc(100% - 0); 
+}
+  
+.relationShipSummertTbl tbody {
+	display: block; 
+	max-height: 200px; 
+	overflow-y: auto; 
+}
+  
+.relationShipSummertTbl th, .relationShipSummertTbl td {
+	width: 20%;
+}
+  
+.relationShipSummertTbl tr {
+	display: table; 
+	width: 100%;
+	box-sizing: border-box; 
+}
+  
+.relationShipSummertTbl td {
+	border-bottom: none;
+	border-left: none;
 }

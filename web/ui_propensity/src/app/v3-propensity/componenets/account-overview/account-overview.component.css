@@ -57,7 +57,7 @@
 .accountOverviewWidgets .commonBoxBorder{ background: #FFFFFF; 
     /* border: 1px solid #989898;  */
     border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3),0 1px 3px 1px rgba(60,64,67,0.15); }
-.accountOverviewWidgets .acSubHeading{ color:#707070; font-size:0.852rem; line-height: 20px; text-transform: capitalize; }
+.accountOverviewWidgets .acSubHeading{ color:#4c4c4c; font-size:0.9599rem; line-height: 20px; text-transform: capitalize;font-weight: 600; }
 
 .accountOverviewWidgets .acComapnyNewsWrapper{ padding:10px 0px; }
 .accountOverviewWidgets .acMarginWrapper{ padding:10px; height: 200px; }

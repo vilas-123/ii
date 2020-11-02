@@ -36,7 +36,7 @@
               <div class="ui medium text loader">Loading</div>
             </div>
           </div>
-          <app-contacts *ngIf="!common.isEmpty(contactsData)" [contactsData]="contactsData"></app-contacts>
+          <app-contacts *ngIf="!common.isEmpty(contactsData)" [contactsData]="contactsData"  [sectionName]="sectionName" [parentSubSectionName]="subSectionName"></app-contacts>
         </div>
       </div>    
     </mat-tab> 

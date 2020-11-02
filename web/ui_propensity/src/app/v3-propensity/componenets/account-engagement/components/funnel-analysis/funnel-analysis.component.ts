@@ -78,6 +78,7 @@ export class FunnelAnalysisComponent implements OnInit {
   penetrationSvg: any;
   qualifiedLeads: any = []
   penetrationData: any = {};
+  localData: any; //declare variable Prerana 30-10-2020
   
   constructor(
     private common: CommonServiceService,
@@ -138,7 +139,9 @@ export class FunnelAnalysisComponent implements OnInit {
     }
   }
 
-  ngOnInit(){}
+  ngOnInit(){
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+  }
 
   ngAfterViewInit(){
     if (!this.common.isEmpty(this.penetrationData)){
@@ -212,6 +215,9 @@ export class FunnelAnalysisComponent implements OnInit {
         this.drawTimegraph(data);
       }
     }
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.filterList);
   }
   ngOnDestroy(){
     if (this.opSubscription1){
@@ -831,6 +837,9 @@ export class FunnelAnalysisComponent implements OnInit {
     }
     
     this.v3propensityService.requestForAsmiv3FromUItoDev(dataToSend);
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, widgetName, filters);
     
     //Response of customer intent
     this.opSubscription1 = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(

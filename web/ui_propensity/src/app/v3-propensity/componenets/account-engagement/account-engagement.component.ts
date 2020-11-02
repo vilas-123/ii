@@ -33,6 +33,7 @@ tabLoader:boolean = false;
 accountEngagementRes: any;
 callType: any = "section_fresh_job";
 dataNotFound: boolean = false;
+localData: any; //declare variable Prerana 30-10-2020
 
 constructor( 
   private common: CommonServiceService, 
@@ -56,6 +57,10 @@ constructor(
               this.marketingCampaignData = msg;
             })
           }
+
+          //added call for user activity Prerana 30-10-2020
+          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+
           break;
         case 'Funnel Analysis':
           if (this.common.isEmpty(this.funnelAnalysisData)){
@@ -66,6 +71,10 @@ constructor(
               console.log("funel analysis data ",this.funnelAnalysisData);
             })
           }
+
+          //added call for user activity Prerana 30-10-2020
+          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+
           break;
         case 'Contacts':
           if (this.common.isEmpty(this.contactsData)){
@@ -75,6 +84,10 @@ constructor(
               this.contactsData = msg;
             })
           }
+
+          //added call for user activity Prerana 30-10-2020
+          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+
           break;
       }
     }
@@ -99,6 +112,8 @@ constructor(
   }
   
   ngOnInit() {
+    
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
 
     //Get account id from url
     if (!this.common.accountId){
@@ -137,6 +152,10 @@ constructor(
         this.dataNotFound = true;
       }
     })
+
+    //added call for user activity Prerana 30-10-2020
+    // this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+
   } 
   ngOnDestroy(){
     if (this.opSubscription){

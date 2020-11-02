@@ -10,6 +10,7 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
   styleUrls: ['./v3-marketing-campaign.component.css']
 })
 export class V3MarketingCampaignComponent implements OnInit {
+  localData: any; //declare variable Prerana 30-10-2020
   tableLoader: boolean = false;
   filtersData = {};
   selectedFilters = {};
@@ -67,6 +68,9 @@ export class V3MarketingCampaignComponent implements OnInit {
     this.filterIcon = false;
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
 
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.widgetFilters);
+
     //Response of customer intent
     this.opSubscription2 = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
@@ -108,6 +112,9 @@ export class V3MarketingCampaignComponent implements OnInit {
     this.tableLoader = true;
     this.filterIcon = false
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.widgetFilters);
     
     //Response of customer intent
     this.opSubscription2 = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
@@ -132,6 +139,7 @@ export class V3MarketingCampaignComponent implements OnInit {
 
   ngOnInit() {
     this.clearFilterIconPath = 'assets/images/filter.svg';
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
   }
 
   ngOnChanges(changes: SimpleChanges){

@@ -27,7 +27,7 @@
             <p class="contactListDesignation">{{conLst.designation}}</p>
           </a>
           <ng-template let-popup #contactDetailsPopup>
-            <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close()">&times;</div>
+            <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close(); sendTrackCall(conLst.email_id);">&times;</div>
             <div class="header"  style="width: 300px; padding:10px 5px; clear: both;">
               <div class="contactListImg" style="float:left; width: 30%;text-align: center;">
                 <img *ngIf="conLst.profile_img != ''  && conLst.profile_img; else defaultImgTag1" [src]="conLst.profile_img" alt="{{conLst.name}} image" (load)="hideLoader()" (error)="hideLoader()" [ngStyle]="{visibility:isImgLoading ? 'hidden':'',height:'60px',width:'60px'}" style="width: 60px;height: 60px;border: 1px solid #ccc;border-radius: 50%;padding: 2px;margin: 0 auto;">
@@ -59,7 +59,7 @@
               <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.linkedin_link">
                 <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Linkedin Link</p>
                 <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-                  <a href="{{conLst.linkedin_link}}" target="_blank">{{conLst.linkedin_link}}</a>
+                  <a href="{{conLst.linkedin_link}}" target="_blank" (click)="sendTrackCall(conLst.email_id)">{{conLst.linkedin_link}}</a>
                 </p>    
               </div>
               <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.email_id">

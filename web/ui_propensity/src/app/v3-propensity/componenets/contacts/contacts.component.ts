@@ -12,6 +12,8 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
 })
 export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   @Input() contactsData;
+  @Input() sectionName;
+  @Input() parentSubSectionName;
   contactsSubscription: Subscription;
   subSectionName: any;
   widgetName: any = "";
@@ -23,9 +25,12 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   showLoader: boolean = true;
   dataNotFound: boolean = false;
   isImgLoading:boolean;
+  localData: any; //declare variable Prerana 30-10-2020
 
   constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService,private cdRef: ChangeDetectorRef) { }
-  ngOnInit(){}
+  ngOnInit(){
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+  }
   ngOnInitTest() {
     if (!this.common.accountId){
       let accountId = this.route.snapshot.params['accountId'];
@@ -122,6 +127,18 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   loadContactsDetails(popup:IPopup,contactDetails){
     console.log('contactDetails===>',contactDetails);
+
+    //added Prerana 30-10-2020
+    this.sendTrackCall(contactDetails.email_id);
+  }
+
+  //Prerana 30-10-2020
+  sendTrackCall(email= ""){
+
+    let contact_id = (email) ? email : ""; 
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.parentSubSectionName, this.parentSubSectionName, [], contact_id);
   }
 
   ngOnDestroy(): void {

@@ -40,6 +40,12 @@ export class NewRequestFormComponent implements OnInit {
   usageData: any = [];
   lobData: any = [];
   formLoader = true;
+
+  sectionName = ""; //prerana 30-10-2020
+  subSectionName = ""; //prerana 30-10-2020
+  widgetName = ""; //prerana 30-10-2020
+  localData: any; //prerana 30-10-2020
+
   constructor(
     private fb: FormBuilder, 
     private elRef:ElementRef,
@@ -55,11 +61,17 @@ export class NewRequestFormComponent implements OnInit {
       if(data){
         this.account_id = data.accountId;
         this.account_name = data.accountName;
-        this.requester_name = data.reuesterEmailId;        
+        this.requester_name = data.reuesterEmailId;  
+        this.sectionName = (data.section) ? data.section : ""; //prerana 30-10-2020 
+        this.subSectionName = (data.subsection) ? data.subsection : ""; //prerana 30-10-2020 
+        this.widgetName = (data.widget) ? data.widget : ""; //prerana 30-10-2020      
       }
     }
 
   ngOnInit() {
+
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+
     this.usageData = [
       { id:1, name:"Existing Opportunity" },
       { id:2, name:"New Opportunity" },
@@ -103,8 +115,16 @@ export class NewRequestFormComponent implements OnInit {
       });
     }, 0);   
   }
+
+  sendTrackData(){
+    //added call for user activity Prerana 30-10-2020
+    this.v3PropensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, this.widgetName);
+  }
   
   addRequest() {
+
+    this.sendTrackData(); //prerana 30-10-2020
+
     this.submitted = true;
     if (this.RequestForm.invalid) {
       return;
@@ -281,6 +301,8 @@ export class NewRequestFormComponent implements OnInit {
 
   closeDialog() {
     this.dialogRef.close();
+
+    this.sendTrackData(); //prerana 30-10-2020
   }
   ngOnDestroy() {
     // this.newReqSubscription.unsubscribe();

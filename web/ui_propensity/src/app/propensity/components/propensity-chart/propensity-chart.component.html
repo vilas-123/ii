@@ -203,14 +203,14 @@
                                                 suiPopup
                                                 [popupTemplate]="RemoveTemplate"
                                                 popupTrigger="outsideClick"
-                                                popupPlacement="bottom right">Remove</button>
+                                                popupPlacement="bottom right" (click)="sendTrackData();">Remove</button>
                                             <div class="or"></div>
                                             <button class="ui positive button
                                                 modify"
                                                 suiPopup
                                                 [popupTemplate]="ModifyTemplate"
                                                 popupTrigger="outsideClick"
-                                                popupPlacement="bottom left">Modify</button>
+                                                popupPlacement="bottom left" (click)="sendTrackData();">Modify</button>
                                         </div>
                                         <ng-template let-popup #RemoveTemplate>
                                             <div class="popRemove"
@@ -224,7 +224,7 @@
                                                         style="font-size:
                                                         26px;top: 4px;right:
                                                         4px;padding: 8px;"
-                                                        (click)="popup.close()">&times;</div>
+                                                        (click)="popup.close(); sendTrackData();">&times;</div>
                                                     <form
                                                         *ngIf="hideRemoveFrom">
                                                         <div class="w-100">
@@ -297,7 +297,7 @@
                                                         style="font-size:
                                                         26px;top: 4px;right:
                                                         4px;padding: 8px;"
-                                                        (click)="popup.close()">&times;</div>
+                                                        (click)="popup.close(); sendTrackData();">&times;</div>
                                                     <form
                                                         *ngIf="hideModifyFrom">
                                                         <div class="w-100">
@@ -325,7 +325,7 @@
                                                                     id="low"
                                                                     hidden
                                                                     [checked]="MLevel
-                                                                    === 'low'">
+                                                                    === 'low'" (click)="sendTrackData()">
                                                                 <label class="ui
                                                                     button mini"
                                                                     for="low">Low</label>
@@ -339,7 +339,7 @@
                                                                     hidden
                                                                     [checked]="MLevel
                                                                     ===
-                                                                    'medium'">
+                                                                    'medium'" (click)="sendTrackData()">
                                                                 <label class="ui
                                                                     button mini"
                                                                     for="medium">Medium
@@ -354,7 +354,7 @@
                                                                     id="high"
                                                                     hidden
                                                                     [checked]="MLevel
-                                                                    === 'high'">
+                                                                    === 'high'" (click)="sendTrackData()">
                                                                 <label class="ui
                                                                     button mini"
                                                                     for="high">High</label>

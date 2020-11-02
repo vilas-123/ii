@@ -1,5 +1,6 @@
 import { Component, OnInit, Input,SimpleChanges } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { V3PropensityService } from '../../services/v3-propensity.service';
 
 @Component({
   selector: 'app-business-impacts',
@@ -12,6 +13,12 @@ export class BusinessImpactsComponent implements OnInit {
   intialsubSectionWidgetData:any;
   panelOpenState: any = []
   impactsDataNotFound: boolean = false;
+
+  sectionName: any; //prerana 30-10-2020
+  subSectionName: any; //prerana 30-10-2020
+  widgetName: any; //prerana 30-10-2020
+
+
   impactCategoryIcon: any = {
     "Internal Processes":"assets/images/v3/impact-internalprocesses.svg",
     "External Factors": "assets/images/v3/impact-externalfactor.svg",
@@ -26,13 +33,24 @@ export class BusinessImpactsComponent implements OnInit {
     "Management": "assets/images/v3/impact-management-white.png",
     "Customer Perspective": "assets/images/v3/impact-customerperspective-white.png",     
   };
-  constructor(private common: CommonServiceService ) {}  
+  constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}  
+
+  //prerana 30-10-2020
+  sendTrackData(){
+    let localData = this.common.getLocalData(0);
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], this.sectionName, this.subSectionName, this.widgetName);
+  }
 
   toggleWidgetPanel(widgetdata){ 
     if (!this.common.isEmpty(widgetdata.category)) {      
       // this.setCategoryExpandLess(this.intialsubSectionWidgetData, widgetdata.category[0].name); 
       for(let catcounter=0; catcounter < widgetdata.category.length; catcounter++) {
         widgetdata.category[catcounter].togglestatus = !widgetdata.category[catcounter].togglestatus;
+
+        //prerana 30-10-2020
+        if(catcounter == 0){
+          this.sendTrackData();
+        }
       } 
     }   
   }
@@ -49,6 +67,8 @@ export class BusinessImpactsComponent implements OnInit {
   // }
     
   applySubCategoryOptionFilter(subcategoryOption, widgetdata) {
+
+    this.sendTrackData() //prerana 30-10-2020
 
     //For All insight data will not appear.
     for (let insightdatainc = 0; insightdatainc < widgetdata.data.length;insightdatainc++){
@@ -90,6 +110,12 @@ export class BusinessImpactsComponent implements OnInit {
       this.impactsDataNotFound = false;
       console.log("inside impacts ",changes);
       if (!this.common.isEmpty(this.businessImpactData)) {
+
+        //prerana 30-10-2020
+        this.sectionName = (this.businessImpactData['section_name']) ? this.businessImpactData['section_name'] : "";
+        this.subSectionName = (this.businessImpactData['section_data']['sub_section_name']) ? this.businessImpactData['section_data']['sub_section_name'] : "";
+        this.widgetName = (this.businessImpactData['section_data']['sub_section_data']['widgets_name'][0]) ? this.businessImpactData['section_data']['sub_section_data']['widgets_name'][0] : "";
+
         if(!this.common.isEmpty(this.businessImpactData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {
           this.intialsubSectionWidgetData = this.businessImpactData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
           //console.log('opSubscription Business Impact intialsubSection WidgetData ===================>', this.intialsubSectionWidgetData); 

@@ -40,7 +40,10 @@ export class PotentialOpportunitiesComponent implements OnInit {
     dots: true, 
     nav: false,
     navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
-    navClass: ['owl-prev', 'owl-next']
+    navClass: ['owl-prev', 'owl-next'],
+    onChange: () => {
+      this.sendTrackData();
+   }
   };
   showLoader: boolean = true;
   dataNotFound: boolean = false;
@@ -53,6 +56,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
   totalSlide: number;
   isOneByThreeMatrix: boolean = false;
   @ViewChild('owlElement') owlElement: OwlCarousel;
+  localData: any //Prerana 30-10-2020
+  interval: any //Prerana 30-10-2020
 
   constructor( 
     private common: CommonServiceService, 
@@ -65,6 +70,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
   catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present', 'Analyst Identified Opportunity'];
 
   ngOnInit() {
+
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
     
       //Get account id from url
       if (!this.common.accountId){
@@ -96,6 +103,12 @@ export class PotentialOpportunitiesComponent implements OnInit {
           if(!this.common.isEmpty(msg.section_data.sub_section_name)){
             this.subSectionName = msg.section_data.sub_section_name;
           }
+
+          //Prerana 30-10-2020
+          if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_present)){
+            this.widgetName = msg.section_data.sub_section_data.widgets_present[0];
+          }
+
           if (!this.common.isEmpty(this.potentialOpportunitiesData)) {
             this.presentWidgets = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_present'];
             if(this.presentWidgets.indexOf('Product Affinity Matrix') != -1){
@@ -110,6 +123,11 @@ export class PotentialOpportunitiesComponent implements OnInit {
               }
               this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
               this.chartData['flag'] = "propensity_grid";  
+
+              //prerana 30-10-2020
+              this.chartData['section'] = this.sectionName;
+              this.chartData['subsection'] = this.subSectionName;
+              this.chartData['widget'] = this.widgetName;
               
               if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
                 let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
@@ -171,7 +189,22 @@ export class PotentialOpportunitiesComponent implements OnInit {
         }
          
       });
+
+    //To send track info Prerana 30-10-2020
+    this.interval = setInterval(()=>{
+      if(this.subSectionName && this.widgetName){
+        this.sendTrackData();
+        clearInterval(this.interval);
+      }
+    }, 1500);
   }
+
+  //Prerana 30-10-2020
+  sendTrackData(){
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
+  }
+
   onPreviousSlide(){
     if (this.currentSlide > 0){
       const feedbackGiven = this.opportunitiesAreaData[this.currentSlide].feedback_given;

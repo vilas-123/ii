@@ -179,3 +179,15 @@
 .marginTop{
 	margin-top: 20px!important;
 }
+::ng-deep .owl-theme .owl-nav.disabled + .owl-dots{
+	pointer-events: none;
+	cursor: default;
+}
+::ng-deep .owl-theme .owl-dots .owl-dot span {
+	background: #D6D6D6!important; 
+  }
+ 
+::ng-deep .owl-theme .owl-dots .owl-dot.active span,
+.owl-theme .owl-dots .owl-dot:hover span {
+background: #3E3184 !important; 
+}

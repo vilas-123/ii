@@ -23,7 +23,7 @@
     /* color: #262626; */
     color: #000000;
     font-weight: 600;
-    font-size: 1rem;
+    font-size: 0.8999rem; /* font-size: 1rem; */
     line-height: 14px;
     /* font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif; */
     font-family: regular-font !important;

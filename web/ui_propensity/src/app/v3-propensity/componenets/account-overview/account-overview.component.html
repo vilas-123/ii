@@ -11,7 +11,7 @@
               <h3 *ngIf="!accAccountDescriptionData.company_name">Account Name</h3>
               <div class="acCompanyInfoTxt  w-100" *ngIf="accAccountDescriptionData.company_description">
                 <span *ngIf="accAccountDescriptionData.company_description.length <= 400">{{accAccountDescriptionData.company_description}}</span>
-                <app-v3-read-more *ngIf="accAccountDescriptionData.company_description.length > 400" [text]="accAccountDescriptionData.company_description" [maxLength]="400"></app-v3-read-more>
+                <app-v3-read-more *ngIf="accAccountDescriptionData.company_description.length > 400" [text]="accAccountDescriptionData.company_description" [maxLength]="400" (click)="sendTrackData()"></app-v3-read-more>
                 <!-- {{accAccountDescriptionData.company_description}} -->
               </div>
             </div>

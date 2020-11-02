@@ -24,6 +24,9 @@ datatosend:any;
 selectedTab:any;
 tempsubSelectionName:string;
 subSectionName:any;
+widgetName: any; //Prerana 30-10-2020
+interval: any; //Prerana 30-10-2020
+localData: any; //Prerana 30-10-2020
 marketingCampaignData:any;
 accountId:any;
 showLoader: boolean = false;
@@ -36,6 +39,8 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
   selectedSubTab(subtab){
     this.selectedTab = subtab.tab.textLabel;    
     this.subSectionName = this.selectedTab;
+
+    this.sendTrackData() //prerana 30-10-2020
   }
   onAnimationDone(){
     this.datatosend = {
@@ -55,19 +60,51 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       if(!this.common.isEmpty(msg.section_data.sub_section_data)){
         this.subSectionList = msg.section_data.sub_sections_present;
       }
-      if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
-        this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
+      if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+        this.subSectionName = msg.section_data.sub_section_name;
       }
+
+      //prerana 30-10-2020
+      if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name)){
+        this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
+      }
+
+
       if(this.subSectionName == 'Intent Report' || this.subSectionName == ''){
         this.customerIntentView = msg;
-        this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
+
+        this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data; 
+        
+        //Prerana 30-10-2020
+        this.intentChart['section'] = this.sectionName;
+        this.intentChart['subsection'] = this.subSectionName;
+        this.intentChart['widget'] = this.widgetName;
       }
       if(this.subSectionName == 'Marketing Engagement'){
         this.marketingCampaignData = msg;
       }
     });
   }
-  ngOnInit() {    
+
+  //Prerana 30-10-2020
+  sendTrackData(){
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
+  }
+
+  ngOnInit() { 
+    
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+
+    //To send track info Prerana 30-10-2020
+    this.interval = setInterval(()=>{
+      if(this.subSectionName && this.widgetName){
+        this.sendTrackData();
+        clearInterval(this.interval);
+      }
+    }, 1500);
+
+
     //Get account id from url
     if (!this.common.accountId){
       let accountId = this.route.snapshot.params['accountId'];

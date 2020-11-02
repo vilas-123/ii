@@ -12,6 +12,7 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
 export class BusinessPerspectiveComponent implements OnInit {
   opSubscription: Subscription;
   subSectionName: any = "";
+  widgetName: any = "";
   datatosend: any;
   selectedTab: any;
   businessPerspectiveOverviewData: any;
@@ -25,6 +26,8 @@ export class BusinessPerspectiveComponent implements OnInit {
   accountId: any;
   callType = "section_fresh_job";
   dataNotfount: boolean = false;
+  localData: any; //Prerana 30-10-2020
+  interval: any; //Prerana 30-10-2020
   
   constructor( 
     private common: CommonServiceService, 
@@ -33,7 +36,7 @@ export class BusinessPerspectiveComponent implements OnInit {
   
   
   ngOnInit() {
-
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
     //Get account id from url
     if (!this.common.accountId){
       let accountId = this.route.snapshot.params['accountId'];
@@ -52,6 +55,10 @@ export class BusinessPerspectiveComponent implements OnInit {
 
       if(!this.common.isEmpty(msg.section_data.sub_section_name)){
         this.subSectionName = msg.section_data.sub_section_name;
+      
+        //Prerana 30-10-2020
+      if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name))
+        this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
         
         switch(this.subSectionName){
           case 'Business Overview':
@@ -79,14 +86,30 @@ export class BusinessPerspectiveComponent implements OnInit {
       this.dataNotfount = true;
     }
   });
+
+    //To send track info Prerana 30-10-2020
+    this.interval = setInterval(()=>{
+      if(this.subSectionName && this.widgetName){
+        this.sendTrackData();
+        clearInterval(this.interval);
+      }
+    }, 1500);
+
   }
+
+  //Prerana 30-10-2020
+  sendTrackData(){
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Business Perspective", this.subSectionName, this.widgetName);
+  }
+
   selectedSubTab(subtab){
     this.selectedTab = subtab.tab.textLabel;
     this.callType = "sub_section_fresh_job";    
   }
   onAnimationDone(){
     if(this.selectedTab!=''){
-      this.subSectionName = this.selectedTab;
+      // this.subSectionName = this.selectedTab; //commented Prerana 30-10-2020
       switch(this.subSectionName){
         case 'Business Overview':
           if (this.common.isEmpty(this.businessPerspectiveOverviewData)){

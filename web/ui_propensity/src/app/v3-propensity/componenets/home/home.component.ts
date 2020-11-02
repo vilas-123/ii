@@ -101,6 +101,12 @@ export class HomeComponent implements OnInit {
   userEmailId:string = '';
   lastUpdatedDate:string = '';
   lastUpdatedByName:string = '';
+
+
+  subSectionName: any; //Prerana 30-10-2020
+  widgetName: any; //prerana 30-10-2020
+  localData: any; //Prerana 30-10-2020
+
   constructor(
     public common: CommonServiceService, 
     private route: ActivatedRoute,  
@@ -113,6 +119,9 @@ export class HomeComponent implements OnInit {
     public dialog: MatDialog
     ) { }
   ngOnInit() {
+
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+
     if (!this.common.accountId){
       let accountId = this.route.snapshot.params['accountId'];
       this.accountId = accountId;
@@ -147,6 +156,11 @@ export class HomeComponent implements OnInit {
             if(!this.common.isEmpty(homeResData.section_data)){
               console.log("section_data................. ",homeResData.section_data);
               if(homeResData.section_data.sub_section_name == "Home" && this.isInArray("Home",homeResData.section_data.sub_sections_present) && !this.common.isEmpty(homeResData.section_data.sub_section_data)){
+
+                //Prerana 30-10-2020
+                this.subSectionName = homeResData.section_data.sub_section_data.sub_section_name;
+
+
                 console.log("sub - section_data................. ",homeResData.section_data.sub_section_data);
                 if(!this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_name)){
                   console.log("widgets_data - ................. ",homeResData.section_data.sub_section_data.widgets_data);
@@ -154,6 +168,8 @@ export class HomeComponent implements OnInit {
                   widgetsNameArr.forEach((wele,indx) => {
                     console.log('index==>'+indx, wele);
                     if(wele == 'Opportunities Areas'){
+                      this.widgetName = 'Opportunities Areas'; //prerana 30-10-2020
+
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.oppAreaData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                         this.oppAreaData.map( categoryData=>{
@@ -181,20 +197,33 @@ export class HomeComponent implements OnInit {
                         });
                       }
                     }else if(wele == 'Portfolio Penetration'){
+
+                      this.widgetName = 'Portfolio Penetration'; //prerana 30-10-2020
+
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.productFitmentData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                       }
                     }else if(wele == 'Qualified Lead From Marketing'){
+
+                      this.widgetName = 'Qualified Lead From Marketing'; //prerana 30-10-2020
+
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.intentSummaryInfo = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                       }
                     }else if(wele == 'Account Last Update Status'){
+
+                      this.widgetName = 'Account Last Update Status'; //prerana 30-10-2020
+
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         var ldate = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_date;
                         this.lastUpdatedDate = this.datePipe.transform(ldate, 'dd-MM-yyyy, hh:mm a'); 
                         this.lastUpdatedByName = (homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by) ? homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by : ''; 
                       }
                     }else if(wele == 'Research Report'){
+
+
+                      this.widgetName = 'Research Report'; //prerana 30-10-2020
+
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.researchReportTableData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                         if(!this.common.isEmpty(this.researchReportTableData)){
@@ -226,7 +255,17 @@ export class HomeComponent implements OnInit {
       insightText: [null, Validators.required]
     }); 
   }
+
+  //prerana 30-10-2020
+  sendTrackStatus(){
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, this.widgetName);
+  }
+
   addNewInsights(){
+
+    this.sendTrackStatus(); //prerana 30-10-2020
+
     this.insightsFormSubmited = true;
     if (this.newInsightsForm.invalid) {
       return;
@@ -297,6 +336,9 @@ export class HomeComponent implements OnInit {
   };
 
   openReasearchPPTPopup(event , document_link, doc_id, doc_name, pdf_link, showDownloadBtnFlag, i){
+
+    this.sendTrackStatus(); //prerana 30-10-2020
+
     let userData: any = this.common.getLocalData(0);
     //console.log(document_link,doc_id);
     if(this.researchPptPopup){
@@ -327,6 +369,8 @@ export class HomeComponent implements OnInit {
       this.animationState = this.animationState === 'out' ? 'in' : 'out';
       console.log(this.animationState);
     }
+
+    this.sendTrackStatus(); //prerana 30-10-2020
   }
   onReadMore(opprotunity, length, index){
     if (opprotunity.read_text == "Read More"){
@@ -339,6 +383,7 @@ export class HomeComponent implements OnInit {
   }
 
   redirectTabsMenu(selectedMenuName){
+    this.sendTrackStatus(); //prerana 30-10-2020
     this.router.navigate(['/v3-propensity/'+selectedMenuName, this.accountId]);
   }
 
@@ -363,6 +408,9 @@ export class HomeComponent implements OnInit {
   } 
 
   openNewRequestForm(){
+
+    this.sendTrackStatus(); //prerana 30-10-2020
+
     var userEmailId:any = '';
     let userData: any = this.common.getLocalData(0);
     if(!this.common.isEmpty(userData)){
@@ -374,12 +422,17 @@ export class HomeComponent implements OnInit {
       data: {
         accountId: this.accountId,
         accountName: this.v3CompanyLogoName,
-        reuesterEmailId: userEmailId
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: this.subSectionName,
+        widget: this.widgetName
       }
     });
   }
   
   insightReportGeneration(){
     this.insightReportItem.emit({ key: 'callInsightReportGerenationFunc'});
+
+    this.sendTrackStatus(); //prerana 30-10-2020
   }
 }

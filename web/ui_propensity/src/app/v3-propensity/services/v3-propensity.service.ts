@@ -30,6 +30,12 @@ export class V3PropensityService {
         .emit("asmi_v3_from_ui_to_dev",query);
   }
 
+  //added call for activity track 30-10-2020 Prerana
+  requestForActivityTrack(query){
+    return this.socket
+        .emit("asmi_v3_tack_user_activity",query);
+  }
+
   responseForCustomerIntent(){
     return this.socket
         .fromEvent("asmi_v3_from_dev_to_ui")
@@ -68,4 +74,21 @@ export class V3PropensityService {
   getAlllob(){
     return this.http.get(AccountUrl + '/scratchpad/get_dropdowns?field=lob');
   }
+
+  //added call for send user activity Prerana 30-10-2020
+  sendUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= ""){
+    //added call for activity track Prerana 30-10-2020
+    let requestData = {
+      "account_id": accountId,
+      "section_name" : section,
+      "sub_section_name" : subSection,
+      "widget_name": widget,
+      "filters" : filters,
+      "email": email,
+      "username": username,
+      "contact_id": contact_id     
+  };
+
+  this.requestForActivityTrack(requestData);
+}
 }

@@ -3,6 +3,7 @@ import { Chart } from 'chart.js';
 import 'chartjs-plugin-labels';
 import { ChartsModule } from 'ng2-charts';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-ictvendor-landscape',
@@ -19,25 +20,44 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
   vendorDecision: any = [];
   @ViewChild('childComponent') childComponent: ElementRef;
 
-  constructor(private common: CommonServiceService) { }
+  sectionName: any; //prerana 30-10-2020
+  subSectionName: any; //prerana 30-10-2020
+  widgetName: any; // prerana 30-10-2020
+  localData: any; //prerana 30-10-2020
+  interval: any; //prerana 30-10-2020
+
+  constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     const currentValue = changes['ictVendorData']['currentValue'];
     const previousValue = changes['ictVendorData']['previousValue'];
     if ( currentValue !== undefined && previousValue == undefined){
       if (!this.common.isEmpty(this.ictVendorData)){
+        this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+        this.subSectionName = "ICT Vendor Landscape";
         this.showIctData =  true;
+        this.widgetName = this.ictVendorData['widgets_data'][0]['widget_data']['widget_name']; // prerana 30-10-2020
         this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];
         this.tabData = this.ictVendorData['widgets_data'][1]['widget_data'];
         this.vendorDecision = this.ictVendorData['widgets_data'][2]['widget_data'];
         console.log("vendor decision..... ",this.vendorDecision);
+
+        // this.sendTrackData(); //prerana 30-10-2020
       }else{
         this.showIctData = false;
       }
     }
   }
+
+  //prerana 30-10-2020
+  sendTrackData(){
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, this.widgetName);
+  }
   
   ngOnInit() {
+    this.sectionName = "IT Perspective";
+    this.subSectionName = "ICT Vendor Landscape";
   }
 
   ngAfterViewInit(){

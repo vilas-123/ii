@@ -6,6 +6,7 @@ import { ChartsModule } from 'ng2-charts';
 import * as d3 from 'd3';
 import * as d3Cloud from "d3-cloud";
 import { d } from '@angular/core/src/render3';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-itinitiatives',
@@ -23,6 +24,10 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
   word: string; 
   keyInsight = [];
   keyInsightShow : boolean = false;
+
+  widgetName: any; //prerana 30-10-2020
+  localData: any; //prerana 30-10-2020
+
   itInitiativeIcon = {
     "AR/VR" : "assets/images/v3/itinitiative-arvr.png",
     "Network transformation (sites/ offices optimization)" : "assets/images/v3/itinitiative-networktransformation.png",
@@ -38,11 +43,18 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
   };
 
   @ViewChild('childComponent') childComponentIntiative: ElementRef;
-  constructor(private common: CommonServiceService ) {}
+  constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
 
  
 
   ngOnInit() {
+    this.localData = this.common.getLocalData(0); //prerana 30-10-2020
+  }
+
+   //prerana 30-10-2020
+   sendTrackData(){
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", "IT Initiatives", this.widgetName);
   }
 
   ngOnChanges(changes: SimpleChanges){
@@ -55,6 +67,10 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
         this.showInitiativeData = true;
         if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'])) {
           this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+
+          //prerana 30-10-2020
+          this.widgetName = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_name'];
+
         }
 
         if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['key_insights'])) {
@@ -194,8 +210,9 @@ console.log('words====>',words);
           .on("click", (d)=>{            
             d._this.word = d.text;
             d._this.wordInsignt = d.displayData;
-            d._this.showWordInsight = true;    
-            console.log("sss==>",d);            
+            d._this.showWordInsight = true;   
+            d._this.sendTrackData() 
+            console.log("sss==>",d);           
            //return d;
           })
           .on('mouseover', handleMouseOver)
@@ -204,9 +221,11 @@ console.log('words====>',words);
   }
 
 }
+
 function handleMouseOver(d){
   d.old_color = d.color;
   d3.select(this).style("fill", "rgb(61, 134, 198)");
+  
 }
 function handleMouseOut(d){
   d3.select(this).style("fill", d.old_color);

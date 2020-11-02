@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, OnChanges, SimpleChanges, EventEmitte
 import { CommonServiceService } from '../../services/common/common-service.service';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { RecommendationService } from "../../services/recommendation/recommendation.service";
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 
 @Component({
@@ -16,6 +17,9 @@ export class RecommendationComponent implements OnChanges {
   recommendationForm: FormGroup;
   opportunityId = 0;
   widget_key = "";
+  sectionName: any; //Prerana 30-10-2020
+  subSectionName: any; //Prerana 30-10-2020
+  localData: any; //Prerana 30-10-2020
   userType = "";
   email = "";
   username = "";
@@ -27,9 +31,11 @@ export class RecommendationComponent implements OnChanges {
   showcustomdialog:boolean = false;
   listValuetodelet: any = {};
 
-  constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
+  constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService, private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+
     this.recommendationsList = [];
     if(this.recommendations.widget_key == "vendor_data"){
       if(!this.common.isEmpty(this.recommendations['recommendations'])){
@@ -85,6 +91,11 @@ export class RecommendationComponent implements OnChanges {
         this.recommendationsList = [];
       }
         this.opportunityId = this.recommendations['opportunity_id'];
+        this.widget_key = this.recommendations['widget_key'];
+
+        this.sectionName = (this.recommendations['section']) ? (this.recommendations['section']) : "";
+
+        this.subSectionName = (this.recommendations['subsection']) ? (this.recommendations['subsection']) : "";
         this.widget_key = this.recommendations['widget_key'];
 
       this.createForm();
@@ -153,18 +164,31 @@ export class RecommendationComponent implements OnChanges {
     this.oldStatement = "";
     this.checkHottip = false;
     this.recommendationForm.reset();
+
+    this.sendTrackData(); //Prerana 30-10-2020
   }
 
   //reset form when open popup for add new recommendation
   clearForm(){
     this.operationFlag = "";
     this.recommendationForm.reset();
+    this.sendTrackData(); //prerana 30-10-2020
+  }
+
+  //Prerana 30-10-2020
+  sendTrackData(){
+    if(this.sectionName && this.subSectionName){
+      //added call for user activity Prerana 30-10-2020
+      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widget_key);
+    }
   }
 
   openDialog(item){
     this.showcustomdialog = true;
     this.listValuetodelet = item;
     console.log('listValuetodelet',this.listValuetodelet)
+
+    this.sendTrackData(); //prerana 30-10-2020
   }
 
   dialogValue(type:boolean){
@@ -174,6 +198,7 @@ export class RecommendationComponent implements OnChanges {
       this.showcustomdialog = false;
     }else{
       this.showcustomdialog = false;
+      this.sendTrackData(); //prerana 30-10-2020
       return;
     }
   }
@@ -205,5 +230,8 @@ export class RecommendationComponent implements OnChanges {
     this.recommendationForm.get('recommendation').setValue(item.statement);
     this.recommendationForm.get('time').setValue(item.time);
     this.checkHottip = item.flag;
+    
+    this.sendTrackData(); //prerana 30-10-2020
   }
+  
 }

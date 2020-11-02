@@ -39,7 +39,15 @@ export class ITPerspectiveComponent implements OnInit {
       this.subSectionName = subtab.tab.textLabel;
       this.callType = "sub_section_fresh_job";
     }
+    //prerana 30-10-2020
+   sendTrackData(){
 
+    let localData = this.common.getLocalData(0);
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "IT Initiatives", "LOB Wise Vendors");
+  }
+  
   onAnimationDone(){
     if(this.subSectionName){
       switch(this.subSectionName){
@@ -51,6 +59,7 @@ export class ITPerspectiveComponent implements OnInit {
               this.ictVendorData = msg;
             })
           }
+          this.sendTrackData();
         break;
         case 'IT Initiatives':
           if (this.common.isEmpty(this.itPerspectiveITInitiativesData)){
@@ -60,6 +69,7 @@ export class ITPerspectiveComponent implements OnInit {
               this.itPerspectiveITInitiativesData = msg;
             })
           }
+          this.sendTrackData();
         break;
         case 'IT Challenges':
           if (this.common.isEmpty(this.itPerspectiveITChallengesData)){
@@ -69,6 +79,7 @@ export class ITPerspectiveComponent implements OnInit {
               this.itPerspectiveITChallengesData = msg;
             })
           }
+          this.sendTrackData();
         break;
       }
     }
@@ -116,12 +127,15 @@ export class ITPerspectiveComponent implements OnInit {
           case 'ICT Vendor Landscape':
             this.ictData = msg;
             this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+            // this.sendTrackData();
             break;
           case 'IT Initiatives':
             this.itPerspectiveITInitiativesData = msg;
+            // this.sendTrackData();
             break;
           case 'IT Challenges':
             this.itPerspectiveITChallengesData = msg;
+            // this.sendTrackData();
             break;
         }
         

@@ -63,18 +63,28 @@ export class BusinessPerspectiveComponent implements OnInit {
         switch(this.subSectionName){
           case 'Business Overview':
             this.businessPerspectiveOverviewData = msg;
+            this.subSectionName = "Business Overview";
+            this.sendTrackData();
             break;
           case 'Business Strategy':
             this.businessPerspectiveStrategyData = msg;
+            this.subSectionName = "Business Strategy";
+            this.sendTrackData();
             break;
           case 'Business Impacts':
             this.businessPerspectiveImpactData = msg;
+            this.subSectionName = "Business Impacts";
+            this.sendTrackData();
             break;
           case 'SWOT':
             this.businessPerspectiveSwatData = msg;
+            this.subSectionName = "SWOT";
+            this.sendTrackData();
             break;
           case 'Industry Trends':
             this.businessPerspectiveTrendsData = msg;
+            this.subSectionName = "Industry Trends";
+            this.sendTrackData();
             break;
         }
       }
@@ -88,17 +98,18 @@ export class BusinessPerspectiveComponent implements OnInit {
   });
 
     //To send track info Prerana 30-10-2020
-    this.interval = setInterval(()=>{
-      if(this.subSectionName && this.widgetName){
-        this.sendTrackData();
-        clearInterval(this.interval);
-      }
-    }, 1500);
+    // this.interval = setInterval(()=>{
+    //   if(this.subSectionName && this.widgetName){
+    //     this.sendTrackData();
+    //     clearInterval(this.interval);
+    //   }
+    // }, 1500);
 
   }
 
   //Prerana 30-10-2020
   sendTrackData(){
+    console.log("ddddddddd", this.subSectionName)
     //added call for user activity Prerana 30-10-2020
     this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Business Perspective", this.subSectionName, this.widgetName);
   }
@@ -109,7 +120,7 @@ export class BusinessPerspectiveComponent implements OnInit {
   }
   onAnimationDone(){
     if(this.selectedTab!=''){
-      // this.subSectionName = this.selectedTab; //commented Prerana 30-10-2020
+      this.subSectionName = this.selectedTab; //commented Prerana 30-10-2020
       switch(this.subSectionName){
         case 'Business Overview':
           if (this.common.isEmpty(this.businessPerspectiveOverviewData)){

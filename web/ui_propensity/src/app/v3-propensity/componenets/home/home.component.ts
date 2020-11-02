@@ -383,7 +383,7 @@ export class HomeComponent implements OnInit {
   }
 
   redirectTabsMenu(selectedMenuName){
-    this.sendTrackStatus(); //prerana 30-10-2020
+    // this.sendTrackStatus(); //prerana 30-10-2020
     this.router.navigate(['/v3-propensity/'+selectedMenuName, this.accountId]);
   }
 

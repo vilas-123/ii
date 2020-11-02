@@ -219,7 +219,8 @@ export class HomeComponent implements OnInit {
 
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         var ldate = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_date;
-                        this.lastUpdatedDate = this.datePipe.transform(ldate, 'dd-MM-yyyy, hh:mm a'); 
+                        //this.lastUpdatedDate = this.datePipe.transform(ldate, 'dd-MM-yyyy, hh:mm a'); 
+                        this.lastUpdatedDate = ldate;
                         this.lastUpdatedByName = (homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by) ? homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by : ''; 
                       }
                     }else if(wele == 'Research Report'){

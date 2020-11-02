@@ -143,7 +143,7 @@ console.log('words====>',words);
       var retVal = {
         text: d.text, 
         size: (sizMultiplier + d.size*2), 
-        color: getGrayColor(d.size) ,
+        color: getRandomColor(), //getGrayColor(d.size) ,
         displayData: d.tooltip,
         _this: this
       }

@@ -93,6 +93,22 @@
               </ng-template>
           </div>        
         </div>
+        <!-- Geo insight -->
+        <div class="ui segment mb1rem" *ngIf="!common.isEmpty(accGeoInsightsData)">
+          <div class="acEmployeeInsightsWrapper commonBoxBorder">
+              <div class="acSubHeading">Global Presence Insights</div>
+              <div class="acEmployeeInsightsContent">
+                <ul *ngIf="!common.isEmpty(accGeoInsightsData); else emptyEmpInsightData">
+                  <li *ngFor="let empInsightVal of accGeoInsightsData" [ngClass]="{'hotInsight': empInsightVal.hot_insight}">
+                    {{ empInsightVal.insight }}
+                  </li>
+                </ul>
+                <ng-template #emptyEmpInsightData>
+                  <app-v3-no-data-found-msg class="w-100 h-100" *ngIf="common.isEmpty(accGeoInsightsData) && !showLoader" [smallNoDataFoundFlag]="true"></app-v3-no-data-found-msg>
+                </ng-template>
+              </div>
+          </div>        
+        </div>
         <!-- Geo Graph -->
         <div class="ui segment  mb1rem" *ngIf="!common.isEmpty(accGlobalPresenseData)">
           <div class="twelve wide column" style="float:left; clear: both;padding-top: 0px;" *ngIf="!common.isEmpty(accGlobalPresenseData)">

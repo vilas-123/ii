@@ -174,18 +174,18 @@
     </div>
   </div>
   <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column padd-top0" style="padding-left: 0px !important;">
-    <div class="ui segment">
+    <div class="ui segment" [ngClass]="{'loading': showLoader }" style="height: 100%;">
       <div class="sitemap"> 
-        <div class="head head card-header color-black head-common-padd" style="padding: 0px 10px !important;color: #262626;font-size: 1rem !important;">{{ sitemapContentInfo.sitemapheadtitle }} 
+        <div class="head head card-header color-black head-common-padd" style="padding: 0px 10px !important;color: #262626;font-size: 1rem !important;">
+          <span style="color: #707070; font-size: 13px; text-transform:none; padding: 5px 0px;" *ngIf="lastUpdatedByName.length > 0">Last updated by <b>{{lastUpdatedByName}}</b> <span *ngIf="lastUpdatedDate.length > 0"> on {{lastUpdatedDate}} </span> (IST)  
+          </span>
           <div style="float: right;">
-            <button class="ui positive basic button" (click)="openNewRequestForm()">
+            <button class="ui positive basic button" (click)="openNewRequestForm()" style="margin-right: 10px;">
               New Request
             </button>
             <button class="ui positive basic button" (click)="insightReportGeneration()">
-              Insights Report
+              Generate Insights Report
             </button>
-          </div>
-          <div style="color: #707070; font-size: 11px; text-transform:none;width: 100%;padding: 5px 0px;" *ngIf="lastUpdatedByName.length > 0">( Last updated by <b>{{lastUpdatedByName}}</b> <span *ngIf="lastUpdatedDate.length > 0"> at {{lastUpdatedDate}}</span> )  
           </div>
         </div>
         <div class="sitemap__graph">

@@ -16,17 +16,18 @@
     /* margin-top: 92px; */
     flex: 0 0 93%;
 }
-nav{
-    /* margin-bottom: 20px; */
-}
+
 .mat-tab-link{
     padding: 0 0px;
     min-width: 140px;
     /* color: #262626; */
     color: #000000;
     font-weight: 600;
-    font-size: 12px;
+    font-size: 1rem;
     line-height: 14px;
+    /* font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif; */
+    font-family: regular-font !important;
+    /* letter-spacing: 0.2px; */
 }
 ::ng-deep .mat-ink-bar{
     height: 4px!important;

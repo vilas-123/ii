@@ -37,7 +37,7 @@ export class AccountOverviewComponent implements OnInit {
   onlyFirstSectionDataActive:boolean = false;
   localData: any //Prerana 30-10-2020
   interval: any //Prerana 30-10-2020
-
+  accGeoInsightsData:any = [];
   constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
@@ -112,6 +112,10 @@ export class AccountOverviewComponent implements OnInit {
 
                           this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
                         }
+                      }else if(wele == 'Global Presence Insights'){
+                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.accGeoInsightsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        }
                       }else if(wele == 'Recent News'){
                         if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                           this.accRecentNewsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
@@ -136,12 +140,6 @@ export class AccountOverviewComponent implements OnInit {
               this.v3propensityService.v3SendData(v3companyLogo);
             }
             this.showLoader = false;
-            if(this.common.isEmpty(this.accCompetitorsData) && this.common.isEmpty(this.accEmployeeInsightsData)){
-              //  && this.common.isEmpty(this.accRecentNewsData)
-              if((!this.common.isEmpty(this.accAccountDescriptionData) || !this.common.isEmpty(this.accFirmographicsData) && !this.common.isEmpty(this.accGlobalPresenseData))){
-                this.onlyFirstSectionDataActive = true;            
-              }
-            }
             this.showAccountDescriptionLoader = false;
             this.showFirmographicsLoader = false;
             // setTimeout(() => {
@@ -175,6 +173,7 @@ export class AccountOverviewComponent implements OnInit {
     this.accCompetitorsData = [];
     this.accGlobalPresenseData = [];
     this.accEmployeeInsightsData = [];
+    this.accGeoInsightsData = [];
     this.accRecentNewsData = [];
   }
 

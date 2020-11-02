@@ -12,7 +12,7 @@
               <input matInput type="text" name="account_name" formControlName="account_name" placeholder="Account Name" required autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.account_name.invalid }" readonly>
               <mat-error *ngIf="submitted && f.account_name.invalid" class="alert alert-danger" style="padding-top: 15px;">
                 <mat-error *ngIf="f.account_name.errors.required">
-                  Account Name Is Required !
+                  Account name is required !
                 </mat-error>
               </mat-error>
             </mat-form-field>
@@ -22,8 +22,8 @@
             <mat-form-field class="example-full-width">
               <input matInput type="email" class="form-control" name="requester_name" formControlName="requester_name"  placeholder="Requester's email id " required autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.requester_name.invalid }" pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,4}$" value="">
               <mat-error *ngIf="submitted && f.requester_name.invalid" class="alert alert-danger" style="padding-top: 15px;">
-                <mat-error *ngIf="f.requester_name.errors.required">Requester's Email Id Required !</mat-error>
-                <mat-error *ngIf="f.requester_name.errors?.pattern">This is not a Requester's Email !</mat-error>
+                <mat-error *ngIf="f.requester_name.errors.required">Requester's email id required !</mat-error>
+                <mat-error *ngIf="f.requester_name.errors?.pattern">This is not a requester's email !</mat-error>
               </mat-error>
             </mat-form-field>
           </div>
@@ -33,7 +33,7 @@
             </ng-select>
             
             <mat-error *ngIf="submitted && f.requester_region.invalid" class="alert alert-danger" style="padding-top: 15px;">
-                <mat-error *ngIf="f.requester_region.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please Select Requester's Region !</mat-error>
+                <mat-error *ngIf="f.requester_region.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select requester's region !</mat-error>
             </mat-error>            
           </div>
 
@@ -47,11 +47,11 @@
           </div>
           
           <div class="row form-group">
-            <ng-select [items]="usageData" (change)="onChangeUsage($event)" bindLabel="name" bindValue="name" placeholder="Report use" name="usage" formControlName="usage" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.usage.invalid }" required style="padding-bottom: 0;">
+            <ng-select [items]="usageData" (change)="onChangeUsage($event)" bindLabel="name" bindValue="name" placeholder="Purpose of Request" name="usage" formControlName="usage" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.usage.invalid }" required style="padding-bottom: 0;">
             </ng-select>
             
             <mat-error *ngIf="submitted && f.usage.invalid" class="alert alert-danger" style="padding-top: 15px;">
-                <mat-error *ngIf="f.usage.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please Select Report use !</mat-error>
+                <mat-error *ngIf="f.usage.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select purpose of request !</mat-error>
             </mat-error>            
           </div>
           <div class="row form-group" *ngIf="opp_id_flag">
@@ -59,7 +59,7 @@
               <input matInput type="text" name="opportunity_id" formControlName="opportunity_id" placeholder="Opportunity Id" required autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.opportunity_id.invalid }">
               <mat-error *ngIf="submitted && f.opportunity_id.invalid" class="alert alert-danger" style="padding-top: 15px;">
                 <mat-error *ngIf="f.opportunity_id.errors.required">
-                  Existing Opportunity Id Is Required !
+                  Existing opportunity id is required !
                 </mat-error>
               </mat-error>
             </mat-form-field>
@@ -69,7 +69,7 @@
             </ng-select>
             
             <mat-error *ngIf="submitted && f.new_opportunity_id.invalid" class="alert alert-danger" style="padding-top: 15px;">
-                <mat-error *ngIf="f.new_opportunity_id.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please Select New Opportunity !</mat-error>
+                <mat-error *ngIf="f.new_opportunity_id.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select new opportunity !</mat-error>
             </mat-error>            
           </div>
           <div class="row form-group" *ngIf="potential_meeting_date_flag">
@@ -79,7 +79,7 @@
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.potential_meeting_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
-                  <mat-error *ngIf="f.potential_meeting_date.errors.required">Potential Meeting Date Is Required !</mat-error>
+                  <mat-error *ngIf="f.potential_meeting_date.errors.required">Potential meeting date is required !</mat-error>
               </mat-error>              
             </mat-form-field>
           </div>
@@ -90,7 +90,7 @@
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.review_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
-                  <mat-error *ngIf="f.review_date.errors.required">Review Date Is Required !</mat-error>
+                  <mat-error *ngIf="f.review_date.errors.required">Review date is required !</mat-error>
               </mat-error>              
             </mat-form-field>
           </div>
@@ -101,7 +101,7 @@
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.meeting_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
-                  <mat-error *ngIf="f.meeting_date.errors.required">Meeting Date Is Required !</mat-error>
+                  <mat-error *ngIf="f.meeting_date.errors.required">Meeting date is required !</mat-error>
               </mat-error>              
             </mat-form-field>
           </div>
@@ -112,7 +112,7 @@
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.launch_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
-                  <mat-error *ngIf="f.launch_date.errors.required">Campaign Launch Date Is Required !</mat-error>
+                  <mat-error *ngIf="f.launch_date.errors.required">Campaign launch date is required !</mat-error>
               </mat-error>              
             </mat-form-field>
           </div>
@@ -124,7 +124,7 @@
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="submitted && f.exp_delivery_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
-                  <mat-error *ngIf="f.exp_delivery_date.errors.required">Expected delivery date Is Required !</mat-error>
+                  <mat-error *ngIf="f.exp_delivery_date.errors.required">Expected delivery date is required !</mat-error>
               </mat-error>              
             </mat-form-field>
           </div>

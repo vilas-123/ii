@@ -215,6 +215,9 @@ export class FunnelAnalysisComponent implements OnInit {
         this.drawTimegraph(data);
       }
     }
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.filterList);
   }
   ngOnDestroy(){
     if (this.opSubscription1){

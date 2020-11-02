@@ -35,7 +35,10 @@ export class HomeComponent implements OnInit {
   myCarouselOptions = {
     items: 1, 
     dots: true, 
-    nav: true
+    nav: true,
+    onChange: () => {
+      this.sendTrackStatus();
+   }
     // navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
     // navClass: ['owl-prev', 'owl-next']
   }; //  {items: 1, dots: true, nav: true};

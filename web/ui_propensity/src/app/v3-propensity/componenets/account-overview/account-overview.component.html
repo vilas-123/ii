@@ -75,8 +75,7 @@
           <div class="acCompititorWrapper commonBoxBorder">
               <div class="acSubHeading">Competition</div>
               <div *ngIf="!common.isEmpty(accCompetitorsData); else emptyCompititorData">
-                <owl-carousel [options]="{items: 4, dots: true, nav: true}"
-                    [carouselClasses]="['owl-theme', 'sliding']">
+                <owl-carousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
                     <div class="item compImgWrap" *ngFor="let compImage of accCompetitorsData; let i = index">
                       <div class="thumb-image">
                         <div class="search-company-logo"><img [src]="compImage.logo" class="w-100 d-inline-block"

@@ -10,6 +10,16 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
   styleUrls: ['./account-overview.component.css']
 })
 export class AccountOverviewComponent implements OnInit {
+
+  myCarouselOptions = {
+    items: 4, 
+    dots: true, 
+    nav: true, 
+    onChange: () => {
+      this.sendTrackData();
+   }
+  };
+
   companyLogoSrc:any = '';
   accOverviewSubscription: Subscription;
   subSectionName: any;

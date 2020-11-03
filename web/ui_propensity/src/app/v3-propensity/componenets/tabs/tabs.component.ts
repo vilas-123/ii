@@ -13,11 +13,12 @@ import { ToastrService } from 'ngx-toastr';
 import { map, filter,} from 'rxjs/operators';
 import { Subscription } from 'rxjs/Subscription';
 import 'rxjs/add/operator/filter';  
-import { NewRequestFormComponent } from '../new-request-form/new-request-form.component';
 import { MatDialog } from '@angular/material';
+import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 interface LinksType{
   name: string,
-  path: string
+  path: string,
+  displayName: string
 }
 
 @Component({
@@ -29,13 +30,13 @@ interface LinksType{
 export class TabsComponent implements OnInit {
 
   links: LinksType[] = [
-    {name:'Home',path:''},
-    {name:'Account Engagement', path:'account-engagement'}, 
-    {name:'Account Overview', path: 'account-overview'},
-    {name:'Business Perspective', path:'business-perspective'},
-    {name:'IT Perspective', path:'it-perspective'},
-    {name:'Customer Intent', path:'customer-intent'},
-    {name:'Potential Opportunities', path:'potential-opportunities'}
+    {name:'Home',path:'', displayName:'Home'},
+    {name:'Account Engagement', path:'account-engagement', displayName:'Account Engagement'}, 
+    {name:'Account Overview', path: 'account-overview',displayName:'Account Overview'},
+    {name:'Business Perspective', path:'business-perspective',displayName:'Business Perspective'},
+    {name:'IT Perspective', path:'it-perspective',displayName:'IT Perspective'},
+    {name:'Customer Intent', path:'customer-intent',displayName:'Customer Intent'},
+    {name:'Potential Opportunities', path:'potential-opportunities',displayName:'Potential Opportunities'}
     // {name:'Contacts', path:'contacts'}
   ];
   activeLink = this.links[0];
@@ -99,6 +100,7 @@ export class TabsComponent implements OnInit {
       var tmpD = this.dataPassedFromChild.split('#@@@#');
       this.v3CompanyLogoImgSrc = tmpD[0];
       this.v3CompanyLogoName =  tmpD[1];
+      this.links[0]['displayName'] = this.v3CompanyLogoName;
     });
   }
     

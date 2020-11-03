@@ -11,9 +11,9 @@ import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt
 import { MatDialog } from '@angular/material';
 import { environment } from 'src/environments/environment';
 import { IPopup } from 'ng2-semantic-ui';
-import { NewRequestFormComponent } from '../new-request-form/new-request-form.component';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 const AccountUrl = environment.api_url;
 
 let headers = new HttpHeaders({  
@@ -219,7 +219,8 @@ export class HomeComponent implements OnInit {
 
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         var ldate = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_date;
-                        this.lastUpdatedDate = this.datePipe.transform(ldate, 'dd-MM-yyyy, hh:mm a'); 
+                        //this.lastUpdatedDate = this.datePipe.transform(ldate, 'dd-MM-yyyy, hh:mm a'); 
+                        this.lastUpdatedDate = ldate;
                         this.lastUpdatedByName = (homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by) ? homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by : ''; 
                       }
                     }else if(wele == 'Research Report'){

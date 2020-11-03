@@ -277,8 +277,8 @@ owl-carousel{
     background: #BEBEBE;
     height: 50px;
     width: 50px;
-    border-radius: 50%;
-    border: 3px solid #ccc;
+    border-radius: 10%;
+    border: 2px solid #ccc;
     position: absolute;
 }
 
@@ -312,8 +312,9 @@ owl-carousel{
 .ball_wrap div:nth-of-type(2) {
     top: 20px;
     left: -96px;
-    background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
-    background-color: #BEBEBE;
+    background: url('/assets/images/v3/account_overview_icon.png') no-repeat 6px;
+    background-color: #BEBEBE3B;
+    background-size: 70%;
 }
 .ball_wrap div:nth-of-type(2) .text-wrap,
 .ball_wrap div:nth-of-type(4) .text-wrap,
@@ -349,8 +350,9 @@ owl-carousel{
 .ball_wrap div:nth-of-type(3) {
     top: 20px;
     right: -96px;
-    background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
-    background-color: #BEBEBE;
+    background: url('/assets/images/v3/customer_intent_menu.png') no-repeat 6px;
+    background-color: #BEBEBE3B;
+    background-size: 70%;
 }
 
 .ball_wrap div:nth-of-type(3) .text-wrap,
@@ -386,8 +388,9 @@ owl-carousel{
 .ball_wrap div:nth-of-type(4) {
     right: 120px;
     bottom: -71px;
-    background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
-    background-color: #BEBEBE;
+    background: url('/assets/images/v3/business_perspective_icon.png') no-repeat 6px;
+    background-color: #BEBEBE3B;
+    background-size: 70%;
 }
 
 .ball_wrap div:nth-of-type(4):before {
@@ -415,8 +418,9 @@ owl-carousel{
 .ball_wrap div:nth-of-type(5) {
 	bottom: -71px;
     right: -70px;
-    background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
-    background-color: #BEBEBE;
+    background: url('/assets/images/v3/potential_opp_menu.png') no-repeat 6px;
+    background-color: #BEBEBE3B;
+    background-size: 70%;
 }
 
 .ball_wrap div:nth-of-type(5):before {
@@ -444,8 +448,9 @@ owl-carousel{
 .ball_wrap div:nth-of-type(6) {
 	top: -75px;
     left: -72px;
-    background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
-    background-color: #BEBEBE;
+    background: url('/assets/images/v3/account_engagement_icon.png') no-repeat 6px;
+    background-color: #BEBEBE3B;
+    background-size: 70%;
 }
 .ball_wrap div:nth-of-type(6):before {
     content: "";
@@ -472,15 +477,16 @@ owl-carousel{
 .ball_wrap div:nth-of-type(7) {
 	top: -75px;
     left: 117px;
-    background: url('/assets/images/v3/INDUSTRY-TREND1.svg') no-repeat 10px;
-    background-color: #BEBEBE;
+    background: url('/assets/images/v3/it_perspective_icon.png') no-repeat 6px;
+    background-color: #BEBEBE3B;
+    background-size: 70%;
 }
 
 .ball_wrap div:nth-of-type(7):before {
     content: "";
     position: absolute;
     top: 93%;
-    right: 32px;
+    right: 35px;
     width: 30%;
     height: 13px;
     background: url('/assets/images/v3/dot.svg') no-repeat;

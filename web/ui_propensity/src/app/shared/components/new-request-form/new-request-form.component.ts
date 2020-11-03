@@ -5,9 +5,9 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { environment } from 'src/environments/environment';
-import { V3PropensityService } from '../../services/v3-propensity.service';
 import { DatePipe } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 const AccountUrl = environment.api_url;
 
 let headers = new HttpHeaders({  

@@ -23,6 +23,7 @@ import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt
 import { environment } from 'src/environments/environment';
 import pptxgen from "pptxgenjs";
 import htmlToImage from 'html-to-image';
+import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 
 @Component({
   selector: 'app-product-propensity-grid',
@@ -6194,5 +6195,24 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     slide.addShape( pptx.ShapeType.line, { x:2.9, y:1.75, w:7.61, h:0, lineSize:2, line: titleBackBgColor,lineHead:'oval', lineTail:'oval' });
     slide.addShape( pptx.ShapeType.roundRect, { x:3.68, y:1.65, w:5.97, h:0.19, fill: titleBackBgColor, rectRadius:10 });
     slide.addText(headingName, { shape:pptx.ShapeType.roundRect, x:3.79, y:1.55, w:5.75, h:0.40, valign:'middle', align:'center', fontSize:14, fill: titleBgColor, color:'ffffff', fontFace: setFontStyle, bold:true, rectRadius:10, lineSize:4, line:'ffffff' });    
+  }
+  newRequestForm($event){
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '50%',
+      disableClose: true,
+      data: {
+        accountId: this.accId,
+        accountName: this.account_name,
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Account Last Update Status"
+      }
+    });
   }
 }

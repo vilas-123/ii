@@ -13,8 +13,8 @@ import { ToastrService } from 'ngx-toastr';
 import { map, filter,} from 'rxjs/operators';
 import { Subscription } from 'rxjs/Subscription';
 import 'rxjs/add/operator/filter';  
-import { NewRequestFormComponent } from '../new-request-form/new-request-form.component';
 import { MatDialog } from '@angular/material';
+import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 interface LinksType{
   name: string,
   path: string,

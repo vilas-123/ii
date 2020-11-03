@@ -11,9 +11,9 @@ import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt
 import { MatDialog } from '@angular/material';
 import { environment } from 'src/environments/environment';
 import { IPopup } from 'ng2-semantic-ui';
-import { NewRequestFormComponent } from '../new-request-form/new-request-form.component';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 const AccountUrl = environment.api_url;
 
 let headers = new HttpHeaders({  

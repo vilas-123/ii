@@ -27,8 +27,9 @@
                                     <a class="ui button followCustomButton" (click)="sendFollowStatus($event)" (mouseover)="changeFollowLabel();" (mouseout)="changeFollowLabel();" *ngIf="following" style="margin-left: 10px;">{{followLabel}}</a>
 
                                     <a class="ui button followButton" *ngIf="!following" style="margin-left: 10px;" (click)="sendFollow($event)">Follow</a>
-                                    <a class="ui button followButton" style="margin-left: 10px;" (click)="pptGeneration($event)" *ngIf="showGenerateAdpReport" >ADP Report</a>
-                                    <a class="ui button followButton" style="margin-left: 10px;" (click)="insightPptGeneration($event)" *ngIf="showGenerateAdpReport">Insights Report</a>
+                                    <a class="ui button followButton" style="margin-left: 10px;" (click)="newRequestForm($event)"  >New Request</a>
+                                    <!-- <a class="ui button followButton" style="margin-left: 10px;" (click)="pptGeneration($event)" *ngIf="showGenerateAdpReport" >ADP Report</a>
+                                    <a class="ui button followButton" style="margin-left: 10px;" (click)="insightPptGeneration($event)" *ngIf="showGenerateAdpReport">Insights Report</a> -->
                                   <!-- </div> -->
                                 </div>
                                 <div class="color-fff" style="font-size:16px;" suiPopup popupText="{{account_name}}" popupPlacement="bottom left">{{ account_name | words : 3 : ' ...'}}</div>

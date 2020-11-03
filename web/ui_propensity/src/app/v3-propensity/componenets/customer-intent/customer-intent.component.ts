@@ -39,7 +39,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
   selectedSubTab(subtab){
     this.selectedTab = subtab.tab.textLabel;    
     this.subSectionName = this.selectedTab;
-
+    this.widgetName = ""; //prerana 2-11-2020
     this.sendTrackData() //prerana 30-10-2020
   }
   onAnimationDone(){
@@ -95,14 +95,14 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
   ngOnInit() { 
     
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
-
+    
     //To send track info Prerana 30-10-2020
     this.interval = setInterval(()=>{
-      if(this.subSectionName && this.widgetName){
+      if(this.subSectionName){
         this.sendTrackData();
         clearInterval(this.interval);
       }
-    }, 1500);
+    }, 500);
 
 
     //Get account id from url

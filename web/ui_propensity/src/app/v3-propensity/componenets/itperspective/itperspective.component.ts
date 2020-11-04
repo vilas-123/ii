@@ -28,6 +28,7 @@ export class ITPerspectiveComponent implements OnInit {
   tabLoader: boolean = false;
   callType = "section_fresh_job";
   dataNotfound: boolean = false;
+  widgetName: any; //prerana 2-11-2020
 
   //subSectionList:any = ['ICT Vendor Landscape','IT Initiatives','IT challenges'];
   constructor( private common: CommonServiceService,     
@@ -45,11 +46,12 @@ export class ITPerspectiveComponent implements OnInit {
     let localData = this.common.getLocalData(0);
 
     //added call for user activity Prerana 30-10-2020
-    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "IT Initiatives", "LOB Wise Vendors");
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], this.sectionName, this.subSectionName, this.widgetName);
   }
   
   onAnimationDone(){
     if(this.subSectionName){
+      this.widgetName = "";
       switch(this.subSectionName){
         case 'ICT Vendor Landscape':
           if (this.common.isEmpty(this.ictVendorData)){
@@ -82,6 +84,7 @@ export class ITPerspectiveComponent implements OnInit {
           this.sendTrackData();
         break;
       }
+      this.widgetName = "LOB Wise Vendors";
     }
   }
   getItPespectiveData(cb){
@@ -127,15 +130,12 @@ export class ITPerspectiveComponent implements OnInit {
           case 'ICT Vendor Landscape':
             this.ictData = msg;
             this.ictVendorData = this.ictData['section_data']['sub_section_data'];
-            // this.sendTrackData();
             break;
           case 'IT Initiatives':
             this.itPerspectiveITInitiativesData = msg;
-            // this.sendTrackData();
             break;
           case 'IT Challenges':
             this.itPerspectiveITChallengesData = msg;
-            // this.sendTrackData();
             break;
         }
         

@@ -53,12 +53,10 @@ export class BusinessPerspectiveComponent implements OnInit {
         this.subSectionList = msg.section_data.sub_sections_present;
       }
 
+      this.widgetName = "";
+
       if(!this.common.isEmpty(msg.section_data.sub_section_name)){
         this.subSectionName = msg.section_data.sub_section_name;
-      
-        //Prerana 30-10-2020
-      if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name))
-        this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
         
         switch(this.subSectionName){
           case 'Business Overview':
@@ -88,6 +86,11 @@ export class BusinessPerspectiveComponent implements OnInit {
             break;
         }
       }
+
+      //Prerana 30-10-2020
+      if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name))
+      this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
+
       if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
         var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
         this.v3propensityService.v3SendData(v3companyLogo);

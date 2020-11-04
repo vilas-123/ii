@@ -15,7 +15,7 @@ export class AccountOverviewComponent implements OnInit {
     items: 4, 
     dots: true, 
     nav: true, 
-    onChange: () => {
+    onTranslate: () => {
       this.sendTrackData();
    }
   };
@@ -71,8 +71,11 @@ export class AccountOverviewComponent implements OnInit {
       "account_id" : this.accountId,
     }
     
+    
       //To send Request
       this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+
+      this.sendTrackData();
 
       //Response of account contacts
       this.accOverviewSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
@@ -163,15 +166,6 @@ export class AccountOverviewComponent implements OnInit {
         }
       );
       
-      
-      //To send track info Prerana 30-10-2020
-      this.interval = setInterval(()=>{
-        if(this.widgetName){
-          this.sendTrackData();
-          clearInterval(this.interval);
-        }
-      }, 1500);
-      
   }
   
   ngOnDestroy() {
@@ -206,12 +200,12 @@ export class AccountOverviewComponent implements OnInit {
     //added call for user activity Prerana 30-10-2020
 
     if(!key.length){
-      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Account Overview", "Account Overview", this.widgetName);
+      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Account Overview", this.subSectionName, this.widgetName);
     } else {
       let obj = {"filter_name":key,"filter_selected":[key]}
       let arr = [];
       arr.push(obj);
-      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Account Overview", "Account Overview", this.widgetName, arr);
+      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Account Overview", this.subSectionName, this.widgetName, arr);
     }
   }
 

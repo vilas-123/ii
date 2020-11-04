@@ -219,6 +219,11 @@ export class FunnelAnalysisComponent implements OnInit {
     //added call for user activity Prerana 30-10-2020
     this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.filterList);
   }
+
+  sendTrackData(word = ""){
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, 'Qualified Leads From Marketing', this.filterList, "", word);
+  }
+
   ngOnDestroy(){
     if (this.opSubscription1){
       this.opSubscription1.unsubscribe();

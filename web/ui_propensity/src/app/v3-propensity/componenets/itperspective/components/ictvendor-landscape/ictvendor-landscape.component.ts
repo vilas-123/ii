@@ -50,9 +50,13 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
   }
 
   //prerana 30-10-2020
-  sendTrackData(){
+  sendTrackData(widget="", key=""){
+    let wid = (widget) ? widget : this.widgetName;
+    let filters = [];
+    if(key)
+      filters.push(key);
     //added call for user activity Prerana 30-10-2020
-    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, this.widgetName);
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "IT Perspective", this.subSectionName, wid, filters);
   }
   
   ngOnInit() {

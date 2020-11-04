@@ -67,7 +67,7 @@
         <!-- <div class="ui active centered inline loader" style="height: 75%;" *ngIf="showLoader && common.isEmpty(intentSummaryInfo)"></div> -->
         <ul class="content"*ngIf="!common.isEmpty(intentSummaryInfo)">
           <li *ngFor = "let leadsData of intentSummaryInfo | keyvalue">
-            <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" >{{leadsData['key']}}</span>
+            <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick"  (click)="sendTrackStatus('Qualified Lead From Marketing', leadsData['key'])">{{leadsData['key']}}</span>
             <ng-template let-popup #popupTemplate>
               <div class="content">
                   <div style="font-weight: 600;">Qualified Leads:</div>

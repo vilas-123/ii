@@ -91,7 +91,7 @@ export class PropensityChartComponent implements OnInit {
 
   }
 
-  sendTrackStatus(e,tag){
+  sendTrackStatus(e,tag, word){
     e.stopPropagation();
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
@@ -107,13 +107,13 @@ export class PropensityChartComponent implements OnInit {
     })
 
     //Prerana 30-10-2020
-    this.sendTrackData();
+    this.sendTrackData(word);
   }
 
   //Prerana 30-10-2020
-  sendTrackData(){
+  sendTrackData(word=""){
     //added call for user activity Prerana 30-10-2020
-    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, [], "", word);
   }
 
   productAction(name,comment,Level,type,popup:IPopup){

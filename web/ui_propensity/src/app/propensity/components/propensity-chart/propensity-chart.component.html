@@ -152,7 +152,7 @@
                                 [popupTemplate]="popupTemplate"
                                 popupTrigger="outsideClick"
                                 popupPlacement="bottom left" *ngIf="row.product && (chartFlag == 'propensity_grid')"
-                                (click)="sendTrackStatus($event,'Product Affinity Matrix')">
+                                (click)="sendTrackStatus($event,'Product Affinity Matrix', row.product)">
                                
                                 <span suiPopup [popupTemplate]="productNamePopupTemplate"
                                     [ngStyle]="{'background': row.color == 'red'

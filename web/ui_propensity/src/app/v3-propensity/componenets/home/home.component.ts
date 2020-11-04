@@ -14,6 +14,7 @@ import { IPopup } from 'ng2-semantic-ui';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 const AccountUrl = environment.api_url;
 
 let headers = new HttpHeaders({  
@@ -37,7 +38,7 @@ export class HomeComponent implements OnInit {
     dots: true, 
     nav: true,
     onTranslate: () => {
-      this.sendTrackStatus();
+      this.sendTrackStatus("Opportunities Areas");
    }
     // navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
     // navClass: ['owl-prev', 'owl-next']
@@ -125,6 +126,8 @@ export class HomeComponent implements OnInit {
 
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
 
+    this.sendTrackStatus(); //added prerana 4-11-2020
+
     if (!this.common.accountId){
       let accountId = this.route.snapshot.params['accountId'];
       this.accountId = accountId;
@@ -175,6 +178,9 @@ export class HomeComponent implements OnInit {
 
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.oppAreaData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                        this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+
                         this.oppAreaData.map( categoryData=>{
                           var themeName = categoryData.theme;
                           if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
@@ -205,13 +211,17 @@ export class HomeComponent implements OnInit {
 
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.productFitmentData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                        this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name; 
                       }
                     }else if(wele == 'Qualified Lead From Marketing'){
 
                       this.widgetName = 'Qualified Lead From Marketing'; //prerana 30-10-2020
 
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                        this.intentSummaryInfo = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        this.intentSummaryInfo = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data;
+                        
+                        this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
                       }
                     }else if(wele == 'Account Last Update Status'){
 
@@ -230,6 +240,9 @@ export class HomeComponent implements OnInit {
 
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.researchReportTableData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                        this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+
                         if(!this.common.isEmpty(this.researchReportTableData)){
                           this.accResearchReportCount = Object.keys(this.researchReportTableData).length;
                         }else{
@@ -261,14 +274,15 @@ export class HomeComponent implements OnInit {
   }
 
   //prerana 30-10-2020
-  sendTrackStatus(){
+  sendTrackStatus(widget = "", word=""){
+    let widgetN = (widget) ? widget : this.widgetName
     //added call for user activity Prerana 30-10-2020
-    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, this.widgetName);
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, widgetN, [], "", word);
   }
 
   addNewInsights(){
 
-    this.sendTrackStatus(); //prerana 30-10-2020
+    this.sendTrackStatus("New Insight"); //prerana 30-10-2020
 
     this.insightsFormSubmited = true;
     if (this.newInsightsForm.invalid) {
@@ -374,7 +388,7 @@ export class HomeComponent implements OnInit {
       console.log(this.animationState);
     }
 
-    this.sendTrackStatus(); //prerana 30-10-2020
+    this.sendTrackStatus("Research Report"); //prerana 30-10-2020
   }
   onReadMore(opprotunity, length, index){
     if (opprotunity.read_text == "Read More"){
@@ -413,7 +427,7 @@ export class HomeComponent implements OnInit {
 
   openNewRequestForm(){
 
-    this.sendTrackStatus(); //prerana 30-10-2020
+    this.sendTrackStatus("New Request"); //prerana 30-10-2020
 
     var userEmailId:any = '';
     let userData: any = this.common.getLocalData(0);
@@ -429,7 +443,7 @@ export class HomeComponent implements OnInit {
         reuesterEmailId: userEmailId,
         section: "Home",
         subsection: this.subSectionName,
-        widget: this.widgetName
+        widget: "New Request"
       }
     });
   }
@@ -437,6 +451,6 @@ export class HomeComponent implements OnInit {
   insightReportGeneration(){
     this.insightReportItem.emit({ key: 'callInsightReportGerenationFunc'});
 
-    this.sendTrackStatus(); //prerana 30-10-2020
+    this.sendTrackStatus("Generate Report"); //prerana 30-10-2020
   }
 }

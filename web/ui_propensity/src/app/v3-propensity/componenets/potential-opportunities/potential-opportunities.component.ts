@@ -44,7 +44,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
     nav: false,
     navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
     navClass: ['owl-prev', 'owl-next'],
-    onChange: () => {
+    onTranslate: () => {
       this.sendTrackData();
    }
   };
@@ -98,6 +98,9 @@ export class PotentialOpportunitiesComponent implements OnInit {
       
       //To send Request
       this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+
+      this.sendTrackData(); //prerana 4-11-2020
+
       //Response of account engagement
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
@@ -117,6 +120,9 @@ export class PotentialOpportunitiesComponent implements OnInit {
             if(this.presentWidgets.indexOf('Product Affinity Matrix') != -1){
               
               this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
+
+              this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_name;
+
               this.chartData = this.productAffinityData.product_propensity_grid;
               this.matrixOf = this.productAffinityData.propensity_grid_matrix;
               if (this.matrixOf['y'] == 1){
@@ -134,6 +140,9 @@ export class PotentialOpportunitiesComponent implements OnInit {
               
               if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
                 let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+
+                this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name;
+
                 for (let key in this.chartData){
                   if (key != "flag"){
                     const random = Math.floor(Math.random() * 3);
@@ -153,6 +162,9 @@ export class PotentialOpportunitiesComponent implements OnInit {
             }
             if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
               this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+
+              this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name;
+
               this.totalSlide = this.opportunitiesAreaData.length;
               console.log('categoryData',this.opportunitiesAreaData);
               this.opportunitiesAreaData.map(categoryData=>{
@@ -193,13 +205,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
          
       });
 
-    //To send track info Prerana 30-10-2020
-    this.interval = setInterval(()=>{
-      if(this.subSectionName && this.widgetName){
-        this.sendTrackData();
-        clearInterval(this.interval);
-      }
-    }, 1500);
   }
 
   //Prerana 30-10-2020

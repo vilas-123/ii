@@ -2148,6 +2148,10 @@ export class TabsComponent implements OnInit {
   insightsReportName:string;
   productAffinityMatrixGraphImg:any = "";
   insightPptGeneration(){ 
+
+    let localData = this.common.getLocalData(0);
+    this.v3PropensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", "Insight Report");
+
     var __this = this;
     __this.commonLoader = true;
     var orignalMsg = this.common.propGridMsg;

@@ -15,6 +15,7 @@ export class AccountNameComponent implements OnInit {
   @Input() propensity_page:boolean;
   @Input() collectionnum:any;
   @Input() headingText:any;
+  @Input() newRequestBtn:boolean;
   title:string;
 
   pageIsOpen = false;

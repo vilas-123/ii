@@ -45,7 +45,8 @@ export class NewRequestFormComponent implements OnInit {
   subSectionName = ""; //prerana 30-10-2020
   widgetName = ""; //prerana 30-10-2020
   localData: any; //prerana 30-10-2020
-
+  accountListData:any = [];
+  showAccountFlag:boolean = false;
   constructor(
     private fb: FormBuilder, 
     private elRef:ElementRef,
@@ -65,6 +66,7 @@ export class NewRequestFormComponent implements OnInit {
         this.sectionName = (data.section) ? data.section : ""; //prerana 30-10-2020 
         this.subSectionName = (data.subsection) ? data.subsection : ""; //prerana 30-10-2020 
         this.widgetName = (data.widget) ? data.widget : ""; //prerana 30-10-2020      
+        this.showAccountFlag = (data.showAccountFlag) ? data.showAccountFlag : false;
       }
     }
 
@@ -90,6 +92,17 @@ export class NewRequestFormComponent implements OnInit {
         this.lobData = data;
       }
     );
+    if(this.showAccountFlag){
+      var searchAccName = '';
+      this.v3PropensityService.getAccountList(searchAccName).subscribe(
+        (resData:any) => {
+          this.accountListData = [];
+          if(resData.status == 200){
+            this.accountListData = resData.data;
+          }
+        }
+      );
+    }
     this.formLoader = false;
     this.RequestForm = this.fb.group({
       account_name: [this.account_name, Validators.required],
@@ -307,4 +320,22 @@ export class NewRequestFormComponent implements OnInit {
   ngOnDestroy() {
     // this.newReqSubscription.unsubscribe();
   } 
+  customSearchFn($event) {
+    const term = $event;
+    this.getAccountListSearch(term);
+  }
+
+  getAccountListSearch(term) {
+    this.v3PropensityService.getAccountList(term).subscribe(
+      (resData:any) => {
+        if(resData.status == 200){
+          this.accountListData = resData.data;
+        }
+      }
+    );
+  }
+
+  getAccountId(event: any){   
+    this.account_id = event.account_id; 
+  }
 }

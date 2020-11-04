@@ -37,7 +37,10 @@ export class PotentialOpportunitiesComponent implements OnInit {
   
   carausalConfig={
     items: 1, 
-    dots: true, 
+    dots: true,
+    mouseDrag: false,
+    touchDrag: false,
+    pullDrag: false, 
     nav: false,
     navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
     navClass: ['owl-prev', 'owl-next'],
@@ -298,4 +301,28 @@ export class PotentialOpportunitiesComponent implements OnInit {
     }
     return color;
   } 
+  givePositiveFeedback(opportunity,outerIndex, type){
+    console.log('ppppppppppppppppppppppppppppppppppp '+outerIndex,opportunity);
+    let category = opportunity.category;
+    const userInfo: any = JSON.parse(localStorage.getItem("==0"));
+    const sdata = new FormData(); 
+    sdata.append("fid", opportunity.fid); 
+    sdata.append("theme", category); 
+    sdata.append("email_id", userInfo.email); 
+    sdata.append("valid", type); 
+    sdata.append("account_id", this.accountId)
+    
+    this.v3propensityService.opportunitiesAreasFeedBack(sdata).subscribe(
+      (res:any)=>{
+        if (res['status'] == 200){
+          this.opportunitiesAreaData[outerIndex].liked = true;
+          this.opportunitiesAreaData[outerIndex].like_count += 1;
+          this.opportunitiesAreaData[outerIndex].feedback_given = true;
+        }
+      },
+      (error:any)=>{
+        console.log('Err:',error);
+      }
+    );
+  }
 }

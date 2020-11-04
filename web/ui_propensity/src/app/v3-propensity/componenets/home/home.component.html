@@ -85,10 +85,10 @@
   </div>
   <div class="four wide computer sixteen wide tablet sixteen wide mobile column padd-top0 padd-left0 custom-home-h">
     <div class="products__research w-100">
-      <div class="products__research-insight">
+      <div class="products__research-insight" [ngStyle]="{'height': !showLoader && common.isEmpty(researchReportTableData) ? '100%' : '60%'}">
         <p class="head" style="margin-bottom: 5px;">Add New Insights <span style="color: red;">*</span></p>
-        <form [formGroup]="newInsightsForm" (ngSubmit)="addNewInsights()" method="post"  autocomplete="off" class="example-form">
-            <textarea matInput col="3" rows="2" placeholder="Do you know something about the account that you would like to share with us?"  name="insightText" formControlName="insightText" class="form-control"  required></textarea>
+        <form [formGroup]="newInsightsForm" (ngSubmit)="addNewInsights()" method="post"  autocomplete="off" class="example-form"  style="height: 85%;">
+            <textarea matInput col="3" placeholder="Do you know something about the account that you would like to share with us?"  name="insightText" formControlName="insightText" class="form-control" [ngStyle]="{'height': !showLoader && common.isEmpty(researchReportTableData) ? '80%' : '60%'}" required></textarea>
             <mat-error *ngIf="insightsFormSubmited && newInsightsForm.get('insightText').errors" class="alert alert-danger">
               <mat-error *ngIf="newInsightsForm.get('insightText').errors.required">
                 New insights is required.
@@ -96,11 +96,10 @@
             </mat-error>
           <div class="Rleft">
             <button type="submit" class="ui positive basic button">SUBMIT</button>
-            <!-- <a href="#" class="btn newInsightbtn">SUBMIT</a> -->
           </div>
         </form>
       </div>
-      <div class="ui segment products__research-reports" style="padding: 10px !important;margin-bottom: 10px;height: calc(40% - 10px);overflow-y: auto;border-radius: 0;" [ngClass]="{'loading': showLoader }">
+      <div class="ui segment products__research-reports" style="padding: 10px !important;margin-bottom: 10px;height: calc(40% - 10px);overflow-y: auto;border-radius: 0;" *ngIf="!showLoader && !common.isEmpty(researchReportTableData)" [ngStyle]="{'display': common.isEmpty(researchReportTableData) ? 'none' : 'block'}">
         <p class="head" style="margin-bottom: 5px !important;" >Research Report</p>
         <div class="descResearchContent" style="text-align: center;" *ngIf="!common.isEmpty(researchReportTableData); else noDataFound1">
           <a (click)="toggleShowDiv('researchReportWrapperDiv')" class="ui positive basic button" >View Account Insights Reports</a>
@@ -108,8 +107,13 @@
           <small>Insights Report Count : {{accResearchReportCount}} </small>
         </div>
         <ng-template #noDataFound1>
-          <div *ngIf="!showLoader" style="text-align: center; margin-top: 10%; font-weight: 600; width: 100%;">Data not found</div>
+          <div *ngIf="!showLoader" style="text-align: center; margin-top: 10%; font-weight: 600; width: 100%;">
+            Not Available Now
+          </div>
         </ng-template>
+      </div>
+      <div class="ui segment products__research-reports" style="padding: 10px !important;margin-bottom: 10px;height: calc(40% - 10px);overflow-y: auto;border-radius: 0;" [ngClass]="{'loading': showLoader }" *ngIf="showLoader && common.isEmpty(researchReportTableData)" >
+        <p class="head" style="margin-bottom: 5px !important;" >Research Report</p>
       </div>
     </div>
   </div>

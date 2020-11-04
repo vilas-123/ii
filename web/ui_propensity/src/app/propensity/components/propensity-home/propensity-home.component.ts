@@ -11,6 +11,7 @@ import { environment } from 'src/environments/environment';
 import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt-popup/researchppt-popup.component';
 import { MatDialog } from '@angular/material';
 import { IPopup } from 'ng2-semantic-ui';
+import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 
 @Component({
   selector: 'app-propensity-home',
@@ -36,7 +37,7 @@ export class PropensityHomeComponent implements OnInit {
   researchReportTableData:any = [];
   researchTableLoader = true;
   researchPptPopup:IPopup;
-
+  newRequestBtnFlag:boolean = true;
   constructor(
     private opService: OpportunitiesService,
     public common : CommonServiceService,
@@ -139,6 +140,7 @@ export class PropensityHomeComponent implements OnInit {
                 if(msg.hasOwnProperty('research_ppt') && !this.common.isEmpty(msg.research_ppt)){
                   if(!this.common.isEmpty(msg.research_ppt.data)){
                     this.researchReportTableData = msg.research_ppt.data;
+                    this.newRequestBtnFlag = false;
                   }
                 }
 
@@ -241,5 +243,25 @@ export class PropensityHomeComponent implements OnInit {
       }
     });
 
+  }
+  openNewRequestForm($event){
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '50%',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Home",
+        showAccountFlag: true
+      }
+    });
   }
 }

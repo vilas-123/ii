@@ -74,7 +74,10 @@ export class V3PropensityService {
   getAlllob(){
     return this.http.get(AccountUrl + '/scratchpad/get_dropdowns?field=lob');
   }
-
+  getAccountList(searchKeyword:string) {
+    let search = searchKeyword;   
+    return this.http.get(AccountUrl + '/api/get_company_names?query='+search);
+  }
   //added call for send user activity Prerana 30-10-2020
   sendUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= ""){
     //added call for activity track Prerana 30-10-2020

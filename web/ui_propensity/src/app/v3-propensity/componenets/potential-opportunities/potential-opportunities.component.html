@@ -26,7 +26,7 @@
     </div>
     <div class="carousal_section">
       <owl-carousel [options]="carausalConfig" [carouselClasses]="['owl-theme']" #owlElement>
-        <div class="opportunities-main items" *ngFor="let opportunity of opportunitiesAreaData">
+        <div class="opportunities-main items" *ngFor="let opportunity of opportunitiesAreaData, let outerIndex = index">
           <div class="opportunities-head">
             <img src="assets/images/v3/growth.svg" alt="BorderLess Growth"/>
             <p [ngStyle]="{'color': (opportunity.txtcolor) ? opportunity.txtcolor : '#000000'}" style="font-weight: bold;">{{opportunity.category}}</p>
@@ -58,6 +58,12 @@
                   </li>
                 </ul> -->
               </div>
+            </div>
+            <div style="position: absolute; bottom: 5%;right: 2%;;">
+              <span *ngIf="opportunity.like_count" class="floating ui red circular label" style="font-size: 0.65rem;">{{opportunity.like_count}}</span>
+              <img *ngIf="opportunity.liked && opportunity.feedback_given" src="assets/images/v3/feedback_icon.png" alt="Positive" style="height: 30px;width: 30px;float: left;" />
+              <img class="pointer" *ngIf="!opportunity.liked && opportunity.feedback_given" src="assets/images/v3/feedback_icon_black.png" alt="Positive" style="height: 30px;width: 30px;float: left;" (click)="givePositiveFeedback(opportunity,outerIndex, true)"/>
+              <img class="pointer" *ngIf="!opportunity.feedback_given" src="assets/images/v3/feedback_icon_black.png" alt="Positive" style="height: 30px;width: 30px;float: left;" (click)="givePositiveFeedback(opportunity,outerIndex, true)"/>
             </div>
           </div>
         </div>

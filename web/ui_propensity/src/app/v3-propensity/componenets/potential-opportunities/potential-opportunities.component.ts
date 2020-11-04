@@ -44,7 +44,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
     nav: false,
     navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
     navClass: ['owl-prev', 'owl-next'],
-    onTranslate: () => {
+    onChange: () => {
       this.sendTrackData();
    }
   };
@@ -85,7 +85,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
         this.accountId = this.common.accountId
       }
       this.sectionName = "Potential Opportunities"
-      this.widgetName = "";
       this.subSectionName = "";
       //this.subSectionName = "potential_opportunities";      
       this.datatosend = {
@@ -99,10 +98,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
       
       //To send Request
       this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
-
-      //To send track info Prerana 30-10-2020
-      this.sendTrackData();
-
       //Response of account engagement
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
@@ -197,6 +192,14 @@ export class PotentialOpportunitiesComponent implements OnInit {
         }
          
       });
+
+    //To send track info Prerana 30-10-2020
+    this.interval = setInterval(()=>{
+      if(this.subSectionName && this.widgetName){
+        this.sendTrackData();
+        clearInterval(this.interval);
+      }
+    }, 1500);
   }
 
   //Prerana 30-10-2020
@@ -257,6 +260,10 @@ export class PotentialOpportunitiesComponent implements OnInit {
     this.v3propensityService.opportunitiesAreasFeedBack(data).subscribe(res=>{
       if (res['status'] == 200){
         this.opportunitiesAreaData[this.currentSlide].feedback_given = true;
+        if(type){
+          this.opportunitiesAreaData[this.currentSlide].liked = true;
+          this.opportunitiesAreaData[this.currentSlide].like_count += 1;
+        }
         if (this.isNext){
           this.currentSlide++;
           this.owlElement.next([200]);

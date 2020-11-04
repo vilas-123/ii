@@ -82,7 +82,7 @@
                           alt="img" />
                         </div>
                         <p style="font-size: 0.89rem;margin-bottom: 5px;margin-top: 10px;">{{compImage.account_name}}</p>
-                        <p style="font-size: 0.89rem; margin-bottom: 5px;"><a href="{{compImage.asmi_link}}" target="_blank">ASMI Link</a></p>
+                        <p style="font-size: 0.89rem; margin-bottom: 5px;"><a href="{{compImage.asmi_link}}" target="_blank" (click)="sendTrackData('', 'Competition', compImage.account_name)">ASMI Link</a></p>
                       </div>
                     </div>
                 </owl-carousel>
@@ -238,7 +238,7 @@
                 <p class="newsdateTxt" *ngIf="recNews.date" style="color: #8e8989;font-size: 12px;font-weight: 500; margin-bottom: 4px;">{{recNews.date }}</p> <!--| date-->
                 <p class="acNewsContentDesc" *ngIf="recNews.snippet">
                   <span *ngIf="recNews.snippet.length <= 140">{{recNews.snippet}}</span>
-                  <app-v3-read-more *ngIf="recNews.snippet.length > 140" [text]="recNews.snippet" [maxLength]="140" (click)="sendTrackData()"></app-v3-read-more>
+                  <app-v3-read-more *ngIf="recNews.snippet.length > 140" [text]="recNews.snippet" [maxLength]="140" (click)="sendTrackData('', '', recNews.headline)"></app-v3-read-more>
                 </p>
               </li>
             </ul>

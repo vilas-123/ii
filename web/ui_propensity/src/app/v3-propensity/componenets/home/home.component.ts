@@ -387,8 +387,8 @@ export class HomeComponent implements OnInit {
       this.animationState = this.animationState === 'out' ? 'in' : 'out';
       console.log(this.animationState);
     }
-
-    this.sendTrackStatus("Research Report"); //prerana 30-10-2020
+    if(this.animationState == "in")
+      this.sendTrackStatus("Research Report"); //prerana 30-10-2020
   }
   onReadMore(opprotunity, length, index){
     if (opprotunity.read_text == "Read More"){
@@ -427,7 +427,7 @@ export class HomeComponent implements OnInit {
 
   openNewRequestForm(){
 
-    this.sendTrackStatus("New Request"); //prerana 30-10-2020
+    // this.sendTrackStatus("New Request"); //prerana 30-10-2020
 
     var userEmailId:any = '';
     let userData: any = this.common.getLocalData(0);

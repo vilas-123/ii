@@ -1,6 +1,7 @@
 import { Component, OnInit, Input,SimpleChanges } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
+import { V3PropensityService } from '../../services/v3-propensity.service';
 
 @Component({
   selector: 'app-industry-trends',
@@ -19,7 +20,12 @@ export class IndustryTrendsComponent implements OnInit {
     "competitionstrategy" : "assets/images/v3/industrytrends-strategy.svg",
     "initiatives" : "assets/images/v3/industrytrend-initiatives.svg"
   };
-  constructor(private common: CommonServiceService ) {}
+  constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
+
+  sendTrackData(word){
+    let localData = this.common.getLocalData(0);
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Business Perspective", "Industry Trends", "Industry Trends", [], "", word);
+  }
 
   TrendsSelected(widgetdata) {
     //For All industry trend data will not appear.

@@ -28,7 +28,7 @@
           </div>
         </owl-carousel>
       
-        <a *ngIf="!common.isEmpty(oppAreaData)" (click)="sendTrackStatus()" [routerLink]="['/v3-propensity/potential-opportunities/', accountId]" class="products__learn-more">Learn More</a>
+        <a *ngIf="!common.isEmpty(oppAreaData)" [routerLink]="['/v3-propensity/potential-opportunities/', accountId]" class="products__learn-more">Learn More</a>
         <ng-template #emptyOppDataData>
           <app-v3-no-data-found-msg class="w-100 h-100" *ngIf="common.isEmpty(oppAreaData) && !showLoader" [smallNoDataFoundFlag]="true" style="margin-top: 10% !important; display: inline-block;"></app-v3-no-data-found-msg>
         </ng-template>

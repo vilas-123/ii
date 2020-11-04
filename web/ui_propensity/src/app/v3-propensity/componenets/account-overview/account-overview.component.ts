@@ -16,7 +16,7 @@ export class AccountOverviewComponent implements OnInit {
     dots: true, 
     nav: true, 
     onTranslate: () => {
-      this.sendTrackData();
+      this.sendTrackData("", "Competition");
    }
   };
 

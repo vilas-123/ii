@@ -220,8 +220,9 @@ export class FunnelAnalysisComponent implements OnInit {
     this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.filterList);
   }
 
-  sendTrackData(word = ""){
-    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, 'Qualified Leads From Marketing', this.filterList, "", word);
+  sendTrackData(word = "", filter=[]){
+    let filters = (word) ? [] : this.filterList;
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, 'Qualified Leads From Marketing', filters, "", word);
   }
 
   ngOnDestroy(){

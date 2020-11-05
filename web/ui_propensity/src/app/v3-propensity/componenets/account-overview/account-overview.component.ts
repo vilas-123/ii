@@ -147,16 +147,25 @@ export class AccountOverviewComponent implements OnInit {
                   }
                 }
               }
+              if(acoData.hasOwnProperty('account_name') && acoData.hasOwnProperty('account_logo')){
+                var v3companyLogo = acoData.account_logo+'#@@@#'+acoData.account_name;
+                this.v3propensityService.v3SendData(v3companyLogo);
+              }
+              this.showLoader = false;
+              this.showAccountDescriptionLoader = false;
+              this.showFirmographicsLoader = false;
+            }else{
+              this.datatosend = {
+                "section_name" : "Account Overview",
+                "sub_section_name" : this.subSectionName,
+                "widget_name" : "",
+                "asmi_v3_call_type" : "section_fresh_job",
+                "widget_filter" : [],
+                "account_id" : this.accountId,
+              }
+              //To send Request
+              this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
             }
-            if(acoData.hasOwnProperty('account_name') && acoData.hasOwnProperty('account_logo')){
-              var v3companyLogo = acoData.account_logo+'#@@@#'+acoData.account_name;
-              this.v3propensityService.v3SendData(v3companyLogo);
-            }
-            this.showLoader = false;
-            this.showAccountDescriptionLoader = false;
-            this.showFirmographicsLoader = false;
-            // setTimeout(() => {
-            // }, 200);
           }
         },(error: any) => {
           console.log('API ERROR : ',error); 

@@ -241,14 +241,28 @@ export class HomeComponent implements OnInit {
                 }
               }
             }
+            if(homeResData.hasOwnProperty('account_name') && homeResData.hasOwnProperty('account_logo')){
+              var v3companyLogo = homeResData.account_logo+'#@@@#'+homeResData.account_name;
+              this.v3propensityService.v3SendData(v3companyLogo);
+              this.siteCompanyLogoImg = homeResData.account_logo;
+              this.v3CompanyLogoName = homeResData.account_name;
+            }
+            this.showLoader = false;            
+          }else{
+            this.datatosend = {
+              "section_name" : "Home",
+              "sub_section_name" : "",
+              "widget_name" : "",
+              "asmi_v3_call_type" : "section_fresh_job",
+              "widget_filter" : [],
+              "account_id" : this.accountId,
+            }
+            
+            //To send Request
+            this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
           }
-          if(homeResData.hasOwnProperty('account_name') && homeResData.hasOwnProperty('account_logo')){
-            var v3companyLogo = homeResData.account_logo+'#@@@#'+homeResData.account_name;
-            this.v3propensityService.v3SendData(v3companyLogo);
-            this.siteCompanyLogoImg = homeResData.account_logo;
-            this.v3CompanyLogoName = homeResData.account_name;
-          }
-          this.showLoader = false;            
+        }else{
+          this.showLoader = false;           
         }
       },(error: any) => {
         console.log('API ERROR : ',error); 

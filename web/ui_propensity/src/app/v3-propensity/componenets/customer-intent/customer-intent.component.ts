@@ -130,24 +130,46 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
     //Response of customer intent
     this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
       (msg: any)  => {
-        this.showLoader = false;
-        if(!this.common.isEmpty(msg)) {           
-          if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-            this.subSectionList = msg.section_data.sub_sections_present;
-          }
-          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-            this.subSectionName = msg.section_data.sub_section_name;
-            if(this.subSectionName == 'Intent Report'){
-              this.customerIntentView = msg;
-              this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
+        if(!this.common.isEmpty(msg)) {   
+          if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+            this.showLoader = false;
+            if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+              this.subSectionList = msg.section_data.sub_sections_present;
             }
-            if(this.subSectionName == 'Marketing Engagement'){
-              this.marketingCampaignData = msg;
-            } 
-          }
+            if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+              this.subSectionName = msg.section_data.sub_section_name;
+              if(this.subSectionName == 'Intent Report'){
+                this.customerIntentView = msg;
+                this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
+              }
+              if(this.subSectionName == 'Marketing Engagement'){
+                this.marketingCampaignData = msg;
+              } 
+            }
+            if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+              var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+              this.v3propensityService.v3SendData(v3companyLogo);
+            }
+          } else{
+            this.datatosend = {
+                "account_id": this.common.accountId,
+                "section_name" : this.sectionName,
+                "sub_section_name" : this.subSectionName,
+                "asmi_v3_call_type" : "section_fresh_job",
+                "widget_name": "",
+                "filters" : []        
+            };
+            this.v3propensityService.requestForCustomerIntent(this.datatosend);
+          }       
         }else{
+          this.showLoader = false;
           this.dataNotfound = true;
         }          
       });
+  }
+  ngOnDestroy(){
+    if (this.opSubscription){
+      this.opSubscription.unsubscribe();
     }
+  }
 }

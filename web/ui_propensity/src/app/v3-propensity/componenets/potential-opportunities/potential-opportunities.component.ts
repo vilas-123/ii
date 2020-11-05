@@ -101,96 +101,109 @@ export class PotentialOpportunitiesComponent implements OnInit {
       //Response of account engagement
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
-          this.showLoader = false;          
-          this.potentialOpportunitiesData = msg;
-          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-            this.subSectionName = msg.section_data.sub_section_name;
-          }
-
-          //Prerana 30-10-2020
-          if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_present)){
-            this.widgetName = msg.section_data.sub_section_data.widgets_present[0];
-          }
-
-          if (!this.common.isEmpty(this.potentialOpportunitiesData)) {
-            this.presentWidgets = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_present'];
-            if(this.presentWidgets.indexOf('Product Affinity Matrix') != -1){
-              
-              this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
-              this.chartData = this.productAffinityData.product_propensity_grid;
-              this.matrixOf = this.productAffinityData.propensity_grid_matrix;
-              if (this.matrixOf['y'] == 1){
-                this.productGridCategories = [{'cat': 'Analyst Identified Opportunity', 'class':'opportunity_flag'}];
-                this.catPopup = ['Analyst Identified Opportunity'];
-                this.isOneByThreeMatrix = true;
+          if(!this.common.isEmpty(msg)){
+            if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+              this.showLoader = false;          
+              this.potentialOpportunitiesData = msg;
+              if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+                this.subSectionName = msg.section_data.sub_section_name;
               }
-              this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
-              this.chartData['flag'] = "propensity_grid";  
-
-              //prerana 30-10-2020
-              this.chartData['section'] = this.sectionName;
-              this.chartData['subsection'] = this.subSectionName;
-              this.chartData['widget'] = this.widgetName;
+    
+              //Prerana 30-10-2020
+              if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_present)){
+                this.widgetName = msg.section_data.sub_section_data.widgets_present[0];
+              }   
               
-              if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
-                let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
-                for (let key in this.chartData){
-                  if (key != "flag"){
-                    const random = Math.floor(Math.random() * 3);
-                    // this.chartData[key]['color'] = this.colorCodes[random];
+                this.presentWidgets = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_present'];
+                if(this.presentWidgets.indexOf('Product Affinity Matrix') != -1){
+                  
+                  this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
+                  this.chartData = this.productAffinityData.product_propensity_grid;
+                  this.matrixOf = this.productAffinityData.propensity_grid_matrix;
+                  if (this.matrixOf['y'] == 1){
+                    this.productGridCategories = [{'cat': 'Analyst Identified Opportunity', 'class':'opportunity_flag'}];
+                    this.catPopup = ['Analyst Identified Opportunity'];
+                    this.isOneByThreeMatrix = true;
                   }
-                  opportunuty_loop:  for (let index in opportunityData){
-                    let rows = opportunityData[index]['data']['rows'];
-                    for (let i in rows) {
-                      if (opportunityData[index]['data']['rows'][i]['relevant_products'].indexOf(key) != -1){
-                        this.chartData[key]['v3Flag'] = true;
-                        opportunityData[index]['flag_available'] = true;
-                        break opportunuty_loop;
-                      } 
-                    } 
+                  this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
+                  this.chartData['flag'] = "propensity_grid";  
+    
+                  //prerana 30-10-2020
+                  this.chartData['section'] = this.sectionName;
+                  this.chartData['subsection'] = this.subSectionName;
+                  this.chartData['widget'] = this.widgetName;
+                  
+                  if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
+                    let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+                    for (let key in this.chartData){
+                      if (key != "flag"){
+                        const random = Math.floor(Math.random() * 3);
+                        // this.chartData[key]['color'] = this.colorCodes[random];
+                      }
+                      opportunuty_loop:  for (let index in opportunityData){
+                        let rows = opportunityData[index]['data']['rows'];
+                        for (let i in rows) {
+                          if (opportunityData[index]['data']['rows'][i]['relevant_products'].indexOf(key) != -1){
+                            this.chartData[key]['v3Flag'] = true;
+                            opportunityData[index]['flag_available'] = true;
+                            break opportunuty_loop;
+                          } 
+                        } 
+                      }
                   }
+                }
+                if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
+                  this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+                  this.totalSlide = this.opportunitiesAreaData.length;
+                  console.log('categoryData',this.opportunitiesAreaData);
+                  this.opportunitiesAreaData.map(categoryData=>{
+                    // categoryData['txtcolor'] = this.getRandomRolor();
+                    var themeName = categoryData.category;
+                    if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
+                      categoryData['txtcolor'] = '#ffcd00';
+                    }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
+                      categoryData['txtcolor'] = '#af328a';
+                    }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
+                      categoryData['txtcolor'] = '#ea7926';
+                    }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
+                      categoryData['txtcolor'] = '#00008b';
+                    }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
+                      categoryData['txtcolor'] = '#006400';
+                    }else{
+                      categoryData['txtcolor'] = this.getRandomRolor();
+                    }
+                    let length = categoryData['data']['rows'].length;
+                    categoryData['area_focus_length'] = [];
+                    categoryData['read_text'] = [];
+                    for (let i = 0; i< length; i++){
+                      categoryData['area_focus_length'].push(1);
+                      categoryData['read_text'].push("Read More");
+                    }
+                  })
+                  
+                }
               }
-            }
-            if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
-              this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
-              this.totalSlide = this.opportunitiesAreaData.length;
-              console.log('categoryData',this.opportunitiesAreaData);
-              this.opportunitiesAreaData.map(categoryData=>{
-                // categoryData['txtcolor'] = this.getRandomRolor();
-                var themeName = categoryData.category;
-                if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
-                  categoryData['txtcolor'] = '#ffcd00';
-                }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
-                  categoryData['txtcolor'] = '#af328a';
-                }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
-                  categoryData['txtcolor'] = '#ea7926';
-                }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
-                  categoryData['txtcolor'] = '#00008b';
-                }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
-                  categoryData['txtcolor'] = '#006400';
-                }else{
-                  categoryData['txtcolor'] = this.getRandomRolor();
-                }
-                let length = categoryData['data']['rows'].length;
-                categoryData['area_focus_length'] = [];
-                categoryData['read_text'] = [];
-                for (let i = 0; i< length; i++){
-                  categoryData['area_focus_length'].push(1);
-                  categoryData['read_text'].push("Read More");
-                }
-              })
+              if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+                var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+                this.v3propensityService.v3SendData(v3companyLogo);
+              }
               
+            }else{
+              this.datatosend = {
+                "section_name" : this.sectionName,
+                "sub_section_name" : this.subSectionName,
+                "widget_name" : "",
+                "asmi_v3_call_type" : "section_fresh_job",
+                "widget_filter" : [],
+                "account_id" : this.accountId,
+              }
+              //To send Request
+              this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
             }
+          }else{
+            this.showLoader = false;
+            this.dataNotFound = true;
           }
-          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
-            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
-            this.v3propensityService.v3SendData(v3companyLogo);
-          }
-        }else{
-          this.dataNotFound = true;
-          this.showLoader = false;
-        }
-         
       });
 
     //To send track info Prerana 30-10-2020

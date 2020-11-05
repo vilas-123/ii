@@ -117,34 +117,52 @@ export class ITPerspectiveComponent implements OnInit {
     }
     this.showLoader = true;
     this.getItPespectiveData(msg=>{
-      this.showLoader = false;
       if (!this.common.isEmpty(msg)){
-        if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-          this.subSectionList = msg.section_data.sub_sections_present;
-        }
-
-        if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-          this.subSectionName = msg.section_data.sub_section_name;
-        }
-        switch (this.subSectionName){
-          case 'ICT Vendor Landscape':
-            this.ictData = msg;
-            this.ictVendorData = this.ictData['section_data']['sub_section_data'];
-            break;
-          case 'IT Initiatives':
-            this.itPerspectiveITInitiativesData = msg;
-            break;
-          case 'IT Challenges':
-            this.itPerspectiveITChallengesData = msg;
-            break;
-        }
-        
-        if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
-          var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
-          this.v3propensityService.v3SendData(v3companyLogo);
-        }
-        
+        if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+          this.showLoader = false;
+          if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+            this.subSectionList = msg.section_data.sub_sections_present;
+          }
+  
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+          }
+          switch (this.subSectionName){
+            case 'ICT Vendor Landscape':
+              this.ictData = msg;
+              this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+              break;
+            case 'IT Initiatives':
+              this.itPerspectiveITInitiativesData = msg;
+              break;
+            case 'IT Challenges':
+              this.itPerspectiveITChallengesData = msg;
+              break;
+            default:
+              console.log("No such subTab exists!",this.subSectionName);
+              this.dataNotfound = true;
+              break;
+          }
+          
+          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
+        }else{
+          this.datatosend = {
+            "section_name" : this.sectionName,
+            "sub_section_name" : this.subSectionName,
+            "widget_name" : "",
+            "asmi_v3_call_type" : this.callType,
+            "widget_filter" : [],
+            "account_id" : this.common.accountId,
+          }
+      
+          //To send Requsett
+          this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+        }        
       }else{
+        this.showLoader = false;
         this.dataNotfound = true;
       }
     })

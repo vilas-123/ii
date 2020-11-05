@@ -123,32 +123,51 @@ constructor(
     }
     this.showLoader = true;
     this.getAccountEngagementData(msg=>{
-      this.showLoader = false;
       if (!this.common.isEmpty(msg)){
-        if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-          this.subSectionList = msg.section_data.sub_sections_present;
-        }
-
-        if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-          this.subSectionName = msg.section_data.sub_section_name;
-        }
-
-        switch(this.subSectionName){
-          case 'Marketing Engagement':
-            this.marketingCampaignData = msg;
-            break;
-          case 'Funnel Analysis':
-            this.funnelAnalysisData = msg;
-            break; 
-          case 'Contacts':
-            this.contactsData = msg;
-            break; 
-          default:
-            console.log("No such subTab exists!",this.subSectionName);
-            this.dataNotFound = true;
-            break;
+        if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+          this.showLoader = false;
+          if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+            this.subSectionList = msg.section_data.sub_sections_present;
+          }
+  
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+          }
+  
+          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
+  
+          switch(this.subSectionName){
+            case 'Marketing Engagement':
+              this.marketingCampaignData = msg;
+              break;
+            case 'Funnel Analysis':
+              this.funnelAnalysisData = msg;
+              break; 
+            case 'Contacts':
+              this.contactsData = msg;
+              break; 
+            default:
+              console.log("No such subTab exists!",this.subSectionName);
+              this.dataNotFound = true;
+              break;
+          }
+        }else{
+          this.datatosend = {
+            "account_id": this.common.accountId,
+            "section_name" : this.sectionName,
+            "sub_section_name" : this.subSectionName,
+            "asmi_v3_call_type" : this.callType,
+            "widget_name": "",
+            "filters" : []        
+          };
+          console.log('this.datatosend',this.datatosend);
+          this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
         }
       }else{
+        this.showLoader = false;
         this.dataNotFound = true;
       }
     })

@@ -81,7 +81,7 @@ export class FunnelAnalysisComponent implements OnInit {
   localData: any; //declare variable Prerana 30-10-2020
   
   constructor(
-    private common: CommonServiceService,
+    public common: CommonServiceService,
     private v3propensityService : V3PropensityService
   ) { }
 
@@ -107,12 +107,21 @@ export class FunnelAnalysisComponent implements OnInit {
             this.penetrationData = eleW.widget_data;
             this.penetrationFilter = eleW.widget_filter;
             this.penetrationWidgetName = eleW.widget_name;
-            this.showRegionalPenetration = true;
+            if(!this.common.isEmpty(this.penetrationData)){
+              this.showRegionalPenetration = true;
+            }else{
+              this.showRegionalPenetration = false;
+            }
           } else if(eleW.widget_name == 'LOB Penetration'){
             this.lobPenetrationData = eleW.widget_data;
             this.lobPenetrationFilter = eleW.widget_filter;
             this.lobPenetrationWidgetName = eleW.widget_name;
             this.showLobPenetration = true;
+            if(!this.common.isEmpty(this.lobPenetrationData)){
+              this.showLobPenetration = true;
+            }else{
+              this.showLobPenetration = false;
+            }
           } else if(eleW.widget_name == 'Product Timeseries'){
             this.timegraphData = eleW.widget_data;
             this.timegraphFilter = eleW.widget_filter;

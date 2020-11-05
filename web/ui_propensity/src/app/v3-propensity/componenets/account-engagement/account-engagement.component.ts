@@ -155,16 +155,16 @@ constructor(
               break;
           }
         }else{
-          this.datatosend = {
-            "account_id": this.common.accountId,
-            "section_name" : this.sectionName,
-            "sub_section_name" : this.subSectionName,
-            "asmi_v3_call_type" : this.callType,
-            "widget_name": "",
-            "filters" : []        
-          };
-          console.log('this.datatosend',this.datatosend);
-          this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
+          // this.datatosend = {
+          //   "account_id": this.common.accountId,
+          //   "section_name" : this.sectionName,
+          //   "sub_section_name" : this.subSectionName,
+          //   "asmi_v3_call_type" : this.callType,
+          //   "widget_name": "",
+          //   "filters" : []        
+          // };
+          // console.log('this.datatosend',this.datatosend);
+          // this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
         }
       }else{
         this.showLoader = false;

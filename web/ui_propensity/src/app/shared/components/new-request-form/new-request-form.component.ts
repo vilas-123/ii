@@ -129,14 +129,14 @@ export class NewRequestFormComponent implements OnInit {
     }, 0);   
   }
 
-  sendTrackData(){
+  sendTrackData(word=""){
     //added call for user activity Prerana 30-10-2020
-    this.v3PropensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, this.widgetName);
+    this.v3PropensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, "New Request", [], "", word);
   }
   
   addRequest() {
 
-    this.sendTrackData(); //prerana 30-10-2020
+    this.sendTrackData('Submit'); //prerana 30-10-2020
 
     this.submitted = true;
     if (this.RequestForm.invalid) {
@@ -315,7 +315,7 @@ export class NewRequestFormComponent implements OnInit {
   closeDialog() {
     this.dialogRef.close();
 
-    this.sendTrackData(); //prerana 30-10-2020
+    this.sendTrackData('Cancel'); //prerana 30-10-2020
   }
   ngOnDestroy() {
     // this.newReqSubscription.unsubscribe();

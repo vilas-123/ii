@@ -129,7 +129,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
     console.log('contactDetails===>',contactDetails);
 
     //added Prerana 30-10-2020
-    this.sendTrackCall(contactDetails.email_id);
+    this.sendTrackCall(contactDetails.name);
   }
 
   //Prerana 30-10-2020

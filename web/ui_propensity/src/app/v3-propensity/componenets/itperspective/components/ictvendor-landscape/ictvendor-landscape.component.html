@@ -26,7 +26,7 @@
               <!-- <mat-icon class="example-tab-icon">thumb_up</mat-icon> -->
               <img class="ict_tab_images" *ngIf="tab.category == 'Mobility & IOT'" src="assets/images/v3/ict_mobility_lob.png"/>
               <img class="ict_tab_images" *ngIf="tab.category != 'Mobility & IOT'" src="assets/images/v3/ict_{{tab.category | lowercase}}.png"/>
-              <p class="tabname">{{tab.category}}</p>
+              <p class="tabname" (click)="sendTrackData('Lob wise vendor', tab.category)">{{tab.category}}</p>
             </ng-template>
             <div class="ict_vendor_details">
               <table class="ui unstackable table">

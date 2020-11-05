@@ -33,9 +33,11 @@ export class BusinessStrategyComponent implements OnInit {
   constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
 
   //prerana 30-10-2020
-  sendTrackData(){
+  sendTrackData(widget = "", filters=[]){
+    if(widget)
+      this.widgetName = widget;
     let localData = this.common.getLocalData(0);
-    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], this.sectionName, this.subSectionName, this.widgetName);
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], this.sectionName, this.subSectionName, this.widgetName, filters);
   }
 
   toggleWidgetPanel(widgetdata){
@@ -45,8 +47,13 @@ export class BusinessStrategyComponent implements OnInit {
         widgetdata.category[catcounter].togglestatus = !widgetdata.category[catcounter].togglestatus;
       } 
     } 
+
+    let names = [];
+    widgetdata.sub_category_options.forEach((e)=>{
+      names.push(e.name);
+    });
     
-    this.sendTrackData(); // prerana 30-10-2020
+    this.sendTrackData(widgetdata.category[0]['name'], names); // prerana 30-10-2020
   }
   // setCategoryExpandLess(categoryData, activeCategory){
   //   if (categoryData.length > 0){
@@ -59,8 +66,6 @@ export class BusinessStrategyComponent implements OnInit {
   //   }
   // }
   applySubCategoryOptionFilter(subcategoryOption, widgetdata) {
-    
-    this.sendTrackData() //prerana 30-10-2020
 
     //For All insight data will not appear.
     for (let insightdatainc = 0; insightdatainc < widgetdata.data.length;insightdatainc++){
@@ -86,6 +91,8 @@ export class BusinessStrategyComponent implements OnInit {
           }
         }       
     }
+
+    this.sendTrackData("", selectedsubOptions) //prerana 30-10-2020
     //console.log("In the Strategy FOR widgetsdata ==========>",widgetdata);   
   }
 

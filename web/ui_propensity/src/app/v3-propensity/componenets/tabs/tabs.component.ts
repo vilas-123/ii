@@ -210,7 +210,11 @@ export class TabsComponent implements OnInit {
   showAffinityLegendsV3 = true;
   productGridCategoriesV3 = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'},{'cat': 'Identified Opportunity', 'class':'opportunity_flag'}];
   all_product_namesV3 = [];
-  pptGeneration(event){ 
+  pptGeneration(event){
+    
+    let localData = this.common.getLocalData(0);
+    this.v3PropensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", "ADP Report");
+
     var __this = this;
     __this.commonLoader = true;
     var orignalMsg = this.common.propGridMsg;
@@ -2144,6 +2148,10 @@ export class TabsComponent implements OnInit {
   insightsReportName:string;
   productAffinityMatrixGraphImg:any = "";
   insightPptGeneration(){ 
+
+    let localData = this.common.getLocalData(0);
+    this.v3PropensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", "Insight Report");
+
     var __this = this;
     __this.commonLoader = true;
     var orignalMsg = this.common.propGridMsg;

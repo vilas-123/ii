@@ -16,7 +16,7 @@ export class AccountOverviewComponent implements OnInit {
     dots: true, 
     nav: true, 
     onTranslate: () => {
-      this.sendTrackData();
+      this.sendTrackData("", "Competition");
    }
   };
 
@@ -205,16 +205,17 @@ export class AccountOverviewComponent implements OnInit {
   }
   
   //Prerana 30-10-2020
-  sendTrackData(key = ""){
+  sendTrackData(key = "", widget="", word=""){
+    let wid = (widget) ? widget : this.widgetName;
     //added call for user activity Prerana 30-10-2020
 
     if(!key.length){
-      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Account Overview", this.subSectionName, this.widgetName);
+      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Account Overview", this.subSectionName, wid, [], "", word);
     } else {
       let obj = {"filter_name":key,"filter_selected":[key]}
       let arr = [];
       arr.push(obj);
-      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Account Overview", this.subSectionName, this.widgetName, arr);
+      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Account Overview", this.subSectionName, wid, arr, "", word);
     }
   }
 

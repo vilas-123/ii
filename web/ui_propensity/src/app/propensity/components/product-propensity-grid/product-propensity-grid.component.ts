@@ -24,6 +24,7 @@ import { environment } from 'src/environments/environment';
 import pptxgen from "pptxgenjs";
 import htmlToImage from 'html-to-image';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-product-propensity-grid',
@@ -245,7 +246,8 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     private router: Router,
     private http: HttpClient,
     private toastr: ToastrService,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    private v3propensityService : V3PropensityService
   ) {}
 
   ngOnInit() {
@@ -6211,7 +6213,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         reuesterEmailId: userEmailId,
         section: "Home",
         subsection: "Home",
-        widget: "Account Last Update Status"
+        widget: "New Request"
       }
     });
   }

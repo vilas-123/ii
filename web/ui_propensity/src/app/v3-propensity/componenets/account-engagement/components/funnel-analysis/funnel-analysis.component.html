@@ -109,7 +109,7 @@
           <div class="content">
             <ul>
               <li *ngFor = "let leadsData of qualifiedLeads | keyvalue">
-                <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" >{{leadsData['key']}}</span>
+                <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" (click)="sendTrackData(leadsData['key'], [])">{{leadsData['key']}}</span>
                 <ng-template let-popup #popupTemplate>
                   <div class="content">
                       <div style="font-weight: 600;">Qualified Leads:</div>

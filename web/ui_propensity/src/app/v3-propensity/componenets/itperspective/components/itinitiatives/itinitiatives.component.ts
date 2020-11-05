@@ -54,7 +54,7 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
    //prerana 30-10-2020
    sendTrackData(){
     //added call for user activity Prerana 30-10-2020
-    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", "IT Initiatives", this.widgetName);
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "IT Perspective", "IT Initiatives", this.widgetName, [], "", this.word);
   }
 
   ngOnChanges(changes: SimpleChanges){

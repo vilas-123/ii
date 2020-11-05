@@ -79,7 +79,7 @@ export class V3PropensityService {
     return this.http.get(AccountUrl + '/api/get_company_names?query='+search);
   }
   //added call for send user activity Prerana 30-10-2020
-  sendUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= ""){
+  sendUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick=""){
     //added call for activity track Prerana 30-10-2020
     let requestData = {
       "account_id": accountId,
@@ -89,7 +89,8 @@ export class V3PropensityService {
       "filters" : filters,
       "email": email,
       "username": username,
-      "contact_id": contact_id     
+      "contact_id": contact_id,
+      "onclick": onclick     
   };
 
   this.requestForActivityTrack(requestData);

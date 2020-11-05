@@ -100,17 +100,17 @@ export class BusinessPerspectiveComponent implements OnInit {
             this.v3propensityService.v3SendData(v3companyLogo);
           }
         }else{
-          this.datatosend = {
-            "section_name" : "Business Perspective",
-            "sub_section_name" : this.subSectionName,
-            "widget_name" : "",
-            "asmi_v3_call_type" : this.callType,
-            "widget_filter" : [],
-            "account_id" : this.common.accountId,
-          }
+          // this.datatosend = {
+          //   "section_name" : "Business Perspective",
+          //   "sub_section_name" : this.subSectionName,
+          //   "widget_name" : "",
+          //   "asmi_v3_call_type" : this.callType,
+          //   "widget_filter" : [],
+          //   "account_id" : this.common.accountId,
+          // }
           
-          //Request for data
-          this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+          // //Request for data
+          // this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
         }
       }else{
         this.showLoader = false;

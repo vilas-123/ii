@@ -151,15 +151,15 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
               this.v3propensityService.v3SendData(v3companyLogo);
             }
           } else{
-            this.datatosend = {
-                "account_id": this.common.accountId,
-                "section_name" : this.sectionName,
-                "sub_section_name" : this.subSectionName,
-                "asmi_v3_call_type" : "section_fresh_job",
-                "widget_name": "",
-                "filters" : []        
-            };
-            this.v3propensityService.requestForCustomerIntent(this.datatosend);
+            // this.datatosend = {
+            //     "account_id": this.common.accountId,
+            //     "section_name" : this.sectionName,
+            //     "sub_section_name" : this.subSectionName,
+            //     "asmi_v3_call_type" : "section_fresh_job",
+            //     "widget_name": "",
+            //     "filters" : []        
+            // };
+            // this.v3propensityService.requestForCustomerIntent(this.datatosend);
           }       
         }else{
           this.showLoader = false;

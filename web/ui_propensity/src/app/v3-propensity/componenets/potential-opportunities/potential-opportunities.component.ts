@@ -143,7 +143,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
                     let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
 
                     this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name;
-                    
+
                     for (let key in this.chartData){
                       if (key != "flag"){
                         const random = Math.floor(Math.random() * 3);
@@ -191,8 +191,11 @@ export class PotentialOpportunitiesComponent implements OnInit {
                       categoryData['area_focus_length'].push(1);
                       categoryData['read_text'].push("Read More");
                     }
-                  })
-                  
+                  });
+                  if(this.opportunitiesAreaData.length == 1){
+                    this.isNextArrowDisabled = true;
+                    this.isPrevArrowDisabled = true;
+                  }
                 }
               }
               if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){

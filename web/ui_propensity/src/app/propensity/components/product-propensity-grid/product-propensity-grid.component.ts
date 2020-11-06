@@ -6199,6 +6199,12 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     slide.addText(headingName, { shape:pptx.ShapeType.roundRect, x:3.79, y:1.55, w:5.75, h:0.40, valign:'middle', align:'center', fontSize:14, fill: titleBgColor, color:'ffffff', fontFace: setFontStyle, bold:true, rectRadius:10, lineSize:4, line:'ffffff' });    
   }
   newRequestForm($event){
+
+    let localData = this.common.getLocalData(0);
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", "New Request", [], "", "", "", "v2");
+
+
     var userEmailId:any = '';
     let userData: any = this.common.getLocalData(0);
     if(!this.common.isEmpty(userData)){
@@ -6213,7 +6219,8 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         reuesterEmailId: userEmailId,
         section: "Home",
         subsection: "Home",
-        widget: "New Request"
+        widget: "New Request",
+        zone: "v2"
       }
     });
   }

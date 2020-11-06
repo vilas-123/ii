@@ -62,27 +62,22 @@ export class BusinessPerspectiveComponent implements OnInit {
               case 'Business Overview':
                 this.businessPerspectiveOverviewData = msg;
                 this.subSectionName = "Business Overview";
-                this.sendTrackData();
                 break;
               case 'Business Strategy':
                 this.businessPerspectiveStrategyData = msg;
                 this.subSectionName = "Business Strategy";
-                this.sendTrackData();
                 break;
               case 'Business Impacts':
                 this.businessPerspectiveImpactData = msg;
                 this.subSectionName = "Business Impacts";
-                this.sendTrackData();
                 break;
               case 'SWOT':
                 this.businessPerspectiveSwatData = msg;
                 this.subSectionName = "SWOT";
-                this.sendTrackData();
                 break;
               case 'Industry Trends':
                 this.businessPerspectiveTrendsData = msg;
                 this.subSectionName = "Industry Trends";
-                this.sendTrackData();
                 break;
               default:
                 console.log("No such subTab exists!",this.subSectionName);
@@ -151,6 +146,7 @@ export class BusinessPerspectiveComponent implements OnInit {
               this.businessPerspectiveOverviewData = msg;
             });
           }
+          this.sendTrackData();
           break;
         case 'Business Strategy':
           if (this.common.isEmpty(this.businessPerspectiveStrategyData)){
@@ -160,6 +156,7 @@ export class BusinessPerspectiveComponent implements OnInit {
               this.businessPerspectiveStrategyData = msg;
             });
           }
+          this.sendTrackData();
           break;
         case 'Business Impacts':
           if (this.common.isEmpty(this.businessPerspectiveImpactData)){
@@ -169,6 +166,7 @@ export class BusinessPerspectiveComponent implements OnInit {
               this.businessPerspectiveImpactData = msg;
             });
           }
+          this.sendTrackData();
           break;
         case 'SWOT':
           if (this.common.isEmpty(this.businessPerspectiveSwatData)){
@@ -178,6 +176,7 @@ export class BusinessPerspectiveComponent implements OnInit {
               this.businessPerspectiveSwatData = msg;
             });
           }
+          this.sendTrackData();
           break;
         case 'Industry Trends':
           if (this.common.isEmpty(this.businessPerspectiveTrendsData)){
@@ -188,6 +187,7 @@ export class BusinessPerspectiveComponent implements OnInit {
               this.businessPerspectiveTrendsData = msg;
             });
           }
+          this.sendTrackData();
           break;
       }
     }

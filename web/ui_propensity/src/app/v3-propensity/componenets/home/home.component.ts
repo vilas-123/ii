@@ -441,7 +441,7 @@ export class HomeComponent implements OnInit {
 
   openNewRequestForm(){
 
-    // this.sendTrackStatus("New Request"); //prerana 30-10-2020
+    this.sendTrackStatus("New Request"); //prerana 30-10-2020
 
     var userEmailId:any = '';
     let userData: any = this.common.getLocalData(0);
@@ -457,7 +457,8 @@ export class HomeComponent implements OnInit {
         reuesterEmailId: userEmailId,
         section: "Home",
         subsection: this.subSectionName,
-        widget: "New Request"
+        widget: "New Request",
+        zone: ""
       }
     });
   }

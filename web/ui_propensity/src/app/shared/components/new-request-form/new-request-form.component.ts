@@ -45,6 +45,7 @@ export class NewRequestFormComponent implements OnInit {
   subSectionName = ""; //prerana 30-10-2020
   widgetName = ""; //prerana 30-10-2020
   localData: any; //prerana 30-10-2020
+  zone= ""; //prerana 6-11-2020
   accountListData:any = [];
   showAccountFlag:boolean = false;
   constructor(
@@ -67,6 +68,7 @@ export class NewRequestFormComponent implements OnInit {
         this.subSectionName = (data.subsection) ? data.subsection : ""; //prerana 30-10-2020 
         this.widgetName = (data.widget) ? data.widget : ""; //prerana 30-10-2020      
         this.showAccountFlag = (data.showAccountFlag) ? data.showAccountFlag : false;
+        this.zone = (data.zone) ? data.zone : ""; //prerana 6-11-2020
       }
     }
 
@@ -131,7 +133,7 @@ export class NewRequestFormComponent implements OnInit {
 
   sendTrackData(word=""){
     //added call for user activity Prerana 30-10-2020
-    this.v3PropensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, "New Request", [], "", word);
+    this.v3PropensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, "New Request", [], "", word, "", this.zone);
   }
   
   addRequest() {

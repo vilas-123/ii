@@ -45,7 +45,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
     navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
     navClass: ['owl-prev', 'owl-next'],
     onTranslate: () => {
-      this.sendTrackData();
+      this.sendTrackData(this.opportunitiesAreaData[this.currentSlide].fid);
    }
   };
   showLoader: boolean = true;
@@ -224,9 +224,9 @@ export class PotentialOpportunitiesComponent implements OnInit {
   }
 
   //Prerana 30-10-2020
-  sendTrackData(){
+  sendTrackData(fid=""){
     //added call for user activity Prerana 30-10-2020
-    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, [], "", "", fid);
   }
 
   onPreviousSlide(){

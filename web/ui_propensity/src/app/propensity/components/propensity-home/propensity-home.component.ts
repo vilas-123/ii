@@ -12,6 +12,7 @@ import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt
 import { MatDialog } from '@angular/material';
 import { IPopup } from 'ng2-semantic-ui';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-propensity-home',
@@ -46,7 +47,8 @@ export class PropensityHomeComponent implements OnInit {
     private headerService : HeaderService,
     private http: HttpClient,
     private toastr: ToastrService,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    private v3propensityService : V3PropensityService
   ) { }
   ngOnDestroy(): void {
     if(this.opSubscription){
@@ -55,7 +57,14 @@ export class PropensityHomeComponent implements OnInit {
 
   }
 
+  sendTrackData(widget = ""){
+    let localData = this.common.getLocalData(0);
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", widget, [], "", "", "", "landing page");
+  }
+
   ngOnInit() {
+    this.sendTrackData(); // added prerana 6-11-2020
     this.common.showGenerateReport = false;
     this.common.showIntro = true;
     this.winHT = window.innerHeight;
@@ -245,6 +254,9 @@ export class PropensityHomeComponent implements OnInit {
 
   }
   openNewRequestForm($event){
+
+    this.sendTrackData("New Request")
+
     var userEmailId:any = '';
     let userData: any = this.common.getLocalData(0);
     if(!this.common.isEmpty(userData)){
@@ -260,7 +272,8 @@ export class PropensityHomeComponent implements OnInit {
         section: "Home",
         subsection: "Home",
         widget: "Home",
-        showAccountFlag: true
+        showAccountFlag: true,
+        zone: "landing page"
       }
     });
   }

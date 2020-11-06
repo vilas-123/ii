@@ -167,6 +167,10 @@ export class TabsComponent implements OnInit {
     this.v3CompanyLogoImgSrcFlag = false;
   }
   openNewRequestForm(){
+
+    let localData = this.common.getLocalData(0);
+    this.v3PropensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", "New Request");
+
     var userEmailId:any = '';
     let userData: any = this.common.getLocalData(0);
     if(!this.common.isEmpty(userData)){

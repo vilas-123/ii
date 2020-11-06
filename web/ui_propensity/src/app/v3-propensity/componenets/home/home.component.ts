@@ -110,7 +110,7 @@ export class HomeComponent implements OnInit {
   subSectionName: any; //Prerana 30-10-2020
   widgetName: any; //prerana 30-10-2020
   localData: any; //Prerana 30-10-2020
-
+  currentUrlStr:string = '';
   constructor(
     public common: CommonServiceService, 
     private route: ActivatedRoute,  
@@ -123,7 +123,9 @@ export class HomeComponent implements OnInit {
     public dialog: MatDialog
     ) { }
   ngOnInit() {
-
+    var currentUrl = this.router.url.split('/');
+    this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
+    
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
 
     this.sendTrackStatus(); //added prerana 4-11-2020
@@ -158,16 +160,16 @@ export class HomeComponent implements OnInit {
         console.log("Home data................. ",msg);
         if(!this.common.isEmpty(homeResData)){
           if(homeResData.section_name == "Home"){
-            console.log("section_name................. ",homeResData.section_name);
+            //console.log("section_name................. ",homeResData.section_name);
             if(!this.common.isEmpty(homeResData.section_data)){
-              console.log("section_data................. ",homeResData.section_data);
+              //console.log("section_data................. ",homeResData.section_data);
               if(homeResData.section_data.sub_section_name == "Home" && this.isInArray("Home",homeResData.section_data.sub_sections_present) && !this.common.isEmpty(homeResData.section_data.sub_section_data)){
 
                 //Prerana 30-10-2020
                 this.subSectionName = homeResData.section_data.sub_section_data.sub_section_name;
 
 
-                console.log("sub - section_data................. ",homeResData.section_data.sub_section_data);
+                //console.log("sub - section_data................. ",homeResData.section_data.sub_section_data);
                 if(!this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_name)){
                   console.log("widgets_data - ................. ",homeResData.section_data.sub_section_data.widgets_data);
                   var widgetsNameArr = homeResData.section_data.sub_section_data.widgets_name;
@@ -262,17 +264,21 @@ export class HomeComponent implements OnInit {
             }
             this.showLoader = false;            
           }else{
-            this.datatosend = {
-              "section_name" : "Home",
-              "sub_section_name" : "",
-              "widget_name" : "",
-              "asmi_v3_call_type" : "section_fresh_job",
-              "widget_filter" : [],
-              "account_id" : this.accountId,
+            if(this.currentUrlStr == this.accountId){
+              this.datatosend = {
+                "section_name" : "Home",
+                "sub_section_name" : "",
+                "widget_name" : "",
+                "asmi_v3_call_type" : "section_fresh_job",
+                "widget_filter" : [],
+                "account_id" : this.accountId,
+              }
+              
+              //To send Request
+              this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+            }else{
+              this.showLoader = false;  
             }
-            
-            //To send Request
-            this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
           }
         }else{
           this.showLoader = false;           

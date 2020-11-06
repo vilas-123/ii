@@ -21,9 +21,9 @@ opSubscription: Subscription;
 customerIntentView: any;
 filterData:any;
 datatosend:any;
-selectedTab:any;
+selectedTab:any = '';
 tempsubSelectionName:string;
-subSectionName:any;
+subSectionName:any = '';
 widgetName: any; //Prerana 30-10-2020
 interval: any; //Prerana 30-10-2020
 localData: any; //Prerana 30-10-2020
@@ -32,58 +32,69 @@ accountId:any;
 showLoader: boolean = false;
 tabLoader: boolean = false;
 dataNotfound: boolean = false;
-
+callType: any = "section_fresh_job";
+currentUrlStr:string = '';
 constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
   private v3propensityService : V3PropensityService ) { }
   
   selectedSubTab(subtab){
     this.selectedTab = subtab.tab.textLabel;    
     this.subSectionName = this.selectedTab;
+    this.callType = "sub_section_fresh_job";  
     this.widgetName = ""; //prerana 2-11-2020
     this.sendTrackData() //prerana 30-10-2020
   }
   onAnimationDone(){
-    this.datatosend = {
-      "account_id": this.common.accountId,
-      "section_name" : this.sectionName,
-      "sub_section_name" : this.subSectionName,
-      "asmi_v3_call_type" : "sub_section_fresh_job",
-      "widget_name": "",
-      "filters" : []        
-    };
-      
-    this.tabLoader = true;
-    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
-    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-    (msg: any)  => {
-      this.tabLoader = false;
-      if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-        this.subSectionList = msg.section_data.sub_sections_present;
+    if(this.subSectionName !== ''){
+      switch(this.subSectionName){
+        case 'Intent Report':
+          if (this.common.isEmpty(this.customerIntentView)){
+            this.tabLoader = true;
+            this.getCustomerIntentData(msg=>{
+              if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+                this.tabLoader = false;
+                if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+                  this.subSectionName = msg.section_data.sub_section_name;
+                }
+                //prerana 30-10-2020
+                if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name)){
+                  this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
+                }
+  
+                if(this.subSectionName == 'Intent Report' || this.subSectionName == ''){
+                  this.customerIntentView = msg;
+          
+                  this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data; 
+                  
+                  //Prerana 30-10-2020
+                  this.intentChart['section'] = this.sectionName;
+                  this.intentChart['subsection'] = this.subSectionName;
+                  this.intentChart['widget'] = this.widgetName;
+                }
+              }
+            });
+          }
+        break;
+        case 'Marketing Engagement':
+          if (this.common.isEmpty(this.marketingCampaignData)){
+            this.tabLoader = true;
+            this.getCustomerIntentData(msg=>{
+              if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+                this.tabLoader = false;
+                this.marketingCampaignData = msg;
+                if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+                  this.subSectionName = msg.section_data.sub_section_name;
+                }
+                //prerana 30-10-2020
+                if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name)){
+                  this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
+                }
+              }
+            });
+          }
+        break;
       }
-      if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-        this.subSectionName = msg.section_data.sub_section_name;
-      }
-
-      //prerana 30-10-2020
-      if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name)){
-        this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
-      }
-
-
-      if(this.subSectionName == 'Intent Report' || this.subSectionName == ''){
-        this.customerIntentView = msg;
-
-        this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data; 
-        
-        //Prerana 30-10-2020
-        this.intentChart['section'] = this.sectionName;
-        this.intentChart['subsection'] = this.subSectionName;
-        this.intentChart['widget'] = this.widgetName;
-      }
-      if(this.subSectionName == 'Marketing Engagement'){
-        this.marketingCampaignData = msg;
-      }
-    });
+    }
   }
 
   //Prerana 30-10-2020
@@ -93,7 +104,8 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
   }
 
   ngOnInit() { 
-    
+    var currentUrl = this.router.url.split('/');
+    this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
     
     //To send track info Prerana 30-10-2020
@@ -111,55 +123,61 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       this.common.accountId = accountId;
       this.v3propensityService.updateAccId.next(accountId);
     }
-    this.subSectionName = ""; 
-    this.sectionName = "Customer Intent"; 
-    this.datatosend = {
-        "account_id": this.common.accountId,
-        "section_name" : this.sectionName,
-        "sub_section_name" : this.subSectionName,
-        "asmi_v3_call_type" : "section_fresh_job",
-        "widget_name": "",
-        "filters" : []        
-    };
-    
     this.showLoader = true;
-    //To send Requsett
-    
-    this.v3propensityService.requestForCustomerIntent(this.datatosend);
-    
     //Response of customer intent
-    this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
-      (msg: any)  => {
+    this.getCustomerIntentData((msg: any) => {
         if(!this.common.isEmpty(msg)) {   
-          if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+          if(this.currentUrlStr != 'customer-intent'){
+            this.showLoader = false;
+            this.dataNotfound = true;
+            this.opSubscription.unsubscribe();
+          }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
             this.showLoader = false;
             if(!this.common.isEmpty(msg.section_data.sub_section_data)){
               this.subSectionList = msg.section_data.sub_sections_present;
             }
             if(!this.common.isEmpty(msg.section_data.sub_section_name)){
               this.subSectionName = msg.section_data.sub_section_name;
-              if(this.subSectionName == 'Intent Report'){
-                this.customerIntentView = msg;
-                this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
+              switch(this.subSectionName){
+                case 'Intent Report':
+                  this.customerIntentView = msg;
+                  this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data; 
+                  //prerana 30-10-2020
+                  if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name)){
+                    this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
+                  }
+                  //Prerana 30-10-2020
+                  this.intentChart['section'] = this.sectionName;
+                  this.intentChart['subsection'] = this.subSectionName;
+                  this.intentChart['widget'] = this.widgetName;
+                  break;
+                case 'Marketing Engagement':
+                  this.marketingCampaignData = msg;
+                  //prerana 30-10-2020
+                  if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name)){
+                    this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
+                  }
+                  break;
+                default:
+                  console.log("No such subTab exists!",this.subSectionName);
+                  this.dataNotfound = true;
+                  break;
               }
-              if(this.subSectionName == 'Marketing Engagement'){
-                this.marketingCampaignData = msg;
-              } 
             }
             if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
               var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
               this.v3propensityService.v3SendData(v3companyLogo);
             }
-          } else{
-            // this.datatosend = {
-            //     "account_id": this.common.accountId,
-            //     "section_name" : this.sectionName,
-            //     "sub_section_name" : this.subSectionName,
-            //     "asmi_v3_call_type" : "section_fresh_job",
-            //     "widget_name": "",
-            //     "filters" : []        
-            // };
-            // this.v3propensityService.requestForCustomerIntent(this.datatosend);
+          } else {
+            this.datatosend = {
+                "account_id": this.common.accountId,
+                "section_name" : this.sectionName,
+                "sub_section_name" : '',
+                "asmi_v3_call_type" : "section_fresh_job",
+                "widget_name": "",
+                "filters" : []        
+            };
+            this.v3propensityService.requestForCustomerIntent(this.datatosend);
           }       
         }else{
           this.showLoader = false;
@@ -167,9 +185,25 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
         }          
       });
   }
+
+  getCustomerIntentData(cb){
+    this.datatosend = {
+      "account_id": this.common.accountId,
+      "section_name" : this.sectionName,
+      "sub_section_name" : this.subSectionName,
+      "asmi_v3_call_type" : this.callType,
+      "widget_name": "",
+      "filters" : []        
+    };
+
+    this.v3propensityService.requestForCustomerIntent(this.datatosend);   
+    this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
+      (msg: any)  => {
+        return cb(msg);
+    });
+  }
+  
   ngOnDestroy(){
-    if (this.opSubscription){
-      this.opSubscription.unsubscribe();
-    }
+    this.opSubscription.unsubscribe();
   }
 }

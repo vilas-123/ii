@@ -1,9 +1,10 @@
 import { Component, OnInit,Input, OnDestroy } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
-import { ActivatedRoute, Params } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Params, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { V3PropensityService } from '../../services/v3-propensity.service';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-account-engagement',
@@ -34,10 +35,11 @@ accountEngagementRes: any;
 callType: any = "section_fresh_job";
 dataNotFound: boolean = false;
 localData: any; //declare variable Prerana 30-10-2020
-
+currentUrlStr:string = '';
 constructor( 
   private common: CommonServiceService, 
-  private route: ActivatedRoute,  
+  private route: ActivatedRoute, 
+  private router: Router,  
   private v3propensityService : V3PropensityService ) { }
 
   selectedSubTab(subtab){
@@ -112,6 +114,8 @@ constructor(
   }
   
   ngOnInit() {
+    var currentUrl = this.router.url.split('/');
+    this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
     
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
 
@@ -155,16 +159,21 @@ constructor(
               break;
           }
         }else{
-          // this.datatosend = {
-          //   "account_id": this.common.accountId,
-          //   "section_name" : this.sectionName,
-          //   "sub_section_name" : this.subSectionName,
-          //   "asmi_v3_call_type" : this.callType,
-          //   "widget_name": "",
-          //   "filters" : []        
-          // };
-          // console.log('this.datatosend',this.datatosend);
-          // this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
+          if(this.currentUrlStr == 'account-engagement'){
+            this.datatosend = {
+              "account_id": this.common.accountId,
+              "section_name" : this.sectionName,
+              "sub_section_name" : this.subSectionName,
+              "asmi_v3_call_type" : this.callType,
+              "widget_name": "",
+              "filters" : []        
+            };
+            console.log('this.datatosend',this.datatosend);
+            this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend); 
+          }else{
+            this.showLoader = false;
+            this.dataNotFound = true;
+          }
         }
       }else{
         this.showLoader = false;
@@ -179,7 +188,7 @@ constructor(
   ngOnDestroy(){
     if (this.opSubscription){
       this.opSubscription.unsubscribe();
-    }
+    }    
   }
 
 }

@@ -1,6 +1,6 @@
 import { Component, OnInit,Input } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
-import { ActivatedRoute, Params } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { V3PropensityService } from '../../services/v3-propensity.service';
 
@@ -28,14 +28,17 @@ export class BusinessPerspectiveComponent implements OnInit {
   dataNotfount: boolean = false;
   localData: any; //Prerana 30-10-2020
   interval: any; //Prerana 30-10-2020
-  
+  currentUrlStr:string = '';
   constructor( 
     private common: CommonServiceService, 
     private route: ActivatedRoute,  
+    private router: Router,  
     private v3propensityService : V3PropensityService ) { }
   
   
   ngOnInit() {
+    var currentUrl = this.router.url.split('/');
+    this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
     //Get account id from url
     if (!this.common.accountId){
@@ -47,7 +50,11 @@ export class BusinessPerspectiveComponent implements OnInit {
     this.getBusinessPespectiveData((msg)=>{     
       
       if (!this.common.isEmpty(msg)) {
-        if(!this.common.isEmpty(msg.section_name) && msg.section_name == 'Business Perspective'){
+        if(this.currentUrlStr != 'business-perspective'){
+          this.showLoader = false;
+          this.dataNotfount = true;
+          this.opSubscription.unsubscribe();
+        }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == 'Business Perspective'){
           this.showLoader = false;
           if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
             this.subSectionList = msg.section_data.sub_sections_present;
@@ -100,17 +107,17 @@ export class BusinessPerspectiveComponent implements OnInit {
             this.v3propensityService.v3SendData(v3companyLogo);
           }
         }else{
-          // this.datatosend = {
-          //   "section_name" : "Business Perspective",
-          //   "sub_section_name" : this.subSectionName,
-          //   "widget_name" : "",
-          //   "asmi_v3_call_type" : this.callType,
-          //   "widget_filter" : [],
-          //   "account_id" : this.common.accountId,
-          // }
+          this.datatosend = {
+            "section_name" : "Business Perspective",
+            "sub_section_name" : '',
+            "widget_name" : "",
+            "asmi_v3_call_type" : 'section_fresh_job',
+            "widget_filter" : [],
+            "account_id" : this.common.accountId,
+          }
           
-          // //Request for data
-          // this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+          //Request for data
+          this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
         }
       }else{
         this.showLoader = false;

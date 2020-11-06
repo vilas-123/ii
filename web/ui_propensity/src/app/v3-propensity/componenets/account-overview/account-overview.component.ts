@@ -48,9 +48,12 @@ export class AccountOverviewComponent implements OnInit {
   localData: any //Prerana 30-10-2020
   interval: any //Prerana 30-10-2020
   accGeoInsightsData:any = [];
+  currentUrlStr:string='';
   constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
+    var currentUrl = this.router.url.split('/');
+    this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
 
     if (!this.common.accountId){
@@ -84,11 +87,11 @@ export class AccountOverviewComponent implements OnInit {
           console.log("Account Overview data................. ",msg);
           if(!this.common.isEmpty(acoData)){
             if(acoData.section_name == "Account Overview"){
-              console.log("section_name................. ",acoData.section_name);
+              //console.log("section_name................. ",acoData.section_name);
               if(!this.common.isEmpty(acoData.section_data)){
-                console.log("section_data................. ",acoData.section_data);
+                //console.log("section_data................. ",acoData.section_data);
                 if(acoData.section_data.sub_section_name == "Account Overview" && this.isInArray("Account Overview",acoData.section_data.sub_sections_present) && !this.common.isEmpty(acoData.section_data.sub_section_data)){
-                  console.log("sub - section_data................. ",acoData.section_data.sub_section_data);
+                  //console.log("sub - section_data................. ",acoData.section_data.sub_section_data);
                   if(!this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_name)){
                     console.log("widgets_data - ................. ",acoData.section_data.sub_section_data.widgets_data);
                     var widgetsNameArr = acoData.section_data.sub_section_data.widgets_name;
@@ -155,16 +158,23 @@ export class AccountOverviewComponent implements OnInit {
               this.showAccountDescriptionLoader = false;
               this.showFirmographicsLoader = false;
             }else{
-              this.datatosend = {
-                "section_name" : "Account Overview",
-                "sub_section_name" : this.subSectionName,
-                "widget_name" : "",
-                "asmi_v3_call_type" : "section_fresh_job",
-                "widget_filter" : [],
-                "account_id" : this.accountId,
+              if(this.currentUrlStr == 'account-overview')
+              {
+                this.datatosend = {
+                  "section_name" : "Account Overview",
+                  "sub_section_name" : this.subSectionName,
+                  "widget_name" : "",
+                  "asmi_v3_call_type" : "section_fresh_job",
+                  "widget_filter" : [],
+                  "account_id" : this.accountId,
+                }
+                //To send Request
+                this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+              }else{
+                this.showLoader = false;         
+                this.showAccountDescriptionLoader = false;
+                this.showFirmographicsLoader = false;
               }
-              //To send Request
-              this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
             }
           }
         },(error: any) => {

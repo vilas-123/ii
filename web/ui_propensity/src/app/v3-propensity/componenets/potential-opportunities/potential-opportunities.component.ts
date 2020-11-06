@@ -61,7 +61,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
   @ViewChild('owlElement') owlElement: OwlCarousel;
   localData: any //Prerana 30-10-2020
   interval: any //Prerana 30-10-2020
-
+  currentUrlStr:string = '';
   constructor( 
     private common: CommonServiceService, 
     private route: ActivatedRoute,  
@@ -73,7 +73,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
   catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present', 'Analyst Identified Opportunity'];
 
   ngOnInit() {
-
+    var currentUrl = this.router.url.split('/');
+    this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
     
       //Get account id from url
@@ -101,11 +102,14 @@ export class PotentialOpportunitiesComponent implements OnInit {
 
       this.sendTrackData(); //prerana 4-11-2020
 
-      //Response of account engagement
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
           if(!this.common.isEmpty(msg)){
-            if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+            if(this.currentUrlStr != 'potential-opportunities'){
+              this.showLoader = false;
+              this.dataNotFound = true;
+              this.opSubscription.unsubscribe();
+            }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
               this.showLoader = false;          
               this.potentialOpportunitiesData = msg;
               if(!this.common.isEmpty(msg.section_data.sub_section_name)){
@@ -143,7 +147,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
                     let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
 
                     this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name;
-
+                    
                     for (let key in this.chartData){
                       if (key != "flag"){
                         const random = Math.floor(Math.random() * 3);
@@ -312,9 +316,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
     }
   }
   ngOnDestroy(){
-    if (this.opSubscription){
-      this.opSubscription.unsubscribe();
-    }
+    this.opSubscription.unsubscribe();
   }
   getRandomRolor() {
     var letters = '012345'.split('');
@@ -327,7 +329,6 @@ export class PotentialOpportunitiesComponent implements OnInit {
     return color;
   } 
   givePositiveFeedback(opportunity,outerIndex, type){
-    console.log('ppppppppppppppppppppppppppppppppppp '+outerIndex,opportunity);
     let category = opportunity.category;
     const userInfo: any = JSON.parse(localStorage.getItem("==0"));
     const sdata = new FormData(); 

@@ -37,6 +37,7 @@ export class BusinessPerspectiveComponent implements OnInit {
   
   
   ngOnInit() {
+    
     var currentUrl = this.router.url.split('/');
     this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
@@ -47,6 +48,8 @@ export class BusinessPerspectiveComponent implements OnInit {
       this.v3propensityService.updateAccId.next(accountId);
     }
     this.showLoader = true;
+    this.subSectionName = "Business Overview";
+    this.sendTrackData();
     this.getBusinessPespectiveData((msg)=>{     
       
       if (!this.common.isEmpty(msg)) {
@@ -132,9 +135,8 @@ export class BusinessPerspectiveComponent implements OnInit {
 
   //Prerana 30-10-2020
   sendTrackData(){
-    console.log("ddddddddd", this.subSectionName)
     //added call for user activity Prerana 30-10-2020
-    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Business Perspective", this.subSectionName, this.widgetName);
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Business Perspective", this.subSectionName, "");
   }
 
   selectedSubTab(subtab){

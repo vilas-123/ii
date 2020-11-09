@@ -52,43 +52,49 @@ constructor(
     if (this.subSectionName){
       switch(this.subSectionName){
         case 'Marketing Engagement':
-          if (this.common.isEmpty(this.marketingCampaignData)){
-            this.tabLoader = true;
-            this.getAccountEngagementData(msg=>{
-              this.tabLoader = false;
-              this.marketingCampaignData = msg;
-            })
+          if(this.currentUrlStr == 'account-engagement'){ 
+            if (this.common.isEmpty(this.marketingCampaignData)){
+              this.tabLoader = true;
+              this.getAccountEngagementData(msg=>{
+                this.tabLoader = false;
+                this.marketingCampaignData = msg;
+              })
+            }
+  
+            //added call for user activity Prerana 30-10-2020
+            this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
           }
-
-          //added call for user activity Prerana 30-10-2020
-          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
 
           break;
         case 'Funnel Analysis':
-          if (this.common.isEmpty(this.funnelAnalysisData)){
-            this.tabLoader = true;
-            this.getAccountEngagementData(msg=>{
-              this.tabLoader = false;
-              this.funnelAnalysisData = msg;
-              console.log("funel analysis data ",this.funnelAnalysisData);
-            })
+          if(this.currentUrlStr == 'account-engagement'){ 
+            if (this.common.isEmpty(this.funnelAnalysisData)){
+              this.tabLoader = true;
+              this.getAccountEngagementData(msg=>{
+                this.tabLoader = false;
+                this.funnelAnalysisData = msg;
+                console.log("funel analysis data ",this.funnelAnalysisData);
+              })
+            }
+  
+            //added call for user activity Prerana 30-10-2020
+            this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
           }
-
-          //added call for user activity Prerana 30-10-2020
-          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
 
           break;
         case 'Contacts':
-          if (this.common.isEmpty(this.contactsData)){
-            this.tabLoader = true;
-            this.getAccountEngagementData(msg=>{
-              this.tabLoader = false;
-              this.contactsData = msg;
-            })
+          if(this.currentUrlStr == 'account-engagement'){ 
+            if (this.common.isEmpty(this.contactsData)){
+              this.tabLoader = true;
+              this.getAccountEngagementData(msg=>{
+                this.tabLoader = false;
+                this.contactsData = msg;
+              })
+            }
+  
+            //added call for user activity Prerana 30-10-2020
+            this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
           }
-
-          //added call for user activity Prerana 30-10-2020
-          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
 
           break;
       }

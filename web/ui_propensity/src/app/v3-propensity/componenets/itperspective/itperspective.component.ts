@@ -49,7 +49,7 @@ export class ITPerspectiveComponent implements OnInit {
     this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], this.sectionName, this.subSectionName, this.widgetName);
   }
   
-  onAnimationDone(){ console.log('this.subSectionName',this.subSectionName);
+  onAnimationDone(){ 
     if(this.subSectionName){
       this.widgetName = "";
       switch(this.subSectionName){
@@ -105,7 +105,7 @@ export class ITPerspectiveComponent implements OnInit {
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         if (!this.common.isEmpty(msg)){
-          // console.log('@@@@@@@@@@@@@@@@@@@@@@@',this.currentUrlStr);
+          
           if(this.currentUrlStr != 'it-perspective'){
             this.showLoader = false;
             this.dataNotfound = true;
@@ -124,9 +124,9 @@ export class ITPerspectiveComponent implements OnInit {
             }
             switch (this.subSectionName){
               case 'ICT Vendor Landscape':
-                // this.ictData = msg;
-                // this.ictVendorData = this.ictData['section_data']['sub_section_data'];
-                this.ictVendorData = msg;
+                this.ictData = msg;
+                this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+                //this.ictVendorData = msg;
                 break;
               case 'IT Initiatives':
                 this.itPerspectiveITInitiativesData = msg;

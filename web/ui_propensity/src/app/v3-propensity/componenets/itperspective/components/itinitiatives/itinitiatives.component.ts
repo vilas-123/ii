@@ -81,8 +81,8 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
         }
 
         if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['preselect_data'])) {
-          var tmpData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['preselect_data'];
           if(!this.keyInsightShow) {
+            var tmpData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['preselect_data'];
             this.word = tmpData.sub_mod_name;
             this.wordInsignt = tmpData.insights;
             this.showWordInsight = true; 
@@ -105,7 +105,9 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
         console.log("WORD CLOUD DATA==========>",this.wordCloudData);
         
         if (this.wordCloudData.length > 0) {
-          this.createWordCloud(this.wordCloudData);
+          setTimeout(() => {
+            this.createWordCloud(this.wordCloudData);
+          }, 10);
         }
       }
       else{
@@ -118,7 +120,6 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
    /* WORD CLOUD */ 
 createWordCloud(words){
   var competitorWordCloud = document.getElementById('competitor-word-cloud');
-console.log('words====>',words);
   //var competitorWordCloud = this.childComponentIntiative.nativeElement.getContext("2d");
   //var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
   competitorWordCloud.innerHTML = "";

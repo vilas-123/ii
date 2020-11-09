@@ -50,47 +50,13 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
         case 'Intent Report':
           if (this.common.isEmpty(this.customerIntentView)){
             this.tabLoader = true;
-            this.getCustomerIntentData(msg=>{
-              if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
-                this.tabLoader = false;
-                if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-                  this.subSectionName = msg.section_data.sub_section_name;
-                }
-                //prerana 30-10-2020
-                if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name)){
-                  this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
-                }
-  
-                if(this.subSectionName == 'Intent Report' || this.subSectionName == ''){
-                  this.customerIntentView = msg;
-          
-                  this.intentChart = msg.section_data.sub_section_data.widgets_data[0].widget_data; 
-                  
-                  //Prerana 30-10-2020
-                  this.intentChart['section'] = this.sectionName;
-                  this.intentChart['subsection'] = this.subSectionName;
-                  this.intentChart['widget'] = this.widgetName;
-                }
-              }
-            });
+            this.getCustomerIntentData();
           }
         break;
         case 'Marketing Engagement':
           if (this.common.isEmpty(this.marketingCampaignData)){
             this.tabLoader = true;
-            this.getCustomerIntentData(msg=>{
-              if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
-                this.tabLoader = false;
-                this.marketingCampaignData = msg;
-                if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-                  this.subSectionName = msg.section_data.sub_section_name;
-                }
-                //prerana 30-10-2020
-                if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name)){
-                  this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
-                }
-              }
-            });
+            this.getCustomerIntentData();
           }
         break;
       }
@@ -124,12 +90,17 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       this.v3propensityService.updateAccId.next(accountId);
     }
     this.showLoader = true;
+    this.getCustomerIntentData();
     //Response of customer intent
-    this.getCustomerIntentData((msg: any) => {
+    this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
+      (msg: any)  => {
         if(!this.common.isEmpty(msg)) {   
           if(this.currentUrlStr != 'customer-intent'){
             this.showLoader = false;
             this.dataNotfound = true;
+            if(this.tabLoader){
+              this.tabLoader = false;
+            }
             this.opSubscription.unsubscribe();
           }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
             this.showLoader = false;
@@ -164,29 +135,29 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
                   break;
               }
             }
+            if(this.tabLoader){
+              this.tabLoader = false;
+            }
             if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
               var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
               this.v3propensityService.v3SendData(v3companyLogo);
             }
           } else {
-            this.datatosend = {
-                "account_id": this.common.accountId,
-                "section_name" : this.sectionName,
-                "sub_section_name" : '',
-                "asmi_v3_call_type" : "section_fresh_job",
-                "widget_name": "",
-                "filters" : []        
-            };
-            this.v3propensityService.requestForCustomerIntent(this.datatosend);
+            this.subSectionName = '';
+            this.callType = "section_fresh_job";
+            this.getCustomerIntentData();
           }       
         }else{
           this.showLoader = false;
           this.dataNotfound = true;
-        }          
-      });
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+        }
+    });
   }
 
-  getCustomerIntentData(cb){
+  getCustomerIntentData(){
     this.datatosend = {
       "account_id": this.common.accountId,
       "section_name" : this.sectionName,
@@ -196,11 +167,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       "filters" : []        
     };
 
-    this.v3propensityService.requestForCustomerIntent(this.datatosend);   
-    this.opSubscription = this.v3propensityService.responseForCustomerIntent().subscribe(
-      (msg: any)  => {
-        return cb(msg);
-    });
+    this.v3propensityService.requestForCustomerIntent(this.datatosend);     
   }
   
   ngOnDestroy(){

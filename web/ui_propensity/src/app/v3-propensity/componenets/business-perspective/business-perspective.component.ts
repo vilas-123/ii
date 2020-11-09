@@ -33,8 +33,7 @@ export class BusinessPerspectiveComponent implements OnInit {
     private common: CommonServiceService, 
     private route: ActivatedRoute,  
     private router: Router,  
-    private v3propensityService : V3PropensityService ) { }
-  
+    private v3propensityService : V3PropensityService ) { } 
   
   ngOnInit() {
     
@@ -50,78 +49,79 @@ export class BusinessPerspectiveComponent implements OnInit {
     this.showLoader = true;
     this.subSectionName = "Business Overview";
     this.sendTrackData();
-    this.getBusinessPespectiveData((msg)=>{     
-      
-      if (!this.common.isEmpty(msg)) {
-        if(this.currentUrlStr != 'business-perspective'){
-          this.showLoader = false;
-          this.dataNotfount = true;
-          this.opSubscription.unsubscribe();
-        }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == 'Business Perspective'){
-          this.showLoader = false;
-          if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
-            this.subSectionList = msg.section_data.sub_sections_present;
-          }
-  
-          this.widgetName = "";
-  
-          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-            this.subSectionName = msg.section_data.sub_section_name;
-            
-            switch(this.subSectionName){
-              case 'Business Overview':
-                this.businessPerspectiveOverviewData = msg;
-                this.subSectionName = "Business Overview";
-                break;
-              case 'Business Strategy':
-                this.businessPerspectiveStrategyData = msg;
-                this.subSectionName = "Business Strategy";
-                break;
-              case 'Business Impacts':
-                this.businessPerspectiveImpactData = msg;
-                this.subSectionName = "Business Impacts";
-                break;
-              case 'SWOT':
-                this.businessPerspectiveSwatData = msg;
-                this.subSectionName = "SWOT";
-                break;
-              case 'Industry Trends':
-                this.businessPerspectiveTrendsData = msg;
-                this.subSectionName = "Industry Trends";
-                break;
-              default:
-                console.log("No such subTab exists!",this.subSectionName);
-                this.dataNotfount = true;
-                break;
+    this.getBusinessPespectiveData();
+    //Response with Data
+    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+      (msg: any)  => {
+        if (!this.common.isEmpty(msg)) {
+          if(this.currentUrlStr != 'business-perspective'){
+            this.showLoader = false;
+            this.dataNotfount = true;
+            if(this.tabLoader){
+              this.tabLoader = false;
             }
-          }
-  
-          //Prerana 30-10-2020
-          if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name))
-          this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
-  
-          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
-            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
-            this.v3propensityService.v3SendData(v3companyLogo);
+            this.opSubscription.unsubscribe();
+          }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == 'Business Perspective'){
+            this.showLoader = false;
+            if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
+              this.subSectionList = msg.section_data.sub_sections_present;
+            }
+            this.widgetName = "";
+    
+            if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+              this.subSectionName = msg.section_data.sub_section_name;
+              
+              switch(this.subSectionName){
+                case 'Business Overview':
+                  this.businessPerspectiveOverviewData = msg;
+                  this.subSectionName = "Business Overview";
+                  break;
+                case 'Business Strategy':
+                  this.businessPerspectiveStrategyData = msg;
+                  this.subSectionName = "Business Strategy";
+                  break;
+                case 'Business Impacts':
+                  this.businessPerspectiveImpactData = msg;
+                  this.subSectionName = "Business Impacts";
+                  break;
+                case 'SWOT':
+                  this.businessPerspectiveSwatData = msg;
+                  this.subSectionName = "SWOT";
+                  break;
+                case 'Industry Trends':
+                  this.businessPerspectiveTrendsData = msg;
+                  this.subSectionName = "Industry Trends";
+                  break;
+                default:
+                  console.log("No such subTab exists!",this.subSectionName);
+                  this.dataNotfount = true;
+                  break;
+              }
+            }
+            if(this.tabLoader){
+              this.tabLoader = false;
+            }
+            //Prerana 30-10-2020
+            if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name))
+            this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
+    
+            if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+              var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+              this.v3propensityService.v3SendData(v3companyLogo);
+            }
+          }else{
+            this.subSectionName = '';
+            this.callType = 'section_fresh_job';
+            this.getBusinessPespectiveData();
           }
         }else{
-          this.datatosend = {
-            "section_name" : "Business Perspective",
-            "sub_section_name" : '',
-            "widget_name" : "",
-            "asmi_v3_call_type" : 'section_fresh_job',
-            "widget_filter" : [],
-            "account_id" : this.common.accountId,
+          this.showLoader = false;
+          this.dataNotfount = true;
+          if(this.tabLoader){
+            this.tabLoader = false;
           }
-          
-          //Request for data
-          this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
         }
-      }else{
-        this.showLoader = false;
-        this.dataNotfount = true;
-      }
-  });
+    });
 
     //To send track info Prerana 30-10-2020
     // this.interval = setInterval(()=>{
@@ -150,51 +150,35 @@ export class BusinessPerspectiveComponent implements OnInit {
         case 'Business Overview':
           if (this.common.isEmpty(this.businessPerspectiveOverviewData)){
             this.tabLoader = true;
-            this.getBusinessPespectiveData(msg=>{
-              this.tabLoader = false;
-              this.businessPerspectiveOverviewData = msg;
-            });
+            this.getBusinessPespectiveData();
           }
           this.sendTrackData();
           break;
         case 'Business Strategy':
           if (this.common.isEmpty(this.businessPerspectiveStrategyData)){
             this.tabLoader = true;
-            this.getBusinessPespectiveData(msg=>{
-              this.tabLoader = false;
-              this.businessPerspectiveStrategyData = msg;
-            });
+            this.getBusinessPespectiveData();
           }
           this.sendTrackData();
           break;
         case 'Business Impacts':
           if (this.common.isEmpty(this.businessPerspectiveImpactData)){
             this.tabLoader = true;
-            this.getBusinessPespectiveData(msg=>{
-              this.tabLoader = false;
-              this.businessPerspectiveImpactData = msg;
-            });
+            this.getBusinessPespectiveData();
           }
           this.sendTrackData();
           break;
         case 'SWOT':
           if (this.common.isEmpty(this.businessPerspectiveSwatData)){
             this.tabLoader = true;
-            this.getBusinessPespectiveData(msg=>{
-              this.tabLoader = false;
-              this.businessPerspectiveSwatData = msg;
-            });
+            this.getBusinessPespectiveData();
           }
           this.sendTrackData();
           break;
         case 'Industry Trends':
           if (this.common.isEmpty(this.businessPerspectiveTrendsData)){
             this.tabLoader = true;
-            this.getBusinessPespectiveData(msg=>{
-              console.log("inside business perspective");
-              this.tabLoader = false;
-              this.businessPerspectiveTrendsData = msg;
-            });
+            this.getBusinessPespectiveData();
           }
           this.sendTrackData();
           break;
@@ -202,7 +186,7 @@ export class BusinessPerspectiveComponent implements OnInit {
     }
   }
   
-  getBusinessPespectiveData(cb){
+  getBusinessPespectiveData(){
 
     this.datatosend = {
       "section_name" : "Business Perspective",
@@ -215,12 +199,6 @@ export class BusinessPerspectiveComponent implements OnInit {
     
     //Request for data
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
-    
-    //Response with Data
-    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-      (msg: any)  => {
-        return cb(msg);
-    });
   }
   ngOnDestroy(){
     if (this.opSubscription){

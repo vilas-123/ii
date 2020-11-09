@@ -142,17 +142,7 @@ export class HomeComponent implements OnInit {
       this.userEmailId = userData.email;
     }
     console.log("inside home component",this.accountId);
-    this.datatosend = {
-      "section_name" : "Home",
-      "sub_section_name" : "",
-      "widget_name" : "",
-      "asmi_v3_call_type" : "section_fresh_job",
-      "widget_filter" : [],
-      "account_id" : this.accountId,
-    }
-    
-    //To send Request
-    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+    this.getHomeData();
     //Response of account home 
     this.homePageSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
@@ -265,17 +255,7 @@ export class HomeComponent implements OnInit {
             this.showLoader = false;            
           }else{
             if(this.currentUrlStr == this.accountId){
-              this.datatosend = {
-                "section_name" : "Home",
-                "sub_section_name" : "",
-                "widget_name" : "",
-                "asmi_v3_call_type" : "section_fresh_job",
-                "widget_filter" : [],
-                "account_id" : this.accountId,
-              }
-              
-              //To send Request
-              this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+              this.getHomeData();
             }else{
               this.showLoader = false;  
             }
@@ -292,7 +272,19 @@ export class HomeComponent implements OnInit {
       insightText: [null, Validators.required]
     }); 
   }
-
+  getHomeData(){
+    this.datatosend = {
+      "section_name" : "Home",
+      "sub_section_name" : "",
+      "widget_name" : "",
+      "asmi_v3_call_type" : "section_fresh_job",
+      "widget_filter" : [],
+      "account_id" : this.accountId,
+    }
+    
+    //To send Request
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+  }
   //prerana 30-10-2020
   sendTrackStatus(widget = "", word=""){
     let widgetN = (widget) ? widget : this.widgetName

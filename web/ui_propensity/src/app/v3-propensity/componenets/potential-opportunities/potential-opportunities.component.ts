@@ -21,7 +21,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
   selectedTab:any;
   tempsubSelectionName:string;
   sectionName = "Potential Opportunities";
-  subSectionName: any;
+  subSectionName: any = '';
   widgetName: any = "";
   opportunitiesAreaData: any = [];
   potentialOpportunitiesData:any = [];
@@ -87,19 +87,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
       }
       this.sectionName = "Potential Opportunities"
       this.subSectionName = "";
-      //this.subSectionName = "potential_opportunities";      
-      this.datatosend = {
-        "section_name" : this.sectionName,
-        "sub_section_name" : this.subSectionName,
-        "widget_name" : "",
-        "asmi_v3_call_type" : "section_fresh_job",
-        "widget_filter" : [],
-        "account_id" : this.accountId,
-      }
-      
-      //To send Request
-      this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
-
+      this.getPotentialOppData();
       this.sendTrackData(); //prerana 4-11-2020
 
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
@@ -208,16 +196,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
               }
               
             }else{
-              this.datatosend = {
-                "section_name" : this.sectionName,
-                "sub_section_name" : this.subSectionName,
-                "widget_name" : "",
-                "asmi_v3_call_type" : "section_fresh_job",
-                "widget_filter" : [],
-                "account_id" : this.accountId,
-              }
-              //To send Request
-              this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+              this.getPotentialOppData();
             }
           }else{
             this.showLoader = false;
@@ -226,7 +205,19 @@ export class PotentialOpportunitiesComponent implements OnInit {
       });
 
   }
-
+  getPotentialOppData(){
+    this.datatosend = {
+      "section_name" : this.sectionName,
+      "sub_section_name" : this.subSectionName,
+      "widget_name" : "",
+      "asmi_v3_call_type" : "section_fresh_job",
+      "widget_filter" : [],
+      "account_id" : this.accountId,
+    }
+    
+    //To send Request
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+  }
   //Prerana 30-10-2020
   sendTrackData(fid=""){
     //added call for user activity Prerana 30-10-2020

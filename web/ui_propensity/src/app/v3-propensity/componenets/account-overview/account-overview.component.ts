@@ -22,7 +22,7 @@ export class AccountOverviewComponent implements OnInit {
 
   companyLogoSrc:any = '';
   accOverviewSubscription: Subscription;
-  subSectionName: any;
+  subSectionName: any = "";
   widgetName: any = "";
   accountId:string;
   filterData:any;
@@ -64,6 +64,107 @@ export class AccountOverviewComponent implements OnInit {
       this.accountId = this.common.accountId
     }
     
+    this.getAccountOverviewData();
+    this.sendTrackData();
+
+    //Response of account contacts
+    this.accOverviewSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+      (msg: any)  => {
+        var acoData = msg;
+        console.log("Account Overview data................. ",msg);
+        if(!this.common.isEmpty(acoData)){
+          if(acoData.section_name == "Account Overview"){
+            //console.log("section_name................. ",acoData.section_name);
+            if(!this.common.isEmpty(acoData.section_data)){
+              //console.log("section_data................. ",acoData.section_data);
+              if(acoData.section_data.sub_section_name == "Account Overview" && this.isInArray("Account Overview",acoData.section_data.sub_sections_present) && !this.common.isEmpty(acoData.section_data.sub_section_data)){
+                //console.log("sub - section_data................. ",acoData.section_data.sub_section_data);
+                if(!this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_name)){
+                  console.log("widgets_data - ................. ",acoData.section_data.sub_section_data.widgets_data);
+                  var widgetsNameArr = acoData.section_data.sub_section_data.widgets_name;
+                  widgetsNameArr.forEach((wele,indx) => {
+                    console.log('index==>'+indx, wele);
+                    if(wele == 'Account Description'){
+                      if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.accAccountDescriptionData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                        this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                        //this.companyLogoSrc = this.accAccountDescriptionData.company_logo;
+                      }
+                    }else if(wele == 'Firmographics'){
+                      if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.accFirmographicsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                        this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                      }
+                    }else if(wele == 'Competitors'){
+                      if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.accCompetitorsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                        this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                      }
+                    }else if(wele == 'Global Presense'){
+                      if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.accGlobalPresenseData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                        this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                      }
+                    }else if(wele == 'Employee Insights'){
+                      if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.accEmployeeInsightsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                        this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                      }
+                    }else if(wele == 'Global Presence Insights'){
+                      if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.accGeoInsightsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                      }
+                    }else if(wele == 'Recent News'){
+                      if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                        this.accRecentNewsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        this.categoryWiseNews = this.accRecentNewsData.reduce(function(result, current) {
+                          result[current.category] = result[current.category] || [];
+                          result[current.category].push(current);
+                          return result;
+                        }, {});
+                        this.categoryNewsKeys = Object.keys(this.categoryWiseNews);
+                        this.defaultSelectedCategory = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]; 
+                        
+                        this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                      }
+                    }
+                  });
+                }
+              }
+            }
+            if(acoData.hasOwnProperty('account_name') && acoData.hasOwnProperty('account_logo')){
+              var v3companyLogo = acoData.account_logo+'#@@@#'+acoData.account_name;
+              this.v3propensityService.v3SendData(v3companyLogo);
+            }
+            this.showLoader = false;
+            this.showAccountDescriptionLoader = false;
+            this.showFirmographicsLoader = false;
+          }else{
+            if(this.currentUrlStr == 'account-overview')
+            {
+              this.getAccountOverviewData();
+            }else{
+              this.showLoader = false;         
+              this.showAccountDescriptionLoader = false;
+              this.showFirmographicsLoader = false;
+            }
+          }
+        }
+      },(error: any) => {
+        console.log('API ERROR : ',error); 
+        this.showLoader = false;         
+        this.showAccountDescriptionLoader = false;
+        this.showFirmographicsLoader = false;
+      }
+    );
+      
+  }
+  getAccountOverviewData(){
     this.subSectionName = "";      
     this.datatosend = {
       "section_name" : "Account Overview",
@@ -73,120 +174,9 @@ export class AccountOverviewComponent implements OnInit {
       "widget_filter" : [],
       "account_id" : this.accountId,
     }
-    
-    
-      //To send Request
-      this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
-
-      this.sendTrackData();
-
-      //Response of account contacts
-      this.accOverviewSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-        (msg: any)  => {
-          var acoData = msg;
-          console.log("Account Overview data................. ",msg);
-          if(!this.common.isEmpty(acoData)){
-            if(acoData.section_name == "Account Overview"){
-              //console.log("section_name................. ",acoData.section_name);
-              if(!this.common.isEmpty(acoData.section_data)){
-                //console.log("section_data................. ",acoData.section_data);
-                if(acoData.section_data.sub_section_name == "Account Overview" && this.isInArray("Account Overview",acoData.section_data.sub_sections_present) && !this.common.isEmpty(acoData.section_data.sub_section_data)){
-                  //console.log("sub - section_data................. ",acoData.section_data.sub_section_data);
-                  if(!this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_name)){
-                    console.log("widgets_data - ................. ",acoData.section_data.sub_section_data.widgets_data);
-                    var widgetsNameArr = acoData.section_data.sub_section_data.widgets_name;
-                    widgetsNameArr.forEach((wele,indx) => {
-                      console.log('index==>'+indx, wele);
-                      if(wele == 'Account Description'){
-                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                          this.accAccountDescriptionData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-
-                          this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
-                          //this.companyLogoSrc = this.accAccountDescriptionData.company_logo;
-                        }
-                      }else if(wele == 'Firmographics'){
-                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                          this.accFirmographicsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-
-                          this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
-                        }
-                      }else if(wele == 'Competitors'){
-                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                          this.accCompetitorsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-
-                          this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
-                        }
-                      }else if(wele == 'Global Presense'){
-                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                          this.accGlobalPresenseData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-
-                          this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
-                        }
-                      }else if(wele == 'Employee Insights'){
-                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                          this.accEmployeeInsightsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-
-                          this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
-                        }
-                      }else if(wele == 'Global Presence Insights'){
-                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                          this.accGeoInsightsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-                        }
-                      }else if(wele == 'Recent News'){
-                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                          this.accRecentNewsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-                          this.categoryWiseNews = this.accRecentNewsData.reduce(function(result, current) {
-                            result[current.category] = result[current.category] || [];
-                            result[current.category].push(current);
-                            return result;
-                          }, {});
-                          this.categoryNewsKeys = Object.keys(this.categoryWiseNews);
-                          this.defaultSelectedCategory = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]; 
-                          
-                          this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
-                        }
-                      }
-                    });
-                  }
-                }
-              }
-              if(acoData.hasOwnProperty('account_name') && acoData.hasOwnProperty('account_logo')){
-                var v3companyLogo = acoData.account_logo+'#@@@#'+acoData.account_name;
-                this.v3propensityService.v3SendData(v3companyLogo);
-              }
-              this.showLoader = false;
-              this.showAccountDescriptionLoader = false;
-              this.showFirmographicsLoader = false;
-            }else{
-              if(this.currentUrlStr == 'account-overview')
-              {
-                this.datatosend = {
-                  "section_name" : "Account Overview",
-                  "sub_section_name" : this.subSectionName,
-                  "widget_name" : "",
-                  "asmi_v3_call_type" : "section_fresh_job",
-                  "widget_filter" : [],
-                  "account_id" : this.accountId,
-                }
-                //To send Request
-                this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
-              }else{
-                this.showLoader = false;         
-                this.showAccountDescriptionLoader = false;
-                this.showFirmographicsLoader = false;
-              }
-            }
-          }
-        },(error: any) => {
-          console.log('API ERROR : ',error); 
-          this.showLoader = false;         
-          this.showAccountDescriptionLoader = false;
-          this.showFirmographicsLoader = false;
-        }
-      );
-      
+    //To send Request
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
   }
-  
   ngOnDestroy() {
     if(this.accOverviewSubscription){
       this.accOverviewSubscription.unsubscribe();

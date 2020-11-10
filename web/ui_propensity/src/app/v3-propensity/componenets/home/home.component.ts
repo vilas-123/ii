@@ -228,7 +228,7 @@ export class HomeComponent implements OnInit {
                     }else if(wele == 'Research Report'){
 
 
-                      this.widgetName = 'Research Report'; //prerana 30-10-2020
+                      this.widgetName = 'Analyst Created Reports'; //prerana 30-10-2020
 
                       if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                         this.researchReportTableData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
@@ -400,7 +400,7 @@ export class HomeComponent implements OnInit {
       console.log(this.animationState);
     }
     if(this.animationState == "in")
-      this.sendTrackStatus("Research Report"); //prerana 30-10-2020
+      this.sendTrackStatus("Analyst Created Reports"); //prerana 30-10-2020
   }
   onReadMore(opprotunity, length, index){
     if (opprotunity.read_text == "Read More"){

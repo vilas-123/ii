@@ -1,9 +1,9 @@
 <div style="position:relative;" class="newReqMainWrapper">
-  <h3 mat-dialog-title>New Request
+  <h3 mat-dialog-title>Ask an Analyst
     <div class="pointer absolute top-right" style="font-size: 26px;top: 0px;right: 10px;text-align: right; float: right;" (click)="closeDialog()">&times;</div>
   </h3> 
   <div class="clear"></div>
-  <div *ngIf="formLoader" #formLoaderDiv>Loading New Request Form...!</div>
+  <div *ngIf="formLoader" #formLoaderDiv>Loading Ask an Analyst Form...!</div>
   <div mat-dialog-content class="newReqFormWrapper" *ngIf="formLoader == false">
       <form style="width: 100%; height: 100%;" [formGroup]="RequestForm" (ngSubmit)="addRequest()" method="post" autocomplete="off" enctype="multipart/form-data" class="example-form">
         <div class="ui hidden horizontal segments parent-div" style="opacity: 1;display: block; border:none;width: 100%;padding-top: 0px; position: relative;box-shadow: none;">

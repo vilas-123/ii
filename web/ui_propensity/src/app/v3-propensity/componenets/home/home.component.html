@@ -100,7 +100,7 @@
         </form>
       </div>
       <div class="ui segment products__research-reports" style="padding: 10px !important;margin-bottom: 10px;height: calc(40% - 10px);overflow-y: auto;border-radius: 0;" *ngIf="!showLoader && !common.isEmpty(researchReportTableData)" [ngStyle]="{'display': common.isEmpty(researchReportTableData) ? 'none' : 'block'}">
-        <p class="head" style="margin-bottom: 5px !important;" >Research Report</p>
+        <p class="head" style="margin-bottom: 5px !important;" >Analyst Created Reports</p>
         <div class="descResearchContent" style="text-align: center;" *ngIf="!common.isEmpty(researchReportTableData); else noDataFound1">
           <a (click)="toggleShowDiv('researchReportWrapperDiv')" class="ui positive basic button" >View Account Insights Reports</a>
           <br/>
@@ -113,7 +113,7 @@
         </ng-template>
       </div>
       <div class="ui segment products__research-reports" style="padding: 10px !important;margin-bottom: 10px;height: calc(40% - 10px);overflow-y: auto;border-radius: 0;" [ngClass]="{'loading': showLoader }" *ngIf="showLoader && common.isEmpty(researchReportTableData)" >
-        <p class="head" style="margin-bottom: 5px !important;" >Research Report</p>
+        <p class="head" style="margin-bottom: 5px !important;" >Analyst Created Reports</p>
       </div>
     </div>
   </div>
@@ -185,7 +185,7 @@
           </span>
           <div style="float: right;">
             <button class="ui positive basic button" (click)="openNewRequestForm()" style="margin-right: 10px;">
-              New Request
+              Ask an Analyst
             </button>
             <button class="ui positive basic button" (click)="insightReportGeneration()">
               Generate Insights Report

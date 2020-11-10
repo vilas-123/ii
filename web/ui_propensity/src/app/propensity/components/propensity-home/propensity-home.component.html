@@ -1,24 +1,25 @@
 <div id="cover" class="cover"></div>
 <div class="search-result-section w-100 " [style.padding-top.px]="headSpace">
     <div class="ui container home-padd" id="container">
+				<app-account-name [companies]="allData.companies" [propensity_page]="'true'" [collectionnum]="collectionnum" [headingText]="headingText" [newRequestBtn]="newRequestBtnFlag" [checkV3ShareAccountLink]="checkV3ShareAccountLink"></app-account-name>
 	  <!-- START PPT Tabular Representation -->
 	    <div class="ui row" *ngIf="!common.isEmpty(researchReportTableData)">
 		<div class="ui segment in no-segmentstyle">
       	    <div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;">
 				<div class="card-header color-black head-common-padd">
 					<span class="account-title ">Your Insights Reports & Request Status</span>
-					<span class="" style="float: right; margin-bottom: 20px;" *ngIf="!newRequestBtnFlag">
+					<!-- <span class="" style="float: right; margin-bottom: 20px;" *ngIf="!newRequestBtnFlag">
 						<button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">New Request</button>
 					</span>
 					<span class="" style="float: right; margin-bottom: 20px;" *ngIf="checkV3ShareAccountLink">
 						<a [href]="checkV3ShareAccountLink" target="_blank" class="ui button headCustomBtn ">Check V3 Accounts</a>
-					</span>
+					</span> -->
 				</div>
 				<div class="ui active inverted dimmer clear" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="researchTableLoader">
 					<div class="ui text loader" style="top: 90px !important; color: #333 !important;">Loading</div>
 				</div> 
 
-				<div class="ui in w-100 pull-left" style="padding:5px !important; height: 80%; width: 100%; ">
+				<div class="ui in w-100 pull-left" style="padding:5px !important; height: 80%; width: 100%;margin-top: 1rem;">
 					 <div *ngIf="researchReportTableData"> 
 					  <div content >
 					    <div class="ui one column grid">
@@ -95,6 +96,6 @@
 	    </div>
 		<div class="clear"></div>
 	  <!-- END PPT Tabular Representation -->
-	  <app-account-name [companies]="allData.companies" [propensity_page]="'true'" [collectionnum]="collectionnum" [headingText]="headingText" [newRequestBtn]="newRequestBtnFlag" [checkV3ShareAccountLink]="checkV3ShareAccountLink"></app-account-name>
+	  
     </div>
 </div>

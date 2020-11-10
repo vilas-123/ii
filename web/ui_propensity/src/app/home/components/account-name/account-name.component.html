@@ -2,10 +2,10 @@
   <div class="ui segment in no-segmentstyle" [ngClass]="{loading: companieDataLoading}" >
     <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 22px;" >
       <h1 class="account-title pull-left">{{title}}</h1>
-      <span class="" style="float: right;" *ngIf="newRequestBtn">
+      <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
         <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">New Request</button>
       </span>
-      <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="checkV3ShareAccountLink && newRequestBtn">
+      <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="checkV3ShareAccountLink">
         <a [href]="checkV3ShareAccountLink" target="_blank" class="ui button headCustomBtn ">Check V3 Accounts</a>
       </span>
       <!-- <div class="pull-right pagination-section" *ngIf="collectionnum"> -->

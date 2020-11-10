@@ -5,6 +5,10 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
 import * as introJs from 'intro.js/intro.js';
+import { ToastrService } from 'ngx-toastr';
+import { MatDialog } from '@angular/material';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
+import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
@@ -38,7 +42,10 @@ export class AccountNameComponent implements OnInit {
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
-    private recommendationService: RecommendationService) { }
+    private recommendationService: RecommendationService,
+    private toastr: ToastrService,
+    public dialog: MatDialog,
+    private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
     this.windowWidth = window.innerWidth;
@@ -266,6 +273,35 @@ export class AccountNameComponent implements OnInit {
   //function to change follow button label
   changeFollowLabel(index){
     this.followLabel[index] = (this.followLabel[index] == "Following") ? "Unfollow": "Following";
+  }
+  openNewRequestForm($event){
+
+    this.sendTrackData("New Request");
+
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '50%',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Home",
+        showAccountFlag: true,
+        zone: "landing page"
+      }
+    });
+  }
+  sendTrackData(widget = ""){
+    let localData = this.common.getLocalData(0);
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", widget, [], "", "", "", "landing page");
   }
 
 }

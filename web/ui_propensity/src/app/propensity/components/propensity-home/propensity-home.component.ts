@@ -38,7 +38,7 @@ export class PropensityHomeComponent implements OnInit {
   researchReportTableData:any = [];
   researchTableLoader = true;
   researchPptPopup:IPopup;
-  newRequestBtnFlag:boolean = true;
+  newRequestBtnFlag:boolean = false;
   checkV3ShareAccountLink:any = '';
   constructor(
     private opService: OpportunitiesService,
@@ -150,7 +150,7 @@ export class PropensityHomeComponent implements OnInit {
                 if(msg.hasOwnProperty('research_ppt') && !this.common.isEmpty(msg.research_ppt)){
                   if(!this.common.isEmpty(msg.research_ppt.data)){
                     this.researchReportTableData = msg.research_ppt.data;
-                    this.newRequestBtnFlag = false;
+                    this.newRequestBtnFlag = true;
                   }
                 }
                 if(msg.hasOwnProperty('asmi_v3_accounts_sharepont_link') && msg.asmi_v3_accounts_sharepont_link != ''){

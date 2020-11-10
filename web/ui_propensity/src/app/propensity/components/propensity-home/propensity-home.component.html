@@ -7,8 +7,11 @@
       	    <div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;">
 				<div class="card-header color-black head-common-padd">
 					<span class="account-title ">Your Insights Reports & Request Status</span>
-					<span class="" style="float: right; margin-bottom: 20px;">
+					<span class="" style="float: right; margin-bottom: 20px;" *ngIf="!newRequestBtnFlag">
 						<button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">New Request</button>
+					</span>
+					<span class="" style="float: right; margin-bottom: 20px;" *ngIf="checkV3ShareAccountLink">
+						<a [href]="checkV3ShareAccountLink" target="_blank" class="ui button headCustomBtn ">Check V3 Accounts</a>
 					</span>
 				</div>
 				<div class="ui active inverted dimmer clear" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="researchTableLoader">
@@ -92,6 +95,6 @@
 	    </div>
 		<div class="clear"></div>
 	  <!-- END PPT Tabular Representation -->
-	  <app-account-name [companies]="allData.companies" [propensity_page]="'true'" [collectionnum]="collectionnum" [headingText]="headingText" [newRequestBtn]="newRequestBtnFlag"></app-account-name>
+	  <app-account-name [companies]="allData.companies" [propensity_page]="'true'" [collectionnum]="collectionnum" [headingText]="headingText" [newRequestBtn]="newRequestBtnFlag" [checkV3ShareAccountLink]="checkV3ShareAccountLink"></app-account-name>
     </div>
 </div>

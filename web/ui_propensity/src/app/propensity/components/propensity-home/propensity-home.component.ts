@@ -39,6 +39,7 @@ export class PropensityHomeComponent implements OnInit {
   researchTableLoader = true;
   researchPptPopup:IPopup;
   newRequestBtnFlag:boolean = true;
+  checkV3ShareAccountLink:any = '';
   constructor(
     private opService: OpportunitiesService,
     public common : CommonServiceService,
@@ -152,7 +153,9 @@ export class PropensityHomeComponent implements OnInit {
                     this.newRequestBtnFlag = false;
                   }
                 }
-
+                if(msg.hasOwnProperty('asmi_v3_accounts_sharepont_link') && msg.asmi_v3_accounts_sharepont_link != ''){
+                  this.checkV3ShareAccountLink = msg.asmi_v3_accounts_sharepont_link;
+                }
 
               } else {
                 this.common.changeMsgType(true);

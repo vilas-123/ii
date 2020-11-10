@@ -16,6 +16,7 @@ export class AccountNameComponent implements OnInit {
   @Input() collectionnum:any;
   @Input() headingText:any;
   @Input() newRequestBtn:boolean;
+  @Input() checkV3ShareAccountLink:any;
   title:string;
 
   pageIsOpen = false;

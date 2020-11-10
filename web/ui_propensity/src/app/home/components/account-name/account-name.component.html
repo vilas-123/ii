@@ -5,6 +5,9 @@
       <span class="" style="float: right;" *ngIf="newRequestBtn">
         <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">New Request</button>
       </span>
+      <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="checkV3ShareAccountLink && newRequestBtn">
+        <a [href]="checkV3ShareAccountLink" target="_blank" class="ui button headCustomBtn ">Check V3 Accounts</a>
+      </span>
       <!-- <div class="pull-right pagination-section" *ngIf="collectionnum"> -->
       <div class="pull-right pagination-section" *ngIf="collectionnum > 16">
         <sui-pagination [collectionSize]="collectionnum"

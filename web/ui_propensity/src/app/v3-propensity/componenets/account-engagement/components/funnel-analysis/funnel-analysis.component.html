@@ -3,6 +3,7 @@
     <!-- showQualifiedLeads...{{showQualifiedLeads}} -->
     <!-- <div [ngClass]="{'twelve wide column': showQualifiedLeads, 'sixteen wide column fullWidth': showQualifiedLeads == false }" *ngIf="showRegionalSummary"> -->
     <!--TIME GRAPH START -->
+    <div class="sixteen wide column pad-top0" style="font-size: 12px;font-weight: 600;color: #373636;">Source: Salesforce </div>
     <div class="sixteen wide column pad-top0" *ngIf="!common.isEmpty(timegraphData)">
       <div class="chart-section__graph cust-border">
         <div class="sixteen wide column pad-top0 filter_sec timegraph_filter">
@@ -131,7 +132,7 @@
     <div class="eight wide column" *ngIf="showRegionalPenetration">
       <div class="chart-section__regional-penetration cust-border">
         <div class="sixteen wide column filter_sec penetration_filter">
-          <p class="head">Regional Penetration  (% ACV Closed won)</p>
+          <p class="head">Regional Penetration (% ACV Closed won)</p>
           <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
           *ngFor="let filters1 of penetrationFilter; let i = index;" >
               <ng-select [items]="filters1.filter_value"                 
@@ -165,7 +166,7 @@
     <div class="eight wide column" *ngIf="showLobPenetration">
       <div class="chart-section__regional-penetration cust-border" style="margin-right: 0;">
         <div class="sixteen wide column filter_sec penetration_filter">
-          <p class="head">LOB Penetration</p>
+          <p class="head">LOB Penetration (% ACV Closed won)</p>
           <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px; margin-top: 0 !important;" *ngFor="let filters1 of lobPenetrationFilter; let i = index;" >
               <ng-select [items]="filters1.filter_value"                 
                 [multiple]=true

@@ -31,7 +31,7 @@ export class TabsComponent implements OnInit {
 
   links: LinksType[] = [
     {name:'Home',path:'', displayName:'Home'},
-    {name:'Account Engagement', path:'account-engagement', displayName:'Account Engagement'}, 
+    {name:'Account Engagement', path:'account-engagement', displayName:'Existing Relationship'}, 
     {name:'Account Overview', path: 'account-overview',displayName:'Account Overview'},
     {name:'Business Perspective', path:'business-perspective',displayName:'Business Perspective'},
     {name:'IT Perspective', path:'it-perspective',displayName:'IT Perspective'},

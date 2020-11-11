@@ -47,8 +47,8 @@ export class BusinessPerspectiveComponent implements OnInit {
       this.v3propensityService.updateAccId.next(accountId);
     }
     this.showLoader = true;
-    this.subSectionName = "Business Overview";
-    this.sendTrackData();
+    this.subSectionName = ""; //Business Overview
+    
     this.getBusinessPespectiveData();
     //Response with Data
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
@@ -97,6 +97,7 @@ export class BusinessPerspectiveComponent implements OnInit {
                   this.dataNotfount = true;
                   break;
               }
+              this.sendTrackData();
             }
             if(this.tabLoader){
               this.tabLoader = false;

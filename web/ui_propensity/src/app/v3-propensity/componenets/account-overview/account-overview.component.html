@@ -111,7 +111,7 @@
         <!-- Geo Graph -->
         <div class="ui segment  mb1rem" *ngIf="!common.isEmpty(accGlobalPresenseData)">
           <div class="twelve wide column" style="float:left; clear: both;padding-top: 0px;" *ngIf="!common.isEmpty(accGlobalPresenseData)">
-            <div class="acoGlobalPresensWrapper">
+            <div class="acoGlobalPresensWrapper commonBoxBorder">
               <div *ngFor="let gpVal of accGlobalPresenseData" style="position: relative;">
                 <div *ngIf="gpVal.region == 'Americas' && ((gpVal.num_offices && gpVal.num_offices != 0) || (gpVal.num_countries  && gpVal.num_countries != 0) || (gpVal.num_employees && gpVal.num_employees != 0))">
                   <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #ff8f59;border-radius: 50%;top: 170px;left: 238px;border: 1px solid white;"></span>

@@ -9,7 +9,7 @@
             </div>
             <div class="products__details-company__area cust-border" [ngStyle]="{'border-color': (opportunity.txtcolor) ? opportunity.txtcolor : '#A7ADAF'}">
               <div class="products__details-focus__area">
-                <p class="head">Solution Area</p>
+                <p class="head">Potential Solutions</p>
                 <div class="desc oppFoucsAreaContent">
                   {{opportunity.product}}
                   <!-- <ul style="padding:0; margin:0px;">
@@ -21,7 +21,7 @@
                 </div>
               </div>
               <div class="products__details-oppo__trigger">
-                <p class="head">Opportunity Trigger</p>
+                <p class="head">Opportunity Qualifier</p>
                 <p class="desc">{{opportunity.opportunity_trigger}}</p>
               </div>
             </div>
@@ -38,7 +38,7 @@
   <div class="three wide computer sixteen wide tablet sixteen wide mobile column padd-top0 padd-left0 custom-home-h ">
     <div class="products__fitmap w-100">
       <div class="products__fitmap-section" *ngIf="showLoader">
-        <p class="head">Portfolio Penetration</p>
+        <p class="head">LOB/Products Sold</p>
         <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(productFitmentData)"></div>
       </div>
       <div class="products__fitmap-summary" *ngIf="showLoader">
@@ -47,16 +47,16 @@
       </div>
 
       <div class="products__fitmap-section" *ngIf="!showLoader && common.isEmpty(productFitmentData) && common.isEmpty(intentSummaryInfo)">
-        <p class="head">Portfolio Penetration</p>
-        <p style="font-size: 12px;font-weight: 600;text-align: center;margin-top: 15%;">Not Available Now</p>
+        <p class="head">LOB/Products Sold</p>
+        <p style="font-size: 12px;font-weight: 600;text-align: center;margin-top: 15%;">For more information please click on “Ask an Analyst”</p>
       </div>
       <div class="products__fitmap-summary" *ngIf="!showLoader && common.isEmpty(productFitmentData) && common.isEmpty(intentSummaryInfo)">
         <p class="head">Qualified Lead From Marketing</p>
-        <p style="font-size: 12px;font-weight: 600;text-align: center;margin-top: 15%;">Not Available Now</p>
+        <p style="font-size: 12px;font-weight: 600;text-align: center;margin-top: 15%;">For more information please click on “Ask an Analyst”</p>
       </div>
 
       <div class="products__fitmap-section"  *ngIf="!showLoader" [ngStyle]="{'height': (common.isEmpty(intentSummaryInfo) && !common.isEmpty(productFitmentData)) ? '100%' : 'calc(50% - 10px)', 'display': !common.isEmpty(productFitmentData) ? 'block' : 'none'}" >
-        <p class="head">Portfolio Penetration</p>
+        <p class="head">LOB/Products Sold</p>
         <!-- <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(productFitmentData)"></div> -->
         <ul *ngIf="!common.isEmpty(productFitmentData)">
           <li *ngFor='let productfitment of productFitmentData'>{{productfitment}}</li>
@@ -88,7 +88,7 @@
       <div class="products__research-insight" [ngStyle]="{'height': !showLoader && common.isEmpty(researchReportTableData) ? '100%' : '60%'}">
         <p class="head" style="margin-bottom: 5px;">Add New Insights <span style="color: red;">*</span></p>
         <form [formGroup]="newInsightsForm" (ngSubmit)="addNewInsights()" method="post"  autocomplete="off" class="example-form"  style="height: 85%;">
-            <textarea matInput col="3" placeholder="Do you know something about the account that you would like to share with us?"  name="insightText" formControlName="insightText" class="form-control" [ngStyle]="{'height': !showLoader && common.isEmpty(researchReportTableData) ? '80%' : '60%'}" required></textarea>
+            <textarea matInput col="3" placeholder="Do you know something about the account that you would like to share with us?"  name="insightText" formControlName="insightText" class="form-control" [ngStyle]="{'height': !showLoader && common.isEmpty(researchReportTableData) ? '80%' : '60%'}" style="background-color: #ffffff;" required></textarea>
             <mat-error *ngIf="insightsFormSubmited && newInsightsForm.get('insightText').errors" class="alert alert-danger">
               <mat-error *ngIf="newInsightsForm.get('insightText').errors.required">
                 New insights is required.
@@ -108,7 +108,7 @@
         </div>
         <ng-template #noDataFound1>
           <div *ngIf="!showLoader" style="text-align: center; margin-top: 10%; font-weight: 600; width: 100%;">
-            Not Available Now
+            For more information please click on “Ask an Analyst”
           </div>
         </ng-template>
       </div>

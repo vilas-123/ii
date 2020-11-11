@@ -177,5 +177,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
     
 
   }
-
+  onImgError(event) { 
+    event.target.src = 'assets/images/v3/ict_mobility_lob.png';
+  }
 }

@@ -45,15 +45,16 @@ export class BusinessStrategyComponent implements OnInit {
       // this.setCategoryExpandLess(this.intialsubSectionWidgetData, widgetdata.category[0].name); 
       for(let catcounter=0; catcounter < widgetdata.category.length; catcounter++) {
         widgetdata.category[catcounter].togglestatus = !widgetdata.category[catcounter].togglestatus;
+        if(widgetdata.category[catcounter].togglestatus){
+          let names = [];
+          widgetdata.sub_category_options.forEach((e)=>{
+            names.push(e.name);
+          });
+          
+          this.sendTrackData(widgetdata.category[0]['name'], names); // prerana 30-10-2020      
+        }
       } 
     } 
-
-    let names = [];
-    widgetdata.sub_category_options.forEach((e)=>{
-      names.push(e.name);
-    });
-    
-    this.sendTrackData(widgetdata.category[0]['name'], names); // prerana 30-10-2020
   }
   // setCategoryExpandLess(categoryData, activeCategory){
   //   if (categoryData.length > 0){

@@ -50,7 +50,7 @@ export class BusinessImpactsComponent implements OnInit {
         widgetdata.category[catcounter].togglestatus = !widgetdata.category[catcounter].togglestatus;
 
         //prerana 30-10-2020
-        if(catcounter == 0){
+        if(widgetdata.category[catcounter].togglestatus){
           let names = [];
           widgetdata.sub_category_options.forEach((e)=>{
             names.push(e.name);

@@ -32,8 +32,8 @@
         </div>
         <div id="sf_timechart" style="text-align: center; display: flex; justify-content: center; margin-bottom: 1rem; font-family: regular-font !important;" #timegraph></div>
         <div class="slider">
-          <button class="slide_btn prev" (click)="onSlideTimegraph('prev', currentSlide)" [disabled]="!isPrev"><mat-icon>navigate_before</mat-icon></button>
-          <button class="slide_btn next" (click)="onSlideTimegraph('next', currentSlide)" [disabled]="!isNext"><mat-icon>navigate_next</mat-icon></button>
+          <button class="slide_btn prev" (click)="onSlideTimegraph('prev', currentSlide)" [disabled]="!isPrev || totalTimeGraphSlide == 1"><mat-icon>navigate_before</mat-icon></button>
+          <button class="slide_btn next" (click)="onSlideTimegraph('next', currentSlide)" [disabled]="!isNext || totalTimeGraphSlide == 1"><mat-icon>navigate_next</mat-icon></button>
         </div>
       </div>
     </div>

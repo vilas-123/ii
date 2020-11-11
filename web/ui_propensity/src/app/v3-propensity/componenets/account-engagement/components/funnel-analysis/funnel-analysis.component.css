@@ -224,6 +224,10 @@
 	background: transparent;
 	cursor: pointer;
 }
+.chart-section__graph .slide_btn:disabled{
+	color: #c8c6c6;
+	cursor: not-allowed;
+}
 .chart-section__graph .next{
 	right: 0;
 }

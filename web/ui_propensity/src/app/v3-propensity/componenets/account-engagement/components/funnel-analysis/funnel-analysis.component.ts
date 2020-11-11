@@ -122,15 +122,17 @@ export class FunnelAnalysisComponent implements OnInit {
               this.showLobPenetration = false;
             }
           } else if(eleW.widget_name == 'Product Timeseries'){
-            this.timegraphData = eleW.widget_data;
-            this.timegraphFilter = eleW.widget_filter;
-            this.timegraphWidgetName = eleW.widget_name;
-            
-            if (window.innerWidth > 1600){
-              this.end = 5;
-              this.step = 5;
+            if(eleW.widget_data_status){
+              this.timegraphData = eleW.widget_data;
+              this.timegraphFilter = eleW.widget_filter;
+              this.timegraphWidgetName = eleW.widget_name;
+              
+              if (window.innerWidth > 1600){
+                this.end = 5;
+                this.step = 5;
+              }
+              this.totalTimeGraphSlide = Math.ceil(this.timegraphData.length / this.step);
             }
-            this.totalTimeGraphSlide = Math.ceil(this.timegraphData.length / this.step);
           } else if(eleW.widget_name == 'Relationship Summary'){
               if(eleW.widget_data_status){
                 this.showRegionalSummary = true;

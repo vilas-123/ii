@@ -64,7 +64,9 @@ export class BusinessPerspectiveComponent implements OnInit {
           }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == 'Business Perspective'){
             this.showLoader = false;
             if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
-              this.subSectionList = msg.section_data.sub_sections_present;
+              this.subSectionList = msg.section_data.sub_sections_present;              
+            }else{
+              this.dataNotfount = true;
             }
             this.widgetName = "";
     

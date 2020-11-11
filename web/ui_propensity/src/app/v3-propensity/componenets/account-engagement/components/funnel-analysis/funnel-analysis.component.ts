@@ -89,9 +89,8 @@ export class FunnelAnalysisComponent implements OnInit {
     const currentValue = changes['funnelAnalysisData']['currentValue'];
     const previousValue = changes['funnelAnalysisData']['previousValue'];
     if ( currentValue !== undefined && previousValue == undefined){
-      if (this.funnelAnalysisData['section_data']['sub_section_data']['widgets_present'].indexOf('Relationship Summary') != -1){
+      //if (this.funnelAnalysisData['section_data']['sub_section_data']['widgets_present'].indexOf('Relationship Summary') != -1){
         this.showView = true;
-        this.showRegionalSummary = true;
         this.sectionName = this.funnelAnalysisData.section_name;
         this.subSectionName = this.funnelAnalysisData['section_data']['sub_section_name'];
         var allWidgetsData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'];
@@ -133,18 +132,21 @@ export class FunnelAnalysisComponent implements OnInit {
             }
             this.totalTimeGraphSlide = Math.ceil(this.timegraphData.length / this.step);
           } else if(eleW.widget_name == 'Relationship Summary'){
-            this.filterList = eleW.widget_filter;
-            this.widgetName = eleW.widget_name;
-            this.relationShipData = eleW.widget_data;
-            eleW.widget_filter.forEach(element => {
-              if(element.filter_selected.length > 0){
-                let tempfilterSelectedObj = { "filter_name": element.filter_name, "filter_selected": element.filter_selected};
-                this.filtersSelectedObj = this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+              if(eleW.widget_data_status){
+                this.showRegionalSummary = true;
+                this.filterList = eleW.widget_filter;
+                this.widgetName = eleW.widget_name;
+                this.relationShipData = eleW.widget_data;
+                eleW.widget_filter.forEach(element => {
+                  if(element.filter_selected.length > 0){
+                    let tempfilterSelectedObj = { "filter_name": element.filter_name, "filter_selected": element.filter_selected};
+                    this.filtersSelectedObj = this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+                  }
+                });
               }
-            });
           }
         });
-      }
+      //}
     }
   }
 

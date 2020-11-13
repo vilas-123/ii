@@ -112,8 +112,8 @@
 	width: 85%;
     margin: 0 auto;
     border: 1px solid #A7ADAF;
-    display: flex;
-    padding: 20px;	
+    /* display: flex; */
+    /* padding: 20px;	 */
     height: 200px;
     overflow-y: auto;
 }
@@ -553,4 +553,61 @@ owl-carousel{
 }
 #researchReportWidgetsDiv table th > h5{
     font-size: 0.899rem;
+}
+
+.v3followCustomButton{
+    box-shadow: 0 0 0 1px #21ba45 inset !important;
+    color: #21ba45 !important;
+    background: transparent none !important;
+    font-weight: 400;
+    border-radius: .28571429rem;
+    text-transform: none;
+    text-shadow: none !important;
+    box-shadow: 0 0 0 1px rgba(34,36,38,.15) inset;
+}
+
+.v3followCustomButton:hover{
+    box-shadow: 0 0 0 1px #db2828 inset !important;
+    color: #db2828 !important;
+    content: "Unfollow" !important;
+    background: transparent none !important;
+    font-weight: 400;
+    border-radius: .28571429rem;
+    text-transform: none;
+    text-shadow: none !important;
+    box-shadow: 0 0 0 1px rgba(34,36,38,.15) inset;
+}
+
+.v3followButton{
+    box-shadow: 0 0 0 1px #21ba45 inset !important;
+    color: #21ba45 !important;
+    background: transparent none !important;
+    font-weight: 400;
+    border-radius: .28571429rem;
+    text-transform: none;
+    text-shadow: none !important;
+    box-shadow: 0 0 0 1px rgba(34,36,38,.15) inset;
+}
+.opportunities-table-head, .opportunities-table-row{
+	display: flex;
+	padding: 15px 20px 0px 20px;
+	justify-content: space-between;
+	flex-wrap: wrap;
+    font-size: 12px;
+    flex-direction: row-reverse;
+}
+
+.opportunities-table-head .col-head, .opportunities-table-row .col-desc{
+	flex: 0 1 48%;/* flex: 0 1 23%; */
+	white-space: normal;
+    word-break: break-word;
+}
+.opportunities-table-head .col-head{
+	color: #000000;
+	font-size: 13px;
+	font-weight: 600;
+}
+.opportunities-table-col .col-desc{
+	color: #707070;
+	font-size: 14px;
 }

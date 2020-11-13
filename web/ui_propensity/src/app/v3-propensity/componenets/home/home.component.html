@@ -5,25 +5,37 @@
         <owl-carousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" *ngIf="!common.isEmpty(oppAreaData); else emptyOppDataData">
           <div class="item opportunities-main" *ngFor="let opportunity of oppAreaData; let i = index" >
             <div class="products__details-main">
-              <p class="products__details-product-head" [ngStyle]="{'color': (opportunity.txtcolor) ? opportunity.txtcolor : '#000000'}">{{opportunity.theme}}</p>
+              <p class="products__details-product-head" [ngStyle]="{'color': (opportunity.txtcolor) ? opportunity.txtcolor : '#000000'}">{{opportunity.category}}</p>
             </div>
             <div class="products__details-company__area cust-border" [ngStyle]="{'border-color': (opportunity.txtcolor) ? opportunity.txtcolor : '#A7ADAF'}">
-              <div class="products__details-focus__area">
+              <div class="opportunities-table-head">
+                <p class="col-head" *ngFor="let headNames of opportunity['data']['columns'] | keyvalue">
+                  {{headNames['value']}}
+                </p>
+              </div>
+              <div class="opportunities-table-row" *ngFor="let rows of opportunity['data']['rows']; let i = index">
+                <div class="col-desc" *ngFor="let column of rows | keyvalue">
+                  <p *ngIf="column['key'] != 'focus_areas' && column['key'] != 'relevant_products'">{{column['value'] }}</p>
+                  <div *ngIf="column['key'] == 'relevant_products'">
+                    <span *ngIf="column['value'].length == 1" >{{column['value']}}</span>
+                    <ul *ngIf="column['value'].length != 1" style="list-style: none; margin: 0; padding: 0;">
+                      <li *ngFor="let newRp of column['value']" style="margin: 0; padding: 0px !important;">
+                        {{ newRp }}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <!-- <div class="products__details-focus__area">
                 <p class="head">Potential Solution</p>
                 <div class="desc oppFoucsAreaContent">
                   {{opportunity.product}}
-                  <!-- <ul style="padding:0; margin:0px;">
-                    <li class="focusAreaLi" *ngFor="let oppfocusAreaInfo of opportunity.focus_areas | slice: 0:opportunity.area_focus_length; let last = last">
-                      <p>{{ oppfocusAreaInfo }}</p>
-                      <p *ngIf="last && opportunity.focus_areas.length > 1" (click)="onReadMore(opportunity,opportunity.focus_areas.length,i)"><a href="javascript: void(0);">{{opportunity.read_text}}</a></p>
-                    </li>
-                  </ul> -->
                 </div>
               </div>
               <div class="products__details-oppo__trigger">
                 <p class="head">Opportunity Qualifier</p>
                 <p class="desc">{{opportunity.opportunity_trigger}}</p>
-              </div>
+              </div> -->
             </div>
           </div>
         </owl-carousel>
@@ -184,6 +196,8 @@
           <span style="color: #707070; font-size: 13px; text-transform:none; padding: 5px 0px;" *ngIf="lastUpdatedByName.length > 0">Last updated by <b>{{lastUpdatedByName}}</b> <span *ngIf="lastUpdatedDate.length > 0"> on {{lastUpdatedDate}} </span> (IST)  
           </span>
           <div style="float: right;">
+            <!-- <a class="ui button v3followCustomButton" (click)="sendFollowStatus($event)" (mouseover)="changeFollowLabel();" (mouseout)="changeFollowLabel();" *ngIf="following" style="margin-right: 10px;">{{followLabel}}</a>
+            <a class="ui button v3followButton" *ngIf="!following" style="margin-right: 10px;" (click)="sendFollow($event)">Follow</a> -->
             <button class="ui positive basic button" (click)="openNewRequestForm()" style="margin-right: 10px;">
               Ask an Analyst
             </button>

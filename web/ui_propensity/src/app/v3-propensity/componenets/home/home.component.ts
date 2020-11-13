@@ -15,6 +15,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
+import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 const AccountUrl = environment.api_url;
 
 let headers = new HttpHeaders({  
@@ -106,11 +107,12 @@ export class HomeComponent implements OnInit {
   lastUpdatedDate:string = '';
   lastUpdatedByName:string = '';
 
-
   subSectionName: any; //Prerana 30-10-2020
   widgetName: any; //prerana 30-10-2020
   localData: any; //Prerana 30-10-2020
   currentUrlStr:string = '';
+  following = false;
+  followLabel = "Following";
   constructor(
     public common: CommonServiceService, 
     private route: ActivatedRoute,  
@@ -120,6 +122,7 @@ export class HomeComponent implements OnInit {
     private toastr: ToastrService,
     private fb: FormBuilder, 
     private datePipe: DatePipe,
+    private opService: OpportunitiesService,
     public dialog: MatDialog
     ) { }
   ngOnInit() {
@@ -174,7 +177,7 @@ export class HomeComponent implements OnInit {
                         this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
 
                         this.oppAreaData.map( categoryData=>{
-                          var themeName = categoryData.theme;
+                          var themeName = categoryData.category;
                           if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
                             categoryData['txtcolor'] = '#ffcd00';
                           }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
@@ -188,13 +191,13 @@ export class HomeComponent implements OnInit {
                           }else{
                             categoryData['txtcolor'] = this.getRandomRolor();
                           }
-                          if(categoryData.focus_areas.length > 1){
-                            categoryData['area_focus_length'] = 1;
-                            categoryData['read_text'] = "Read More";
-                          }else{
-                            categoryData['area_focus_length'] = 1;
-                            categoryData['read_text'] = '';
-                          }
+                          // if(categoryData.focus_areas.length > 1){
+                          //   categoryData['area_focus_length'] = 1;
+                          //   categoryData['read_text'] = "Read More";
+                          // }else{
+                          //   categoryData['area_focus_length'] = 1;
+                          //   categoryData['read_text'] = '';
+                          // }
                         });
                       }
                     }else if(wele == 'Portfolio Penetration'){
@@ -465,5 +468,24 @@ export class HomeComponent implements OnInit {
     this.insightReportItem.emit({ key: 'callInsightReportGerenationFunc'});
 
     this.sendTrackStatus("Generate Report"); //prerana 30-10-2020
+  }
+  //function to change follow button label
+  changeFollowLabel(){
+    this.followLabel = (this.followLabel == "Following") ? "Unfollow": "Following";
+  }
+
+  //function for follow/unfollow
+  sendFollowStatus(e){
+    e.preventDefault();
+    // console.log("dfdfdf", e)
+    let action = (this.followLabel == "Following") ? "follow" : 'unfollow';
+    this.opService.sendFollowRequest({"follow_request":true,"account_id":this.accountId,"action":action});
+    this.following = false;
+  }
+  sendFollow(e){
+    let action = "follow";
+    this.opService.sendFollowRequest({"follow_request":true,"account_id":this.accountId,"action":action});
+    this.following = true;
+    this.followLabel = "Following";
   }
 }

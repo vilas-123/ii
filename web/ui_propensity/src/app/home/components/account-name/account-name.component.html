@@ -47,7 +47,7 @@
                 <img [src]="accountData.logo_path" class="w-100 d-inline-block"
                   alt="img">
               </div>
-              <div *ngIf="accountData.isV3" style="width: 30px;height: 25px;position: absolute;top: 15px;right: 10px;float: right;">
+              <div *ngIf="accountData.isV3" style="width: 30px;height: 25px;position: absolute;top: 12px;right: 10px;float: right;">
                 <img src="assets/images/v3/spark_star_img.png" class="absolute" style="width: 100%;" alt="img">
               </div>
               <!-- <div class="pull-right notification relative"
@@ -58,7 +58,7 @@
                 <i class="bell icon"></i>
               </div> -->
 
-              <div class="pull-right notification relative" *ngIf="accountData.following">
+              <div class="pull-right notification relative" *ngIf="accountData.following" [ngStyle]="{'right':(accountData.isV3) ? '25px' : 'unset'}">
                 <a class="ui button followCustomButton" (click)="sendFollowStatus($event, accountData, i)" (mouseover)="changeFollowLabel(i);" (mouseout)="changeFollowLabel(i);">{{followLabel[i]}}</a>
               </div>
             </div>

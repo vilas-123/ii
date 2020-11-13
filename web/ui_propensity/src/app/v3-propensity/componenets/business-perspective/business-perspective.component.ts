@@ -154,36 +154,41 @@ export class BusinessPerspectiveComponent implements OnInit {
           if (this.common.isEmpty(this.businessPerspectiveOverviewData)){
             this.tabLoader = true;
             this.getBusinessPespectiveData();
+          }else{
+            this.sendTrackData();
           }
-          this.sendTrackData();
           break;
         case 'Business Strategy':
           if (this.common.isEmpty(this.businessPerspectiveStrategyData)){
             this.tabLoader = true;
             this.getBusinessPespectiveData();
-          }
-          this.sendTrackData();
+          }else{
+            this.sendTrackData();
+          }          
           break;
         case 'Business Impacts':
           if (this.common.isEmpty(this.businessPerspectiveImpactData)){
             this.tabLoader = true;
             this.getBusinessPespectiveData();
+          }else{
+            this.sendTrackData();
           }
-          this.sendTrackData();
           break;
         case 'SWOT':
           if (this.common.isEmpty(this.businessPerspectiveSwatData)){
             this.tabLoader = true;
             this.getBusinessPespectiveData();
+          }else{
+            this.sendTrackData();
           }
-          this.sendTrackData();
           break;
         case 'Industry Trends':
           if (this.common.isEmpty(this.businessPerspectiveTrendsData)){
             this.tabLoader = true;
             this.getBusinessPespectiveData();
+          }else{
+            this.sendTrackData();
           }
-          this.sendTrackData();
           break;
       }
     }

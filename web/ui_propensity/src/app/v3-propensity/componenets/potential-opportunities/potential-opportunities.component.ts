@@ -42,6 +42,32 @@ export class PotentialOpportunitiesComponent implements OnInit {
     touchDrag: false,
     pullDrag: false, 
     nav: false,
+    responsiveClass:true,
+    responsive:{
+        0:{
+
+            items:1
+        },
+        480:{
+
+            items:1
+        },
+        568:{
+
+            items:1
+        },
+        667:{
+
+            items:1
+        },
+        768:{
+
+            items:1
+        },
+        1024:{
+            items:1
+        }
+    },
     navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
     navClass: ['owl-prev', 'owl-next'],
     onTranslate: () => {

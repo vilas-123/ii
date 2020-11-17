@@ -244,6 +244,12 @@ export class HomeComponent implements OnInit {
                           this.accResearchReportCount = 0;
                         }
                       }
+                    } else if(wele == 'Account Follow Status'){
+                      this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                      var followingData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                      if (!this.common.isEmpty(followingData) && followingData.hasOwnProperty('following')) {
+                        this.following = followingData.following;
+                      }
                     }
                   });
                 }

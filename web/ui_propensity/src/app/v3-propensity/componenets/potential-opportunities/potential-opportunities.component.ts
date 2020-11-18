@@ -41,6 +41,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
     mouseDrag: false,
     touchDrag: false,
     pullDrag: false, 
+    margin:20,
     nav: false,
     navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
     navClass: ['owl-prev', 'owl-next'],

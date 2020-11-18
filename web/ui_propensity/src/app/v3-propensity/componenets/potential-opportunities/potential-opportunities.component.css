@@ -20,10 +20,11 @@
 }
 .matrix .heading{
     /* color: #fff; */
-    font-size: 12px;
-	font-weight: 500;
+	/* font-size: 12px; */
+	font-size: 14px;
+	font-weight: 600;
 	margin-bottom: 0px;
-	color: #707070;
+	color: #484848;
 }
 .matrix-chart{
 	/* width: 70%; */

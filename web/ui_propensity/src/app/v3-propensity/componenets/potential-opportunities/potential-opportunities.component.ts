@@ -34,7 +34,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
   chartData: any = {};
   isNextArrowDisabled: boolean = false;
   isPrevArrowDisabled: boolean = false;
-  
+  lastPopUpmsg:boolean = false;
   carausalConfig={
     items: 1, 
     dots: true,
@@ -42,6 +42,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
     touchDrag: false,
     pullDrag: false, 
     nav: false,
+    navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
+    navClass: ['owl-prev', 'owl-next'],
     responsiveClass:true,
     responsive:{
         0:{
@@ -68,10 +70,14 @@ export class PotentialOpportunitiesComponent implements OnInit {
             items:1
         }
     },
-    navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
-    navClass: ['owl-prev', 'owl-next'],
-    onTranslate: () => {
+    onTranslate: (event) => {
       this.sendTrackData(this.opportunitiesAreaData[this.currentSlide].fid);
+      if (event.item.index === event.item.count - 1) {
+        // It's the last
+        this.lastPopUpmsg = true;
+      }else{
+        this.lastPopUpmsg = false;
+      }
    }
   };
   showLoader: boolean = true;
@@ -89,7 +95,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
   interval: any //Prerana 30-10-2020
   currentUrlStr:string = '';
   constructor( 
-    private common: CommonServiceService, 
+    public common: CommonServiceService, 
     private route: ActivatedRoute,  
     private router: Router,
     private v3propensityService : V3PropensityService,
@@ -135,14 +141,15 @@ export class PotentialOpportunitiesComponent implements OnInit {
                 this.widgetName = msg.section_data.sub_section_data.widgets_present[0];
               }   
               
-                this.presentWidgets = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_present'];
-                if(this.presentWidgets.indexOf('Product Affinity Matrix') != -1){
-                  
+              this.presentWidgets = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_present'];
+              if(this.presentWidgets.indexOf('Product Affinity Matrix') != -1){
+                if(this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data_status){                    
                   this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
 
                   this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_name;
                   
                   this.chartData = this.productAffinityData.product_propensity_grid;
+                  
                   this.matrixOf = this.productAffinityData.propensity_grid_matrix;
                   if (this.matrixOf['y'] == 1){
                     this.productGridCategories = [{'cat': 'Analyst Identified Opportunity', 'class':'opportunity_flag'}];
@@ -177,50 +184,54 @@ export class PotentialOpportunitiesComponent implements OnInit {
                           } 
                         } 
                       }
-                  }
-                }
-                if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
-                  this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
-                  
-                  this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name;
-
-                  this.totalSlide = this.opportunitiesAreaData.length;
-                  console.log('categoryData',this.opportunitiesAreaData);
-                  this.opportunitiesAreaData.map(categoryData=>{
-                    // categoryData['txtcolor'] = this.getRandomRolor();
-                    var themeName = categoryData.category;
-                    if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
-                      categoryData['txtcolor'] = '#ffcd00';
-                    }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
-                      categoryData['txtcolor'] = '#af328a';
-                    }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
-                      categoryData['txtcolor'] = '#ea7926';
-                    }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
-                      categoryData['txtcolor'] = '#00008b';
-                    }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
-                      categoryData['txtcolor'] = '#006400';
-                    }else{
-                      categoryData['txtcolor'] = this.getRandomRolor();
                     }
-                    let length = categoryData['data']['rows'].length;
-                    categoryData['area_focus_length'] = [];
-                    categoryData['read_text'] = [];
-                    for (let i = 0; i< length; i++){
-                      categoryData['area_focus_length'].push(1);
-                      categoryData['read_text'].push("Read More");
-                    }
-                  });
-                  if(this.opportunitiesAreaData.length == 1){
-                    this.isNextArrowDisabled = true;
-                    this.isPrevArrowDisabled = true;
                   }
                 }
               }
+              if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
+                this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+                
+                this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name;
+
+                this.totalSlide = this.opportunitiesAreaData.length;
+                console.log('categoryData',this.opportunitiesAreaData);
+                this.opportunitiesAreaData.map(categoryData=>{
+                  // categoryData['txtcolor'] = this.getRandomRolor();
+                  var themeName = categoryData.category;
+                  if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
+                    categoryData['txtcolor'] = '#ffcd00';
+                  }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
+                    categoryData['txtcolor'] = '#af328a';
+                  }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
+                    categoryData['txtcolor'] = '#ea7926';
+                  }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
+                    categoryData['txtcolor'] = '#00008b';
+                  }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
+                    categoryData['txtcolor'] = '#006400';
+                  }else{
+                    categoryData['txtcolor'] = this.getRandomRolor();
+                  }
+                  let length = categoryData['data']['rows'].length;
+                  categoryData['area_focus_length'] = [];
+                  categoryData['read_text'] = [];
+                  for (let i = 0; i< length; i++){
+                    categoryData['area_focus_length'].push(1);
+                    categoryData['read_text'].push("Read More");
+                  }
+                });
+                if(this.opportunitiesAreaData.length == 1){
+                  this.isNextArrowDisabled = true;
+                  this.isPrevArrowDisabled = true;
+                }
+              }                  
+              
               if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
                 var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
                 this.v3propensityService.v3SendData(v3companyLogo);
               }
-              
+              if(this.common.isEmpty(this.chartData) && this.common.isEmpty(this.opportunitiesAreaData)){
+                this.dataNotFound = true;
+              }
             }else{
               this.getPotentialOppData();
             }
@@ -368,4 +379,5 @@ export class PotentialOpportunitiesComponent implements OnInit {
       }
     );
   }
+  
 }

@@ -1,9 +1,9 @@
 <div class="ui segment stackable grid opportunities" *ngIf="!dataNotFound; else noDataFound" [ngClass]="{loading: showLoader}">
-  <div class="sixteen wide column opportunities_graph">
+  <div class="sixteen wide column opportunities_graph" *ngIf="!common.isEmpty(chartData)">
       <div class="ui active" *ngIf="showLoader">
         <div class="ui medium text loader">Loading</div>
       </div>
-      <div class= "matrix">
+      <div class= "matrix" > 
         <p class="heading">Product Affinity Matrix</p>
         <div class="matrix_container">
           <div class="matrix-chart">
@@ -70,7 +70,9 @@
       </owl-carousel>  
       <div class="customNavigation" #customNavigation>
         <a class="btn prev" [ngClass]="{'disabled': isPrevArrowDisabled}" (click)="onPreviousSlide()"><mat-icon>navigate_before</mat-icon></a>
-        <a class="btn next" [ngClass]="{'disabled': isNextArrowDisabled}" (click)="onNextSlide()"><mat-icon>navigate_next</mat-icon></a>
+        <a class="btn next" [ngClass]="{'disabled': isNextArrowDisabled}" (click)="onNextSlide()">
+          <mat-icon>navigate_next</mat-icon>
+        </a>        
       </div>
       <sui-modal *ngIf="showValideOpportunity" [isClosable]="false" (dismissed)="show = false" #modal> 
         <div class="content opportunities_model_content">

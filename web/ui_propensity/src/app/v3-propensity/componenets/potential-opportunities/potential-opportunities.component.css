@@ -6,6 +6,10 @@
 	margin: 0 auto!important;
 	font-family: regular-font !important;
 }
+.ui.segment.loading{
+    width: 100%;
+    height: 300px;
+}
 .opportunities_graph{
 	padding: 0px!important;
 }

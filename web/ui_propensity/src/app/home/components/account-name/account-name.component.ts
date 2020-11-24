@@ -9,6 +9,7 @@ import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material';
 import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { LocalStorageService } from 'src/app/v3-propensity/services/local-storage.service';
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
@@ -45,6 +46,7 @@ export class AccountNameComponent implements OnInit {
     private recommendationService: RecommendationService,
     private toastr: ToastrService,
     public dialog: MatDialog,
+    private localStorageService:LocalStorageService,
     private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
@@ -53,7 +55,13 @@ export class AccountNameComponent implements OnInit {
     this.cover = document.getElementById('cover');
     this.companyIcon = 'assets/images/company-icon.png';
     this.selectedPage = 1;
-
+    this.localStorageService.remove('tab_home');
+    this.localStorageService.remove('tab_existing_relationship');
+    this.localStorageService.remove('tab_account_overview');
+    this.localStorageService.remove('tab_business_perspective');
+    this.localStorageService.remove('tab_it_perspective');
+    this.localStorageService.remove('tab_customer_intent');
+    this.localStorageService.remove('tab_potential_opportunities');
   }
   ngOnChanges(changes: SimpleChanges) {
     this.title = this.headingText;

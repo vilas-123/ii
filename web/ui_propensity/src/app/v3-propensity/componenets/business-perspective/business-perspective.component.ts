@@ -3,6 +3,7 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { V3PropensityService } from '../../services/v3-propensity.service';
+import { LocalStorageService } from '../../services/local-storage.service';
 
 @Component({
   selector: 'app-business-perspective',
@@ -33,7 +34,7 @@ export class BusinessPerspectiveComponent implements OnInit {
     private common: CommonServiceService, 
     private route: ActivatedRoute,  
     private router: Router,  
-    private v3propensityService : V3PropensityService ) { } 
+    private v3propensityService : V3PropensityService, private localStorageService:LocalStorageService ) { } 
   
   ngOnInit() {
     
@@ -48,8 +49,82 @@ export class BusinessPerspectiveComponent implements OnInit {
     }
     this.showLoader = true;
     this.subSectionName = ""; //Business Overview
-    
-    this.getBusinessPespectiveData();
+    if(this.localStorageService.get('tab_business_perspective')){
+      var msg = this.localStorageService.get('tab_business_perspective');
+      if (!this.common.isEmpty(msg)) {
+        if(this.currentUrlStr != 'business-perspective'){
+          this.showLoader = false;
+          this.dataNotfount = true;
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+          this.opSubscription.unsubscribe();
+        }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == 'Business Perspective'){
+          this.showLoader = false;
+          if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
+            this.subSectionList = msg.section_data.sub_sections_present;
+          }else{
+            this.dataNotfount = true;
+          }
+          this.widgetName = "";
+  
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+            
+            switch(this.subSectionName){
+              case 'Business Overview':
+                this.businessPerspectiveOverviewData = msg;
+                this.subSectionName = "Business Overview";
+                break;
+              case 'Business Strategy':
+                this.businessPerspectiveStrategyData = msg;
+                this.subSectionName = "Business Strategy";
+                break;
+              case 'Business Impacts':
+                this.businessPerspectiveImpactData = msg;
+                this.subSectionName = "Business Impacts";
+                break;
+              case 'SWOT':
+                this.businessPerspectiveSwatData = msg;
+                this.subSectionName = "SWOT";
+                break;
+              case 'Industry Trends':
+                this.businessPerspectiveTrendsData = msg;
+                this.subSectionName = "Industry Trends";
+                break;
+              default:
+                console.log("No such subTab exists!",this.subSectionName);
+                this.dataNotfount = true;
+                break;
+            }
+            this.sendTrackData();
+          }
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+          //Prerana 30-10-2020
+          if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_name))
+          this.widgetName = msg.section_data.sub_section_data.widgets_name[0];
+  
+          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
+        }else{
+          this.subSectionName = '';
+          this.callType = 'section_fresh_job';
+          this.getBusinessPespectiveData();
+        }
+      }else{
+        this.showLoader = false;
+        this.dataNotfount = true;
+        if(this.tabLoader){
+          this.tabLoader = false;
+        }
+      }
+    }else{
+      this.getBusinessPespectiveData();
+    }
     //Response with Data
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
@@ -63,8 +138,11 @@ export class BusinessPerspectiveComponent implements OnInit {
             this.opSubscription.unsubscribe();
           }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == 'Business Perspective'){
             this.showLoader = false;
+            if(this.localStorageService.get('tab_business_perspective') == null){
+              this.localStorageService.set('tab_business_perspective',msg);
+            }
             if(!this.common.isEmpty(msg.section_data.sub_sections_present)){
-              this.subSectionList = msg.section_data.sub_sections_present;              
+              this.subSectionList = msg.section_data.sub_sections_present;
             }else{
               this.dataNotfount = true;
             }
@@ -164,7 +242,7 @@ export class BusinessPerspectiveComponent implements OnInit {
             this.getBusinessPespectiveData();
           }else{
             this.sendTrackData();
-          }          
+          }
           break;
         case 'Business Impacts':
           if (this.common.isEmpty(this.businessPerspectiveImpactData)){

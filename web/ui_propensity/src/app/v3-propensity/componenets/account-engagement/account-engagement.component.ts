@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { V3PropensityService } from '../../services/v3-propensity.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { filter } from 'rxjs/operators';
+import { LocalStorageService } from '../../services/local-storage.service';
 
 @Component({
   selector: 'app-account-engagement',
@@ -40,6 +41,7 @@ constructor(
   private common: CommonServiceService, 
   private route: ActivatedRoute, 
   private router: Router,  
+  private localStorageService:LocalStorageService,
   private v3propensityService : V3PropensityService ) { }
 
   selectedSubTab(subtab){
@@ -112,11 +114,73 @@ constructor(
       this.v3propensityService.updateAccId.next(accountId);
     }
     this.showLoader = true;
-    this.getAccountEngagementData();
+    if(this.localStorageService.get('tab_existing_relationship')){
+      var msg = this.localStorageService.get('tab_existing_relationship');
+      if (!this.common.isEmpty(msg)){
+        if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+          this.showLoader = false;
+          if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+            this.subSectionList = msg.section_data.sub_sections_present;
+          }
+  
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+          }
+  
+          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
+  
+          switch(this.subSectionName){
+            case 'Marketing Engagement':
+              this.marketingCampaignData = msg;
+              break;
+            case 'Funnel Analysis':
+              this.funnelAnalysisData = msg;
+              break; 
+            case 'Contacts':
+              this.contactsData = msg;
+              break; 
+            default:
+              console.log("No such subTab exists!",this.subSectionName);
+              this.dataNotFound = true;
+              break;
+          }
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+        }else{
+          if(this.currentUrlStr == 'account-engagement'){
+            this.sectionName = 'Account Engagement'
+            this.subSectionName = '';
+            this.callType = 'section_fresh_job'
+            this.getAccountEngagementData();
+          }else{
+            this.showLoader = false;
+            this.dataNotFound = true;
+            if(this.tabLoader){
+              this.tabLoader = false;
+            }
+          }
+        }
+      }else{
+        this.showLoader = false;
+        this.dataNotFound = true;
+        if(this.tabLoader){
+          this.tabLoader = false;
+        }
+      }
+    }else{
+      this.getAccountEngagementData();
+    }
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         if (!this.common.isEmpty(msg)){
           if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+            if(this.localStorageService.get('tab_existing_relationship') == null){
+              this.localStorageService.set('tab_existing_relationship',msg);
+            }
             this.showLoader = false;
             if(!this.common.isEmpty(msg.section_data.sub_section_data)){
               this.subSectionList = msg.section_data.sub_sections_present;

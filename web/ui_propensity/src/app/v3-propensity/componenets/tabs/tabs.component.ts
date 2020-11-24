@@ -15,6 +15,7 @@ import { Subscription } from 'rxjs/Subscription';
 import 'rxjs/add/operator/filter';  
 import { MatDialog } from '@angular/material';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { LocalStorageService } from '../../services/local-storage.service';
 interface LinksType{
   name: string,
   path: string,
@@ -55,6 +56,7 @@ export class TabsComponent implements OnInit {
     private http: HttpClient,
     private toastr: ToastrService,
     private v3PropensityService: V3PropensityService,
+    private localStorageService: LocalStorageService,
     public dialog: MatDialog) { 
   }
 
@@ -165,6 +167,13 @@ export class TabsComponent implements OnInit {
     this._routerSub.unsubscribe();
     this.dpsubscription.unsubscribe();
     this.v3CompanyLogoImgSrcFlag = false;
+    this.localStorageService.remove('tab_home');
+    this.localStorageService.remove('tab_existing_relationship');
+    this.localStorageService.remove('tab_account_overview');
+    this.localStorageService.remove('tab_business_perspective');
+    this.localStorageService.remove('tab_it_perspective');
+    this.localStorageService.remove('tab_customer_intent');
+    this.localStorageService.remove('tab_potential_opportunities');
   }
   openNewRequestForm(){
 

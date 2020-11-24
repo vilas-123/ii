@@ -7,6 +7,7 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
 import { OwlCarousel } from 'ngx-owl-carousel';
 import { AnalystModule } from 'src/app/analyst/analyst.module';
+import { LocalStorageService } from '../../services/local-storage.service';
 
 @Component({
   selector: 'app-potential-opportunities',
@@ -100,7 +101,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
     private route: ActivatedRoute,  
     private router: Router,
     private v3propensityService : V3PropensityService,
-    private modalService: ModalService) { }
+    private modalService: ModalService, private localStorageService:LocalStorageService) { }
   
   productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'},{'cat': 'Analyst Identified Opportunity', 'class':'opportunity_flag'}];
   catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present', 'Analyst Identified Opportunity'];
@@ -120,7 +121,129 @@ export class PotentialOpportunitiesComponent implements OnInit {
       }
       this.sectionName = "Potential Opportunities"
       this.subSectionName = "";
-      this.getPotentialOppData();
+      if(this.localStorageService.get('tab_potential_opportunities')){
+        var msg = this.localStorageService.get('tab_potential_opportunities');
+        if(!this.common.isEmpty(msg)){
+          if(this.currentUrlStr != 'potential-opportunities'){
+            this.showLoader = false;
+            this.dataNotFound = true;
+            this.opSubscription.unsubscribe();
+          }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+            this.showLoader = false;          
+            if(this.localStorageService.get('tab_potential_opportunities') == null){
+              this.localStorageService.set('tab_potential_opportunities',msg);
+            }
+            this.potentialOpportunitiesData = msg;
+            if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+              this.subSectionName = msg.section_data.sub_section_name;
+            }
+  
+            //Prerana 30-10-2020
+            if(!this.common.isEmpty(msg.section_data.sub_section_data.widgets_present)){
+              this.widgetName = msg.section_data.sub_section_data.widgets_present[0];
+            }   
+            
+            this.presentWidgets = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_present'];
+            if(this.presentWidgets.indexOf('Product Affinity Matrix') != -1){
+              if(this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data_status){                    
+                this.productAffinityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_data;
+
+                this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][0].widget_name;
+                
+                this.chartData = this.productAffinityData.product_propensity_grid;
+                
+                this.matrixOf = this.productAffinityData.propensity_grid_matrix;
+                if (this.matrixOf['y'] == 1){
+                  this.productGridCategories = [{'cat': 'Analyst Identified Opportunity', 'class':'opportunity_flag'}];
+                  this.catPopup = ['Analyst Identified Opportunity'];
+                  this.isOneByThreeMatrix = true;
+                }
+                this.all_product_names = Object.keys(this.productAffinityData.product_propensity_grid);
+                this.chartData['flag'] = "propensity_grid";  
+  
+                //prerana 30-10-2020
+                this.chartData['section'] = this.sectionName;
+                this.chartData['subsection'] = this.subSectionName;
+                this.chartData['widget'] = this.widgetName;
+                
+                if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
+                  let opportunityData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+
+                  this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name;
+                  
+                  for (let key in this.chartData){
+                    if (key != "flag"){
+                      const random = Math.floor(Math.random() * 3);
+                      // this.chartData[key]['color'] = this.colorCodes[random];
+                    }
+                    opportunuty_loop:  for (let index in opportunityData){
+                      let rows = opportunityData[index]['data']['rows'];
+                      for (let i in rows) {
+                        if (opportunityData[index]['data']['rows'][i]['relevant_products'].indexOf(key) != -1){
+                          this.chartData[key]['v3Flag'] = true;
+                          opportunityData[index]['flag_available'] = true;
+                          break opportunuty_loop;
+                        } 
+                      } 
+                    }
+                  }
+                }
+              }
+            }
+            if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
+              this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
+              
+              this.widgetName = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1].widget_name;
+
+              this.totalSlide = this.opportunitiesAreaData.length;
+              console.log('categoryData',this.opportunitiesAreaData);
+              this.opportunitiesAreaData.map(categoryData=>{
+                // categoryData['txtcolor'] = this.getRandomRolor();
+                var themeName = categoryData.category;
+                if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
+                  categoryData['txtcolor'] = '#ffcd00';
+                }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
+                  categoryData['txtcolor'] = '#af328a';
+                }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
+                  categoryData['txtcolor'] = '#ea7926';
+                }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
+                  categoryData['txtcolor'] = '#00008b';
+                }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
+                  categoryData['txtcolor'] = '#006400';
+                }else{
+                  categoryData['txtcolor'] = this.getRandomRolor();
+                }
+                let length = categoryData['data']['rows'].length;
+                categoryData['area_focus_length'] = [];
+                categoryData['read_text'] = [];
+                for (let i = 0; i< length; i++){
+                  categoryData['area_focus_length'].push(1);
+                  categoryData['read_text'].push("Read More");
+                }
+              });
+              if(this.opportunitiesAreaData.length == 1){
+                this.isNextArrowDisabled = true;
+                this.isPrevArrowDisabled = true;
+              }
+            }                  
+            
+            if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+              var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+              this.v3propensityService.v3SendData(v3companyLogo);
+            }
+            if(this.common.isEmpty(this.chartData) && this.common.isEmpty(this.opportunitiesAreaData)){
+              this.dataNotFound = true;
+            }
+          }else{
+            this.getPotentialOppData();
+          }
+        }else{
+          this.showLoader = false;
+          this.dataNotFound = true;
+        }
+      }else{
+        this.getPotentialOppData();
+      }
       this.sendTrackData(); //prerana 4-11-2020
 
       this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
@@ -132,6 +255,9 @@ export class PotentialOpportunitiesComponent implements OnInit {
               this.opSubscription.unsubscribe();
             }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
               this.showLoader = false;          
+              if(this.localStorageService.get('tab_potential_opportunities') == null){
+                this.localStorageService.set('tab_potential_opportunities',msg);
+              }
               this.potentialOpportunitiesData = msg;
               if(!this.common.isEmpty(msg.section_data.sub_section_name)){
                 this.subSectionName = msg.section_data.sub_section_name;

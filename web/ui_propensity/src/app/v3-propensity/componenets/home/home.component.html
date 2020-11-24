@@ -3,7 +3,7 @@
     <div class="ui segment h-100" [ngClass]="{'loading': showLoader }">
       <div class="products__details">
         <owl-carousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" *ngIf="!common.isEmpty(oppAreaData); else emptyOppDataData">
-          <div class="item opportunities-main" *ngFor="let opportunity of oppAreaData; let i = index" >
+          <div class="item opportunities-main" *ngFor="let opportunity of oppAreaData; let i = index" [attr.data-fid]="opportunity.fid">
             <div class="products__details-main">
               <p class="products__details-product-head" [ngStyle]="{'color': (opportunity.txtcolor) ? opportunity.txtcolor : '#000000'}">{{opportunity.category}}</p>
             </div>

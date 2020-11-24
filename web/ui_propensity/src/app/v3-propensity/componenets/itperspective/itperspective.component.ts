@@ -3,6 +3,7 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { LocalStorageService } from '../../services/local-storage.service';
 
 @Component({
   selector: 'app-itperspective',
@@ -34,7 +35,7 @@ export class ITPerspectiveComponent implements OnInit {
   constructor( private common: CommonServiceService,     
     private v3propensityService : V3PropensityService,
     private route: ActivatedRoute,
-    private router: Router ) { }
+    private router: Router, private localStorageService:LocalStorageService ) { }
 
     selectedSubTab(subtab){
       this.subSectionName = subtab.tab.textLabel;
@@ -100,7 +101,69 @@ export class ITPerspectiveComponent implements OnInit {
       this.v3propensityService.updateAccId.next(accountId);
     }
     this.showLoader = true;
-    this.getItPespectiveData();
+    if(this.localStorageService.get('tab_it_perspective')){
+      var msg = this.localStorageService.get('tab_it_perspective');
+      if (!this.common.isEmpty(msg)){
+          
+        if(this.currentUrlStr != 'it-perspective'){
+          this.showLoader = false;
+          this.dataNotfound = true;
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+          this.opSubscription.unsubscribe();
+        }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+          this.showLoader = false;
+          if(this.localStorageService.get('tab_it_perspective') == null){
+            this.localStorageService.set('tab_it_perspective',msg);
+          }
+          if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+            this.subSectionList = msg.section_data.sub_sections_present;
+          }
+  
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+          }
+          switch (this.subSectionName){
+            case 'ICT Vendor Landscape':
+              this.ictData = msg;
+              this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+              //this.ictVendorData = msg;
+              break;
+            case 'IT Initiatives':
+              this.itPerspectiveITInitiativesData = msg;
+              break;
+            case 'IT Challenges':
+              this.itPerspectiveITChallengesData = msg;
+              break;
+            default:
+              console.log("No such subTab exists!",this.subSectionName);
+              this.dataNotfound = true;
+              break;
+          }
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
+        }else{          
+          this.sectionName = 'IT Perspective';
+          this.subSectionName = '';
+          this.callType = 'section_fresh_job';
+          this.getItPespectiveData();
+        }     
+      }else{
+        this.showLoader = false;
+        this.dataNotfound = true;
+        if(this.tabLoader){
+          this.tabLoader = false;
+        }
+      }
+    }else{
+      this.getItPespectiveData();
+    }
     // Response
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
@@ -115,6 +178,9 @@ export class ITPerspectiveComponent implements OnInit {
             this.opSubscription.unsubscribe();
           }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
             this.showLoader = false;
+            if(this.localStorageService.get('tab_it_perspective') == null){
+              this.localStorageService.set('tab_it_perspective',msg);
+            }
             if(!this.common.isEmpty(msg.section_data.sub_section_data)){
               this.subSectionList = msg.section_data.sub_sections_present;
             }

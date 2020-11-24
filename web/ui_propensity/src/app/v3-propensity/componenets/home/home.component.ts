@@ -16,6 +16,7 @@ import { DatePipe } from '@angular/common';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
+import { LocalStorageService } from '../../services/local-storage.service';
 const AccountUrl = environment.api_url;
 
 let headers = new HttpHeaders({  
@@ -64,8 +65,9 @@ export class HomeComponent implements OnInit {
             items:1
         }
     },
-    onTranslate: () => {
-      this.sendTrackStatus("Opportunities Areas");
+    onTranslate: (event) => {
+      var currentslideIndex = event.item.index;
+      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Home", this.subSectionName, "Opportunities Areas", [], "", "", this.oppAreaData[currentslideIndex].fid);
    }
     // navText: ["<i aria-hidden='true' class='fa fa-caret-left prev' id='prev'>Prev</i>","<i aria-hidden='true' class='fa fa-caret-right next'>Next</i>"],
     // navClass: ['owl-prev', 'owl-next']
@@ -149,6 +151,7 @@ export class HomeComponent implements OnInit {
     private fb: FormBuilder, 
     private datePipe: DatePipe,
     private opService: OpportunitiesService,
+    private localStorageService: LocalStorageService,
     public dialog: MatDialog
     ) { }
   ngOnInit() {
@@ -171,138 +174,265 @@ export class HomeComponent implements OnInit {
       this.userEmailId = userData.email;
     }
     console.log("inside home component",this.accountId);
-    this.getHomeData();
-    //Response of account home 
-    this.homePageSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-      (msg: any)  => {
-        var homeResData = msg;
-        console.log("Home data................. ",msg);
-        if(!this.common.isEmpty(homeResData)){
-          if(homeResData.section_name == "Home"){
-            //console.log("section_name................. ",homeResData.section_name);
-            if(!this.common.isEmpty(homeResData.section_data)){
-              //console.log("section_data................. ",homeResData.section_data);
-              if(homeResData.section_data.sub_section_name == "Home" && this.isInArray("Home",homeResData.section_data.sub_sections_present) && !this.common.isEmpty(homeResData.section_data.sub_section_data)){
+    if(this.localStorageService.get('tab_home')){
+      var homeResData = this.localStorageService.get('tab_home');
+      if(!this.common.isEmpty(homeResData)){
+        if(homeResData.section_name == "Home"){
+          //console.log("section_name................. ",homeResData.section_name);
+          if(!this.common.isEmpty(homeResData.section_data)){
+            //console.log("section_data................. ",homeResData.section_data);
+            if(homeResData.section_data.sub_section_name == "Home" && this.isInArray("Home",homeResData.section_data.sub_sections_present) && !this.common.isEmpty(homeResData.section_data.sub_section_data)){
 
-                //Prerana 30-10-2020
-                this.subSectionName = homeResData.section_data.sub_section_data.sub_section_name;
+              //Prerana 30-10-2020
+              this.subSectionName = homeResData.section_data.sub_section_data.sub_section_name;
 
 
-                //console.log("sub - section_data................. ",homeResData.section_data.sub_section_data);
-                if(!this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_name)){
-                  console.log("widgets_data - ................. ",homeResData.section_data.sub_section_data.widgets_data);
-                  var widgetsNameArr = homeResData.section_data.sub_section_data.widgets_name;
-                  widgetsNameArr.forEach((wele,indx) => {
-                    console.log('index==>'+indx, wele);
-                    if(wele == 'Opportunities Areas'){
-                      this.widgetName = 'Opportunities Areas'; //prerana 30-10-2020
+              //console.log("sub - section_data................. ",homeResData.section_data.sub_section_data);
+              if(!this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_name)){
+                console.log("widgets_data - ................. ",homeResData.section_data.sub_section_data.widgets_data);
+                var widgetsNameArr = homeResData.section_data.sub_section_data.widgets_name;
+                widgetsNameArr.forEach((wele,indx) => {
+                  console.log('index==>'+indx, wele);
+                  if(wele == 'Opportunities Areas'){
+                    this.widgetName = 'Opportunities Areas'; //prerana 30-10-2020
 
-                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                        this.oppAreaData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                    if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                      this.oppAreaData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
 
-                        this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
-
-                        this.oppAreaData.map( categoryData=>{
-                          var themeName = categoryData.category;
-                          if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
-                            categoryData['txtcolor'] = '#ffcd00';
-                          }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
-                            categoryData['txtcolor'] = '#af328a';
-                          }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
-                            categoryData['txtcolor'] = '#ea7926';
-                          }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
-                            categoryData['txtcolor'] = '#00008b';
-                          }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
-                            categoryData['txtcolor'] = '#006400';
-                          }else{
-                            categoryData['txtcolor'] = this.getRandomRolor();
-                          }
-                          // if(categoryData.focus_areas.length > 1){
-                          //   categoryData['area_focus_length'] = 1;
-                          //   categoryData['read_text'] = "Read More";
-                          // }else{
-                          //   categoryData['area_focus_length'] = 1;
-                          //   categoryData['read_text'] = '';
-                          // }
-                        });
-                      }
-                    }else if(wele == 'Portfolio Penetration'){
-
-                      this.widgetName = 'Portfolio Penetration'; //prerana 30-10-2020
-
-                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                        this.productFitmentData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-
-                        this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name; 
-                      }
-                    }else if(wele == 'Qualified Lead From Marketing'){
-
-                      this.widgetName = 'Qualified Lead From Marketing'; //prerana 30-10-2020
-
-                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                        this.intentSummaryInfo = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data;
-                        
-                        this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
-                      }
-                    }else if(wele == 'Account Last Update Status'){
-
-                      this.widgetName = 'Account Last Update Status'; //prerana 30-10-2020
-
-                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                        var ldate = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_date;
-                        //this.lastUpdatedDate = this.datePipe.transform(ldate, 'dd-MM-yyyy, hh:mm a'); 
-                        this.lastUpdatedDate = ldate;
-                        this.lastUpdatedByName = (homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by) ? homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by : ''; 
-                      }
-                    }else if(wele == 'Research Report'){
-
-
-                      this.widgetName = 'Analyst Created Reports'; //prerana 30-10-2020
-
-                      if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
-                        this.researchReportTableData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-
-                        this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
-
-                        if(!this.common.isEmpty(this.researchReportTableData)){
-                          this.accResearchReportCount = Object.keys(this.researchReportTableData).length;
-                        }else{
-                          this.accResearchReportCount = 0;
-                        }
-                      }
-                    } else if(wele == 'Account Follow Status'){
                       this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
-                      var followingData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-                      if (!this.common.isEmpty(followingData) && followingData.hasOwnProperty('following')) {
-                        this.following = followingData.following;
+
+                      this.oppAreaData.map( categoryData=>{
+                        var themeName = categoryData.category;
+                        if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
+                          categoryData['txtcolor'] = '#ffcd00';
+                        }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
+                          categoryData['txtcolor'] = '#af328a';
+                        }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
+                          categoryData['txtcolor'] = '#ea7926';
+                        }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
+                          categoryData['txtcolor'] = '#00008b';
+                        }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
+                          categoryData['txtcolor'] = '#006400';
+                        }else{
+                          categoryData['txtcolor'] = this.getRandomRolor();
+                        }
+                        // if(categoryData.focus_areas.length > 1){
+                        //   categoryData['area_focus_length'] = 1;
+                        //   categoryData['read_text'] = "Read More";
+                        // }else{
+                        //   categoryData['area_focus_length'] = 1;
+                        //   categoryData['read_text'] = '';
+                        // }
+                      });
+                    }
+                  }else if(wele == 'Portfolio Penetration'){
+
+                    this.widgetName = 'Portfolio Penetration'; //prerana 30-10-2020
+
+                    if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                      this.productFitmentData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                      this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name; 
+                    }
+                  }else if(wele == 'Qualified Lead From Marketing'){
+
+                    this.widgetName = 'Qualified Lead From Marketing'; //prerana 30-10-2020
+
+                    if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                      this.intentSummaryInfo = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data;
+                      
+                      this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                    }
+                  }else if(wele == 'Account Last Update Status'){
+
+                    this.widgetName = 'Account Last Update Status'; //prerana 30-10-2020
+
+                    if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                      var ldate = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_date;
+                      //this.lastUpdatedDate = this.datePipe.transform(ldate, 'dd-MM-yyyy, hh:mm a'); 
+                      this.lastUpdatedDate = ldate;
+                      this.lastUpdatedByName = (homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by) ? homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by : ''; 
+                    }
+                  }else if(wele == 'Research Report'){
+
+
+                    this.widgetName = 'Analyst Created Reports'; //prerana 30-10-2020
+
+                    if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                      this.researchReportTableData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+
+                      this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+
+                      if(!this.common.isEmpty(this.researchReportTableData)){
+                        this.accResearchReportCount = Object.keys(this.researchReportTableData).length;
+                      }else{
+                        this.accResearchReportCount = 0;
                       }
                     }
-                  });
-                }
+                  } else if(wele == 'Account Follow Status'){
+                    this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                    var followingData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                    if (!this.common.isEmpty(followingData) && followingData.hasOwnProperty('following')) {
+                      this.following = followingData.following;
+                    }
+                  }
+                });
               }
             }
-            if(homeResData.hasOwnProperty('account_name') && homeResData.hasOwnProperty('account_logo')){
-              var v3companyLogo = homeResData.account_logo+'#@@@#'+homeResData.account_name;
-              this.v3propensityService.v3SendData(v3companyLogo);
-              this.siteCompanyLogoImg = homeResData.account_logo;
-              this.v3CompanyLogoName = homeResData.account_name;
-            }
-            this.showLoader = false;            
-          }else{
-            if(this.currentUrlStr == this.accountId){
-              this.getHomeData();
-            }else{
-              this.showLoader = false;  
-            }
           }
+          if(homeResData.hasOwnProperty('account_name') && homeResData.hasOwnProperty('account_logo')){
+            var v3companyLogo = homeResData.account_logo+'#@@@#'+homeResData.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+            this.siteCompanyLogoImg = homeResData.account_logo;
+            this.v3CompanyLogoName = homeResData.account_name;
+          }
+          this.showLoader = false;            
         }else{
-          this.showLoader = false;           
+          if(this.currentUrlStr == this.accountId){
+            this.getHomeData();
+          }else{
+            this.showLoader = false;  
+          }
         }
-      },(error: any) => {
-        console.log('API ERROR : ',error); 
-        this.showLoader = false;         
+      }else{
+        this.showLoader = false;           
       }
-    );   
+    }else{
+      this.getHomeData();
+      //Response of account home 
+      this.homePageSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+        (msg: any)  => {
+          var homeResData = msg;
+          console.log("Home data................. ",msg);
+          if(!this.common.isEmpty(homeResData)){
+            if(homeResData.section_name == "Home"){
+              this.localStorageService.set('tab_home', homeResData);
+              //console.log("section_name................. ",homeResData.section_name);
+              if(!this.common.isEmpty(homeResData.section_data)){
+                //console.log("section_data................. ",homeResData.section_data);
+                if(homeResData.section_data.sub_section_name == "Home" && this.isInArray("Home",homeResData.section_data.sub_sections_present) && !this.common.isEmpty(homeResData.section_data.sub_section_data)){
+  
+                  //Prerana 30-10-2020
+                  this.subSectionName = homeResData.section_data.sub_section_data.sub_section_name;
+  
+  
+                  //console.log("sub - section_data................. ",homeResData.section_data.sub_section_data);
+                  if(!this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_name)){
+                    console.log("widgets_data - ................. ",homeResData.section_data.sub_section_data.widgets_data);
+                    var widgetsNameArr = homeResData.section_data.sub_section_data.widgets_name;
+                    widgetsNameArr.forEach((wele,indx) => {
+                      console.log('index==>'+indx, wele);
+                      if(wele == 'Opportunities Areas'){
+                        this.widgetName = 'Opportunities Areas'; //prerana 30-10-2020
+  
+                        if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.oppAreaData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+  
+                          this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+  
+                          this.oppAreaData.map( categoryData=>{
+                            var themeName = categoryData.category;
+                            if(themeName.toUpperCase() == 'BORDERLESS GROWTH'){
+                              categoryData['txtcolor'] = '#ffcd00';
+                            }else if(themeName.toUpperCase() == 'DELIVER CUSTOMER EXPERIENCE AND PRODUCT INNOVATION'){
+                              categoryData['txtcolor'] = '#af328a';
+                            }else if(themeName.toUpperCase() == 'ENHANCE PRODUCTIVITY AND EFFICIENCY'){
+                              categoryData['txtcolor'] = '#ea7926';
+                            }else if(themeName.toUpperCase() == 'MANAGE RISKS'){
+                              categoryData['txtcolor'] = '#00008b';
+                            }else if(themeName.toUpperCase() == 'BUILD AGILITY'){
+                              categoryData['txtcolor'] = '#006400';
+                            }else{
+                              categoryData['txtcolor'] = this.getRandomRolor();
+                            }
+                            // if(categoryData.focus_areas.length > 1){
+                            //   categoryData['area_focus_length'] = 1;
+                            //   categoryData['read_text'] = "Read More";
+                            // }else{
+                            //   categoryData['area_focus_length'] = 1;
+                            //   categoryData['read_text'] = '';
+                            // }
+                          });
+                        }
+                      }else if(wele == 'Portfolio Penetration'){
+  
+                        this.widgetName = 'Portfolio Penetration'; //prerana 30-10-2020
+  
+                        if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.productFitmentData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+  
+                          this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name; 
+                        }
+                      }else if(wele == 'Qualified Lead From Marketing'){
+  
+                        this.widgetName = 'Qualified Lead From Marketing'; //prerana 30-10-2020
+  
+                        if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.intentSummaryInfo = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data;
+                          
+                          this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                        }
+                      }else if(wele == 'Account Last Update Status'){
+  
+                        this.widgetName = 'Account Last Update Status'; //prerana 30-10-2020
+  
+                        if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          var ldate = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_date;
+                          //this.lastUpdatedDate = this.datePipe.transform(ldate, 'dd-MM-yyyy, hh:mm a'); 
+                          this.lastUpdatedDate = ldate;
+                          this.lastUpdatedByName = (homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by) ? homeResData.section_data.sub_section_data.widgets_data[indx].widget_data.last_updated_by : ''; 
+                        }
+                      }else if(wele == 'Research Report'){
+  
+  
+                        this.widgetName = 'Analyst Created Reports'; //prerana 30-10-2020
+  
+                        if(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.researchReportTableData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+  
+                          this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+  
+                          if(!this.common.isEmpty(this.researchReportTableData)){
+                            this.accResearchReportCount = Object.keys(this.researchReportTableData).length;
+                          }else{
+                            this.accResearchReportCount = 0;
+                          }
+                        }
+                      } else if(wele == 'Account Follow Status'){
+                        this.widgetName = homeResData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                        var followingData = homeResData.section_data.sub_section_data.widgets_data[indx].widget_data; 
+                        if (!this.common.isEmpty(followingData) && followingData.hasOwnProperty('following')) {
+                          this.following = followingData.following;
+                        }
+                      }
+                    });
+                  }
+                }
+              }
+              if(homeResData.hasOwnProperty('account_name') && homeResData.hasOwnProperty('account_logo')){
+                var v3companyLogo = homeResData.account_logo+'#@@@#'+homeResData.account_name;
+                this.v3propensityService.v3SendData(v3companyLogo);
+                this.siteCompanyLogoImg = homeResData.account_logo;
+                this.v3CompanyLogoName = homeResData.account_name;
+              }
+              this.showLoader = false;            
+            }else{
+              if(this.currentUrlStr == this.accountId){
+                this.getHomeData();
+              }else{
+                this.showLoader = false;  
+              }
+            }
+          }else{
+            this.showLoader = false;           
+          }
+        },(error: any) => {
+          console.log('API ERROR : ',error); 
+          this.showLoader = false;         
+        }
+      );
+    }
+    
     this.newInsightsForm = this.fb.group({
       insightText: [null, Validators.required]
     }); 

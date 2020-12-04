@@ -261,7 +261,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event) => {
         console.log("OnInit router events", event);
         let userData: any = this.common.getLocalData(0);
-        console.log("events11",userData);
+        // console.log("events11",userData);
         if(!this.common.isEmpty(userData)) {
           
           this.opSubscription = this.opService.getInit().subscribe(
@@ -1983,19 +1983,19 @@ export class HeaderComponent implements OnInit, OnDestroy{
       slide.addText('Q. 6', { x:6.5, y:5.4, w:0.55, fontSize:12,  bold:true, fontFace: setFontStyle, color:'003366' });
 
       slide.addTable([
-        [{ text: 'WHAT IS THE ICT SPEND (IN $ M) AND VENDOR LANDSCAPE?', options: { colspan:2, align:'left', fontFace:setFontStyle, bold:true,fill: tblGrayBg, color: 'FFFFFF' } }]
+        [{ text: 'WHAT IS THE ICT SPEND (IN $ M) AND VENDOR LANDSCAPE?', options: { colspan:2, align:'left', fontFace:setFontStyle, bold:true,fill: { type:'solid', color:tblGrayBg }, color: 'FFFFFF' } }]
       ], {  x:7, y:5.4, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
       
       slide.addTable([
-        [{ text: 'ICT SPEND OF <ACCOUNT NAME> IN $ M', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'FFFFFF'} },
-          { text: 'Vendor Landscape- ICT Budget', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:'c5dff3', color: '000000' }}]
+        [{ text: 'ICT SPEND OF <ACCOUNT NAME> IN $ M', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:{ type:'solid', color:'2185d0' }, color: 'FFFFFF'} },
+          { text: 'Vendor Landscape- ICT Budget', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:{ type:'solid', color:'c5dff3' }, color: '000000' }}]
       ], {  x:7, y:5.8, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
 
       slide.addTable([
-        [{ text: 'VENDOR / COMPETITOR NAME', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'FFFFFF'} },
-        { text: 'PRODUCT', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:'2185d0', color: 'FFFFFF' }}],
-        [{ text: 'Vendor Landscape- Vendor Name', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000'} },
-        { text: 'LOB', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }}],
+        [{ text: 'VENDOR / COMPETITOR NAME', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:{ type:'solid', color:'2185d0' }, color: 'FFFFFF'} },
+        { text: 'PRODUCT', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:{ type:'solid', color:'2185d0' }, color: 'FFFFFF' }}],
+        [{ text: 'Vendor Landscape- Vendor Name', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:{ type:'solid', color:'c5dff3' }, color: '000000'} },
+        { text: 'LOB', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:{ type:'solid', color:'c5dff3' }, color: '000000' }}],
       ], {  x:7, y:6.4, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
       // END
       

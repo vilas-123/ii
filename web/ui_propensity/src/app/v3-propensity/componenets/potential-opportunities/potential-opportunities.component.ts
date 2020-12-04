@@ -114,6 +114,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
       //Get account id from url
       if (!this.common.accountId){
         let accountId = this.route.snapshot.params['accountId'];
+        this.common.accountId = accountId;
         this.accountId = accountId;
         this.v3propensityService.updateAccId.next(accountId);
       }else{
@@ -121,7 +122,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
       }
       this.sectionName = "Potential Opportunities"
       this.subSectionName = "";
-      if(this.localStorageService.get('tab_potential_opportunities')){
+      if(this.localStorageService.get('tab_potential_opportunities') && this.localStorageService.get('account_id') == this.accountId){
         var msg = this.localStorageService.get('tab_potential_opportunities');
         if(!this.common.isEmpty(msg)){
           if(this.currentUrlStr != 'potential-opportunities'){

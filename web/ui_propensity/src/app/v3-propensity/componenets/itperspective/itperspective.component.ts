@@ -31,6 +31,7 @@ export class ITPerspectiveComponent implements OnInit {
   dataNotfound: boolean = false;
   widgetName: any; //prerana 2-11-2020
   currentUrlStr:string = '';
+  accountId:string;
   //subSectionList:any = ['ICT Vendor Landscape','IT Initiatives','IT challenges'];
   constructor( private common: CommonServiceService,     
     private v3propensityService : V3PropensityService,
@@ -97,11 +98,13 @@ export class ITPerspectiveComponent implements OnInit {
     //Get account id from url
     if (!this.common.accountId){
       let accountId = this.route.snapshot.params['accountId'];
-      this.common.accountId = accountId;
+      this.accountId = accountId;
       this.v3propensityService.updateAccId.next(accountId);
+    }else{
+      this.accountId = this.common.accountId
     }
     this.showLoader = true;
-    if(this.localStorageService.get('tab_it_perspective')){
+    if(this.localStorageService.get('tab_it_perspective') && this.localStorageService.get('account_id') == this.accountId){
       var msg = this.localStorageService.get('tab_it_perspective');
       if (!this.common.isEmpty(msg)){
           

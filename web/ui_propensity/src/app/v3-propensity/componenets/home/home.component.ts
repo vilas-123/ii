@@ -173,8 +173,9 @@ export class HomeComponent implements OnInit {
     if(!this.common.isEmpty(userData)){
       this.userEmailId = userData.email;
     }
-    console.log("inside home component",this.accountId);
-    if(this.localStorageService.get('tab_home')){
+    console.log("inside home component ::: "+this.localStorageService.get('account_id'),this.accountId);
+
+    if(this.localStorageService.get('tab_home') && this.localStorageService.get('account_id') == this.accountId){
       var homeResData = this.localStorageService.get('tab_home');
       if(!this.common.isEmpty(homeResData)){
         if(homeResData.section_name == "Home"){

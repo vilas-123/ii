@@ -64,7 +64,7 @@ export class AccountOverviewComponent implements OnInit {
     }else{
       this.accountId = this.common.accountId
     }
-    if(this.localStorageService.get('tab_account_overview')){
+    if(this.localStorageService.get('tab_account_overview') && this.localStorageService.get('account_id') == this.accountId){
       var acoData = this.localStorageService.get('tab_account_overview');
       this.sendTrackData();
       if(!this.common.isEmpty(acoData)){

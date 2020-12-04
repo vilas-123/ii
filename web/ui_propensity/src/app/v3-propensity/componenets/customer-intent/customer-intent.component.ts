@@ -91,7 +91,7 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       this.v3propensityService.updateAccId.next(accountId);
     }
     this.showLoader = true;
-    if(this.localStorageService.get('tab_customer_intent')){
+    if(this.localStorageService.get('tab_customer_intent') && this.localStorageService.get('account_id') == this.common.accountId){
       var msg = this.localStorageService.get('tab_customer_intent');
       if(!this.common.isEmpty(msg)) {   
         if(this.currentUrlStr != 'customer-intent'){

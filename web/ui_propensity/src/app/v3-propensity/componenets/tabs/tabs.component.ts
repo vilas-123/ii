@@ -2286,7 +2286,7 @@ export class TabsComponent implements OnInit {
         __this.toastr.error('', 'Something went wrong...Please try again later !');
         return false;
       });
-    }, 2000);
+    }, 2500);
   }
   
   ppt_welcome_header_slide(pptx,setFontStyle){
@@ -2618,7 +2618,7 @@ export class TabsComponent implements OnInit {
               tableArr.push(tableColArr);
             } 
             if(key == 'rows'){
-              var pageSize = 10;
+              var pageSize = 1000000;
               if(elementRowCol.length >= pageSize){
                 var pageCount =  Math.ceil(elementRowCol.length / pageSize);
                 console.log('pageCount===>',pageCount);
@@ -2676,15 +2676,15 @@ export class TabsComponent implements OnInit {
           for (let k = 0; k < tableArrTemp.length; k++) {
             const eleTBL = tableArrTemp[k];
             if(k==0){
-              slide.addTable(eleTBL, { x:0.39, y:1.68, w:12.55, margin:[2,2,5,5], valign:'middle', align:'center', border:{ pt:1, color:'F4BC92' } });
+              slide.addTable(eleTBL, { x:0.39, y:1.68, w:12.55, margin:[2,2,5,5], valign:'middle', align:'center', border:{ pt:1, color:'F4BC92' }, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true });
             }else{
               var slide = pptx.addSlide('IT_AND_BUSINESS_DECISION_MAKERS_SLIDE');    
               this.headerSection(pptx, slide, setFontStyle, 'IT & BUSINESS DECISION MAKERS', titleBackBgColor, titleBgColor);
-              slide.addTable(eleTBL, { x:0.39, y:1.68, w:12.55, margin:[2,2,5,5], valign:'middle', align:'center', border:{ pt:1, color:'F4BC92' } });
+              slide.addTable(eleTBL, { x:0.39, y:1.68, w:12.55, margin:[2,2,5,5], valign:'middle', align:'center', border:{ pt:1, color:'F4BC92' }, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true });
             }
           }
         } else if (!this.isEmpty(tableArr)){
-          slide.addTable(tableArr, { x:0.39, y:1.68, w:12.55, margin:[2,2,5,5], valign:'middle', align:'center', border:{ pt:1, color:'F4BC92' } });
+          slide.addTable(tableArr, { x:0.39, y:1.68, w:12.55, margin:[2,2,5,5], valign:'middle', align:'center', border:{ pt:1, color:'F4BC92' }, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true });
         }
     }
   }

@@ -2332,7 +2332,7 @@ export class TabsComponent implements OnInit {
     var txtClr = '595959';
     pptx.defineSlideMaster({
       title: 'COMPANY_OVERVIEW_SLIDE',
-      bkgd:  'ffffff'  ,
+      background: { color: "FFFFFF" },
       objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
         { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
     });
@@ -2556,7 +2556,7 @@ export class TabsComponent implements OnInit {
   ppt_globalPresense_slide(pptx,setFontStyle,titleBackBgColor, titleBgColor, resData){
     pptx.defineSlideMaster({
       title: 'GLOBAL_PRESENSE_SLIDE',
-      bkgd:  'ffffff'  ,
+      background: { color: "FFFFFF" },
       objects: [{ 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_blue.png'), x:0.1, y:0, w: 9, h:1.1, sizing: { type:'contain', w:3, h:1.1 } } },
         { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
     });
@@ -4085,11 +4085,11 @@ export class TabsComponent implements OnInit {
     var slide = pptx.addSlide('ICT_VENDOR_LANDSCAPE_SLIDE');    
     this.subHeaderSection(pptx, slide, setFontStyle, 'ICT VENDOR/ PARTNER LANDSCAPE','LOB WISE VENDOR DETAILS', titleBackBgColor, titleBgColor = lobColor);
     
-    slide.addText('LOB', { x:0.28, y:2.1, w:1.3, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
-    slide.addText('VENDOR NAME', { x:1.66, y:2.1, w:1.48, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
-    slide.addText('EXISTING PARTNER', { x:3.21, y:2.1, w:0.97, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
-    slide.addText('CUSTOMER RELATIONSHIP WITH VENDOR', { x:4.26, y:2.1, w:5.63, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
-    slide.addText('CONTRACT DETAILS', { x:9.97, y:2.1, w:3.08, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+    slide.addText('LOB', { x:0.28, y:2.1, w:1.3, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
+    slide.addText('VENDOR NAME', { x:1.66, y:2.1, w:1.48, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
+    slide.addText('EXISTING PARTNER', { x:3.21, y:2.1, w:0.97, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
+    slide.addText('CUSTOMER RELATIONSHIP WITH VENDOR', { x:4.26, y:2.1, w:5.63, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
+    slide.addText('CONTRACT DETAILS', { x:9.97, y:2.1, w:3.08, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
     
     var tableData = resData;
     if(!this.isEmpty(tableData)){
@@ -4108,6 +4108,7 @@ export class TabsComponent implements OnInit {
           } 
           if(key == 'data'){
             var pgC = 1;
+            // var allLobVArr = [];
             elementRowCol.forEach((eleRowArr,k) => {
               var tableArr = [];
               var ln = Object.keys(eleRowArr.rows).length;
@@ -4128,57 +4129,33 @@ export class TabsComponent implements OnInit {
                   }
                 }
                 tableArr.push(rowTempArr);
+                // allLobVArr.push(rowTempArr);
               });
               console.log('LOB VENDOR KKKKKKKKKKKKKKKKKKKKK',tableArr);
               if(pgC == 1){
                 if(k !== 0){
                   slide = pptx.addSlide('ICT_VENDOR_LANDSCAPE_SLIDE');    
                   this.subHeaderSection(pptx, slide, setFontStyle, 'ICT VENDOR/ PARTNER LANDSCAPE','LOB WISE VENDOR DETAILS', titleBackBgColor, titleBgColor = lobColor);
-                  slide.addText('LOB', { x:0.28, y:2.1, w:1.3, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
-                  slide.addText('VENDOR NAME', { x:1.66, y:2.1, w:1.48, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
-                  slide.addText('EXISTING PARTNER', { x:3.21, y:2.1, w:0.97, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
-                  slide.addText('CUSTOMER RELATIONSHIP WITH VENDOR', { x:4.26, y:2.1, w:5.63, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
-                  slide.addText('CONTRACT DETAILS', { x:9.97, y:2.1, w:3.08, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' });  
+                  slide.addText('LOB', { x:0.28, y:2.1, w:1.3, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
+                  slide.addText('VENDOR NAME', { x:1.66, y:2.1, w:1.48, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
+                  slide.addText('EXISTING PARTNER', { x:3.21, y:2.1, w:0.97, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
+                  slide.addText('CUSTOMER RELATIONSHIP WITH VENDOR', { x:4.26, y:2.1, w:5.63, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
+                  slide.addText('CONTRACT DETAILS', { x:9.97, y:2.1, w:3.08, h:0.55, valign:'middle', align:'center', fontSize:12, color:lobColor , fontFace: setFontStyle, bold:true, lineSize:2, line:{pt:'2',color: lobborderClr}, fill:'FFFFFF' });  
                 }
 
-                // slide.addText(eleRowArr.lob, { x:0.28, y:2.8, w:1.3, h:1.99, valign:'middle', align:'center', fontSize:16, color:'7F7F7F' , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' }); 
-                
-                // if(eleRowArr.lob == 'Network'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_newtwork_icon.png'), x: 0.64, y:3.1, w:0.59, h:0.56 }); 
-                // }else if(eleRowArr.lob == 'UCC'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_ucc_icon.png'), x: 0.64, y:3.1, w:0.5, h:0.42 }); 
-                // }else if(eleRowArr.lob == 'Security'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_security_icon.png'), x: 0.64, y:3.1, w:0.43, h:0.53 }); 
-                // }else if(eleRowArr.lob == 'Mobility & IOT'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_mobility_icon.png'), x: 0.64, y:3.1, w:0.44, h:0.42 }); 
-                // }else if(eleRowArr.lob == 'Cloud'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_cloud_icon.png'), x: 0.6, y:3.2, w:0.65, h:0.37 }); 
-                // }else if(eleRowArr.lob == 'MES'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_mes_icon.png'), x: 0.54, y:3.0, w:0.74, h:0.54 }); 
-                // }
-                //slide.addTable(tableArr, { x:1.66, y:2.8, w:11.4, valign:'middle', margin:5, colW:[1.5,1,5.75,3.15], align:'center', border:{ pt:2, color:lobborderClr } });
                 slide.addTable(tableArr, { x:0.28, y:2.8, w:12.75, valign:'middle', margin:5, colW:[1.35,1.5,1,5.75,3.15], align:'center', border:{ pt:2, color:lobborderClr } });
                 pgC++;
               }else if(pgC == 2){
-                // slide.addText(eleRowArr.lob, { x:0.28, y:5.07, w:1.3, h:1.99, valign:'middle', align:'center', fontSize:16, color:'7F7F7F' , fontFace: setFontStyle, bold:true, lineSize:2, line:lobborderClr, fill:'FFFFFF' }); 
-                
-                // if(eleRowArr.lob == 'Network'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_newtwork_icon.png'), x: 0.67, y:5.49, w:0.59, h:0.56 }); 
-                // }else if(eleRowArr.lob == 'UCC'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_ucc_icon.png'), x: 0.67, y:5.49, w:0.5, h:0.42 }); 
-                // }else if(eleRowArr.lob == 'Security'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_security_icon.png'), x: 0.67, y:5.4, w:0.43, h:0.53 }); 
-                // }else if(eleRowArr.lob == 'Mobility & IOT'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_mobility_icon.png'), x: 0.67, y:5.49, w:0.44, h:0.42 }); 
-                // }else if(eleRowArr.lob == 'Cloud'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_cloud_icon.png'), x: 0.67, y:5.49, w:0.65, h:0.37 }); 
-                // }else if(eleRowArr.lob == 'MES'){
-                //   slide.addImage({ path: require('../../../../assets/insight_ppt_img/lobVendor_mes_icon.png'), x: 0.54, y:5.41, w:0.74, h:0.54 }); 
-                // }
                 slide.addTable(tableArr, { x:0.28, y:5.07, w:12.75, valign:'middle', align:'center',margin:5, colW:[1.35,1.5,1,5.75,3.15], border:{ pt:2, color:lobborderClr } });
                 pgC = 1;
               }
             });
+            // console.log('LOB VENDOR KKKKKKKKKKKKKKKKKKKKK LAST :',allLobVArr);
+            // if(allLobVArr){
+            //   slide = pptx.addSlide('ICT_VENDOR_LANDSCAPE_SLIDE');    
+            //   this.subHeaderSection(pptx, slide, setFontStyle, 'ICT VENDOR/ PARTNER LANDSCAPE','LOB WISE VENDOR DETAILS TEST', titleBackBgColor, titleBgColor = lobColor);
+            //   slide.addTable(allLobVArr, { x:0.28, y:2.2, w:12.75, valign:'middle', margin:5, colW:[1.35,1.5,1,5.75,3.15], align:'center', border:{ pt:2, color:lobborderClr }, autoPage:true, newSlideStartY:1.0 });
+            // }
           }
         }
       }

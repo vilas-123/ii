@@ -2390,7 +2390,9 @@ export class TabsComponent implements OnInit {
       slide.addText( 'COMPANY DESCRIPTION', { shape:pptx.ShapeType.rect, x:2.43, y:2.2, w:6.02, h:0.27, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
       
       slide.addImage({ path: require('../../../../assets/insight_ppt_img/hooks.png') , h:0.34, w:5.52, x:2.59, y:2.34 });
+      
       slide.addText( descriptionTxt, { shape:pptx.ShapeType.rect, x:2.43, y:2.53, w:6.02, h:1.26, fontFace: setFontStyle, fontSize:12, color: txtClr, line:{ pt:'1',color: titleBgColor}, valign:'top', align:'left', autoFit:true }); 
+
       
       slide.addText( 'REVENUE AND OTHER FINANCIAL INFORMATION', { shape:pptx.ShapeType.rect, x:0.57, y:4.01, w:7.88, h:0.27, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
       
@@ -3604,15 +3606,17 @@ export class TabsComponent implements OnInit {
                 if(key == 'columns'){
                   for (const keyCol in elementRowCol) {
                     if (elementRowCol.hasOwnProperty(keyCol)) {
-                      colKey.push(keyCol);
-                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
-                      tableColArr.push(colTempArr);                  
+                      if(keyCol != 'focus_areas'){
+                        colKey.push(keyCol);
+                        var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                        tableColArr.push(colTempArr);                  
+                      }
                     }
                   }
                   tableArr.push(tableColArr);
                 } 
                 if(key == 'rows'){
-                  var pageSize = 600000;
+                  var pageSize = 600000000;
                   if(elementRowCol.length >= pageSize){
                     var pageCount =  Math.ceil(elementRowCol.length / pageSize);
                     console.log('pageCount===>',pageCount);
@@ -3664,9 +3668,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
                           }
                         }
                       }else{  // odd
@@ -3674,9 +3678,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
                           }
                         }
                       }
@@ -3693,7 +3697,9 @@ export class TabsComponent implements OnInit {
                 const eleTBL = tableArrTemp[k];
                 if(k==0){
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr }, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); 
+                  // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
                 }else{
                   var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
                   this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
@@ -3701,12 +3707,16 @@ export class TabsComponent implements OnInit {
                   slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
                   slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr}, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); 
+                  // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color:oppClr}, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true });
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, border:{ pt:2, color:oppClr}, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
 
@@ -3731,15 +3741,17 @@ export class TabsComponent implements OnInit {
                 if(key == 'columns'){
                   for (const keyCol in elementRowCol) {
                     if (elementRowCol.hasOwnProperty(keyCol)) {
-                      colKey.push(keyCol);
-                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
-                      tableColArr.push(colTempArr);                  
+                      if(keyCol != 'focus_areas'){
+                        colKey.push(keyCol);
+                        var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                        tableColArr.push(colTempArr);                  
+                      }
                     }
                   }
                   tableArr.push(tableColArr);
                 } 
                 if(key == 'rows'){
-                  var pageSize = 600000;
+                  var pageSize = 600000000;
                   if(elementRowCol.length >= pageSize){
                     var pageCount =  Math.ceil(elementRowCol.length / pageSize);
                     console.log('pageCount===>',pageCount);
@@ -3791,9 +3803,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
                           }
                         }
                       }else{  // odd
@@ -3801,9 +3813,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
                           }
                         }
                       }
@@ -3832,8 +3844,10 @@ export class TabsComponent implements OnInit {
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} });
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              //slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
           
@@ -3858,15 +3872,17 @@ export class TabsComponent implements OnInit {
                 if(key == 'columns'){
                   for (const keyCol in elementRowCol) {
                     if (elementRowCol.hasOwnProperty(keyCol)) {
-                      colKey.push(keyCol);
-                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
-                      tableColArr.push(colTempArr);                  
+                      if(keyCol != 'focus_areas'){
+                        colKey.push(keyCol);
+                        var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                        tableColArr.push(colTempArr);                  
+                      }
                     }
                   }
                   tableArr.push(tableColArr);
                 } 
                 if(key == 'rows'){
-                  var pageSize = 600000;
+                  var pageSize = 600000000;
                   if(elementRowCol.length >= pageSize){
                     var pageCount =  Math.ceil(elementRowCol.length / pageSize);
                     console.log('pageCount===>',pageCount);
@@ -3918,9 +3934,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
                           }
                         }
                       }else{  // odd
@@ -3928,9 +3944,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
                           }
                         }
                       }
@@ -3959,8 +3975,10 @@ export class TabsComponent implements OnInit {
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} });
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
           
@@ -3985,15 +4003,17 @@ export class TabsComponent implements OnInit {
                 if(key == 'columns'){
                   for (const keyCol in elementRowCol) {
                     if (elementRowCol.hasOwnProperty(keyCol)) {
-                      colKey.push(keyCol);
-                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
-                      tableColArr.push(colTempArr);                  
+                      if(keyCol != 'focus_areas'){
+                        colKey.push(keyCol);
+                        var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                        tableColArr.push(colTempArr);
+                      }
                     }
                   }
                   tableArr.push(tableColArr);
                 } 
                 if(key == 'rows'){
-                  var pageSize = 600000;
+                  var pageSize = 600000000;
                   if(elementRowCol.length >= pageSize){
                     var pageCount =  Math.ceil(elementRowCol.length / pageSize);
                     console.log('pageCount===>',pageCount);
@@ -4045,9 +4065,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
                           }
                         }
                       }else{  // odd
@@ -4055,9 +4075,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
                           }
                         }
                       }
@@ -4086,8 +4106,10 @@ export class TabsComponent implements OnInit {
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} });
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
           
@@ -4112,15 +4134,17 @@ export class TabsComponent implements OnInit {
                 if(key == 'columns'){
                   for (const keyCol in elementRowCol) {
                     if (elementRowCol.hasOwnProperty(keyCol)) {
-                      colKey.push(keyCol);
-                      var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
-                      tableColArr.push(colTempArr);                  
+                      if(keyCol != 'focus_areas'){
+                        colKey.push(keyCol);
+                        var colTempArr = { text: elementRowCol[keyCol], options:{valign:'middle',align:'center',fontFace:setFontStyle,bold:true,fill:'FFFFFF',color:'000000', charSpacing:2, fontSize:14, margin:10 } };
+                        tableColArr.push(colTempArr);                  
+                      }
                     }
                   }
                   tableArr.push(tableColArr);
                 } 
                 if(key == 'rows'){
-                  var pageSize = 600000;
+                  var pageSize = 600000000;
                   if(elementRowCol.length >= pageSize){
                     var pageCount =  Math.ceil(elementRowCol.length / pageSize);
                     console.log('pageCount===>',pageCount);
@@ -4172,9 +4196,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
                           }
                         }
                       }else{  // odd
@@ -4182,9 +4206,9 @@ export class TabsComponent implements OnInit {
                           const Ckey = colKey[index];
                           if(typeof eleRow[Ckey] == 'object'){
                             var rwtxt =  eleRow[Ckey].join('\n'); 
-                            rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
+                            rowTempArr.push({text: rwtxt, options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                           } else {
-                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
+                            rowTempArr.push({text: eleRow[Ckey], options:{ valign:'top', align:'left', fontFace:setFontStyle, fill: oddRowClr, color: '000000' }});
                           }
                         }
                       }
@@ -4213,8 +4237,10 @@ export class TabsComponent implements OnInit {
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} });
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
           
@@ -5043,8 +5069,12 @@ export class TabsComponent implements OnInit {
              //console.log('before &&&&&&&&&&&&&&&&&&&',elePi);
              var dtpc = dataChartPieStat.map(function(el){
               var newlblArr = [];
+              var valuesArray = el.values.map(Number);
+              var total = valuesArray.reduce(function(a,b){  return a+b },0);
               for(let i = 0; i< el.labels.length; i++){
-              	var e  = el.labels[i] +' ('+ el.values[i] + ') ';
+                var perc = Math.round(((el.values[i] / total) * 100));
+                var percV = (perc == 0) ? '' : ' ('+ perc + '%) ' ; 
+              	var e  = el.labels[i] + percV;
               	newlblArr.push(e);
               }
               el.labels = newlblArr;
@@ -5080,8 +5110,12 @@ export class TabsComponent implements OnInit {
               //console.log('before &&&&&&&&&&&&&&&&&&&',elePi);
                 var dtpc = dataChartPieStat.map(function(el){
                 var newlblArr = [];
+                var valuesArray = el.values.map(Number);
+                var total = valuesArray.reduce(function(a,b){  return a+b },0);
                 for(let i = 0; i< el.labels.length; i++){
-                  var e  = el.labels[i] +' ('+ el.values[i] + ') ';
+                  var perc = Math.round(((el.values[i] / total) * 100));
+                  var percV = (perc == 0) ? '' : ' ('+ perc + '%) ' ; 
+                  var e  = el.labels[i] + percV;
                   newlblArr.push(e);
                 }
                 el.labels = newlblArr;
@@ -5146,8 +5180,8 @@ export class TabsComponent implements OnInit {
         M_6_12: { path: require('../../../../assets/insight_ppt_img/it_others_icon.png'), w: 0.65, h:0.65 } ,
         M_6_13: { path: require('../../../../assets/insight_ppt_img/it_security_icon.png'), w: 0.61, h:0.62 } ,
       }
+      // NEW LOGIC START
       resData.forEach((eleItc,i) => {
-        if(i%2 == 0){ // even
           if(i != 0){
             slide = pptx.addSlide('IT_CHALLENGES_SLIDE');    
             this.headerSection(pptx, slide, setFontStyle, 'IT CHALLENGES', titleBackBgColor, titleBgColor = '832567');
@@ -5159,34 +5193,85 @@ export class TabsComponent implements OnInit {
           slide.addImage(itShapeImgIcon[eleItc.sub_mod_id]); 
           slide.addText( eleItc.category, { shape:pptx.ShapeType.rect, x: 0.6, y:3.9, w:6, h:0.4, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, bold:true, autoFit:true, color:mainTxtClr });
           
-          var subDataCatPoints = [];
+          // var subDataCatPoints = [];
           if(!this.isEmpty(eleItc.insight_data)){
             var subCatOpt = {};
             if(resData.length == 1){
               subCatOpt = { shape:pptx.ShapeType.rect, x:0, y:4.3, w:13.1, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:20};
             }else{
-              subCatOpt = { shape:pptx.ShapeType.rect, x:0, y:4.3, w:6.6, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:20}
+              //subCatOpt = { shape:pptx.ShapeType.rect, x:0, y:4.3, w:6.6, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:20}
+              subCatOpt = { shape:pptx.ShapeType.rect, x:0, y:4.3, w:13.1, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:20}
             }
-            eleItc.insight_data.forEach((mainsubDataEle,k) => {
-              subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine:true}});
-            });
-            slide.addText(subDataCatPoints, subCatOpt);
+
+            var ovrflwInsightData = this.overFlowTextLogic(eleItc.insight_data, 130, 10);
+            console.log('IT ********************* > ', ovrflwInsightData);
+            if(ovrflwInsightData){
+              for (let indx = 0; indx < ovrflwInsightData.length; indx++) {
+                const elemP = ovrflwInsightData[indx];
+                if(indx == 0){
+                  slide.addText(elemP, subCatOpt);   
+                }else{
+                  slide = pptx.addSlide('IT_CHALLENGES_SLIDE');    
+                  this.headerSection(pptx, slide, setFontStyle, 'IT CHALLENGES', titleBackBgColor, titleBgColor = '832567');
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_arrow_bg_img.png'), x: 0.2, y:2.5, w:12.39, h:0.76 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_bgShape_img.png'), x: 2.7, y:1.9, w:1.66, h:1.87 }); 
+                  itShapeImgIcon[eleItc.sub_mod_id].x = 3.2;
+                  itShapeImgIcon[eleItc.sub_mod_id].y = 2.5;
+                  slide.addImage(itShapeImgIcon[eleItc.sub_mod_id]); 
+                  slide.addText( eleItc.category, { shape:pptx.ShapeType.rect, x: 0.6, y:3.9, w:6, h:0.4, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, bold:true, autoFit:true, color:mainTxtClr });
+                  slide.addText(elemP, subCatOpt); 
+                }
+              }
+            }
+            // eleItc.insight_data.forEach((mainsubDataEle,k) => {
+            //   subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine:true}});
+            // });
+            // slide.addText(subDataCatPoints, subCatOpt);
           }
-        } else { //odd
-          slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_bgShape_img.png'), x: 8.5, y:1.9, w:1.66, h:1.87 }); 
-          itShapeImgIcon[eleItc.sub_mod_id].x = 8.95;
-          itShapeImgIcon[eleItc.sub_mod_id].y = 2.5;
-          slide.addImage(itShapeImgIcon[eleItc.sub_mod_id]); 
-          slide.addText( eleItc.category, { shape:pptx.ShapeType.rect, x: 6.5, y:3.9, w:6, h:0.4, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, bold:true, autoFit:true, color:mainTxtClr });
-          var subDataCatPoints = [];
-          if(!this.isEmpty(eleItc.insight_data)){
-            eleItc.insight_data.forEach((mainsubDataEle,k) => {
-              subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine:true }});
-            });
-            slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:6.5, y:4.3, w:6.6, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'center',lineSpacing:20});
-          }
-        }
       });
+      // NEW LOGIC END
+      // OLD LOGIC
+      // resData.forEach((eleItc,i) => {
+      //   if(i%2 == 0){ // even
+      //     if(i != 0){
+      //       slide = pptx.addSlide('IT_CHALLENGES_SLIDE');    
+      //       this.headerSection(pptx, slide, setFontStyle, 'IT CHALLENGES', titleBackBgColor, titleBgColor = '832567');
+      //       slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_arrow_bg_img.png'), x: 0.2, y:2.5, w:12.39, h:0.76 }); 
+      //     }
+      //     slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_bgShape_img.png'), x: 2.7, y:1.9, w:1.66, h:1.87 }); 
+      //     itShapeImgIcon[eleItc.sub_mod_id].x = 3.2;
+      //     itShapeImgIcon[eleItc.sub_mod_id].y = 2.5;
+      //     slide.addImage(itShapeImgIcon[eleItc.sub_mod_id]); 
+      //     slide.addText( eleItc.category, { shape:pptx.ShapeType.rect, x: 0.6, y:3.9, w:6, h:0.4, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, bold:true, autoFit:true, color:mainTxtClr });
+          
+      //     var subDataCatPoints = [];
+      //     if(!this.isEmpty(eleItc.insight_data)){
+      //       var subCatOpt = {};
+      //       if(resData.length == 1){
+      //         subCatOpt = { shape:pptx.ShapeType.rect, x:0, y:4.3, w:13.1, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:20};
+      //       }else{
+      //         subCatOpt = { shape:pptx.ShapeType.rect, x:0, y:4.3, w:6.6, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:20}
+      //       }
+      //       eleItc.insight_data.forEach((mainsubDataEle,k) => {
+      //         subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine:true}});
+      //       });
+      //       slide.addText(subDataCatPoints, subCatOpt);
+      //     }
+      //   } else { //odd
+      //     slide.addImage({ path: require('../../../../assets/insight_ppt_img/it_bgShape_img.png'), x: 8.5, y:1.9, w:1.66, h:1.87 }); 
+      //     itShapeImgIcon[eleItc.sub_mod_id].x = 8.95;
+      //     itShapeImgIcon[eleItc.sub_mod_id].y = 2.5;
+      //     slide.addImage(itShapeImgIcon[eleItc.sub_mod_id]); 
+      //     slide.addText( eleItc.category, { shape:pptx.ShapeType.rect, x: 6.5, y:3.9, w:6, h:0.4, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, bold:true, autoFit:true, color:mainTxtClr });
+      //     var subDataCatPoints = [];
+      //     if(!this.isEmpty(eleItc.insight_data)){
+      //       eleItc.insight_data.forEach((mainsubDataEle,k) => {
+      //         subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine:true }});
+      //       });
+      //       slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:6.5, y:4.3, w:6.6, h:3.2, fontFace: setFontStyle, color: '595959', valign:'top', align:'center',lineSpacing:20});
+      //     }
+      //   }
+      // });
     }
   }
 

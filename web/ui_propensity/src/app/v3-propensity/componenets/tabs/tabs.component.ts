@@ -2569,6 +2569,58 @@ export class TabsComponent implements OnInit {
         { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img_blue.png') , x:'92%', y:'0%' } }]    
     });
     this.ppt_header_slide(pptx,'GLOBAL PRESENCE',setFontStyle);  
+    if(resData.hasOwnProperty('insights') && !this.common.isEmpty(resData.insights)){
+      var slide = pptx.addSlide('GLOBAL_PRESENSE_SLIDE');    
+      this.headerSection(pptx, slide, setFontStyle, 'GLOBAL PRESENCE', titleBackBgColor, titleBgColor);
+      slide.addText('GLOBAL PRESENCE INSIGHTS', { x:0.17, y:1.55, w:12.53, h:0.57, valign:'middle', align:'left', fontSize:20, fontFace: setFontStyle, color: '1a73e8', bold:true, autoFit:true });
+      slide.addText( '', { shape:pptx.ShapeType.rect, x:0.17, y:2.01, w:13.03, h:5.33, fill: 'ffffff', shadow: { type: "outer", color: "696969",size:2, blur: 4, offset: 3, angle: 90 }});
+      var subDataCatPoints = []; var subDataCatPointsMain = [];
+      var charLendPerSlide = 150; var LinesPerSlide = 24;
+      resData.insights.forEach((mainsubDataEle,k) => {
+        var resArr = this.splitIntoLines(mainsubDataEle, charLendPerSlide);
+        if(resArr){
+          for (let index = 0; index < resArr.length; index++) {
+            const newLTxt = resArr[index];
+            if(index == 0 && (resArr.length == 1)){
+              subDataCatPoints.push({text: newLTxt, options: { fontSize:12, bullet:true, breakLine: true}});  
+            }else if(index == 0){
+              subDataCatPoints.push({text: newLTxt, options: { fontSize:12, bullet:true }});  
+            }else{
+              subDataCatPoints.push({text: newLTxt, options: { fontSize:12, bullet:false, breakLine: true }});  
+            }
+          }
+          if(k == (resData.insights.length - 1)){
+            console.log('GP ===========================>'+LinesPerSlide, subDataCatPoints);
+            if(subDataCatPoints){
+              subDataCatPointsMain = this.chunkArr(subDataCatPoints,LinesPerSlide);
+              subDataCatPoints = [];
+            }
+          }
+        }
+      });
+      console.log('GP ===========================>', subDataCatPointsMain);
+      if(subDataCatPointsMain){
+        for (let indx = 0; indx < subDataCatPointsMain.length; indx++) {
+          const elemP = subDataCatPointsMain[indx];
+          if(indx == 0){
+            slide.addText(elemP, { shape:pptx.ShapeType.rect, x:0.4, y:2.2, w:12.6, h:5, fontFace: setFontStyle, color: '595959', valign:'top', align:'left'});      
+          }else{
+            var slide = pptx.addSlide('GLOBAL_PRESENSE_SLIDE');    
+            this.headerSection(pptx, slide, setFontStyle, 'GLOBAL PRESENCE', titleBackBgColor, titleBgColor);
+            slide.addText('GLOBAL PRESENCE INSIGHTS', { x:0.17, y:1.55, w:12.53, h:0.57, valign:'middle', align:'left', fontSize:20, fontFace: setFontStyle, color: '1a73e8', bold:true, autoFit:true });
+            slide.addText( '', { shape:pptx.ShapeType.rect, x:0.17, y:2.01, w:13.03, h:5.33, fill: 'ffffff', shadow: { type: "outer", color: "696969",size:2, blur: 4, offset: 3, angle: 90 }});
+            slide.addText(elemP, { shape:pptx.ShapeType.rect, x:0.4, y:2.2, w:12.6, h:5, fontFace: setFontStyle, color: '595959', valign:'top', align:'left'});      
+          }
+        }
+      }
+      // var gpsubDataCatPoints = [];
+      // if(!this.isEmpty(resData.insights)){
+      //   resData.insights.forEach((gpVal,k) => {
+      //     gpsubDataCatPoints.push({text: gpVal, options: { fontSize:12, bullet:true, breakLine:true }});
+      //   });
+      //   slide.addText(gpsubDataCatPoints, { shape:pptx.ShapeType.rect, x:0.4, y:2.2, w:12.6, h:5, fontFace: setFontStyle, color: '595959', valign:'top', align:'left'});
+      // }
+    }
     var slide = pptx.addSlide('GLOBAL_PRESENSE_SLIDE');    
     this.headerSection(pptx, slide, setFontStyle, 'GLOBAL PRESENCE', titleBackBgColor, titleBgColor);
     slide.addText( '', { shape:pptx.ShapeType.rect, x:0.17, y:2.01, w:13.03, h:5.33, fill: 'ffffff', shadow: { type: "outer", color: "696969",size:2, blur: 4, offset: 3, angle: 90 }});

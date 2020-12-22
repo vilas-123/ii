@@ -2224,6 +2224,36 @@ export class TabsComponent implements OnInit {
                 this.insightReportAccountName = pptData['account_name'];
                 this.insightsReportName = pptData['account_name'];
                 this.ppt_welcome_header_slide(pptx,setFontStyle);
+                var tblCTmp = Object.keys(pptData).filter(obj=>{
+                  return obj !== 'account_name';
+                });
+                var newTbl=[];
+                var tblContent = tblCTmp.map((ele)=>{
+                  if (ele == 'overview'){
+                    newTbl.push('Company Overview');
+                  } else if(ele == 'global_presence'){
+                    newTbl.push('Global Presence');
+                  } else if(ele == 'decision_makers'){
+                    newTbl.push('IT and Business Decision Makers');
+                  } else if(ele == 'business_strategy'){
+                    newTbl.push('Business Strategy');
+                  } else if(ele == 'business_impacts'){
+                    newTbl.push('Business Impacts');
+                  } else if(ele == 'opportunity_areas'){
+                    newTbl.push('Opportunity Areas');
+                  } else if(ele == 'digital_strategy'){
+                    newTbl.push('Digital Strategy');
+                  } else if(ele == 'vendor_landscape'){
+                    newTbl.push('ICT and Vendor Landscape');
+                  } else if(ele == 'industry_trends'){
+                    newTbl.push('Industry Trends');
+                  } else if(ele == 'relationship_data'){
+                    newTbl.push('Relationship With Tata Comm');
+                  } else if(ele == 'it_challenges'){
+                    newTbl.push('IT Challenges');
+                  }
+                })
+                this.ppt_table_of_content_slide(pptx,setFontStyle, newTbl);
               }
               for (const key in pptData) {
                 if (pptData.hasOwnProperty(key)) {
@@ -2318,6 +2348,24 @@ export class TabsComponent implements OnInit {
     slide.addText(welcomeSliderName, { x:0.69, y:2.83, w:10.22, h:0.84, fontSize:54.7 , color:'ffffff', fontFace: setFontStyle});
     // slide.addText("PRESENTATION VIEW", { x:0.7, y:3.81, w:9.55, h:0.55, fontSize:28, color: 'ffffff', breakLine:true,fontFace: setFontStyle });
     slide.addText(monthNameYrTxt, { x:0.66, y:6.2, w:8.12, h:0.31, fontSize:18.7, color: 'ffffff',fontFace: setFontStyle } );
+  }
+
+  ppt_table_of_content_slide(pptx,setFontStyle, tbl_of_contentData){
+    console.log(tbl_of_contentData);
+    pptx.defineSlideMaster({
+      title: 'TABLE_OF_CONTENT_SLIDE',
+      bkgd:  { path: require('../../../../assets/insight_ppt_img/insight_bg_img.jpg') }  ,
+      objects: [
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_text_logo_black.png'), x:0.7, y:0.1, w: 9, h:1.3, sizing: { type:'contain', w:3, h:1.3 } } },
+        { 'image': { path: require('../../../../assets/insight_ppt_img/tata_logo_img.png') , x:'90%', y:'0%' } }
+      ]    
+    });
+    if(tbl_of_contentData){
+      var slide = pptx.addSlide('TABLE_OF_CONTENT_SLIDE');
+      slide.addText('TABLE OF CONTENTS', { x:0.45, y:1.5, w:12.36, h:1, fontSize:54 , color:'ffffff', bold:true, fontFace: setFontStyle});
+      var tblCtxt = tbl_of_contentData.join('\n');
+      slide.addText(tblCtxt, { x:1.04, y:2.8, w:6, h:4.2, valign: 'top', fontSize:18 , color:'ffffff', bold:true, fontFace: setFontStyle,bullet: { type:'number' }});
+    }
   }
 
   ppt_header_slide(pptx,slideHeaderTitleName,setFontStyle){
@@ -2486,7 +2534,7 @@ export class TabsComponent implements OnInit {
             { text: "Core Competencies", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorderLast } },
             { text: customer_segments.core_competencies, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
           ] 
-        ], { x:0.67, y:2.10, w:12, h:4.9, color: "717171", margin:5, colW:[3,9], valign:'middle', align:'left',border:{ pt:1, type:'dash', color:'FFFFFF' } });
+        ], { x:0.67, y:2.10, w:12, h:4.9, color: "717171", margin:5, colW:[3,9], valign:'middle', align:'left', autoPage:true, newSlideStartY:1.0, border:{ pt:1, type:'dash', color:'FFFFFF' },  });
       }
       
       if(employee_insights != '' || !this.isEmpty(resData.competitors)){
@@ -3765,10 +3813,10 @@ export class TabsComponent implements OnInit {
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, border:{ pt:2, color:oppClr}, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
-              // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[3.8,2.2,2.2,4.2], margin:5, fontSize:10, border:{ pt:2, color:oppClr}, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.12, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.35, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.55, y:3, w:0.36, h:0.35 }); 
             }
           }
 
@@ -3896,10 +3944,10 @@ export class TabsComponent implements OnInit {
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
-              //slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[3.8,2.2,2.2,4.2], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.12, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.35, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.55, y:3, w:0.36, h:0.35 });
             }
           }
           
@@ -4027,10 +4075,10 @@ export class TabsComponent implements OnInit {
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
-              // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[3.8,2.2,2.2,4.2], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.12, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.35, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.55, y:3, w:0.36, h:0.35 });
             }
           }
           
@@ -4158,10 +4206,10 @@ export class TabsComponent implements OnInit {
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
-              // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[3.8,2.2,2.2,4.2], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.12, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.35, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.55, y:3, w:0.36, h:0.35 });
             }
           }
           
@@ -4289,10 +4337,10 @@ export class TabsComponent implements OnInit {
                 }
               }
             } else if (!this.isEmpty(tableArr)){
-              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
-              // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+              slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[3.8,2.2,2.2,4.2], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.12, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.35, y:3, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.55, y:3, w:0.36, h:0.35 }); 
             }
           }
           
@@ -4523,7 +4571,7 @@ export class TabsComponent implements OnInit {
     var lobColor = '585E12'; var lobborderClr = 'B0BC25';
     var dmiFlag = false;
     if(!this.isEmpty(resData)){
-      this.ppt_header_slide(pptx,'ICT VENDOR LANDSCAPE',setFontStyle);  
+      this.ppt_header_slide(pptx,'ICT AND VENDOR LANDSCAPE',setFontStyle);  
       if(!this.isEmpty(resData.ict_data_bar_graph) || !this.isEmpty(resData.ict_data) || !this.isEmpty(resData.decision_making_insights)){
         var slide = pptx.addSlide('ICT_VENDOR_SLIDE');    
         this.headerSection(pptx, slide, setFontStyle, 'ICT VENDOR/ PARTNER LANDSCAPE', titleBackBgColor, titleBgColor = lobColor);

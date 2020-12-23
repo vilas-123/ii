@@ -2394,7 +2394,7 @@ export class TabsComponent implements OnInit {
       var descriptionTxt = '';
       var firmographicsTxt = { headquarter: "-",industry: "-",sub_industry: "-",num_employees: "-",turnover: "-",domain: "-" };
       var customer_segments = { business_segment: "-", regional_performance: "-", customer_segment: "-", core_competencies: "-" };
-      var financial_info_segments = { operating_margin : " ", gross_margin: " ", net_profit_margin: " ", ebitda: " "};
+      var financial_info_segments = { operating_margin : " ", gross_margin: " ", net_profit_margin: " ", ebitda: " ", net_income: " "};
       var employee_insights = '';
       if(resData.hasOwnProperty('description')){
         descriptionTxt = resData.description; 
@@ -2404,6 +2404,7 @@ export class TabsComponent implements OnInit {
         financial_info_segments.gross_margin = (resData.finance.gross_margin) ? resData.finance.gross_margin + "%" : '';
         financial_info_segments.net_profit_margin = (resData.finance.net_profit_margin) ? resData.finance.net_profit_margin + "%" : ' ';
         financial_info_segments.ebitda = (resData.finance.ebitda) ? resData.finance.ebitda + "%" : ' ';
+        financial_info_segments.net_income = (resData.finance.net_income) ? resData.finance.net_income : ' ';
       }
       if(resData.hasOwnProperty('firmographics')){
         firmographicsTxt.headquarter = resData.firmographics.headquarter; 
@@ -2471,14 +2472,14 @@ export class TabsComponent implements OnInit {
           { text: "Gross Margin %", options: { fontSize: 12, bold:true, border:arrBorder } },
           { text: financial_info_segments.gross_margin, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
         ],[
-          { text: "EBITDA Growth %", options: { fontSize: 12, bold:true, border:arrBorder } },
-          { text: financial_info_segments.ebitda, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
-        ],[
           { text: "Growth In Business Over Last FY (in %)", options: { fontSize: 12, bold:true, border:arrBorder } },
           { text: financial_info_segments.net_profit_margin, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
         ],[
-          { text: "Financial Priority For Customer (Growth, Profitability, ROI, Cashflow)", options: { fontSize: 12, bold:true, border:arrBorderLast } },
-          { text: " ", options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
+          { text: "EBITDA Growth %", options: { fontSize: 12, bold:true, border:arrBorder } },
+          { text: financial_info_segments.ebitda, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+        ],[
+          { text: "Net Income", options: { fontSize: 12, bold:true, border:arrBorderLast } },
+          { text: financial_info_segments.net_income, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
         ] 
       ], { x:0.60, y:4.5, w:7.8, h:2.5, color: "717171", valign:'middle', align:'left',border:{ pt:1, type:'dash', color:'FFFFFF' } });
   

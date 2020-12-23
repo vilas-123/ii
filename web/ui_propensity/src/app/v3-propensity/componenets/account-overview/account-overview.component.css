@@ -153,8 +153,10 @@
 .acComapnyNewsWrapper .recNewkeySection .recNewsKeyBtn:hover,
 .acComapnyNewsWrapper .recNewkeySection .recNewsKeyBtn.active{
     color: #FFFFFF !important;
-    border: 1px solid #b8aee3 !important;
-    background-color: #7764ca !important;
+    border: 1px solid #3e3184 !important;
+    background-color: #3e3184 !important;
+    /* border: 1px solid #b8aee3 !important;
+    background-color: #7764ca !important; */
     transition: background-color 0.5s ease-out;
     cursor: pointer;
 }

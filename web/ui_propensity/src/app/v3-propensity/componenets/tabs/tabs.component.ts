@@ -2364,7 +2364,7 @@ export class TabsComponent implements OnInit {
       var slide = pptx.addSlide('TABLE_OF_CONTENT_SLIDE');
       slide.addText('TABLE OF CONTENTS', { x:0.45, y:1.5, w:12.36, h:1, fontSize:54 , color:'ffffff', bold:true, fontFace: setFontStyle});
       var tblCtxt = tbl_of_contentData.join('\n');
-      slide.addText(tblCtxt, { x:1.04, y:2.8, w:6, h:4.2, valign: 'top', fontSize:18 , color:'ffffff', bold:true, fontFace: setFontStyle,bullet: { type:'number' }});
+      slide.addText(tblCtxt, { x:1.04, y:2.8, w:6, h:4.2, valign: 'top', fontSize:20 , color:'ffffff', bold:true, fontFace: setFontStyle,bullet: { type:'number' }});
     }
   }
 

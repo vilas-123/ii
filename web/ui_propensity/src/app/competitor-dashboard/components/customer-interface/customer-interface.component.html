@@ -184,17 +184,17 @@
                           <span *ngIf="item1[heading][1].length > 0" >
                             <div *ngIf="item1[heading][0] == 'link'"> 
                               <p *ngFor="let lnks of item1[heading][1]; let linkindex = index;" >
-                                <a href="{{ lnks }}" target="_blank" *ngIf="item1[heading][1].length == 1" >Link</a>
-                                <a href="{{ lnks }}" target="_blank" *ngIf="item1[heading][1].length != 1" >Link : {{ linkindex+1 }}</a>
+                                <a href="{{ lnks }}" target="_blank" *ngIf="item1[heading][1].length == 1" (click)="uiTrackingLink('link',heading,lnks, item1)" >Link</a>
+                                <a href="{{ lnks }}" target="_blank" *ngIf="item1[heading][1].length != 1" (click)="uiTrackingLink('link',heading,lnks, item1)" >Link : {{ linkindex+1 }}</a>
                               </p>
                             </div>
                             <div *ngIf="item1[heading][0] == 'contact'">
-                              <div suiPopup #popup="suiPopup" [popupTemplate]="showContactInfoPopup" popupTrigger="outsideClick" popupPlacement="top" class="pointer" style="color: #1e70bf;">
+                              <div suiPopup #popup="suiPopup" [popupTemplate]="showContactInfoPopup" popupTrigger="outsideClick" popupPlacement="top" class="pointer" style="color: #1e70bf;" (click)="uiTrackingLink('contact',heading,item1[heading][1], item1)">
                                 Contact
                               </div>
                               <ng-template let-popup #showContactInfoPopup>
                                 <ul *ngIf="item1[heading][1].length > 1" style="padding-left: 1rem;">
-                                  <li *ngFor="let contactLink of item1[heading][1]" >{{contactLink}}</li>
+                                  <li *ngFor="let contactLink of item1[heading][1]">{{contactLink}}</li>
                                 </ul>
                                 <p *ngIf="item1[heading][1].length == 1 " style="margin: 0;">{{item1[heading][1][0]}}</p>
                               </ng-template>

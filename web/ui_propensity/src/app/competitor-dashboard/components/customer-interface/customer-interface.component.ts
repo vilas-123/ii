@@ -69,8 +69,8 @@ export class CustomerInterfaceComponent implements OnInit {
   showExpand = false; //show expand icon for table
   starpath: any;
   insights = [];
-
-
+  uiTrackingClickLinkAndContact:boolean =  false;
+  uiTrackingInfo:any = {}
 
   constructor(private customerInterfaceService: CustomerInterfaceService,public common : CommonServiceService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
 
@@ -84,7 +84,7 @@ export class CustomerInterfaceComponent implements OnInit {
   getCustomerRefsData(filters= <any>{}, clearFlag = false, paginationCall= false){
     let sendData = {};    
     sendData['filters'] = this.selectedFilters;
-    sendData['offset'] = this.recordOffset; 
+    sendData['offset'] = this.recordOffset;
     this.customerInterfaceService.sendCustomerReferenceRequest(sendData);
     this.emptyData();
 
@@ -563,5 +563,24 @@ export class CustomerInterfaceComponent implements OnInit {
   closeModal(){
     this.modalService.close('custom-modal-1');
   }
-
+  uiTrackingLink(type, columnName, columnVal, trackingInfo){
+    //console.log(type,trackingInfo);
+    this.uiTrackingClickLinkAndContact = true;
+    this.uiTrackingInfo = trackingInfo;
+    let sendData = {};    
+    sendData['filters'] = this.selectedFilters;
+    sendData['offset'] = this.recordOffset;
+    sendData['ui_tracking'] = this.uiTrackingClickLinkAndContact; 
+    sendData['tracking_data'] = this.uiTrackingInfo;
+    if(type == 'link'){
+      sendData['link'] = columnVal;
+    }else if(type == 'contact'){
+      sendData['contact'] = columnVal;
+    }
+    sendData['column_name'] = columnName;
+    this.customerInterfaceService.sendCustomerReferenceRequest(sendData);
+    this.uiTrackingClickLinkAndContact = false;
+    this.uiTrackingInfo = {};
+    //this.emptyData();
+  }
 }

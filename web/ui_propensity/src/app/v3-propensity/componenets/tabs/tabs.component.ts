@@ -228,7 +228,7 @@ export class TabsComponent implements OnInit {
   }
   // PPT Report Code STRAT
   commonLoader = true;
-  adpReportName = "ADP REPORT";
+  adpReportName = "Account Planning Insights";
   adpAccountName = '';
   showGenerateAdpReport:boolean = true;
   insightReportAccountName = '';
@@ -242,12 +242,12 @@ export class TabsComponent implements OnInit {
   pptGeneration(event){
     
     let localData = this.common.getLocalData(0);
-    this.v3PropensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", "ADP Report");
+    this.v3PropensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", "Account Planning Insights");
 
     var __this = this;
     __this.commonLoader = true;
     var orignalMsg = this.common.propGridMsg;
-    this.common.propGridMsg = "Generating ADP Report...This may take a minute...!";
+    this.common.propGridMsg = "Generating Account Planning Insights...This may take a minute...!";
     var accountId = this.accountId;
     console.log('accountId', accountId);
     this.http.get<any>(environment.api_url+ '/api/get_adp_report_data?account_id='+accountId).subscribe(
@@ -303,7 +303,7 @@ export class TabsComponent implements OnInit {
               console.log('Saved! File Name: '+fileName);
               __this.commonLoader = false;
               __this.common.propGridMsg = orignalMsg;
-              __this.toastr.success('', 'ADP report generated successfully!');
+              __this.toastr.success('', 'Account Planning Insights generated successfully!');
             })
             .catch((err:any) =>  {
               console.log("ERROR : ",err);
@@ -330,7 +330,7 @@ export class TabsComponent implements OnInit {
   }
 
   ppt_1_slide(pptx,slideHeaderTitleClr,setFontStyle, resData){
-    this.adpReportName = resData.data.account_name + ' ADP REPORT'; 
+    this.adpReportName = resData.data.account_name + ' Account Planning Insights'; 
     this.adpAccountName = resData.data.account_name; 
     pptx.defineSlideMaster({
       title: 'MASTER_SLIDE',

@@ -7,6 +7,7 @@ import { ActivatedRoute, Params } from '@angular/router';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 import { MarketingService } from '../../../marketing-view/services/marketingService/marketing.service';
 import { Subscription } from 'rxjs';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-propensity-chart',
@@ -54,20 +55,26 @@ export class PropensityChartComponent implements OnInit {
   productData = {};
   filterSub: Subscription;
 
+  sectionName: any; //Prerana 30-10-2020
+  subSectionName: any; //Prerana 30-10-2020
+  widgetName: any; //Prerana 30-10-2020
+  localData: any; //Prerana 30-10-2020
+
   constructor( private elementRef: ElementRef,
                private common: CommonServiceService,
                private propensityService:ProductPropensityGridService,
                private route: ActivatedRoute,
                private opService: OpportunitiesService,
-               private marketingService: MarketingService, private propservice: ProductPropensityGridService) { }
+               private marketingService: MarketingService, private propservice: ProductPropensityGridService, private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
   }
 
   onClickTd(product){
     this.productData = {};
     let accountData = this.propservice.getAccountData();
-    let sendfilterData = { accountId: accountData.account_id, product_name: product, type: 'product content grid' };
+    let sendfilterData = { accountId: this.accId, product_name: product, type: 'product content grid' };
     this.propservice.productContentFilterData(sendfilterData);
 
     if (this.filterSub) {
@@ -84,7 +91,7 @@ export class PropensityChartComponent implements OnInit {
 
   }
 
-  sendTrackStatus(e,tag){
+  sendTrackStatus(e,tag, word){
     e.stopPropagation();
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
@@ -98,6 +105,15 @@ export class PropensityChartComponent implements OnInit {
           this.opService.saveTrcking(data)
         }
     })
+
+    //Prerana 30-10-2020
+    this.sendTrackData(word);
+  }
+
+  //Prerana 30-10-2020
+  sendTrackData(word=""){
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, [], "", word);
   }
 
   productAction(name,comment,Level,type,popup:IPopup){
@@ -139,6 +155,9 @@ export class PropensityChartComponent implements OnInit {
     }
 
      this.propensityService.sentProductFeedBack({'account_id' : this.accId,"product_feedback":data})
+    
+    //Prerana 30-10-2020
+     this.sendTrackData();
   }
 
   AddNewProduct(){
@@ -210,11 +229,11 @@ export class PropensityChartComponent implements OnInit {
     let matData = {};
     matData = this.createMatrix(matData);
     if (this.v3Loading){
-      this.colorObj['0'] = "#dcde1e";
+      this.colorObj['0'] = "#a8a7aa";
     }
     
     for (const key in setChartData) {
-      if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag' && key != 'checkRatingArr') {
+      if (setChartData.hasOwnProperty(key) && key != 'data_requests' && key != 'flag' && key != 'checkRatingArr' && key != 'subsection' && key != 'section' && key != 'widget') {
 
         let tooltipData = (!this.common.isEmpty(setChartData[key].tooltip_data)) ? setChartData[key].tooltip_data : [];
         let productName = (setChartData[key].hasOwnProperty('count')) ? setChartData[key]['count'].toString() : key;
@@ -222,7 +241,7 @@ export class PropensityChartComponent implements OnInit {
         let color = setChartData[key].color;
         if (this.v3Loading){
           if (color == 'red')
-            color = '#dcde1e';
+            color = '#a8a7aa';
         }
         let v3Flag = setChartData[key].v3Flag ? setChartData[key].v3Flag : false;
         
@@ -243,6 +262,21 @@ export class PropensityChartComponent implements OnInit {
 
       if(setChartData.hasOwnProperty(key) && key == 'flag'){
         this.chartFlag = setChartData[key];
+      }
+
+      //Prerana 30-10-2020
+      if(setChartData.hasOwnProperty(key) && key == 'section'){
+        this.sectionName = setChartData[key];
+      }
+
+      //Prerana 30-10-2020
+      if(setChartData.hasOwnProperty(key) && key == 'subsection'){
+        this.subSectionName = setChartData[key];
+      }
+
+      //Prerana 30-10-2020
+      if(setChartData.hasOwnProperty(key) && key == 'widget'){
+        this.widgetName = setChartData[key];
       }
 
     }

@@ -1,9 +1,10 @@
 .swot_container{
 	width: 100%;
 	background-color: #fff;
-	padding: 30px!important;
+	/* padding: 30px!important; */
     box-sizing: border-box;
-    margin: 0 auto!important;
+	margin: 0 auto!important;
+	font-family: regular-font !important;
 }
 .cust-border{
 	/* border: 1px solid #989898; */
@@ -20,9 +21,9 @@
 }
 .swot_heading{
 	color: #156FB5;
-	font-size: 16px;
-	font-weight: 500;
-	line-height: 19px;
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 20px;
 }
 .swot_desc{
 	height: 330px;
@@ -31,12 +32,14 @@
 .swot_desc ul{
 	color: #000000;
 	font-weight: 300;
-	font-size: 14px;
+	font-size: 0.8999rem;
+	margin: 0;
+	padding-left: 15px;
 	
 }
 .swot_desc ul li{
-	margin-bottom: 20px;
-	line-height: 19px;
+	margin-bottom: 15px !important;
+	padding-left: 5px;
 }
 
 .swot_desc::-webkit-scrollbar {

@@ -1,6 +1,7 @@
 import { Component, OnInit, Input,SimpleChanges } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
+import { V3PropensityService } from '../../services/v3-propensity.service';
 
 @Component({
   selector: 'app-industry-trends',
@@ -19,21 +20,36 @@ export class IndustryTrendsComponent implements OnInit {
     "competitionstrategy" : "assets/images/v3/industrytrends-strategy.svg",
     "initiatives" : "assets/images/v3/industrytrend-initiatives.svg"
   };
-  constructor(private common: CommonServiceService ) {}
+  constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
 
-  TrendsSelected(widgetdata) {
+  sendTrackData(word){
+    let localData = this.common.getLocalData(0);
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Business Perspective", "Industry Trends", "Industry Trends", [], "", word);
+  }
+
+  TrendsSelected(widgetdata, i) {
+    let filters = [];
+    filters.push(widgetdata.industry_trend[0].name);
+    this.sendTrackData(filters)
     //For All industry trend data will not appear.
     // for (let indcount = 0; indcount < widgetdata.industry_trend.length;indcount++){
     //   widgetdata.industry_trend[indcount].togglestatus = false;
     // }
 
-    console.log("SELECTED WIDGET:",widgetdata);
+    console.log("SELECTED WIDGET: ", widgetdata);
     if (!this.common.isEmpty(widgetdata.industry_trend)) {      
       for(let trendcounter=0; trendcounter < widgetdata.industry_trend.length; trendcounter++) {
         //if(!this.currentPopUpOpenFlag){
           widgetdata.industry_trend[trendcounter].togglestatus = !widgetdata.industry_trend[trendcounter].togglestatus;
         //}
-      } 
+      }
+    }
+    if (!this.common.isEmpty(this.subSectionWidgetData)) {      
+      for(let wdgcounter=0; wdgcounter < this.subSectionWidgetData.length; wdgcounter++) {
+        if(wdgcounter != i){
+          this.subSectionWidgetData[wdgcounter].industry_trend[0].togglestatus = false;
+        }
+      }
     }
   }
   ngOnInit() { }
@@ -52,7 +68,7 @@ export class IndustryTrendsComponent implements OnInit {
             let tempcatArray=[]; 
             tempcatArray.push({
               name:this.intialsubSectionWidgetData[trendcounter]["industry_trend"],
-              togglestatus:true
+              togglestatus: false
             });
             this.intialsubSectionWidgetData[trendcounter]["industry_trend"] = tempcatArray;
           }
@@ -76,7 +92,7 @@ export class IndustryTrendsComponent implements OnInit {
   accItPopUpClose(popup:IPopup, widgets){
     popup.close();
     this.currentPopUpOpenFlag = false;
-    this.TrendsSelected(widgets);
+    // this.TrendsSelected(widgets);
   }
 
 }

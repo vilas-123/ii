@@ -9,7 +9,7 @@
 <div *ngIf = "!dataNotFound; else noDataFound">
   <mat-tab-group [@.disabled]="true" [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
     <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
-      <div *ngIf="subsection == 'Marketing Campaign'">
+      <div *ngIf="subsection == 'Marketing Engagement'">
         <div class="ui segment">
           <div class="ui segment loading" *ngIf="tabLoader">
             <div class="ui active">
@@ -29,9 +29,19 @@
           <app-funnel-analysis *ngIf="!common.isEmpty(funnelAnalysisData)" [funnelAnalysisData]="funnelAnalysisData"></app-funnel-analysis>
         </div>
       </div>    
+      <div *ngIf="subsection == 'Contacts'">
+        <div class="ui segment">
+          <div class="ui segment loading" *ngIf="tabLoader">
+            <div class="ui active">
+              <div class="ui medium text loader">Loading</div>
+            </div>
+          </div>
+          <app-contacts *ngIf="!common.isEmpty(contactsData)" [contactsData]="contactsData"  [sectionName]="sectionName" [parentSubSectionName]="subSectionName"></app-contacts>
+        </div>
+      </div>    
     </mat-tab> 
   </mat-tab-group>
 </div>
 <ng-template #noDataFound>
-  <p style="text-align: center; margin-top: 10%; font-weight: 600;">Data not found</p>
+  <app-v3-no-data-found-msg class="w-100 h-100" *ngIf="noDataFound" [smallNoDataFoundFlag]="false"></app-v3-no-data-found-msg>
 </ng-template>

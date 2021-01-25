@@ -7,9 +7,11 @@
     margin-bottom: 20px;
     /* padding: 20px; */
     box-shadow: none!important;
+    font-family: regular-font !important;
 }
 .mat-expansion-panel-header{
     padding: 20px;
+    font-family: regular-font !important;
 }
 .strategy-img{
     flex: 0 0 8.6%;
@@ -21,9 +23,9 @@
     align-self: center;
     text-transform: uppercase;
     color: #117ec5;
-    font-size: 14px;
+    font-size: 1.1rem;
     font-weight: 600;
-
+    font-family: regular-font !important;
 }
 .strategy-toggle{
     flex: 0 0 2%;
@@ -41,6 +43,7 @@
 }
 .statergy_desc{
     padding-left: 8.6%;
+    font-family: regular-font !important;
 }
 .strategy_tabs{
     padding: 30px 10px 30px 0px;
@@ -51,7 +54,7 @@
     border-radius: 31px;
     border: 0.5px solid #23ecec;
     color: #707070;
-    font-size: 14px;
+    font-size: 1rem;
     line-height: 16px;
     background-color: #8becdd1c;
     cursor: pointer;
@@ -63,7 +66,10 @@
 }
 .statergy_desc-list{
     color: #272727;
-    font-size: 16px;
+    font-size: 0.8999rem;
+}
+.statergy_desc-list ul {
+    padding-left: 15px;
 }
 .statergy_desc-list li{
     margin-bottom: 20px!important;

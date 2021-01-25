@@ -23,6 +23,8 @@ import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt
 import { environment } from 'src/environments/environment';
 import pptxgen from "pptxgenjs";
 import htmlToImage from 'html-to-image';
+import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-product-propensity-grid',
@@ -244,7 +246,8 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     private router: Router,
     private http: HttpClient,
     private toastr: ToastrService,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    private v3propensityService : V3PropensityService
   ) {}
 
   ngOnInit() {
@@ -1867,13 +1870,13 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  adpReportName = "ADP REPORT";
+  adpReportName = "Account Planning Insights";
   adpAccountName = '';
   pptGeneration(event){ 
     var __this = this;
     __this.commonLoader = true;
     var orignalMsg = this.common.propGridMsg;
-    this.common.propGridMsg = "Generating ADP Report...This may take a minute...!";
+    this.common.propGridMsg = "Generating Account Planning Insights...This may take a minute...!";
     var accountId = this.accId;
     console.log('accountId', accountId);
     this.http.get<any>(environment.api_url+ '/api/get_adp_report_data?account_id='+accountId).subscribe(
@@ -1929,7 +1932,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
               console.log('Saved! File Name: '+fileName);
               __this.commonLoader = false;
               __this.common.propGridMsg = orignalMsg;
-              __this.toastr.success('', 'ADP report generated successfully!');
+              __this.toastr.success('', 'Account Planning Insights generated successfully!');
             })
             .catch((err:any) =>  {
               console.log("ERROR : ",err);
@@ -1956,7 +1959,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   }
 
   ppt_1_slide(pptx,slideHeaderTitleClr,setFontStyle, resData){
-    this.adpReportName = resData.data.account_name + ' ADP REPORT'; 
+    this.adpReportName = resData.data.account_name + ' Account Planning Insights'; 
     this.adpAccountName = resData.data.account_name; 
     pptx.defineSlideMaster({
       title: 'MASTER_SLIDE',
@@ -6194,5 +6197,31 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     slide.addShape( pptx.ShapeType.line, { x:2.9, y:1.75, w:7.61, h:0, lineSize:2, line: titleBackBgColor,lineHead:'oval', lineTail:'oval' });
     slide.addShape( pptx.ShapeType.roundRect, { x:3.68, y:1.65, w:5.97, h:0.19, fill: titleBackBgColor, rectRadius:10 });
     slide.addText(headingName, { shape:pptx.ShapeType.roundRect, x:3.79, y:1.55, w:5.75, h:0.40, valign:'middle', align:'center', fontSize:14, fill: titleBgColor, color:'ffffff', fontFace: setFontStyle, bold:true, rectRadius:10, lineSize:4, line:'ffffff' });    
+  }
+  newRequestForm($event){
+
+    let localData = this.common.getLocalData(0);
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", "New Request", [], "", "", "", "v2");
+
+
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '50%',
+      disableClose: true,
+      data: {
+        accountId: this.accId,
+        accountName: this.account_name,
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "New Request",
+        zone: "v2"
+      }
+    });
   }
 }

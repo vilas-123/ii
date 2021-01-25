@@ -3,6 +3,7 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { LocalStorageService } from '../../services/local-storage.service';
 
 @Component({
   selector: 'app-itperspective',
@@ -28,94 +29,58 @@ export class ITPerspectiveComponent implements OnInit {
   tabLoader: boolean = false;
   callType = "section_fresh_job";
   dataNotfound: boolean = false;
-
+  widgetName: any; //prerana 2-11-2020
+  currentUrlStr:string = '';
+  accountId:string;
   //subSectionList:any = ['ICT Vendor Landscape','IT Initiatives','IT challenges'];
   constructor( private common: CommonServiceService,     
     private v3propensityService : V3PropensityService,
     private route: ActivatedRoute,
-    private router: Router ) { }
+    private router: Router, private localStorageService:LocalStorageService ) { }
 
     selectedSubTab(subtab){
       this.subSectionName = subtab.tab.textLabel;
       this.callType = "sub_section_fresh_job";
     }
+    //prerana 30-10-2020
+   sendTrackData(){
 
-  onAnimationDone(){
+    let localData = this.common.getLocalData(0);
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], this.sectionName, this.subSectionName, this.widgetName);
+  }
+  
+  onAnimationDone(){ 
     if(this.subSectionName){
+      this.widgetName = "";
       switch(this.subSectionName){
         case 'ICT Vendor Landscape':
           if (this.common.isEmpty(this.ictVendorData)){
             this.tabLoader = true;
-            this.getItPespectiveData(msg=>{
-              this.tabLoader = false;
-              this.ictVendorData = msg;
-            })
+            this.getItPespectiveData();
           }
-          break;
+          this.sendTrackData();
+        break;
         case 'IT Initiatives':
           if (this.common.isEmpty(this.itPerspectiveITInitiativesData)){
             this.tabLoader = true;
-            this.getItPespectiveData(msg=>{
-              this.tabLoader = false;
-              this.itPerspectiveITInitiativesData = msg;
-            })
+            this.getItPespectiveData();
           }
-          break;
+          this.sendTrackData();
+        break;
         case 'IT Challenges':
           if (this.common.isEmpty(this.itPerspectiveITChallengesData)){
             this.tabLoader = true;
-            this.getItPespectiveData(msg=>{
-              this.tabLoader = false;
-              this.itPerspectiveITChallengesData = msg;
-            })
+            this.getItPespectiveData();
           }
-          break;
+          this.sendTrackData();
+        break;
       }
-      // this.datatosend = {
-      //   "section_name" : this.sectionName,
-      //   "sub_section_name" : this.subSectionName,
-      //   "widget_name" : "",
-      //   "asmi_v3_call_type" : "sub_section_fresh_job",
-      //   "widget_filter" : [],
-      //   "account_id" : this.common.accountId,
-      // }
-  
-      // //console.log("Account Id =========> ",this.common.accountId);
-      // console.log("AFTER Selected Tab send data ========> ",this.datatosend);
-  
-      // //To send Requsett
-      // this.tabLoader = true;
-      // this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
-      // // Response of customer intent
-      // this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-      //   (msg: any)  => {
-      //     console.log("Subsection Name ======>",this.subSectionName);
-      //     console.log('<==============In IT perspective Data===========>  ',msg);
-      //     this.tabLoader = false;
-      //     if (!this.common.isEmpty(msg)) {
-      //       if(this.subSectionName == "ICT Vendor Landscape" || this.subSectionName == "") {
-      //         this.ictData = msg;
-      //         this.ictVendorData = this.ictData['section_data']['sub_section_data'];
-      //         this.itPerspectiveITInitiativesData = [];
-      //         this.itPerspectiveITChallengesData = [];
-      //         //this.ictVendorData = msg;
-      //       }
-      //       if(this.subSectionName == "IT Initiatives") {
-      //         this.ictVendorData = [];
-      //         this.itPerspectiveITChallengesData = [];
-      //         this.itPerspectiveITInitiativesData = msg;
-      //       }
-      //       if(this.subSectionName == "IT Challenges" ) {
-      //         this.itPerspectiveITChallengesData = msg;
-      //         this.ictVendorData = [];
-      //         this.itPerspectiveITInitiativesData = [];
-      //       }
-      //     }
-      // });  
+      this.widgetName = "LOB Wise Vendors";
     }
   }
-  getItPespectiveData(cb){
-    
+  getItPespectiveData(){    
     this.datatosend = {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
@@ -124,99 +89,150 @@ export class ITPerspectiveComponent implements OnInit {
       "widget_filter" : [],
       "account_id" : this.common.accountId,
     }
-
     //To send Requsett
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
-    
-    // Response of customer intent
-    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-      (msg: any)  => {
-        return cb(msg);
-    });
   }
   ngOnInit() {
-    //this.common.accountId = "0010O000026hyrOQAQ";
-
+    var currentUrl = this.router.url.split('/');
+    this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
     //Get account id from url
     if (!this.common.accountId){
       let accountId = this.route.snapshot.params['accountId'];
-      this.common.accountId = accountId;
+      this.accountId = accountId;
       this.v3propensityService.updateAccId.next(accountId);
+    }else{
+      this.accountId = this.common.accountId
     }
     this.showLoader = true;
-    this.getItPespectiveData(msg=>{
-      this.showLoader = false;
+    if(this.localStorageService.get('tab_it_perspective') && this.localStorageService.get('account_id') == this.accountId){
+      var msg = this.localStorageService.get('tab_it_perspective');
       if (!this.common.isEmpty(msg)){
-        if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-          this.subSectionList = msg.section_data.sub_sections_present;
-        }
-
-        if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-          this.subSectionName = msg.section_data.sub_section_name;
-        }
-        switch (this.subSectionName){
-          case 'ICT Vendor Landscape':
-            this.ictData = msg;
-            this.ictVendorData = this.ictData['section_data']['sub_section_data'];
-            break;
-          case 'IT Initiatives':
-            this.itPerspectiveITInitiativesData = msg;
-            break;
-          case 'IT Challenges':
-            this.itPerspectiveITChallengesData = msg;
-            break;
-        }
+          
+        if(this.currentUrlStr != 'it-perspective'){
+          this.showLoader = false;
+          this.dataNotfound = true;
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+          this.opSubscription.unsubscribe();
+        }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+          this.showLoader = false;
+          if(this.localStorageService.get('tab_it_perspective') == null){
+            this.localStorageService.set('tab_it_perspective',msg);
+          }
+          if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+            this.subSectionList = msg.section_data.sub_sections_present;
+          }
+  
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+          }
+          switch (this.subSectionName){
+            case 'ICT Vendor Landscape':
+              this.ictData = msg;
+              this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+              //this.ictVendorData = msg;
+              break;
+            case 'IT Initiatives':
+              this.itPerspectiveITInitiativesData = msg;
+              break;
+            case 'IT Challenges':
+              this.itPerspectiveITChallengesData = msg;
+              break;
+            default:
+              console.log("No such subTab exists!",this.subSectionName);
+              this.dataNotfound = true;
+              break;
+          }
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
+        }else{          
+          this.sectionName = 'IT Perspective';
+          this.subSectionName = '';
+          this.callType = 'section_fresh_job';
+          this.getItPespectiveData();
+        }     
       }else{
+        this.showLoader = false;
         this.dataNotfound = true;
+        if(this.tabLoader){
+          this.tabLoader = false;
+        }
       }
-    })
-    // this.sectionName = "IT Perspective";
-    // console.log(" subSectionName ",this.subSectionName);     
-    // this.datatosend = {
-    //   "section_name" : this.sectionName,
-    //   "sub_section_name" : this.subSectionName,
-    //   "widget_name" : "",
-    //   "asmi_v3_call_type" : "section_fresh_job",
-    //   "widget_filter" : [],
-    //   "account_id" : this.common.accountId,
-    // }
-    // //To send Requsett
-    // this.showLoader = true;
-    // this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
-    //Response of customer intent
-    // this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-    //   (msg: any)  => {
-    //     // console.log("msg........ ",msg);
-    //     console.log("inside it perspective.......");
-    //     this.showLoader = false;
-    //     if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-    //       this.subSectionList = msg.section_data.sub_sections_present;
-    //     }
-
-    //     if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-    //       this.subSectionName = msg.section_data.sub_section_name;
-    //     }
-    //     if(this.subSectionName == "ICT Vendor Landscape" || this.subSectionName == "") {
-    //       this.ictData = msg;
-    //       this.ictVendorData = this.ictData['section_data']['sub_section_data'];
-    //       this.itPerspectiveITInitiativesData = [];
-    //       this.itPerspectiveITChallengesData = [];
-    //       //this.ictVendorData = msg;
-    //     }
-    //     if(this.subSectionName == "IT Initiatives") {
-    //       this.ictVendorData = [];
-    //       this.itPerspectiveITChallengesData = [];
-    //       this.itPerspectiveITInitiativesData = msg;
-    //     }
-    //     if(this.subSectionName == "IT Challenges" ) {
-    //       this.itPerspectiveITChallengesData = msg;
-    //       this.ictVendorData = [];
-    //       this.itPerspectiveITInitiativesData = [];
-    //     }
-
-    //     // this.ictData = msg;
-    //     // this.ictVendorData = this.ictData['section_data']['sub_section_data'];
-    //     // console.log("ict data ",this.ictVendorData);
-    // });
+    }else{
+      this.getItPespectiveData();
+    }
+    // Response
+    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+      (msg: any)  => {
+        if (!this.common.isEmpty(msg)){
+          
+          if(this.currentUrlStr != 'it-perspective'){
+            this.showLoader = false;
+            this.dataNotfound = true;
+            if(this.tabLoader){
+              this.tabLoader = false;
+            }
+            this.opSubscription.unsubscribe();
+          }else if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+            this.showLoader = false;
+            if(this.localStorageService.get('tab_it_perspective') == null){
+              this.localStorageService.set('tab_it_perspective',msg);
+            }
+            if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+              this.subSectionList = msg.section_data.sub_sections_present;
+            }
+    
+            if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+              this.subSectionName = msg.section_data.sub_section_name;
+            }
+            switch (this.subSectionName){
+              case 'ICT Vendor Landscape':
+                this.ictData = msg;
+                this.ictVendorData = this.ictData['section_data']['sub_section_data'];
+                //this.ictVendorData = msg;
+                break;
+              case 'IT Initiatives':
+                this.itPerspectiveITInitiativesData = msg;
+                break;
+              case 'IT Challenges':
+                this.itPerspectiveITChallengesData = msg;
+                break;
+              default:
+                console.log("No such subTab exists!",this.subSectionName);
+                this.dataNotfound = true;
+                break;
+            }
+            if(this.tabLoader){
+              this.tabLoader = false;
+            }
+            if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+              var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+              this.v3propensityService.v3SendData(v3companyLogo);
+            }
+          }else{          
+            this.sectionName = 'IT Perspective';
+            this.subSectionName = '';
+            this.callType = 'section_fresh_job';
+            this.getItPespectiveData();
+          }     
+        }else{
+          this.showLoader = false;
+          this.dataNotfound = true;
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+        }
+    });
+  }
+  ngOnDestroy(){
+    if (this.opSubscription){
+      this.opSubscription.unsubscribe();
     }
   }
+}

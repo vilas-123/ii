@@ -1,5 +1,6 @@
 import { Component, OnInit, Input,SimpleChanges } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-itchallenges',
@@ -29,9 +30,19 @@ export class ITChallengesComponent implements OnInit {
     "System Works In Silos" : "assets/images/v3/itchallenges-systemworkssilios.svg",
     "Vendor Capability Issues" : "assets/images/v3/itchallenges-vendorcapabilityissue.svg"
     };
-  constructor(private common: CommonServiceService ) {}
+  constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
+
+  sendTrackData(filters){
+    let localData = this.common.getLocalData(0);
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "IT Perspective", "IT Challenged", "", filters);
+  }
+
 
   selectedITChallengeWidget(subcategoryselected, widgetdata) {
+    let filters = [];
+    filters.push(subcategoryselected);
+    this.sendTrackData(filters)
     console.log(" SELECTED IT CHALLENGES ",widgetdata);
     console.log(" SELECTED IT CHALLENGES ",subcategoryselected);
     widgetdata.showhidestatus = !widgetdata.showhidestatus;

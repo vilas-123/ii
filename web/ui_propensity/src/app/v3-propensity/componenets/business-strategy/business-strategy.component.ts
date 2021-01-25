@@ -1,5 +1,6 @@
 import { Component, OnInit, Input,SimpleChanges } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { V3PropensityService } from '../../services/v3-propensity.service';
 
 @Component({
   selector: 'app-business-strategy',
@@ -12,6 +13,11 @@ export class BusinessStrategyComponent implements OnInit {
   subSectionWidgetData: any = [];
   panelOpenState: any = [];
   strategyDataNotFound: boolean = false;
+
+  sectionName: any; //prerana 30-10-2020
+  subSectionName: any; //prerana 30-10-2020
+  widgetName: any; //prerana 30-10-2020
+
   strategyCategoryIcon: any = {
     "Customer Perspective": "assets/images/v3/strategy-customerperspective.svg",     
     "Organizational Perspective":"assets/images/v3/strategy-organisationperspective.svg",
@@ -24,26 +30,42 @@ export class BusinessStrategyComponent implements OnInit {
     "Growth Perspective": "assets/images/v3/strategy-growthperspective-white.png",
     "Internal Perspective": "assets/images/v3/strategy-internalperspective-white.png",    
   };
-  constructor(private common: CommonServiceService ) {}
+  constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
+
+  //prerana 30-10-2020
+  sendTrackData(widget = "", filters=[]){
+    if(widget)
+      this.widgetName = widget;
+    let localData = this.common.getLocalData(0);
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], this.sectionName, this.subSectionName, this.widgetName, filters);
+  }
 
   toggleWidgetPanel(widgetdata){
     if (!this.common.isEmpty(widgetdata.category)) {      
-      this.setCategoryExpandLess(this.intialsubSectionWidgetData, widgetdata.category[0].name); 
+      // this.setCategoryExpandLess(this.intialsubSectionWidgetData, widgetdata.category[0].name); 
       for(let catcounter=0; catcounter < widgetdata.category.length; catcounter++) {
         widgetdata.category[catcounter].togglestatus = !widgetdata.category[catcounter].togglestatus;
+        if(widgetdata.category[catcounter].togglestatus){
+          let names = [];
+          widgetdata.sub_category_options.forEach((e)=>{
+            names.push(e.name);
+          });
+          
+          this.sendTrackData(widgetdata.category[0]['name'], names); // prerana 30-10-2020      
+        }
       } 
-    }   
+    } 
   }
-  setCategoryExpandLess(categoryData, activeCategory){
-    if (categoryData.length > 0){
-      categoryData.forEach(data=>{
-        data['category'].forEach(category=>{
-          if (category.name != activeCategory)
-            category.togglestatus = false;
-        })
-      })
-    }
-  }
+  // setCategoryExpandLess(categoryData, activeCategory){
+  //   if (categoryData.length > 0){
+  //     categoryData.forEach(data=>{
+  //       data['category'].forEach(category=>{
+  //         if (category.name != activeCategory)
+  //           category.togglestatus = false;
+  //       })
+  //     })
+  //   }
+  // }
   applySubCategoryOptionFilter(subcategoryOption, widgetdata) {
 
     //For All insight data will not appear.
@@ -70,6 +92,8 @@ export class BusinessStrategyComponent implements OnInit {
           }
         }       
     }
+
+    this.sendTrackData("", selectedsubOptions) //prerana 30-10-2020
     //console.log("In the Strategy FOR widgetsdata ==========>",widgetdata);   
   }
 
@@ -84,6 +108,11 @@ export class BusinessStrategyComponent implements OnInit {
     if ( currentValue !== undefined && previousValue == undefined){
       this.strategyDataNotFound = false;
       if (!this.common.isEmpty(this.businessStrategyData)) {
+
+        //prerana 30-10-2020
+        this.sectionName = (this.businessStrategyData['section_name']) ? this.businessStrategyData['section_name'] : "";
+        this.subSectionName = (this.businessStrategyData['section_data']['sub_section_name']) ? this.businessStrategyData['section_data']['sub_section_name'] : "";
+        this.widgetName = (this.businessStrategyData['section_data']['sub_section_data']['widgets_name'][0]) ? this.businessStrategyData['section_data']['sub_section_data']['widgets_name'][0] : "";
 
         if(!this.common.isEmpty(this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {          
           this.intialsubSectionWidgetData = this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];

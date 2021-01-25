@@ -1,9 +1,11 @@
 import { Component, OnInit,Input, OnDestroy } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
-import { ActivatedRoute, Params } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Params, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { V3PropensityService } from '../../services/v3-propensity.service';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { filter } from 'rxjs/operators';
+import { LocalStorageService } from '../../services/local-storage.service';
 
 @Component({
   selector: 'app-account-engagement',
@@ -26,78 +28,66 @@ tempsubSelectionName:string;
 subSectionName:any = "";
 marketingCampaignData:any;
 funnelAnalysisData:any;
+contactsData:any;
 accountId:any;
 showLoader:boolean = true;
 tabLoader:boolean = false;
 accountEngagementRes: any;
 callType: any = "section_fresh_job";
 dataNotFound: boolean = false;
-
+localData: any; //declare variable Prerana 30-10-2020
+currentUrlStr:string = '';
 constructor( 
   private common: CommonServiceService, 
-  private route: ActivatedRoute,  
+  private route: ActivatedRoute, 
+  private router: Router,  
+  private localStorageService:LocalStorageService,
   private v3propensityService : V3PropensityService ) { }
 
   selectedSubTab(subtab){
-    // this.selectedTab = subtab.tab.textLabel;    
-    console.log("inside funnel analysis");
     this.subSectionName = subtab.tab.textLabel;
     this.callType = "sub_section_fresh_job";       
   }
 
   onAnimationDone(){
-    console.log("subsection name...... ",this.subSectionName);
+    
     if (this.subSectionName){
       switch(this.subSectionName){
-        case 'Marketing Campaign':
+        case 'Marketing Engagement':
           if (this.common.isEmpty(this.marketingCampaignData)){
             this.tabLoader = true;
-            this.getAccountEngagementData(msg=>{
-              this.tabLoader = false;
-              this.marketingCampaignData = msg;
-            })
+            this.getAccountEngagementData();
           }
+
+          //added call for user activity Prerana 30-10-2020
+          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+
           break;
         case 'Funnel Analysis':
           if (this.common.isEmpty(this.funnelAnalysisData)){
             this.tabLoader = true;
-            this.getAccountEngagementData(msg=>{
-              this.tabLoader = false;
-              this.funnelAnalysisData = msg;
-              console.log("funel analysis data ",this.funnelAnalysisData);
-            })
+            this.getAccountEngagementData();
           }
+
+          //added call for user activity Prerana 30-10-2020
+          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+
+          break;
+        case 'Contacts':
+          if (this.common.isEmpty(this.contactsData)){
+            this.tabLoader = true;
+            this.getAccountEngagementData();
+          }
+
+          //added call for user activity Prerana 30-10-2020
+          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+
           break;
       }
     }
-    
-      
-    // this.tabLoader = true;
-    // this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
-    // this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-    //   (msg: any)  => {
-    //     this.tabLoader = false;
-    //     if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-    //       this.subSectionList = msg.section_data.sub_sections_present;
-    //     }
-    //     if(!this.common.isEmpty(msg.section_data.sub_section_data.sub_section_name)){
-    //       this.subSectionName = msg.section_data.sub_section_data.sub_section_name;
-    //     }
-
-    //     if(this.subSectionName == 'Marketing Campaign'){
-    //       this.marketingCampaignData = msg;          
-    //       this.funnelAnalysisData = [];
-    //     }
-
-    //     if(this.subSectionName == 'Funnel Analysis'){
-    //       this.funnelAnalysisData = msg.section_data.sub_section_data.widgets_data[0].widget_data;               
-    //       this.marketingCampaignData = [];
-    //     }
-        
-    //   });
   }
 
-  getAccountEngagementData(cb){
+  getAccountEngagementData(){
     
     this.datatosend = {
       "account_id": this.common.accountId,
@@ -108,16 +98,14 @@ constructor(
       "filters" : []        
     };
 
-    console.log("account engagement data to send.................. ",this.datatosend);
-
-    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);    
-    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
-      (msg: any)  => {
-        return cb(msg);
-    });
+    this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
   }
   
   ngOnInit() {
+    var currentUrl = this.router.url.split('/');
+    this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
+    
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
 
     //Get account id from url
     if (!this.common.accountId){
@@ -125,51 +113,136 @@ constructor(
       this.common.accountId = accountId;
       this.v3propensityService.updateAccId.next(accountId);
     }
-    // this.sectionName = "Account Engagement"; 
-    // this.datatosend = {
-    //     "account_id": this.common.accountId,
-    //     "section_name" : this.sectionName,
-    //     "sub_section_name" : this.subSectionName,
-    //     "asmi_v3_call_type" : "section_fresh_job",
-    //     "widget_name": "",
-    //     "filters" : []        
-    // };
-
-    // console.log("Account Id =========> ",this.common.accountId);
-    // console.log("OnInIt query requery data ========> ",this.datatosend);
-
     this.showLoader = true;
-    console.log("Inside ng on init");
-    this.getAccountEngagementData(msg=>{
-      this.showLoader = false;
+    if(this.localStorageService.get('tab_existing_relationship') && this.localStorageService.get('account_id') == this.common.accountId){
+      var msg = this.localStorageService.get('tab_existing_relationship');
       if (!this.common.isEmpty(msg)){
-        if(!this.common.isEmpty(msg.section_data.sub_section_data)){
-          this.subSectionList = msg.section_data.sub_sections_present;
-        }
-
-        if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-          this.subSectionName = msg.section_data.sub_section_name;
-        }
-
-        switch(this.subSectionName){
-          case 'Marketing Campaign':
-            this.marketingCampaignData = msg;
-            break;
-          case 'Funnel Analysis':
-            this.funnelAnalysisData = msg;
-            break; 
+        if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+          this.showLoader = false;
+          if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+            this.subSectionList = msg.section_data.sub_sections_present;
+          }
+  
+          if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+            this.subSectionName = msg.section_data.sub_section_name;
+          }
+  
+          if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+            var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+            this.v3propensityService.v3SendData(v3companyLogo);
+          }
+  
+          switch(this.subSectionName){
+            case 'Marketing Engagement':
+              this.marketingCampaignData = msg;
+              break;
+            case 'Funnel Analysis':
+              this.funnelAnalysisData = msg;
+              break; 
+            case 'Contacts':
+              this.contactsData = msg;
+              break; 
+            default:
+              console.log("No such subTab exists!",this.subSectionName);
+              this.dataNotFound = true;
+              break;
+          }
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+        }else{
+          if(this.currentUrlStr == 'account-engagement'){
+            this.sectionName = 'Account Engagement'
+            this.subSectionName = '';
+            this.callType = 'section_fresh_job'
+            this.getAccountEngagementData();
+          }else{
+            this.showLoader = false;
+            this.dataNotFound = true;
+            if(this.tabLoader){
+              this.tabLoader = false;
+            }
+          }
         }
       }else{
+        this.showLoader = false;
         this.dataNotFound = true;
+        if(this.tabLoader){
+          this.tabLoader = false;
+        }
       }
-    })
+    }else{
+      this.getAccountEngagementData();
+    }
+    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+      (msg: any)  => {
+        if (!this.common.isEmpty(msg)){
+          if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
+            if(this.localStorageService.get('tab_existing_relationship') == null){
+              this.localStorageService.set('tab_existing_relationship',msg);
+            }
+            this.showLoader = false;
+            if(!this.common.isEmpty(msg.section_data.sub_section_data)){
+              this.subSectionList = msg.section_data.sub_sections_present;
+            }
+    
+            if(!this.common.isEmpty(msg.section_data.sub_section_name)){
+              this.subSectionName = msg.section_data.sub_section_name;
+            }
+    
+            if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
+              var v3companyLogo = msg.account_logo+'#@@@#'+msg.account_name;
+              this.v3propensityService.v3SendData(v3companyLogo);
+            }
+    
+            switch(this.subSectionName){
+              case 'Marketing Engagement':
+                this.marketingCampaignData = msg;
+                break;
+              case 'Funnel Analysis':
+                this.funnelAnalysisData = msg;
+                break; 
+              case 'Contacts':
+                this.contactsData = msg;
+                break; 
+              default:
+                console.log("No such subTab exists!",this.subSectionName);
+                this.dataNotFound = true;
+                break;
+            }
+            if(this.tabLoader){
+              this.tabLoader = false;
+            }
+          }else{
+            if(this.currentUrlStr == 'account-engagement'){
+              this.sectionName = 'Account Engagement'
+              this.subSectionName = '';
+              this.callType = 'section_fresh_job'
+              this.getAccountEngagementData();
+            }else{
+              this.showLoader = false;
+              this.dataNotFound = true;
+              if(this.tabLoader){
+                this.tabLoader = false;
+              }
+            }
+          }
+        }else{
+          this.showLoader = false;
+          this.dataNotFound = true;
+          if(this.tabLoader){
+            this.tabLoader = false;
+          }
+        }  
+    });
+    //added call for user activity Prerana 30-10-2020
+    // this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+
   } 
   ngOnDestroy(){
     if (this.opSubscription){
-      console.log("successfully destroy");
-      // this.opSubscription.unsubscibe();
-    }
-    
+      this.opSubscription.unsubscribe();
+    }    
   }
 
 }

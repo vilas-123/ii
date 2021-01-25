@@ -8,7 +8,7 @@
 </div>
 <div *ngIf="!dataNotfount; else noDataFound">
   <mat-tab-group [@.disabled]="true" class="business_pespective_tab_group" [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
-    <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" (selectedTabChange)="selectedSubTab($event)" >
+    <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList">
         <div *ngIf="subsection == 'Business Overview' ">
           <div class="ui segment">
             <div class="ui segment loading" *ngIf="tabLoader">
@@ -64,6 +64,6 @@
   </mat-tab-group>
 </div>
 <ng-template #noDataFound>
-  <p style="text-align: center; margin-top: 10%; font-weight: 600;">Data not found</p>
+  <app-v3-no-data-found-msg class="w-100 h-100" [smallNoDataFoundFlag]="false"></app-v3-no-data-found-msg>
 </ng-template>
 

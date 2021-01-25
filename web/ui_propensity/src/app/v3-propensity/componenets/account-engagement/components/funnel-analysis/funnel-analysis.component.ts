@@ -24,116 +24,64 @@ export class FunnelAnalysisComponent implements OnInit {
   showRegionalSummary: boolean = false;
   @ViewChild('penetrationChart') penetrationChart: ElementRef<SVGElement>;
   @ViewChild('penetrationLegend') penetrationLegend: ElementRef<SVGElement>;
+  @ViewChild('timegraph') timegraph: ElementRef<SVGAElement>;
+  @ViewChild('lobPenetrationChart') lobPenetrationChart: ElementRef<SVGElement>;
+  @ViewChild('lobPenetrationLegend') lobPenetrationLegend: ElementRef<SVGElement>;
 
   showView: boolean = false;
   relationShipData: any = []
   filtersSelectedObj: any = [];
   penetrationFiltersSelectedObj: any = [];
+  timegraphFiltersSelectedObj: any = [];
   widgetFilters:any=[];
   penetrationWidgetFilters: any = [];
+  timegraphWidgetFilters: any = [];
   sectionName: string;
   subSectionName: string;
   widgetName: string;
   penetrationWidgetName: string;
+  timegraphWidgetName: string;
   tableLoader: boolean = false;
   penetrationLoader: boolean = false;
+  timegraphLoader: boolean = false;
   isResetFilter: boolean = false;
   isPenetrationResetFilter: boolean = false;
-  opSubscription: any;
+  isTimegraphResetFilter: boolean = false;
+  opSubscription1: any;
   filterList: any = [];
-  penetrationFilter: any = []
+  penetrationFilter: any = [];
+  timegraphFilter: any = [];
   showRegionalPenetration: boolean = false;
+  
+  showLobPenetration: boolean = false;
+  lobPenetrationFilter: any = [];
+  lobPenetrationWidgetName: string;
+  lobPenetrationData: any = {};
+  lobPenetrationLoader: boolean = false;
+  lobPenetrationFiltersSelectedObj: any = [];
+  lobPenetrationWidgetFilters: any = [];
+  isLobPenetrationResetFilter: boolean = false;
+  
   showQualifiedLeads: boolean = false;
+  relationalClass: string = "sixteen";
+  timegraphFresh: boolean = true;
+  timegraphData: any = {}
+  totalTimeGraphSlide: number;
+  start: number = 0;
+  end: number = 5;
+  step: number = 5;
+  currentSlide: number = 1;
+  isPrev: boolean = false;
+  isNext: boolean = true;
+  timegraphProductSelected: string = "";
 
   penetrationSvg: any;
   qualifiedLeads: any = []
   penetrationData: any = {};
-  penetrationChartLabels:string[] = [];
-  penetrationChartData:number[] = [];
-  doughnutChartType:string = 'pie';
-  doughnutChartLegend: boolean = true;  
-  penetrationbackgroundColor: any = [
-    {
-      backgroundColor: [
-        '#0066cc',
-        '#ff5c33',
-        '#00ffff',
-        '#ffff66',
-        '#9933ff'
-      ]
-    }
-  ];
+  localData: any; //declare variable Prerana 30-10-2020
   
-  doughnutChartOptions: any = {
-    /* responsive: true,
-    plugins: {
-      labels: [{
-        render: function (args) {
-          return  args.value;
-        },
-        fontSize: 8,
-        fontColor: '#333',
-        fontStyle: 'normal',
-        fontFamily: 'regular-font',
-        showActualPercentages: false
-      },{
-        render: 'label',
-        fontColor: '#000',
-        position: 'outside'
-      }]      
-    },
-    cutoutPercentage:70 */
-    responsive: true,
-    maintainAspectRatio: false,
-    cutoutPercentage	:70,
-    // legend: { 
-    //   display: true,
-    //   position: 'bottom',
-      
-    // },
-    layout: {
-      padding: {
-          left: 50,
-          right: 50,
-          top: 50,
-          bottom: 60
-      }
-    },
-    plugins: {
-      legend: false,
-      labels: [{
-        render: function (args) {
-          return  args.value + '%';
-        },
-        fontSize: 8,
-        fontColor: '#333',
-        fontStyle: 'normal',
-        fontFamily: 'regular-font',
-        showActualPercentages: false,
-      }],
-      outlabels: {
-          text:' %l',
-          backgroundColor: "transparent",
-          color: '#333',
-          font: {
-              resizable: true,
-              minSize: 10,
-              maxSize: 18,
-              size:10,
-              weight:'bold'
-          },
-          stretch: 30,
-          lineWidth: 2, // Thickness of line between chart arc and Label
-          padding: 0,
-          borderRadius:3,
-          textAlign: "right"
-      }      
-    },
-
-  };
-
   constructor(
-    private common: CommonServiceService,
+    public common: CommonServiceService,
     private v3propensityService : V3PropensityService
   ) { }
 
@@ -141,49 +89,395 @@ export class FunnelAnalysisComponent implements OnInit {
     const currentValue = changes['funnelAnalysisData']['currentValue'];
     const previousValue = changes['funnelAnalysisData']['previousValue'];
     if ( currentValue !== undefined && previousValue == undefined){
-      if (this.funnelAnalysisData['section_data']['sub_section_data']['widgets_present'].indexOf('Relationship Summary') != -1){
+      //if (this.funnelAnalysisData['section_data']['sub_section_data']['widgets_present'].indexOf('Relationship Summary') != -1){
         this.showView = true;
-        console.log("funnelAnalysisData ",this.funnelAnalysisData);
-        this.showRegionalSummary = true;
         this.sectionName = this.funnelAnalysisData.section_name;
         this.subSectionName = this.funnelAnalysisData['section_data']['sub_section_name'];
-        if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][0])){
-          this.qualifiedLeads = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-          if (!this.common.isEmpty(this.qualifiedLeads)){
-            this.showQualifiedLeads = true;
+        var allWidgetsData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'];
+        allWidgetsData.forEach(eleW => {
+          console.log('======>',eleW.widget_name);
+          if(eleW.widget_name == 'Qualified Lead From Marketing'){
+            this.qualifiedLeads = eleW.widget_data;
+            if (!this.common.isEmpty(this.qualifiedLeads)){
+              this.showQualifiedLeads = true;
+              this.relationalClass = 'twelve';
+            }
+          } else if(eleW.widget_name == 'Regional Penetration'){
+            this.penetrationData = eleW.widget_data;
+            this.penetrationFilter = eleW.widget_filter;
+            this.penetrationWidgetName = eleW.widget_name;
+            if(!this.common.isEmpty(this.penetrationData)){
+              this.showRegionalPenetration = true;
+            }else{
+              this.showRegionalPenetration = false;
+            }
+          } else if(eleW.widget_name == 'LOB Penetration'){
+            this.lobPenetrationData = eleW.widget_data;
+            this.lobPenetrationFilter = eleW.widget_filter;
+            this.lobPenetrationWidgetName = eleW.widget_name;
+            this.showLobPenetration = true;
+            if(!this.common.isEmpty(this.lobPenetrationData)){
+              this.showLobPenetration = true;
+            }else{
+              this.showLobPenetration = false;
+            }
+          } else if(eleW.widget_name == 'Product Timeseries'){
+            if(eleW.widget_data_status){
+              this.timegraphData = eleW.widget_data;
+              this.timegraphFilter = eleW.widget_filter;
+              this.timegraphWidgetName = eleW.widget_name;
+              
+              if (window.innerWidth > 1600){
+                this.end = 5;
+                this.step = 5;
+              }
+              this.totalTimeGraphSlide = Math.ceil(this.timegraphData.length / this.step);
+            }
+          } else if(eleW.widget_name == 'Relationship Summary'){
+              if(eleW.widget_data_status){
+                this.showRegionalSummary = true;
+                this.filterList = eleW.widget_filter;
+                this.widgetName = eleW.widget_name;
+                this.relationShipData = eleW.widget_data;
+                eleW.widget_filter.forEach(element => {
+                  if(element.filter_selected.length > 0){
+                    let tempfilterSelectedObj = { "filter_name": element.filter_name, "filter_selected": element.filter_selected};
+                    this.filtersSelectedObj = this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+                  }
+                });
+              }
           }
+        });
+      //}
+    }
+  }
+
+  ngOnInit(){
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+  }
+
+  ngAfterViewInit(){
+    if (!this.common.isEmpty(this.penetrationData)){
+      this.sortPenetrationData('Regional');
+    }
+    if (!this.common.isEmpty(this.lobPenetrationData)){
+      this.sortPenetrationData('LOB');
+    }
+    if (!this.common.isEmpty(this.timegraphData)){
+      let data = [];
+      if (this.timegraphData.length > this.step){
+        data = this.timegraphData.slice(this.start,this.end);
+      }else{
+        data = this.timegraphData;
+      }
+      this.drawTimegraph(data);
+    }
+  }
+
+  sortPenetrationData(chartType){
+    if(chartType == 'Regional'){
+      const data: any = {}
+      for (let key in this.penetrationData){
+        if (Math.round(this.penetrationData[key]) > 0){
+          data[key] = Math.round(this.penetrationData[key]);
         }
-        if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1])){
-          this.filterList = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_filter'];
-          this.widgetName = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_name'];
-          this.relationShipData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][1]['widget_data']['data'];
+      }
+      if (!this.common.isEmpty(data)){
+        this.drawRegionalPenetration(data);
+      }
+    } else if(chartType == 'LOB'){
+      const data: any = {}
+      for (let key in this.lobPenetrationData){
+        if (Math.round(this.lobPenetrationData[key]) > 0){
+          data[key] = Math.round(this.lobPenetrationData[key]);
         }
-        if (!this.common.isEmpty(this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2])){
-          this.penetrationData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]['widget_data'];
-          this.penetrationFilter = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]['widget_filter'];
-          this.penetrationWidgetName = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'][2]['widget_name'];
-          this.showRegionalPenetration = true;
-          for (let key in this.penetrationData){
-            this.penetrationChartLabels.push(key);
-            this.penetrationChartData.push(Math.round(this.penetrationData[key]));
-            
-          }
-          // this.drawRegionalPenetration(this.penetrationData);
-          
-          
-        }  
+      }
+      if (!this.common.isEmpty(data)){
+        this.drawLobPenetration(data);
       }
     }
   }
-  ngOnInit(){}
-  ngAfterViewInit(){
-    if (!this.common.isEmpty(this.penetrationData)){
-      this.drawRegionalPenetration(this.penetrationData);
+  
+  onSlideTimegraph(slide, slideNo){
+    console.log('this.totalTimeGraphSlide',this.totalTimeGraphSlide);
+    let data = [];
+    if (slide == 'next'){
+      if (this.currentSlide <= this.totalTimeGraphSlide){
+        this.currentSlide +=1;
+        if (this.currentSlide == this.totalTimeGraphSlide){
+          this.isNext = false;
+        }
+        this.start = this.start + this.step;
+        this.end = this.end + this.step;
+        this.isPrev = true;
+        data = this.timegraphData.slice(this.start,this.end);
+        d3.selectAll("#sf_timechart svg").remove();
+        this.drawTimegraph(data);
+      }
+    }
+    if (slide == 'prev'){
+      if (this.currentSlide > 1){
+        this.currentSlide -=1;
+        if (this.currentSlide == 1)
+          this.isPrev = false;
+        this.start = this.start - this.step;
+        this.end = this.end - this.step;
+        this.isNext = true;
+        data = this.timegraphData.slice(this.start,this.end);
+        d3.selectAll("#sf_timechart svg").remove();
+        this.drawTimegraph(data);
+      }
+    }
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.filterList);
+  }
+
+  sendTrackData(word = "", filter=[]){
+    let filters = (word) ? [] : this.filterList;
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, 'Qualified Leads From Marketing', filters, "", word);
+  }
+
+  ngOnDestroy(){
+    if (this.opSubscription1){
+      this.opSubscription1.unsubscribe();
     }
   }
+  drawTimegraph(data){
+    
+    let yPosition = 175;
+    let distance;
+    let linkData = [];
+    let circleData = [];
+    const colorArr = ['#ff9999', '#ff0000', '#6666ff', '#33cc33', '#cccc00', '#ff8000', '#4d3388', '#cc66ff', '#6600cc', '#ff6666', '#ff6699', '#c6538c']
+    const totalData = data.length - 1;
+    
+    if (window.innerWidth > 1600)
+      distance = 300;
+    else  
+      distance = 210;
+
+    var svg = d3.select(this.timegraph.nativeElement).append('svg')
+      .attr('width','93%')
+      .attr('height', 355)
+
+      const link = d3.linkHorizontal()
+      .source(function(d) {
+          return [d.source[1], d.source[0]];
+      })
+      .target(function(d) {
+          return [d.target[1], d.target[0]];
+      });
+      const g = svg.append('g'); //group for product text and region
+      const g1 = svg.append('g'); // group for verticle top lines
+      const g2 = svg.append('g'); // group for verticle bottom lines
+      
+      for (var key in data){
+        
+        circleData.push(data[key]); 
+        var circles = svg.selectAll('circle')
+        .data(circleData);
+        
+        // generate a year circle
+        circles.enter()
+        .append('circle')
+        .attr('cx',(d,i)=>{
+          // create data for path generator
+          let top = 160;
+          let bottom = 160;
+          // let topDistance = yPosition - 25;
+          // let bottomDistance = yPosition + 25;
+          // let endTopDistance = yPosition - (yPosition - Math.round(yPosition/4)) ;
+          // let endBottomDistance = yPosition + (yPosition - Math.round(yPosition/4));
+          
+          var products = [];
+          var counter = 0;
+          if (this.timegraphFresh){
+              products = d.earlybird_product;
+              if (products.length > 0 && products.length <= 4){
+                d.topLine = true;
+                d.bottomLine = false;
+              }else if (products.length > 4){
+                d.topLine = true;
+                d.bottomLine = true;
+              }
+              products = products.slice(0,8);
+          }
+          for(let product of products){
+              if (counter < 4){
+                  if (this.timegraphFresh){
+                    linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, color: d['product_data'][product].product_color, source: [yPosition - top,(i * distance) + 80], target: [yPosition - top,(i * distance) + 100]});
+                  }
+                  top = top - 40;
+              }else{
+                  if (this.timegraphFresh){
+                    linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, color: d['product_data'][product].product_color, source: [yPosition + bottom,(i * distance) + 80], target: [yPosition + bottom,(i * distance) + 100]}); 
+                  }
+                  bottom = bottom - 40;
+                }
+              counter++;
+          }
+          return (i * distance) + 80;
+        })
+        .attr('cy', yPosition)
+        .attr('r', 25)
+        .attr('fill', '#ffcc00')
+        .classed("custom_circle", true); 
+  
+        // line connector for year circle
+        // var lines = svg.selectAll('line')
+        g.selectAll('line')
+        .data(circleData)
+        .enter()
+        .append('line')
+        .attr('x1',(d,i)=>{
+          if (i < totalData)
+            return (i * distance) + 105;
+        })
+        .attr('y1',yPosition)
+        .attr('x2',(d,i)=>{
+          if (i < totalData)
+            return (i * distance) + distance + 80;
+        })
+        .attr('y2',yPosition)
+        .attr('stroke', 'grey')
+        
+        // verticle top lines
+        g1.selectAll('line')
+        .data(circleData)
+        .enter()
+        .append('line')
+        .attr('x1',(d,i)=>{
+          if (d.topLine)
+              return (i * distance) + 80
+        })
+        .attr('y1',(d,i)=>{
+          if (d.topLine)  
+              return yPosition - 25
+        })
+        .attr('x2',(d,i)=>{
+          if (d.topLine)
+              return (i * distance) + 80
+        })
+        .attr('y2',d=>{
+          if (d.topLine)  
+              return yPosition - 160
+        })
+        .attr('stroke-width','2px')
+        .attr('stroke', '#ffcc00')
+
+        // Verticle bottom lines
+        g2.selectAll('line')
+        .data(circleData)
+        .enter()
+        .append('line')
+        .attr('x1',(d,i)=>{
+          if (d.bottomLine)
+              return (i * distance) + 80
+        })
+        .attr('y1',(d,i)=>{
+          if (d.bottomLine)  
+              return yPosition + 25
+        })
+        .attr('x2',(d,i)=>{
+          if (d.bottomLine)
+              return (i * distance) + 80
+        })
+        .attr('y2',d=>{
+          if (d.bottomLine)  
+              return yPosition + 160
+        })
+        .attr('stroke-width','2px')
+        .attr('stroke', '#ffcc00')
+
+        // Show year inside circle
+        var texts = svg.selectAll('text')
+        .data(circleData);
+  
+        texts.enter()
+        .append('text')
+        .attr('x',(d,i)=>{
+          return (i * distance) + 65;
+        })
+        .attr('y',(yPosition + 5))
+        .attr('fill', '#000000')
+        .text((d,i)=>{
+          return d.year;
+        })
+      }
+
+      // path generator for products line
+      svg.selectAll("path")
+      .data(linkData)
+      .enter()
+      .append("path")
+      .attr('fill', 'none')
+      .attr('stroke', '#ffcc00')
+      .attr('stroke-width','2px')
+      .attr("d", link)
+      .classed("link", true);
+
+    // line end circle
+    g.selectAll("circle")
+        .data(linkData)
+        .enter()
+        .append("circle")
+        .attr("cx", d => {
+          return d.target[1];
+        })
+        .attr("cy", d => {
+          return d.target[0];
+        })
+        .attr("r", 3)
+        .attr('fill', '#ffcc00')
+        .classed("circle", true);
+
+    // product text
+    var text1 = g
+      .selectAll("text")
+      .data(linkData)
+      .enter()
+      .append('text')
+
+    text1.append('tspan')
+    .attr("font-size", "10px")
+    .attr("color","#000000")
+    .attr("font-weight", "600")
+    .attr("letter-spacing", "1px")
+    .attr("text-anchor", "right")
+    .attr("fill", d=> colorArr[d.color])
+    .attr('x',(d,i)=>{
+      return d.target[1]+10;
+    })
+    .attr('y',(d,i)=>{
+      return d.target[0];
+    })
+    .text(d => {
+      return d.product_data;
+    })
+    
+    if (this.timegraphFresh){
+      text1.append('tspan')
+      .attr("font-size", "10px")
+      .attr("color", "#cccccc")
+      .attr("text-anchor", "right")
+      .attr("fill", d=> colorArr[d.color])
+      .attr('x',(d,i)=>{
+        return d.target[1]+10;
+      })
+      .attr('y',(d,i)=>{
+        return d.target[0] + 15;
+      })
+      .text(d => {
+        return d.present_region;
+      })
+    }
+
+  }
+  
   drawRegionalPenetration(data){
     
-    var width = 370;
+    var width = 450; //370
     var height = 350;
     var margin = 0;
 
@@ -198,89 +492,88 @@ export class FunnelAnalysisComponent implements OnInit {
     .append("g")
     .attr("transform", "translate(" + width / 2 + "," + height / 2 + ")");
 
-// Create dummy data
-// var data = {APAC: 96, America: 3, Europe:1}
+    // set the color scale
+    const colorsScale = ['#0066cc', '#ff5c33', '#129184', '#ffff66', '#9933ff']
+    
+    var color = d3.scaleOrdinal()
+      .domain(data)
+      .range(colorsScale);
 
-// set the color scale
+    // Compute the position of each group on the pie:
+    var pie = d3.pie()
+      .sort(null) // Do not sort group by size
+      .value(function(d) {return d.value; })
+    var data_ready = pie(d3.entries(data))
 
-const colorsScale = ['#0066cc', '#ff5c33', '#00ffff', '#ffff66', '#9933ff']
-var color = d3.scaleOrdinal()
-  .domain(data)
-  .range(colorsScale);
+    // The arc generator
+    var arc = d3.arc()
+      .innerRadius(radius * 0.5)         // This is the size of the donut hole
+      .outerRadius(radius * 0.7)
 
-// Compute the position of each group on the pie:
-var pie = d3.pie()
-  .sort(null) // Do not sort group by size
-  .value(function(d) {return d.value; })
-var data_ready = pie(d3.entries(data))
+    // Another arc that won't be drawn. Just for labels positioning
+    var outerArc = d3.arc()
+      .innerRadius(radius * 0.8)
+      .outerRadius(radius * 0.8)
 
-// The arc generator
-var arc = d3.arc()
-  .innerRadius(radius * 0.5)         // This is the size of the donut hole
-  .outerRadius(radius * 0.7)
+    // Build the pie chart: Basically, each part of the pie is a path that we build using the arc function.
+    svg
+      .selectAll('allSlices')
+      .data(data_ready)
+      .enter()
+      .append('path')
+      .attr('d', arc)
+      .attr('fill', function(d){ return(color(d.data.key)) })
+      .attr("stroke", "white")
+      .style("stroke-width", "2px")
+      .style("opacity", 0.7)
+      .on("mouseover",function(d){
+        d3.select("#penetration_tooltip")
+          .style("opacity", 1)
+          .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+ Math.round(d.value) + '%</p>');
+      })
+      .on("mouseout",function(d){
+        d3.select("#penetration_tooltip")
+          .style("opacity", 0);
+      })
 
-// Another arc that won't be drawn. Just for labels positioning
-var outerArc = d3.arc()
-  .innerRadius(radius * 0.8)
-  .outerRadius(radius * 0.8)
+    // Add the polylines between chart and labels:
+    svg
+      .selectAll('allPolylines')
+      .data(data_ready)
+      .enter()
+      .append('polyline')
+        .attr("stroke", function(d){ return(color(d.data.key)) })
+        .style("fill", "none")
+        .attr("stroke-width", 1)
+        .attr('points', function(d) {
+          var posA = arc.centroid(d) // line insertion in the slice
+          var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
+          var posC = outerArc.centroid(d); // Label position = almost the same as posB
+          var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
+          posC[0] = radius * 0.70 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
+          return [posA, posB, posC]
+        })
 
-// Build the pie chart: Basically, each part of the pie is a path that we build using the arc function.
-svg
-  .selectAll('allSlices')
-  .data(data_ready)
-  .enter()
-  .append('path')
-  .attr('d', arc)
-  .attr('fill', function(d){ return(color(d.data.key)) })
-  .attr("stroke", "white")
-  .style("stroke-width", "2px")
-  .style("opacity", 0.7)
-  .on("mouseover",function(d){
-    d3.select("#penetration_tooltip")
-      .style("opacity", 1)
-      .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+ Math.round(d.value) + '%</p>');
-  })
-  .on("mouseout",function(d){
-    d3.select("#penetration_tooltip")
-      .style("opacity", 0);
-  })
-
-// Add the polylines between chart and labels:
-svg
-  .selectAll('allPolylines')
-  .data(data_ready)
-  .enter()
-  .append('polyline')
-    .attr("stroke", function(d){ return(color(d.data.key)) })
-    .style("fill", "none")
-    .attr("stroke-width", 1)
-    .attr('points', function(d) {
-      var posA = arc.centroid(d) // line insertion in the slice
-      var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
-      var posC = outerArc.centroid(d); // Label position = almost the same as posB
-      var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
-      posC[0] = radius * 0.75 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
-      return [posA, posB, posC]
-    })
-
-// Add the polylines between chart and labels:
-svg
-  .selectAll('allLabels')
-  .data(data_ready)
-  .enter()
-  .append('text')
-    .text( function(d) { console.log(d.data.key) ; return d.data.key } )
-    .style('font-size','12px')
-    .attr('transform', function(d) {
-        var pos = outerArc.centroid(d);
-        var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
-        pos[0] = radius * 0.79 * (midangle < Math.PI ? 1 : -1);
-        return 'translate(' + pos + ')';
-    })
-    .style('text-anchor', function(d) {
-        var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
-        return (midangle < Math.PI ? 'start' : 'end')
-    })
+    // Add the polylines between chart and labels:
+    svg
+      .selectAll('allLabels')
+      .data(data_ready)
+      .enter()
+      .append('text')
+        .text( function(d) { 
+          return d.data.key 
+        })
+        .style('font-size','12px')
+        .attr('transform', function(d) {
+            var pos = outerArc.centroid(d);
+            var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+            pos[0] = radius * 0.74 * (midangle < Math.PI ? 1 : -1);
+            return 'translate(' + pos + ')';
+        })
+        .style('text-anchor', function(d) {
+            var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+            return (midangle < Math.PI ? 'start' : 'end')
+        })
 
      const l = svg.append('g')
         	.attr('transform', `translate(0,${height-20})`);
@@ -290,43 +583,184 @@ svg
         	.range([0, width])
         	.padding(0.3)
         	.domain(data_ready.map((d,i) => {
-        		console.log("d ",d.data.key);
         		return d.data.key;
         	}))
         ;
 
-    var legend = d3.select(this.penetrationLegend.nativeElement).append('svg')
-    .attr('width',350)
-	  .attr('height', 20)
+      var legend = d3.select(this.penetrationLegend.nativeElement).append('svg')
+      .attr('width','100%')
+      .attr('height', 20)
 
-	  var circles = legend.selectAll('circle')
-	  .data(data_ready)
+      var circles = legend.selectAll('circle')
+      .data(data_ready)
 
-    circles.enter()
-	  .append('circle')
-    .attr('cx',(d,i)=>{
-      console.log("d ",d);
-      return (i * 90) + 5;
-    })
-    .attr('cy', 10)
-    .attr('r', 5)
-    .attr('fill', function(d){ return(color(d.data.key)) })
+      circles.enter()
+      .append('circle')
+      .attr('cx',(d,i)=>{
+        return (i * 90) + 5;
+      })
+      .attr('cy', 10)
+      .attr('r', 5)
+      .attr('fill', function(d){ return(color(d.data.key)) })
 
-    var texts = legend.selectAll('text')
-    .data(data_ready);
-      
-    texts.enter()
-    .append('text')
-    .attr('x',(d,i)=>{
-      return (i * 90) + 15;
-    })
-    .attr('y',15)
-    .attr('fill', '#333')
-    .text((d,i)=>{
-      return d.data.key;
-    })
+      var texts = legend.selectAll('text')
+      .data(data_ready);
+        
+      texts.enter()
+      .append('text')
+      .attr('x',(d,i)=>{
+        return (i * 90) + 15;
+      })
+      .attr('y',15)
+      .attr('fill', '#333')
+      .text((d,i)=>{
+        return d.data.key;
+      })
+  }
+  drawLobPenetration(data){
+    
+    var width = 450; //370
+    var height = 350;
+    var margin = 0;
+
+    // The radius of the pieplot is half the width or half the height (smallest one). I subtract a bit of margin.
+    var radius = Math.min(width, height) / 2 - margin
+    
+    // append the svg object to the div called 'my_dataviz'
+    var svg = d3.select(this.lobPenetrationChart.nativeElement)
+    .append("svg")
+    .attr("width", width)
+    .attr("height", height)
+    .append("g")
+    .attr("transform", "translate(" + width / 2 + "," + height / 2 + ")");
+
+    // set the color scale
+    const colorsScale = ['#0066cc', '#ff5c33', '#129184', '#ffff66', '#9933ff']
+    
+    var color = d3.scaleOrdinal()
+      .domain(data)
+      .range(colorsScale);
+
+    // Compute the position of each group on the pie:
+    var pie = d3.pie()
+      .sort(null) // Do not sort group by size
+      .value(function(d) {return d.value; })
+    var data_ready = pie(d3.entries(data))
+
+    // The arc generator
+    var arc = d3.arc()
+      .innerRadius(radius * 0.5)         // This is the size of the donut hole
+      .outerRadius(radius * 0.7)
+
+    // Another arc that won't be drawn. Just for labels positioning
+    var outerArc = d3.arc()
+      .innerRadius(radius * 0.8)
+      .outerRadius(radius * 0.8)
+
+    // Build the pie chart: Basically, each part of the pie is a path that we build using the arc function.
+    svg
+      .selectAll('allSlices')
+      .data(data_ready)
+      .enter()
+      .append('path')
+      .attr('d', arc)
+      .attr('fill', function(d){ return(color(d.data.key)) })
+      .attr("stroke", "white")
+      .style("stroke-width", "2px")
+      .style("opacity", 0.7)
+      .on("mouseover",function(d){
+        d3.select("#lobPenetration_tooltip")
+          .style("opacity", 1)
+          .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+ Math.round(d.value) + '%</p>');
+      })
+      .on("mouseout",function(d){
+        d3.select("#lobPenetration_tooltip")
+          .style("opacity", 0);
+      })
+
+    // Add the polylines between chart and labels:
+    svg
+      .selectAll('allPolylines')
+      .data(data_ready)
+      .enter()
+      .append('polyline')
+        .attr("stroke", function(d){ return(color(d.data.key)) })
+        .style("fill", "none")
+        .attr("stroke-width", 1)
+        .attr('points', function(d) {
+          var posA = arc.centroid(d) // line insertion in the slice
+          var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
+          var posC = outerArc.centroid(d); // Label position = almost the same as posB
+          var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
+          posC[0] = radius * 0.70 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
+          return [posA, posB, posC]
+        })
+
+    // Add the polylines between chart and labels:
+    svg
+      .selectAll('allLabels')
+      .data(data_ready)
+      .enter()
+      .append('text')
+        .text( function(d) { 
+          return d.data.key 
+        })
+        .style('font-size','12px')
+        .attr('transform', function(d) {
+            var pos = outerArc.centroid(d);
+            var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+            pos[0] = radius * 0.74 * (midangle < Math.PI ? 1 : -1);
+            return 'translate(' + pos + ')';
+        })
+        .style('text-anchor', function(d) {
+            var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+            return (midangle < Math.PI ? 'start' : 'end')
+        })
+
+     const l = svg.append('g')
+        	.attr('transform', `translate(0,${height-20})`);
+        ;
+
+     const xl = d3.scaleBand()
+        	.range([0, width])
+        	.padding(0.3)
+        	.domain(data_ready.map((d,i) => {
+        		return d.data.key;
+        	}))
+        ;
+
+      var legend = d3.select(this.lobPenetrationLegend.nativeElement).append('svg')
+      .attr('width','100%')
+      .attr('height', 20)
+
+      var circles = legend.selectAll('circle')
+      .data(data_ready)
+
+      circles.enter()
+      .append('circle')
+      .attr('cx',(d,i)=>{
+        return (i * 90) + 5;
+      })
+      .attr('cy', 10)
+      .attr('r', 5)
+      .attr('fill', function(d){ return(color(d.data.key)) })
+
+      var texts = legend.selectAll('text')
+      .data(data_ready);
+        
+      texts.enter()
+      .append('text')
+      .attr('x',(d,i)=>{
+        return (i * 90) + 15;
+      })
+      .attr('y',15)
+      .attr('fill', '#333')
+      .text((d,i)=>{
+        return d.data.key;
+      })
   }
   onFilterApply(selectOptionArg,selectedFilterName){
+    
     let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
     this.filtersSelectedObj = this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
     
@@ -335,15 +769,17 @@ svg
         return res;
       }
     });
-
+    
     if (!this.common.isEmpty(this.widgetFilters)){
       this.isResetFilter = true;
     }else{
       this.isResetFilter = false;
     }
+    
     this.requestWithFilter(this.widgetFilters, this.widgetName, 'section1');
   }
   onPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
+    
     let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
     this.penetrationFiltersSelectedObj= this.pushToArray(this.penetrationFiltersSelectedObj, tempfilterSelectedObj );
     
@@ -359,6 +795,43 @@ svg
       this.isPenetrationResetFilter = false;
     }
     this.requestWithFilter(this.penetrationWidgetFilters,this.penetrationWidgetName, 'section2');
+  }
+  onLobPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
+    
+    let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
+    this.lobPenetrationFiltersSelectedObj= this.pushToArray(this.lobPenetrationFiltersSelectedObj, tempfilterSelectedObj );
+    
+    this.lobPenetrationWidgetFilters = this.lobPenetrationFiltersSelectedObj.filter(res=>{
+      if (res.filter_selected.length > 0){
+        return res;
+      }
+    });
+
+    if (!this.common.isEmpty(this.lobPenetrationWidgetFilters)){
+      this.isLobPenetrationResetFilter = true;
+    }else{
+      this.isLobPenetrationResetFilter = false;
+    }
+    this.requestWithFilter(this.lobPenetrationWidgetFilters,this.lobPenetrationWidgetName, 'section4');
+  }
+  onTimegraphFilterApply(selectOptionArg,selectedFilterName){
+
+    let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
+    this.timegraphFiltersSelectedObj= this.pushToArray(this.timegraphFiltersSelectedObj, tempfilterSelectedObj );
+    
+    this.timegraphWidgetFilters = this.timegraphFiltersSelectedObj.filter(res=>{
+      if (res.filter_selected.length > 0){
+        return res;
+      }
+    });
+
+    if (!this.common.isEmpty(this.timegraphWidgetFilters)){
+      this.isTimegraphResetFilter = true;
+    }else{
+      this.isTimegraphResetFilter = false;
+    }
+    this.requestWithFilter(this.timegraphWidgetFilters,this.timegraphWidgetName, 'section3');
+
   }
   requestWithFilter(filters,widgetName, section){
     
@@ -376,32 +849,64 @@ svg
       this.tableLoader = true;
     }else if (section == 'section2'){
       this.penetrationLoader = true;
+    }else if (section == 'section3'){
+      this.timegraphLoader = true;
+    }else if (section == 'section4'){
+      this.lobPenetrationLoader = true;
     }
     
     this.v3propensityService.requestForAsmiv3FromUItoDev(dataToSend);
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, widgetName, filters);
     
     //Response of customer intent
-    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+    this.opSubscription1 = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
         if (!this.common.isEmpty(msg)){
           const currentWidget = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_name'];
           if (currentWidget == this.widgetName){
             this.tableLoader = false;
             this.filterList = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
-            this.relationShipData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
+            this.relationShipData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+            var wdgtFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+            wdgtFilter.forEach(element => {
+              if(element.filter_selected.length > 0){
+                let tempfilterSelectedObj = { "filter_name": element.filter_name, "filter_selected": element.filter_selected};
+                this.filtersSelectedObj = this.pushToArray(this.filtersSelectedObj, tempfilterSelectedObj );
+              }
+            });
           }else if (currentWidget == this.penetrationWidgetName){
             this.penetrationLoader = false;
             this.penetrationFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
             this.penetrationData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-            // this.drawRegionalPenetration(this.penetrationData);
-            // this.penetrationChartLabels = [];
-            // this.penetrationChartData = [];
-            // for (let key in this.penetrationData){
-            //   this.penetrationChartLabels.push(key);
-            //   this.penetrationChartData.push(Math.round(this.penetrationData[key]));
+            d3.selectAll("#my_dataviz svg").remove();
+            d3.selectAll('.chart-legend svg').remove();
+            // if (this.common.isEmpty(this.penetrationData)){
+              this.sortPenetrationData('Regional');
             // }
-            d3.selectAll("svg").remove();
-            this.drawRegionalPenetration(this.penetrationData);
+          }else if (currentWidget == this.lobPenetrationWidgetName){
+            this.lobPenetrationLoader = false;
+            this.lobPenetrationFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+            this.lobPenetrationData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+            d3.selectAll("#lobPenetrationChart svg").remove();
+            d3.selectAll('.lob-chart-legend svg').remove();
+            this.sortPenetrationData('LOB');
+          }else if (currentWidget == this.timegraphWidgetName){
+            this.timegraphLoader = false;
+            this.timegraphData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+            this.timegraphFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+            d3.selectAll("#sf_timechart svg").remove();
+            if (!this.common.isEmpty(this.timegraphData)){
+              this.totalTimeGraphSlide = Math.ceil(this.timegraphData.length / 5);
+              let data = [];
+              if (this.timegraphData.length > this.step){
+                data = this.timegraphData.slice(this.start,this.end);
+              }else{
+                data = this.timegraphData;
+              }
+              this.drawTimegraph(data);
+            } 
           }
         }
       });
@@ -419,6 +924,19 @@ svg
     this.penetrationFiltersSelectedObj = []
     this.penetrationFilter = []
     this.requestWithFilter(this.penetrationFilter,this.penetrationWidgetName,'section2');
+  }
+  resetLobPenetrationFilter() {
+    this.isLobPenetrationResetFilter = false;
+    this.lobPenetrationFiltersSelectedObj = []
+    this.lobPenetrationFilter = []
+    this.requestWithFilter(this.lobPenetrationFilter,this.lobPenetrationWidgetName,'section4');
+  }
+
+  resetvTimegraphFilter() {
+    this.isTimegraphResetFilter = false;
+    this.timegraphFiltersSelectedObj = []
+    this.timegraphFilter = []
+    this.requestWithFilter(this.timegraphFilter,this.timegraphWidgetName,'section3');
   }
 
   pushToArray ( arr, obj ) {

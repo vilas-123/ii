@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, SimpleChange, ChangeDetectorRef, AfterViewChecked } from '@angular/core';
 import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { Router, ActivatedRoute, Params } from '@angular/router';
@@ -10,7 +10,10 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.css']
 })
-export class ContactsComponent implements OnInit, OnDestroy {
+export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
+  @Input() contactsData;
+  @Input() sectionName;
+  @Input() parentSubSectionName;
   contactsSubscription: Subscription;
   subSectionName: any;
   widgetName: any = "";
@@ -22,10 +25,13 @@ export class ContactsComponent implements OnInit, OnDestroy {
   showLoader: boolean = true;
   dataNotFound: boolean = false;
   isImgLoading:boolean;
+  localData: any; //declare variable Prerana 30-10-2020
 
-  constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService) { }
-
-  ngOnInit() {
+  constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService,private cdRef: ChangeDetectorRef) { }
+  ngOnInit(){
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+  }
+  ngOnInitTest() {
     if (!this.common.accountId){
       let accountId = this.route.snapshot.params['accountId'];
       this.accountId = accountId;
@@ -68,6 +74,10 @@ export class ContactsComponent implements OnInit, OnDestroy {
                 }
               }
             }
+            if(contactResData.hasOwnProperty('account_name') && contactResData.hasOwnProperty('account_logo')){
+              var v3companyLogo = contactResData.account_logo+'#@@@#'+contactResData.account_name;
+              this.v3propensityService.v3SendData(v3companyLogo);
+            }
             this.showLoader = false;            
           }
         },(error: any) => {
@@ -76,9 +86,59 @@ export class ContactsComponent implements OnInit, OnDestroy {
         }
       );
   }
-
+  ngOnChanges(changes: SimpleChange){
+    const currentValue = changes['contactsData']['currentValue'];
+    const previousValue = changes['contactsData']['previousValue'];
+    if (currentValue !== undefined && previousValue == undefined){
+      this.showLoader= false;
+      var contactResData = this.contactsData;
+      console.log("Contacts data................. ",this.contactsData);
+      if(!this.common.isEmpty(contactResData)){
+        if(contactResData.section_name == "Account Engagement"){
+          console.log("section_name................. ",contactResData.section_name);
+          if(!this.common.isEmpty(contactResData.section_data)){
+            console.log("section_data................. ",contactResData.section_data);
+            if(contactResData.section_data.sub_section_name == "Contacts" && this.isInArray("Contacts",contactResData.section_data.sub_sections_present) && !this.common.isEmpty(contactResData.section_data.sub_section_data)){
+              console.log("sub - section_data................. ",contactResData.section_data.sub_section_data);
+              if(this.isInArray("Contacts",contactResData.section_data.sub_section_data.widgets_present) && !this.common.isEmpty(contactResData.section_data.sub_section_data.widgets_data)){
+                console.log("widgets_data - ................. ",contactResData.section_data.sub_section_data.widgets_data);
+                contactResData.section_data.sub_section_data.widgets_data.forEach(element => {
+                  console.log('sssssssssssssss',element);
+                  if(element.widget_name == 'Contacts'){
+                    if(element.widget_data_status == true && !this.common.isEmpty(element.widget_data)){
+                      console.log('sub widget_data', element.widget_data);
+                      this.contactListData = element.widget_data;
+                    }
+                  }
+                });
+              }
+            }
+          }
+        }
+        if(contactResData.hasOwnProperty('account_name') && contactResData.hasOwnProperty('account_logo')){
+          var v3companyLogo = contactResData.account_logo+'#@@@#'+contactResData.account_name;
+          this.v3propensityService.v3SendData(v3companyLogo);
+        }
+      }
+    }
+  }
+  ngAfterViewChecked(){
+    this.cdRef.detectChanges();
+  }
   loadContactsDetails(popup:IPopup,contactDetails){
     console.log('contactDetails===>',contactDetails);
+
+    //added Prerana 30-10-2020
+    this.sendTrackCall(contactDetails.name);
+  }
+
+  //Prerana 30-10-2020
+  sendTrackCall(email= ""){
+
+    let contact_id = (email) ? email : ""; 
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.parentSubSectionName, this.parentSubSectionName, [], contact_id);
   }
 
   ngOnDestroy(): void {

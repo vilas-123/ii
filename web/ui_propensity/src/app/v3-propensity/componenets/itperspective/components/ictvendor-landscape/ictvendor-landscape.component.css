@@ -28,7 +28,7 @@
 }
 .ict_vendor_graph{
 	text-align: center;
-	height: 240px;
+	/* height: 240px; */
 	/* background: #3A88D5; */
 	border-radius: .28571429rem;
 	margin-bottom: 30px!important;
@@ -44,6 +44,7 @@
 }
 .ict_vendor_details {
 	padding: 0 30px;
+	font-family: regular-font !important;
 }
 .ict_vendor_details table{
 	border: none!important;
@@ -52,7 +53,7 @@
 	background: transparent!important;
 	border-bottom: none!important;
 	color: #989898!important;
-	font-size: 12px!important;
+	font-size: 13px!important;
 	/*line-height: 28px;*/
 	font-weight: 600!important;
 }
@@ -74,7 +75,38 @@
 .emptyData.show{
 	display: block;
 }
-
+.addressable_area{
+	display: flex;
+}
+.addressable_area-chart{
+	flex: 0 0 78%;
+	height: 250px;
+}
+.addressable_area .decision_making{
+	align-self: flex-end;
+	flex: 0 0 22%;
+	text-align: left;
+	font-weight: 600;
+	font-size: 12px;
+	margin-bottom: -10px;
+}
+.addressable_area .fullWidth{
+	flex: 1;
+}
+.addressable_area .decision_making .decision_head{	
+	margin-bottom: 5px;
+	color: #000000;
+}
+.addressable_area .decision_making div{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+}
+.addressable_area .decision_making .item{
+	margin-right: 10px;
+	color: #989898;
+	margin-bottom: 5px;
+}
 @media only screen and (max-width: 600px){
 	.ict_vendor_details{
 		overflow-x: auto;

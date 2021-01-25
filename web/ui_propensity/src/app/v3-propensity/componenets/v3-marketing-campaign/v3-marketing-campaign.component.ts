@@ -10,6 +10,7 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
   styleUrls: ['./v3-marketing-campaign.component.css']
 })
 export class V3MarketingCampaignComponent implements OnInit {
+  localData: any; //declare variable Prerana 30-10-2020
   tableLoader: boolean = false;
   filtersData = {};
   selectedFilters = {};
@@ -24,7 +25,7 @@ export class V3MarketingCampaignComponent implements OnInit {
   subSectionName:any;
   widgetName: any;
   datatosend:any;
-  opSubscription: Subscription;
+  opSubscription2: Subscription;
   widgetFilters:any=[];
   filterIcon: boolean = false;
   clearFilterIconPath:string;
@@ -51,8 +52,8 @@ export class V3MarketingCampaignComponent implements OnInit {
   resetvAllV3Filter() {
     this.filtersSelectedObj = [];
     this.widgetFilters = [];    
-    this.subSectionName = "Marketing Campaign";
-    this.widgetName = "Marketing Campaign";
+    this.subSectionName = "Marketing Engagement";
+    this.widgetName = "Marketing Engagement";
     this.datatosend = {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
@@ -67,15 +68,20 @@ export class V3MarketingCampaignComponent implements OnInit {
     this.filterIcon = false;
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
 
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.widgetFilters);
+
     //Response of customer intent
-    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+    this.opSubscription2 = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        this.marketingData = msg;
-        this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];        
-        this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-        
-        if (!this.common.isEmpty(this.tableData)) {
-          this.tableLoader = false;
+        if (msg['section_data']['sub_section_name'] == 'Marketing Engagement'){
+          this.marketingData = msg;
+          this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];        
+          this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+          
+          if (!this.common.isEmpty(this.tableData)) {
+            this.tableLoader = false;
+          }
         }
       });
   }
@@ -91,8 +97,8 @@ export class V3MarketingCampaignComponent implements OnInit {
       }
     });
     
-    this.subSectionName = "Marketing Campaign";
-    this.widgetName = "Marketing Campaign";
+    this.subSectionName = "Marketing Engagement";
+    this.widgetName = "Marketing Engagement";
     this.datatosend = {
       "section_name" : this.sectionName,
       "sub_section_name" : this.subSectionName,
@@ -105,30 +111,35 @@ export class V3MarketingCampaignComponent implements OnInit {
     //To send Requsett
     this.tableLoader = true;
     this.filterIcon = false
-    console.log("marketing data to send........ ",this.datatosend);
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.widgetFilters);
     
     //Response of customer intent
-    this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
+    this.opSubscription2 = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
       (msg: any)  => {
-        this.marketingData = msg;
-        this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
-        
-        // TO show filter Icon if filters are selected
-        for(let filtercnt = 0;filtercnt < this.subSectionFilterData.length; filtercnt++ ) {
-          if(!this.common.isEmpty(this.subSectionFilterData[filtercnt].filter_selected)){
-            this.filterIcon = true;
-          }          
-        }
-        this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
-        if (!this.common.isEmpty(this.tableData)) {
-          this.tableLoader = false;
-        }
+        if (msg['section_data']['sub_section_name'] == 'Marketing Engagement'){
+          this.marketingData = msg;
+          this.subSectionFilterData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+          
+          // TO show filter Icon if filters are selected
+          for(let filtercnt = 0;filtercnt < this.subSectionFilterData.length; filtercnt++ ) {
+            if(!this.common.isEmpty(this.subSectionFilterData[filtercnt].filter_selected)){
+              this.filterIcon = true;
+            }          
+          }
+          this.tableData = this.marketingData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+          if (!this.common.isEmpty(this.tableData)) {
+            this.tableLoader = false;
+          }
+        } 
       });
   }
 
   ngOnInit() {
     this.clearFilterIconPath = 'assets/images/filter.svg';
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
   }
 
   ngOnChanges(changes: SimpleChanges){
@@ -151,5 +162,10 @@ export class V3MarketingCampaignComponent implements OnInit {
         this.dataNotFound = true;
       }
     } 
+  }
+  ngOnDestroy(){
+    if (this.opSubscription2){
+      this.opSubscription2.unsubscribe();
+    }
   }
 }

@@ -3,6 +3,7 @@ import { Chart } from 'chart.js';
 import 'chartjs-plugin-labels';
 import { ChartsModule } from 'ng2-charts';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-ictvendor-landscape',
@@ -16,25 +17,51 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
   barChartData: any = [];
   tabData: any = [];
   showIctData: boolean = true;
+  vendorDecision: any = [];
   @ViewChild('childComponent') childComponent: ElementRef;
 
-  constructor(private common: CommonServiceService) { }
+  sectionName: any; //prerana 30-10-2020
+  subSectionName: any; //prerana 30-10-2020
+  widgetName: any; // prerana 30-10-2020
+  localData: any; //prerana 30-10-2020
+  interval: any; //prerana 30-10-2020
+
+  constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     const currentValue = changes['ictVendorData']['currentValue'];
     const previousValue = changes['ictVendorData']['previousValue'];
     if ( currentValue !== undefined && previousValue == undefined){
       if (!this.common.isEmpty(this.ictVendorData)){
+        this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+        this.subSectionName = "ICT Vendor Landscape";
         this.showIctData =  true;
+        this.widgetName = this.ictVendorData['widgets_data'][0]['widget_data']['widget_name']; // prerana 30-10-2020
         this.barChartData = this.ictVendorData['widgets_data'][0]['widget_data'];
         this.tabData = this.ictVendorData['widgets_data'][1]['widget_data'];
+        this.vendorDecision = this.ictVendorData['widgets_data'][2]['widget_data'];
+        console.log("vendor decision..... ",this.vendorDecision);
+
+        // this.sendTrackData(); //prerana 30-10-2020
       }else{
         this.showIctData = false;
       }
     }
   }
+
+  //prerana 30-10-2020
+  sendTrackData(widget="", key=""){
+    let wid = (widget) ? widget : this.widgetName;
+    let filters = [];
+    if(key)
+      filters.push(key);
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "IT Perspective", this.subSectionName, wid, filters);
+  }
   
   ngOnInit() {
+    this.sectionName = "IT Perspective";
+    this.subSectionName = "ICT Vendor Landscape";
   }
 
   ngAfterViewInit(){
@@ -80,12 +107,12 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
         {
             label: 'Addressable Budget',
             data: addressable_budget,
-						backgroundColor: "#C4C4C4",
+						backgroundColor: "#737373", //#C4C4C4
         },
         {
           label: 'ICT Budget',
           data: ict_budget,
-          backgroundColor: "#5B5A5A",
+          backgroundColor: "#000000", //#5B5A5A
         }
       ]
     },
@@ -107,7 +134,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
           xAxes: [{ 
             stacked: true,
             ticks:{
-              fontColor: '#747272'
+              fontColor: '#737373' //#747272
             }, 
             gridLines: { 
               display: false,
@@ -117,7 +144,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
           yAxes: [{ 
             stacked: true,
             ticks:{
-              fontColor: '#747272',
+              fontColor: '#737373', //#747272
               padding: 10
             },
             gridLines: { 
@@ -136,7 +163,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
         legend: {
           display: true,
           labels:{
-            fontColor: '#747272'
+            fontColor: '#737373' //#747272
           }
         },
         plugins: {
@@ -150,5 +177,7 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
     
 
   }
-
+  onImgError(event) { 
+    event.target.src = 'assets/images/v3/ict_mobility_lob.png';
+  }
 }

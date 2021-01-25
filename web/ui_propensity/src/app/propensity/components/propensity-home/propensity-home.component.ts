@@ -11,6 +11,8 @@ import { environment } from 'src/environments/environment';
 import { ResearchpptPopupComponent } from 'src/app/shared/components/researchppt-popup/researchppt-popup.component';
 import { MatDialog } from '@angular/material';
 import { IPopup } from 'ng2-semantic-ui';
+import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-propensity-home',
@@ -36,7 +38,8 @@ export class PropensityHomeComponent implements OnInit {
   researchReportTableData:any = [];
   researchTableLoader = true;
   researchPptPopup:IPopup;
-
+  newRequestBtnFlag:boolean = false;
+  checkV3ShareAccountLink:any = '';
   constructor(
     private opService: OpportunitiesService,
     public common : CommonServiceService,
@@ -45,7 +48,8 @@ export class PropensityHomeComponent implements OnInit {
     private headerService : HeaderService,
     private http: HttpClient,
     private toastr: ToastrService,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    private v3propensityService : V3PropensityService
   ) { }
   ngOnDestroy(): void {
     if(this.opSubscription){
@@ -54,7 +58,14 @@ export class PropensityHomeComponent implements OnInit {
 
   }
 
+  sendTrackData(widget = ""){
+    let localData = this.common.getLocalData(0);
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", widget, [], "", "", "", "landing page");
+  }
+
   ngOnInit() {
+    this.sendTrackData(); // added prerana 6-11-2020
     this.common.showGenerateReport = false;
     this.common.showIntro = true;
     this.winHT = window.innerHeight;
@@ -132,16 +143,19 @@ export class PropensityHomeComponent implements OnInit {
                   marketingids = msg.marketing_user_email_id;
                   this.common.setMarketingEmailIds(marketingids);
                 }else{
-                  let marketingids = [];
-                  this.common.setMarketingEmailIds(marketingids);
+                  // let marketingids = [];
+                  // this.common.setMarketingEmailIds(marketingids);
                 }
                 this.researchTableLoader = false;
                 if(msg.hasOwnProperty('research_ppt') && !this.common.isEmpty(msg.research_ppt)){
                   if(!this.common.isEmpty(msg.research_ppt.data)){
                     this.researchReportTableData = msg.research_ppt.data;
+                    this.newRequestBtnFlag = true;
                   }
                 }
-
+                if(msg.hasOwnProperty('asmi_v3_accounts_sharepont_link') && msg.asmi_v3_accounts_sharepont_link != ''){
+                  this.checkV3ShareAccountLink = msg.asmi_v3_accounts_sharepont_link;
+                }
 
               } else {
                 this.common.changeMsgType(true);
@@ -241,5 +255,29 @@ export class PropensityHomeComponent implements OnInit {
       }
     });
 
+  }
+  openNewRequestForm($event){
+
+    this.sendTrackData("New Request")
+
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '50%',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Home",
+        showAccountFlag: true,
+        zone: "landing page"
+      }
+    });
   }
 }

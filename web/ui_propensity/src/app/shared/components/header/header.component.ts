@@ -132,6 +132,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   helpInfo: any;
   sampleImg: string;
   settingIconImg: string;
+  newGifIconImg: string;
   hideVal: boolean;
   interval: any;
 
@@ -210,6 +211,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.pdfElementsUrlArr = [];
     this.sampleImg = 'assets/images/helpIcon.png';
     this.settingIconImg = 'assets/images/gearIcon.png';
+    this.newGifIconImg ='assets/images/new_icon.png';
     this.AccessReqData = [];
     this.tableData = [];
     this.modalType = '';
@@ -226,6 +228,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
     })
     this.accessEmailArray = this.common.getMarketingEmailIds();  
+    this.topAccountsViewArr = this.accessEmailArray;
     
     console.log('hederflag',this.hideVal)
     if (this.hideVal == true ){
@@ -255,26 +258,31 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     // this.mainLoader = true;
 
-    this.router.events.pipe(
-             filter(event => event instanceof NavigationEnd)
-         ).subscribe((event) => {
-          //  console.log("events", event);
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event) => {
+        console.log("OnInit router events", event);
         let userData: any = this.common.getLocalData(0);
-        console.log("events11",userData);
+        // console.log("events11",userData);
         if(!this.common.isEmpty(userData)) {
           
           this.opSubscription = this.opService.getInit().subscribe(
             (msg: any)  => {
-              if(msg.hasOwnProperty('marketing_user_email_id') && !this.common.isEmpty(msg.marketing_user_email_id)){
-                let marketingids = [];
-                marketingids = msg.marketing_user_email_id;
-                this.common.setMarketingEmailIds(marketingids);
-              }else{
-                let marketingids = [];
-                this.common.setMarketingEmailIds(marketingids);                
+              if(msg.hasOwnProperty('home_page')){
+                if(msg.home_page){
+                  if(msg.hasOwnProperty('marketing_user_email_id') && !this.common.isEmpty(msg.marketing_user_email_id)){
+                    let marketingids = [];
+                    marketingids = msg.marketing_user_email_id;
+                    this.common.setMarketingEmailIds(marketingids);
+                    this.topAccountsViewArr = marketingids;
+                  }else{
+                    let marketingids = [];
+                    this.common.setMarketingEmailIds(marketingids);                
+                    this.topAccountsViewArr = marketingids;
+                  }
+                  this.accessEmailArray = this.common.getMarketingEmailIds();
+                  this.topAccountsViewArr = this.accessEmailArray;
+                  this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+                }
               }
-              this.accessEmailArray = this.common.getMarketingEmailIds();
-              this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
             });
             
             this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email) != -1) ? true : false;
@@ -366,7 +374,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   ngAfterViewInit(){
-
+    
     setTimeout(() => {
       // this.openDialog();
       this.common.headerStyle = true;
@@ -1305,8 +1313,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     // only for Propensity
  sendQuery(query){
-
-  if(query) {
+   if(query) {
+    
     console.log('send_query===>',query);
     this.headerService.setSendInit('searchCall');
     // console.log("headerpath",this.common.tourHeaderWindow);
@@ -1975,19 +1983,19 @@ export class HeaderComponent implements OnInit, OnDestroy{
       slide.addText('Q. 6', { x:6.5, y:5.4, w:0.55, fontSize:12,  bold:true, fontFace: setFontStyle, color:'003366' });
 
       slide.addTable([
-        [{ text: 'WHAT IS THE ICT SPEND (IN $ M) AND VENDOR LANDSCAPE?', options: { colspan:2, align:'left', fontFace:setFontStyle, bold:true,fill: tblGrayBg, color: 'FFFFFF' } }]
+        [{ text: 'WHAT IS THE ICT SPEND (IN $ M) AND VENDOR LANDSCAPE?', options: { colspan:2, align:'left', fontFace:setFontStyle, bold:true,fill: { type:'solid', color:tblGrayBg }, color: 'FFFFFF' } }]
       ], {  x:7, y:5.4, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
       
       slide.addTable([
-        [{ text: 'ICT SPEND OF <ACCOUNT NAME> IN $ M', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'FFFFFF'} },
-          { text: 'Vendor Landscape- ICT Budget', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:'c5dff3', color: '000000' }}]
+        [{ text: 'ICT SPEND OF <ACCOUNT NAME> IN $ M', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:{ type:'solid', color:'2185d0' }, color: 'FFFFFF'} },
+          { text: 'Vendor Landscape- ICT Budget', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:{ type:'solid', color:'c5dff3' }, color: '000000' }}]
       ], {  x:7, y:5.8, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
 
       slide.addTable([
-        [{ text: 'VENDOR / COMPETITOR NAME', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:'2185d0', color: 'FFFFFF'} },
-        { text: 'PRODUCT', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:'2185d0', color: 'FFFFFF' }}],
-        [{ text: 'Vendor Landscape- Vendor Name', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000'} },
-        { text: 'LOB', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:'c5dff3', color: '000000' }}],
+        [{ text: 'VENDOR / COMPETITOR NAME', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true, fill:{ type:'solid', color:'2185d0' }, color: 'FFFFFF'} },
+        { text: 'PRODUCT', options: { valign:'middle', align:'center', fontFace:setFontStyle, bold:true,fill:{ type:'solid', color:'2185d0' }, color: 'FFFFFF' }}],
+        [{ text: 'Vendor Landscape- Vendor Name', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:{ type:'solid', color:'c5dff3' }, color: '000000'} },
+        { text: 'LOB', options: { valign:'middle', align:'center', fontFace:setFontStyle, fill:{ type:'solid', color:'c5dff3' }, color: '000000' }}],
       ], {  x:7, y:6.4, w:6, rowH:0.35, fontSize:12, border:{ pt:1, color:'BBCCDD'} });
       // END
       

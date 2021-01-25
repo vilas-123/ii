@@ -8,31 +8,34 @@
 <!-- <div class="comanyinfo-section w-100 marketing-view-div"> -->
   <div class="main_menu">
     <nav mat-tab-nav-bar>
+      <div class="v3CompanyLogoImg" *ngIf="v3CompanyLogoImgSrcFlag" style="float:left; width: 60px; min-height: 48px; height: auto; max-height: 48px;  position: relative; margin-top: 6px;border: 1px solid #cccccc85;border-radius: 4px 4px 0px 0px; background: white;">
+        <img alt="Company Logo" [src]="v3CompanyLogoImgSrc" style="position: absolute;top: 50%; left: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); padding: 4px; width: 100%; display: inline-block;height: auto;max-height: 48px;" suiPopup popupText="{{v3CompanyLogoName}}" popupPlacement="top left"/>
+      </div>
       <a mat-tab-link *ngFor="let link of links"
       (click)="activeLink = link"
       [active]="activeLink == link"
-      [routerLink]="['/v3-propensity/'+link.path, accountId]"> {{link.name}} </a>
+      [routerLink]="['/v3-propensity/'+link.path, accountId]" title="{{link.displayName}}"> {{link.displayName | words: 2 : "…" }} </a>
     </nav>
 
     <button class="more_vert_menu" mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu">
       <mat-icon>more_vert</mat-icon>
     </button>
     <mat-menu #menu="matMenu">
-      <button mat-menu-item>
+      <button mat-menu-item (click)="openNewRequestForm()">
         <mat-icon>dialpad</mat-icon>
-        <span>New Request</span>
+        <span>Ask an Analyst</span>
       </button>
       <button mat-menu-item (click)="pptGeneration($event)" *ngIf="showGenerateAdpReport">
         <mat-icon>save_alt</mat-icon>
-        <span>ADP Report</span>
+        <span>Account Planning Insights</span>
       </button>
-      <button mat-menu-item (click)="insightPptGeneration($event)" *ngIf="showGenerateInsightReport">
+      <button mat-menu-item (click)="insightPptGeneration()" *ngIf="showGenerateInsightReport">
         <mat-icon>save_alt</mat-icon>
         <span>Insights Report</span>
       </button>
     </mat-menu>
   </div>
-  <router-outlet></router-outlet>
+  <router-outlet (activate)="onActivate($event)"></router-outlet>
 
   <div class="row productAffinityMatrixEle" id="productAffinityMatrixGraph" style="padding: 1.6em !important; background-color: #fff; width:80%; display: none; position: relative; margin-top: 5px; clear: both;" *ngIf="!productPropensityGridLoaderV3">
     <div class="" style="height: 100%; width: 100%; margin: 0;">

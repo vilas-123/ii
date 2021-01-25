@@ -6,13 +6,16 @@ from python3_gearman import GearmanWorker
 class RedisWriter(object):
 
     def __init__(self):
-        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
+        self.redis_5_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
+        self.redis_1_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
+        self.redis_3_obj = redis.StrictRedis(host='localhost', port=6379, db=3)
         self.ttl = 86400
         self.mapper = {
-            "storeTabData":self.storeTabData,
-            "deleteTabData":self.deleteTabData,
-            "storeAlexaData":self.storeAlexaData,
-            "deleteCode":self.deleteCode
+            "storeTabData": self.storeTabData,
+            "storeDataInRedis": self.storeDataInRedis,
+            "deleteTabData": self.deleteTabData,
+            "storeAlexaData": self.storeAlexaData,
+            "deleteCode": self.deleteCode
         }
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("redis_writer", self.interface)
@@ -41,7 +44,39 @@ class RedisWriter(object):
             data_to_store["source_link"] = parameter_dict.get("source_link",[])
         try:
             redis_key = str(parameter_dict["company_id"]) + "_" + str(parameter_dict["module_name"])
-            self.redis_obj.setex(redis_key, self.ttl, json.dumps(data_to_store))
+            self.redis_5_obj.setex(redis_key, self.ttl, json.dumps(data_to_store))
+            status = True
+        except Exception as e:
+            status = False
+            self.log_traceback(e)
+        return status
+
+    def storeDataInRedis(self, parameter_dict):
+        """
+        redis_key
+        redis_db
+        method
+        redis_data
+        """
+        print(
+            "SAVING DATA IN REDIS FOR :",
+            parameter_dict["redis_key"])
+        status = False
+        try:
+            redis_key = parameter_dict["redis_key"]
+            if parameter_dict["redis_db"] == "1":
+                redis_obj = self.redis_1_obj
+            if parameter_dict["redis_db"] == "3":
+                redis_obj = self.redis_3_obj
+            if parameter_dict["redis_db"] == "5":
+                redis_obj = self.redis_5_obj
+            if parameter_dict["method"] == "delete":
+                redis_obj.delete(redis_key)
+            else:
+                redis_obj.setex(
+                        redis_key,
+                        self.ttl,
+                        json.dumps(parameter_dict["redis_data"]))
             status = True
         except Exception as e:
             status = False
@@ -52,8 +87,33 @@ class RedisWriter(object):
         status = False
         try:
             redis_key = str(parameter_dict.get("company_id","")) + "_" + str(parameter_dict.get("module_name",""))
-            if self.redis_obj.exists(redis_key):
-                self.redis_obj.delete(redis_key)
+            if self.redis_5_obj.exists(redis_key):
+                self.redis_5_obj.delete(redis_key)
+            status = True
+        except Exception as e:
+            status = False
+            self.log_traceback(e)
+        return status
+
+    def storeAlexaData(self, parameter_dict):
+        print  ("\nSAVING DATA IN REDIS FOR :",parameter_dict["module_name"],"\n")
+        status = False
+        try:
+            redis_key = parameter_dict.get("key","")
+            if redis_key :
+                self.redis_5_obj.setex(redis_key, self.ttl, json.dumps(parameter_dict.get("data",{})))
+                status = True
+        except Exception as e:
+            status = False
+            self.log_traceback(e)
+        return status
+
+    def deleteCode(self, parameter_dict):
+        status = False
+        try:
+            redis_key = parameter_dict.get("key","")
+            if self.redis_5_obj.exists(redis_key):
+                self.redis_5_obj.delete(redis_key)
             status = True
         except Exception as e:
             status = False
@@ -70,30 +130,7 @@ class RedisWriter(object):
             self.log_traceback(e)
         print ("DONE WITH " + str(instant["operation"]) + " JOB.")
         return json.dumps(status)
-    
-    def storeAlexaData(self, parameter_dict):
-        print  ("\nSAVING DATA IN REDIS FOR :",parameter_dict["module_name"],"\n")
-        status = False
-        try:
-            redis_key = parameter_dict.get("key","")
-            if redis_key :
-                self.redis_obj.setex(redis_key, self.ttl, json.dumps(parameter_dict.get("data",{})))
-                status = True
-        except Exception as e:
-            status = False
-            self.log_traceback(e)
-        return status
-    
-    def deleteCode(self, parameter_dict):
-        status = False
-        try:
-            redis_key = parameter_dict.get("key","")
-            if self.redis_obj.exists(redis_key):
-                self.redis_obj.delete(redis_key)
-            status = True
-        except Exception as e:
-            status = False
-            self.log_traceback(e)
-        return status
+
+
 if __name__ == '__main__':
     RedisWriter().gm_worker.work()

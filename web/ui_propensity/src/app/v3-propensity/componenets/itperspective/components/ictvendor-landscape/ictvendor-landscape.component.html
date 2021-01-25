@@ -1,9 +1,19 @@
 <div class="ui stackable grid ict_vendor_container" [class.show]="showIctData">
   <div class="one column row">
-    <div class="sixteen wide column ict_vendor_graph" *ngIf="barChartData.length > 0">
-      <div class="addressable_chart" style="position: relative; height:220px; width:600px">
-        <p class="head">Total And Addressable ICT Budget (USD)</p>
-        <canvas id="bar-chart" #childComponent></canvas>
+    <div class="sixteen wide column ict_vendor_graph" *ngIf="barChartData.length > 0 || vendorDecision.length > 0">
+      <div class="addressable_area">
+        <div class="addressable_area-chart" [ngClass]="{'fullWidth': vendorDecision.length <= 0}" *ngIf="barChartData.length > 0">
+          <div class="addressable_chart" style="position: relative; height:220px; width:600px">
+            <p class="head">Total And Addressable ICT Budget (USDm)</p>
+            <canvas id="bar-chart" #childComponent></canvas>
+          </div>
+        </div>
+        <div class="decision_making" [ngClass]="{'fullWidth': barChartData.length <= 0}" *ngIf="vendorDecision.length > 0">
+          <p class="decision_head">Decision Making</p>
+          <div>
+            <p class="item" *ngFor="let decision of vendorDecision"><img src="assets/images/v3/bullet.svg" alt="Hot Insight" *ngIf="!decision.hot_insight" /> {{decision.insight}}</p>
+          </div>
+        </div>
       </div>
     </div>
   <div class="sixteen column row" *ngIf="tabData.length > 0">
@@ -15,8 +25,8 @@
             <ng-template mat-tab-label>
               <!-- <mat-icon class="example-tab-icon">thumb_up</mat-icon> -->
               <img class="ict_tab_images" *ngIf="tab.category == 'Mobility & IOT'" src="assets/images/v3/ict_mobility_lob.png"/>
-              <img class="ict_tab_images" *ngIf="tab.category != 'Mobility & IOT'" src="assets/images/v3/ict_{{tab.category | lowercase}}.png"/>
-              <p class="tabname">{{tab.category}}</p>
+              <img class="ict_tab_images" *ngIf="tab.category != 'Mobility & IOT'" src="assets/images/v3/ict_{{tab.category | lowercase}}.png" (error) ="onImgError($event)"/>
+              <p class="tabname" (click)="sendTrackData('Lob wise vendor', tab.category)">{{tab.category}}</p>
             </ng-template>
             <div class="ict_vendor_details">
               <table class="ui unstackable table">
@@ -30,15 +40,16 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let rows of tab['data']['rows']">
-                    <td>{{rows['vendor_name']}}</td>
-                    <td>{{rows['partner']}}</td>
-                    <td>{{rows['vendor_relationship']}} </td>
+                    <td>{{rows['vendor_name'] || '-' }}</td>
+                    <td>{{rows['partner'] || '-' }}</td>
+                    <td>{{rows['vendor_relationship'] || '-' }} </td>
                     <td>
-                      <ul style="margin: 0; padding: 0; list-style-type: none;">
+                      <ul style="margin: 0; padding: 0; list-style-type: none;" *ngIf="rows['contract_details']">
                         <li style="margin: 0px !important; padding: 0px !important;" *ngFor="let cdVal of rows['contract_details']">
                           {{cdVal}}
                         </li>
                       </ul>
+                      <span *ngIf="rows['contract_details'].length == 0">-</span>
                     </td>
                   </tr>
                 </tbody>
@@ -52,6 +63,6 @@
   </div>
 </div>
 <div class="emptyData" [class.show]="!showIctData">
-  <p>Data not found</p>
+  <p>For more information please click on “Ask an Analyst”</p>
 </div>
 

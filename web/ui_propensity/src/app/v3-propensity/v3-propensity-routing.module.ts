@@ -19,7 +19,7 @@ const routes: Routes = [{
     { path: 'business-perspective/:accountId', component: BusinessPerspectiveComponent},
     { path: 'it-perspective/:accountId', component: ITPerspectiveComponent},
     { path: 'potential-opportunities/:accountId', component: PotentialOpportunitiesComponent},
-    { path: 'contacts/:accountId', component: ContactsComponent},
+    // { path: 'contacts/:accountId', component: ContactsComponent},
     { path: 'account-overview/:accountId', component: AccountOverviewComponent},
   ]
 }];

@@ -11,23 +11,30 @@
     width: 100%;
     height: 300px;
 }
-
+.accountOverviewWidgets{ font-family: regular-font !important;  }
 .accountOverviewWidgets .aoCompanyDetailsWrapper{
     padding:20px;
     max-height: 400px;
 }
+.accountOverviewWidgets .aoCompanyDetailsDiv{
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
 .accountOverviewWidgets .aoCompanyDetailsWrapper img{
     max-height: 80px;
+    margin-right: 1rem;
 }
 .accountOverviewWidgets .acCompanyInfoTxt{
     max-height: 200px;
     overflow: auto;
+    font-size: 12px;
 }
 
 .accountOverviewWidgets .aoCompanyFirmographicsWrapper{
-    margin-top:13px;
-    padding:25px;
-    max-height: 400px;
+    padding: 20px 25px;
+    max-height: 220px;
+    overflow: auto;
 }
 
 .accountOverviewWidgets .aoCompanyFirmographicsWrapper .aoCompanyFirmographicsHeading{
@@ -38,35 +45,45 @@
     margin-bottom: 5px !important;
 }
 .accountOverviewWidgets .aoCompanyFirmographicsWrapper .aoCompanyFirmographicsContent{
-    font-size: 14px;
+    font-size: 12px;
+    color: #000000;
     /* text-transform: capitalize; */
 }
 .accountOverviewWidgets .aoCompanyFirmographicsWrapper .subfirmoSection{
-    padding: 1rem 0.6rem !important;
+    padding: 0 0 1.5rem !important;
+    display: inline-block;
+    width: 50%;
 }
-.accountOverviewWidgets .commonBoxBorder{ background: #FFFFFF; border: 1px solid #989898; border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3),0 1px 3px 1px rgba(60,64,67,0.15); }
-.accountOverviewWidgets .acSubHeading{ color:#707070; font-size:0.852rem; line-height: 20px; text-transform: capitalize; }
+.accountOverviewWidgets .commonBoxBorder{ background: #FFFFFF; 
+    /* border: 1px solid #989898;  */
+    border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3),0 1px 3px 1px rgba(60,64,67,0.15); }
+.accountOverviewWidgets .acSubHeading{ color:#4c4c4c; font-size:0.9599rem; line-height: 20px; text-transform: capitalize;font-weight: 600; }
 
-.accountOverviewWidgets .acComapnyNewsWrapper{ padding:10px; }
+.accountOverviewWidgets .acComapnyNewsWrapper{ padding:10px 0px; }
 .accountOverviewWidgets .acMarginWrapper{ padding:10px; height: 200px; }
 .accountOverviewWidgets .acProfitableBusinessWrapper{ padding:10px; height: 200px; }
 .accountOverviewWidgets .acBusinessGrowthOberLastYrWrapper{ height: 130px; overflow:auto; padding:10px; }
 .accountOverviewWidgets .acFinancialPriorityWrapper{ height: 130px; overflow:auto; padding:10px; }
-.accountOverviewWidgets .acEmployeeInsightsWrapper{ width: 100%; height: 150px; overflow:auto; padding:10px; }
+.accountOverviewWidgets .acEmployeeInsightsWrapper{ width: 100%; max-height: 180px; overflow:auto; padding:10px; }
 .accountOverviewWidgets .acCompititorWrapper{  width: 100%; height: 200px; overflow:auto; padding:10px; }
 
 .accountOverviewWidgets .acCompititorWrapper ul{ list-style-type: none; padding:0px; margin:0px; }
 .accountOverviewWidgets .acCompititorWrapper ul li{ display: inline-block; padding:0px 10px; margin:0px; }
 
-.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems {  list-style-type: none; margin: 0 0 10px 0; padding: 10px 0px; max-height: 600px; overflow: auto;}
-.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems li {  display: block; padding-bottom: 20px !important; border-bottom: 1px solid #dedede; margin-bottom: 20px !important; } 
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems {  list-style-type: none; margin: 0; padding: 10px 0px; max-height: 550px; overflow: auto; font-family: regular-font !important; }
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems li {  display: block; padding-bottom: 1.2rem !important; border-bottom: 1px solid #dedede; margin-bottom: 1.2rem !important; padding-left: 1.2rem; padding-right: 5px; } 
 .accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent ul.newsFeedItems li:last-child{ border: none; margin-bottom: 0px !important; }
-.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent .acNewsContentTitle{ /*font-size: 0.952rem;*/ color: #272727; font-weight: 500; margin-bottom: 8px; }
-.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent .acNewsContentDesc{ font-size: 12px; color: #707070; }
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent .acNewsContentTitle{ color: #272727; font-weight: 500; margin-bottom: 5px; }
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent .acNewsContentTitle a { color: #000; }
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent .acNewsContentTitle a:hover {color: #4183c4}
+
+.accountOverviewWidgets .acComapnyNewsWrapper .acNewsContent .acNewsContentDesc{ font-size: 12px; color: #000000;
+    /* color: #707070;  */
+}
 
 .accountOverviewWidgets .acoGlobalPresensWrapper{ width:981px; height:445px; }
 
-.accountOverviewWidgets .acEmployeeInsightsWrapper .acEmployeeInsightsContent{ padding: 10px 20px;}
+.accountOverviewWidgets .acEmployeeInsightsWrapper .acEmployeeInsightsContent{ padding: 10px 20px; font-size: 12px; }
 .accountOverviewWidgets .acEmployeeInsightsWrapper .acEmployeeInsightsContent ul{
     padding-left: 10px; margin: 0;
 }
@@ -79,7 +96,7 @@
 }
 
 .accountOverviewWidgets .acCompititorWrapper  owl-carousel{
-    max-width: 675px;
+    max-width: 99%;/* max-width: 675px; */
     /* overflow: hidden; */
     display: flex;
     flex-direction: column;
@@ -131,12 +148,36 @@
     text-decoration: none !important;
     transition: background-color 0.5s ease-out;
     cursor: pointer;
+    text-transform: capitalize;
 }
 .acComapnyNewsWrapper .recNewkeySection .recNewsKeyBtn:hover,
 .acComapnyNewsWrapper .recNewkeySection .recNewsKeyBtn.active{
     color: #FFFFFF !important;
-    border: 1px solid #b8aee3 !important;
-    background-color: #7764ca !important;
+    border: 1px solid #3e3184 !important;
+    background-color: #3e3184 !important;
+    /* border: 1px solid #b8aee3 !important;
+    background-color: #7764ca !important; */
     transition: background-color 0.5s ease-out;
     cursor: pointer;
 }
+
+
+.accountOverviewWidgets .onlyFirstSectionDataActiveWrapperFirst{
+    width: 70% !important;
+}
+.accountOverviewWidgets .onlyFirstSectionDataActiveWrapperFirst .onlyFirstSectionDataActiveDiv1{
+    width: 50% !important;
+    float: left !important;
+    margin-right: 4% !important;
+    height: 400px;
+}
+.accountOverviewWidgets .onlyFirstSectionDataActiveWrapperFirst .onlyFirstSectionDataActiveDiv2{
+    width: 45% !important;
+    float: left !important;
+    margin-top: 0 !important;
+}
+.accountOverviewWidgets .onlyFirstSectionDataActiveWrapperLast{
+    width: 30% !important;
+}
+.mb10{ margin-bottom: 10px !important;}
+.mb1rem{ margin-bottom: 1rem !important;}

@@ -7,6 +7,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 import { OnChanges } from '@angular/core';
 import { Input, Output, EventEmitter } from '@angular/core';
 import { EventEmitterService } from '../../../shared/services/event-emitter/event-emitter.service';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-weekly-chart',
@@ -49,7 +50,15 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
   datesArr = <any>[];
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
-  constructor(private elementRef: ElementRef, private common : CommonServiceService, private eventEmitterService: EventEmitterService) { }
+
+
+  sectionName: any; //Prerana 30-10-2020
+  subSectionName: any; //Prerana 30-10-2020
+  widgetName: any; //Prerana 30-10-2020
+  interval: any; //Prerana 30-10-2020
+  localData: any; //Prerana 30-10-2020
+
+  constructor(private elementRef: ElementRef, private common : CommonServiceService, private eventEmitterService: EventEmitterService, private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
     if (this.eventEmitterService.subsVar==undefined) {
@@ -60,6 +69,30 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
         }
       });
     }
+
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+
+  }
+
+  //Prerana 30-10-2020
+  sendTrackData(){
+    let filters = [];
+    let obj = {};
+    obj['widget_filters'] = {};
+  
+    //prerana 30-10-2020
+    obj['widget_filters']['intent_category'] = (this.selectedOption) ? this.selectedOption : "";
+    obj['widget_filters']['topics'] = [];
+
+    this.legends.forEach(e=>{
+      if(this.selectedOption == "All" || (!this.common.isEmpty(this.deleteProductObj[this.selectedOption]) && this.deleteProductObj[this.selectedOption].indexOf(e) == -1))
+      obj['widget_filters']['topics'].push(e);
+    });
+
+    filters.push(obj);
+
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, filters);
   }
 
   firstFunction(name){
@@ -69,7 +102,24 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges){
     this.chartData = changes.chartData.currentValue;
+
     if (!this.common.isEmpty(this.chartData)) {
+
+      //Prerana 30-10-2020
+      if(this.chartData.section){
+        this.sectionName = this.chartData.section;
+      }
+
+      //Prerana 30-10-2020
+      if(this.chartData.subsection){
+        this.subSectionName = this.chartData.subsection;
+      }
+
+      //Prerana 30-10-2020
+      if(this.chartData.widget){
+        this.widgetName = this.chartData.widget;
+      }
+
       // this.createMainList(this.chartData);
       if(!this.common.isEmpty(this.chartData.intent_data)){
         // this.createChartData(this.chartData.intent_data);
@@ -77,6 +127,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
         this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
         this.recommendationData['widget_key'] = "blended_intent";
         this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
+
+        //prerana 30-10-2020
+        this.recommendationData['section'] = this.sectionName;
+        this.recommendationData['subsection'] = this.subSectionName;
 
         if(!this.common.isEmpty(this.chartData.default_filter_value)){
           this.selectedOption_Intent = this.chartData.default_filter_value;
@@ -300,7 +354,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   changedMainValue(e) {
-    console.log("ppppppppppppppppppp", e);
     
       if(e){
           // need to add call here
@@ -332,6 +385,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
           // this.createProductList(this.chartData.intent_data[this.selectedOption]);
           // this.createGraph(this.chartData.intent_data[this.selectedOption]);
       }
+
+      this.sendTrackData();
   }
 
   changedValue(e, index,parenttab,childtab){
@@ -578,7 +633,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
         this.createGraph(chartData);
       }
 
-
+      //Prerana 30-10-2020
+      this.sendTrackData();
 
       // let data = this.chart.data;
       // this.updateChartDatasetItem(this.chart, index);

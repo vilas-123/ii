@@ -1,7 +1,44 @@
 <div class="ui stackable grid acc_engagement" *ngIf= "showView">
   <div class="sixteen wide column ui grid">
     <!-- showQualifiedLeads...{{showQualifiedLeads}} -->
-    <div [ngClass]="{'twelve wide column': showQualifiedLeads}" [ngClass]="{'sixteen wide column fullWidth': !showQualifiedLeads}" *ngIf="showRegionalSummary">
+    <!-- <div [ngClass]="{'twelve wide column': showQualifiedLeads, 'sixteen wide column fullWidth': showQualifiedLeads == false }" *ngIf="showRegionalSummary"> -->
+    <!--TIME GRAPH START -->
+    <div class="sixteen wide column pad-top0" style="font-size: 12px;font-weight: 600;color: #373636;">Source: Salesforce </div>
+    <div class="sixteen wide column pad-top0" *ngIf="!common.isEmpty(timegraphData)">
+      <div class="chart-section__graph cust-border">
+        <div class="sixteen wide column pad-top0 filter_sec timegraph_filter">
+          <p class="head" *ngIf="timegraphProductSelected ==''">Product Penetration Journey of the Account</p>
+          <p class="head" *ngIf="timegraphProductSelected !=''">{{timegraphProductSelected}}</p>
+          <div class="chart-select relative pull-left relative time-graph-selectBox"  style="margin-right:2px;margin-bottom: 10px;margin-top: 0 !important" 
+          *ngFor="let filters2 of timegraphFilter; let i = index;" >
+              <ng-select [items]="filters2.filter_value"                 
+                         [multiple]=true
+                         [hideSelected]=true
+                         placeholder="{{ filters2.filter_name }}"                  
+                         [(ngModel)]="filters2.filter_selected"
+                         (change)="onTimegraphFilterApply($event,filters2.filter_name)" class="auto-grow"
+                        >
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>        
+            </div>
+            <div class="filterIcon timegraph_filter_icon pointer" *ngIf="isTimegraphResetFilter" (click)="resetvTimegraphFilter()"
+         suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+          alt=""></div>
+        </div>
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="timegraphLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
+        <div id="sf_timechart" style="text-align: center; display: flex; justify-content: center; margin-bottom: 1rem; font-family: regular-font !important;" #timegraph></div>
+        <div class="slider">
+          <button class="slide_btn prev" (click)="onSlideTimegraph('prev', currentSlide)" [disabled]="!isPrev || totalTimeGraphSlide == 1"><mat-icon>navigate_before</mat-icon></button>
+          <button class="slide_btn next" (click)="onSlideTimegraph('next', currentSlide)" [disabled]="!isNext || totalTimeGraphSlide == 1"><mat-icon>navigate_next</mat-icon></button>
+        </div>
+      </div>
+    </div>
+    <!--TIMW GRAPH END-->
+    <div class="{{relationalClass}} wide column" [ngClass]="{'fullWidth': showQualifiedLeads == false}" *ngIf="showRegionalSummary">
       <div class="cust-border product_table_sec">
       <div class="sixteen wide column filter_sec">
         <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
@@ -29,78 +66,42 @@
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
         <p class="verticle_text">Product</p>
-        <div class="table_view">
-          <!-- <table>
+        <div class="table_view relationShipSummertTbl">
+          <table>
             <thead>
               <tr>
-                <th>Identified Opportunity</th>
-                <th>Qualified Opportunity</th>
-                <th>Proposal Sent</th>
-                <th>Shortlisted</th>
-                <th>Verbal Agreement</th>
+                <th *ngFor="let col_lbl of relationShipData.columns">{{col_lbl}}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
+                <td *ngFor="let col_lbl of relationShipData.rows">
+                  <ul style="list-style: none; margin: 0; padding: 0;" *ngFor="let col_val of col_lbl | keyvalue">
+                    <li class="relRowli" style="display: block; height: 70px; font-size: 12px; overflow: auto;" *ngFor="let col_v of col_val['value']">
+                      <p *ngIf="col_v">{{col}}</p>
+                      <p *ngIf="!col_v">-</p>{{col_v}}
+                    </li>
+                  </ul>
+                </td>
               </tr>
-              <tr>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-              </tr>
-              <tr>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-              </tr>
-              <tr>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-                <td>Product Name</td>
-              </tr>	
             </tbody>
-          </table> -->
-          <div class="table-col" *ngFor="let data of relationShipData | keyvalue">
+          </table>
+          <!-- <div class="table-col" *ngFor="let data of relationShipData | keyvalue">
             <p class="col-head">{{data['key']}}</p>
             <div class="col-row">
               <ng-container *ngFor="let col of data['value']">
                 <p *ngIf="col">{{col}}</p>
                 <p *ngIf="!col">-</p>
-            </ng-container>
-              <!-- <p *ngFor="let col of data['value']" *ngIf="col == null">-</p> -->
+              </ng-container>
             </div>
-          </div>
+          </div> -->
         </div>
       </div>
       </div>
       </div>
       </div>
     </div>
-    <div class="four wide column sidepanel" [ngClass]="{'marginRight': !showRegionalSummary}" *ngIf="showQualifiedLeads">
-      <!-- <div class="sixteen wide column">
-        <div class="product_fitment cust-border">
-          <div class="main-heading">
-            <p>Product Fitment</p>
-          </div>
-          <div class="content">
-            <ul>
-              <li>IP Transit</li>
-              <li>Internet Access Service</li>	
-            </ul>
-          </div>
-        </div>
-      </div> -->
+    <div class="four wide column " [ngClass]="{'marginRight': !showRegionalSummary}" *ngIf="showQualifiedLeads">
       <div class="sixteen wide column">
         <div class="Qualified_leads cust-border">
           <div class="main-heading">
@@ -109,7 +110,7 @@
           <div class="content">
             <ul>
               <li *ngFor = "let leadsData of qualifiedLeads | keyvalue">
-                <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" >{{leadsData['key']}}</span>
+                <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" (click)="sendTrackData(leadsData['key'], [])">{{leadsData['key']}}</span>
                 <ng-template let-popup #popupTemplate>
                   <div class="content">
                       <div style="font-weight: 600;">Qualified Leads:</div>
@@ -127,11 +128,11 @@
       </div>
     </div>
   
-  <!-- <div class="chart-section"> -->
-    <div class="seven wide column" *ngIf="penetrationChartData.length > 0">
+    <!-- Regional Penetration -->
+    <div class="eight wide column" *ngIf="showRegionalPenetration">
       <div class="chart-section__regional-penetration cust-border">
         <div class="sixteen wide column filter_sec penetration_filter">
-          <p class="head">Regional Penetration</p>
+          <p class="head">Regional Penetration (% ACV Closed won)</p>
           <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
           *ngFor="let filters1 of penetrationFilter; let i = index;" >
               <ng-select [items]="filters1.filter_value"                 
@@ -153,31 +154,45 @@
         <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="penetrationLoader">
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
-        <!-- <div style="width: 350px; height: 350px; margin: 0px auto;">
-          <canvas baseChart
-            [data]="penetrationChartData"
-            [labels]="penetrationChartLabels"
-            [chartType]="doughnutChartType"
-            [options]="doughnutChartOptions"
-            [legend]="doughnutChartLegend"
-            [colors] = "penetrationbackgroundColor"
-          ></canvas>
-        </div> -->
         <div style="position: relative;">
           <div id="my_dataviz" #penetrationChart></div>
           <div class="chart-legend" #penetrationLegend></div>
           <div id="penetration_tooltip">
-            
           </div>
         </div>
       </div>
-    </div>
-    <!-- <div class="nine wide column">
-      <div class="chart-section__graph cust-border">
-        <p class="head">&nbsp;</p>
-        <div>Graph comes here</div>
+    </div>    
+    <!-- LOB Penetration -->
+    <div class="eight wide column" *ngIf="showLobPenetration">
+      <div class="chart-section__regional-penetration cust-border" style="margin-right: 0;">
+        <div class="sixteen wide column filter_sec penetration_filter">
+          <p class="head">LOB Penetration (% ACV Closed won)</p>
+          <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px; margin-top: 0 !important;" *ngFor="let filters1 of lobPenetrationFilter; let i = index;" >
+              <ng-select [items]="filters1.filter_value"                 
+                [multiple]=true
+                [hideSelected]=true
+                placeholder="{{ filters1.filter_name }}"                  
+                [(ngModel)]="filters1.filter_selected"
+                (change)="onLobPenetrationFilterApply($event,filters1.filter_name)"
+              >
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>        
+          </div>
+          <div class="filterIcon penetration_filter_icon pointer" *ngIf="isLobPenetrationResetFilter" (click)="resetLobPenetrationFilter()" suiPopup popupText="Clear filter" popupPlacement="right">
+            <img src="assets/images/filter.svg" alt="Clear Filter">
+          </div>
+        </div>
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;"  *ngIf="lobPenetrationLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
+        <div style="position: relative;" class="h-100 w-100">
+          <div id="lobPenetrationChart" #lobPenetrationChart></div>
+          <div class="lob-chart-legend" #lobPenetrationLegend></div>
+          <div id="lobPenetration_tooltip"></div>
+        </div>
       </div>
-    </div> -->
-  <!-- </div> -->
-</div>
+    </div>    
+  </div>
 </div>

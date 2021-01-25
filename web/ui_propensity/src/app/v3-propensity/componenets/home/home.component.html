@@ -1,76 +1,236 @@
-<div class="products">
-  
-  <div class="products__details ">
-    <div class="products__details-main">
-      <p class="products__details-product-head">#Product Name</p>
-      <p class="products__details-product-subhead">#Borderless Growth</p>
-    </div>
-    <owl-carousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
-    <div class="item products__details-company__area" *ngFor="let image of myCarouselData">
-      <div class="products__details-focus__area">
-        <p class="head">Company's Focus Area</p>
-        <p class="desc">Remote Working</p>
+<div class="ui doubling stackable grid container homePageWidgets" id="container">
+  <div class="nine wide computer sixteen wide tablet sixteen wide mobile column padd-top0 custom-home-h" style="padding-left: 0px !important;">
+    <div class="ui segment h-100" [ngClass]="{'loading': showLoader }">
+      <div class="products__details">
+        <owl-carousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" *ngIf="!common.isEmpty(oppAreaData); else emptyOppDataData">
+          <div class="item opportunities-main" *ngFor="let opportunity of oppAreaData; let i = index" [attr.data-fid]="opportunity.fid">
+            <div class="products__details-main">
+              <p class="products__details-product-head" [ngStyle]="{'color': (opportunity.txtcolor) ? opportunity.txtcolor : '#000000'}">{{opportunity.category}}</p>
+            </div>
+            <div class="products__details-company__area cust-border" [ngStyle]="{'border-color': (opportunity.txtcolor) ? opportunity.txtcolor : '#A7ADAF'}">
+              <div class="opportunities-table-head">
+                <p class="col-head" *ngFor="let headNames of opportunity['data']['columns'] | keyvalue">
+                  {{headNames['value']}}
+                </p>
+              </div>
+              <div class="opportunities-table-row" *ngFor="let rows of opportunity['data']['rows']; let i = index">
+                <div class="col-desc" *ngFor="let column of rows | keyvalue">
+                  <p *ngIf="column['key'] != 'focus_areas' && column['key'] != 'relevant_products'">{{column['value'] }}</p>
+                  <div *ngIf="column['key'] == 'relevant_products'">
+                    <span *ngIf="column['value'].length == 1" >{{column['value']}}</span>
+                    <ul *ngIf="column['value'].length != 1" style="list-style: none; margin: 0; padding: 0;">
+                      <li *ngFor="let newRp of column['value']" style="margin: 0; padding: 0px !important;">
+                        {{ newRp }}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <!-- <div class="products__details-focus__area">
+                <p class="head">Potential Solution</p>
+                <div class="desc oppFoucsAreaContent">
+                  {{opportunity.product}}
+                </div>
+              </div>
+              <div class="products__details-oppo__trigger">
+                <p class="head">Opportunity Qualifier</p>
+                <p class="desc">{{opportunity.opportunity_trigger}}</p>
+              </div> -->
+            </div>
+          </div>
+        </owl-carousel>
+      
+        <a *ngIf="!common.isEmpty(oppAreaData)" [routerLink]="['/v3-propensity/potential-opportunities/', accountId]" class="products__learn-more">Learn More</a>
+        <ng-template #emptyOppDataData>
+          <app-v3-no-data-found-msg class="w-100 h-100" *ngIf="common.isEmpty(oppAreaData) && !showLoader" [smallNoDataFoundFlag]="true" style="margin-top: 10% !important; display: inline-block;"></app-v3-no-data-found-msg>
+        </ng-template>
       </div>
-      <div class="products__details-oppo__trigger">
-        <p class="head">Opportunity Trigger</p>
-        <p class="desc">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.</p>
-      </div>
     </div>
-    </owl-carousel>
-  <!-- </div> -->
-    <a href="#" class="products__learn-more">Learn More</a>
   </div>
+  <div class="three wide computer sixteen wide tablet sixteen wide mobile column padd-top0 padd-left0 custom-home-h ">
+    <div class="products__fitmap w-100">
+      <div class="products__fitmap-section" *ngIf="showLoader">
+        <p class="head">LOB/Products Sold</p>
+        <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(productFitmentData)"></div>
+      </div>
+      <div class="products__fitmap-summary" *ngIf="showLoader">
+        <p class="head">Qualified Lead From Marketing</p>
+        <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(intentSummaryInfo)"></div>
+      </div>
 
-  <div class="products__fitmap">
-    <div class="products__fitmap-section">
-      <p class="head">Product Fitment</p>
-      <ul>
-        <li *ngFor='let productfitment of productFitmentInfo'>{{productfitment}}</li>
-      </ul>
-    </div>
-    <div class="products__fitmap-summary">
-      <p class="head">Intent Summary</p>
-      <ul>
-        <ul>
-          <li *ngFor='let intentsummary of intentSummaryInfo'>{{intentsummary}}</li>
+      <div class="products__fitmap-section" *ngIf="!showLoader && common.isEmpty(productFitmentData) && common.isEmpty(intentSummaryInfo)">
+        <p class="head">LOB/Products Sold</p>
+        <p style="font-size: 12px;font-weight: 600;text-align: center;margin-top: 15%;">For more information please click on “Ask an Analyst”</p>
+      </div>
+      <div class="products__fitmap-summary" *ngIf="!showLoader && common.isEmpty(productFitmentData) && common.isEmpty(intentSummaryInfo)">
+        <p class="head">Qualified Lead From Marketing</p>
+        <p style="font-size: 12px;font-weight: 600;text-align: center;margin-top: 15%;">For more information please click on “Ask an Analyst”</p>
+      </div>
+
+      <div class="products__fitmap-section"  *ngIf="!showLoader" [ngStyle]="{'height': (common.isEmpty(intentSummaryInfo) && !common.isEmpty(productFitmentData)) ? '100%' : 'calc(50% - 10px)', 'display': !common.isEmpty(productFitmentData) ? 'block' : 'none'}" >
+        <p class="head">LOB/Products Sold</p>
+        <!-- <div class="ui active centered inline loader" *ngIf="showLoader && common.isEmpty(productFitmentData)"></div> -->
+        <ul *ngIf="!common.isEmpty(productFitmentData)">
+          <li *ngFor='let productfitment of productFitmentData'>{{productfitment}}</li>
         </ul>
-      </ul>
-    </div>
+      </div>
+      <div class="products__fitmap-summary"  *ngIf="!showLoader" [ngStyle]="{'height': (!common.isEmpty(intentSummaryInfo) && common.isEmpty(productFitmentData)) ? '100%' : '50%', 'display': !common.isEmpty(intentSummaryInfo) ? 'block' : 'none'}">
+        <p class="head">Qualified Lead From Marketing</p>
+        <!-- <div class="ui active centered inline loader" style="height: 75%;" *ngIf="showLoader && common.isEmpty(intentSummaryInfo)"></div> -->
+        <ul class="content"*ngIf="!common.isEmpty(intentSummaryInfo)">
+          <li *ngFor = "let leadsData of intentSummaryInfo | keyvalue">
+            <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick"  (click)="sendTrackStatus('Qualified Lead From Marketing', leadsData['key'])">{{leadsData['key']}}</span>
+            <ng-template let-popup #popupTemplate>
+              <div class="content">
+                  <div style="font-weight: 600;">Qualified Leads:</div>
+                  <ol class="ui ordered list">
+                    <li class="item" *ngFor="let item of leadsData['value'];index as i">
+                      <a href="{{item.link}}" target="blank" class="innerLink">{{item.name}}</a>
+                    </li>
+                  </ol>
+              </div>
+            </ng-template>
+          </li>
+        </ul>
+      </div>
+    </div> 
   </div>
-  <div class="products__research">
-    <div class="products__research-reports">
-      <p class="head">Research Report</p>
-      <p class="desc">{{ researchReportTxt}}</p>
-    </div>
-    <div class="products__research-insight">
-      <p class="head">Add New Insights</p>
-      <textarea col="3" rows="3" placeholder="{{ newInsightPlaceholderTxt }}">{{ newInsightTxt }}</textarea>
-      <a href="#" class="btn">Submit</a>
-    </div>
-  </div>
-</div> <!-- End product div -->
-<div class="sitemap"> <!-- Start sitemap -->
-  <p class="head">{{ sitemapContentInfo.sitemapheadtitle }}</p>
-  <div class="sitemap__graph">
-      <div class="ball_wrap">
-      <div class="blue_ball"></div>
-      <div class="green_ball" *ngFor=" let sitemapinfo of sitemapContentInfo.sitemapInfoList ">
-        <div class="text-wrap">
-          <p class="sitemap-title">{{ sitemapinfo.sitemaptitle}}</p>
-          <p class="sitemap-subtitle">{{ sitemapinfo.sitemapsubtitle}}</p>
-          <p class="sitemap-desc">{{ sitemapinfo.sitemapdesc}}</p>
+  <div class="four wide computer sixteen wide tablet sixteen wide mobile column padd-top0 padd-left0 custom-home-h">
+    <div class="products__research w-100">
+      <div class="products__research-insight" [ngStyle]="{'height': !showLoader && common.isEmpty(researchReportTableData) ? '100%' : '60%'}">
+        <p class="head" style="margin-bottom: 5px;">Add New Insights <span style="color: red;">*</span></p>
+        <form [formGroup]="newInsightsForm" (ngSubmit)="addNewInsights()" method="post"  autocomplete="off" class="example-form"  style="height: 85%;">
+            <textarea matInput col="3" placeholder="Do you know something about the account that you would like to share with us?"  name="insightText" formControlName="insightText" class="form-control" [ngStyle]="{'height': !showLoader && common.isEmpty(researchReportTableData) ? '80%' : '60%'}" style="background-color: #ffffff;" required></textarea>
+            <mat-error *ngIf="insightsFormSubmited && newInsightsForm.get('insightText').errors" class="alert alert-danger">
+              <mat-error *ngIf="newInsightsForm.get('insightText').errors.required">
+                New insights is required.
+              </mat-error>
+            </mat-error>
+          <div class="Rleft">
+            <button type="submit" class="ui positive basic button">SUBMIT</button>
+          </div>
+        </form>
+      </div>
+      <div class="ui segment products__research-reports" style="padding: 10px !important;margin-bottom: 10px;height: calc(40% - 10px);overflow-y: auto;border-radius: 0;" *ngIf="!showLoader && !common.isEmpty(researchReportTableData)" [ngStyle]="{'display': common.isEmpty(researchReportTableData) ? 'none' : 'block'}">
+        <p class="head" style="margin-bottom: 5px !important;" >Analyst Created Reports</p>
+        <div class="descResearchContent" style="text-align: center;" *ngIf="!common.isEmpty(researchReportTableData); else noDataFound1">
+          <a (click)="toggleShowDiv('researchReportWrapperDiv')" class="ui positive basic button" >View Account Insights Reports</a>
+          <br/>
+          <small>Insights Report Count : {{accResearchReportCount}} </small>
         </div>
-      </div>      
+        <ng-template #noDataFound1>
+          <div *ngIf="!showLoader" style="text-align: center; margin-top: 10%; font-weight: 600; width: 100%;">
+            For more information please click on “Ask an Analyst”
+          </div>
+        </ng-template>
+      </div>
+      <div class="ui segment products__research-reports" style="padding: 10px !important;margin-bottom: 10px;height: calc(40% - 10px);overflow-y: auto;border-radius: 0;" [ngClass]="{'loading': showLoader }" *ngIf="showLoader && common.isEmpty(researchReportTableData)" >
+        <p class="head" style="margin-bottom: 5px !important;" >Analyst Created Reports</p>
+      </div>
     </div>
   </div>
-</div><!-- End Sitemap-->
-
-
-
-<!-- <owl-carousel [options]="myCarouselOptions" [items]="images" [carouselClasses]="['owl-theme', 'sliding']" >
-  <div class="item" *ngFor="let image of myCarouselData;let i = index">   
-     <div>{{ image }} {{ i }}</div>   
+  <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column padd-top0 researchReportWrapperDiv" [@slideInOut]="animationState" style="padding-left: 0px !important;">
+    <div id="researchReportWidgetsDiv" class="ui segment stackable grid researchReportWidgetsDiv relative" >
+      <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: 5px;right: 15px;" (click)="toggleShowDiv('researchReportWrapperDiv')">&times;</div>
+      <div class="w-100 pull-left" id="custom-padd">
+       <div class="card-header color-black head-common-padd" style="padding:0px 10px !important;color: #262626;font-size: 1rem !important;">
+         <span class="">Account Insights Reports</span>
+       </div>
+     </div>
+     <div class="ui in w-100 pull-left" style="padding:10px 15px 15px 15px !important; height: 80%; width: 100%; max-height: 400px; overflow: auto; margin-bottom: 1rem;">     
+        <div *ngIf="!common.isEmpty(researchReportTableData)"> 
+          <table class="ui celled table">
+            <thead>
+              <tr>
+                <th width="15%"><h5>Document Link</h5></th>
+                <th width="25%"><h5>Modules Covered</h5></th>
+                <th width="10%"><h5>Request Type</h5></th>
+                <th width="10%"><h5>Request Status</h5></th>
+                <th width="15%"><h5>Delivery Date</h5></th>
+                <th width="15%"><h5>Analyst</h5></th>
+                <th width="10%"><h5>Rating</h5></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr  *ngFor="let researchItem of researchReportTableData; let i = index">
+                <td>
+                  <a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link, researchItem.feedback_ques, i)" class="pointer ui">{{researchItem.document_name}}</a>
+                </td>  
+                <td>
+                  <span *ngIf="researchItem.modules_covered.length <= 80">{{researchItem.modules_covered}}</span>
+                  <app-v3-read-more *ngIf="researchItem.modules_covered.length > 80" [text]="researchItem.modules_covered" [maxLength]="80"></app-v3-read-more>
+                  <!-- {{researchItem.modules_covered}} -->
+                </td>
+                <td>
+                  {{researchItem.request_type}}
+                </td>
+                <td style="text-transform: capitalize;">
+                  {{researchItem.request_status}}
+                </td>
+                <td>
+                  {{researchItem.delivery_date}}
+                </td>
+                <td>
+                  {{researchItem.primary_insight_consultant}}
+                </td>
+                <td>
+                  <star-rating id="starRating_{{i}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="true"
+                    [rating]="(researchItem.rating ? researchItem.rating : 0)" 
+                    [hoverEnabled]="false"
+                    (starClickChange)="onClick($event, researchItem.doc_id, researchItem.rating, i)"
+                    (ratingChange)="researchItem.rating = $event.rating"
+                    (hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div *ngIf="researchReportTableData.length  == 0">Data not found</div>
+     </div>
+    </div>
   </div>
- </owl-carousel> -->
+  <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column padd-top0" style="padding-left: 0px !important;">
+    <div class="ui segment" [ngClass]="{'loading': showLoader }" style="height: 100%;">
+      <div class="sitemap"> 
+        <div class="head head card-header color-black head-common-padd" style="padding: 0px 10px !important;color: #262626;font-size: 1rem !important;">
+          <span style="color: #707070; font-size: 13px; text-transform:none; padding: 5px 0px;" *ngIf="lastUpdatedByName.length > 0">Last updated by <b>{{lastUpdatedByName}}</b> <span *ngIf="lastUpdatedDate.length > 0"> on {{lastUpdatedDate}} </span> (IST)  
+          </span>
+          <div style="float: right;">
+            <a class="ui button v3followCustomButton" (click)="sendFollowStatus($event)" (mouseover)="changeFollowLabel();" (mouseout)="changeFollowLabel();" *ngIf="following" style="margin-right: 10px;">{{followLabel}}</a>
+            <a class="ui button v3followButton" *ngIf="!following" style="margin-right: 10px;" (click)="sendFollow($event)">Follow</a>
+            <button class="ui positive basic button" (click)="openNewRequestForm()" style="margin-right: 10px;">
+              Ask an Analyst
+            </button>
+            <button class="ui positive basic button" (click)="insightReportGeneration()">
+              Generate Insights Report
+            </button>
+          </div>
+        </div>
+        <div class="sitemap__graph">
+            <div class="ball_wrap">
+            <div class="blue_ball" [ngStyle]="{'background': (siteCompanyLogoImg) ? 'url(' + siteCompanyLogoImg +' ) no-repeat center center' : 'url(/assets/images/company-icon.png) no-repeat center center'}"></div>
+            <div class="green_ball" *ngFor=" let sitemapinfo of sitemapContentInfo.sitemapInfoList ">
+              <div class="text-wrap">
+                <p class="sitemap-title">
+                  <a class="pointer" (click)="redirectTabsMenu(sitemapinfo.sitemapKey)">{{sitemapinfo.sitemaptitle}}</a>
+                </p>
+                <p class="sitemap-subtitle">{{ sitemapinfo.sitemapsubtitle}}</p>
+                <p class="sitemap-desc">{{ sitemapinfo.sitemapdesc}}</p>
+              </div>
+            </div>      
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- <ng-template #noDataFound>
+  <div *ngIf="!showLoader" style="text-align: center; margin-top: 10%; font-weight: 600; width: 100%;">Data not found</div>
+</ng-template> -->
 
- 
+<!-- <div class="products" [ngClass]="{'loading': showLoader }">
+    
+  
+    
+    
+  </div>  -->

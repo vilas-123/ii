@@ -39,7 +39,7 @@ export class NewRequestFormComponent implements OnInit {
   newReqSubscription:Subscription;
   usageData: any = [];
   lobData: any = [];
-  formLoader = true;
+  formLoader:boolean = true;
 
   sectionName = ""; //prerana 30-10-2020
   subSectionName = ""; //prerana 30-10-2020

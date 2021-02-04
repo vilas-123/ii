@@ -30,9 +30,10 @@
                 <ul>
                   <ng-container *ngFor="let insightdata of widget.data ">
                   <li *ngIf="insightdata.hot_insight" >                
-                    <p>
+                    <!-- <p>
                       {{ insightdata.insight }}
-                    </p>
+                    </p> -->
+                    <p [innerHTML]="insightdata.display_insight"></p> <!--Added on 4-2-2021-->
                     <span *ngFor="let subcategory of insightdata.sub_categories " > #{{ subcategory }} </span>                
                   </li>
                 </ng-container>             

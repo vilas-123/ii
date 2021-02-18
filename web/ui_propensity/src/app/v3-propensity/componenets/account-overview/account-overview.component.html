@@ -54,6 +54,39 @@
             </ul>          
           </div>
         </div>
+        <!-- Financial Data -->
+        <div class="ui segment mb1rem" *ngIf="!common.isEmpty(financialData)">
+          <div class="aoCompanyFirmographicsWrapper commonBoxBorder" style="max-height: 240px;overflow: hidden;"  *ngIf="!common.isEmpty(financialData)"> 
+            <div class="acSubHeading" style="margin-bottom: 10px;">Revenue and Other Financial Information</div>
+            <ul *ngIf="!common.isEmpty(financialData)" style="margin: 0;padding: 0;list-style-type: none;">
+              <li class="subfirmoSection">
+                <p class="aoCompanyFirmographicsHeading">Operating Margin %</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="financialData.operating_margin">{{financialData.operating_margin}}%</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.operating_margin">-</p>
+              </li>
+              <li class="subfirmoSection">
+                <p class="aoCompanyFirmographicsHeading">Gross Margin %</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="financialData.gross_margin">{{financialData.gross_margin}}%</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.gross_margin">-</p>
+              </li>
+              <li class="subfirmoSection">
+                <p class="aoCompanyFirmographicsHeading">Growth In Business Over Last FY (in %)</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="financialData.net_profit_margin">{{financialData.net_profit_margin}}%</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.net_profit_margin">-</p>
+              </li>
+              <li class="subfirmoSection">
+                <p class="aoCompanyFirmographicsHeading">EBITDA Growth %</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="financialData.ebitda">{{financialData.ebitda}}%</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.ebitda">-</p>
+              </li>
+              <li class="subfirmoSection">
+                <p class="aoCompanyFirmographicsHeading">Net Income <span *ngIf="financialData.format"><small>( In {{financialData.format}} )</small></span></p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="financialData.net_income">{{financialData.net_income}}</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.net_income">-</p>
+              </li>
+            </ul>          
+          </div>
+        </div>
         <!-- Employee insight -->
         <div class="ui segment mb1rem" *ngIf="!common.isEmpty(accEmployeeInsightsData)">
           <div class="acEmployeeInsightsWrapper commonBoxBorder">

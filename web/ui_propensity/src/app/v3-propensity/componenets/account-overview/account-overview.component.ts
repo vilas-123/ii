@@ -50,6 +50,7 @@ export class AccountOverviewComponent implements OnInit {
   interval: any //Prerana 30-10-2020
   accGeoInsightsData:any = [];
   currentUrlStr:string='';
+  financialData:any = [];
   constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService, private localStorageService:LocalStorageService) { }
 
   ngOnInit() {
@@ -126,6 +127,10 @@ export class AccountOverviewComponent implements OnInit {
                       this.defaultSelectedCategory = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]; 
                       
                       this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                    }
+                  }else if(wele == 'Financial Data'){
+                    if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                      this.financialData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                     }
                   }
                 });
@@ -219,6 +224,10 @@ export class AccountOverviewComponent implements OnInit {
                           this.defaultSelectedCategory = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]; 
                           
                           this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                        }
+                      }else if(wele == 'Financial Data'){
+                        if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.financialData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
                         }
                       }
                     });

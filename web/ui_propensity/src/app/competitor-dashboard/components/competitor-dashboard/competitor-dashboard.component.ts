@@ -1321,12 +1321,17 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy() {
     // unsubscribe to ensure no memory leaks
-    this.getTwitterDataSubscription.unsubscribe();
-    this.getBlogDataSubscription.unsubscribe();
-    this.getDataSubscription.unsubscribe();
-    this.getThemesDataSubscription.unsubscribe();
-    this.getTwitterAnalysisDataSubscription.unsubscribe();
+    if(this.getTwitterDataSubscription) { this.getTwitterDataSubscription.unsubscribe(); }
+    if(this.getBlogDataSubscription) { this.getBlogDataSubscription.unsubscribe(); }
+    if(this.getDataSubscription) { this.getDataSubscription.unsubscribe(); }
+    if(this.getThemesDataSubscription) { this.getThemesDataSubscription.unsubscribe(); }
+    if(this.getTwitterAnalysisDataSubscription) { this.getTwitterAnalysisDataSubscription.unsubscribe(); }
     this.emptyData();
+    if(document.querySelectorAll('div.wordcloud-tooltip')){
+      Array.from(document.querySelectorAll('div.wordcloud-tooltip')).forEach(function(a){      
+        a.remove()
+      });
+    }
   }
 
   getThemesData(){

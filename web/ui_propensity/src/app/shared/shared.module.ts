@@ -44,6 +44,7 @@ import { ResearchpptPopupComponent } from './components/researchppt-popup/resear
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 import { PptdownloadformComponent } from './components/pptdownloadform/pptdownloadform.component';
 import { NewRequestFormComponent } from './components/new-request-form/new-request-form.component';
+import { DownloadUsageReportFormComponent } from './components/download-usage-report-form/download-usage-report-form.component';
 
 @NgModule({
   imports: [
@@ -69,9 +70,9 @@ import { NewRequestFormComponent } from './components/new-request-form/new-reque
     NgxExtendedPdfViewerModule,
     MatDatepickerModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent],
-  entryComponents: [ModalPopupComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent, PptdownloadformComponent, NewRequestFormComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent],
+  entryComponents: [ModalPopupComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent, PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent],
   providers: [
         ModalService,
         EventEmitterService

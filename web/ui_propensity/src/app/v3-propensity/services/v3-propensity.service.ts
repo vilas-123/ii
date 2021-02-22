@@ -93,8 +93,15 @@ export class V3PropensityService {
       "onclick": onclick,
       "fid": fid,
       "zone": zone  
-  };
-
-  this.requestForActivityTrack(requestData);
-}
+    };
+    this.requestForActivityTrack(requestData);
+  }
+  req_download_usage_report_ui_to_dev(query){
+    this.socket.emit("download_report__update_asmi_data_from_ui", query);
+  }
+  res_download_usage_report_dev_to_ui(){
+    return this.socket
+        .fromEvent("download_report__update_asmi_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
 }

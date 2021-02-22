@@ -10,6 +10,7 @@ import { MatDialog } from '@angular/material';
 import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 import { LocalStorageService } from 'src/app/v3-propensity/services/local-storage.service';
+import { DownloadUsageReportFormComponent } from 'src/app/shared/components/download-usage-report-form/download-usage-report-form.component';
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
@@ -311,5 +312,26 @@ export class AccountNameComponent implements OnInit {
     //added call for user activity Prerana 30-10-2020
     this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", widget, [], "", "", "", "landing page");
   }
-
+  downUsageReportForm($event){
+    console.log('downUsageReportForm($event)',$event);
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(DownloadUsageReportFormComponent, {
+      width: '50%',
+      height: 'auto',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Home",
+        zone: "landing page"
+      }
+    });
+  }
 }

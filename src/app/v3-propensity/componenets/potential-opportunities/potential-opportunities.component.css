@@ -1,0 +1,198 @@
+.opportunities{
+	width: 100%;
+	background-color: #fff;
+	padding: 30px!important;
+    box-sizing: border-box;
+	margin: 0 auto!important;
+	font-family: regular-font !important;
+}
+.ui.segment.loading{
+    width: 100%;
+    height: 300px;
+}
+.opportunities_graph{
+	padding: 0px!important;
+}
+.matrix_container{
+	display: flex;
+}
+.matrix{
+    padding: 0px 40px 40px 40px;
+	/* background: #2963B8; */
+	/* background-color: #3A88D5; */
+	/* border-radius: .28571429rem; */
+}
+.matrix .heading{
+    /* color: #fff; */
+	/* font-size: 12px; */
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 0px;
+	color: #484848;
+}
+.matrix-chart{
+	/* width: 70%; */
+	flex: 0 1 75%;
+	margin: 0 auto;
+}
+.opportunities_graph{
+    text-align: center;
+    margin-bottom: 20px;
+}
+.opportunities-main{
+	display: flex;
+	/* align-items: center; */
+	flex-direction: column;
+}
+.opportunities-head{
+	display: flex;
+    margin-bottom: 20px;
+	/* align-items: center; */
+	align-items: baseline;
+}
+.opportunities-head img{
+	margin-right: 15px;
+	flex: 0 0 30px;
+}
+
+.opportunities-head{
+	flex: 1;
+	margin-left: 1%;
+}
+.carousal_section{
+	position: relative;
+}
+.opportunities-table{
+	width: 98%;
+	margin: 0 auto;
+	height: 260px;
+    overflow-y: auto;
+}
+
+/* ::ng-deep .carousal_section  .owl-nav button.owl-prev,::ng-deep .carousal_section  .owl-nav button.owl-next{
+    position: absolute;
+    top: 245px;
+    font-size: 25px!important;
+}
+
+::ng-deep .carousal_section .owl-nav button.owl-prev{
+    left: -15px;
+}
+::ng-deep .carousal_section .owl-nav button.owl-next{
+    right: -15px;
+}
+::ng-deep .carousal_section .owl-dots{
+	display: none;
+} */
+
+/* .opportunities-table{
+	display: flex;
+	padding: 20px;
+	justify-content: space-between;
+	flex-wrap: wrap;
+} */
+.opportunities-table-head, .opportunities-table-row{
+	display: flex;
+	padding: 15px 20px 0px 20px;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	font-size: 12px;
+}
+.cust-border{
+	border: 1px solid #989898;
+}
+.opportunities-table-head .col-head, .opportunities-table-row .col-desc{
+	flex: 0 1 33%;/* flex: 0 1 23%; */
+	white-space: normal;
+    word-break: break-word;
+}
+.opportunities-table-head .col-head{
+	color: #000000;
+	font-size: 13px;
+	font-weight: 600;
+}
+.opportunities-table-col .col-desc{
+	color: #707070;
+	font-size: 14px;
+}
+.ui.segment{
+	opacity: 1!important;
+	transform: none;
+}
+.focus_area{    
+	-webkit-padding-start: 10px;
+	margin-top: 0;
+}
+.customNavigation .btn{
+	text-align: center;
+	position: absolute;
+    top: 180px;
+	font-size: 25px!important;
+	cursor: pointer;
+}
+.customNavigation .prev{
+	left: -30px;
+}
+.customNavigation .next{
+	right: -30px;
+}
+.customNavigation .disabled{
+	opacity: 0.2;
+	cursor: not-allowed;
+}
+::ng-deep .ui.modal{
+	width: 743px;
+	bottom: 46px;
+	left: 248px;
+	height: 265px;
+	border: 1px solid #939393;
+	box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.25);
+}
+::ng-deep .ui.dimmer{
+	background: transparent;
+}
+.opportunities_model_actions{
+	background: transparent!important;
+	border-top: none!important;
+	text-align: center!important;
+}
+.opportunities_model_actions .button{
+	width: 120px;
+	margin-right: 20px;
+}
+.opportunities_model_content{
+	color: #272727;
+	font-size: 1.2rem !important;
+	padding: 70px 10px 30px 10px !important;
+	text-align: center;
+	font-weight:600;
+}
+.mat-icon{
+	height: 40px;
+    width: 40px;
+    color: rgba(0,0,0,0.8);
+    font-size: 40px;
+}
+.opportunity_flag .mat-icon{
+	height: 14px;
+    width: 14px;
+    color: black;
+	font-size: 14px;
+	text-align: center;
+	vertical-align: middle;
+}
+.marginTop{
+	margin-top: 20px!important;
+}
+::ng-deep .owl-theme .owl-nav.disabled + .owl-dots{
+	pointer-events: none;
+	cursor: default;
+}
+::ng-deep .owl-theme .owl-dots .owl-dot span {
+	background: #D6D6D6!important; 
+  }
+ 
+::ng-deep .owl-theme .owl-dots .owl-dot.active span,
+.owl-theme .owl-dots .owl-dot:hover span {
+background: #3E3184 !important; 
+}

@@ -1,0 +1,80 @@
+<!-- <div class="ui row">
+  <div class="ui segment in no-segmentstyle" style=" margin-top: 42px;">
+    <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 42px;" >
+      <form class="ui form">
+        <div class="field competitor-input">
+          <input type="text" name="input-source-link" placeholder="Enter source link....." [(ngModel)]="sourceLink">
+        </div>
+        <div class="field competitor-input">
+          <textarea placeholder="Enter text....." (change)="doTextareaValueChange($event)" rows="10">{{inputText}}</textarea>
+        </div>
+        <div class="field">
+          <button class="ui button" type="button" style="float:left;" (click)="submitLabel()">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div> -->
+
+<div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="makefull" style=" margin-top: 80px;">
+  <div class="ui segment h-100 dark-blue-bg full-bg in" style="background:transparent !important;border:none;">
+    <div style="padding:1em 1em">
+      <div class="ui doubling stackable grid">
+
+        <div class="eight wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
+          <div class="ui segment h-100 box-shadow-0 in">
+            <div class="card-header color-black head-common-padd w-100" id="custom-padd">
+              <span class="color-light-red">Classify Text</span>
+            </div>
+              <form class="ui form">
+                <div class="field competitor-input">
+                  <input type="text" name="input-source-link" placeholder="Enter source link....." [(ngModel)]="sourceLink">
+                </div>
+                <div class="field competitor-input">
+                  <textarea placeholder="Enter text....." (change)="doTextareaValueChange($event)" rows="10">{{inputText}}</textarea>
+                </div>
+                  <button class="ui button submit-button" type="button" (click)="submitLabel()">Extract Results</button>
+              </form>
+          </div>
+        </div>
+
+        <!---------------------------show result---------------------------------->
+        <div class="eight wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" *ngIf="showResult">
+          <div class="ui segment h-100 box-shadow-0 in">
+            <div class="card-header color-black head-common-padd w-100" id="custom-padd">
+              <span class="color-light-red">Classification Results</span>
+            </div>
+            <div class="h-100 w-100" >
+              <div class="w-100" id="custom-padd" style="margin-top:10px" *ngFor="let entry of resultData | keyvalue">
+
+                <!------------------label--------------->
+                <div class="chart-select pull-left relative" style="width: 100%;font-weight: 600;">
+                  {{entry.key | removeUnderscore | titlecase}}
+                </div>
+
+                <!------------------------values------------->
+                <div class="chart-select pull-left relative" style="width: 100%;margin-top: 0px !important;">
+                  <button class="competitor-button-list" *ngFor="let value of entry.value; let i=index;" (click)="buttonAction(entry.key, value)" [ngClass]="setStyles(entry.key, value)">
+                      <span>{{value}}</span>
+                  </button>
+                <!------------------------input text---------->
+                  <input type="text" name="input-source-link" placeholder="Other theme?" class="competitor-text-input" (keyup)="selectedValueChange($event, entry.key)" style="height: 32px;width: 120px;">
+
+                </div>
+
+                <!------------------------input text---------->
+                <!-- <div class="chart-select pull-left relative" style="width: 24%;">
+                  <input type="text" name="input-source-link" placeholder="Enter value....." class="competitor-text-input" (keyup)="selectedValueChange($event, entry.key)">
+                </div> -->
+
+              </div>
+              <button class="ui button submit-button" type="button" style="float:left;position: absolute;bottom: 23px;left: 25px;" (click)="submitResult()" [disabled]="disableSubmit">Correct Results</button>
+              <span class="result-msg" *ngIf="showResultMsg">Result has been corrected successfully</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,136 @@
+import { DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Component, ElementRef, Inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
+import { CommonServiceService } from '../../services/common/common-service.service';
+import { ToastrService } from 'ngx-toastr';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material';
+import { environment } from 'src/environments/environment';
+@Component({
+  selector: 'app-download-usage-report-form',
+  templateUrl: './download-usage-report-form.component.html',
+  styleUrls: ['./download-usage-report-form.component.css'],
+  providers: [ DatePipe ]
+})
+export class DownloadUsageReportFormComponent implements OnInit {
+  downloadUsageReportForm:FormGroup;
+  downloadUsageReportSubscription:Subscription;
+  // usageData: any = ['V2 Usage Report', 'V3 Usage Report', 'Competitor Dashboard Report', 'Customer Reference'];
+  usageData: any = [];
+  public error:any = ['eendfdsf sadfghas', 'file not found'];
+  formLoader:boolean = true;
+  submitted = false;
+  showLoader:boolean = false;
+  constructor(
+    private fb: FormBuilder, 
+    private elRef:ElementRef,
+    private common: CommonServiceService,
+    private http: HttpClient,
+    private v3PropensityService: V3PropensityService,
+    private datePipe: DatePipe,
+    private toastr: ToastrService,
+    private dialogRef: MatDialogRef<DownloadUsageReportFormComponent>,
+    @Inject(MAT_DIALOG_DATA) data
+  ) { 
+    console.log(data);
+  }
+
+  ngOnInit() {
+    this.formLoader = false;
+    this.usageData = [
+      { id:1, name:"V2 Usage Report" },
+      { id:2, name:"V3 and Research Usage Report" },
+      { id:3, name:"Campaign Intelligence Centre Usage Report" },
+      { id:4, name:"Customer Reference Usage Report" }
+    ];
+    this.downloadUsageReportForm = this.fb.group({
+      usage:[null, [Validators.required]],
+      start_date:[null],
+      end_date:[null]      
+    });
+  }
+  sendDownloadUsageReportForm(){
+    this.submitted = true;
+    if (this.downloadUsageReportForm.invalid) {
+      return;
+    }
+    this.showLoader = true;
+    //console.log('this.f-----------------' , this.f);
+    var formData: any = new FormData();
+    
+    // formData.append("job_name",this.f.usage.value);
+    // if(this.f.usage.value == 'V2 Usage Report'){
+    //   formData.append("start_date",this.f.start_date.value);
+    //   formData.append("end_date",this.f.end_date.value);
+    // }    
+    
+    var sendData = {
+      section : 'download_report',
+      job_name: this.f.usage.value,
+      start_date: this.datePipe.transform(this.f.start_date.value, 'dd-MMM-yyyy'),
+      end_date: this.datePipe.transform(this.f.end_date.value, 'dd-MMM-yyyy'),
+    }
+    console.log('formData', sendData);
+    this.v3PropensityService.req_download_usage_report_ui_to_dev(sendData);
+    this.v3PropensityService.res_download_usage_report_dev_to_ui().subscribe(
+      (res:any)=>{
+        this.showLoader = false;
+        console.log('download_report__update_asmi_data_to_ui==>',res);
+        if(res.data){
+          for (let index = 0; index < res.data.length; index++) {
+            const element = res.data[index];
+            if(element.error_log){
+              // this.error.push(element.error_log);
+              this.toastr.error(element.error_log, '');
+            }else{
+              var urlString = element.file_path;
+              let link = document.createElement("a");
+              link.download = element.file_name;
+              if (urlString.indexOf('http://') === 0 || urlString.indexOf('https://') === 0){
+                link.href = element.file_path;
+              }else {
+                link.href = environment.ws_url+'/'+element.file_path;
+              }
+              link.target = '_blank';
+              link.click();
+            }
+          }
+        }
+        // this.closeDialog();
+      },
+      (error:any)=>{
+        this.showLoader = false;
+        console.log('Error==>',error);
+      });
+  }
+  get f() { return this.downloadUsageReportForm.controls; }
+
+  v2_usage_report_flag:boolean = false;
+  onChangeUsage(value: any){
+    this.v2_usage_report_flag = false;
+    console.log('Usage ==============',value);
+    if(value){
+      if(value.id == 1){  
+        this.v2_usage_report_flag = true;
+        console.log('Usage ==============',value.nam);
+        this.downloadUsageReportForm.get('start_date').setValidators([Validators.required]);
+        this.downloadUsageReportForm.get('start_date').updateValueAndValidity();
+        this.downloadUsageReportForm.get('end_date').setValidators([Validators.required]);
+        this.downloadUsageReportForm.get('end_date').updateValueAndValidity();
+      }else{
+        this.downloadUsageReportForm.get('start_date').clearValidators();
+        this.downloadUsageReportForm.get('start_date').updateValueAndValidity();
+        this.downloadUsageReportForm.get('end_date').clearValidators();
+        this.downloadUsageReportForm.get('end_date').updateValueAndValidity();
+      }
+    }
+  }
+  closeDialog() {
+    this.dialogRef.close();
+  }
+  ngOnDestroy() {
+    // this.newReqSubscription.unsubscribe();
+  } 
+}

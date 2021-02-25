@@ -1,0 +1,40 @@
+<div class="card-header color-black head-common-padd "><span class="color-light-red">News</span></div>
+<!--for recommendation-->
+<!-- <div class="w-100">
+<app-recommendation [recommendations]='recommendationData' (valueChange)="displayChange($event)"></app-recommendation>
+</div> -->
+<table class="ui celled table" style="margin-top: 0 !important;">
+    <thead>
+        <tr>
+          <th width="25%">
+              <h5>Category</h5>
+          </th>
+          <th>
+              <h5>Recent Developments</h5>
+          </th>
+        </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let Key of KeyArr ; index as i">
+        <td *ngIf="(Key != 'recommendations_length')">{{Key | titlecase}}</td>
+        <td *ngIf="(Key != 'recommendations_length')">
+          <ul class="ui list expand-list">
+              <li *ngFor="let item of ValueArr[i]">
+                <div class="dotlist-div">
+                  <div class="dotlist-msg">
+                    <a href="{{item.link}}" target="_blank">
+                      <h5 style="margin-bottom: 2px;">{{item.headline}}</h5>
+                    </a>
+                    {{item.snippet}}
+                  </div>
+                  <div class="dotlist-detail">
+                    Source: <span class="dotlisted-name">{{item.source_name}}</span>
+                    <span class="dotlist-date">{{item.date }}</span>
+                  </div>
+                </div>
+              </li>
+            </ul>
+        </td>
+      </tr>
+    </tbody>
+</table>

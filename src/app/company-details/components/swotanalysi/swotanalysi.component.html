@@ -1,0 +1,18 @@
+<div class="card-header color-black head-common-padd"><span class="color-light-red">SWOT Analysis</span></div>
+
+<div class="ui grid">
+  <div class="row">
+    <div class="eight wide column" *ngFor="let item of DataArrr;index as i">
+        <div class="ui card swotdata-section w-100">
+          <div class="content">
+            <div class="header">{{item.key}}</div>
+            <div class="description Strategy-list">
+                <ul class="ui list black-dots" >
+                    <li *ngFor="let inneritem of item.value;index as i">{{inneritem.Description}}</li>
+                  </ul>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>

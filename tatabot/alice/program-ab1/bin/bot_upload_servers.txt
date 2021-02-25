@@ -1,5 +1,0 @@
-new program ab1 is uploaded on following:-
-Server					Application		Path
-azureuser@thelightapp.cloudapp.net	for nps(paytm)		/var/www/html/assist_shopping/Chat/probram-ab1
-azureuser@nlplight.cloudapp.net		for light_demo		/var/mountdisk/program-ab1
-

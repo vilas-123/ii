@@ -1,4 +1,0 @@
-give me product details of the company
-show me product table of the company
-list the product details of the company
-please display the product table of the company

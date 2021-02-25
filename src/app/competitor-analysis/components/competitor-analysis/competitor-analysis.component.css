@@ -1,0 +1,83 @@
+.competitor-input{
+  width: 100%;
+  float: left;
+  margin-right: 5% !important;
+  margin-top: 2% !important;
+}
+
+.competitor-text-input{
+  font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;
+  -webkit-appearance: none;
+  tap-highlight-color: rgba(255,255,255,0);
+  padding: .67857143em 1em;
+  background: #fff;
+  border: 1px solid rgba(34,36,38,.15);
+  color: rgba(0,0,0,.87);
+  border-radius: .28571429rem;
+  box-shadow: 0 0 0 0 transparent inset;
+  transition: color .1s ease,border-color .1s;
+  width: 100%;
+}
+
+.competitor-button-list{
+  margin-bottom: 6px;
+  cursor: pointer;
+  display: inline-block;
+  min-height: 1em;
+  outline: 0;
+  text-transform: none;
+  text-shadow: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  will-change: '';
+  -webkit-tap-highlight-color: transparent;
+  transition: all .3s ease-in-out;
+  background: transparent;
+  border: 1px solid rgba(107, 101, 101, 0.73);
+  padding: 8px 20px;
+  color: rgba(51, 51, 51, 0.9);
+  font-size: 12px;
+  font-weight: 400 ;
+  border-radius: 4px;
+  width: auto;
+  margin-right: 10px;
+}
+
+.competitor-selected{
+  border:1px solid #208528 !important;
+  color: #208528 !important;
+}
+
+.submit-button{
+  background: transparent;
+  border: 1px solid #313081;
+  color: #313081;
+}
+
+.submit-button:hover{
+  background: transparent !important;
+  border: 1px solid #6b69dc;
+  color: #6b69dc;
+}
+
+.submit-button:active{
+  background: transparent !important;
+  border: 1px solid #6b69dc;
+  color: #6b69dc;
+}
+
+.submit-button:focus{
+  background: transparent !important;
+  border: 1px solid #6b69dc;
+  color: #6b69dc;
+}
+
+.result-msg{
+  float: left;
+  position: absolute;
+  bottom: 32px;
+  left: 191px;
+  color: #ee376f;
+}

@@ -1,5 +1,0 @@
-class
-classes
-course
-courses
-training

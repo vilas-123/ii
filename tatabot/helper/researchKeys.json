@@ -1,8 +1,0 @@
-{
-    "expansion": ["expansion"],
-    "finance": ["financial result"],
-    "locations": ["plant location"],
-    "product": ["product"],
-    "shareholding": ["shareholding","shareholding pattern"],
-    "technology": ["technology"]
-}

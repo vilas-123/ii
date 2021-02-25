@@ -1,0 +1,54 @@
+<div class="ui active dimmer absolute h-100 w-100 top-right" style="background-color: rgba(0, 0, 0, 0.99) !important; position: fixed !important;z-index: 999999 !important;" *ngIf="common.propLoader || commonLoader" >
+  <div class="ui active dimmer">
+    <!-- <div class="ui text loader">Loading Propensity Data For This Company...</div> -->
+    <div class="ui text loader">{{common.propGridMsg}}</div>
+  </div>
+</div>
+<div class="container-fluid">
+<!-- <div class="comanyinfo-section w-100 marketing-view-div"> -->
+  <div class="main_menu">
+    <nav mat-tab-nav-bar>
+      <div class="v3CompanyLogoImg" *ngIf="v3CompanyLogoImgSrcFlag" style="float:left; width: 60px; min-height: 48px; height: auto; max-height: 48px;  position: relative; margin-top: 6px;border: 1px solid #cccccc85;border-radius: 4px 4px 0px 0px; background: white;">
+        <img alt="Company Logo" [src]="v3CompanyLogoImgSrc" style="position: absolute;top: 50%; left: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); padding: 4px; width: 100%; display: inline-block;height: auto;max-height: 48px;" suiPopup popupText="{{v3CompanyLogoName}}" popupPlacement="top left"/>
+      </div>
+      <a mat-tab-link *ngFor="let link of links"
+      (click)="activeLink = link"
+      [active]="activeLink == link"
+      [routerLink]="['/v3-propensity/'+link.path, accountId]" title="{{link.displayName}}"> {{link.displayName | words: 2 : "…" }} </a>
+    </nav>
+
+    <button class="more_vert_menu" mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu">
+      <mat-icon>more_vert</mat-icon>
+    </button>
+    <mat-menu #menu="matMenu">
+      <button mat-menu-item (click)="openNewRequestForm()">
+        <mat-icon>dialpad</mat-icon>
+        <span>Ask an Analyst</span>
+      </button>
+      <button mat-menu-item (click)="pptGeneration($event)" *ngIf="showGenerateAdpReport">
+        <mat-icon>save_alt</mat-icon>
+        <span>Account Planning Insights</span>
+      </button>
+      <button mat-menu-item (click)="insightPptGeneration()" *ngIf="showGenerateInsightReport">
+        <mat-icon>save_alt</mat-icon>
+        <span>Insights Report</span>
+      </button>
+    </mat-menu>
+  </div>
+  <router-outlet (activate)="onActivate($event)"></router-outlet>
+
+  <div class="row productAffinityMatrixEle" id="productAffinityMatrixGraph" style="padding: 1.6em !important; background-color: #fff; width:80%; display: none; position: relative; margin-top: 5px; clear: both;" *ngIf="!productPropensityGridLoaderV3">
+    <div class="" style="height: 100%; width: 100%; margin: 0;">
+        <div class="ui secondary  pull-left pointing-cutom-css relative" style="margin-top: 0px !important;margin-left: 4% !important;width: 77% !important; position: absolute; top:20px" *ngIf="showAffinityLegendsV3">
+            <ul class="m-0 p-0 legend-list" *ngFor="let item of productGridCategoriesV3;let pointIndex=index">
+                <li [ngClass]="item.class" style="color: #000;padding: 0 18px !important;font-size: 12px;"><span class="legend-bg" style="height:12px; width: 12px;top:7px !important;"><mat-icon *ngIf="item.cat == 'Identified Opportunity'" aria-hidden="false">flags</mat-icon></span><span>{{item.cat}}</span></li>
+            </ul>
+        </div>
+        <div class="propensity-chart-section" style="width: 94%; margin: 4% 0 48px 4%;">
+            <!-- <app-propensity-chart-v3 [chartData]='chartDataV3' [matrixOf]="matrixOfV3"  *ngIf="!productPropensityGridLoaderV3" [accId]="account_id"></app-propensity-chart-v3> -->
+            <app-propensity-chart [chartData]='chartDataV3' [matrixOf]="matrixOfV3" [productArr]="all_product_namesV3" [accId]="accountId" [v3Loading]="true"></app-propensity-chart>
+        </div>
+    </div>
+  </div>
+  <!-- </div> -->
+</div>

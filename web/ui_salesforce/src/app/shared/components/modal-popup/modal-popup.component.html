@@ -1,8 +1,0 @@
-<div class="header card-header color-light-red">Preview</div>
-<div class="scrolling content">
-    <iframe #preview frameBorder="0" style="display:block;width:100%;"></iframe>
-</div>
-<div class="actions">
-    <button class="ui red button"  *ngIf="modal.context.flag=='send'" (click)="modal.deny(modal.context.id)">Cancel</button>
-    <button class="ui green button" (click)="modal.approve(modal.context.id)" *ngIf="modal.context.flag=='send'" autofocus>Send</button>
-</div>

@@ -1,4 +1,0 @@
-organisation
-company
-firm
-organization

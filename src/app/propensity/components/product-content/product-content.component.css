@@ -1,0 +1,22 @@
+.hideFilters{
+  display: none;
+}
+
+table{
+  width: 100%;
+}
+
+td, th{
+  width: 10%;
+  word-break: break-word;
+}
+
+.table-div-height{
+  height: 200px;
+}
+
+.table-div-parent{
+  height: 100%;
+  overflow-y: scroll;
+  overflow-x: hidden;
+}

@@ -1,7 +1,0 @@
-{
-    "strength"      : [ "strength_lsi_runner", "strength_wmd_runner" ],
-    "weakness"      : [ "weakness_lsi_runner", "weakness_wmd_runner" ],
-    "opportunity"   : [ "opportunity_lsi_runner", "opportunity_wmd_runner" ],
-    "threat"        : [ "threat_lsi_runner", "threat_wmd_runner" ],
-    "strategy"      : [ "strategy_lsi_runner", "strategy_wmd_runner" ]
-}

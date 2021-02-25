@@ -1,0 +1,79 @@
+.it_initiative_container{
+	width: 100%;
+	background-color: #fff;
+	box-sizing: border-box;
+	margin: 0 auto !important;
+	padding: 0px 20px 20px 10px;	
+	font-family: regular-font !important;
+}
+.it_initiative_graph{
+	/* text-align: center; */
+	/* padding-bottom: 30px!important; */
+	/* border-bottom: 0.5px solid #000000; */
+	padding-top: 0!important;
+	padding-bottom: 0!important;
+}
+.borderTop{
+	border-top: 0.5px solid #000000;
+}
+.it_initiative_info-general .head{
+	color: #000000;
+    font-size: 1rem;
+    font-weight: 600;
+    /* margin-left: 20px; */
+	/* margin-bottom: 20px; */
+	margin-top: 20px;
+    text-transform: uppercase;
+}
+.word-insight{
+	margin-top: 20px;
+}
+.it_initiative_info-general ul{
+	list-style-image: url('/assets/images/v3/bullet.svg');	
+}
+.it_initiative_info-general ul li{
+	color: #262626;	
+	font-size: 0.899rem;
+	padding-left: 10px;
+	padding-bottom: 8px !important;
+}
+.it_initiative_info-worddesc_content {
+	float: left;
+	width: calc(95% - 60px);
+}
+.it_initiative_info-worddesc .head{
+	margin-top: 10px;
+	color: #3F87C3;
+	font-size: 1rem;
+	font-weight: 600;
+}
+.it_initiative_info-worddesc{
+	/* margin-left: 20px; */
+	/* margin-top: 30px; */
+}
+.it_initiative_info-worddesc .desc{
+	color: #272727;
+	font-size: 0.899rem;
+}
+.it_initiative_info-worddesc .imgWordWrap{
+	width: 50px;
+	float: left;
+	margin-right: 10px;
+	text-align: center;
+}
+.it_initiative_info-worddesc .imgWordWrap img {
+	max-height: 40px;
+	max-width: 50px;
+	margin: 0px auto;
+}
+
+.emptyData{
+	display: none;
+}
+.emptyData.show{
+	display: block;
+}
+.it_initiative_container div#competitor-word-cloud svg g text:hover {
+	fill: rgb(61 134 198) !important;
+	color: rgb(61 134 198) !important;
+}

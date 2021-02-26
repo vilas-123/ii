@@ -19,7 +19,7 @@ export class DownloadUsageReportFormComponent implements OnInit {
   downloadUsageReportSubscription:Subscription;
   // usageData: any = ['V2 Usage Report', 'V3 Usage Report', 'Competitor Dashboard Report', 'Customer Reference'];
   usageData: any = [];
-  public error:any = ['eendfdsf sadfghas', 'file not found'];
+  public error:any = [];
   formLoader:boolean = true;
   submitted = false;
   showLoader:boolean = false;
@@ -95,7 +95,6 @@ export class DownloadUsageReportFormComponent implements OnInit {
             console.log('No file to download==============>');
           }
         }
-        // this.closeDialog();
       },
       (error:any)=>{
         this.showLoader = false;

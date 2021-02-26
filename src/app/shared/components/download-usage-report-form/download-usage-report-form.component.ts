@@ -50,6 +50,7 @@ export class DownloadUsageReportFormComponent implements OnInit {
       start_date:[null],
       end_date:[null]      
     });
+    this.downloadReportRes();
   }
   sendDownloadUsageReportForm(){
     this.submitted = true;
@@ -57,14 +58,6 @@ export class DownloadUsageReportFormComponent implements OnInit {
       return;
     }
     this.showLoader = true;
-    //console.log('this.f-----------------' , this.f);
-    var formData: any = new FormData();
-    
-    // formData.append("job_name",this.f.usage.value);
-    // if(this.f.usage.value == 'V2 Usage Report'){
-    //   formData.append("start_date",this.f.start_date.value);
-    //   formData.append("end_date",this.f.end_date.value);
-    // }    
     
     var sendData = {
       section : 'download_report',
@@ -72,30 +65,34 @@ export class DownloadUsageReportFormComponent implements OnInit {
       start_date: this.datePipe.transform(this.f.start_date.value, 'dd-MMM-yyyy'),
       end_date: this.datePipe.transform(this.f.end_date.value, 'dd-MMM-yyyy'),
     }
-    console.log('formData', sendData);
-    this.v3PropensityService.req_download_usage_report_ui_to_dev(sendData);
-    this.v3PropensityService.res_download_usage_report_dev_to_ui().subscribe(
+    if(this.f.usage.value != 'V2 Usage Report'){
+      sendData.start_date = '';
+      sendData.end_date = '';
+    }
+    console.log('sendData : ', sendData);
+    this.v3PropensityService.req_download_usage_report_ui_to_dev(sendData);    
+  }
+  downloadReportRes(){
+    if(this.downloadUsageReportSubscription){
+      this.downloadUsageReportSubscription.unsubscribe();
+    }
+    this.downloadUsageReportSubscription = this.v3PropensityService.res_download_usage_report_dev_to_ui().subscribe(
       (res:any)=>{
         this.showLoader = false;
         console.log('download_report__update_asmi_data_to_ui==>',res);
         if(res.data){
-          for (let index = 0; index < res.data.length; index++) {
-            const element = res.data[index];
-            if(element.error_log){
-              // this.error.push(element.error_log);
-              this.toastr.error(element.error_log, '');
-            }else{
-              var urlString = element.file_path;
-              let link = document.createElement("a");
-              link.download = element.file_name;
-              if (urlString.indexOf('http://') === 0 || urlString.indexOf('https://') === 0){
-                link.href = element.file_path;
-              }else {
-                link.href = environment.ws_url+'/'+element.file_path;
-              }
-              link.target = '_blank';
-              link.click();
-            }
+          if(res.data){
+            res.data.forEach(element => {
+              console.log('file downliad==============>',element);
+              if(element.error_log){
+                // this.error.push(element.error_log);
+                this.toastr.error(element.error_log, '');
+              }else{
+                this.downloadFile(element);            
+              }  
+            });
+          }else{
+            console.log('No file to download==============>');
           }
         }
         // this.closeDialog();
@@ -103,7 +100,19 @@ export class DownloadUsageReportFormComponent implements OnInit {
       (error:any)=>{
         this.showLoader = false;
         console.log('Error==>',error);
-      });
+    });
+  }
+  downloadFile(fileVal){
+    var urlString = fileVal.file_path;
+    let link = document.createElement("a");
+    if (urlString.indexOf('http://') === 0 || urlString.indexOf('https://') === 0){
+      link.href = fileVal.file_path;
+    }else {
+      link.href = environment.ws_url+'/'+fileVal.file_path;
+    }
+    link.download = fileVal.file_name;
+    link.target = '_blank';
+    link.click();
   }
   get f() { return this.downloadUsageReportForm.controls; }
 
@@ -131,6 +140,8 @@ export class DownloadUsageReportFormComponent implements OnInit {
     this.dialogRef.close();
   }
   ngOnDestroy() {
-    // this.newReqSubscription.unsubscribe();
+    if(this.downloadUsageReportSubscription){
+      this.downloadUsageReportSubscription.unsubscribe();
+    }
   } 
 }

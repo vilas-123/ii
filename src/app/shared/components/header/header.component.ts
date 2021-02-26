@@ -68,11 +68,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
   goToPropensityHome:boolean = false;
   privType:any = "";
   requestedCount = 0;
-  // public url = 'http://35.230.19.148:7054/autocomplete';
-  // public url = 'http://192.168.1.186:7054/autocomplete';
+  
   public url = 'https://asmiuat.com/autocomplete';
-  //public url = 'http://192.168.1.195:7054/autocomplete';
-  // public url = 'http://115.110.89.110:7054/autocomplete';
+  
   public search = '';
   public size:ModalSize = ModalSize.Normal;
   AccessReqData:any[];

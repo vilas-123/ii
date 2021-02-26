@@ -334,4 +334,7 @@ export class AccountNameComponent implements OnInit {
       }
     });
   }
+  updateAsmiData($event){
+    console.log('updateAsmiData===>',$event);
+  }
 }

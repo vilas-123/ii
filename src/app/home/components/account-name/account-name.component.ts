@@ -11,6 +11,7 @@ import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensit
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 import { LocalStorageService } from 'src/app/v3-propensity/services/local-storage.service';
 import { DownloadUsageReportFormComponent } from 'src/app/shared/components/download-usage-report-form/download-usage-report-form.component';
+import { UploadAsmiDataComponent } from 'src/app/shared/components/upload-asmi-data/upload-asmi-data.component';
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
@@ -336,5 +337,24 @@ export class AccountNameComponent implements OnInit {
   }
   updateAsmiData($event){
     console.log('updateAsmiData===>',$event);
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(UploadAsmiDataComponent, {
+      width: '50%',
+      height: 'auto',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Home",
+        zone: "landing page"
+      }
+    });
   }
 }

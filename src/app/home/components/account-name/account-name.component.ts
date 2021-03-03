@@ -42,6 +42,8 @@ export class AccountNameComponent implements OnInit {
   companieDataLoading = true;
   newCompaniersData = [];
   followLabel = [];
+  showDownloadReportAndUpdateAsmiBtn:boolean = false;
+  DownloadReportAndUpdateAsmiEmailIds:any = [];
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
@@ -64,6 +66,13 @@ export class AccountNameComponent implements OnInit {
     this.localStorageService.remove('tab_it_perspective');
     this.localStorageService.remove('tab_customer_intent');
     this.localStorageService.remove('tab_potential_opportunities');
+    
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      this.DownloadReportAndUpdateAsmiEmailIds = this.common.getDownloadReportAndUploadDataEmailIds();
+      this.showDownloadReportAndUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+      console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
+    }
   }
   ngOnChanges(changes: SimpleChanges) {
     this.title = this.headingText;

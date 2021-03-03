@@ -51,7 +51,7 @@ export class CommonServiceService {
   reportForWidgets = <any>[];
   marketingEmailIds:any = [];
   accountId: any;
-  
+  DownloadReportAndUploadDataEmailIds:any = [];
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";
@@ -264,5 +264,18 @@ getNextIntroValue(){ console.log("next2",this.setNextIntro)
     this.marketingEmailIds = JSON.parse(JSON.stringify(data));
     this.setLocalData(this.marketingEmailIds, 1);
   }
-
+  getDownloadReportAndUploadDataEmailIds(){
+    var DownloadReportAndUploadDataTmp = this.getLocalData(2);
+    var DownloadReportAndUploadDataTmp1;
+    if(DownloadReportAndUploadDataTmp){
+      DownloadReportAndUploadDataTmp1 = Object.values(DownloadReportAndUploadDataTmp);
+    }else{
+      DownloadReportAndUploadDataTmp1 = [];
+    }
+    return DownloadReportAndUploadDataTmp1;
+  }
+  setDownloadReportAndUploadDataEmailIds(data){
+    this.DownloadReportAndUploadDataEmailIds = JSON.parse(JSON.stringify(data));
+    this.setLocalData(this.DownloadReportAndUploadDataEmailIds, 2);
+  }
 }

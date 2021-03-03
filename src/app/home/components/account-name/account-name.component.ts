@@ -11,6 +11,7 @@ import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensit
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 import { LocalStorageService } from 'src/app/v3-propensity/services/local-storage.service';
 import { DownloadUsageReportFormComponent } from 'src/app/shared/components/download-usage-report-form/download-usage-report-form.component';
+import { UploadAsmiDataComponent } from 'src/app/shared/components/upload-asmi-data/upload-asmi-data.component';
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
@@ -41,6 +42,8 @@ export class AccountNameComponent implements OnInit {
   companieDataLoading = true;
   newCompaniersData = [];
   followLabel = [];
+  showDownloadReportAndUpdateAsmiBtn:boolean = false;
+  DownloadReportAndUpdateAsmiEmailIds:any = [];
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
@@ -63,6 +66,13 @@ export class AccountNameComponent implements OnInit {
     this.localStorageService.remove('tab_it_perspective');
     this.localStorageService.remove('tab_customer_intent');
     this.localStorageService.remove('tab_potential_opportunities');
+    
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      this.DownloadReportAndUpdateAsmiEmailIds = this.common.getDownloadReportAndUploadDataEmailIds();
+      this.showDownloadReportAndUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+      console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
+    }
   }
   ngOnChanges(changes: SimpleChanges) {
     this.title = this.headingText;
@@ -336,5 +346,24 @@ export class AccountNameComponent implements OnInit {
   }
   updateAsmiData($event){
     console.log('updateAsmiData===>',$event);
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(UploadAsmiDataComponent, {
+      width: '50%',
+      height: 'auto',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Home",
+        zone: "landing page"
+      }
+    });
   }
 }

@@ -1,0 +1,38 @@
+<div style="position:relative;" class="downloadUsageReportMainWrapper">
+  <h3 mat-dialog-title>Update ASMI Data
+    <div class="pointer absolute top-right" style="font-size: 26px;top: 0px;right: 10px;text-align: right; float: right;" (click)="closeDialog()">&times;</div>
+  </h3> 
+  <div class="clear"></div>
+  <div *ngIf="formLoader" #formLoaderDiv>Loading Update ASMI Data Form...!</div>
+  <div mat-dialog-content class="updateAsmiDataFormWrapper" *ngIf="!formLoader">
+    
+      <form style="width: 100%; height: 100%;" [formGroup]="updateAsmiDataForm" (ngSubmit)="sendupdateAsmiDataForm()" method="post" autocomplete="off" enctype="multipart/form-data" class="example-form">
+        <div class="ui horizontal segments" style="opacity: 1;display: block; border:none;width: 100%;padding-top: 0px; position: relative;box-shadow: none; min-height: 32vh;">
+          <div class="row form-group">
+            <ng-select [items]="usageData" (change)="onChangeUsage($event)" bindLabel="name" bindValue="name" placeholder="Select Report Type" name="usage" formControlName="usage" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.usage.invalid }" required style="padding-bottom: 0;">
+            </ng-select>
+            
+            <mat-error *ngIf="submitted && f.usage.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                <mat-error *ngIf="f.usage.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select report type !</mat-error>
+            </mat-error>            
+          </div>
+          <div class="row form-group">
+            <div class="file-upload">
+              <div class="file-select" [ngClass]="{disable: !showUpload}">
+                <div class="file-select-button" id="fileName" [ngClass]="{disable: !showUpload}">Choose File</div>
+                <div class="file-select-name" id="noFile">{{fileName}}</div>
+                <input type="file" name="chooseFile" id="chooseFile" formControlName="upload_file_name" (change)="onFileChange($event)" #chooseFile accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+              </div>
+            </div>
+            <span style="color:#e41111;" *ngIf="showErrorMsg">Invalid File</span>
+          </div>
+          <div mat-dialog-actions class="" style="text-align: end;">
+              <button class="ui secondary basic button" style="margin-right: 10px !important; background: #80808033;" (click)="closeDialog()" type="button" cdkFocusInitial><b> CANCEL</b></button>
+              <button type="submit" [disabled]="disableSubmit" class="ui positive basic button">SUBMIT</button>
+          </div>
+        </div>
+      </form>
+    
+  </div>
+</div>
+  

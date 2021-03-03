@@ -279,6 +279,16 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   this.accessEmailArray = this.common.getMarketingEmailIds();
                   this.topAccountsViewArr = this.accessEmailArray;
                   this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+                  
+                  //Download report and upload/update data
+                  if(msg.hasOwnProperty('download_report_and_upload_data') && !this.common.isEmpty(msg.download_report_and_upload_data)){
+                    let download_report_and_upload_dataids = [];
+                    download_report_and_upload_dataids = msg.download_report_and_upload_data;
+                    this.common.setDownloadReportAndUploadDataEmailIds(download_report_and_upload_dataids);
+                  }else{
+                    let download_report_and_upload_dataids = [];
+                    this.common.setMarketingEmailIds(download_report_and_upload_dataids);                
+                  }
                 }
               }
             });

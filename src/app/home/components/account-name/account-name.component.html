@@ -8,10 +8,10 @@
       <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="checkV3ShareAccountLink">
         <a [href]="checkV3ShareAccountLink" target="_blank" class="ui button headCustomBtn ">List of Accounts on ASMI Spark</a>
       </span>
-      <span class="pointer" style="float: right; padding-right: 0px;"> 
+      <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="showDownloadReportAndUpdateAsmiBtn"> 
         <button class="ui button headCustomBtn " (click)="downUsageReportForm($event)">Download Usage Report</button>
       </span>
-      <span class="pointer" style="float: right; padding-right: 0px;"> 
+      <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="showDownloadReportAndUpdateAsmiBtn"> 
         <button class="ui button headCustomBtn " (click)="updateAsmiData($event)">Update ASMI Data</button>
       </span>
       <!-- <div class="pull-right pagination-section" *ngIf="collectionnum"> -->

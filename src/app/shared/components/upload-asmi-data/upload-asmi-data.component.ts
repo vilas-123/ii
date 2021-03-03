@@ -1,0 +1,196 @@
+import { HttpClient } from '@angular/common/http';
+import { Component, ElementRef, Inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
+import { CommonServiceService } from '../../services/common/common-service.service';
+import { ToastrService } from 'ngx-toastr';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material';
+import { environment } from 'src/environments/environment';
+import { Subscription } from 'rxjs';
+@Component({
+  selector: 'app-upload-asmi-data',
+  templateUrl: './upload-asmi-data.component.html',
+  styleUrls: ['./upload-asmi-data.component.css']
+})
+export class UploadAsmiDataComponent implements OnInit {
+  updateAsmiDataForm:FormGroup;
+  updateAsmiDataSubscription: Subscription;
+  usageData: any = [];
+  public error:any = [];
+  formLoader:boolean = true;
+  submitted = false;
+  showLoader:boolean = false;
+  
+  showUpload = true; //show/hide upload file part
+  excelTypeFlag = false;
+  fileExt = 'xls, xlsx';
+  fileErrorMessage;
+  fileName = "No file chosen....";
+  uploadingFileName;
+  docType: string;
+  uploadedFile: any;
+  filesArr: any;
+  disableSubmit = true;
+  showErrorMsg = false;
+  
+  constructor(
+    private fb: FormBuilder, 
+    private elRef:ElementRef,
+    private common: CommonServiceService,
+    private http: HttpClient,
+    private v3PropensityService: V3PropensityService,
+    private toastr: ToastrService,
+    private dialogRef: MatDialogRef<UploadAsmiDataComponent>,
+    @Inject(MAT_DIALOG_DATA) data
+  ) { 
+    console.log(data);
+  }
+
+  ngOnInit() {
+    this.formLoader = false;
+    this.usageData = [
+      { id:1, name:"Update Customer Reference Data" },
+      { id:2, name:"Update Marketing Touch Data" } //Update Marketing Touch Data
+    ];
+    this.updateAsmiDataForm = this.fb.group({
+      usage:[null, [Validators.required]],
+      upload_file_name:[null,[Validators.required]]
+    });
+    this.uploadAsmiDataResponse();
+  }
+  sendupdateAsmiDataForm(){
+    this.submitted = true;
+    if (this.updateAsmiDataForm.invalid) {
+      return;
+    }
+    this.showLoader = true;
+    this.disableSubmit = true;
+    var sendData = {
+      section : 'update_data', 
+      job_name: this.f.usage.value,
+      uploaded_sheet_object: this.uploadedFile
+
+    }
+    console.log('sendData : ', sendData);
+    this.v3PropensityService.req_download_usage_report_ui_to_dev(sendData); 
+  }
+  
+  uploadAsmiDataResponse(){
+    if(this.updateAsmiDataSubscription){
+      this.updateAsmiDataSubscription.unsubscribe();
+    }
+    this.updateAsmiDataSubscription = this.v3PropensityService.res_download_usage_report_dev_to_ui().subscribe(
+      (res:any)=>{
+        this.showLoader = false;
+        this.disableSubmit = false;
+        console.log('download_report__update_asmi_data_to_ui==>',res);
+        if(res.data){
+          if(res.data){
+            // this.toastr.success('File uploaded successfully..!', '');
+            res.data.forEach(element => {
+              if(element.error_log){
+                this.toastr.error(element.error_log, '');
+              }else{
+                if(element.response){
+                  this.toastr.success(element.response, '');            
+                }
+              }  
+            });
+          }else{
+            // this.toastr.error('File uploaded successfully..!', '');
+            console.log('upload asmi data ==============>',res);
+          }
+        }
+      },
+      (error:any)=>{
+        this.showLoader = false;
+        this.disableSubmit = false;
+        console.log('Error==>',error);
+    });
+  }
+  onFileChange(event) {
+    console.log("gdgd", event.target.files)
+    const files = event.target.files;
+
+    this.saveFiles(files);
+  }
+  saveFiles(files) {
+    // Validate file size and allowed extensions
+    if (files.length > 0 && this.isValidFiles(files)) {
+        if (files.length > 0) {
+            this.resetPopupForm();
+            if (this.docType === 'xls') { // if doc type is excel then add excel type validation and show excel dropdown
+                this.addExcelTypeInputValidation();
+            }
+            this.uploadedFile = files[0];
+            // console.log("files", this.uploadedFile);
+            this.fileName = files[0].name; // show filename in setting popup
+            this.disableSubmit = false;
+            this.showErrorMsg = false;
+        }
+    } else {
+      // this.openModal('custom-modal-2');
+      this.disableSubmit = true; //file is not valid
+      this.showErrorMsg = true;
+    }
+  }
+  private isValidFiles(files) {
+    // Check file extension
+    return this.isValidFileExtension(files);
+  }
+
+  private isValidFileExtension(files) {
+    // Make array of file extensions
+    const extensions = (this.fileExt.split(','))
+        .map(function (x) { return x.toLocaleUpperCase().trim(); });
+
+    for (let i = 0; i < files.length; i++) {
+        // Get file extension
+        const ext = files[i].name.toUpperCase().split('.').pop() || files[i].name;
+        // Check the extension exists
+        const exists = extensions.includes(ext);
+        if (!exists) {
+            this.fileErrorMessage = 'Only XLS and XLSX file type is valid!!';
+            return false;
+        } else {
+            this.docType = ''; // reset the doc type when new file is uploaded
+            this.setDocType(ext);
+            return true;
+        }
+    }
+  }
+
+  setDocType(ext) {
+    switch (ext) {
+      case 'XLS':
+        this.docType = 'xls';
+        break;
+      case 'XLSX':
+        this.docType = 'xls';
+        break;
+      default:
+        break;
+    }
+  }
+  
+  resetPopupForm() {
+    this.fileErrorMessage = ''; // hide file error message when user try to upload new file
+    this.fileName = ''; // hide filename when user try to upload new file
+    this.uploadingFileName = ''; // hide uploadingFileName when user try to upload new file
+  }
+
+  addExcelTypeInputValidation() {
+    this.excelTypeFlag = true;
+  }
+  get f() { return this.updateAsmiDataForm.controls; }
+  closeDialog() {
+    this.dialogRef.close();
+  }
+  ngOnDestroy() {
+    if(this.updateAsmiDataSubscription){
+      this.updateAsmiDataSubscription.unsubscribe();
+    }
+  } 
+  onChangeUsage($event){}
+
+}

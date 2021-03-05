@@ -71,7 +71,7 @@ export class AccountNameComponent implements OnInit {
     if(!this.common.isEmpty(userData)){
       this.DownloadReportAndUpdateAsmiEmailIds = this.common.getDownloadReportAndUploadDataEmailIds();
       this.showDownloadReportAndUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
-      console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
+      // console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
     }
   }
   ngOnChanges(changes: SimpleChanges) {

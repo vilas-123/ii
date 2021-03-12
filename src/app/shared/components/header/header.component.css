@@ -262,3 +262,207 @@ modal .modal .modal-body {
 .helpIcon:hover{
   cursor: pointer;
 }
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+  .header-section #container{
+    display: none;
+  }
+
+  .mobile-header-section .navbar-mobile{
+    background-color:#8a2be2;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: inline-block;
+    width: 100%;
+    z-index: 99999;
+    padding-bottom: 1rem;
+  }
+  .mobile-header-section .navbar-mobile .logo img{
+    width: 8rem;
+  }
+  .mobile-header-section .navbar-mobile .search-box {
+    position: absolute;
+    top: 3rem;
+    right: 0px;
+  }
+  .mobile-header-section .navbar-mobile .mobile-search-icon{
+    color: #fff;
+    font-size: 2rem !important;
+    width: 4rem;
+  }
+  #menuToggle
+  {
+    display: block;
+    position: relative;
+    top: 3rem;;
+    left: 50px;
+    
+    z-index: 1;
+    
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  
+  #menuToggle a
+  {
+    text-decoration: none;
+    color: white;
+    
+    transition: color 0.3s ease;
+  }
+  
+  #menuToggle a:hover
+  {
+    color: gray;
+  }
+  
+  
+  #menuToggle input
+  {
+    display: block;
+    width: 40px;
+    height: 32px;
+    position: absolute;
+    top: -7px;
+    left: -5px;
+    
+    cursor: pointer;
+    
+    opacity: 0; /* hide this */
+    z-index: 2; /* and place it over the hamburger */
+    
+    -webkit-touch-callout: none;
+  }
+  
+  /*
+    * Just a quick hamburger
+    */
+  #menuToggle span
+  {
+    display: block;
+    width: 33px;
+    height: 4px;
+    margin-bottom: 5px;
+    position: relative;
+    
+    background: #cdcdcd;
+    border-radius: 3px;
+    color: #cdcdcd;
+    font-family: "Avenir Next", "Avenir", sans-serif;
+    z-index: 1;
+    
+    transform-origin: 4px 0px;
+    
+    transition: transform 0.5s cubic-bezier(0.77,0.2,0.05,1.0),
+                background 0.5s cubic-bezier(0.77,0.2,0.05,1.0),
+                opacity 0.55s ease;
+  }
+  
+  #menuToggle span:first-child
+  {
+    transform-origin: 0% 0%;
+  }
+  
+  #menuToggle span:nth-last-child(2)
+  {
+    transform-origin: 0% 100%;
+  }
+  
+  /* 
+    * Transform all the slices of hamburger
+    * into a crossmark.
+    */
+  #menuToggle input:checked ~ span
+  {
+    opacity: 1;
+    transform: rotate(45deg) translate(-2px, -1px);
+    background: white;
+  }
+  
+  /*
+    * Hide the middle one.
+    */
+  #menuToggle input:checked ~ span:nth-last-child(3)
+  {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.2, 0.2);
+  }
+  
+  /*
+    * The last one should go the other direction
+    */
+  #menuToggle input:checked ~ span:nth-last-child(2)
+  {
+    transform: rotate(-45deg) translate(0, -1px);
+  }
+  
+  /*
+    * Make this absolute positioned
+    * at the top left of the screen
+    */
+  #menu
+  {
+    position: absolute;
+    width: 23rem;
+    margin: -100px 0 0 -50px;
+    padding: 1rem;
+    padding-top: 125px;
+    
+    background: #3561A4;
+
+    list-style-type: none;
+    -webkit-font-smoothing: antialiased;
+    /* to stop flickering of text in safari */
+    
+    transform-origin: 0% 0%;
+    transform: translate(-100%, 0);
+    
+    transition: transform 0.5s cubic-bezier(0.77,0.2,0.05,1.0);
+  }
+  
+  #menu li
+  {
+    padding: 10px 0;
+    font-size: 1rem;
+  }
+  
+  /*
+    * slide it in from the left
+    */
+  #menuToggle input:checked ~ ul
+  {
+    transform: none;
+  }
+  .dropdown {
+    display: flex;
+    justify-content: space-between;
+    align-content: center;
+  }
+  .dropdown img {
+    width: 2rem; 
+    height: 2rem;
+  }
+  .dropdown-content 
+  {
+    display: none;
+  }
+  .dropdown-content li {
+    border-top: 2px solid #40459C;
+    color: white;
+    background: #3561A4;
+    
+  }
+  .dropdown-content li:last-child {
+    border-bottom: 2px solid #40459C;
+  }
+
+}
+@media only screen and (min-width: 769px){
+  nav.navbar-mobile 
+  {
+      display:none;
+  }
+      
+}

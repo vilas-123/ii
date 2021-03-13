@@ -277,14 +277,16 @@ modal .modal .modal-body {
     display: inline-block;
     width: 100%;
     z-index: 99999;
-    padding-bottom: 1rem;
+    /* padding-bottom: 1rem; */
   }
   .mobile-header-section .navbar-mobile .logo img{
-    width: 8rem;
+    width: 5rem;
+    position: relative;
+    top: -15px;
   }
   .mobile-header-section .navbar-mobile .search-box {
     position: absolute;
-    top: 3rem;
+    top: 1.25rem;
     right: 0px;
   }
   .mobile-header-section .navbar-mobile .mobile-search-icon{
@@ -296,8 +298,8 @@ modal .modal .modal-body {
   {
     display: block;
     position: relative;
-    top: 3rem;;
-    left: 50px;
+    top: 1.25rem;;
+    left: 15px;
     
     z-index: 1;
     
@@ -324,16 +326,22 @@ modal .modal .modal-body {
     display: block;
     width: 40px;
     height: 32px;
-    position: absolute;
-    top: -7px;
-    left: -5px;
-    
     cursor: pointer;
-    
+    position: absolute;
     opacity: 0; /* hide this */
     z-index: 2; /* and place it over the hamburger */
-    
     -webkit-touch-callout: none;
+  }
+  #menuToggle input:not(:checked)
+  {
+    top: -7px;
+    left: -5px;
+  }
+  #menuToggle input:checked
+  {
+    top: -7px;
+    left: 16rem;
+    cursor: pointer;
   }
   
   /*
@@ -379,6 +387,8 @@ modal .modal .modal-body {
     opacity: 1;
     transform: rotate(45deg) translate(-2px, -1px);
     background: white;
+    position: relative;
+    left: 16rem;
   }
   
   /*
@@ -396,6 +406,8 @@ modal .modal .modal-body {
   #menuToggle input:checked ~ span:nth-last-child(2)
   {
     transform: rotate(-45deg) translate(0, -1px);
+    position: relative;
+    left: 16rem;
   }
   
   /*
@@ -405,13 +417,12 @@ modal .modal .modal-body {
   #menu
   {
     position: absolute;
-    width: 23rem;
-    margin: -100px 0 0 -50px;
-    padding: 1rem;
-    padding-top: 125px;
-    
+    width: 20rem;
+    margin: -100px 0 0 -15px;
+    padding: 12px;
+    padding-top: 100px;
     background: #3561A4;
-
+    height: 100vh;
     list-style-type: none;
     -webkit-font-smoothing: antialiased;
     /* to stop flickering of text in safari */
@@ -424,8 +435,10 @@ modal .modal .modal-body {
   
   #menu li
   {
-    padding: 10px 0;
-    font-size: 1rem;
+    /* padding: 10px 0; */
+    text-align: center;
+    font-size: 12px;
+    line-height: 2.5;
   }
   
   /*
@@ -439,23 +452,27 @@ modal .modal .modal-body {
     display: flex;
     justify-content: space-between;
     align-content: center;
+    padding: 1rem 0rem;
   }
-  .dropdown img {
-    width: 2rem; 
-    height: 2rem;
+  .dropdown i {
+    color: white;
+    font-size: 2.5rem;
+    /* line-height: initial; */
   }
   .dropdown-content 
   {
     display: none;
   }
   .dropdown-content li {
-    border-top: 2px solid #40459C;
+    border-top: 3px solid #40459C;
     color: white;
     background: #3561A4;
+    padding: 10px 5px;
+    box-shadow: #40459C 2px 1px 7px 2px;
     
   }
   .dropdown-content li:last-child {
-    border-bottom: 2px solid #40459C;
+    border-bottom: 3px solid #40459C;
   }
 
 }

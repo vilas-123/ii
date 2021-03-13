@@ -411,13 +411,13 @@
                   Campaign Intelligence Center
               </li>
             </a>
-            <img src="../../../../assets/images/caret-down-solid.svg" alt="">
+            <i class="fas fa-caret-down pointer"></i>
           </div>
           <div class="dropdown-content" [ngStyle]="{'display': displayState[1]}">
-            <li>build campaign TML from scratch</li>
-            <li>find the best TML for an upcoming marketing tatic</li>
-            <li>enrich and analyze a list of uploaded account</li>
-            <li>analyze performance of past campaigns</li>
+            <li>Build campaign TML from scratch</li>
+            <li>Find the best TML for an upcoming marketing tatic</li>
+            <li>Enrich and analyze a list of uploaded account</li>
+            <li>Analyze performance of past campaigns</li>
           </div>
         </div>
         <div class="ASMI compete" *ngIf="showcompetitionAnalysisTemplate">
@@ -427,31 +427,45 @@
                 ASMI compete
               </li>
             </a>
-            <img src="../../../../assets/images/caret-down-solid.svg" alt="">
+            <i class="fas fa-caret-down pointer"></i>
           </div>
           <div class="dropdown-content" [ngStyle]="{'display': displayState[2]}">
-            <li>competition intelligence hub</li>
-            <li>social listening tool</li>
+            <li>Competition intelligence hub</li>
+            <li>Social listening tool</li>
           </div>
         </div>
         <div class="Customer reference" >
-            <a><li>Customer reference</li></a>
+          <div class="dropdown">
+            <a href="#">
+              <li>
+                Customer reference
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
         </div>
-        <div class="top account view" >
-          <a><li>top account view</li></a>
+        <div class="Top account view" >
+          <div class="dropdown">
+            <a href="#">
+              <li>
+                Top account view
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
       </div>
-      <div class="setting">
+      <div class="Settings">
         <div class="dropdown" (click) = "toggleSubMenu(3)">
           <a>
             <li>
-              setting
+              Settings
             </li>
           </a>
-          <img src="../../../../assets/images/caret-down-solid.svg" alt="">
+          <i class="fas fa-caret-down pointer"></i>
         </div>
         <div class="dropdown-content" [ngStyle]="{'display': displayState[3]}">
-          <li>asmi into guide</li>
-          <li>account preference</li>
+          <li>ASMI intro guide</li>
+          <li>Account preference</li>
         </div>
       </div>
       </ul>

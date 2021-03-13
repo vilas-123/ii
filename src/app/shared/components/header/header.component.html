@@ -471,12 +471,31 @@
       </ul>
     </div>
     <div class="w-100 text-center">
-      <div class="pointer logo" (click)="goToHome()">
+      <div [ngStyle]="{'visibility': logoVisibility}" class="pointer logo" (click)="goToHome()">
         <img [src]="logo_path">
       </div>
     </div>
     <div class="search-box">
-      <i class="search icon mobile-search-icon"></i>
+      <div class="searchBar">
+        <div  [ngStyle]="{'display': searchBarDisplay}" class="ui icon input search-results mobile-search-input" [ngClass]="{loading: type}" data-step="1"
+        data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
+          choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>">
+          <input (blur) = "toggleSearchBar()" type="text" id="search-box" #query placeholder="Search by company"
+          [value]="search" autocomplete="off"
+          [(ngModel)]="search"
+          ngxTypeahead
+          [taUrl]="url"
+          [taQueryParam] ="'query'"
+          [taApi]="'http'"
+          [taDebounce]="'20'"
+          (taSelected)="sendQuery($event)" [autofocus] = "true">
+          <i class="search icon menu-search-icon"></i>
+          <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
+        </div>  
+      </div>
+      <div class="searchIcon pointer" (click) = "toggleSearchBar()" >
+        <i [ngStyle]="{'display': searchIconDisplay}" class="search icon mobile-search-icon" ></i>
+      </div>
     </div>
 </nav>
 </div>

@@ -277,7 +277,6 @@ modal .modal .modal-body {
     display: inline-block;
     width: 100%;
     z-index: 99999;
-    /* padding-bottom: 1rem; */
   }
   .mobile-header-section .navbar-mobile .logo img{
     width: 5rem;
@@ -293,6 +292,11 @@ modal .modal .modal-body {
     color: #fff;
     font-size: 2rem !important;
     width: 4rem;
+  }
+  .mobile-header-section .navbar-mobile .mobile-search-input{
+    position: relative;
+    top: -1rem;
+    width: 85%;
   }
   #menuToggle
   {
@@ -435,7 +439,6 @@ modal .modal .modal-body {
   
   #menu li
   {
-    /* padding: 10px 0; */
     text-align: center;
     font-size: 12px;
     line-height: 2.5;
@@ -457,7 +460,6 @@ modal .modal .modal-body {
   .dropdown i {
     color: white;
     font-size: 2.5rem;
-    /* line-height: initial; */
   }
   .dropdown-content 
   {

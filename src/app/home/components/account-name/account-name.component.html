@@ -30,8 +30,8 @@
 
     <div class="doubling stackable four column ui grid mx-0" data-tooltipClass="step2" data-step="2" data-intro="<h4>Searched accounts</h4> Select account to view more information" >
       <div  class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of newCompaniersData;index as i">
-
-        <div class="search-result-block bg-fff rounded w-100 pull-left">
+        <!-- Desktop Search Cards -->
+        <div class="desktopCard search-result-block bg-fff rounded w-100 pull-left">
           <div #noAccess class="noAccess" *ngIf="!accountData.clickable" (click)="noAccessClick(noAccess)">
              <button id="startButton" class="ui button absolute cardRequesBtn mini" [ngClass]="{changbg: accountData.request_sent,Denied: accountData.request_denied}" >
                <span *ngIf="accountData.request_sent;else reqtag">Request Sent</span>
@@ -82,6 +82,46 @@
                 </span>
               </div>
             </div>
+          </div>
+        </div>
+        
+        <!-- Mobile Search Cards -->
+        <div class="mobileCard bg-fff w-100 pull-left">
+          <div #noAccess class="noAccess" *ngIf="!accountData.clickable" (click)="noAccessClick(noAccess)">
+             <button id="startButton" class="ui button absolute cardRequesBtn mini" [ngClass]="{changbg: accountData.request_sent,Denied: accountData.request_denied}" >
+               <span *ngIf="accountData.request_sent;else reqtag">Request Sent</span>
+               <ng-template #reqtag>
+                <span *ngIf="accountData.request_denied;else Denied">Access Denied</span>
+                <ng-template #Denied>
+                    <span (click)="sendReq($event,accountData,i)">Request Access </span>
+                </ng-template>
+              </ng-template>
+             </button>
+          </div>
+          <div class="w-100 pointer mobile-cards"
+            (click)="(accountData.clickable) && onCardClick($event,columnAnim1,accountData)"
+            suiPopup popupText="View Company Profile"
+            popupPlacement="right">
+              <div class="left-side">
+                <div class="pull-left company-logo">
+                  <img [src]="accountData.logo_path" class="w-100 d-inline-block"
+                    alt="img">
+                </div>
+                <div class="pull-right notification relative" *ngIf="accountData.following" [ngStyle]="{'right':(accountData.isV3) ? '25px' : 'unset'}">
+                  <a class="ui button followCustomButton" (click)="sendFollowStatus($event, accountData, i)" (mouseover)="changeFollowLabel(i);" (mouseout)="changeFollowLabel(i);">{{followLabel[i]}}</a>
+                </div>
+                <div class="company-name">
+                  <span suiPopup popupText="{{accountData.account_name}}" popupPlacement="bottom" >{{accountData.account_name}}</span>
+              </div>
+              </div>
+              <div class="right-side">
+                <div *ngIf="accountData.isV3" style="width: 30px;height: 25px;position: absolute;top: 22px; right:85px">
+                  <img src="assets/images/v3/spark_star_img.png" class="absolute" style="width: 60%;" alt="img">
+                </div>
+                <div class="pointer"  *ngIf="accountData.clickable">
+                  <button class="follow-button">Follow</button>
+                </div>
+              </div>
           </div>
         </div>
       </div>

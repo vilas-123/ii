@@ -154,6 +154,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showcompetitionAnalysisTemplate = false;
   showGenerateReportLink: boolean = false;
   relationRenderSub: any;
+  displayState: Array<String> = ["none","none","none"];
+  searchBarDisplay: String = "none";
+  logoVisibility: String = "visible";
+  searchIconDisplay: String = "block";
 
   constructor(
     private  router: Router,
@@ -203,7 +207,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
       // this.sPopup.open();
       // console.log("jkkkkkkkkkkkkkkkkkkkkkk", this.samplePopup.nativeElement)
     }
-
+    toggleSubMenu(index:number){
+      this.displayState[index] = this.displayState[index] == "none" ? "block" : "none";
+    }
+    toggleSearchBar(){
+      this.searchBarDisplay = this.searchBarDisplay == "none" ? "block" : "none";
+      this.searchIconDisplay = this.searchBarDisplay == "none" ? "block" : "none";
+      this.logoVisibility = this.logoVisibility == "hidden" ? "visible" : "hidden";
+    }
 
   ngOnInit() {
     this.pdfElementsUrlArr = [];

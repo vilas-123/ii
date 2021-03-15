@@ -5,10 +5,9 @@
             <div class="pull-left logo-custom pointer" (click)="goToHome()" style="position: relative; top: -7px;" >
               <img [src]="logo_path" style="width: 140px !important;">
             </div>
-
             <!-- // only for Propensity -->
             <!-- <div class="custom-search-box d-inline-block" *ngIf="showSearchBar"> -->
-                <div class="custom-search-box d-inline-block">
+            <div class="custom-search-box d-inline-block">
 
             <!-- /////////// -->
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}" data-step="1"
@@ -125,7 +124,9 @@
 
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
 
-              <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" popupTrigger="manual" #popup="suiPopup" >Campaign Intelligence Center</a>
+              <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" 
+              *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" 
+              popupTrigger="manual" #popup="suiPopup" >Campaign Intelligence Center</a>
 
               <ng-template let-popup #menuTemplate>
 
@@ -394,6 +395,109 @@
           </div>
       </div>
     </div>
+</div>
+<div class="mobile-header-section">
+  <nav class="navbar-mobile" role="navigation">
+    <div id="menuToggle">
+      <input type="checkbox" />
+      <span></span>
+      <span></span>
+      <span></span>
+      <ul id="menu">
+        <div class="Campaign Intelligence Center" *ngIf="showMarketingViewButton && userType == 'analyst'">
+          <div class="dropdown" (click) = "toggleSubMenu(1)">
+            <a>
+              <li>
+                  Campaign Intelligence Center
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
+          <div class="dropdown-content" [ngStyle]="{'display': displayState[1]}">
+            <li>Build campaign TML from scratch</li>
+            <li>Find the best TML for an upcoming marketing tatic</li>
+            <li>Enrich and analyze a list of uploaded account</li>
+            <li>Analyze performance of past campaigns</li>
+          </div>
+        </div>
+        <div class="ASMI compete" *ngIf="showcompetitionAnalysisTemplate">
+          <div class="dropdown" (click) = "toggleSubMenu(2)"  >
+            <a>
+              <li>
+                ASMI compete
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
+          <div class="dropdown-content" [ngStyle]="{'display': displayState[2]}">
+            <li>Competition intelligence hub</li>
+            <li>Social listening tool</li>
+          </div>
+        </div>
+        <div class="Customer reference" >
+          <div class="dropdown">
+            <a href="#">
+              <li>
+                Customer reference
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
+        </div>
+        <div class="Top account view" >
+          <div class="dropdown">
+            <a href="#">
+              <li>
+                Top account view
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
+      </div>
+      <div class="Settings">
+        <div class="dropdown" (click) = "toggleSubMenu(3)">
+          <a>
+            <li>
+              Settings
+            </li>
+          </a>
+          <i class="fas fa-caret-down pointer"></i>
+        </div>
+        <div class="dropdown-content" [ngStyle]="{'display': displayState[3]}">
+          <li>ASMI intro guide</li>
+          <li>Account preference</li>
+        </div>
+      </div>
+      </ul>
+    </div>
+    <div class="w-100 text-center">
+      <div [ngStyle]="{'visibility': logoVisibility}" class="pointer logo" (click)="goToHome()">
+        <img [src]="logo_path">
+      </div>
+    </div>
+    <div class="search-box">
+      <div class="searchBar">
+        <div  [ngStyle]="{'display': searchBarDisplay}" class="ui icon input search-results mobile-search-input" [ngClass]="{loading: type}" data-step="1"
+        data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
+          choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>">
+          <input (blur) = "toggleSearchBar()" type="text" id="search-box" #query placeholder="Search by company"
+          [value]="search" autocomplete="off"
+          [(ngModel)]="search"
+          ngxTypeahead
+          [taUrl]="url"
+          [taQueryParam] ="'query'"
+          [taApi]="'http'"
+          [taDebounce]="'20'"
+          (taSelected)="sendQuery($event)" [autofocus] = "true">
+          <i class="search icon menu-search-icon"></i>
+          <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
+        </div>  
+      </div>
+      <div class="searchIcon pointer" (click) = "toggleSearchBar()" >
+        <i [ngStyle]="{'display': searchIconDisplay}" class="search icon mobile-search-icon" ></i>
+      </div>
+    </div>
+</nav>
 </div>
 
 <!-------------------popup for delete tweet------------------------->

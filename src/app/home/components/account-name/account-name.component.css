@@ -18,3 +18,54 @@
 ::ng-deep #data-step2 .introjs-donebutton{
     display: none !important;
   }
+
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+    .desktopCard {
+        display: none;
+    }
+    .mobile-cards {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        padding: 10px;
+    }
+    .follow-button {
+        background: #39ADF4;
+        color: white;
+        padding: 5px 15px;
+        font-size: 12px;
+        border-top-left-radius: 20px;
+        border-bottom-left-radius: 20px;
+        border-top-right-radius: 20px;
+        border-bottom-right-radius: 20px;
+        border: 1px solid white;
+    }
+    .left-side {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .right-side {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .company-name {
+        margin-left: 1rem;
+        font-size: 10px;
+    }
+    .company-logo {
+        width: 35px;
+        border: 1px solid #cccccc85;
+        border-radius: 4px;
+        min-height: 35px;
+        position: relative;
+    }
+}
+/* Media Queries for Desktop Version */
+@media only screen and (min-width: 769px){
+    .mobileCard {
+        display: none;
+    }
+}

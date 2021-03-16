@@ -40,6 +40,37 @@ export class PropensityHomeComponent implements OnInit {
   researchPptPopup:IPopup;
   newRequestBtnFlag:boolean = false;
   checkV3ShareAccountLink:any = '';
+  myCarouselOptions = {
+    items: 1, 
+    dots: true, 
+    nav: true,
+    responsiveClass:true,
+    responsive:{
+        0:{
+
+            items:1
+        },
+        480:{
+
+            items:1
+        },
+        568:{
+
+            items:1
+        },
+        667:{
+
+            items:1
+        },
+        768:{
+
+            items:1
+        },
+        1024:{
+            items:1
+        }
+    }
+  };
   constructor(
     private opService: OpportunitiesService,
     public common : CommonServiceService,

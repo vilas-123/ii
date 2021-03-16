@@ -70,8 +70,10 @@ export class AccountNameComponent implements OnInit {
     let userData: any = this.common.getLocalData(0);
     if(!this.common.isEmpty(userData)){
       this.DownloadReportAndUpdateAsmiEmailIds = this.common.getDownloadReportAndUploadDataEmailIds();
-      this.showDownloadReportAndUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
-      // console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
+      if(this.DownloadReportAndUpdateAsmiEmailIds){
+        this.showDownloadReportAndUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds[0].indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+      }
+      console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
     }
   }
   ngOnChanges(changes: SimpleChanges) {
@@ -340,7 +342,9 @@ export class AccountNameComponent implements OnInit {
         section: "Home",
         subsection: "Home",
         widget: "Home",
-        zone: "landing page"
+        zone: "landing page",
+        DownloadReportAndUpdateAsmiEmailIds: this.DownloadReportAndUpdateAsmiEmailIds,
+        showDownloadReportAndUpdateAsmiBtn: this.showDownloadReportAndUpdateAsmiBtn
       }
     });
   }

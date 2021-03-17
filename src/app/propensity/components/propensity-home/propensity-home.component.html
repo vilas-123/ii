@@ -2,100 +2,146 @@
 <div class="search-result-section w-100 " [style.padding-top.px]="headSpace">
     <div class="ui container home-padd" id="container">
 				<app-account-name [companies]="allData.companies" [propensity_page]="'true'" [collectionnum]="collectionnum" [headingText]="headingText" [newRequestBtn]="newRequestBtnFlag" [checkV3ShareAccountLink]="checkV3ShareAccountLink"></app-account-name>
-	  <!-- START PPT Tabular Representation -->
-	    <div class="ui row" *ngIf="!common.isEmpty(researchReportTableData)">
-		<div class="ui segment in no-segmentstyle">
-      	    <div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;">
-				<div class="card-header color-black head-common-padd">
-					<span class="account-title ">Your Insights Reports & Request Status</span>
-					<!-- <span class="" style="float: right; margin-bottom: 20px;" *ngIf="!newRequestBtnFlag">
-						<button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">New Request</button>
-					</span>
-					<span class="" style="float: right; margin-bottom: 20px;" *ngIf="checkV3ShareAccountLink">
-						<a [href]="checkV3ShareAccountLink" target="_blank" class="ui button headCustomBtn ">Check V3 Accounts</a>
-					</span> -->
-				</div>
-				<div class="ui active inverted dimmer clear" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="researchTableLoader">
-					<div class="ui text loader" style="top: 90px !important; color: #333 !important;">Loading</div>
-				</div> 
-
-				<div class="ui in w-100 pull-left" style="padding:5px !important; height: 80%; width: 100%;margin-top: 1rem;">
-					 <div *ngIf="researchReportTableData"> 
-					  <div content >
-					    <div class="ui one column grid">
-					      <div class="customeTbleWithFixHeader w-100">
-					        <table class="ui table" cellpadding="0" cellspacing="0" width="100%" >
-					          <thead>
-					            <tr>
-					              <th width="17.5%">
-					                <h5>Document Link</h5>
-					              </th>
-					              <th width="15%">
-					                <h5>Account Name</h5>
-					              </th>
-					              <th width="15%">
-					                <h5>Request Type</h5>
-					              </th>
-					              <th width="15%">
-					                <h5>Request Status</h5>
-					              </th>
-					              <th width="15%">
-					                <h5>Delivery Date</h5>
-					              </th>
-					              <th width="15%">
-					                <h5>Analyst</h5>
-					              </th>
-					              <th width="15%" style="z-index: 99;">
-					                <h5>Rating</h5>
-					              </th>
-					            </tr>
-					          </thead>
-					          <tbody style="color: #fff;">
-					            <tr  *ngFor="let researchItem of researchReportTableData; let i = index" style="    border: 1px solid #9785b9; background: transparent;">
-					              <td>
-									<a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link, researchItem.feedback_ques, i)" class="pointer ui" *ngIf="researchItem.document_name">{{researchItem.document_name}}</a>
-									<span *ngIf="!researchItem.document_name">-</span>
-					              </td>
-					              <td>
-					                {{researchItem.account_name || '-'}}
-					              </td>
-					              <td>
-					                {{researchItem.request_type || '-'}}
-					              </td>
-					              <td style="text-transform: capitalize; color: #fff; background: #4c3489; border: 1px solid #9785b9!important;">
-					                {{researchItem.request_status || '-'}}
-					              </td>
-					              <td>
-					                {{researchItem.delivery_date || '-'}}
-					              </td>
-					              <td>
-					                {{researchItem.primary_insight_consultant || '-'}}
-					              </td>
-					              <td>
-									  <span *ngIf="researchItem.rating_require">
-										  <star-rating class="pointer" id="starRating_{{i}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="true"
-											[rating]="(researchItem.rating ? researchItem.rating : 0)" 
-											  [hoverEnabled]="false"
-											(starClickChange)="onClick($event, researchItem.doc_id, researchItem.rating, i)"
-											(ratingChange)="researchItem.rating = $event.rating"
-											(hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
-											<!-- onRatingChange($event, doc_id)  (ratingChange)="researchItem.rating = $event.rating"-->
-									  </span>
-									  <span *ngIf="!researchItem.rating_require">-</span>
-					              </td>
-					            </tr>
-					          </tbody>
-					        </table>
-					      </div>
-					    </div>
-					  </div>
+		<!-- START PPT Tabular Representation -->
+			<div  class="ui row" *ngIf="!common.isEmpty(researchReportTableData)">
+				<div class="ui segment in no-segmentstyle">
+					<div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;">
+						<div class="card-header color-black head-common-padd">
+							<span class="account-title ">Your Insights Reports & Request Status</span>
+							<!-- <span class="" style="float: right; margin-bottom: 20px;" *ngIf="!newRequestBtnFlag">
+								<button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">New Request</button>
+							</span>
+							<span class="" style="float: right; margin-bottom: 20px;" *ngIf="checkV3ShareAccountLink">
+								<a [href]="checkV3ShareAccountLink" target="_blank" class="ui button headCustomBtn ">Check V3 Accounts</a>
+							</span> -->
+						</div>
+						<div class="ui active inverted dimmer clear" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="researchTableLoader">
+							<div class="ui text loader" style="top: 90px !important; color: #333 !important;">Loading</div>
+						</div> 
+						<!-- Desktop-Version -->
+						<div class="desktop-card ui in w-100 pull-left" style="padding:5px !important; height: 80%; width: 100%;margin-top: 1rem;">
+							<div *ngIf="researchReportTableData"> 
+							<div content >
+								<div class="ui one column grid">
+								<div class="customeTbleWithFixHeader w-100">
+									<table class="ui table" cellpadding="0" cellspacing="0" width="100%" >
+									<thead>
+										<tr>
+										<th width="17.5%">
+											<h5>Document Link</h5>
+										</th>
+										<th width="15%">
+											<h5>Account Name</h5>
+										</th>
+										<th width="15%">
+											<h5>Request Type</h5>
+										</th>
+										<th width="15%">
+											<h5>Request Status</h5>
+										</th>
+										<th width="15%">
+											<h5>Delivery Date</h5>
+										</th>
+										<th width="15%">
+											<h5>Analyst</h5>
+										</th>
+										<th width="15%" style="z-index: 99;">
+											<h5>Rating</h5>
+										</th>
+										</tr>
+									</thead>
+									<tbody style="color: #fff;">
+										<tr  *ngFor="let researchItem of researchReportTableData; let i = index" style="    border: 1px solid #9785b9; background: transparent;">
+										<td>
+											<a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link, researchItem.feedback_ques, i)" class="pointer ui" *ngIf="researchItem.document_name">{{researchItem.document_name}}</a>
+											<span *ngIf="!researchItem.document_name">-</span>
+										</td>
+										<td>
+											{{researchItem.account_name || '-'}}
+										</td>
+										<td>
+											{{researchItem.request_type || '-'}}
+										</td>
+										<td style="text-transform: capitalize; color: #fff; background: #4c3489; border: 1px solid #9785b9!important;">
+											{{researchItem.request_status || '-'}}
+										</td>
+										<td>
+											{{researchItem.delivery_date || '-'}}
+										</td>
+										<td>
+											{{researchItem.primary_insight_consultant || '-'}}
+										</td>
+										<td>
+											<span *ngIf="researchItem.rating_require">
+												<star-rating class="pointer" id="starRating_{{i}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="true"
+													[rating]="(researchItem.rating ? researchItem.rating : 0)" 
+													[hoverEnabled]="false"
+													(starClickChange)="onClick($event, researchItem.doc_id, researchItem.rating, i)"
+													(ratingChange)="researchItem.rating = $event.rating"
+													(hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
+													<!-- onRatingChange($event, doc_id)  (ratingChange)="researchItem.rating = $event.rating"-->
+											</span>
+											<span *ngIf="!researchItem.rating_require">-</span>
+										</td>
+										</tr>
+									</tbody>
+									</table>
+								</div>
+								</div>
+							</div>
+							</div>
+						</div>
+						<!-- Mobile-Version -->
+						<div  class="mobile-card">
+							<owl-carousel  *ngIf="!common.isEmpty(researchReportTableData)"
+							[options]="myCarouselOptions" 
+							[carouselClasses]="['owl-theme',  'sliding']" [items] = "researchReportTableData">
+								<div class="item" *ngFor="let researchItem of researchReportTableData; let i = index">
+									<div (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link, researchItem.feedback_ques, i)" >
+										<div class="card-content">
+											<div class="label">Document Link:</div>
+											<div>{{researchItem.document_name || '-'}}</div>
+										</div>
+										<div class="card-content">
+											<div class="label">Account Name:</div>
+											<div>{{researchItem.document_name || '-'}}</div>
+										</div>
+										<div class="card-content">
+											<div class="label">Request Type:</div>
+											<div>{{researchItem.request_type || '-'}}</div>
+										</div>
+										<div class="card-content">
+											<div class="label">Request Status:</div>
+											<div>{{researchItem.request_status || '-'}}</div>
+										</div>
+										<div class="card-content">
+											<div class="label">Delivery Date:</div>
+											<div>{{researchItem.delivery_date || '-'}}</div>
+										</div>
+										<div class="card-content">
+											<div class="label">Analyst:</div>
+											<div>{{researchItem.primary_insight_consultant || '-'}}</div>
+										</div>
+										<div class="card-content">
+											<div class="label">Rating:</div>
+											<div *ngIf="researchItem.rating_require">
+												<star-rating class="pointer" id="starRating_{{i}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="true"
+												[rating]="(researchItem.rating ? researchItem.rating : 0)" 
+													[hoverEnabled]="false"
+												(starClickChange)="onClick($event, researchItem.doc_id, researchItem.rating, i)"
+												(ratingChange)="researchItem.rating = $event.rating"
+												(hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
+											</div>
+											<div *ngIf="!researchItem.rating_require">-</div>
+										</div>
+									</div>
+								</div>
+							</owl-carousel>
+						</div>
 					</div>
 				</div>
-			</div>
-		</div>
-	    </div>
-		<div class="clear"></div>
-	  <!-- END PPT Tabular Representation -->
-	  
+				</div>
+				<div  class="clear"></div>
+		<!-- END PPT Tabular Representation -->
     </div>
 </div>

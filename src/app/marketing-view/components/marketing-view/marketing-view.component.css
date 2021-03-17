@@ -569,3 +569,54 @@ button.mat-icon-button{
   float: left;
   text-align: right;
 }
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+  .desktop-card{
+    display: none;
+  }
+  .mobile-width{
+    width: 100%;
+  }
+  .mobile-card {
+    float: left;
+    width: 100%;
+  }
+  .mobile-accordion{
+    display: block;
+  }
+  .accordian-header {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    font-family: semibold-font;
+    text-transform: capitalize;
+  }
+  .arrow-icon{
+    margin-right: 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  div[class~=accordian-list] ul {
+    list-style-type: none;
+    display: flex;
+    font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;
+    color: white;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0rem;
+  }
+  div[class~=accordian-list-items] li{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    /* autoprefixer: ignore next */ -webkit-box-orient: vertical; 
+  }
+
+}
+/* Media Queries for Desktop Version */
+@media only screen and (min-width: 769px) {
+  .mobile-card{
+    display: none;
+  }
+}

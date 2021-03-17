@@ -15,6 +15,7 @@ import { PropensityHomeComponent } from './components/propensity-home/propensity
 import { PropensityChartComponent } from './components/propensity-chart/propensity-chart.component';
 import { TruncateModule } from 'ng2-truncate';
 import { StarRatingModule } from 'angular-star-rating';
+import { OwlModule } from 'ngx-owl-carousel';
 
 
 
@@ -29,6 +30,7 @@ import { StarRatingModule } from 'angular-star-rating';
     ChartsModule,
     TruncateModule,
     ReactiveFormsModule,
+    OwlModule,
     StarRatingModule.forRoot()
   ],
   declarations: [

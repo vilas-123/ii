@@ -416,7 +416,56 @@
           <div class="dropdown-content" [ngStyle]="{'display': displayState[1]}">
             <li>Build campaign TML from scratch</li>
             <li>Find the best TML for an upcoming marketing tatic</li>
-            <li>Enrich and analyze a list of uploaded account</li>
+            
+            <a (click) = "showEnrichmentPopup(popup)" suiPopup [popupTemplate]="EnrichmentPopup" 
+            popupTrigger="manual" #popup="suiPopup">
+              <li>Enrich and analyze a list of uploaded account</li>
+            </a>
+            <!----------------start popup for account enrichment---------------------->
+            <ng-template let-popup #EnrichmentPopup>
+
+              <div suiPopup popupText="close" popupPlacement="right" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+
+              <div *ngIf="uploadeExcelPopup" style="width: 540px">
+                <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+              </div>
+
+              <div class="w-100" *ngIf="!uploadeExcelPopup"  style="width: 540px">
+              <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
+
+              <div class="content fixht" *ngIf="tableData.length > 0" >
+                  <div *ngFor="let item of tableData; let i=index;">
+                    <table class="account-enriched">
+                      <tr>
+                        <td></td>
+                        <td class="gray-title">DOWNLOAD REPORT</td>
+                        <td></td>
+                        <td style="padding-top: 5px;"><button class="ui button pull-left BuildCampaignButton addbtn" (click)="buildCampaign(item.unique_id)" *ngIf="item.build_campaign">Build Campaign</button></td>
+                      </tr>
+                      <tr>
+                        <td><span class="dot"></span></td>
+                        <td><a href="{{'../../'+item.download_sheet}}" target="_blank" suiPopup popupText="{{item.download_sheet}}" popupPlacement="bottom">{{item.generated_file_name | truncate : 20 : '...'}}</a></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td class="gray-title" style="width:45%;">UPLOADED FILE</td>
+                        <td class="gray-title">DATE</td>
+                        <td class="gray-title">STATUS</td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank" suiPopup popupText="{{item.upload_sheet}}" popupPlacement="bottom">{{item.uploaded_file_name | truncate : 20 : '...'}}</a></td>
+                        <td>{{item.date}}</td>
+                        <td>{{item.task_status}}</td>
+                      </tr>
+                    </table>
+                  </div>
+              </div>
+              </div>
+            </ng-template>
+            <!---------------end popup for account enrichment-------------------------->
             <li>Analyze performance of past campaigns</li>
           </div>
         </div>

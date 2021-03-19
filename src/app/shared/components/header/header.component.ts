@@ -1410,7 +1410,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
         })
         .onDeny(result => console.log("---------deny", result));
     }
-
+    showEnrichmentPopup(popup:IPopup){
+      popup.open();
+    }
     //redirect to marketing page
     showMarketingData(popup:IPopup){
       // this.router.navigate(['/campaign-builder']);

@@ -287,11 +287,13 @@ modal .modal .modal-body {
     position: absolute;
     top: 1.25rem;
     right: 0px;
+    display: block;
   }
   .mobile-header-section .navbar-mobile .mobile-search-icon{
     color: #fff;
     font-size: 2rem !important;
     width: 4rem;
+    display: block;
   }
   .mobile-header-section .navbar-mobile .mobile-search-input{
     position: relative;

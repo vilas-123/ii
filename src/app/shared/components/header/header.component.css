@@ -304,6 +304,7 @@ modal .modal .modal-body {
   {
     display: block;
     position: relative;
+    width: 20%;
     top: 1.25rem;;
     left: 15px;
     

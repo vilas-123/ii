@@ -1410,9 +1410,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
         })
         .onDeny(result => console.log("---------deny", result));
     }
-    showEnrichmentPopup(popup:IPopup){
-      popup.open();
-    }
     //redirect to marketing page
     showMarketingData(popup:IPopup){
       // this.router.navigate(['/campaign-builder']);
@@ -1466,7 +1463,22 @@ export class HeaderComponent implements OnInit, OnDestroy{
     showAccountView(){
       this.router.navigate(['/top-account-view']);
     }
+    redirectToCampaignBuilder(){
+      //get history data
+      if(this.campaignListSubscription) {
+        this.campaignListSubscription.unsubscribe();
+      }
 
+      if(this.marketingComp){
+        this.marketingComp.ngOnDestroy();
+      }
+      this.common.accountsTableLoader = true;
+
+      this.sendCampaignRequest();
+    }
+    redirectToCampaignAnalyzer(){
+      this.router.navigate(['/campaign-analyzer']);
+    }
     //redirect to url
     redirectToUrl(popup:IPopup, val){
 

@@ -1,0 +1,42 @@
+<div class="mobile-container">
+  <div class="mobile-card">
+    <div *ngIf="uploadeExcelPopup">
+      <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+    </div>
+    
+    <div *ngIf="!uploadeExcelPopup" style="display: flex; justify-content: center;">
+    <button class="ui button headCustomBtn addbtn pointer" (click)="uploadExcel()">Upload Excel</button>
+    </div>
+  </div>
+  <div class="w-100" *ngIf="tableData.length > 0">
+    <div class="mobile-card" *ngFor="let item of tableData; let i=index;" >
+      <div class="mobile-card-header">
+        <div class="gray-title" >DOWNLOAD REPORT</div>
+        <div class="btn">
+          <button class="ui button pull-left BuildCampaignButton addbtn" (click)="buildCampaign(item.unique_id)" *ngIf="item.build_campaign">Build Campaign</button>
+        </div>
+      </div>
+      <div class="mobile-card-body">
+        <div class="mobile-card-line">
+          <a href="{{'../../'+item.download_sheet}}" target="_blank" suiPopup popupText="{{item.download_sheet}}" popupPlacement="bottom"><span class="dot"></span>{{item.generated_file_name | truncate : 20 : '...'}}</a>
+        </div>
+        <div class="mobile-card-line">
+          <div class="gray-title">UPLOADED FILE</div>
+          <div>
+            <a href="{{'../../'+item.upload_sheet}}" target="_blank" suiPopup popupText="{{item.upload_sheet}}" popupPlacement="bottom">{{item.uploaded_file_name | truncate : 20 : '...'}}</a>
+          </div> 
+        </div>
+        <div class="mobile-card-line">
+          <div  class="gray-title">DATE</div>
+          <div>{{item.date}}</div>
+        </div>
+        <div class="mobile-card-line">
+          <div class="gray-title">STATUS</div>
+          <div>{{item.task_status}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+

@@ -1,0 +1,63 @@
+.mobile-container{
+    margin: 6rem 5px;
+}
+.mobile-card{
+    background: white;
+    padding: 12px;
+    margin: 2px 10px;
+}
+.mobile-card-content{
+    width: 100%;
+}
+.mobile-card-body{
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    border: 1px solid #ccc;
+}
+.mobile-card-line{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0rem 1rem;
+}
+.mobile-card-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+}
+.headCustomBtn{
+    width: 130px !important;
+    font-size: 12px !important;
+}
+.BuildCampaignButton{
+    background-color: #fff !important;
+    font-size: 12px;
+    padding: 7px;
+}
+.dot{
+    width: 10px;
+    height: 10px;
+    background-color: #96a7db;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 10px;
+  }
+a {
+    color: #000;
+}
+
+.gray-title {
+    font-weight: 600;
+    color: #828282;
+}
+
+:host ::ng-deep .mailer-headlist-section{
+    display: flex;
+    justify-content: space-between;
+    align-content: center;
+}
+:host ::ng-deep .half-col{
+    padding: 0px 5px 0px 0px;
+}

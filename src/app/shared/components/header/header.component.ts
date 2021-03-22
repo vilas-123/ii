@@ -1254,7 +1254,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
   getList(popup:IPopup) {
     this.listPopup = popup;
     this.getUploadExcelCall();
-    this.uploadeExcelPopup = false;
     this.mainLoader = true;
     this.listPopup.open();
     // this.opService.requestEmailerList(this.common.opportunityId);
@@ -1479,6 +1478,15 @@ export class HeaderComponent implements OnInit, OnDestroy{
     redirectToCampaignAnalyzer(){
       this.router.navigate(['/campaign-analyzer']);
     }
+    redirectToEncrichmentSection(){
+      this.sendTrackStatus();
+      this.router.navigate(['/campaign-intelligence-center/account-enrichment']);
+  
+    }
+    redirectToHistorySection(){
+      this.router.navigate(['/campaign-intelligence-center/account-history']);
+    }
+
     //redirect to url
     redirectToUrl(popup:IPopup, val){
 

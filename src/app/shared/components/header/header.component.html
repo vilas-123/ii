@@ -404,7 +404,7 @@
       <span></span>
       <span></span>
       <ul id="menu">
-        <div class="Campaign Intelligence Center" *ngIf="showMarketingViewButton && userType == 'analyst'">
+        <div class="Campaign Intelligence Center">
           <div class="dropdown" (click) = "toggleSubMenu(1)">
             <a>
               <li>
@@ -420,11 +420,14 @@
             <a (click)="redirectToCampaignAnalyzer()" >
               <li>Find the best TML for an upcoming marketing tatic</li>
             </a>            
-            <a suiPopup #popup="suiPopup" (click) = "getList(popup);"[popupTemplate]="enrichmentPopup" popupTrigger="manual" popupPlacement="left">
+            <!-- <a suiPopup #popup="suiPopup" (click) = "getList(popup);"[popupTemplate]="enrichmentPopup" popupTrigger="manual" popupPlacement="left">
+              <li>Enrich and analyze a list of uploaded account</li>
+            </a> -->
+            <a (click) = "redirectToEncrichmentSection()">
               <li>Enrich and analyze a list of uploaded account</li>
             </a>
             <!----------------start popup for account enrichment---------------------->
-            <ng-template let-popup #enrichmentPopup>
+            <!-- <ng-template let-popup #enrichmentPopup>
 
               <div suiPopup popupText="close" popupPlacement="right" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
 
@@ -466,13 +469,13 @@
                   </div>
               </div>
               </div>
-            </ng-template>
+            </ng-template> -->
             <!---------------end popup for account enrichment-------------------------->
-            <a suiPopup #popup="suiPopup" [popupTemplate]="mobileHistoryTemplate"  popupTrigger="outsideClick" popupPlacement="left" (click)="loadHistory()" >
+            <a (click)="redirectToHistorySection()" >
               <li>Analyze performance of past campaigns</li>
             </a>
             <!----------------start popup for history---------------------->
-            <ng-template let-popup #mobileHistoryTemplate>
+            <!-- <ng-template let-popup #mobileHistoryTemplate>
 
               <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
 
@@ -528,7 +531,7 @@
                   </div>
               </div>
               </div>
-            </ng-template>
+            </ng-template> -->
             <!---------------end popup for history-------------------------->
           </div>
         </div>
@@ -592,7 +595,7 @@
         <div  [ngStyle]="{'display': searchBarDisplay}" class="ui icon input search-results mobile-search-input" [ngClass]="{loading: type}" data-step="1"
         data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
           choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>">
-          <input (blur) = "toggleSearchBar()" type="text" id="search-box" #query placeholder="Search by company"
+          <input (blur) = "toggleSearchBar()" type="text" #query placeholder="Search by company"
           [value]="search" autocomplete="off"
           [(ngModel)]="search"
           ngxTypeahead

@@ -298,12 +298,13 @@ modal .modal .modal-body {
   .mobile-header-section .navbar-mobile .mobile-search-input{
     position: relative;
     top: -1rem;
-    width: 85%;
+    width: 90%;
   }
   #menuToggle
   {
     display: block;
     position: relative;
+    width: 20%;
     top: 1.25rem;;
     left: 15px;
     

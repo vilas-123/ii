@@ -16,6 +16,10 @@ export class AccountEnrichmentComponent implements OnInit, OnDestroy {
   uniqueId = "";
   opSubscription : Subscription;
   uploadeExcelPopup:boolean = false;
+  disableHeader: boolean;
+  modalType: string;
+  modalMsg: string;
+  hide: string;
   constructor(
     private  router: Router,
     public common : CommonServiceService,
@@ -63,19 +67,26 @@ export class AccountEnrichmentComponent implements OnInit, OnDestroy {
     //     this.menuListPopup.close();
     //   }
 
-    // } else if(vall.showErrorModal){
-    //   this.disableHeader = true;
+    // } else 
+    if(vall.showErrorModal){
+      this.disableHeader = true;
 
-    //   if(vall.msgType == 'error'){
-    //     this.modalType = 'error';
-    //     this.modalMsg = 'Invalid File';
-    //   } else if(vall.msgType == 'success'){
-    //     this.modalType = 'success';
-    //     this.modalMsg = 'You will receive a mail after some time';
-    //   }
+      if(vall.msgType == 'error'){
+        this.modalType = 'error';
+        this.modalMsg = 'Invalid File';
+      } else if(vall.msgType == 'success'){
+        this.modalType = 'success';
+        this.modalMsg = 'You will receive a mail after some time';
+      }
 
-    // this.customModalService.open('custom-modal-2');
-    // }
+    this.customModalService.open('custom-modal-2');
+    }
+  }
+  //close custom modal
+  closeModal(id: string) {
+    this.disableHeader = false;
+    this.hide = "";
+    this.customModalService.close(id);
   }
   buildCampaign(id){
     this.sendCampaignRequest(id);

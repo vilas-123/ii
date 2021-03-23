@@ -38,5 +38,19 @@
     </div>
   </div>
 </div>
+<!-------------------start error modal for invalid file------------------------->
+<modal id="custom-modal-2">
+  <div class="modal error-modal">
+      <div class="modal-body" [ngClass]="{'modal-success': (modalType == 'success')}">
+          <h2 *ngIf="modalType == 'error'" style="margin-bottom: 5px !important;">Error</h2>
+          <a class="modal-close" (click)="closeModal('custom-modal-2')">&times;</a>
+          <div class="content" style="color: #000;text-align: center;">
+              {{modalMsg}}
+          </div>
+          <!-- <a (click)="closeModal('custom-modal-2')" class="ui button headCustomBtn addbtn" style="float: right;">Ok</a> -->
 
-
+      </div>
+  </div>
+  <div class="modal-background"></div>
+</modal>
+<!-------------------end error modal for invalid file------------------------->

@@ -545,8 +545,15 @@
             <i class="fas fa-caret-down pointer"></i>
           </div>
           <div class="dropdown-content" [ngStyle]="{'display': displayState[2]}">
-            <li>Competition intelligence hub</li>
-            <li>Social listening tool</li>
+            <a (click)="showCompetitionIntelligenceHubLink()">
+             <li>Competition intelligence hub</li>
+            </a>
+            <a (click)="showMobileCompetitorDashboard()">
+             <li>Social listening tool</li>
+            </a>
+            <a (click)="showMobileAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">
+              <li>Learning Dashboard</li>
+            </a>
           </div>
         </div>
         <div class="Customer reference" >

@@ -1254,7 +1254,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
   getList(popup:IPopup) {
     this.listPopup = popup;
     this.getUploadExcelCall();
-    this.uploadeExcelPopup = false;
     this.mainLoader = true;
     this.listPopup.open();
     // this.opService.requestEmailerList(this.common.opportunityId);
@@ -1410,7 +1409,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
         })
         .onDeny(result => console.log("---------deny", result));
     }
-
     //redirect to marketing page
     showMarketingData(popup:IPopup){
       // this.router.navigate(['/campaign-builder']);
@@ -1463,6 +1461,30 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //show account view
     showAccountView(){
       this.router.navigate(['/top-account-view']);
+    }
+    redirectToCampaignBuilder(){
+      //get history data
+      if(this.campaignListSubscription) {
+        this.campaignListSubscription.unsubscribe();
+      }
+
+      if(this.marketingComp){
+        this.marketingComp.ngOnDestroy();
+      }
+      this.common.accountsTableLoader = true;
+
+      this.sendCampaignRequest();
+    }
+    redirectToCampaignAnalyzer(){
+      this.router.navigate(['/campaign-analyzer']);
+    }
+    redirectToEncrichmentSection(){
+      this.sendTrackStatus();
+      this.router.navigate(['/campaign-intelligence-center/account-enrichment']);
+  
+    }
+    redirectToHistorySection(){
+      this.router.navigate(['/campaign-intelligence-center/account-history']);
     }
 
     //redirect to url

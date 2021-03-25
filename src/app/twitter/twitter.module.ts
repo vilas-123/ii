@@ -13,6 +13,7 @@ import { DateFormat } from './components/twitter/date-format';
 import { SharedModule } from '../shared/shared.module';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FilterPipe} from './components/twitter/filter.pipe';
+import { LayoutModule } from '@angular/cdk/layout';
 
 @NgModule({
   imports: [
@@ -25,7 +26,8 @@ import { FilterPipe} from './components/twitter/filter.pipe';
     MatDatepickerModule,
     MatNativeDateModule,
     SharedModule,
-    NgSelectModule
+    NgSelectModule,
+    LayoutModule
   ],
   declarations: [TwitterComponent, FilterPipe],
   providers: [

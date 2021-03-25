@@ -1437,6 +1437,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.showCompetitionAnalysisDataPopup.close(); 
       this.router.navigate(['/learning-dashboard']);
     }
+    showMobileAnalysisData(){ 
+      this.router.navigate(['/learning-dashboard']);
+    }
     
     showCompetitionAnalysisData(popup:IPopup){
        this.showcompetitionAnalysisTemplate = true;
@@ -1445,6 +1448,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
     showCompetitorDashboard(){
       this.showCompetitionAnalysisDataPopup.close(); 
+      this.router.navigate(['/social-listening-tool']);
+    }
+    showMobileCompetitorDashboard(){
       this.router.navigate(['/social-listening-tool']);
     }
 

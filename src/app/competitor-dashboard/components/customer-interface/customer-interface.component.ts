@@ -4,6 +4,7 @@ import { Router, ActivatedRoute, Params } from '@angular/router';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { CustomerInterfaceService } from '../../services/customer-interface.service';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-customer-interface',
@@ -71,12 +72,22 @@ export class CustomerInterfaceComponent implements OnInit {
   insights = [];
   uiTrackingClickLinkAndContact:boolean =  false;
   uiTrackingInfo:any = {}
+  mobileView: boolean = false;
 
-  constructor(private customerInterfaceService: CustomerInterfaceService,public common : CommonServiceService, private router: Router, private modalService: ModalService, private route: ActivatedRoute) { }
+  constructor(private customerInterfaceService: CustomerInterfaceService,public common : CommonServiceService, private router: Router, private modalService: ModalService, private route: ActivatedRoute, public breakpointObserver: BreakpointObserver) { }
 
   ngOnInit() {
     this.starpath = 'assets/images/star-icon.png';
     this.filtericon = 'assets/images/filter-icon.svg';
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
     this.getCustomerRefsData();
   }
 

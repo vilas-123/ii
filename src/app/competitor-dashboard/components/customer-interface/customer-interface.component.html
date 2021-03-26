@@ -43,10 +43,38 @@
         <div style="width: 100%;overflow: hidden;"><p _ngcontent-c15="" style="margin: 0 0 0.55em;color: white;font-size: 1rem;font-size: 0.889rem;color: white;"><span style="float: left;padding-right: 5px;">*</span>Please contact respective Account Manager for an approval before using these assets</p></div>
         <div style="width: 100%;overflow: hidden;">
           <!-----------------------------Start Div for count--------------------------------------->
-          <div class="ui segment in dark-blue-bg count-div">
+          <div *ngIf="!mobileView" class="ui segment in dark-blue-bg count-div">
             <div class="ui three column grid m-0 stat-padd">
 
               <div class="column p-0 rightborder " *ngFor="let displaycounts of displayCountArray; let i = index">
+                <div class="w-100 d-table h-100 " >
+                  <div class="d-table-cell w-100">
+                    <div class="d-table m-auto">
+                      <div class="grading-list-head color-fff aligncenter" >{{ displaycounts.value}}</div>
+                      <div class="grading-list-subhead color-light-blue aligncenter">{{ displaycounts.heading }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+  
+              <!-- <div class="column p-0 h-100">
+                <div class="w-100 d-table h-100">
+                  <div class="d-table-cell w-100">
+                    <div class="d-table m-auto">
+                      <div class="grading-list-head color-fff">{{ recordCount }}</div>
+                      <div class="grading-list-subhead color-light-blue">Total Customer Referernce</div>
+                    </div>
+                  </div>
+                </div>
+              </div> -->
+  
+            </div>
+          </div>
+          <!-- Mobile-version -->
+          <div *ngIf="mobileView" style="padding: 0rem !important;" class="ui segment in dark-blue-bg p-0">
+            <div class="ui grid m-0 stat-padd" style="display: contents;">
+
+              <div style="padding: 1rem 2rem;" *ngFor="let displaycounts of displayCountArray; let i = index">
                 <div class="w-100 d-table h-100 " >
                   <div class="d-table-cell w-100">
                     <div class="d-table m-auto">

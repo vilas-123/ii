@@ -11,6 +11,9 @@ import {DateAdapter} from '@angular/material';
 import { DateFormat } from './components/marketing-view/date-format';
 import {MatStepperModule} from '@angular/material/stepper';
 import { CampaignIntelligenceCenterComponent } from './components/campaign-intelligence-center/campaign-intelligence-center.component';
+import { AccountEnrichmentComponent } from './components/campaign-intelligence-center/account-enrichment/account-enrichment.component';
+import { AccountHistoryComponent } from './components/campaign-intelligence-center/account-history/account-history.component';
+import { TruncateModule } from 'ng2-truncate';
 
 @NgModule({
   imports: [
@@ -22,8 +25,10 @@ import { CampaignIntelligenceCenterComponent } from './components/campaign-intel
     SharedModule,
     MatDatepickerModule,
     MatStepperModule,
+    TruncateModule,
+
   ],
-  declarations: [MarketingViewComponent, CampaignIntelligenceCenterComponent],
+  declarations: [MarketingViewComponent, CampaignIntelligenceCenterComponent, AccountEnrichmentComponent, AccountHistoryComponent],
   providers: [
     { provide: DateAdapter, useClass: DateFormat },
   ]

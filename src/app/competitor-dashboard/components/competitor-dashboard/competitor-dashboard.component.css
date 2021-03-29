@@ -339,3 +339,22 @@ span.badge--small {
       margin: 10px 20px;
   }  
 }
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+  .mobile-display{
+    display: inline;
+  }
+  .mobile-display:nth-child(even){
+    float: left;
+  }
+  .mobile-display:nth-child(odd){
+    float: right;
+  }
+  .themeGraphChart{
+    width: 325px;
+    overflow: scroll;
+  }
+  .legendsDiv{
+    margin: 10px 0rem 10px 6rem;
+  }
+}

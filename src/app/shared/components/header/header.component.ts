@@ -154,6 +154,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showcompetitionAnalysisTemplate = false;
   showGenerateReportLink: boolean = false;
   relationRenderSub: any;
+  displayState: Array<String> = ["none","none","none"];
+  searchBarDisplay: String = "none";
+  logoVisibility: String = "visible";
+  searchIconDisplay: String = "block";
 
   constructor(
     private  router: Router,
@@ -203,7 +207,14 @@ export class HeaderComponent implements OnInit, OnDestroy{
       // this.sPopup.open();
       // console.log("jkkkkkkkkkkkkkkkkkkkkkk", this.samplePopup.nativeElement)
     }
-
+    toggleSubMenu(index:number){
+      this.displayState[index] = this.displayState[index] == "none" ? "block" : "none";
+    }
+    toggleSearchBar(){
+      this.searchBarDisplay = this.searchBarDisplay == "none" ? "block" : "none";
+      this.searchIconDisplay = this.searchBarDisplay == "none" ? "block" : "none";
+      this.logoVisibility = this.logoVisibility == "hidden" ? "visible" : "hidden";
+    }
 
   ngOnInit() {
     this.pdfElementsUrlArr = [];
@@ -1243,7 +1254,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
   getList(popup:IPopup) {
     this.listPopup = popup;
     this.getUploadExcelCall();
-    this.uploadeExcelPopup = false;
     this.mainLoader = true;
     this.listPopup.open();
     // this.opService.requestEmailerList(this.common.opportunityId);
@@ -1399,7 +1409,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
         })
         .onDeny(result => console.log("---------deny", result));
     }
-
     //redirect to marketing page
     showMarketingData(popup:IPopup){
       // this.router.navigate(['/campaign-builder']);
@@ -1428,6 +1437,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.showCompetitionAnalysisDataPopup.close(); 
       this.router.navigate(['/learning-dashboard']);
     }
+    showMobileAnalysisData(){ 
+      this.router.navigate(['/learning-dashboard']);
+    }
     
     showCompetitionAnalysisData(popup:IPopup){
        this.showcompetitionAnalysisTemplate = true;
@@ -1436,6 +1448,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
     showCompetitorDashboard(){
       this.showCompetitionAnalysisDataPopup.close(); 
+      this.router.navigate(['/social-listening-tool']);
+    }
+    showMobileCompetitorDashboard(){
       this.router.navigate(['/social-listening-tool']);
     }
 
@@ -1452,6 +1467,30 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //show account view
     showAccountView(){
       this.router.navigate(['/top-account-view']);
+    }
+    redirectToCampaignBuilder(){
+      //get history data
+      if(this.campaignListSubscription) {
+        this.campaignListSubscription.unsubscribe();
+      }
+
+      if(this.marketingComp){
+        this.marketingComp.ngOnDestroy();
+      }
+      this.common.accountsTableLoader = true;
+
+      this.sendCampaignRequest();
+    }
+    redirectToCampaignAnalyzer(){
+      this.router.navigate(['/campaign-analyzer']);
+    }
+    redirectToEncrichmentSection(){
+      this.sendTrackStatus();
+      this.router.navigate(['/campaign-intelligence-center/account-enrichment']);
+  
+    }
+    redirectToHistorySection(){
+      this.router.navigate(['/campaign-intelligence-center/account-history']);
     }
 
     //redirect to url

@@ -270,7 +270,7 @@ getNextIntroValue(){ console.log("next2",this.setNextIntro)
     if(DownloadReportAndUploadDataTmp){
       DownloadReportAndUploadDataTmp1 = Object.values(DownloadReportAndUploadDataTmp);
     }else{
-      DownloadReportAndUploadDataTmp1 = [];
+      DownloadReportAndUploadDataTmp1 = {};
     }
     return DownloadReportAndUploadDataTmp1;
   }

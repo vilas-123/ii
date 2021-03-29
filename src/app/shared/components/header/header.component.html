@@ -5,10 +5,9 @@
             <div class="pull-left logo-custom pointer" (click)="goToHome()" style="position: relative; top: -7px;" >
               <img [src]="logo_path" style="width: 140px !important;">
             </div>
-
             <!-- // only for Propensity -->
             <!-- <div class="custom-search-box d-inline-block" *ngIf="showSearchBar"> -->
-                <div class="custom-search-box d-inline-block">
+            <div class="custom-search-box d-inline-block">
 
             <!-- /////////// -->
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}" data-step="1"
@@ -125,7 +124,9 @@
 
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
 
-              <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" popupTrigger="manual" #popup="suiPopup" >Campaign Intelligence Center</a>
+              <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" 
+              *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" 
+              popupTrigger="manual" #popup="suiPopup" >Campaign Intelligence Center</a>
 
               <ng-template let-popup #menuTemplate>
 
@@ -394,6 +395,231 @@
           </div>
       </div>
     </div>
+</div>
+<div class="mobile-header-section">
+  <nav class="navbar-mobile" role="navigation">
+    <div id="menuToggle">
+      <input type="checkbox" />
+      <span></span>
+      <span></span>
+      <span></span>
+      <ul id="menu">
+        <div class="Campaign Intelligence Center">
+          <div class="dropdown" (click) = "toggleSubMenu(1)">
+            <a>
+              <li>
+                  Campaign Intelligence Center
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
+          <div class="dropdown-content" [ngStyle]="{'display': displayState[1]}">
+            <a (click)="redirectToCampaignBuilder()" >
+              <li>Build campaign TML from scratch</li>
+            </a>
+            <a (click)="redirectToCampaignAnalyzer()" >
+              <li>Find the best TML for an upcoming marketing tatic</li>
+            </a>            
+            <!-- <a suiPopup #popup="suiPopup" (click) = "getList(popup);"[popupTemplate]="enrichmentPopup" popupTrigger="manual" popupPlacement="left">
+              <li>Enrich and analyze a list of uploaded account</li>
+            </a> -->
+            <a (click) = "redirectToEncrichmentSection()">
+              <li>Enrich and analyze a list of uploaded account</li>
+            </a>
+            <!----------------start popup for account enrichment---------------------->
+            <!-- <ng-template let-popup #enrichmentPopup>
+
+              <div suiPopup popupText="close" popupPlacement="right" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+
+              <div *ngIf="uploadeExcelPopup" style="width: 540px">
+                <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
+              </div>
+
+              <div class="w-100" *ngIf="!uploadeExcelPopup"  style="width: 540px">
+              <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
+
+              <div class="content fixht" *ngIf="tableData.length > 0" >
+                  <div *ngFor="let item of tableData; let i=index;">
+                    <table class="account-enriched">
+                      <tr>
+                        <td></td>
+                        <td class="gray-title">DOWNLOAD REPORT</td>
+                        <td></td>
+                        <td style="padding-top: 5px;"><button class="ui button pull-left BuildCampaignButton addbtn" (click)="buildCampaign(item.unique_id)" *ngIf="item.build_campaign">Build Campaign</button></td>
+                      </tr>
+                      <tr>
+                        <td><span class="dot"></span></td>
+                        <td><a href="{{'../../'+item.download_sheet}}" target="_blank" suiPopup popupText="{{item.download_sheet}}" popupPlacement="bottom">{{item.generated_file_name | truncate : 20 : '...'}}</a></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td class="gray-title" style="width:45%;">UPLOADED FILE</td>
+                        <td class="gray-title">DATE</td>
+                        <td class="gray-title">STATUS</td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td style="width:45%;"><a href="{{'../../'+item.upload_sheet}}" target="_blank" suiPopup popupText="{{item.upload_sheet}}" popupPlacement="bottom">{{item.uploaded_file_name | truncate : 20 : '...'}}</a></td>
+                        <td>{{item.date}}</td>
+                        <td>{{item.task_status}}</td>
+                      </tr>
+                    </table>
+                  </div>
+              </div>
+              </div>
+            </ng-template> -->
+            <!---------------end popup for account enrichment-------------------------->
+            <a (click)="redirectToHistorySection()" >
+              <li>Analyze performance of past campaigns</li>
+            </a>
+            <!----------------start popup for history---------------------->
+            <!-- <ng-template let-popup #mobileHistoryTemplate>
+
+              <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+
+              <div class="ui segment h-100 full-bg in w-100" style="width: 730px;margin-top: 30px;padding: 0px !important;border: none;" [ngClass]="{'loading': showHistoryLoader}">
+
+              <div class="content fixht" *ngIf="historyData.length > 0" >
+                  <div>
+                    <table class="ui celled table" style="width: 100%;">
+                      <thead>
+                        <tr>
+                          <th style="width: 20%;"><h5>Campaign Name</h5></th>
+                          <th style="width: 20%;"><h5>Tactic</h5></th>
+                          <th style="width: 25%;"><h5>Created Date</h5></th>
+                          <th style="width: 30%;"><h5>Download Excel</h5></th>
+                          <th style="width: 5%;"><h5>Tracking Status</h5></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let item1 of historyData; let i=index;">
+                          <td (click)="trackCampaign(popup,item1.asmi_campaign_id, 'default')" class="cell-click" style="width: 20%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">{{item1.campaign_name}}</td>
+
+                          <td (click)="trackCampaign(popup,item1.asmi_campaign_id, 'default')" class="cell-click" style="width: 20%;">{{item1.tactic}}</td>
+
+                          <td (click)="trackCampaign(popup,item1.asmi_campaign_id, 'default')" class="cell-click" style="width: 25%;">{{item1.created_date}}</td>
+
+                          <td style="width: 30%;">
+
+                            <span>
+                              <div class="ui button headCustomBtn pull-left back-button list-button" [ngClass]="{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.accounts_count == 0)}" (click)="downloadExcel('accounts', item1.asmi_campaign_id)" suiPopup popupText="{{item1.accounts_count + ' Accounts'}}">Accounts</div>
+                            </span>
+
+                            <span>
+                              <div class="ui button headCustomBtn pull-left back-button list-button" [ngClass]="{'disable-list-button': (item1.tracking_status == 'incomplete' || item1.contacts_count == 0)}" (click)="downloadExcel('contacts', item1.asmi_campaign_id)" suiPopup popupText="{{item1.contacts_count + ' Contacts'}}">Contacts</div>
+                            </span>
+
+                          </td>
+
+                          <td style="text-transform: capitalize;width: 5%;">
+                            <span class="green" *ngIf="item1.tracking_status != 'track' && item1.tracking_status == 'completed'">{{item1.tracking_status}}</span>
+
+                            <span class="blue" *ngIf="item1.tracking_status != 'track' && item1.tracking_status == 'in progress'">{{item1.tracking_status}}</span>
+
+                            <span class="red" *ngIf="item1.tracking_status != 'track' && item1.tracking_status == 'incomplete'">{{item1.tracking_status}}</span>
+
+                            <div class="ui button headCustomBtn pull-left back-button track-button" *ngIf="item1.tracking_status == 'track'" (click)="trackCampaign(popup,item1.asmi_campaign_id, 'track')">Track</div>
+
+                            <i class="trash icon" (click)="openDeleteDialog(item1.asmi_campaign_id)" [ngClass]="{'add-trash-padding': (item1.tracking_status == 'track')}"></i>
+                          </td>
+                        </tr>
+
+                      </tbody>
+                    </table>
+                  </div>
+              </div>
+              </div>
+            </ng-template> -->
+            <!---------------end popup for history-------------------------->
+          </div>
+        </div>
+        <div class="ASMI compete" *ngIf="showcompetitionAnalysisTemplate">
+          <div class="dropdown" (click) = "toggleSubMenu(2)"  >
+            <a>
+              <li>
+                ASMI compete
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
+          <div class="dropdown-content" [ngStyle]="{'display': displayState[2]}">
+            <a (click)="showCompetitionIntelligenceHubLink()">
+             <li>Competition intelligence hub</li>
+            </a>
+            <a (click)="showMobileCompetitorDashboard()">
+             <li>Social listening tool</li>
+            </a>
+            <a (click)="showMobileAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">
+              <li>Learning Dashboard</li>
+            </a>
+          </div>
+        </div>
+        <div class="Customer reference" >
+          <div class="dropdown">
+            <a href="#">
+              <li>
+                Customer reference
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
+        </div>
+        <div class="Top account view" >
+          <div class="dropdown">
+            <a href="#">
+              <li>
+                Top account view
+              </li>
+            </a>
+            <i class="fas fa-caret-down pointer"></i>
+          </div>
+      </div>
+      <div class="Settings">
+        <div class="dropdown" (click) = "toggleSubMenu(3)">
+          <a>
+            <li>
+              Settings
+            </li>
+          </a>
+          <i class="fas fa-caret-down pointer"></i>
+        </div>
+        <div class="dropdown-content" [ngStyle]="{'display': displayState[3]}">
+          <li>ASMI intro guide</li>
+          <li>Account preference</li>
+        </div>
+      </div>
+      </ul>
+    </div>
+    <div class="w-100 text-center">
+      <div [ngStyle]="{'visibility': logoVisibility}" class="pointer logo" (click)="goToHome()">
+        <img [src]="logo_path">
+      </div>
+    </div>
+    <div class="search-box">
+      <div class="searchBar">
+        <div  [ngStyle]="{'display': searchBarDisplay}" class="ui icon input search-results mobile-search-input" [ngClass]="{loading: type}" data-step="1"
+        data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
+          choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>">
+          <input (blur) = "toggleSearchBar()" type="text" #query placeholder="Search by company"
+          [value]="search" autocomplete="off"
+          [(ngModel)]="search"
+          ngxTypeahead
+          [taUrl]="url"
+          [taQueryParam] ="'query'"
+          [taApi]="'http'"
+          [taDebounce]="'20'"
+          (taSelected)="sendQuery($event)" [autofocus] = "true">
+          <i class="search icon menu-search-icon"></i>
+          <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
+        </div>  
+      </div>
+      <div class="searchIcon pointer" (click) = "toggleSearchBar()" >
+        <i [ngStyle]="{'display': searchIconDisplay}" class="search icon mobile-search-icon" ></i>
+      </div>
+    </div>
+</nav>
 </div>
 
 <!-------------------popup for delete tweet------------------------->

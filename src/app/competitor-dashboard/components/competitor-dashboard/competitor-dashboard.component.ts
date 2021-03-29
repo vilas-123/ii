@@ -12,6 +12,7 @@ import 'chartjs-plugin-labels';
 import * as moment from 'moment';
 import 'chartjs-plugin-piechart-outlabels';
 import 'chartjs-plugin-doughnutlabel';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-competitor-dashboard',
@@ -177,13 +178,23 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   twitterAnalysisChart:any;
   onlyTweetsCount:any = 0;
   onlyBlogsCount: any = 0;
+  mobileView: boolean = false;
 
-  constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2) { }
+  constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { }
 
   ngOnInit() {
     this.filtericon = 'assets/images/filter-icon.svg';
     this.emptyData();
     this.getData();
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
   }
   //get twitter data after scroll
   getTwitterData(){

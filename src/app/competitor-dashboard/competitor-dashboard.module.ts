@@ -12,6 +12,7 @@ import { ThemesWordcloudComponent } from './components/themes-wordcloud/themes-w
 import { MatButtonToggleModule, MatButtonModule } from '@angular/material';
 import { ChartsModule } from 'ng2-charts';
 import { CustomerInterfaceComponent } from './components/customer-interface/customer-interface.component';
+import { LayoutModule } from '@angular/cdk/layout';
 
 @NgModule({
   imports: [
@@ -25,7 +26,8 @@ import { CustomerInterfaceComponent } from './components/customer-interface/cust
     MatChipsModule,
     MatButtonToggleModule,
     MatButtonModule,
-    ChartsModule
+    ChartsModule,
+    LayoutModule
   ],
   declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent, CustomerInterfaceComponent]
 })

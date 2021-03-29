@@ -235,7 +235,7 @@
     <div class="ten wide computer ten wide tablet sixteen wide mobile column" style="padding-top: 1rem;" *ngIf="section != 'track'">
       <div style="width: 100%;overflow: hidden;">
         <!-----------------------------Start Div for count--------------------------------------->
-        <div class="ui segment in dark-blue-bg count-div" [ngClass]="{'loading': (showCount || showMarketingLoader || common.accountsTableLoader)}">
+        <div class="mobile-width ui segment in dark-blue-bg count-div" [ngClass]="{'loading': (showCount || showMarketingLoader || common.accountsTableLoader)}">
           <div class="ui two column grid m-0 stat-padd">
 
             <div class="column p-0 h-100">
@@ -265,8 +265,7 @@
         <!-----------------------------End Div for count--------------------------------------->
 
         <!-----------------------------start Div for hottips--------------------------------------->
-        <div class="ui segment in dark-blue-bg hottip-list-div" *ngIf="(hotTipsArr.length || topListArr.length || insights.length) && !showHottip" style="padding-bottom: 15px !important;padding-top: 14px !important;cursor: pointer;" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" (click)="showHottipDiv();">
-
+        <div class="desktop-card ui segment in dark-blue-bg hottip-list-div" *ngIf="(hotTipsArr.length || topListArr.length || insights.length) && !showHottip" style="padding-bottom: 15px !important;padding-top: 14px !important;cursor: pointer;" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" (click)="showHottipDiv();">
           <div class="pull-left w-100">
             <div class="header color-fff">Insights</div>
               <div class="w-100 hottip-list main-hottip-list">
@@ -290,10 +289,81 @@
               </div>
           </div>
         </div>
+        <div class="mobile-card ui segment in dark-blue-bg" *ngIf="(hotTipsArr.length || topListArr.length || insights.length)" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" >
+          <div class="mobile-accordion">
+            <div class="accordian-header color-fff">Insights</div>
+              <div class="accordian-title">
+                <div class="accordian-list">
+                  <ul>
+                    <div class="arrow-icon pointer" (click)="showHottip = !showHottip;">
+                      <i class="fas" [ngClass]="{'fa-caret-right': !showHottip, 'fa-caret-down': showHottip}"></i>
+                    </div>
+                    <div class="accordian-list-items">
+                      <li class="read-more-label" *ngIf="hotTipsArr.length">
+                        {{hotTipsArr[0]}}
+                      </li>
+                      <li class="read-more-label" *ngIf="insights.length">
+                        {{insights[0]}}
+                      </li>
+                    </div>
+                  </ul>
+                </div>
+              </div>
+              <div class="accordian-content" *ngIf="showHottip">
+                  <div class="ui segment in dark-blue-bg" style="width: 100%; padding: 0.5rem !important;" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}">
+                    <div class="pull-left tip-icon text-center" *ngIf="hotTipsArr.length || insights.length">
+                      <img [src]="starpath"  alt="">
+                    </div>
+          
+                    <!-----------------------start div for detail hottip list---------------------------------->
+                    <div class="tip-icon" style="width: 100%;" *ngIf="hotTipsArr.length">
+                        <div class="fix-step-text">Hot tip</div>
+                        <div class="w-100 hottip-list">
+                            <ul class="ui list custom-tooltiplist">
+                                <li *ngFor="let insight of hotTipsArr" class="read-more-label">{{insight}}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-----------------------end div for detail hottip list---------------------------------->
+          
+                    <!-----------------------start div for detail recommendation list---------------------------------->
+                    <div class="tip-icon" style="width: 100%;" *ngIf="insights.length">
+                        <div class="fix-step-text">Hot tip</div>
+                        <div class="w-100 hottip-list">
+                            <ul class="ui list custom-tooltiplist">
+                                <li *ngFor="let insight of insights" class="read-more-label">{{insight}}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-----------------------end div for detail recommendation list---------------------------------->
+          
+                    <!-----------------------start div for detail product list---------------------------------->
+                    <div class="ui doubling stackable container" *ngIf="topListArr.length">
+          
+                      <div class="eight wide computer eight wide tablet sixteen wide mobile column" *ngFor="let item of topListArr">
+                        <div class="card-header color-fff" style="padding-bottom: 16px;font-size: 16px !important;font-family: medium-font !important; margin-top: 1rem;">
+                        {{item.heading}}
+                        </div>
+                        <div class="ng-star-inserted">
+                        <ol class="ui list color-fff">
+                            <li *ngFor="let product of item.values">
+                              <span class="product-list">{{product}}</span>
+                            </li>
+                        </ol>
+                        </div>
+                      </div>
+          
+                    </div>
+                    <!-----------------------end div for detail product list---------------------------------->
+                  </div>
+              </div>
+          </div>
+        </div>
+
         <!-----------------------------end Div for hottips--------------------------------------->
 
         <!----------------start div for product list----------------------------------------------->
-        <div class="ui segment in dark-blue-bg hottip-list-div" *ngIf="showHottip" style="width: 100%;" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}">
+        <div class="desktop-card ui segment in dark-blue-bg hottip-list-div" *ngIf="showHottip" style="width: 100%;" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}">
           <div class="close pointer color-fff absolute top-right-0" style="right: 15px !important;color: #fff;top: 5px!important;" (click)="hideHottipDiv()">&times;</div>
 
           <div class="pull-left tip-icon text-center" *ngIf="hotTipsArr.length || insights.length">

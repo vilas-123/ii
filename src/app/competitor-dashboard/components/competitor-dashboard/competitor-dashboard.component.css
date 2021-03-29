@@ -341,9 +341,6 @@ span.badge--small {
 }
 /* Media Queries for Mobile Version */
 @media only screen and (min-width: 320px) and (max-width: 768px) {
-  .desktop-section {
-    display: none !important;
-  }
   .mobile-display{
     display: inline;
   }
@@ -353,10 +350,11 @@ span.badge--small {
   .mobile-display:nth-child(odd){
     float: right;
   }
-
-}
-@media only screen and (min-width: 769px){
-  .mobile-section {
-    display: none !important;
+  .themeGraphChart{
+    width: 325px;
+    overflow: scroll;
+  }
+  .legendsDiv{
+    margin: 10px 0rem 10px 6rem;
   }
 }

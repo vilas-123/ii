@@ -7,6 +7,7 @@ import {MatChipInputEvent} from '@angular/material/chips';
 import {COMMA, ENTER} from '@angular/cdk/keycodes';
 import {MatAutocompleteSelectedEvent, MatAutocomplete} from '@angular/material/autocomplete';
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-twitter',
@@ -14,8 +15,9 @@ import { OpportunitiesService } from '../../../shared/services/opportunities-ser
   styleUrls: ['./twitter.component.css']
 })
 export class TwitterComponent implements OnInit {
+  mobileView: boolean = false;
 
-  constructor(private twitterService: TwitterService, public common : CommonServiceService, private opService: OpportunitiesService) { }
+  constructor(private twitterService: TwitterService, public common : CommonServiceService, private opService: OpportunitiesService, public breakpointObserver: BreakpointObserver) { }
 
   toDate=new Date();
   fromDate = new Date(new Date().setMonth(new Date().getMonth() - 1));
@@ -67,6 +69,15 @@ export class TwitterComponent implements OnInit {
     this.editChip['objective'] = [];
     this.editLobChip['lob'] = {};
     this.sendTrackStatus();
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
   }
 
   //send track status

@@ -211,3 +211,23 @@ li {
 .mat-chip.mat-standard-chip .mat-chip-remove.main-chip{
   color: #fff !important;
 }
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+  .mobile-display{
+    display: flex;
+    flex-direction: column;
+  }
+  .twitter-form-input{
+    margin-left: 2%;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    width: 100%;
+  }
+  .main-menu {
+    padding: 1rem 3.5rem;
+  }
+  .main-menu-items{
+    padding: 0rem 4rem;
+  }
+}
+

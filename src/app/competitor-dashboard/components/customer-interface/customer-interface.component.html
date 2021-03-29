@@ -100,7 +100,7 @@
           </div>
         </div>
         <!-- start div for top contacts table table -->
-        <div class="ui segment in segment-mt relative segment-min-ht" *ngIf="showRefsListTable" [ngClass]="{loading: showTableLoader}" style="z-index: 1;" > 
+        <div class="ui segment in segment-mt relative segment-min-ht" *ngIf="showRefsListTable && !mobileView" [ngClass]="{loading: showTableLoader}" style="z-index: 1;" > 
   
           <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;">{{exportLoaderText}}</div>
   
@@ -151,7 +151,62 @@
   
           </div>
         </div>
-        <div style="width: 100%;overflow: hidden; background: #bfbfbf;padding: 5px 10px; border-radius: .28571429rem;margin-top: 5px;">
+        <!-- Mobile-version -->
+        <div class="ui segment in segment-mt relative segment-min-ht" *ngIf="showRefsListTable && mobileView" [ngClass]="{loading: showTableLoader}" style="z-index: 1; padding: 10px !important;"> 
+  
+          <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;">{{exportLoaderText}}</div>
+  
+          <div id="slideClick" class=" thumbnailShow h-100">
+            <div class="card-header head-common-padd" style="padding-bottom: 10px;">
+              <span>{{tableHeader}}</span>
+  
+              <i suiPopup popupText="Expand" popupPlacement="left" class="arrows alternate vertical icon expand-icon" (click)="expandView()" *ngIf="showExpand" style="margin: 0 !important;"></i>
+  
+              <i suiPopup popupText="Download" (click)="downloadExcel($event)"  popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon" style="position: absolute;top: 4px;right: -10px;"></i>
+  
+              <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
+                <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon" [ngStyle]="(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+                <a *ngFor="let item of paginationArray; let pointIndex=index" class="{{item.class}}" (click)="changePage(item, pointIndex)">{{item.name}}</a>  
+                <a class="item" (click)="setPagination('next')" [ngStyle]="(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret right icon" [ngStyle]="(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+              </div> 
+  
+            </div>
+            <div>
+              <table class="mobile-table" >
+                <thead>
+                  <tr>
+                    <ng-container *ngFor="let heading of topHeadings" >
+                        <th *ngIf="heading != 'Description'" ><h5>{{ heading }}</h5>                        
+                    </ng-container>   
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item1 of refsListData; let i=index;">
+                    <ng-container *ngFor="let heading of topHeadings">
+                      <td *ngIf="heading == 'Customer Name' ; else otherheaderdata" suiPopup [popupTemplate]="productDescriptionPopupTemplate" popupPlacement="right" >
+                        <span *ngIf="heading == 'Customer Name'" >{{ item1[heading] }}</span>
+                      </td>
+                      <ng-template let-popup #productDescriptionPopupTemplate>
+                        <div class="templetepopup">
+                          {{ item1['Description'] }}
+                        </div>
+                      </ng-template>
+                      <ng-template #otherheaderdata>
+                        <td *ngIf="heading != 'Description'"><span>{{ item1[heading] }}</span></td>
+                      </ng-template>  
+                    </ng-container>
+                  </tr>  
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="!mobileView" style="width: 100%;overflow: hidden; background: #bfbfbf;padding: 5px 10px; border-radius: .28571429rem;margin-top: 5px;">
+          <div style="font-size: 0.899rem;color: #686868;">For further customer references queries contact</div>
+          <p style="margin: 0 0 0.55em;color: #000000;font-size: 1rem;"><a href="mailto:Sagar.Khandekar@contractor.tatacommunications.com" target="_blank" style="color: #000000;">Sagar.Khandekar@contractor.tatacommunications.com</a></p>
+        </div>
+        <!-- Mobile-version -->
+        <div *ngIf="mobileView" style="width: 100%;overflow: auto; background: #bfbfbf;padding: 5px 10px; border-radius: .28571429rem;margin-top: 5px;">
           <div style="font-size: 0.899rem;color: #686868;">For further customer references queries contact</div>
           <p style="margin: 0 0 0.55em;color: #000000;font-size: 1rem;"><a href="mailto:Sagar.Khandekar@contractor.tatacommunications.com" target="_blank" style="color: #000000;">Sagar.Khandekar@contractor.tatacommunications.com</a></p>
         </div>
@@ -168,7 +223,7 @@
   
         <!-- <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="exportLoaderText">{{exportLoaderText}}</div> -->
   
-        <div id="slideClick" class=" thumbnailShow h-100">
+        <div *ngIf="!mobileView" id="slideClick" class=" thumbnailShow h-100">
           <div class="card-header head-common-padd" style="padding-bottom: 10px;">
             <span>{{tableHeader}}</span>
   
@@ -251,6 +306,87 @@
   
           </div>
   
+        </div>
+        <div *ngIf="mobileView" id="slideClick" class=" thumbnailShow h-100">
+          <div class="card-header head-common-padd" style="padding-bottom: 10px;">
+            <span>{{tableHeader}}</span>
+
+            <i suiPopup popupText="Expand" popupPlacement="left" class="arrows alternate vertical icon expand-icon" (click)="expandView()" *ngIf="showExpand" style="margin: 0 !important;"></i>
+
+            <i suiPopup popupText="Download" (click)="downloadExcel($event)"  popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon" style="position: absolute;top: 4px;right: -10px;"></i>
+
+            <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
+              <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon" [ngStyle]="(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+              <a *ngFor="let item of paginationArray; let pointIndex=index" class="{{item.class}}" (click)="changePage(item, pointIndex)">{{item.name}}</a>  
+              <a class="item" (click)="setPagination('next')" [ngStyle]="(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret right icon" [ngStyle]="(disableNextArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>
+            </div> 
+
+          </div>
+          <div>
+            <table class="mobile-table" >
+              <thead>
+                <tr>
+                  <ng-container *ngFor="let heading of topHeadings" >
+                      <th *ngIf="heading != 'Description'" ><h5>{{ heading }}</h5>                        
+                  </ng-container>   
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item1 of refsListData; let i=index;">
+                  <ng-container *ngFor="let heading of headings">
+                    <td *ngIf="heading == 'Customer Name' ; else otherheaderdata" class = "wide popup" suiPopup [popupTemplate]="productDescriptionPopupTemplate" popupPlacement="right" >
+                      <span *ngIf="heading == 'Customer Name'" >{{ item1[heading] }}</span>
+                    </td>
+                    <ng-template let-popup #productDescriptionPopupTemplate>
+                      <div class="templetepopup">
+                        {{ item1['Description'] }}
+                      </div>
+                    </ng-template>
+                    <ng-template #otherheaderdata>
+                      <td *ngIf="heading != 'Description' && heading != 'Chase Links' &&  heading != 'Website Links'"><span>{{ item1[heading] }}</span></td>
+                      <td *ngIf="heading == 'Chase Links' ||  heading == 'Website Links'">
+                          <span *ngIf="item1[heading][1].length == 0">NA</span>
+                          <span *ngIf="item1[heading][1].length < 0">{{ item1[heading] }}</span>
+                          <span *ngIf="item1[heading][1].length > 0" >
+                            <div *ngIf="item1[heading][0] == 'link'"> 
+                              <p *ngFor="let lnks of item1[heading][1]; let linkindex = index;" >
+                                <a href="{{ lnks }}" target="_blank" *ngIf="item1[heading][1].length == 1" (click)="uiTrackingLink('link',heading,lnks, item1)" >Link</a>
+                                <a href="{{ lnks }}" target="_blank" *ngIf="item1[heading][1].length != 1" (click)="uiTrackingLink('link',heading,lnks, item1)" >Link : {{ linkindex+1 }}</a>
+                              </p>
+                            </div>
+                            <div *ngIf="item1[heading][0] == 'contact'">
+                              <div suiPopup #popup="suiPopup" [popupTemplate]="showContactInfoPopup" popupTrigger="outsideClick" popupPlacement="top" class="pointer" style="color: #1e70bf;" (click)="uiTrackingLink('contact',heading,item1[heading][1], item1)">
+                                Contact
+                              </div>
+                              <ng-template let-popup #showContactInfoPopup>
+                                <ul *ngIf="item1[heading][1].length > 1" style="padding-left: 1rem;">
+                                  <li *ngFor="let contactLink of item1[heading][1]">{{contactLink}}</li>
+                                </ul>
+                                <p *ngIf="item1[heading][1].length == 1 " style="margin: 0;">{{item1[heading][1][0]}}</p>
+                              </ng-template>
+                            </div>
+                          </span>
+                        <!-- <span *ngIf="item1[heading].length == 0">NA</span>
+                        <span *ngIf="item1[heading].length <= 0">{{ item1[heading] }}</span>
+                        <span *ngIf="item1[heading].length > 0" >
+                          <p *ngFor="let lnks of item1[heading]; let linkindex = index;" >
+                            <a href="{{ lnks }}" target="_blank" *ngIf="item1[heading].length == 1" >Link</a>
+                            <a href="{{ lnks }}" target="_blank" *ngIf="item1[heading].length != 1" >Link : {{ linkindex+1 }}</a>
+                          </p>
+                        </span> -->
+                      </td>
+                      <!-- <td *ngIf="heading != 'Description' && heading != 'Case Study Chase Links' &&  heading != 'Assets Website Links'"><span>{{ item1[heading] }}</span></td>
+                      <td *ngIf="heading == 'Case Study Chase Links' ||  heading == 'Assets Website Links'">
+                        <span *ngIf="item1[heading].length <= 0">{{ item1[heading] }}</span>
+                        <span *ngIf="item1[heading].length > 0" ><p *ngFor="let lnks of item1[heading]; let linkindex = index;" ><a  href="{{ lnks }}" target="_blank">{{ heading }} : {{ linkindex+1 }}</a></p></span>
+                      </td> -->
+                    </ng-template>  
+                  </ng-container>                  
+                </tr>
+  
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

@@ -8,7 +8,8 @@
 
         <!----------------------First tab------------------------->
         <div class="ui" suiTabContent="1" style="margin-top: 30px;">
-          <div class="w-100 pull-left">
+          <!-- Desktop section -->
+          <div class="w-100 pull-left" *ngIf="!mobileView">
 
 
               <input type="text" matInput placeholder="Enter twitter handle" class="twitter-form-input" style="margin-left: 2%;" [matAutocomplete]="auto" (keyup)="showTwitterOptions($event)" [(ngModel)]="twitterHandler"/>
@@ -31,6 +32,31 @@
             <mat-datepicker #toPicker></mat-datepicker>
 
             <button class="ui button headCustomBtn" style="padding: 8px 26px !important;" (click)="extractResult()" [disabled]="((twitterHandler == '') || (!fromDate) || (!toDate))">Exract</button>
+          </div>
+          <!-- Mobile Section -->
+          <div class="w-100 mobile-display" *ngIf="mobileView">
+
+
+            <input type="text" matInput placeholder="Enter twitter handle" class="twitter-form-input"[matAutocomplete]="auto" (keyup)="showTwitterOptions($event)" [(ngModel)]="twitterHandler"/>
+            <mat-autocomplete #auto="matAutocomplete">
+              <mat-option *ngFor="let option of options" [value]="option.screen_name" class="twitter-auto-options">
+                <img class="auto-option-img" aria-hidden [src]="option.profile_image_url">
+                <span class="auto-option-label">
+                  {{option.name}}
+                  <img src="../../../../assets/images/twitter_verified.jpeg" class="option-verified" *ngIf="option.verified">
+                </span>
+                <span class="auto-option-name">@{{option.screen_name}}</span>
+              </mat-option>
+            </mat-autocomplete>
+
+
+          <input matInput [matDatepicker]="fromPicker" placeholder="From" class="twitter-form-input" style="margin-left: 2%;width:100%;" readonly (click)="fromPicker.open()" [(ngModel)]="fromDate" [max]="toDate">
+          <mat-datepicker #fromPicker></mat-datepicker>
+
+          <input matInput [matDatepicker]="toPicker" placeholder="To" class="twitter-form-input" style="margin-left: 2%;width:100%;" readonly (click)="toPicker.open()" [(ngModel)]="toDate" [max]="toDateMax" [min]="fromDate">
+          <mat-datepicker #toPicker></mat-datepicker>
+
+          <button class="ui button headCustomBtn" style="padding: 8px 26px !important; width: 35%; margin: 0rem 8rem;" (click)="extractResult()" [disabled]="((twitterHandler == '') || (!fromDate) || (!toDate))">Exract</button>
           </div>
         </div>
         <!----------------------First tab------------------------->

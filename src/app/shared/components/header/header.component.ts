@@ -210,10 +210,15 @@ export class HeaderComponent implements OnInit, OnDestroy{
     toggleSubMenu(index:number){
       this.displayState[index] = this.displayState[index] == "none" ? "block" : "none";
     }
-    toggleSearchBar(){
-      this.searchBarDisplay = this.searchBarDisplay == "none" ? "block" : "none";
-      this.searchIconDisplay = this.searchBarDisplay == "none" ? "block" : "none";
-      this.logoVisibility = this.logoVisibility == "hidden" ? "visible" : "hidden";
+    expandSearchBar(){
+      this.searchBarDisplay = "block";
+      this.searchIconDisplay = "none";
+      this.logoVisibility =  "hidden";
+    }
+    collapseSearchBar(){
+        this.searchBarDisplay = "none";
+        this.searchIconDisplay = "block";
+        this.logoVisibility = "visible";
     }
 
   ngOnInit() {
@@ -1351,12 +1356,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
     if(!this.common.isEmpty(this.common.questions) && localStorage.getItem('showHelpTour') == 'true'){
       localStorage.setItem('enableTour', 'true');
     }
-
     let data = {"query": query,"page": 'propensity_page'};
     this.headerService.sendQuery(data);
     this.router.navigate(['/']);
-
-}}
+    setTimeout(() => this.collapseSearchBar(), 3000);
+  }
+}
 
   //normal go to home
   // goToHome(){

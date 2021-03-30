@@ -557,13 +557,13 @@
           </div>
         </div>
         <div class="Customer reference" >
-          <div class="dropdown">
-            <a href="#">
+          <div class="dropdown"  (click)="showCustomerReference()">
+            <a>
               <li>
                 Customer reference
               </li>
             </a>
-            <i class="fas fa-caret-down pointer"></i>
+            <!-- <i class="fas fa-caret-down pointer"></i> -->
           </div>
         </div>
         <div class="Top account view" >
@@ -573,7 +573,7 @@
                 Top account view
               </li>
             </a>
-            <i class="fas fa-caret-down pointer"></i>
+            <!-- <i class="fas fa-caret-down pointer"></i> -->
           </div>
       </div>
       <div class="Settings">
@@ -602,7 +602,7 @@
         <div  [ngStyle]="{'display': searchBarDisplay}" class="ui icon input search-results mobile-search-input" [ngClass]="{loading: type}" data-step="1"
         data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
           choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>">
-          <input (blur) = "toggleSearchBar()" type="text" #query placeholder="Search by company"
+          <input type="text" #query placeholder="Search by company"
           [value]="search" autocomplete="off"
           [(ngModel)]="search"
           ngxTypeahead
@@ -615,7 +615,7 @@
           <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
         </div>  
       </div>
-      <div class="searchIcon pointer" (click) = "toggleSearchBar()" >
+      <div class="searchIcon pointer" (click) = "expandSearchBar()" >
         <i [ngStyle]="{'display': searchIconDisplay}" class="search icon mobile-search-icon" ></i>
       </div>
     </div>

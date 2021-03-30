@@ -424,6 +424,7 @@ modal .modal .modal-body {
   #menu
   {
     position: absolute;
+    overflow: auto;
     width: 20rem;
     margin: -100px 0 0 -15px;
     padding: 12px;
@@ -481,6 +482,12 @@ modal .modal .modal-body {
   }
   .dropdown-content li:last-child {
     border-bottom: 3px solid #40459C;
+  }
+  /* Changes for search bar with proper width */
+  .search-box .searchBar .ui.input>input {
+    padding: 10px 0px 10px 20px!important;
+    width: 21.5rem;
+    margin-top: 5px;
   }
 
 }

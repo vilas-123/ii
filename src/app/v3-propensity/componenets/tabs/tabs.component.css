@@ -122,3 +122,43 @@
   ::ng-deep .container-fluid .ng-select .ng-clear-wrapper {
     display: none;
 }
+
+@media only screen and (max-width: 767px) {
+.nav-scroll {
+  white-space: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  -ms-overflow-style: -ms-autohiding-scrollbar;
+  border-radius: 3px;
+  width: 100vw;
+}
+
+.nav-scroll .nav-item {
+  padding: 12px 16px 13px;
+}
+.nav-scroll .nav-item:not(:last-child) {
+  border-right: 1px solid rgba(114, 124, 135, 0.2);
+}
+
+
+.nav-scroll-container header,
+.nav-scroll-container nav {
+  font-size: 0;
+}
+
+.nav-item {
+  font-size: 14px;
+}
+
+.nav-item,
+.vertical-align-middle {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+}

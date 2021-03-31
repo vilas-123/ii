@@ -1,4 +1,4 @@
-.propensity-grid-insights{
+.propensity-grid-insights {
   color: #fff;
   position: absolute;
   top: 5px;
@@ -11,6 +11,38 @@
   width: 100%;
 }
 
-.first-slide{
+.first-slide {
   display: none;
+}
+
+@media only screen and (max-width: 767px) {
+  .company-block-details .ui.segment.blue-bg.segment-mb.in {
+    height: 80px;
+  }
+
+  .v2-home-block .head-common-padd {
+    padding: 0px;
+    font-size: 13px !important;
+  }
+  #custom-padd.v2-home-block div.ui.segment {
+    padding: 14px !important;
+  }
+  #custom-padd.v2-home-block div.ui.segment .news-list .center-statement,
+  #custom-padd.v2-home-block div.ui.segment .card-count,
+  #custom-padd.v2-home-block div.ui.segment .card-count-title {
+    font-size: 13px !important;
+    text-align: left;
+    padding: 0px;
+    line-height: 15px;
+  }
+  .forexpamd-bottom-left,
+  .bottom-left-0 {
+    top: 0.4em;
+    right: 0;
+    transform: rotate(90deg) !important;
+  }
+  .scroll-500h .ui.segment.in.w-100.pull-left {
+    overflow: scroll !important;
+    height: 500px !important;
+}
 }

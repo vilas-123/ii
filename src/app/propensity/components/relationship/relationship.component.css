@@ -1,3 +1,11 @@
 .opportunity_stage {
     text-transform: capitalize !important;
 }
+
+@media only screen and (max-width: 767px) {
+    .scroll-500h.ui.segment.in.w-100.pull-left {
+        overflow-y: scroll !important;
+        height: 500px !important;
+     }
+  }
+  

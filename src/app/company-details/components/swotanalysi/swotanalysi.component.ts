@@ -7,6 +7,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 })
 export class SWOTAnalysiComponent implements OnInit {
   num = 12;
+  step =1;
   SWOTlist: any = [];
   @Input() swotData:any;
   DataArrr:any[] = [];
@@ -23,7 +24,10 @@ export class SWOTAnalysiComponent implements OnInit {
       console.log('swotData====>',this.swotData)
     }
   }
-
+  showTab(i){
+    console.log(i)
+    this.step = i;
+  }
   createswotdat(object) {
     if(!this.common.isEmpty(object)) {
       for (const key in object) {

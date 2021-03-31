@@ -2,7 +2,19 @@
     position: relative;
     height: 100%;
 }
-
+.updateAsmiDataFormWrapper .ui.segment {	
+	transform: none;
+	opacity: 1;
+    border: none;
+    margin: 0;
+    padding: 0!important;
+    /* background: transparent;*/
+    box-shadow: none; 
+}
+.updateAsmiDataFormWrapper .ui.segment.loading{
+    width: 100%;
+    height: auto;
+}
 .updateAsmiDataFormWrapper .mat-form-field{
     width: 100%;
 }

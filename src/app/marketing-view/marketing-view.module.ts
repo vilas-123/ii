@@ -14,6 +14,7 @@ import { CampaignIntelligenceCenterComponent } from './components/campaign-intel
 import { AccountEnrichmentComponent } from './components/campaign-intelligence-center/account-enrichment/account-enrichment.component';
 import { AccountHistoryComponent } from './components/campaign-intelligence-center/account-history/account-history.component';
 import { TruncateModule } from 'ng2-truncate';
+import { LayoutModule } from '@angular/cdk/layout';
 
 @NgModule({
   imports: [
@@ -26,6 +27,7 @@ import { TruncateModule } from 'ng2-truncate';
     MatDatepickerModule,
     MatStepperModule,
     TruncateModule,
+    LayoutModule
 
   ],
   declarations: [MarketingViewComponent, CampaignIntelligenceCenterComponent, AccountEnrichmentComponent, AccountHistoryComponent],

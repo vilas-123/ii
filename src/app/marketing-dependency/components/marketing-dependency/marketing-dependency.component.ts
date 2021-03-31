@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { ModalService } from '../../../shared/services/modal-service/modal.service';
 import { Options, LabelType } from 'ng5-slider';
 import * as moment from 'moment';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-marketing-dependency',
@@ -73,8 +74,9 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
   disablePlay = false;
   showSubmit = false;
   showPlay = false;
+  mobileView: boolean = false;
 
-  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router, private modalService: ModalService) { }
+  constructor(private marketingDependencyService: MarketingDependencyService, public common : CommonServiceService, private opService: OpportunitiesService, private  router: Router, private modalService: ModalService, public breakpointObserver: BreakpointObserver) { }
 
   ngOnInit() {
     this.starpath = 'assets/images/star-icon.png';
@@ -95,6 +97,15 @@ export class MarketingDependencyComponent implements OnInit,OnDestroy {
     this.sendTrackStatus();
 
     this.getChartData();
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
 
   }
 

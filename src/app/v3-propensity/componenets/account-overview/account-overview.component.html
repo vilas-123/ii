@@ -80,7 +80,7 @@
                 <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.ebitda">-</p>
               </li>
               <li class="subfirmoSection">
-                <p class="aoCompanyFirmographicsHeading">Net Income <span *ngIf="financialData.format"><small>( In $ {{financialData.format}} )</small></span></p>
+                <p class="aoCompanyFirmographicsHeading">Net Income <span *ngIf="financialData.format"><small>( In {{financialData.currency}} {{financialData.format}} )</small></span></p>
                 <p class="aoCompanyFirmographicsContent" *ngIf="financialData.net_income">{{financialData.net_income}}</p>
                 <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.net_income">-</p>
               </li>

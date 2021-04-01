@@ -480,7 +480,7 @@
             </div>
 
           </div>
-          <div class="" style="overflow: auto;height: 400px;">
+          <div class="desktop-card" style="overflow: auto;height: 400px;">
             <table class="ui celled table">
               <thead>
                 <tr>
@@ -505,6 +505,31 @@
             </table>
 
           </div>
+          <div class="mobile-view">
+            <table class="mobile-table">
+              <thead>
+                <tr>
+                  <th *ngIf="section == 'campaigns'" class="table-checkbox"></th>
+                  <th *ngFor="let heading of headings">
+                    <h5>{{heading | removeUnderscore}}</h5>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item1 of accountsData; let i=index;">
+                  <td *ngIf="section == 'campaigns'" class="table-checkbox" (click)="checkedVal(item1)"><sui-checkbox style="top: 5px;" [(ngModel)]="selectedCampaignNames[item1['Id']]"></sui-checkbox></td>
+                  <td *ngFor="let heading of headings" >
+                    <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'High'" style="color: green;">{{item1[heading]}}</span>
+                    <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'Medium'" style="color: blue;">{{item1[heading]}}</span>
+                    <span *ngIf="heading == 'Relative Engagement' && item1[heading] == 'Low'" style="color: red;">{{item1[heading]}}</span>
+                    <span *ngIf="(heading == 'Relative Engagement' && item1[heading] == 'No Engagement') || (heading != 'Relative Engagement')">{{item1[heading]}}</span>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+
+          </div>          
 
         </div>
       </div>

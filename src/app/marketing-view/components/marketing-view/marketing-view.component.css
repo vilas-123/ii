@@ -619,10 +619,42 @@ button.mat-icon-button{
   .container1{
     padding: 0 20px;
   }
+  .mobile-table{
+    overflow: scroll;
+    width: 100% !important;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .mobile-table th {
+    padding-right: 1.5rem;
+  }
+  table[class = "mobile-table"] tbody td:nth-child(3) {
+    padding-left: 4rem;
+  }
+  table[class = "mobile-table"] tbody td:nth-child(4) {
+    padding-left: 3rem;
+  }
+  table[class = "mobile-table"] tbody td:nth-child(5) {
+    padding-left: 5rem;
+    padding-right: 3rem;
+  }
+  table[class = "mobile-table"] tbody td:last-child {
+    padding-left: 5px;
+    text-align: center;
+  }
+  
+  .ui.pagination.menu{
+    margin-top: 1rem !important;
+  }
 }
 /* Media Queries for Desktop Version */
 @media only screen and (min-width: 769px) {
   .mobile-card{
     display: none;
   }
+  .mobile-view{
+    display: none;
+  }
 }
+

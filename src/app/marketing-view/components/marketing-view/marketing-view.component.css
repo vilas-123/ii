@@ -643,7 +643,9 @@ button.mat-icon-button{
     padding-left: 5px;
     text-align: center;
   }
-  
+  table[class = "mobile-table"] thead th:last-child {
+    padding-left: 1rem;
+  }
   .ui.pagination.menu{
     margin-top: 1rem !important;
   }

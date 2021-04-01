@@ -568,7 +568,7 @@
         </div>
         <div class="Top account view" >
           <div class="dropdown">
-            <a (click) = 'collapseSidebar()' href="#">
+            <a (click) = 'collapseSidebar()' (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">
               <li>
                 Top account view
               </li>

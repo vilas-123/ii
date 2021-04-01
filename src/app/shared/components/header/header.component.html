@@ -399,7 +399,7 @@
 <div class="mobile-header-section">
   <nav class="navbar-mobile" role="navigation">
     <div id="menuToggle">
-      <input type="checkbox" />
+      <input type="checkbox" #hamburgerIcon/>
       <span></span>
       <span></span>
       <span></span>
@@ -414,16 +414,16 @@
             <i class="fas fa-caret-down pointer"></i>
           </div>
           <div class="dropdown-content" [ngStyle]="{'display': displayState[1]}">
-            <a (click)="redirectToCampaignBuilder()" >
+            <a (click) = 'collapseSidebar()' (click)="redirectToCampaignBuilder()" >
               <li>Build campaign TML from scratch</li>
             </a>
-            <a (click)="redirectToCampaignAnalyzer()" >
+            <a (click) = 'collapseSidebar()' (click)="redirectToCampaignAnalyzer()" >
               <li>Find the best TML for an upcoming marketing tatic</li>
             </a>            
-            <!-- <a suiPopup #popup="suiPopup" (click) = "getList(popup);"[popupTemplate]="enrichmentPopup" popupTrigger="manual" popupPlacement="left">
+            <!-- <a (click) = 'collapseSidebar()' suiPopup #popup="suiPopup" (click) = "getList(popup);"[popupTemplate]="enrichmentPopup" popupTrigger="manual" popupPlacement="left">
               <li>Enrich and analyze a list of uploaded account</li>
             </a> -->
-            <a (click) = "redirectToEncrichmentSection()">
+            <a (click) = 'collapseSidebar()' (click) = "redirectToEncrichmentSection()">
               <li>Enrich and analyze a list of uploaded account</li>
             </a>
             <!----------------start popup for account enrichment---------------------->
@@ -471,7 +471,7 @@
               </div>
             </ng-template> -->
             <!---------------end popup for account enrichment-------------------------->
-            <a (click)="redirectToHistorySection()" >
+            <a (click) = 'collapseSidebar()' (click)="redirectToHistorySection()" >
               <li>Analyze performance of past campaigns</li>
             </a>
             <!----------------start popup for history---------------------->
@@ -545,20 +545,20 @@
             <i class="fas fa-caret-down pointer"></i>
           </div>
           <div class="dropdown-content" [ngStyle]="{'display': displayState[2]}">
-            <a (click)="showCompetitionIntelligenceHubLink()">
+            <a (click) = 'collapseSidebar()' (click)="showCompetitionIntelligenceHubLink()">
              <li>Competition intelligence hub</li>
             </a>
-            <a (click)="showMobileCompetitorDashboard()">
+            <a (click) = 'collapseSidebar()' (click)="showMobileCompetitorDashboard()">
              <li>Social listening tool</li>
             </a>
-            <a (click)="showMobileAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">
+            <a (click) = 'collapseSidebar()' (click)="showMobileAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">
               <li>Learning Dashboard</li>
             </a>
           </div>
         </div>
         <div class="Customer reference" >
           <div class="dropdown"  (click)="showCustomerReference()">
-            <a>
+            <a (click) = 'collapseSidebar()'>
               <li>
                 Customer reference
               </li>
@@ -568,7 +568,7 @@
         </div>
         <div class="Top account view" >
           <div class="dropdown">
-            <a href="#">
+            <a (click) = 'collapseSidebar()' (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">
               <li>
                 Top account view
               </li>
@@ -586,8 +586,10 @@
           <i class="fas fa-caret-down pointer"></i>
         </div>
         <div class="dropdown-content" [ngStyle]="{'display': displayState[3]}">
-          <li>ASMI intro guide</li>
-          <li>Account preference</li>
+          <!-- <li>ASMI intro guide</li> -->
+          <a (click) = 'collapseSidebar()' (click)="openEditSettingForm($event)" style="cursor:pointer;">
+            <li>Account preference</li>
+          </a>
         </div>
       </div>
       </ul>

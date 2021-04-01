@@ -46,6 +46,7 @@ import { PptdownloadformComponent } from './components/pptdownloadform/pptdownlo
 import { NewRequestFormComponent } from './components/new-request-form/new-request-form.component';
 import { DownloadUsageReportFormComponent } from './components/download-usage-report-form/download-usage-report-form.component';
 import { UploadAsmiDataComponent } from './components/upload-asmi-data/upload-asmi-data.component';
+import { LayoutModule } from '@angular/cdk/layout';
 
 @NgModule({
   imports: [
@@ -69,7 +70,8 @@ import { UploadAsmiDataComponent } from './components/upload-asmi-data/upload-as
     MatButtonToggleModule,
     MatAutocompleteModule,
     NgxExtendedPdfViewerModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+    LayoutModule
   ],
   declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent, UploadAsmiDataComponent],
   exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent, UploadAsmiDataComponent],

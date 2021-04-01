@@ -612,7 +612,13 @@ button.mat-icon-button{
     -webkit-line-clamp: 2;
     /* autoprefixer: ignore next */ -webkit-box-orient: vertical; 
   }
-
+  .yes-no-options{
+  display: flex;
+  padding-left: 1.5rem;
+  }
+  .container1{
+    padding: 0 20px;
+  }
 }
 /* Media Queries for Desktop Version */
 @media only screen and (min-width: 769px) {

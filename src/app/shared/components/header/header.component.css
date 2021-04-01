@@ -430,7 +430,7 @@ modal .modal .modal-body {
     padding: 12px;
     padding-top: 100px;
     background: #3561A4;
-    height: 100vh;
+    height: 110vh;
     list-style-type: none;
     -webkit-font-smoothing: antialiased;
     /* to stop flickering of text in safari */

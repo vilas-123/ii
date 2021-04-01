@@ -32,6 +32,7 @@ import * as d3 from 'd3';
 import * as svg from 'save-svg-as-png';
 import htmlToImage from 'html-to-image';
 import pptxgen from "pptxgenjs";
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 declare function require(path: string);
 @Component({
@@ -125,6 +126,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   @ViewChild('samplePopup') samplePopup: ElementRef;
   @ViewChild('query') queryInput: ElementRef;
+  @ViewChild('hamburgerIcon') hamburgerIcon: ElementRef;
+
   CommonServiceService: boolean;
   feedbackPopup: boolean;
   helpInfo: any;
@@ -158,7 +161,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   searchBarDisplay: String = "none";
   logoVisibility: String = "visible";
   searchIconDisplay: String = "block";
-
+  mobileView: boolean = false;
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -172,7 +175,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private marketingService: MarketingService,
     public customModalService:ModalService,
     public dialog: MatDialog,
-    private eventEmitterService: EventEmitterService
+    private eventEmitterService: EventEmitterService,
+    public breakpointObserver: BreakpointObserver
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
@@ -207,6 +211,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       // this.sPopup.open();
       // console.log("jkkkkkkkkkkkkkkkkkkkkkk", this.samplePopup.nativeElement)
     }
+
     toggleSubMenu(index:number){
       this.displayState[index] = this.displayState[index] == "none" ? "block" : "none";
     }
@@ -395,6 +400,17 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
       //set excel upload history data
       this.getUploadExcelCall();
+
+      //set mobileView boolean using breakpoint
+      this.breakpointObserver
+      .observe(['(min-width: 769px)'])
+      .subscribe((state: BreakpointState) => {
+        if (state.matches) {
+          this.mobileView = false;
+        } else {
+          this.mobileView = true;
+        }
+      });
   }
 
   ngAfterViewInit(){
@@ -1353,7 +1369,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.changeType(true);
     //stop tour
     this.common.intro.exit();
-    if(!this.common.isEmpty(this.common.questions) && localStorage.getItem('showHelpTour') == 'true'){
+    if(!this.common.isEmpty(this.common.questions) && localStorage.getItem('showHelpTour') == 'true' && !this.mobileView){
       localStorage.setItem('enableTour', 'true');
     }
     let data = {"query": query,"page": 'propensity_page'};
@@ -1472,6 +1488,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //show account view
     showAccountView(){
       this.router.navigate(['/top-account-view']);
+    }
+    //Collapse sidebar
+    collapseSidebar(){
+      this.hamburgerIcon.nativeElement.click();
     }
     redirectToCampaignBuilder(){
       //get history data

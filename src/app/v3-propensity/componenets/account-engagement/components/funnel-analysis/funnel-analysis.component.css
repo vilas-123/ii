@@ -293,3 +293,12 @@
 	border-bottom: none;
 	border-left: none;
 }
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+	.timegraph_filter .time-graph-selectBox{
+		min-width: 10em !important;
+	}
+	.chart-margin-mobile{
+		margin-left: -5rem;
+	}
+}

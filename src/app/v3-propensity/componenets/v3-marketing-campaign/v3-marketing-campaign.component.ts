@@ -3,6 +3,7 @@ import { Router, ActivatedRoute, Params } from '@angular/router';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { Subscription } from 'rxjs';
 import { V3PropensityService } from '../../services/v3-propensity.service';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-v3-marketing-campaign',
@@ -30,9 +31,12 @@ export class V3MarketingCampaignComponent implements OnInit {
   filterIcon: boolean = false;
   clearFilterIconPath:string;
   dataNotFound: boolean = false; 
+  mobileView: boolean = false;
   
   constructor(private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
-    private v3propensityService : V3PropensityService ) {
+    private v3propensityService : V3PropensityService,
+    public breakpointObserver: BreakpointObserver
+    ) {
   }
 
   pushToArray ( arr, obj ) {
@@ -140,6 +144,16 @@ export class V3MarketingCampaignComponent implements OnInit {
   ngOnInit() {
     this.clearFilterIconPath = 'assets/images/filter.svg';
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+    //set mobileView boolean using breakpoint
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges){

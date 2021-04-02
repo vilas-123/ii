@@ -10,6 +10,7 @@ import * as d3 from 'd3';
 
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { V3PropensityService } from '../../../../services/v3-propensity.service';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 declare var Chart: any;
 
@@ -79,10 +80,13 @@ export class FunnelAnalysisComponent implements OnInit {
   qualifiedLeads: any = []
   penetrationData: any = {};
   localData: any; //declare variable Prerana 30-10-2020
+  mobileView: boolean = false;
   
   constructor(
     public common: CommonServiceService,
-    private v3propensityService : V3PropensityService
+    private v3propensityService : V3PropensityService,
+    public breakpointObserver: BreakpointObserver
+
   ) { }
 
   ngOnChanges(changes: SimpleChange){
@@ -154,6 +158,16 @@ export class FunnelAnalysisComponent implements OnInit {
 
   ngOnInit(){
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+    //set mobileView boolean using breakpoint
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
   }
 
   ngAfterViewInit(){
@@ -477,8 +491,8 @@ export class FunnelAnalysisComponent implements OnInit {
   
   drawRegionalPenetration(data){
     
-    var width = 450; //370
-    var height = 350;
+    var width = this.mobileView ? 370 : 450; //370
+    var height = this.mobileView ? 150 : 350;
     var margin = 0;
 
     // The radius of the pieplot is half the width or half the height (smallest one). I subtract a bit of margin.
@@ -586,9 +600,11 @@ export class FunnelAnalysisComponent implements OnInit {
         		return d.data.key;
         	}))
         ;
+      // var legendHeight = this.mobileView ? '50%' : '100%';
+      var legendHeight = '100%';
 
       var legend = d3.select(this.penetrationLegend.nativeElement).append('svg')
-      .attr('width','100%')
+      .attr('width', legendHeight)
       .attr('height', 20)
 
       var circles = legend.selectAll('circle')
@@ -619,8 +635,8 @@ export class FunnelAnalysisComponent implements OnInit {
   }
   drawLobPenetration(data){
     
-    var width = 450; //370
-    var height = 350;
+    var width = this.mobileView ? 370 : 450; //370
+    var height = this.mobileView ? 150 : 350;
     var margin = 0;
 
     // The radius of the pieplot is half the width or half the height (smallest one). I subtract a bit of margin.
@@ -728,9 +744,10 @@ export class FunnelAnalysisComponent implements OnInit {
         		return d.data.key;
         	}))
         ;
-
+      
+      var legendHeight = '100%';
       var legend = d3.select(this.lobPenetrationLegend.nativeElement).append('svg')
-      .attr('width','100%')
+      .attr('width',legendHeight)
       .attr('height', 20)
 
       var circles = legend.selectAll('circle')

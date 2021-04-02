@@ -42,6 +42,7 @@ import { V3ReadMoreComponent } from './componenets/v3-read-more/v3-read-more.com
 import { StarRatingModule } from 'angular-star-rating';
 import { V3NoDataFoundMsgComponent } from './componenets/v3-no-data-found-msg/v3-no-data-found-msg.component';
 import { MatAutocompleteModule, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule } from '@angular/material';
+import { LayoutModule } from '@angular/cdk/layout';
 @NgModule({
   imports: [
     CommonModule,
@@ -65,7 +66,8 @@ import { MatAutocompleteModule, MatButtonModule, MatDatepickerModule, MatFormFie
     MatFormFieldModule,
     MatInputModule,
     //MatButtonModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+    LayoutModule
   ],
   declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent, V3NoDataFoundMsgComponent],
   entryComponents: [],

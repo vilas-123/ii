@@ -1698,7 +1698,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.settingPopup.open();
     }
     openEditSettingForm(){
-
+      this.collapseSidebar();
       this.opService.getOldAsmiIntroData();
 
       if(this.settingPopup){

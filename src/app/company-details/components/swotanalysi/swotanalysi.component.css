@@ -1,94 +1,92 @@
-.overlay{
-    top: -100%;
-    left: -1px;
-    border-radius: 4px;
-    z-index: 4;
-    height: calc(100% + 2px);
-    width: calc(100% + 2px);
-    opacity: 0;
-    transition: all .4s ease-in-out;
-    /* transition-delay: .2s; */
+.overlay {
+  top: -100%;
+  left: -1px;
+  border-radius: 4px;
+  z-index: 4;
+  height: calc(100% + 2px);
+  width: calc(100% + 2px);
+  opacity: 0;
+  transition: all 0.4s ease-in-out;
+  /* transition-delay: .2s; */
 }
-.overlay-close{
-    font-size: 30px;
+.overlay-close {
+  font-size: 30px;
 }
-.overlay-head{
-    font-weight: 400 !important;
-    font-family: regular-font !important;
-    text-transform: capitalize;
-    position: absolute;
-    left: 0;
-    top: 0;
-    background: #fff;
-    z-index: 2;  
-    font-size: 18px !important;
-    position: relative; 
-    padding-bottom: 12px !important;
+.overlay-head {
+  font-weight: 400 !important;
+  font-family: regular-font !important;
+  text-transform: capitalize;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: #fff;
+  z-index: 2;
+  font-size: 18px !important;
+  position: relative;
+  padding-bottom: 12px !important;
 }
-.overlay-head::before{
-    content: "";
-    width: 100%;
-    height: 1px;
-    bottom: 0;   
-    left: 0;
-    background: #ccc;
+.overlay-head::before {
+  content: "";
+  width: 100%;
+  height: 1px;
+  bottom: 0;
+  left: 0;
+  background: #ccc;
 }
-.showlayer{
-    top: -1px;
-    opacity: 1;
+.showlayer {
+  top: -1px;
+  opacity: 1;
 }
-.popup-list{
-    height: 306px;
-    overflow: auto;
-    margin-left: 0 !important;
-    padding-left: 20px !important;
-    padding-right: 14px !important;
+.popup-list {
+  height: 306px;
+  overflow: auto;
+  margin-left: 0 !important;
+  padding-left: 20px !important;
+  padding-right: 14px !important;
 }
 @media only screen and (min-width: 800px) {
-.desktop {
+  .desktop {
     display: block;
-}
-.mobile {
+  }
+  .mobile {
     display: none;
-}
+  }
 }
 @media only screen and (max-width: 767px) {
-    .desktop {
-        display: none;
-    }
-    .mobile {
-        display: block;
-    }
+  .desktop {
+    display: none;
+  }
+  .mobile {
+    display: block;
+  }
 
-    span.circle {
-        background: #EBEBEB;
-        border-radius: 50%;
-        -moz-border-radius: 50%;
-        -webkit-border-radius: 50%;
-        color: #000000;
-        display: inline-block;
-        font-weight: bold;
-        line-height: 40px;
-        margin-right: 5px;
-        text-align: center;
-        width: 40px;
-      }
+  span.circle {
+    background: #ebebeb;
+    border-radius: 50%;
+    -moz-border-radius: 50%;
+    -webkit-border-radius: 50%;
+    color: #000000;
+    display: inline-block;
+    font-weight: bold;
+    line-height: 40px;
+    margin-right: 5px;
+    text-align: center;
+    width: 40px;
+  }
 
-      span.circle.active-circle {
-        background: #443C99;
-        color: #fff;
-      }
-    .swot-data {
-      width: 86vw;
-      display: none;
-    }
-    .swot-data.active-tab {
-        width: 86vw;
-        display: block;
-      }
-    .swot-data-header {
-        padding-bottom: 20px;
-    }
+  span.circle.active-circle {
+    background: #443c99;
+    color: #fff;
+  }
+  .swot-data {
+    width: 86vw;
+    display: none;
+  }
+  .swot-data.active-tab {
+    width: 86vw;
+    display: block;
+  }
+  .swot-data-header {
+    padding-bottom: 20px;
+  }
 }
-
-

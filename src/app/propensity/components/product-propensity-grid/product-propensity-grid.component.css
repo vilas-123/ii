@@ -1,3 +1,20 @@
+@media only screen and (min-width: 800px) {
+  .desktop-view {
+    display: block !important;
+  }
+  .mobile-view {
+    display: none !important;
+  }
+}
+@media only screen and (max-width: 767px) {
+  .desktop-view {
+    display: none !important;
+  }
+  .mobile-view {
+    display: block !important;
+  }
+}
+
 .propensity-grid-insights {
   color: #fff;
   position: absolute;
@@ -16,6 +33,61 @@
 }
 
 @media only screen and (max-width: 767px) {
+  .v3-header-block {
+    width: 100%;
+    position: relative;
+    box-shadow: 0 1px 2px 0 rgb(34 36 38 / 15%);
+    margin: 0.3rem;
+    border-radius: 0.28571429rem;
+    border: 1px solid rgba(34, 36, 38, 0.15);
+  }
+  .v3-header-block-logo {
+    padding: 8px;
+    float: left;
+  }
+
+  .v3-header-block-logo img {
+    width: 100px;
+    height: 100px;
+  }
+
+  .v3-header-block-details {
+    float: left;
+  }
+  .v3-header-block-details .tx{
+    color: #8caaf8;
+    text-transform: uppercase;
+    font-size: 12px;
+    margin-bottom: 10px;
+  
+  }
+  .mobile-portfolio-card .tx{
+    color: #fff;
+    text-transform: uppercase;
+    font-size: 11px;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    line-height: 14px;
+  }
+  .mobile-portfolio-card .details{
+    font-weight: bolder;
+    color: #8caaf8;
+    text-transform: uppercase;
+    font-size: 12px;
+    line-height: 12px;
+    margin-bottom: 0px;
+  }
+  .mobile-table-scroll {
+    overflow: scroll;
+    height: 501px;
+  }
+/* 
+  .mobile-portfolio-card div {
+    text-transform: uppercase;
+    color: #8caaf8;
+    margin-top: 10px;
+    font-size: 12px;
+  } */
   .company-block-details .ui.segment.blue-bg.segment-mb.in {
     height: 80px;
   }
@@ -44,5 +116,14 @@
   .scroll-500h .ui.segment.in.w-100.pull-left {
     overflow: scroll !important;
     height: 500px !important;
-}
+  }
+  .fullscreen {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 999999;
+    width: 100vw !important;
+  }
 }

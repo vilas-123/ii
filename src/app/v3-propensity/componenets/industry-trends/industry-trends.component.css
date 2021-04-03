@@ -264,3 +264,26 @@
 		 left: calc(258px - 40px);
 	 }
  }
+ @media only screen and (min-width: 800px) {
+	.desktop {
+	  display: block;
+	}
+	.mobile {
+	  display: none;
+	}
+}
+  @media only screen and (max-width: 767px) {
+	.desktop {
+	  display: none;
+	}
+	.mobile {
+	  display: block;
+	}
+	.white-boxes i {
+		margin-left: 2rem;
+	}
+	.it_section{
+		display: flex;
+		flex-direction: column;
+	}
+}

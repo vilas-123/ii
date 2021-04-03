@@ -22,7 +22,7 @@
           </mat-expansion-panel-header>
           <ng-template matExpansionPanelContent >
             <div class="expanded-mat-row statergy_desc">
-              <div class="strategy_tabs" >
+              <div class="strategy_tabs">
                   <span [ngClass]="{'active' : subcategoryoption.status}" *ngFor="let subcategoryoption of widget.sub_category_options " (click)="applySubCategoryOptionFilter(subcategoryoption.name, widget)" >{{ subcategoryoption.name }}</span>
               </div>
               <div class="statergy_desc-list" >

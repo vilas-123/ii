@@ -77,3 +77,9 @@
 	fill: rgb(61 134 198) !important;
 	color: rgb(61 134 198) !important;
 }
+@media only screen and (max-width: 767px) {
+	.mobile-graph{
+		overflow-x: scroll;
+		overflow-y: auto;
+	}
+}

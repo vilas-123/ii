@@ -35,7 +35,6 @@ export class IndustryTrendsComponent implements OnInit {
     // for (let indcount = 0; indcount < widgetdata.industry_trend.length;indcount++){
     //   widgetdata.industry_trend[indcount].togglestatus = false;
     // }
-
     console.log("SELECTED WIDGET: ", widgetdata);
     if (!this.common.isEmpty(widgetdata.industry_trend)) {      
       for(let trendcounter=0; trendcounter < widgetdata.industry_trend.length; trendcounter++) {

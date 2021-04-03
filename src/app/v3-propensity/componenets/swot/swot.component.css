@@ -63,3 +63,49 @@
 .swot_btmspace{
 	margin-bottom: 30px!important;
 }
+@media only screen and (min-width: 800px) {
+	.desktop {
+	  display: block;
+	}
+	.mobile {
+	  display: none;
+	}
+  }
+  @media only screen and (max-width: 767px) {
+	.desktop {
+	  display: none;
+	}
+	.mobile {
+	  display: block;
+	}
+  
+	span.circle {
+	  background: #ebebeb;
+	  border-radius: 50%;
+	  -moz-border-radius: 50%;
+	  -webkit-border-radius: 50%;
+	  color: #000000;
+	  display: inline-block;
+	  font-weight: bold;
+	  line-height: 40px;
+	  margin-right: 5px;
+	  text-align: center;
+	  width: 40px;
+	}
+  
+	span.circle.active-circle {
+	  background: #443c99;
+	  color: #fff;
+	}
+	.swot-data {
+	  width: 86vw;
+	  display: none;
+	}
+	.swot-data.active-tab {
+	  width: 86vw;
+	  display: block;
+	}
+	.swot-data-header {
+	  padding-bottom: 20px;
+	}
+  }  

@@ -1,4 +1,4 @@
-<div  class="ui stackable grid industry_trend_container" *ngIf="!trendsDataNotFound; else notFoundData">
+<div  class="ui stackable grid industry_trend_container desktop" *ngIf="!trendsDataNotFound; else notFoundData">
   <div class="sixteen wide column">
     <div class="it_section">
       <ng-container *ngFor="let widgets of subSectionWidgetData;let i = index;">
@@ -12,6 +12,121 @@
     </div>
   </div>
   <div class="sixteen wide column">    
+    <div class="challenges_sec">
+      <div class="ui stackable grid" *ngFor="let widgets of subSectionWidgetData;let i= index;"> 
+        <ng-container *ngFor="let trendsubsection of widgets.industry_trend; let idx = index; ">
+          <ng-container *ngIf="trendsubsection.togglestatus">          
+            <div class="sixteen wide column">
+              <div class="challenges_desc">
+                <div class="challenges_img">
+                  <img style="height: 35px; width: 35px;" src="{{ industryTrendsIcon.industrytrends }}">
+                </div>
+                <div class="challenges_content">
+                  <span class ="head">TREND</span> <!--{{ trendsubsection.name | titlecase }}-->
+                  <div class="headContent">{{ trendsubsection.name }}</div>
+                </div>
+              </div>
+              <div class="challenges_desc" *ngIf="widgets.proof_points!=''" >
+                <div class="challenges_img">
+                  <img style="height: 35px; width: 35px;" src="{{ industryTrendsIcon.proofpoints }}">
+                </div>
+                <div class="challenges_content">
+                  <span class="head">PROOF POINTS</span>
+                  <div class="headContent">{{ widgets.proof_points }}</div>
+                </div>
+              </div>
+              <div class="challenges_desc" *ngIf="widgets.competition_strategy!=''" >
+                <div class="challenges_img">
+                  <img style="height: 35px; width: 35px;" src="{{ industryTrendsIcon.competitionstrategy }}">
+                </div>
+                <div class="challenges_content">
+                  <span class="head">COMPETITIONS STRATEGY </span>
+                  <div class="headContent">{{ widgets.competition_strategy }}</div>
+                </div>
+              </div>
+              <div class="challenges_desc" *ngIf="widgets.initiatives.length > 0">
+                <div class="challenges_img">
+                  <img style="height: 35px; width: 35px;" src="{{ industryTrendsIcon.initiatives }}" />
+                </div>
+                <div class="challenges_content">
+                  <span class ="head">ACCOUNT INITIATIVES </span>
+                  <div class="headContent">
+                    <ul *ngIf="widgets.initiatives.length > 0" style="display: inline-block; padding-left:20px; margin-top: 5px;">
+                      <li *ngFor="let initiativebullets of widgets.initiatives" style="padding-bottom:8px !important; padding-left:5px;">
+                        {{ initiativebullets }}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+<div  class="ui stackable grid industry_trend_container mobile" *ngIf="!trendsDataNotFound; else notFoundData">
+  <div class="sixteen wide column">
+    <div class="it_section">
+      <ng-container *ngFor="let widgets of subSectionWidgetData;let i = index;">
+        <ng-container *ngFor="let trend of widgets.industry_trend; let idx = index; ">
+          <div class="white-boxes" [ngClass]="{'active' : trend.togglestatus }" (click)="TrendsSelected(widgets,i)">
+            <img class="smallImg" src="{{ industryTrendsIcon.industrytrends }}" />
+            <p>{{ trend.name | words : 5 : '...' }}</p>
+            <i class="fa" [ngClass]="{'fa-chevron-down': !trend.togglestatus , 'fa-chevron-up': trend.togglestatus}" aria-hidden="true"></i>
+          </div>
+          <ng-container *ngIf="trend.togglestatus">          
+            <div class="sixteen wide column">
+              <div class="challenges_desc">
+                <div class="challenges_img">
+                  <img style="height: 35px; width: 35px;" src="{{ industryTrendsIcon.industrytrends }}">
+                </div>
+                <div class="challenges_content">
+                  <span class ="head">TREND</span> <!--{{ trendsubsection.name | titlecase }}-->
+                  <div class="headContent">{{ trend.name }}</div>
+                </div>
+              </div>
+              <div class="challenges_desc" *ngIf="widgets.proof_points!=''" >
+                <div class="challenges_img">
+                  <img style="height: 35px; width: 35px;" src="{{ industryTrendsIcon.proofpoints }}">
+                </div>
+                <div class="challenges_content">
+                  <span class="head">PROOF POINTS</span>
+                  <div class="headContent">{{ widgets.proof_points }}</div>
+                </div>
+              </div>
+              <div class="challenges_desc" *ngIf="widgets.competition_strategy!=''" >
+                <div class="challenges_img">
+                  <img style="height: 35px; width: 35px;" src="{{ industryTrendsIcon.competitionstrategy }}">
+                </div>
+                <div class="challenges_content">
+                  <span class="head">COMPETITIONS STRATEGY </span>
+                  <div class="headContent">{{ widgets.competition_strategy }}</div>
+                </div>
+              </div>
+              <div class="challenges_desc" *ngIf="widgets.initiatives.length > 0">
+                <div class="challenges_img">
+                  <img style="height: 35px; width: 35px;" src="{{ industryTrendsIcon.initiatives }}" />
+                </div>
+                <div class="challenges_content">
+                  <span class ="head">ACCOUNT INITIATIVES </span>
+                  <div class="headContent">
+                    <ul *ngIf="widgets.initiatives.length > 0" style="display: inline-block; padding-left:20px; margin-top: 5px;">
+                      <li *ngFor="let initiativebullets of widgets.initiatives" style="padding-bottom:8px !important; padding-left:5px;">
+                        {{ initiativebullets }}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+  <div class="sixteen wide column" style="display: none;">    
     <div class="challenges_sec">
       <div class="ui stackable grid" *ngFor="let widgets of subSectionWidgetData;let i= index;"> 
         <ng-container *ngFor="let trendsubsection of widgets.industry_trend; let idx = index; ">

@@ -1459,6 +1459,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.router.navigate(['/learning-dashboard']);
     }
     showMobileAnalysisData(){ 
+      this.collapseSidebar();
       this.router.navigate(['/learning-dashboard']);
     }
     
@@ -1472,10 +1473,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.router.navigate(['/social-listening-tool']);
     }
     showMobileCompetitorDashboard(){
+      this.collapseSidebar();
       this.router.navigate(['/social-listening-tool']);
     }
 
     showCustomerReference(){
+      this.collapseSidebar();
       //this.showCompetitionAnalysisDataPopup.close(); 
       this.router.navigate(['/customer-reference']);
     }
@@ -1487,6 +1490,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
     //show account view
     showAccountView(){
+      this.collapseSidebar();
       this.router.navigate(['/top-account-view']);
     }
     //Collapse sidebar
@@ -1505,16 +1509,20 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.common.accountsTableLoader = true;
 
       this.sendCampaignRequest();
+      this.collapseSidebar();
     }
     redirectToCampaignAnalyzer(){
+      this.collapseSidebar();
       this.router.navigate(['/campaign-analyzer']);
     }
     redirectToEncrichmentSection(){
+      this.collapseSidebar();
       this.sendTrackStatus();
       this.router.navigate(['/campaign-intelligence-center/account-enrichment']);
   
     }
     redirectToHistorySection(){
+      this.collapseSidebar();
       this.router.navigate(['/campaign-intelligence-center/account-history']);
     }
 
@@ -1917,6 +1925,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       _thisEle.closeWidget(lastChild2, geoElement, firstChild2);
     }
     showCompetitionIntelligenceHubLink(){
+      this.collapseSidebar();
       let link = document.createElement("a");
       link.href = 'https://bit.ly/AsmiCompete';
       link.target = '_blank';

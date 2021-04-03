@@ -187,6 +187,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   followLabel = "Following";
   CommonServiceService: boolean;
   poo: any;
+  fullScreenView:boolean = false;
   ITspend: string;
   RelSum: string;
   ProChart: any;
@@ -1089,7 +1090,15 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
 
 
 
-
+  toggleFullScreen(){
+    console.log(this.fullScreenView)
+    if(this.fullScreenView)
+    {
+      this.fullScreenView = false
+    }
+    else
+    {  this.fullScreenView = true}
+  }
   ngOnDestroy() {
 
     if (this.HeadReq && this.ictReq && this.charReq && this.newsReq) {

@@ -1,70 +1,101 @@
 <div class="w-100 pull-left" id="custom-padd">
-  <div class="card-header color-black head-common-padd"
-    style="padding-bottom:0px !important"><span class="color-light-red">IT Spends & Priorities</span></div>
+  <div class="card-header color-black head-common-padd" style="padding-bottom:0px !important"><span
+      class="color-light-red">IT Spends & Priorities</span></div>
 
-  <div class="engagment_rating" style="color:#000000c4;text-align: left !important;text-transform:none !important;top: 15px;left: 50.4% !important;position: relative;margin-bottom: 10px;" *ngIf="ictMsg"><span class="ict_msg_span">*</span>{{ictMsg}}</div>
+  <div class="engagment_rating"
+    style="color:#000000c4;text-align: left !important;text-transform:none !important;top: 15px;left: 50.4% !important;position: relative;margin-bottom: 10px;"
+    *ngIf="ictMsg"><span class="ict_msg_span">*</span>{{ictMsg}}</div>
 
 </div>
 
 <div class="ui segment in w-100 pull-left" style="padding:12px !important">
 
-  <div [ngClass]="(showByFunctionChart && showByChannelChart)?'ui two column grid':'ui one column grid'" id="ictChart">
+  <div class="desktop-view"
+    [ngClass]="(showByFunctionChart && showByChannelChart)?'ui two column grid':'ui one column grid'" id="ictChart">
     <div class="column " *ngIf="showByFunctionChart" id="ictChart1">
-    <div class="card-header color-black head-common-padd">
+      <div class="card-header color-black head-common-padd">
         <span class="color-light-red">Expenditure By Function</span>
-    </div>
-    <div class="baseChartstyle" [ngStyle]="(showByFunctionChart && showByChannelChart)?forTwoStyle:forOneStyle">
-        <canvas baseChart
-                    [data]="functionChartData"
-                    [labels]="functionChartLabels"
-                    [chartType]="doughnutChartType"
-                    (chartHover)="chartHovered($event)"
-                    [options]="doughnutChartOptions"
-                    [legend]="doughnutChartLegend"
-                    [colors]="functionChartDataBgColors"
-                    (chartClick)="chartClicked($event)"></canvas>
-                    <div style="
+      </div>
+      <div class="baseChartstyle" [ngStyle]="(showByFunctionChart && showByChannelChart)?forTwoStyle:forOneStyle">
+        <canvas baseChart [data]="functionChartData" [labels]="functionChartLabels" [chartType]="doughnutChartType"
+        (chartHover)="chartHovered($event)" [options]="doughnutChartOptions" [legend]="doughnutChartLegend"
+        [colors]="functionChartDataBgColors" (chartClick)="chartClicked($event)"></canvas>
+        <div style="
                         text-align: center;
                       font-size: 16px;
                       padding-top: 12px;">
-                      <b>Total:</b> {{functionTotal}} <span style="font-size:10px">US$M</span>
-                    </div>
-    </div>
+          <b>Total:</b> {{functionTotal}} <span style="font-size:10px">US$M</span>
+        </div>
+      </div>
     </div>
     <div class="column" *ngIf="showByChannelChart" id="ictChart2">
-        <div class="card-header color-black head-common-padd">
+      <div class="card-header color-black head-common-padd">
         <span class="color-light-red">Expenditure By Channel</span>
-        </div>
-        <div class="baseChartstyle">
-        <canvas baseChart
-                    [data]="channelChartData"
-                    [labels]="channelChartLabels"
-                    [chartType]="doughnutChartType"
-                    (chartHover)="chartHovered($event)"
-                    [options]="doughnutChartOptions"
-                    [legend]="doughnutChartLegend"
-                    [colors]="channelChartDataBgColors"
-                    (chartClick)="chartClicked($event)"></canvas>
-                    <div style="
+      </div>
+      <div class="baseChartstyle">
+        <canvas baseChart [data]="channelChartData" [labels]="channelChartLabels" [chartType]="doughnutChartType"
+          (chartHover)="chartHovered($event)" [options]="doughnutChartOptions" [legend]="doughnutChartLegend"
+          [colors]="channelChartDataBgColors" (chartClick)="chartClicked($event)"></canvas>
+        <div style="
                         text-align: center;
                       font-size: 16px;
                       padding-top: 12px;">
-                      <b>Total:</b> {{functionTotal}} <span style="font-size:10px">US$M</span>
-                    </div>
+          <b>Total:</b> {{functionTotal}} <span style="font-size:10px">US$M</span>
         </div>
+      </div>
     </div>
-</div>
+  </div>
 
-<div class="ui one column grid" *ngIf="(usArr.length)">
-    <div class="column">
-        <div class="card-header color-black head-common-padd">
-          <span class="color-light-red">Expenditure By Segment</span>
+  <div class="mobile-view"
+    [ngClass]="(showByFunctionChart && showByChannelChart)?'ui one column grid':'ui one column grid'" id="ictChart">
+    <div class="column " *ngIf="showByFunctionChart" id="ictChart1">
+      <div class="card-header color-black head-common-padd">
+        <span class="color-light-red">Expenditure By Function</span>
+      </div>
+      <div class="baseChartstyle" [ngStyle]="(showByFunctionChart && showByChannelChart)?forTwoStyle:forOneStyle">
+        <canvas baseChart height="450" [data]="functionChartData" [labels]="functionChartLabels" [chartType]="doughnutChartType"
+        (chartHover)="chartHovered($event)" [options]="doughnutChartOptions" [legend]="doughnutChartLegend"
+        [colors]="functionChartDataBgColors" (chartClick)="chartClicked($event)"></canvas>
+        <div style="
+                        text-align: center;
+                      font-size: 16px;
+                      padding-top: 12px;">
+          <b>Total:</b> {{functionTotal}} <span style="font-size:10px">US$M</span>
         </div>
+      </div>
+    </div>
+    <div class="column" *ngIf="showByChannelChart" id="ictChart2">
+      <div class="card-header color-black head-common-padd">
+        <span class="color-light-red">Expenditure By Channel</span>
+      </div>
+      <div class="baseChartstyle">
+        <canvas baseChart height="450" [data]="channelChartData" [labels]="channelChartLabels" [chartType]="doughnutChartType"
+          (chartHover)="chartHovered($event)" [options]="doughnutChartOptions" [legend]="doughnutChartLegend"
+          [colors]="channelChartDataBgColors" (chartClick)="chartClicked($event)"></canvas>
+        <div style="
+                        text-align: center;
+                      font-size: 16px;
+                      padding-top: 12px;">
+          <b>Total:</b> {{functionTotal}} <span style="font-size:10px">US$M</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="ui one column grid" *ngIf="(usArr.length)">
+    <div class="column">
+      <div class="card-header color-black head-common-padd">
+        <span class="color-light-red">Expenditure By Segment</span>
+      </div>
+      <div class="mobile-table-scroll-500">
         <table class="w-100 text-left" cellspacing="0" style="border-spacing: 0px;">
           <thead>
             <tr>
               <th style="border-spacing: 0;">
-                <div class="ui segment in" style="background: #f9fafb !important;padding: 10px 10px !important;box-shadow: none !important;border-bottom: none;border-bottom-left-radius: 0 !important;border-bottom-right-radius: 0 !important;">
+                <div class="ui segment in"
+                  style="background: #f9fafb !important;padding: 10px 10px !important;box-shadow: none !important;border-bottom: none;border-bottom-left-radius: 0 !important;border-bottom-right-radius: 0 !important;">
                   <p class="m-0" style="width:60%;display: inline-block;padding-left: 12px">
                     Segments
                   </p>
@@ -115,6 +146,7 @@
 
           </tbody>
         </table>
+      </div>
     </div>
   </div>
 </div>

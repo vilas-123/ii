@@ -786,6 +786,60 @@ td h5 {
   .minht-180 {
     min-height: 180px;
   }
+  .IfNoInsights .PortfolioWt {
+    width: 50% !important;
+  }
+}
+
+@media only screen and (min-width: 800px) {
+  .desktop-view {
+    display: block !important;
+  }
+  .mobile-view {
+    display: none !important;
+  }
+}
+@media only screen and (max-width: 767px) {
+  .desktop-view {
+    display: none !important;
+  }
+  .mobile-view {
+    display: block !important;
+  }
+  .v2-chart{
+      position: relative;
+      min-height: 300px !important;
+
+  }
+}
+
+@media only screen and (max-width: 767px) {
+  .mobile-table-scroll-500 {
+    overflow: scroll;
+    height: 501px !important;
+  }
+  .mobile-table-scroll-200 {
+    overflow: scroll;
+    height: 201px !important;
+  }
+  .mobile-table-scroll-300 {
+    overflow: scroll;
+    height: 301px !important;
+  }
+  .mobile-table-scroll-400 {
+    overflow: scroll;
+    height: 401px !important;
+  }
+  .mobile-table-scroll-100 {
+    overflow: scroll;
+    height: 101px !important;
+  }
+}
+
+
+
+.clear-both {
+  clear: both;
 }
 
 .forexpamd-bottom-right {
@@ -1238,7 +1292,6 @@ ul.ui.list li:before {
 .expandstyle {
   transition: all 0.3s ease;
 }
-
 
 .expandIt {
   width: 100% !important;
@@ -4452,9 +4505,6 @@ li.yes.color-fff-imp,
 }
 
 .IfNoInsights .AccountWt {
-  width: 50% !important;
-}
-.IfNoInsights .PortfolioWt {
   width: 50% !important;
 }
 

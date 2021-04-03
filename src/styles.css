@@ -809,7 +809,9 @@ td h5 {
   .v2-chart{
       position: relative;
       min-height: 300px !important;
-
+  }
+  div#cdk-overlay-0 {
+    min-width: 92vw !important;
   }
 }
 

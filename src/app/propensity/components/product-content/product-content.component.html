@@ -30,7 +30,7 @@
       <div class="filterIcon pointer" (click)="resetAllFilter()" *ngIf="filterIcon" suiPopup popupText="Clear filter" popupPlacement="right"><img [src]="filterImg" alt=""></div>
     </div>
 
-    <div class="w-100 pull-left" id="custom-padd" style="height: 100%;">
+    <div class="w-100 pull-left mobile-table-scroll-300" id="custom-padd">
       <div [ngClass]="{'table-div-parent': !filterList.length}">
         <div content [ngClass]="{'table-div-height': !filterList.length}">
           <div class="ui one column grid">

@@ -414,16 +414,16 @@
             <i class="fas fa-caret-down pointer"></i>
           </div>
           <div class="dropdown-content" [ngStyle]="{'display': displayState[1]}">
-            <a (click) = 'collapseSidebar()' (click)="redirectToCampaignBuilder()" >
+            <a (click)="redirectToCampaignBuilder()" >
               <li>Build campaign TML from scratch</li>
             </a>
-            <a (click) = 'collapseSidebar()' (click)="redirectToCampaignAnalyzer()" >
+            <a (click)="redirectToCampaignAnalyzer()" >
               <li>Find the best TML for an upcoming marketing tatic</li>
             </a>            
             <!-- <a (click) = 'collapseSidebar()' suiPopup #popup="suiPopup" (click) = "getList(popup);"[popupTemplate]="enrichmentPopup" popupTrigger="manual" popupPlacement="left">
               <li>Enrich and analyze a list of uploaded account</li>
             </a> -->
-            <a (click) = 'collapseSidebar()' (click) = "redirectToEncrichmentSection()">
+            <a (click) = "redirectToEncrichmentSection()">
               <li>Enrich and analyze a list of uploaded account</li>
             </a>
             <!----------------start popup for account enrichment---------------------->
@@ -471,7 +471,7 @@
               </div>
             </ng-template> -->
             <!---------------end popup for account enrichment-------------------------->
-            <a (click) = 'collapseSidebar()' (click)="redirectToHistorySection()" >
+            <a (click)="redirectToHistorySection()" >
               <li>Analyze performance of past campaigns</li>
             </a>
             <!----------------start popup for history---------------------->
@@ -545,20 +545,20 @@
             <i class="fas fa-caret-down pointer"></i>
           </div>
           <div class="dropdown-content" [ngStyle]="{'display': displayState[2]}">
-            <a (click) = 'collapseSidebar()' (click)="showCompetitionIntelligenceHubLink()">
+            <a (click)="showCompetitionIntelligenceHubLink()">
              <li>Competition intelligence hub</li>
             </a>
-            <a (click) = 'collapseSidebar()' (click)="showMobileCompetitorDashboard()">
+            <a (click)="showMobileCompetitorDashboard()">
              <li>Social listening tool</li>
             </a>
-            <a (click) = 'collapseSidebar()' (click)="showMobileAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">
+            <a (click)="showMobileAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">
               <li>Learning Dashboard</li>
             </a>
           </div>
         </div>
         <div class="Customer reference" >
           <div class="dropdown"  (click)="showCustomerReference()">
-            <a (click) = 'collapseSidebar()'>
+            <a>
               <li>
                 Customer reference
               </li>
@@ -568,7 +568,7 @@
         </div>
         <div class="Top account view" >
           <div class="dropdown">
-            <a (click) = 'collapseSidebar()' (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">
+            <a (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">
               <li>
                 Top account view
               </li>

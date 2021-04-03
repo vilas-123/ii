@@ -103,5 +103,17 @@
     display: flex;
 }
 
-
-
+/* Media Queries */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+    .strategy_tabs{
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+    .strategy_tabs span.active{
+        width: 15rem;
+        margin-top: 5px;
+    }
+}

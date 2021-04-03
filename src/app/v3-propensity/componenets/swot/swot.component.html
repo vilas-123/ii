@@ -1,5 +1,5 @@
 
-<div class="ui stackable grid swot_container" *ngIf="!swotDataNotFound; else notFoundData">
+<div class="ui stackable grid swot_container desktop" *ngIf="!swotDataNotFound; else notFoundData">
   <div class="two column row">
     <div class="eight wide column swot_btmspace" *ngFor="let widgets of subSectionWidgetData; let i = index " >
       <div class="swot_weakness swot_box cust-border">
@@ -16,7 +16,28 @@
 <ng-template #notFoundData>
     <app-v3-no-data-found-msg class="w-100 h-100" [smallNoDataFoundFlag]="true" style="margin-top: 2% !important; display: inline-block;margin-bottom: 2% !important;"></app-v3-no-data-found-msg>
 </ng-template>
-
+<div class="ui grid mobile " *ngIf="!swotDataNotFound; else notFoundData">
+  <div class="row" style="padding-left: 1rem;">
+    <div class="swot-data-header">
+    <span (click)="showTab(0)" [ngClass]="{'active-circle': step === 0}" class="circle">S</span>
+    <span (click)="showTab(2)" [ngClass]="{'active-circle': step === 2}" class="circle">W</span>
+    <span (click)="showTab(3)" [ngClass]="{'active-circle': step === 3}" class="circle">O</span>
+    <span (click)="showTab(1)" [ngClass]="{'active-circle': step === 1}" class="circle">T</span>
+  </div>
+    <div class="swot-data"  [ngClass]="{'active-tab': step === i}" *ngFor="let widgets of subSectionWidgetData; index as i">
+        <div class="ui card swotdata-section w-100">
+          <div class="content">
+            <div class="header">{{ widgets.name | titlecase }}</div>
+            <div class="description Strategy-list">
+                <ul class="ui list black-dots" >
+                    <li  *ngFor="let inneritem of widgets.data;index as i">{{inneritem.Description}}</li>
+                  </ul>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
 <!-- <div class="ui stackable grid swot_container">
   <div class="two column row">
     <div class="eight wide column">

@@ -113,3 +113,25 @@
 	float: left;
 	width: calc(95% - 60px);
 }
+@media only screen and (max-width: 767px) {
+	.challenges_section{
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+	}
+	.mobile {
+		display: block;
+	}
+	.white-boxes i {
+		margin-left: 2rem;
+	}
+	
+}
+@media only screen and (min-width: 800px) {
+	.desktop {
+	  display: block;
+	}
+	.mobile {
+	  display: none;
+	}
+}

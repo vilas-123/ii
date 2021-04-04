@@ -137,3 +137,26 @@
     border: none;
     text-align: center;
 }
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+    .v3contactsList ul{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow: auto;
+    }
+    .v3contactsList li {
+        width: 125px;
+    }
+    .v3contactsList .contactListMainWrap {
+        padding: 10px 0px;
+    }
+    .v3contactsList .contactSubtxt span {
+        left: -4vw;
+    }
+    .v3contactsList .contactSubtxt {
+        text-align: center;
+    }
+    .ui.stackable.grid>.wide.column {
+        padding: 0rem !important;
+    }
+}

@@ -4,6 +4,7 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 import { ActivatedRoute, Router } from '@angular/router';
 import { V3PropensityService } from '../../services/v3-propensity.service';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-account-overview',
@@ -51,7 +52,9 @@ export class AccountOverviewComponent implements OnInit {
   accGeoInsightsData:any = [];
   currentUrlStr:string='';
   financialData:any = [];
-  constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService, private localStorageService:LocalStorageService) { }
+  mobileView: boolean = false;
+  constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService, private localStorageService:LocalStorageService, 
+  public breakpointObserver: BreakpointObserver) { }
 
   ngOnInit() {
     var currentUrl = this.router.url.split('/');
@@ -260,6 +263,16 @@ export class AccountOverviewComponent implements OnInit {
         }
       );
     }
+    //set mobileView boolean using breakpoint
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
       
   }
   getAccountOverviewData(){

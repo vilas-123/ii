@@ -142,3 +142,21 @@ ul.m-0.p-0.legend-list .v3_rating.no .legend-bg{
 .lagend-section.v3_rating .color-fff-imp{
   color: #000000!important;
 }
+@media only screen and (max-width: 767px) {
+	.icp_rating{
+		left: 11%;
+	}
+  ul.m-0.p-0.legend-list li {
+		margin-right: -12px;
+		line-height: 15px;
+		font-size: 12px;
+		display: flex;
+		align-items: center;
+	}
+  .mobile-font{
+    font-size: 10px !important;
+  }
+  .chat-block{
+    margin: 0px 15px !important;
+  }
+}

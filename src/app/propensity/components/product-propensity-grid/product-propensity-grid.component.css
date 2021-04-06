@@ -12,6 +12,7 @@
   }
   .mobile-view {
     display: block !important;
+    word-wrap: break-word;
   }
 }
 
@@ -126,4 +127,7 @@
     z-index: 999999;
     width: 100vw !important;
   }
+.toggle-slider-view{
+  display: none;
+}
 }

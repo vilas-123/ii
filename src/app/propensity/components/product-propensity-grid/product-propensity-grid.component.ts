@@ -42,6 +42,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   accId = 0;
   opSubscription: Subscription;
   pageNotFoundSubscription: Subscription;
+  widgetsValue: any=[];
 
   logo: any = '';
   account_name: any = '';
@@ -1042,6 +1043,23 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
 
   }
 
+  //generate menu for report generation
+  generatePdfReportPopup(){
+    // this.common.reportForWidgets = this.getUniqueReportWidgets(this.common.reportForWidgets, ['key', 'value']);
+    // console.log('report Widget@@@@@@@@@@@@@@@@@@@@@@@@@>',this.common.reportForWidgets);
+    // this.widgetsValue = Object.assign([], this.common.reportForWidgets);
+    // document.querySelector(".settings-v2-menu p:nth-child(3) a").click()
+
+  }
+
+  getUniqueReportWidgets(arr, keyProps) {
+    const kvArray = arr.map(entry => {
+      const key = keyProps.map(k => entry[k]).join('|');
+      return [key, entry];
+    });
+    const map = new Map(kvArray);
+    return Array.from(map.values());
+  }
 
   closePopUp() {
     let SendData = { 'feedback_close': true, "account_id": this.accId, 'page': 'propensity' };

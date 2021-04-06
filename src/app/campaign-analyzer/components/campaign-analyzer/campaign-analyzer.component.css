@@ -201,6 +201,12 @@ li:before{
     float: left;
     width: 100%;
   }
+  span.round-tab-label {
+    font-size: 9.5px;
+  }
+  .ui.segment {
+      padding: 10px !important;
+  }
 
 }
 /* Media Queries for Desktop Version */

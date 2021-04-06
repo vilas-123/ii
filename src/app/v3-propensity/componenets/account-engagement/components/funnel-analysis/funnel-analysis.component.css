@@ -299,6 +299,7 @@
 		min-width: 10em !important;
 	}
 	.chart-margin-mobile{
-		margin-left: -5rem;
+		/* margin-left: -5rem; */
+		overflow: auto;
 	}
 }

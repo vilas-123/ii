@@ -10,15 +10,15 @@
         <div class="stepper" style="overflow: hidden; height: 50px;">
           <ul class="nav nav-tabs" role="tablist" style="padding-top: 10px;">
             <li role="presentation" class="active">
-              <span class="round-tab-label desktop-card" *ngIf="stepCount == 1">Tactics/Campaign</span>
-              <span class="round-tab-label desktop-card" *ngIf="stepCount > 1 && (this.section == 'campaigns' || this.analyzerCriteria['section'] == 'campaigns')">Campaign</span>
-              <span class="round-tab-label desktop-card" *ngIf="stepCount > 1 && (this.section == 'tactics' || this.analyzerCriteria['section'] == 'tactics')">Tactic</span>
+              <span class="round-tab-label" *ngIf="stepCount == 1">Tactics/Campaign</span>
+              <span class="round-tab-label" *ngIf="stepCount > 1 && (this.section == 'campaigns' || this.analyzerCriteria['section'] == 'campaigns')">Campaign</span>
+              <span class="round-tab-label" *ngIf="stepCount > 1 && (this.section == 'tactics' || this.analyzerCriteria['section'] == 'tactics')">Tactic</span>
               <a class="persistant-disabled" href="#stepper-step-1" data-toggle="tab" aria-controls="stepper-step-1" role="tab" title="Step 1">
                 <span class="round-tab">1</span>
               </a>
             </li>
             <li role="presentation">
-              <span class="round-tab-label desktop-card">Build Campaign</span>
+              <span class="round-tab-label">Build Campaign</span>
               <a class="persistant-disabled" href="#stepper-step-2" data-toggle="tab" aria-controls="stepper-step-2" role="tab" title="Step 2">
                 <span class="round-tab deactivate-stepper-point">2</span>
               </a>

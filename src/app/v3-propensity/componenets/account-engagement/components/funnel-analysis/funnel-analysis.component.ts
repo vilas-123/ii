@@ -270,9 +270,9 @@ export class FunnelAnalysisComponent implements OnInit {
       distance = 300;
     else  
       distance = 210;
-
+    var width = this.mobileView ? 1100 : '93%';
     var svg = d3.select(this.timegraph.nativeElement).append('svg')
-      .attr('width','93%')
+      .attr('width', width)
       .attr('height', 355)
 
       const link = d3.linkHorizontal()

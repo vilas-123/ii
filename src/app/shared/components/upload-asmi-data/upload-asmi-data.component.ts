@@ -7,12 +7,15 @@ import { ToastrService } from 'ngx-toastr';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material';
 import { environment } from 'src/environments/environment';
 import { Subscription } from 'rxjs';
+// import * as ss from './socket.io-stream';
+var ss = require('./socket.io-stream');
 @Component({
   selector: 'app-upload-asmi-data',
   templateUrl: './upload-asmi-data.component.html',
   styleUrls: ['./upload-asmi-data.component.css']
 })
 export class UploadAsmiDataComponent implements OnInit {
+  // stream1 = ss.createStream();
   updateAsmiDataForm:FormGroup;
   updateAsmiDataSubscription: Subscription;
   usageData: any = [];
@@ -44,20 +47,26 @@ export class UploadAsmiDataComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) data
   ) { 
     console.log(data);
+    if(data.DownloadReportAndUpdateAsmiEmailIds.hasOwnProperty('upload_dropdown_level_access')){
+      if(data.DownloadReportAndUpdateAsmiEmailIds.upload_dropdown_level_access){
+        this.usageData = data.DownloadReportAndUpdateAsmiEmailIds.upload_dropdown_level_access[data.reuesterEmailId];    
+      }
+    }
   }
 
   ngOnInit() {
     this.formLoader = false;
-    this.usageData = [
-      { id:1, name:"Update Customer Reference Data" },
-      { id:2, name:"Update Marketing Touch Data" } //Update Marketing Touch Data
-    ];
+    // this.usageData = [
+    //   { id:1, name:"Update Customer Reference Data" },
+    //   { id:2, name:"Update Marketing Touch Data" } //Update Marketing Touch Data
+    // ];
     this.updateAsmiDataForm = this.fb.group({
       usage:[null, [Validators.required]],
       upload_file_name:[null,[Validators.required]]
     });
     this.uploadAsmiDataResponse();
   }
+
   sendupdateAsmiDataForm(){
     this.submitted = true;
     if (this.updateAsmiDataForm.invalid) {
@@ -68,11 +77,19 @@ export class UploadAsmiDataComponent implements OnInit {
     var sendData = {
       section : 'update_data', 
       job_name: this.f.usage.value,
-      uploaded_sheet_object: this.uploadedFile
-
+      last:true
+      // uploaded_sheet_object: this.uploadedFile
     }
     console.log('sendData : ', sendData);
-    this.v3PropensityService.req_download_usage_report_ui_to_dev(sendData); 
+    let fileData = this.uploadedFile;
+    var stream222 = ss.createStream();
+    console.log('stream222==>',stream222);
+    ss.forceBase64 = true;
+    // upload a file to the server.
+    sendData['file_name'] = this.uploadedFile.name;
+    this.v3PropensityService.send_upload_stream_file(ss, stream222, sendData);
+    ss.createBlobReadStream(fileData).pipe(stream222);
+    // this.v3PropensityService.req_download_usage_report_ui_to_dev(sendData); 
   }
   
   uploadAsmiDataResponse(){
@@ -92,7 +109,8 @@ export class UploadAsmiDataComponent implements OnInit {
                 this.toastr.error(element.error_log, '');
               }else{
                 if(element.response){
-                  this.toastr.success(element.response, '');            
+                  this.toastr.success(element.response, '');
+                  this.resetPopupForm();            
                 }
               }  
             });
@@ -114,14 +132,17 @@ export class UploadAsmiDataComponent implements OnInit {
 
     this.saveFiles(files);
   }
+  
   saveFiles(files) {
     // Validate file size and allowed extensions
     if (files.length > 0 && this.isValidFiles(files)) {
         if (files.length > 0) {
             this.resetPopupForm();
+            
             if (this.docType === 'xls') { // if doc type is excel then add excel type validation and show excel dropdown
                 this.addExcelTypeInputValidation();
             }
+            
             this.uploadedFile = files[0];
             // console.log("files", this.uploadedFile);
             this.fileName = files[0].name; // show filename in setting popup
@@ -174,6 +195,7 @@ export class UploadAsmiDataComponent implements OnInit {
   }
   
   resetPopupForm() {
+    this.uploadedFile = {};
     this.fileErrorMessage = ''; // hide file error message when user try to upload new file
     this.fileName = ''; // hide filename when user try to upload new file
     this.uploadingFileName = ''; // hide uploadingFileName when user try to upload new file
@@ -183,6 +205,7 @@ export class UploadAsmiDataComponent implements OnInit {
     this.excelTypeFlag = true;
   }
   get f() { return this.updateAsmiDataForm.controls; }
+  
   closeDialog() {
     this.dialogRef.close();
   }

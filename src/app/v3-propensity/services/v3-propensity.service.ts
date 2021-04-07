@@ -104,4 +104,7 @@ export class V3PropensityService {
         .fromEvent("download_report__update_asmi_data_to_ui")
         .pipe(map( data => { return data; } ));
   }
+  send_upload_stream_file(ss, stream, query){
+    ss(this.socket).emit("download_report__update_asmi_data_from_ui_stream_file", stream, query);
+  } 
 }

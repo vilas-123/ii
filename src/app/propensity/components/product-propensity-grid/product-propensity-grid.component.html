@@ -195,7 +195,7 @@
 
     <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
     <div (click)="toggleFullScreen()" [ngClass]="{ fullscreen: fullScreenView }"
-      class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+      class="toggle-slider-view twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="propensityChart" *ngIf="!chartHasData" style="padding: 0.4rem !important">
       <div [attr.data-step]="affinityDataStep" data-tooltipClass="step5" [attr.data-intro]="ProChart"
         class="ui segment in h-100 dark-blue-bg full-bg" style="overflow: hidden"
@@ -244,6 +244,40 @@
         </div>
       </div>
     </div>
+
+    <div
+      class="mobile-view v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+      id="custom-padd">
+      <div class="ui segment in h-100 dark-blue-bg full-bg" style="overflow: hidden">
+        <div class="thumbnailShow h-100 pointer">
+          <div class="card-header color-fff head-common-padd">
+            Product Affinity Matrix<br />
+            <!-- <span  class="new-point color-fff"><a _ngcontent-c3="" class="ui mini empty circular label light-red" id="point-status"></a> 5 NEW </span> -->
+          </div>
+          <div class="news-list">
+            <div class="center-statement">
+              *Click on a product to see relevant actions to take
+            </div>
+          </div>
+          <div class="arrow forexpamd-bottom-left absolute white pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+              <defs>
+                <style>
+                  .cls-1 {
+                    fill: #4c4c4c;
+                    fill-rule: evenodd;
+                  }
+                </style>
+              </defs>
+              <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1"
+                d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
 
     <!-- ======================= Relationship Summary ================ -->
 
@@ -647,8 +681,8 @@
     <!-- ======================= News section================ -->
 
     <div [attr.data-step]="newsDataStep" data-tooltipClass="step11" [attr.data-intro]="NewsSec"
-      class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column tile-minht" id="custom-padd" #newstag
-      [ngClass]="{ Hidethis: newHasData }">
+      class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column tile-minht" id="custom-padd"
+      #newstag [ngClass]="{ Hidethis: newHasData }">
       <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" [ngClass]="{ loading: newsLoader }"
         style="overflow: hidden">
         <div id="slideClick" class="thumbnailShow h-100 pointer"
@@ -690,8 +724,8 @@
     <!-- ======================= SWAT analysi section================ -->
 
     <div [attr.data-step]="swotDataStep" data-tooltipClass="step12" [attr.data-intro]="SwotD"
-      class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column tile-minht" id="custom-padd" #swottag
-      [ngClass]="{ Hidethis: swothasdata }">
+      class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column tile-minht" id="custom-padd"
+      #swottag [ngClass]="{ Hidethis: swothasdata }">
       <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{ loading: !ShowswotData }">
         <div id="slideClick" class="thumbnailShow h-100 pointer"
           (click)="expandanim(swottag, 'open', 'swottag', swotDataStep)">
@@ -882,7 +916,8 @@
       </div>
     </div>
     <!-- ======================= Research Report ================ -->
-    <div class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+    <div
+      class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="custom-padd" #researchReportTag *ngIf="!common.isEmpty(researchReportTableData)">
       <div class="ui segment h-100 dark-blue-bg full-bg in" style="overflow: hidden"
         [ngClass]="{ loading: researchReportLoader }">
@@ -937,7 +972,7 @@
               <div content>
                 <div class="ui one column grid">
                   <div class="column">
-                    <table class="ui celled table">
+                    <table class="ui celled table desktop-view">
                       <thead>
                         <tr>
                           <th width="17.5%">
@@ -1014,6 +1049,65 @@
                         </tr>
                       </tbody>
                     </table>
+                    <table class="ui celled table mobile-view">
+                      <thead>
+                        <tr>
+                          <th width="25%">
+                            <h5>Document Link</h5>
+                          </th>
+                          <th width="25%">
+                            <h5>Delivery Date</h5>
+                          </th>
+                          <th width="25%">
+                            <h5>Analyst</h5>
+                          </th>
+                          <th width="25%">
+                            <h5>Rating</h5>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="
+                            let researchItem of researchReportTableData;
+                            let i = index
+                          ">
+                          <td>
+                            <a (click)="
+                                openReasearchPPTPopup(
+                                  $event,
+                                  researchItem.document_link,
+                                  researchItem.doc_id,
+                                  researchItem.document_name,
+                                  researchItem.pdf_link,
+                                  researchItem.feedback_ques,
+                                  i
+                                )
+                              " class="pointer ui">{{ researchItem.document_name }}</a>
+                          </td>
+                          <td>
+                            {{ researchItem.delivery_date }}
+                          </td>
+                          <td>
+                            {{ researchItem.primary_insight_consultant }}
+                          </td>
+                          <td>
+                            <star-rating id="starRating_{{ i }}" [starType]="'svg'" staticColor="ok"
+                              [showHalfStars]="true" [rating]="
+                                researchItem.rating ? researchItem.rating : 0
+                              " [hoverEnabled]="false" (starClickChange)="
+                                onClick(
+                                  $event,
+                                  researchItem.doc_id,
+                                  researchItem.rating,
+                                  i
+                                )
+                              " (ratingChange)="
+                                researchItem.rating = $event.rating
+                              " (hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
@@ -1026,8 +1120,59 @@
         </div>
       </div>
     </div>
-  </div>
 
+    <!-- ======================= Generate Report ================ -->
+    <div (click)="generatePdfReportPopup()"
+      class="mobile-view v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+      id="custom-padd">
+      <div class="ui segment h-100 dark-blue-bg full-bg in" style="overflow: hidden">
+        <div class="pointer thumbnailShow h-100">
+          <div class="card-header color-black head-common-padd">
+            <span class="color-fff">Generate Report</span>
+          </div>
+          <div class="news-list">
+            <div class="center-statement">Download/Generate Reports</div>
+          </div>
+          <div class="arrow bottom-left-0 absolute">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+              <defs>
+                <style>
+                  .cls-1 {
+                    fill: #4c4c4c;
+                    fill-rule: evenodd;
+                  }
+                </style>
+              </defs>
+              <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1"
+                d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <ng-template let-popup #reportTemplate>
+    <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">
+      &times;</div>
+    <div class="ui segment h-100 full-bg in w-100"
+      style="width: 730px;margin-top: 30px;padding: 0px !important;border: none;">
+
+      <div class="w-100 pull-left" *ngIf="common.reportForWidgets">
+        <div class="mailerHead w-100 pull-left">Select Widgets</div>
+        <div class="w-100 pull-left" style="padding:20px 0;">
+          <div class="custom-widgt" *ngFor="let row of common.reportForWidgets; let i = index;"
+            [ngClass]="{active: widgetsValue[i]}">
+            <sui-checkbox [(ngModel)]="widgetsValue[i]" [ngModelOptions]="{standalone: true}">
+              <p class="checkboxinnertext">{{row.value}}</p>
+            </sui-checkbox>
+          </div>
+          <div class="ui button headCustomBtn pull-right back-button report-button" (click)="generatePdfReport(popup)">
+            Submit</div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
 </div>
 <!-----bottom request section currently hide----->
 <div class="comanyinfo-section w-100" style="padding-bottom: 80px; display: none">

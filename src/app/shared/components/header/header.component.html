@@ -285,7 +285,7 @@
               <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
               <div class="content">
                 <div class="item">
-                  <div style="margin:10px; width: 150px;">
+                  <div class="settings-v2-menu" style="margin:10px; width: 150px;">
                     <!-- <p (click)="popup.close()"><a (click)="pptGeneration($event)" style="cursor:pointer;" class="ui">PPT Generation</a></p> -->
                     <p (click)="popup.close()"><a (click)="openHelpTour($event)" style="cursor:pointer;" class="ui" *ngIf="common.showIntro">ASMI Intro Guide</a></p>
                     <p (click)="popup.close()"><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">Account Preferences</a></p>
@@ -614,6 +614,9 @@
           [taDebounce]="'20'"
           (taSelected)="sendQuery($event)" [autofocus] = "true">
           <i class="search icon menu-search-icon"></i>
+          <div class="cancelIcon" style="position: absolute;top: 13px;right: 10px;" (click) = "collapseSearchBar()" >
+            <i class="fas fa-times"></i>
+          </div>
           <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
         </div>  
       </div>

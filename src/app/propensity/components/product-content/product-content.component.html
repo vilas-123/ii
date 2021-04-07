@@ -49,12 +49,12 @@
                       <td *ngFor="let key of tableHeaders;" [ngStyle]="(tableStyle) ? tableStyle : {}" [ngClass]="{'hideFilters': ((key == 'Access Link') || (key == 'Official Spot' && showOffset))}">
                           <!-- <a *ngIf="(key == 'Access Link' && item[key] && item[key] != '---') || (key == 'Customer Ready Mailer' && item[key] && item[key] != '---')" [href]="item[key]" target="_blank">{{item[key]}}</a>
                           <span *ngIf="(key != 'Access Link' && key != 'Customer Ready Mailer')">{{item[key]}}</span> -->
-
-                          <a [href]="item['Access Link']" target="_blank" *ngIf="(key == 'Product Category' && item['Access Link'] && item['Access Link'] != '---')">{{item[key]}}</a>
+                          <span *ngIf="item[key] == '---'">---</span>
+                          <a [href]="item['Access Link']" target="_blank" *ngIf="(key == 'Product Category' && item['Access Link'] && item['Access Link'] != '---')">{{item[key]  || '-'}}</a>
 
                           <a [href]="item['Customer Ready Mailer']" target="_blank" *ngIf="(key == 'Customer Ready Mailer' && item['Customer Ready Mailer'] && item['Customer Ready Mailer'] != '---')">Click Here</a>
 
-                          <span *ngIf="(key != 'Access Link' && key != 'Customer Ready Mailer' && key != 'Product Category')">{{item[key]}}</span>
+                          <span *ngIf="(key != 'Access Link' && key != 'Customer Ready Mailer' && key != 'Product Category')">{{item[key] || '-'}}</span>
 
                         </td>
                     <!-- <td>

@@ -8,161 +8,203 @@ table.account-enriched tr:last-child {
   border-bottom: 1px solid #dddddd;
 }
 
-table.account-enriched tbody tr td .dot{
+table.account-enriched tbody tr td .dot {
   width: 10px;
   height: 10px;
   background-color: #96a7db;
   border-radius: 50%;
   display: inline-block;
 }
-table.account-enriched tbody tr td a{
+table.account-enriched tbody tr td a {
   color: #000;
 }
-table.account-enriched tbody tr td:first-child{
+table.account-enriched tbody tr td:first-child {
   width: 20px;
   text-align: center;
 }
-table.account-enriched tbody tr:nth-child(2) td{
+table.account-enriched tbody tr:nth-child(2) td {
   padding-bottom: 10px;
 }
-table.account-enriched tbody tr td.gray-title{
+table.account-enriched tbody tr td.gray-title {
   font-weight: 600;
   color: #828282;
 }
 
-table.account-enriched tbody tr td a:hover{
-  color:#3562d8;
+table.account-enriched tbody tr td a:hover {
+  color: #3562d8;
 }
 
-.ui.bottom.right.popup{
+.ui.bottom.right.popup {
   right: 4% !important;
 }
 
-.headCustomBtn{
+.headCustomBtn {
   width: 130px !important;
   font-size: 12px !important;
 }
 
-.user-detail{
+.user-detail {
   width: 45%;
   display: flex;
   justify-content: flex-end;
 }
 
-.menu-item{
+.menu-item {
   cursor: pointer;
   padding-bottom: 10px;
 }
 
-.menu-item:hover{
+.menu-item:hover {
   font-weight: 700;
   color: #343081;
 }
 
-.ui.popup{
+.ui.popup {
   background: #2c53ba !important;
   color: #fff !important;
 }
 
-.arrow{
+.arrow {
   background: #2c53ba !important;
 }
 
-.fixht{
+.fixht {
   overflow-x: hidden;
 }
 
-.close{
+.close {
   padding: 9px;
 }
 
-.green{
+.green {
   color: #76bd80;
 }
 
-.blue{
+.blue {
   color: #7ca9eb;
 }
 
-.red{
+.red {
   color: red;
 }
 
-.track-button{
+.track-button {
   width: 60px !important;
   background: #34a647 !important;
   font-weight: 600 !important;
   cursor: pointer;
 }
 
-.report-button{
+.report-button {
   width: 100px !important;
   background: #2e4eb9 !important;
   font-weight: 600 !important;
   cursor: pointer;
 }
 
-.list-button{
+.list-button {
   width: 70px !important;
   cursor: pointer;
-  color: rgba(0,0,0,.6) !important;
-  border: 1px solid rgba(0,0,0,.6) !important;
+  color: rgba(0, 0, 0, 0.6) !important;
+  border: 1px solid rgba(0, 0, 0, 0.6) !important;
 }
 
-.disable-list-button{
+.disable-list-button {
   opacity: 0.5;
   pointer-events: none;
 }
 
-.cell-click{
+.cell-click {
   cursor: pointer;
 }
 
-.add-trash-padding{
+.add-trash-padding {
   margin: 0px;
   padding-top: 10px;
 }
 
-.trash{
+.trash {
   cursor: pointer;
   color: #7e7f8c;
   padding-left: 15px;
 }
 
 /************ MODAL STYLE START ********/
-.modalPopUp {z-index: 999999;
-    width: 350px;
-    background: #fff;
-    box-shadow: 0px 1px 7px 3px rgba(0, 0, 0, 0.37);
-    top: 25%;
-    left: 35%;
-    position: fixed;
-    border-radius: 6px;
-
+.modalPopUp {
+  z-index: 999999;
+  width: 350px;
+  background: #fff;
+  box-shadow: 0px 1px 7px 3px rgba(0, 0, 0, 0.37);
+  top: 25%;
+  left: 35%;
+  position: fixed;
+  border-radius: 6px;
 }
-.mat-dialog-container {border-radius: 6px!important; padding: 25px 10px!important; position: relative; height: 700px !important;}
-.mat-dialog-content {padding: 0px 15px!important; margin: 0px!important;}
-.mat-dialog-container .btn {margin-top: 8px;}
-.modal_heading {font-size: 20px; padding: 0px 15px 10px 15px;}
-.close_modal {position: absolute; top: 15px; right: 15px; color:var(--font-color-dark); z-index: 9; cursor: pointer;}
-.close_modal .material-icons {font-size: 24px;}
-.close_modal:focus {outline: none;}
-.modal_body {width: 100%; padding: 25px 10px;}
-.modal_body h3{margin: 0px; font-weight: 300; font-size: 20px;}
-.modal_footer {width: 100%; border-top: 1px solid #E9E9E9; padding: 15px; display: flex; direction: rtl;}
-.modal-subheading {padding: 0 15px 15px 15px;}
-.noSubheading {margin-bottom: 10px;}
-.button-parent {margin-top: 20px;}
+.mat-dialog-container {
+  border-radius: 6px !important;
+  padding: 25px 10px !important;
+  position: relative;
+  height: 700px !important;
+}
+.mat-dialog-content {
+  padding: 0px 15px !important;
+  margin: 0px !important;
+}
+.mat-dialog-container .btn {
+  margin-top: 8px;
+}
+.modal_heading {
+  font-size: 20px;
+  padding: 0px 15px 10px 15px;
+}
+.close_modal {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  color: var(--font-color-dark);
+  z-index: 9;
+  cursor: pointer;
+}
+.close_modal .material-icons {
+  font-size: 24px;
+}
+.close_modal:focus {
+  outline: none;
+}
+.modal_body {
+  width: 100%;
+  padding: 25px 10px;
+}
+.modal_body h3 {
+  margin: 0px;
+  font-weight: 300;
+  font-size: 20px;
+}
+.modal_footer {
+  width: 100%;
+  border-top: 1px solid #e9e9e9;
+  padding: 15px;
+  display: flex;
+  direction: rtl;
+}
+.modal-subheading {
+  padding: 0 15px 15px 15px;
+}
+.noSubheading {
+  margin-bottom: 10px;
+}
+.button-parent {
+  margin-top: 20px;
+}
 /************  MODAL STYLE END ********/
 
-
-.BuildCampaignButton{
+.BuildCampaignButton {
   background-color: #fff !important;
   font-size: 12px;
   padding: 7px;
 }
 
-modal .modal{
+modal .modal {
   z-index: 999999 !important;
   overflow: inherit !important;
 }
@@ -173,7 +215,7 @@ modal .modal .modal-body {
   border-radius: 5px;
 }
 
-.error-modal{
+.error-modal {
   position: fixed;
   top: 50%;
   left: 50%;
@@ -181,11 +223,11 @@ modal .modal .modal-body {
   transition: (50, -50);
 }
 
-.disable-header{
+.disable-header {
   z-index: 900 !important;
 }
 
-.modal-close{
+.modal-close {
   position: absolute;
   top: 20px;
   right: 30px;
@@ -197,13 +239,13 @@ modal .modal .modal-body {
   cursor: pointer;
 }
 
-.modal-body h2{
+.modal-body h2 {
   margin-top: 0;
   color: #333;
   font-family: Tahoma, Arial, sans-serif;
 }
 
-.modal-success .content{
+.modal-success .content {
   margin-top: 20px;
 }
 
@@ -235,7 +277,7 @@ modal .modal .modal-body {
 
   &.mfp-bg {
     opacity: 0;
-	  transition: all 0.5s;
+    transition: all 0.5s;
   }
 
   &.mfp-ready {
@@ -259,17 +301,17 @@ modal .modal .modal-body {
   }
 }
 
-.helpIcon:hover{
+.helpIcon:hover {
   cursor: pointer;
 }
 /* Media Queries for Mobile Version */
 @media only screen and (min-width: 320px) and (max-width: 768px) {
-  .header-section #container{
+  .header-section #container {
     display: none;
   }
 
-  .mobile-header-section .navbar-mobile{
-    background-color:#8a2be2;
+  .mobile-header-section .navbar-mobile {
+    background-color: #8a2be2;
     position: fixed;
     top: 0;
     left: 0;
@@ -278,7 +320,7 @@ modal .modal .modal-body {
     width: 100%;
     z-index: 99999;
   }
-  .mobile-header-section .navbar-mobile .logo img{
+  .mobile-header-section .navbar-mobile .logo img {
     width: 5rem;
     position: relative;
     top: -15px;
@@ -289,47 +331,42 @@ modal .modal .modal-body {
     right: 0px;
     display: block;
   }
-  .mobile-header-section .navbar-mobile .mobile-search-icon{
+  .mobile-header-section .navbar-mobile .mobile-search-icon {
     color: #fff;
     font-size: 2rem !important;
     width: 4rem;
     display: block;
   }
-  .mobile-header-section .navbar-mobile .mobile-search-input{
+  .mobile-header-section .navbar-mobile .mobile-search-input {
     position: relative;
     top: -1rem;
     width: 90%;
   }
-  #menuToggle
-  {
+  #menuToggle {
     display: block;
     position: relative;
     width: 20%;
-    top: 1.25rem;;
+    top: 1.25rem;
     left: 15px;
-    
+
     z-index: 1;
-    
+
     -webkit-user-select: none;
     user-select: none;
   }
-  
-  #menuToggle a
-  {
+
+  #menuToggle a {
     text-decoration: none;
     color: white;
-    
+
     transition: color 0.3s ease;
   }
-  
-  #menuToggle a:hover
-  {
+
+  #menuToggle a:hover {
     color: gray;
   }
-  
-  
-  #menuToggle input
-  {
+
+  #menuToggle input {
     display: block;
     width: 40px;
     height: 32px;
@@ -339,123 +376,111 @@ modal .modal .modal-body {
     z-index: 2; /* and place it over the hamburger */
     -webkit-touch-callout: none;
   }
-  #menuToggle input:not(:checked)
-  {
+  #menuToggle input:not(:checked) {
     top: -7px;
     left: -5px;
   }
-  #menuToggle input:checked
-  {
+  #menuToggle input:checked {
     top: -7px;
     left: 16rem;
     cursor: pointer;
   }
-  
+
   /*
     * Just a quick hamburger
     */
-  #menuToggle span
-  {
+  #menuToggle span {
     display: block;
     width: 33px;
     height: 4px;
     margin-bottom: 5px;
     position: relative;
-    
+
     background: #cdcdcd;
     border-radius: 3px;
     color: #cdcdcd;
     font-family: "Avenir Next", "Avenir", sans-serif;
     z-index: 1;
-    
+
     transform-origin: 4px 0px;
-    
-    transition: transform 0.5s cubic-bezier(0.77,0.2,0.05,1.0),
-                background 0.5s cubic-bezier(0.77,0.2,0.05,1.0),
-                opacity 0.55s ease;
+
+    transition: transform 0.5s cubic-bezier(0.77, 0.2, 0.05, 1),
+      background 0.5s cubic-bezier(0.77, 0.2, 0.05, 1), opacity 0.55s ease;
   }
-  
-  #menuToggle span:first-child
-  {
+
+  #menuToggle span:first-child {
     transform-origin: 0% 0%;
   }
-  
-  #menuToggle span:nth-last-child(2)
-  {
+
+  #menuToggle span:nth-last-child(2) {
     transform-origin: 0% 100%;
   }
-  
+
   /* 
     * Transform all the slices of hamburger
     * into a crossmark.
     */
-  #menuToggle input:checked ~ span
-  {
+  #menuToggle input:checked ~ span {
     opacity: 1;
     transform: rotate(45deg) translate(-2px, -1px);
     background: white;
     position: relative;
     left: 16rem;
   }
-  
+
   /*
     * Hide the middle one.
     */
-  #menuToggle input:checked ~ span:nth-last-child(3)
-  {
+  #menuToggle input:checked ~ span:nth-last-child(3) {
     opacity: 0;
     transform: rotate(0deg) scale(0.2, 0.2);
   }
-  
+
   /*
     * The last one should go the other direction
     */
-  #menuToggle input:checked ~ span:nth-last-child(2)
-  {
+  #menuToggle input:checked ~ span:nth-last-child(2) {
     transform: rotate(-45deg) translate(0, -1px);
     position: relative;
     left: 16rem;
   }
-  
+
   /*
     * Make this absolute positioned
     * at the top left of the screen
     */
-  #menu
-  {
+  #menu {
     position: absolute;
     overflow: auto;
     width: 20rem;
     margin: -100px 0 0 -15px;
     padding: 12px;
     padding-top: 100px;
-    background: #3561A4;
+    background: #3561a4;
     height: 110vh;
     list-style-type: none;
     -webkit-font-smoothing: antialiased;
     /* to stop flickering of text in safari */
-    
+
     transform-origin: 0% 0%;
     transform: translate(-100%, 0);
-    
-    transition: transform 0.5s cubic-bezier(0.77,0.2,0.05,1.0);
+
+    transition: transform 0.5s cubic-bezier(0.77, 0.2, 0.05, 1);
   }
-  #menu a{
+  #menu a {
     cursor: pointer;
   }
-  
-  #menu li
-  {
+
+  #menu li {
     text-align: center;
     font-size: 12px;
     line-height: 2.5;
   }
-  
+
   /*
     * slide it in from the left
     */
-  #menuToggle input:checked ~ ul
-  {
+  #menuToggle input:checked ~ ul {
     transform: none;
   }
   .dropdown {
@@ -468,33 +493,32 @@ modal .modal .modal-body {
     color: white;
     font-size: 2.5rem;
   }
-  .dropdown-content 
-  {
+  .dropdown-content {
     display: none;
   }
   .dropdown-content li {
-    border-top: 3px solid #40459C;
+    border-top: 3px solid #40459c;
     color: white;
-    background: #3561A4;
+    background: #3561a4;
     padding: 10px 5px;
-    box-shadow: #40459C 2px 1px 7px 2px;
-    
+    box-shadow: #40459c 2px 1px 7px 2px;
   }
   .dropdown-content li:last-child {
-    border-bottom: 3px solid #40459C;
+    border-bottom: 3px solid #40459c;
   }
   /* Changes for search bar with proper width */
-  .search-box .searchBar .ui.input>input {
-    padding: 10px 0px 10px 20px!important;
+  .search-box .searchBar .ui.input > input {
+    padding: 10px 0px 10px 20px !important;
     width: 21.5rem;
     margin-top: 5px;
   }
-
 }
-@media only screen and (min-width: 769px){
-  nav.navbar-mobile 
-  {
-      display:none;
+.searchBar {
+  position: relative;
+}
+
+@media only screen and (min-width: 769px) {
+  nav.navbar-mobile {
+    display: none;
   }
-      
 }

@@ -35,16 +35,21 @@ export class DownloadUsageReportFormComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) data
   ) { 
     console.log(data);
+    if(data.DownloadReportAndUpdateAsmiEmailIds.hasOwnProperty('download_dropdown_level_access')){
+      if(data.DownloadReportAndUpdateAsmiEmailIds.download_dropdown_level_access){
+        this.usageData = data.DownloadReportAndUpdateAsmiEmailIds.download_dropdown_level_access[data.reuesterEmailId];    
+      }
+    }
   }
 
   ngOnInit() {
     this.formLoader = false;
-    this.usageData = [
-      { id:1, name:"V2 Usage Report" },
-      { id:2, name:"V3 and Research Usage Report" },
-      { id:3, name:"Campaign Intelligence Centre Usage Report" },
-      { id:4, name:"Customer Reference Usage Report" }
-    ];
+    // this.usageData = [
+    //   { id:1, name:"V2 Usage Report" },
+    //   { id:2, name:"V3 and Research Usage Report" },
+    //   { id:3, name:"Campaign Intelligence Centre Usage Report" },
+    //   { id:4, name:"Customer Reference Usage Report" }
+    // ];
     this.downloadUsageReportForm = this.fb.group({
       usage:[null, [Validators.required]],
       start_date:[null],

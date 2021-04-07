@@ -107,8 +107,30 @@
 	color: #989898;
 	margin-bottom: 5px;
 }
+.addressable_chart {
+	height:220px; width:600px;
+}
+
 @media only screen and (max-width: 600px){
 	.ict_vendor_details{
 		overflow-x: auto;
+
 	}
+
+	.ui.stackable.grid.ict_vendor_container.show {
+		padding: 0px !important;
+	}
+
+	.sixteen.column.row.ng-star-inserted, mat-tab-group.mat-tab-group.mat-primary {
+		padding: 0px !important;
+	}
+
+	#bar-chart{
+		height: 100%  !important;
+		width: 95vw !important;
+
+	}
+.addressable_chart {
+	height:220px; width:300px !important
+}
 }

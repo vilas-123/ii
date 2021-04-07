@@ -2,7 +2,19 @@
     position: relative;
     height: 100%;
 }
-
+.downloadUsageReportFormWrapper .ui.segment {	
+	transform: none;
+	opacity: 1;
+    border: none;
+    margin: 0;
+    padding: 0!important;
+    /* background: transparent;*/
+    box-shadow: none; 
+}
+.downloadUsageReportFormWrapper .ui.segment.loading{
+    width: 100%;
+    height: auto;
+}
 .downloadUsageReportFormWrapper .mat-form-field{
     width: 100%;
 }

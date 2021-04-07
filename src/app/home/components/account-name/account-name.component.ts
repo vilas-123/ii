@@ -44,6 +44,7 @@ export class AccountNameComponent implements OnInit {
   followLabel = [];
   showDownloadReportAndUpdateAsmiBtn:boolean = false;
   DownloadReportAndUpdateAsmiEmailIds:any = [];
+  showUpdateAsmiBtn:boolean = false;
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
@@ -70,8 +71,17 @@ export class AccountNameComponent implements OnInit {
     let userData: any = this.common.getLocalData(0);
     if(!this.common.isEmpty(userData)){
       this.DownloadReportAndUpdateAsmiEmailIds = this.common.getDownloadReportAndUploadDataEmailIds();
-      this.showDownloadReportAndUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
-      // console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
+      if(this.DownloadReportAndUpdateAsmiEmailIds.hasOwnProperty('download_access')){
+        if(this.DownloadReportAndUpdateAsmiEmailIds.download_access){
+          this.showDownloadReportAndUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.download_access.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+        }
+      }
+      if(this.DownloadReportAndUpdateAsmiEmailIds.hasOwnProperty('upload_access')){
+        if(this.DownloadReportAndUpdateAsmiEmailIds.upload_access){
+          this.showUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.upload_access.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+        }
+      }
+      //console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
     }
   }
   ngOnChanges(changes: SimpleChanges) {
@@ -340,7 +350,9 @@ export class AccountNameComponent implements OnInit {
         section: "Home",
         subsection: "Home",
         widget: "Home",
-        zone: "landing page"
+        zone: "landing page",
+        DownloadReportAndUpdateAsmiEmailIds: this.DownloadReportAndUpdateAsmiEmailIds,
+        showDownloadReportAndUpdateAsmiBtn: this.showDownloadReportAndUpdateAsmiBtn
       }
     });
   }
@@ -362,7 +374,9 @@ export class AccountNameComponent implements OnInit {
         section: "Home",
         subsection: "Home",
         widget: "Home",
-        zone: "landing page"
+        zone: "landing page",
+        DownloadReportAndUpdateAsmiEmailIds: this.DownloadReportAndUpdateAsmiEmailIds,
+        showUpdateAsmiBtn: this.showUpdateAsmiBtn
       }
     });
   }

@@ -268,9 +268,10 @@ getNextIntroValue(){ console.log("next2",this.setNextIntro)
     var DownloadReportAndUploadDataTmp = this.getLocalData(2);
     var DownloadReportAndUploadDataTmp1;
     if(DownloadReportAndUploadDataTmp){
-      DownloadReportAndUploadDataTmp1 = Object.values(DownloadReportAndUploadDataTmp);
+      // DownloadReportAndUploadDataTmp1 = Object.values(DownloadReportAndUploadDataTmp);
+      DownloadReportAndUploadDataTmp1 = DownloadReportAndUploadDataTmp;
     }else{
-      DownloadReportAndUploadDataTmp1 = [];
+      DownloadReportAndUploadDataTmp1 = {};
     }
     return DownloadReportAndUploadDataTmp1;
   }

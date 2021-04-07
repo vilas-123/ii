@@ -124,10 +124,11 @@
     bottom: 0;
     left: 0;
     right: 0;
-    z-index: 999999;
+    z-index: 99999;
     width: 100vw !important;
+    display: block !important;
   }
-.toggle-slider-view{
-  display: none;
+.toggleSliderView{
+  display: none !important;
 }
 }

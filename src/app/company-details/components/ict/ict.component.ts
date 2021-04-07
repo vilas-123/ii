@@ -8,7 +8,8 @@ import 'chartjs-plugin-labels';
 
 @Component({
   selector: 'app-ict',
-  templateUrl: './ict.component.html'
+  templateUrl: './ict.component.html',
+  styleUrls: ['./ict.component.css']
 })
 export class IctComponent implements OnChanges {
   @Input() ictDatas: any;

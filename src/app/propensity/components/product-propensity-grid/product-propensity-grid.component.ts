@@ -1045,10 +1045,9 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
 
   //generate menu for report generation
   generatePdfReportPopup(){
-    // this.common.reportForWidgets = this.getUniqueReportWidgets(this.common.reportForWidgets, ['key', 'value']);
-    // console.log('report Widget@@@@@@@@@@@@@@@@@@@@@@@@@>',this.common.reportForWidgets);
-    // this.widgetsValue = Object.assign([], this.common.reportForWidgets);
-    // document.querySelector(".settings-v2-menu p:nth-child(3) a").click()
+    this.common.reportForWidgets = this.getUniqueReportWidgets(this.common.reportForWidgets, ['key', 'value']);
+    console.log('report Widget@@@@@@@@@@@@@@@@@@@@@@@@@>',this.common.reportForWidgets);
+    this.widgetsValue = Object.assign([], this.common.reportForWidgets);
 
   }
 

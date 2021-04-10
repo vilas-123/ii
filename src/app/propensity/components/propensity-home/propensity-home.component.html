@@ -5,7 +5,7 @@
 		<!-- START PPT Tabular Representation -->
 			<div  class="ui row" *ngIf="!common.isEmpty(researchReportTableData)">
 				<div class="ui segment in no-segmentstyle">
-					<div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;">
+					<div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;" class="mobile-style">
 						<div class="card-header color-black head-common-padd">
 							<span class="account-title ">Your Insights Reports & Request Status</span>
 							<!-- <span class="" style="float: right; margin-bottom: 20px;" *ngIf="!newRequestBtnFlag">
@@ -97,14 +97,16 @@
 							[options]="myCarouselOptions" 
 							[carouselClasses]="['owl-theme',  'sliding']" [items] = "researchReportTableData">
 								<div class="item" *ngFor="let researchItem of researchReportTableData; let i = index">
-									<div (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link, researchItem.feedback_ques, i)" >
+									<div>
 										<div class="card-content">
 											<div class="label">Document Link:</div>
-											<div>{{researchItem.document_name || '-'}}</div>
+											<a [href] = "researchItem.document_link" target="_blank">
+												{{researchItem.document_name || '-'}}
+											</a>
 										</div>
 										<div class="card-content">
 											<div class="label">Account Name:</div>
-											<div>{{researchItem.document_name || '-'}}</div>
+											<div>{{researchItem.account_name || '-'}}</div>
 										</div>
 										<div class="card-content">
 											<div class="label">Request Type:</div>

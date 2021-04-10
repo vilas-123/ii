@@ -1,6 +1,6 @@
 <div class="ui row" *ngIf="newCompaniersData.length !== 0">
   <div class="ui segment in no-segmentstyle" [ngClass]="{loading: companieDataLoading}" >
-    <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 22px;" >
+    <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 22px;" class="mobile-display">
       <h1 class="account-title pull-left">{{title}}</h1>
       <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
         <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">Ask an Analyst</button>

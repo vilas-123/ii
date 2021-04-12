@@ -22,3 +22,15 @@
     min-height: 400px;
     
 } */
+@media only screen and (max-width: 767px) {
+    .ui.stackable.grid>.column.grid>.column, .ui.stackable.grid>.wide.column {
+		padding: 0rem 5px!important;
+		margin: 5px 0!important;
+	}
+	/* ::ng-deep .mat-tab-header-pagination-controls-enabled .mat-tab-header-pagination {
+		display: none !important;
+	} */
+    .mat-tab-group{
+        padding: 0px;
+    }
+}

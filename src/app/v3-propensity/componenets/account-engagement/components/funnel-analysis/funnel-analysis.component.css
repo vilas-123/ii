@@ -296,14 +296,48 @@
 /* Media Queries for Mobile Version */
 @media only screen and (min-width: 320px) and (max-width: 768px) {
 	.timegraph_filter .time-graph-selectBox{
-		min-width: 10em !important;
+		min-width: 16.5em !important;
 	}
 	.chart-margin-mobile{
-		/* margin-left: -5rem; */
-		overflow: auto;
+		margin-left: -1rem;
+		/* overflow: auto; */
 	}
 	#sf_timechart{
 		display: block !important;
 		overflow: auto;
+	}
+	.ui.stackable.grid>.column.grid>.column, .ui.stackable.grid>.wide.column {
+		padding: 0rem 5px!important;
+		margin: 5px 0!important;
+	}
+	.timegraph_filter {
+		flex-direction: column;
+    	align-items: center;
+	}
+	.timegraph_filter .head{
+		margin-bottom: 5px;
+		padding: 0px 20px;
+	}
+	.chart-section__regional-penetration, .chart-section__graph {
+		padding: 5px 0px;
+	}
+	.product_table_sec {
+		padding: 10px;
+	}
+	.chart-select {
+		min-width: 12em !important;
+		width: 95%;
+		margin: 1rem 5px !important;
+	}
+	.penetration_filter, .timegraph_filter {
+		flex-direction: column;
+		padding-left: 1rem;
+	}
+	.chart-section__regional-penetration .chart-select {
+		width: 95%;
+	}
+
+	.lob-chart-legend {
+		padding: 0px 0px 0px 8px;
 	}
 }

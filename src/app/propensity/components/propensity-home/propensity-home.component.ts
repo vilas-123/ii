@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material';
 import { IPopup } from 'ng2-semantic-ui';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-propensity-home',
@@ -71,6 +72,7 @@ export class PropensityHomeComponent implements OnInit {
         }
     }
   };
+  mobileView: boolean =false;
   constructor(
     private opService: OpportunitiesService,
     public common : CommonServiceService,
@@ -80,7 +82,8 @@ export class PropensityHomeComponent implements OnInit {
     private http: HttpClient,
     private toastr: ToastrService,
     public dialog: MatDialog,
-    private v3propensityService : V3PropensityService
+    private v3propensityService : V3PropensityService,
+    public breakpointObserver: BreakpointObserver
   ) { }
   ngOnDestroy(): void {
     if(this.opSubscription){
@@ -207,6 +210,16 @@ export class PropensityHomeComponent implements OnInit {
            }
         );
     }
+    //set mobileView boolean using breakpoint
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
 
   }
 
@@ -267,6 +280,26 @@ export class PropensityHomeComponent implements OnInit {
     if(this.researchPptPopup){
       this.researchPptPopup.close();
     }
+    // if(!this.mobileView){
+    //   const formData = new FormData();
+    //   formData.append('doc_id', doc_id);
+    //   formData.append('email_id', userData.email);
+    //   formData.append('comment', 'Mobile-Download');
+    //   formData.append('helpful', 'yes');
+      
+    //   this.http.post<any>(environment.api_url+'/asmi/update_req_report', formData).subscribe((data:any) => {
+    //     if(data.status == 200){
+    //       //  this.dialogRef.close({'downloadFlag':true});
+    //       this.toastr.success('', 'Download Success');
+
+    //     }else{
+    //       this.toastr.error('', 'Download Failed...Please try again later !');
+    //       // this.dialogRef.close({'downloadFlag':false});
+    //       //return false;
+    //     }
+    //   }); 
+    // }
+    // else{
     const dialogRef = this.dialog.open(ResearchpptPopupComponent, {
       width: '70%',
       disableClose: true,
@@ -285,7 +318,6 @@ export class PropensityHomeComponent implements OnInit {
         this.researchReportTableData[i]['feedback_ques'] = false;
       }
     });
-
   }
   openNewRequestForm($event){
 

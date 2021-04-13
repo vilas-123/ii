@@ -195,7 +195,7 @@
         <div class="head head card-header color-black head-common-padd" style="padding: 0px 10px !important;color: #262626;font-size: 1rem !important;">
           <span style="color: #707070; font-size: 13px; text-transform:none; padding: 5px 0px;" *ngIf="lastUpdatedByName.length > 0">Last updated by <b>{{lastUpdatedByName}}</b> <span *ngIf="lastUpdatedDate.length > 0"> on {{lastUpdatedDate}} </span> (IST)  
           </span>
-          <div style="float: right;">
+          <div style="float: right;" class="mobile-style">
             <a class="ui button v3followCustomButton" (click)="sendFollowStatus($event)" (mouseover)="changeFollowLabel();" (mouseout)="changeFollowLabel();" *ngIf="following" style="margin-right: 10px;">{{followLabel}}</a>
             <a class="ui button v3followButton" *ngIf="!following" style="margin-right: 10px;" (click)="sendFollow($event)">Follow</a>
             <button class="ui positive basic button" (click)="openNewRequestForm()" style="margin-right: 10px;">

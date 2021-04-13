@@ -62,6 +62,19 @@
         min-height: 35px;
         position: relative;
     }
+    .mobile-display {
+        display: flex !important;
+        margin-top: 0 !important;
+        padding: 0px 5px;
+        flex-direction: column;
+        margin-bottom: 15px !important;
+    }
+    .ui.segment.in.no-segmentstyle {
+        padding-top: 0  !important;
+    }
+    .account-title {
+        margin: 0px !important;
+    }
 }
 /* Media Queries for Desktop Version */
 @media only screen and (min-width: 769px){

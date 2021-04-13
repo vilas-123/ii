@@ -6,6 +6,7 @@ import { V3PropensityService } from '../../services/v3-propensity.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { filter } from 'rxjs/operators';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-account-engagement',
@@ -37,12 +38,15 @@ callType: any = "section_fresh_job";
 dataNotFound: boolean = false;
 localData: any; //declare variable Prerana 30-10-2020
 currentUrlStr:string = '';
+mobileView: boolean = false;
 constructor( 
   private common: CommonServiceService, 
   private route: ActivatedRoute, 
   private router: Router,  
   private localStorageService:LocalStorageService,
-  private v3propensityService : V3PropensityService ) { }
+  private v3propensityService : V3PropensityService,
+  public breakpointObserver: BreakpointObserver
+  ) { }
 
   selectedSubTab(subtab){
     this.subSectionName = subtab.tab.textLabel;
@@ -237,6 +241,17 @@ constructor(
     });
     //added call for user activity Prerana 30-10-2020
     // this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+
+    //set mobileView boolean using breakpoint
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
 
   } 
   ngOnDestroy(){

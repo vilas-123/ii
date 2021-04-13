@@ -187,4 +187,8 @@
         overflow: auto;
         height: 400px;
     }
+    .ui.stackable.grid>.column.grid>.column, .ui.stackable.grid>.wide.column {
+		padding: 0rem 5px!important;
+		margin: 5px 0!important;
+	}
 }

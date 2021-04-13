@@ -810,7 +810,7 @@ td h5 {
       position: relative;
       min-height: 300px !important;
   }
-  div#cdk-overlay-0 {
+  div[id *= "cdk-overlay-"] {
     min-width: 92vw !important;
   }
 }

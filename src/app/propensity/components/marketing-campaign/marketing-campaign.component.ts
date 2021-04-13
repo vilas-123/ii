@@ -5,7 +5,9 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-marketing-campaign',
-  templateUrl: './marketing-campaign.component.html'
+  templateUrl: './marketing-campaign.component.html',
+  styleUrls: ['./marketing-campaign.component.css']
+
 })
 export class MarketingCampaignComponent implements OnInit {
   @Input() marketingData;

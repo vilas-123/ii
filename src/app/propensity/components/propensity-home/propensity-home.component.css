@@ -63,6 +63,12 @@
    background: transparent;
    color: inherit;
   }
+  .mobile-style{
+    padding: 0px 5px !important; 
+  }
+  .account-title {
+    margin: 0px !important;
+  }
   
 }
 /* Media Queries for Desktop Version */

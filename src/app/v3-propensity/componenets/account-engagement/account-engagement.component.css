@@ -16,3 +16,12 @@
 ::ng-deep .mat-tab-header{
     margin-bottom: 40px;
 }
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+    .mat-tab-group{
+        padding: 0px;
+    }
+	/* ::ng-deep .mat-tab-header-pagination-controls-enabled .mat-tab-header-pagination {
+		display: none !important;
+	} */
+}

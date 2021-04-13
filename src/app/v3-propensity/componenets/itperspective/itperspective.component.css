@@ -19,6 +19,6 @@
 		margin: 5px 0!important;
 	}
     .mat-tab-group{
-        padding: 0px;
+        padding: 0px !important;
     }
 }

@@ -78,19 +78,19 @@
         <table class="mobile-table">
           <thead>
             <tr>
-              <th width="15%">
+              <th>
                 <h5>Quarter</h5>
               </th>
-              <th width="20%">
+              <th >
                 <h5>Name</h5>
               </th>
-              <th width="25%">
+              <th >
                 <h5>Campaign Name</h5>
               </th>
-              <th width="20%">
+              <th >
                 <h5>Tactic Type</h5>
               </th>
-              <th width="20%">
+              <th >
                 <h5>Status</h5>
               </th>
 
@@ -98,19 +98,19 @@
           </thead>
           <tbody>
             <tr *ngFor="let item of tableData; let i=index;">
-              <td width="15%">
+              <td >
                 {{item['quarter']}}
               </td>
-              <td width="20%">
+              <td >
                 {{item['name']}}
               </td>
-              <td width="25%" style="text-transform: capitalize;">
+              <td  style="text-transform: capitalize;">
                 {{item['Campaign Name']}}
               </td>
-              <td  width="20%">
+              <td  >
                 {{item['Tactic Type']}}
               </td>
-              <td  width="20%" style="text-transform: capitalize;">
+              <td   style="text-transform: capitalize;">
                 {{item['Status']}}
               </td>
 

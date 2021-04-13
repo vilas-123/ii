@@ -17,3 +17,16 @@
 			height: 10px;
 			margin-right: 10px; 
 		}
+@media only screen and (max-width: 767px) {
+	#weeklyChart {
+		padding: 1rem 0rem !important;
+	}
+	.ui.segment {
+		padding: 1em 6px !important;
+	}
+	#first_chart {
+		display: block;
+		height: 300px !important;
+		width: 100% !important;
+	}
+}

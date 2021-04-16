@@ -172,7 +172,33 @@
   
             </div>
             <div>
-              <table class="mobile-table" >
+              <!-- <table class="mobile-table" >
+                <thead>
+                  <tr>
+                    <ng-container *ngFor="let heading of topHeadings" >
+                        <th *ngIf="heading != 'Description'" ><h5>{{ heading }}</h5>                        
+                    </ng-container>   
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item1 of refsListData; let i=index;">
+                    <ng-container *ngFor="let heading of topHeadings">
+                      <td *ngIf="heading == 'Customer Name' ; else otherheaderdata" suiPopup [popupTemplate]="productDescriptionPopupTemplate" popupPlacement="right" >
+                        <span *ngIf="heading == 'Customer Name'" >{{ item1[heading] }}</span>
+                      </td>
+                      <ng-template let-popup #productDescriptionPopupTemplate>
+                        <div class="templetepopup">
+                          {{ item1['Description'] }}
+                        </div>
+                      </ng-template>
+                      <ng-template #otherheaderdata>
+                        <td *ngIf="heading != 'Description'"><span>{{ item1[heading] }}</span></td>
+                      </ng-template>  
+                    </ng-container>
+                  </tr>  
+                </tbody>
+              </table> -->
+              <table class="unstackable ui celled table">
                 <thead>
                   <tr>
                     <ng-container *ngFor="let heading of topHeadings" >

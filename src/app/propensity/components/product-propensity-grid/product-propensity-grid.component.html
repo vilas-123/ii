@@ -116,13 +116,13 @@
                 Insights
               </div>
               <div class="w-100">
-                <ul class="ui list color-fff list-white-dot" *ngIf="propensityinsights" style="
+                <ul class="ui list color-fff propensity-insights-card list-white-dot" *ngIf="propensityinsights" style="
                     overflow-y: auto;
                     height: 53px;
                     padding-left: 20px;
                     margin: 0;
                   ">
-                  <li *ngFor="let insight of propensityinsights" style="color: #fff; font-size: 14px">
+                  <li *ngFor="let insight of propensityinsights">
                     {{ insight }}
                   </li>
                 </ul>
@@ -135,14 +135,10 @@
 
     <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"
       id="custom-padd">
-      <div class="ui segment h-100 blue-bg in" [attr.data-step]="mqlDataStep" [ngClass]="{ loading: mqlloader }"
+      <div class="ui segment h-100 blue-bg in qualified-segment" [attr.data-step]="mqlDataStep" [ngClass]="{ loading: mqlloader }"
         [attr.data-tooltipClass]="ClassStep4"
         data-intro="<h4>Qualified Leads:</h4><ul><li>See if your account has existing qualified leads from Marketing</li><li>View who has logged the lead to find the right person for future conversations</li></ul>">
-        <div class="card-header color-fff head-common-padd" style="
-            padding-bottom: 16px;
-            font-size: 16px !important;
-            font-family: medium-font !important;
-          ">
+        <div class="card-header qualified-header color-fff head-common-padd">
           Qualified Leads From Marketing
           <span *ngIf="mqlArr">
             <span class="count" *ngIf="mqlArr.length > commonLength">({{ mqlArr.length }})</span>
@@ -198,7 +194,7 @@
       class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="propensityChart" *ngIf="!chartHasData" style="padding: 0.4rem !important">
       <div [attr.data-step]="affinityDataStep" data-tooltipClass="step5" [attr.data-intro]="ProChart"
-        class="ui segment in h-100 dark-blue-bg full-bg" style="overflow: hidden"
+        class="ui segment in h-100 dark-blue-bg full-bg no-pad-mobile" style="overflow: hidden"
         [ngClass]="{ loading: productPropensityGridLoader }">
         <div id="slideClick" class="thumbnailShow h-100">
           <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px">
@@ -250,7 +246,7 @@
     <div (click)="toggleFullScreen()" 
       class="mobile-view v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="custom-padd">
-      <div class="ui segment in h-100 dark-blue-bg full-bg" style="overflow: hidden">
+      <div class="ui segment in h-100 dark-blue-bg full-bg no-pad-mobile" style="overflow: hidden">
         <div class="thumbnailShow h-100 pointer">
           <div class="card-header color-fff head-common-padd">
             Product Affinity Matrix<br />
@@ -286,7 +282,7 @@
     <div [attr.data-step]="relationshipDataStep" data-tooltipClass="step6" [attr.data-intro]="RelSum"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="custom-padd" #relationshipTag *ngIf="RelationshipHasdata">
-      <div class="ui segment in h-100 dark-blue-bg full-bg" style="overflow: hidden">
+      <div class="ui segment in h-100 dark-blue-bg full-bg no-pad-mobile" style="overflow: hidden">
         <div id="slideClick" class="thumbnailShow h-100 pointer" (click)="
             expandanim(
               relationshipTag,
@@ -344,7 +340,7 @@
     <div [attr.data-step]="itspendDataStep" data-tooltipClass="step7" [attr.data-intro]="ITspend"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180 ictChart"
       #ITSpendsTag id="custom-padd" [ngClass]="{ Hidethis: ICThasdata }">
-      <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow: hidden"
+      <div class="ui segment in h-100 w-100 dark-blue-bg full-bg two-pad-mobile" style="overflow: hidden"
         [ngClass]="{ loading: ICTloader }">
         <div id="slideClick" class="pointer thumbnailShow h-100" (click)="
             expandanim(ITSpendsTag, 'open', 'ITSpendsTag', itspendDataStep)
@@ -393,7 +389,7 @@
     <div [attr.data-step]="weekDataStep" data-tooltipClass="step8" [attr.data-intro]="WeekIntentChrt"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht weeklyChart"
       id="custom-padd" #weeklyTag *ngIf="!weeklyHasData">
-      <div class="ui segment h-100 dark-blue-bg full-bg in" style="overflow: hidden"
+      <div class="ui segment h-100 dark-blue-bg full-bg in two-pad-mobile" style="overflow: hidden"
         [ngClass]="{ loading: weeklyloader }">
         <div id="slideClick" class="pointer thumbnailShow h-100"
           (click)="expandanim(weeklyTag, 'open', 'weeklyTag', weekDataStep)">
@@ -435,10 +431,10 @@
     <div [attr.data-step]="vendorDataStep" data-tooltipClass="step9" [attr.data-intro]="Vendor"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="custom-padd" #contracts_info_dataTag *ngIf="!vendorHasData || !contractHasData">
-      <div class="ui in segment h-100 white-bg dark-blue-bg full-bg" style="overflow: hidden"
+      <div class="ui in segment h-100 white-bg dark-blue-bg full-bg no-pad-mobile" style="overflow: hidden"
         [ngClass]="{ loading: showVendorLandscapeLoader }">
         <div id="slideClick " class="thumbnailShow h-100">
-          <div class="card-header head-common-padd" style="padding-bottom: 20px">
+          <div class="card-header head-common-padd vendor-landscape-header">
             <span class="lh-28 color-fff">Vendor Landscape</span>
 
             <!-- <a  class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["vendor_data"]["recommendations"].length || recommendationData["vendor_data"]["recommendations_length"] || recommendationData["contracts_info"]["recommendations"].length || recommendationData["contracts_info"]["recommendations_length"]))'>
@@ -448,7 +444,7 @@
                   <br>  -->
           </div>
           <div class="news-list">
-            <ul class="ui list" style="padding-bottom: 20px">
+            <ul class="ui list">
               <li class="ng-star-inserted pointer" *ngIf="!hidevender"
                 (click)="VendorType(contracts_info_dataTag, 'Software Install')">
                 <div class="dotlist-div">
@@ -510,17 +506,18 @@
           </div>
           <!-- ================ See Software Install ================= -->
           <div class="ui one column grid VendorLandscape" *ngIf="SoftwareInstall">
-            <div class="card-header color-black head-common-padd" style="padding-top: 6px; margin-left: -10px">
-              <span class="color-light-red">Vendor Landscape</span>
+            
+            <div class="card-header color-black head-common-padd" style="padding-top: 6px;">
+              <span class="color-light-red vendor-landscape-header">Vendor Landscape</span>
             </div>
 
             <!-- <div class="w-100" style="padding:0 0px;">
                     <app-recommendation [recommendations] = 'recommendationData["vendor_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                    </div> -->
 
-            <div class="w-100" id="custom-padd">
+            <div class="w-100" id="custom-padd" style="margin-top:10px">
               <div class="chart-select pull-left relative" style="margin-top: 10px; margin-bottom: 16px">
-                <div class="W-100 CustomlabelField" style="top: -27px">LOB</div>
+                <div class="W-100 CustomlabelField">LOB</div>
                 <sui-select style="padding-left: 0px !important" class="selection ui primary button chart-btn m-0"
                   (selectedOptionChange)="changedvendersValue($event)" [(ngModel)]="selectedOption_venders"
                   [options]="vendersFiltertArr" [isSearchable]="false" [isDisabled]="false" #selectCat>
@@ -561,7 +558,7 @@
             </div>
 
             <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
-              <table class="ui celled table">
+              <table class="ui celled table unstackable">
                 <thead>
                   <tr>
                     <th width="30%">
@@ -599,7 +596,7 @@
                       </div>
 
                       <ng-template let-popup #popupProductTemplate>
-                        <div class="content" style="width: 350px">
+                        <div class="content" style="width: 100px">
                           <ol class="ui list bloack">
                             <li class="item" *ngFor="
                                 let insight of item.products_list[0].insights
@@ -631,7 +628,7 @@
     <div [attr.data-step]="marketingDataStep" data-tooltipClass="step10" [attr.data-intro]="MarCampaign"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="custom-padd" #marketingyTag *ngIf="marketingHasData">
-      <div class="ui segment h-100 dark-blue-bg full-bg in" style="overflow: hidden">
+      <div class="ui segment h-100 dark-blue-bg full-bg in no-pad-mobile" style="overflow: hidden">
         <div id="slideClick" class="pointer thumbnailShow h-100" (click)="
             expandanim(
               marketingyTag,
@@ -685,7 +682,7 @@
     <div [attr.data-step]="newsDataStep" data-tooltipClass="step11" [attr.data-intro]="NewsSec"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column tile-minht" id="custom-padd"
       #newstag [ngClass]="{ Hidethis: newHasData }">
-      <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" [ngClass]="{ loading: newsLoader }"
+      <div class="ui segment in h-100 w-100 dark-blue-bg full-bg two-pad-mobile" [ngClass]="{ loading: newsLoader }"
         style="overflow: hidden">
         <div id="slideClick" class="thumbnailShow h-100 pointer"
           (click)="expandanim(newstag, 'open', 'newstag', newsDataStep)">
@@ -826,7 +823,7 @@
     <div [attr.data-step]="firmDataStep" data-tooltipClass="step14" [attr.data-intro]="FirmoGraph"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
       #overViewTag id="custom-padd" [ngClass]="{ Hidethis: overviewhasdata }">
-      <div class="ui segment in h-100 w-100 dark-blue-bg full-bg" style="overflow: hidden"
+      <div class="ui segment in h-100 w-100 dark-blue-bg full-bg two-pad-mobile" style="overflow: hidden"
         [ngClass]="{ loading: overviewloader }">
         <div id="slideClick" class="pointer thumbnailShow h-100"
           (click)="expandanim(overViewTag, 'open', 'overViewTag', firmDataStep)">
@@ -867,7 +864,7 @@
     <div [attr.data-step]="productContentDataStep" data-tooltipClass="step15" [attr.data-intro]="ProductContent"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="custom-padd" #productContentTag *ngIf="productContentHasData">
-      <div class="ui segment h-100 dark-blue-bg full-bg in" style="overflow: hidden"
+      <div class="ui segment h-100 dark-blue-bg full-bg in two-pad-mobile" style="overflow: hidden"
         [ngClass]="{ loading: productContentLoader }">
         <div id="slideClick" class="pointer thumbnailShow h-100" (click)="
             expandanim(
@@ -921,7 +918,7 @@
     <div
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="custom-padd" #researchReportTag *ngIf="!common.isEmpty(researchReportTableData)">
-      <div class="ui segment h-100 dark-blue-bg full-bg in" style="overflow: hidden"
+      <div class="ui segment h-100 dark-blue-bg full-bg in two-pad-mobile" style="overflow: hidden"
         [ngClass]="{ loading: researchReportLoader }">
         <div id="slideClick" class="pointer thumbnailShow h-100" (click)="
             expandanim(
@@ -1124,10 +1121,10 @@
     </div>
 
     <!-- ======================= Generate Report ================ -->
-    <div (click)="generatePdfReportPopup()"
+    <!-- <div (click)="generatePdfReportPopup()"
       class="mobile-view v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="custom-padd">
-      <div class="ui segment h-100 dark-blue-bg full-bg in" style="overflow: hidden">
+      <div class="ui segment h-100 dark-blue-bg full-bg in two-pad-mobile" style="overflow: hidden">
         <div class="pointer thumbnailShow h-100">
           <div class="card-header color-black head-common-padd">
             <span class="color-fff">Generate Report</span>
@@ -1151,7 +1148,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> -->
 
   </div>
   <ng-template let-popup #reportTemplate>

@@ -7,5 +7,13 @@
         overflow-y: scroll !important;
         height: 500px !important;
      }
+     .padding12 {
+        padding: 8px !important;
+     }
   }
   
+  @media only screen and (min-width: 800px) {
+    .padding12 {
+        padding: 12px !important;
+     }
+  }

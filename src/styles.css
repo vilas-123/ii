@@ -799,6 +799,12 @@ td h5 {
     display: none !important;
   }
 }
+
+@media only screen and (max-width: 767px) {
+  h5 {
+    font-size: .8rem;
+} 
+}
 @media only screen and (max-width: 767px) {
   .desktop-view {
     display: none !important;
@@ -806,12 +812,47 @@ td h5 {
   .mobile-view {
     display: block !important;
   }
+  table.unstackable.ui.celled.table tr th {
+    padding: 0px;
+    line-height: 11px;
+    font-size: 9px;
+}
+table.unstackable.ui.celled.table tr th h5{
+  font-size: 9px;
+}
+  table.unstackable.ui.celled.table tr td {
+    padding: 1px;
+    line-height: 11px;
+    font-size: 9px;
+    overflow-wrap: anywhere;
+}
+
+table.unstackable.ui.celled.table tr td button{
+  line-height: 11px;
+  font-size: 9px !important;
+
+}
+.ng-select .ng-select-container {
+  align-items: baseline;
+  min-height: 20px;
+  font-size: 11px;
+}
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value .ng-value-label {
+  font-size: 10px;
+}
+.ui.grid>.column:not(.row){
+  padding-left: 0px !important;
+  padding-right: 0px !important;
+}
   .v2-chart{
       position: relative;
       min-height: 300px !important;
   }
   div[id *= "cdk-overlay-"] {
     min-width: 92vw !important;
+  }
+  .mat-expansion-panel-header-description .strategy-img {
+    margin-right: 20px;
   }
 }
 

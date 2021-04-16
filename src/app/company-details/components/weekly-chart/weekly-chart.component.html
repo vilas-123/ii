@@ -51,7 +51,7 @@
           *ngFor="let legend of legends; let i=index;"
           (click)="legendAction(i)"
           [ngStyle]="topicClasses[i]">
-            <span >{{legend}}</span>
+            <span >{{legend}} - {{shortLegends[i]}}</span>
         </button>
       </div>
     </div>

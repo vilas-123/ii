@@ -5,6 +5,21 @@
   .mobile-view {
     display: none !important;
   }
+  .card-header.qualified-header {
+    padding-bottom: 16px;
+    font-size: 16px !important;
+    font-family: medium-font !important;
+  }
+  ul.ui.list.color-fff.propensity-insights-card.list-white-dot li {
+    color: #fff;
+    font-size: 14px;
+  }
+  .vendor-landscape-header{
+    padding-bottom: 20px
+  }
+  .news-list ul.ui.list {
+    padding-bottom: 20px;
+}
 }
 @media only screen and (max-width: 767px) {
   .desktop-view {
@@ -14,6 +29,55 @@
     display: block !important;
     word-wrap: break-word;
   }
+  .vendor-landscape-header {
+    font-size: 20px;
+  }
+
+  .no-pad-mobile{
+    padding: 0px !important;
+  }
+  .two-pad-mobile{
+    padding: 2px !important;
+  }
+  .vendor-landscape-header{
+    padding-bottom: 0px
+  }
+  .card-header.qualified-header {
+    padding-bottom: 10px;
+    font-size: 13px !important;
+    font-family: medium-font !important;
+  }
+  ol.ui.list.color-fff.list-Products-ht li {
+    font-size: 11px;
+  }
+  .list-Products-ht {
+    height: auto;
+  }
+  .sharepoint-list {
+    padding-bottom: 0px;
+  }
+  ul.ui.list.color-fff.propensity-insights-card.list-white-dot li {
+    color: #fff;
+    font-size: 11px;
+  }
+  .qualified-segment.ui.segment {
+    padding: 1em !important;
+  }
+  .v3-header-block-details {
+    max-width: 50vw;
+  }
+  .news-list ul.ui.list {
+    padding-bottom: 0px;
+}
+.news-list ul.ui.list li::before {
+  top: 7px;
+  width: 4px;
+  height: 4px;
+}
+.news-list ul.ui.list .dotlist-msg{
+  font-size: 11px;
+  font-weight: 300;
+}
 }
 
 .propensity-grid-insights {
@@ -55,14 +119,13 @@
   .v3-header-block-details {
     float: left;
   }
-  .v3-header-block-details .tx{
+  .v3-header-block-details .tx {
     color: #8caaf8;
     text-transform: uppercase;
     font-size: 12px;
     margin-bottom: 10px;
-  
   }
-  .mobile-portfolio-card .tx{
+  .mobile-portfolio-card .tx {
     color: #fff;
     text-transform: uppercase;
     font-size: 11px;
@@ -70,7 +133,7 @@
     margin-bottom: 5px;
     line-height: 14px;
   }
-  .mobile-portfolio-card .details{
+  .mobile-portfolio-card .details {
     font-weight: bolder;
     color: #8caaf8;
     text-transform: uppercase;
@@ -82,7 +145,7 @@
     overflow: scroll;
     height: 501px;
   }
-/* 
+  /* 
   .mobile-portfolio-card div {
     text-transform: uppercase;
     color: #8caaf8;
@@ -128,7 +191,7 @@
     width: 100vw !important;
     display: block !important;
   }
-.toggleSliderView{
-  display: none !important;
-}
+  .toggleSliderView {
+    display: none !important;
+  }
 }

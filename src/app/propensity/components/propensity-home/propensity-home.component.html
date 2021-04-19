@@ -6,7 +6,7 @@
 			<div  class="ui row" *ngIf="!common.isEmpty(researchReportTableData)">
 				<div class="ui segment in no-segmentstyle">
 					<div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;" class="mobile-style">
-						<div class="card-header color-black head-common-padd">
+						<div class="card-header color-black head-common-padd insights-report-header">
 							<span class="account-title ">Your Insights Reports & Request Status</span>
 							<!-- <span class="" style="float: right; margin-bottom: 20px;" *ngIf="!newRequestBtnFlag">
 								<button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">New Request</button>
@@ -100,9 +100,10 @@
 									<div>
 										<div class="card-content">
 											<div class="label">Document Link:</div>
-											<a [href] = "researchItem.document_link" target="_blank">
-												{{researchItem.document_name || '-'}}
-											</a>
+											<div><a [href]="researchItem.document_link" target="_blank">
+												{{ (researchItem.document_name.length>12)? (researchItem.document_name | slice:0:12)+'..':(str) || '-'}}
+											</a></div>
+											
 										</div>
 										<div class="card-content">
 											<div class="label">Account Name:</div>

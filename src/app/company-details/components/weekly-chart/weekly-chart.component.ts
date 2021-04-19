@@ -702,7 +702,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
           ticks: {
             beginAtZero: true,
             fontFamily: "regular-font",
-            fontSize: 11,
+            fontSize: 8,
             callback: function (value) {
               var label = "";
               let newValue = <any>0;

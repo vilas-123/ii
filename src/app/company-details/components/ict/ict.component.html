@@ -118,14 +118,15 @@
                     <b>{{usArr[i]}}</b>
                   </p>
                   <div class="w-100">
-                    <table class="mobile-view ui celled table" style="width:98%;margin:10px auto">
+                    <table class=" unstackable mobile-view ui celled table" style="width:98%;margin:10px auto">
 
                       <tbody>
                         <tr>
-                          <td class="mobile-view" style="padding:0 !important" width="60%">
+                          <td class="mobile-view" style="padding:0 !important" width="100%">
                             <table width="100%">
                               <tr width="100%" *ngFor="let innerList of subSegmentArr[i]; let j=index">
-                                <td width="100%">{{innerList}} :  {{usValuesArr[i][j]}}</td>
+                                <td width="75%">{{innerList}}</td>
+                                <td width="25%">{{usValuesArr[i][j]}}</td>
                               </tr>
                             </table>
                           </td>
@@ -136,14 +137,14 @@
 
                       <tbody>
                         <tr>
-                          <td style="padding:0 !important" width="60%">
+                          <td style="padding:0 !important">
                             <table width="100%">
                               <tr width="100%" *ngFor="let innerList of subSegmentArr[i]; let j=index">
                                 <td width="100%">{{innerList}}</td>
                               </tr>
                             </table>
                           </td>
-                          <td style="padding:0 !important" width="40%">
+                          <td style="padding:0 !important">
                             <table width="100%">
                               <tr width="100%" *ngFor="let innerList of usValuesArr[i]; let j=index">
                                 <td width="100%">{{innerList}}</td>

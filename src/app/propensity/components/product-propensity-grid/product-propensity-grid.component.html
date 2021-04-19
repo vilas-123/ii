@@ -22,9 +22,7 @@
           <div class="" style="color: #8caaf8">
             <!-- <div class="pull-right notification relative" *ngIf="following"> -->
             <a class="ui button followCustomButton" (click)="sendFollowStatus($event)" (mouseover)="changeFollowLabel()"
-              (mouseout)="changeFollowLabel()" *ngIf="following">{{
-              followLabel }}</a>
-
+              (mouseout)="changeFollowLabel()" *ngIf="following">{{followLabel }}</a>
             <a class="ui button followButton" *ngIf="!following" (click)="sendFollow($event)">Follow</a>
             <a class="ui button followButton" (click)="newRequestForm($event)">Ask an Analyst</a>
             <!-- <a class="ui button followButton" style="margin-left: 10px;" (click)="pptGeneration($event)" *ngIf="showGenerateAdpReport" >Account Planning Insights</a>
@@ -431,7 +429,7 @@
     <div [attr.data-step]="vendorDataStep" data-tooltipClass="step9" [attr.data-intro]="Vendor"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
       id="custom-padd" #contracts_info_dataTag *ngIf="!vendorHasData || !contractHasData">
-      <div class="ui in segment h-100 white-bg dark-blue-bg full-bg no-pad-mobile" style="overflow: hidden"
+      <div class="ui in segment h-100 white-bg dark-blue-bg full-bg ten-pad-mobile" style="overflow: hidden"
         [ngClass]="{ loading: showVendorLandscapeLoader }">
         <div id="slideClick " class="thumbnailShow h-100">
           <div class="card-header head-common-padd vendor-landscape-header">
@@ -561,7 +559,7 @@
               <table class="ui celled table unstackable">
                 <thead>
                   <tr>
-                    <th width="30%">
+                    <th width="50%">
                       <h5 style="
                           color: #7f7f7f !important;
                           font-family: regular-font !important;
@@ -569,7 +567,7 @@
                         Vendors
                       </h5>
                     </th>
-                    <th width="70%">
+                    <th width="50%">
                       <h5 style="
                           color: #7f7f7f !important;
                           font-family: regular-font !important;
@@ -608,7 +606,7 @@
                       </ng-template>
                     </td>
                     <td>
-                      <button class="default-btn unactive ui button" *ngFor="let productName of item.products_list"
+                      <button class="default-btn unactive ui button mobile-tag-btn" *ngFor="let productName of item.products_list"
                         style="margin-bottom: 10px !important">
                         {{ productName.product_name }}
 
@@ -808,17 +806,19 @@
           <div class="card-header color-black head-common-padd">
             <span class="color-light-red">Geographical Presence</span>
           </div>
+
           <div class="w-100 text-center" style="
               border: 1px solid #eff0f5;
               background: #eff0f5 !important;
               border-radius: 4px;
             ">
+    
             <app-map class="h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
           </div>
         </div>
       </div>
     </div>
-
+    <section id="tooltip-container" style="margin-top: -124px;z-index: 9999;"></section>
     <!-- ======================= Firmographics section================ -->
     <div [attr.data-step]="firmDataStep" data-tooltipClass="step14" [attr.data-intro]="FirmoGraph"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"

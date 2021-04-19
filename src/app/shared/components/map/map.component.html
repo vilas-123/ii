@@ -38,7 +38,6 @@
           (change)="changedMainValue('second call', filters)">
         </ng-select>
     </div>
-
     <div class="popcheckbox">
         <sui-checkbox *ngFor="let box of checkBoxList; let i = index; trackBy:trackByIndex;" (checkChange)="changedMainValue('second call', '')" [(ngModel)]="checkBoxListValue[i]" class="">{{box | removeUnderscore | titlecase}}</sui-checkbox>
     </div>

@@ -2,6 +2,7 @@
   <div class="ui segment in no-segmentstyle" [ngClass]="{loading: companieDataLoading}" >
     <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 22px;" class="mobile-display">
       <h1 class="account-title pull-left">{{title}}</h1>
+      <div class="header-btn-menu">
       <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
         <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">Ask an Analyst</button>
       </span>
@@ -14,6 +15,7 @@
       <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="showUpdateAsmiBtn"> 
         <button class="ui button headCustomBtn " (click)="updateAsmiData($event)">Update ASMI Data</button>
       </span>
+      </div>
       <!-- <div class="pull-right pagination-section" *ngIf="collectionnum"> -->
       <div class="pull-right pagination-section" *ngIf="collectionnum > 16">
         <sui-pagination [collectionSize]="collectionnum"
@@ -107,9 +109,7 @@
                   <img [src]="accountData.logo_path" class="w-100 d-inline-block"
                     alt="img">
                 </div>
-                <div class="pull-right notification relative" *ngIf="accountData.following" [ngStyle]="{'right':(accountData.isV3) ? '25px' : 'unset'}">
-                  <a class="ui button followCustomButton" (click)="sendFollowStatus($event, accountData, i)" (mouseover)="changeFollowLabel(i);" (mouseout)="changeFollowLabel(i);">{{followLabel[i]}}</a>
-                </div>
+
                 <div class="company-name">
                   <span suiPopup popupText="{{accountData.account_name}}" popupPlacement="bottom" >{{accountData.account_name}}</span>
               </div>
@@ -118,8 +118,11 @@
                 <div *ngIf="accountData.isV3" style="width: 30px;height: 25px;position: absolute;top: 22px; right:85px">
                   <img src="assets/images/v3/spark_star_img.png" class="absolute" style="width: 60%;" alt="img">
                 </div>
-                <div class="pointer"  *ngIf="accountData.clickable">
+                <div class="pointer"  *ngIf="!accountData.following && accountData.clickable">
                   <button class="follow-button">Follow</button>
+                </div>
+                <div class="pull-right notification relative" *ngIf="accountData.following" [ngStyle]="{'right':(accountData.isV3) ? '25px' : 'unset'}">
+                  <a class="ui button followCustomButton" (click)="sendFollowStatus($event, accountData, i)" (mouseover)="changeFollowLabel(i);" (mouseout)="changeFollowLabel(i);">{{followLabel[i]}}</a>
                 </div>
               </div>
           </div>

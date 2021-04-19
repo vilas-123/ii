@@ -32,7 +32,13 @@
   .vendor-landscape-header {
     font-size: 20px;
   }
-
+  ten-pad-mobile {
+    padding: 10px !important;
+  }
+  .mobile-tag-btn {
+    padding: 4px !important;
+    font-size: 12px !important;
+  }
   .no-pad-mobile{
     padding: 0px !important;
   }
@@ -78,6 +84,10 @@
   font-size: 11px;
   font-weight: 300;
 }
+.ui.button.followButton, .ui.button.followCustomButton {
+  font-size: .7rem !important;
+}
+
 }
 
 .propensity-grid-insights {

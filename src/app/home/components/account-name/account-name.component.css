@@ -81,4 +81,8 @@
     .mobileCard {
         display: none;
     }
+    .header-btn-menu {
+        margin-bottom: 23px;
+        float: right;
+    }
 }

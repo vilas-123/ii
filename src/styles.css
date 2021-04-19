@@ -879,6 +879,9 @@ table.unstackable.ui.celled.table tr td button{
   }
 }
 
+.tooltip-container {
+  position: fixed;
+}
 
 
 .clear-both {
@@ -4716,6 +4719,7 @@ input[type="radio"]:checked.rarioInput + label {
   .half-col {
     padding: 6px;
   }
+
 }
 
 .chart-select .ng-select .ng-select-container {

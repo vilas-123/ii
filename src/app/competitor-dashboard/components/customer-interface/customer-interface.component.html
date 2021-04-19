@@ -1,7 +1,7 @@
 <div class="comanyinfo-section w-100 marketing-view-div" style="padding-top: 80px">
     <div class="ui doubling stackable grid container" id="container">
       <div class="four wide computer four wide tablet sixteen wide mobile column">
-        <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg">
+        <div class="ui segment h-100 relative box-shadow-none m-0 p-0 block-index in dark-blue-bg customer-reference-card">
           <div class="pull-left filter-div" *ngFor="let sectionItem of filterSection; let parentIndex = index;">
             <div class="filter-title">{{sectionItem.heading}}</div>
             <div *ngFor="let filters of filterList; let i = index;" >
@@ -12,7 +12,7 @@
                     [(ngModel)]="(section == 'tactics' && isArray(filterValueList[i])) ? filterValueList[i][0] : filterValueList[i]"
                     [multiple]="true"
                     placeholder="{{filters | removeUnderscore  }}"                  
-                    (change)="changedMainValue($event, filters, i, parentIndex)" style="cursor: pointer">
+                    (change)="changedMainValue($event, filters, i, parentIndex)" style="margin: 0px; padding: 0px; cursor: pointer">
                     <!---tooltip------->
                     <ng-template ng-option-tmp let-item="item">
                         <div title="{{item}}">{{item}}</div>
@@ -152,17 +152,17 @@
           </div>
         </div>
         <!-- Mobile-version -->
-        <div class="ui segment in segment-mt relative segment-min-ht" *ngIf="showRefsListTable && mobileView" [ngClass]="{loading: showTableLoader}" style="z-index: 1; padding: 10px !important;"> 
+        <div class="ui segment in segment-mt relative segment-min-ht" *ngIf="showRefsListTable && mobileView" [ngClass]="{loading: showTableLoader}" style="z-index: 1;"> 
   
           <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;">{{exportLoaderText}}</div>
   
           <div id="slideClick" class=" thumbnailShow h-100">
             <div class="card-header head-common-padd" style="padding-bottom: 10px;">
-              <span>{{tableHeader}}</span>
+              <span class="customer-reference-table-header">{{tableHeader}}</span>
   
-              <i suiPopup popupText="Expand" popupPlacement="left" class="arrows alternate vertical icon expand-icon" (click)="expandView()" *ngIf="showExpand" style="margin: 0 !important;"></i>
+              <i suiPopup popupText="Expand" popupPlacement="left" class="mobile-none arrows alternate vertical icon expand-icon" (click)="expandView()" *ngIf="showExpand" style="margin: 0 !important;"></i>
   
-              <i suiPopup popupText="Download" (click)="downloadExcel($event)"  popupPlacement="left" class="arrow alternate circle down outline icon download-excel-icon" style="position: absolute;top: 4px;right: -10px;"></i>
+              <i suiPopup popupText="Download" (click)="downloadExcel($event)"  popupPlacement="left" class="mobile-none arrow alternate circle down outline icon download-excel-icon" style="position: absolute;top: 4px;right: -10px;"></i>
   
               <div class="ui pagination menu pull-right" *ngIf="paginationArray.length">
                 <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon" [ngStyle]="(disablePrevArrow) ? {'opacity':'0.5'}:{'opacity':'0.9'}"></i></a>

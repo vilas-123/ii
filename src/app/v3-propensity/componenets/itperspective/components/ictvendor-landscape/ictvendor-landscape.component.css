@@ -116,7 +116,13 @@
 		overflow-x: auto;
 
 	}
-
+	.ict_vendor_details {
+		padding: 0% !important;
+	}
+	.ict_vendor_details table thead th {
+		padding: 0px 5px 0px 0px !important;
+		font-size: 11px !important;
+	}
 	.ui.stackable.grid.ict_vendor_container.show {
 		padding: 0px !important;
 	}

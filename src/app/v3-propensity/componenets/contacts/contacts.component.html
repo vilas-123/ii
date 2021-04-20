@@ -26,6 +26,7 @@
             <p class="contactListName">{{conLst.name}}</p>
             <p class="contactListDesignation">{{conLst.designation}}</p>
           </a>
+
           <ng-template let-popup #contactDetailsPopup>
             <div class="close pointer absolute top-right" style="font-size: 26px;top: 5px;right: 5px;" (click)="popup.close(); sendTrackCall(conLst.email_id);">&times;</div>
             <div class="header"  style="width: 300px; padding:10px 5px; clear: both;">

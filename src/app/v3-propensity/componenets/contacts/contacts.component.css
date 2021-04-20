@@ -159,4 +159,8 @@
     .ui.stackable.grid>.wide.column {
         padding: 0rem !important;
     }
+    .ui.popup.transition.visible {
+        width: 100px !important;
+        right: 0px !important;
+    }
 }

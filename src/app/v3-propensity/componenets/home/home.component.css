@@ -640,3 +640,39 @@ owl-carousel {
     padding: 0 !important
   }
 }
+
+
+@media only screen and (max-width: 767px) {
+  .ui.stackable.grid>.wide.column.mobile-top-margin-ten {
+    margin-top: 15px !important;
+  }
+
+  .products__details-company__area {
+    width: 100%;
+    margin: 0 0;
+    border: 1px solid #a7adaf;
+    height: 200px;
+    overflow-y: auto;
+  }
+  .lob-sold-card{
+    height: auto !important;
+  }
+  .products__details .products__details-main {
+    display: flex;
+    margin: 11px 0px;
+  }
+
+  .products__details-main p.products__details-product-head {
+    margin: 0px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .homePageWidgets .custom-home-h.lob-card {
+    height: auto !important;
+  }
+
+  .homePageWidgets .custom-home-h.lob-card .products__fitmap.w-100{
+    height: auto !important;
+  }
+}

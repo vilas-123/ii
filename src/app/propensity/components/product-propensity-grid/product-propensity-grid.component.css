@@ -1,3 +1,52 @@
+/* Media Queries for Mobile Devices */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+  .desktop-card{
+    display:none;
+  }
+  .insights-report-header {
+    padding-bottom: 0px;
+  }
+  .mobile-card{
+    padding: 1rem;
+    margin: 1rem 0rem;
+    background-color: white;
+  }
+  .card-content{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+  }
+  .label {
+    font-weight: bolder;
+  }
+  .item {
+    padding: 1rem;
+  }
+  ::ng-deep .owl-nav button.owl-prev, ::ng-deep .owl-nav button.owl-next{
+    position: absolute;
+    top: 35%;
+    font-size: 45px!important;
+  }
+  ::ng-deep .owl-nav button.owl-prev{
+      left: -10px;
+  }
+  ::ng-deep .owl-nav button.owl-next{
+      right: -10px;
+  }
+  ::ng-deep .owl-theme .owl-nav [class*="owl-"]:hover{
+   background: transparent;
+   color: inherit;
+  }
+  .mobile-style{
+    padding: 0px 5px !important; 
+  }
+  .account-title {
+    margin: 0px !important;
+  }
+  
+}
+
 @media only screen and (min-width: 800px) {
   .desktop-view {
     display: block !important;

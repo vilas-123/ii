@@ -141,51 +141,55 @@
      </div>
      <div class="ui in w-100 pull-left" style="padding:10px 15px 15px 15px !important; height: 80%; width: 100%; max-height: 400px; overflow: auto; margin-bottom: 1rem;">     
         <div *ngIf="!common.isEmpty(researchReportTableData)"> 
-          <table class="ui celled table">
-            <thead>
-              <tr>
-                <th width="15%"><h5>Document Link</h5></th>
-                <th width="25%"><h5>Modules Covered</h5></th>
-                <th width="10%"><h5>Request Type</h5></th>
-                <th width="10%"><h5>Request Status</h5></th>
-                <th width="15%"><h5>Delivery Date</h5></th>
-                <th width="15%"><h5>Analyst</h5></th>
-                <th width="10%"><h5>Rating</h5></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr  *ngFor="let researchItem of researchReportTableData; let i = index">
-                <td>
-                  <a (click)="openReasearchPPTPopup($event, researchItem.document_link,researchItem.doc_id,researchItem.document_name,researchItem.pdf_link, researchItem.feedback_ques, i)" class="pointer ui">{{researchItem.document_name}}</a>
-                </td>  
-                <td>
-                  <span *ngIf="researchItem.modules_covered.length <= 80">{{researchItem.modules_covered}}</span>
-                  <app-v3-read-more *ngIf="researchItem.modules_covered.length > 80" [text]="researchItem.modules_covered" [maxLength]="80"></app-v3-read-more>
-                  <!-- {{researchItem.modules_covered}} -->
-                </td>
-                <td>
-                  {{researchItem.request_type}}
-                </td>
-                <td style="text-transform: capitalize;">
-                  {{researchItem.request_status}}
-                </td>
-                <td>
-                  {{researchItem.delivery_date}}
-                </td>
-                <td>
-                  {{researchItem.primary_insight_consultant}}
-                </td>
-                <td>
-                  <star-rating id="starRating_{{i}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="true"
-                    [rating]="(researchItem.rating ? researchItem.rating : 0)" 
-                    [hoverEnabled]="false"
-                    (starClickChange)="onClick($event, researchItem.doc_id, researchItem.rating, i)"
-                    (ratingChange)="researchItem.rating = $event.rating"
-                    (hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div  class="mobile-card">
+            <owl-carousel  *ngIf="!common.isEmpty(researchReportTableData)"
+            [options]="myCarouselOptions" 
+            [carouselClasses]="['owl-theme',  'sliding']" [items] = "researchReportTableData">
+              <div class="item" *ngFor="let researchItem of researchReportTableData; let i = index">
+                <div>
+                  <div class="card-content">
+                    <div class="label">Document Link:</div>
+                    <div><a [href]="researchItem.document_link" target="_blank">
+                      {{ (researchItem.document_name.length>12)? (researchItem.document_name | slice:0:12)+'..':(str) || '-'}}
+                    </a></div>
+                    
+                  </div>
+                  <div class="card-content">
+                    <div class="label">Account Name:</div>
+                    <div>{{researchItem.account_name || '-'}}</div>
+                  </div>
+                  <div class="card-content">
+                    <div class="label">Request Type:</div>
+                    <div>{{researchItem.request_type || '-'}}</div>
+                  </div>
+                  <div class="card-content">
+                    <div class="label">Request Status:</div>
+                    <div>{{researchItem.request_status || '-'}}</div>
+                  </div>
+                  <div class="card-content">
+                    <div class="label">Delivery Date:</div>
+                    <div>{{researchItem.delivery_date || '-'}}</div>
+                  </div>
+                  <div class="card-content">
+                    <div class="label">Analyst:</div>
+                    <div>{{researchItem.primary_insight_consultant || '-'}}</div>
+                  </div>
+                  <div class="card-content">
+                    <div class="label">Rating:</div>
+                    <div *ngIf="researchItem.rating_require">
+                      <star-rating class="pointer" id="starRating_{{i}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="true"
+                      [rating]="(researchItem.rating ? researchItem.rating : 0)" 
+                        [hoverEnabled]="false"
+                      (starClickChange)="onClick($event, researchItem.doc_id, researchItem.rating, i)"
+                      (ratingChange)="researchItem.rating = $event.rating"
+                      (hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
+                    </div>
+                    <div *ngIf="!researchItem.rating_require">-</div>
+                  </div>
+                </div>
+              </div>
+            </owl-carousel>
+          </div>
         </div>
         <div *ngIf="researchReportTableData.length  == 0">Data not found</div>
      </div>

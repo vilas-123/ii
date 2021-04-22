@@ -813,7 +813,8 @@
               border-radius: 4px;
             ">
     
-            <app-map class="h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
+            <app-map class="desktop-view h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
+            <app-map-mobile class="mobile-view h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map-mobile>
           </div>
         </div>
       </div>
@@ -1048,7 +1049,57 @@
                         </tr>
                       </tbody>
                     </table>
-                    <table class="ui celled table mobile-view">
+                    <!-- Mobile-Version -->
+                    <div  class="mobile-card">
+                      <owl-carousel  *ngIf="!common.isEmpty(researchReportTableData)"
+                      [options]="myCarouselOptions" 
+                      [carouselClasses]="['owl-theme',  'sliding']" [items] = "researchReportTableData">
+                        <div class="item" *ngFor="let researchItem of researchReportTableData; let i = index">
+                          <div>
+                            <div class="card-content">
+                              <div class="label">Document Link:</div>
+                              <div><a [href]="researchItem.document_link" target="_blank">
+                                {{ (researchItem.document_name.length>12)? (researchItem.document_name | slice:0:12)+'..':(str) || '-'}}
+                              </a></div>
+                              
+                            </div>
+                            <div class="card-content">
+                              <div class="label">Account Name:</div>
+                              <div>{{researchItem.account_name || '-'}}</div>
+                            </div>
+                            <div class="card-content">
+                              <div class="label">Request Type:</div>
+                              <div>{{researchItem.request_type || '-'}}</div>
+                            </div>
+                            <div class="card-content">
+                              <div class="label">Request Status:</div>
+                              <div>{{researchItem.request_status || '-'}}</div>
+                            </div>
+                            <div class="card-content">
+                              <div class="label">Delivery Date:</div>
+                              <div>{{researchItem.delivery_date || '-'}}</div>
+                            </div>
+                            <div class="card-content">
+                              <div class="label">Analyst:</div>
+                              <div>{{researchItem.primary_insight_consultant || '-'}}</div>
+                            </div>
+                            <div class="card-content">
+                              <div class="label">Rating:</div>
+                              <div *ngIf="researchItem.rating_require">
+                                <star-rating class="pointer" id="starRating_{{i}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="true"
+                                [rating]="(researchItem.rating ? researchItem.rating : 0)" 
+                                  [hoverEnabled]="false"
+                                (starClickChange)="onClick($event, researchItem.doc_id, researchItem.rating, i)"
+                                (ratingChange)="researchItem.rating = $event.rating"
+                                (hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
+                              </div>
+                              <div *ngIf="!researchItem.rating_require">-</div>
+                            </div>
+                          </div>
+                        </div>
+                      </owl-carousel>
+                    </div>
+                    <!-- <table class="ui celled table mobile-view">
                       <thead>
                         <tr>
                           <th width="25%">
@@ -1106,7 +1157,7 @@
                           </td>
                         </tr>
                       </tbody>
-                    </table>
+                    </table> -->
                   </div>
                 </div>
               </div>

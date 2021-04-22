@@ -805,12 +805,37 @@ td h5 {
     font-size: .8rem;
 } 
 }
+
+@media only screen and (max-width: 800px){
+
+	mat-tab-group.tab-view-group .mat-tab-header.mat-tab-header-pagination{
+		display: none !important;
+	}
+	.tab-view-group .mat-tab-header-pagination {
+		display: none !important;
+	}
+	.tab-view-group .mat-tab-header-pagination.mat-tab-header-pagination-before.mat-elevation-z4.mat-ripple.mat-tab-header-pagination-disabled {
+		display: none;
+	}
+}
 @media only screen and (max-width: 767px) {
   .desktop-view {
     display: none !important;
   }
   .mobile-view {
     display: block !important;
+  }
+  #customtootip {
+    /* position: absolute;
+      z-index: 999;
+      background: #fff;
+      font-size: 12px !important;
+      border-radius: 4px;
+      padding: 4px !important;
+      width: 342px;
+      transform: translate(-50%,14px);
+      transition: all .4s ease-in-out; */
+    width: 200px !important;
   }
   table.unstackable.ui.celled.table tr th {
     padding: 0px;
@@ -855,7 +880,11 @@ table.unstackable.ui.celled.table tr td button{
     margin-right: 20px;
   }
 }
-
+@media only screen and (max-width: 767px) {
+  .container-fluid {
+    width: 100%;
+  }
+}
 @media only screen and (max-width: 767px) {
   .mobile-table-scroll-500 {
     overflow: scroll;
@@ -4014,6 +4043,8 @@ button {
     transition: all .4s ease-in-out; */
   width: 432px;
 }
+
+
 
 #customtootip .ui.table td {
   font-size: 12px !important;

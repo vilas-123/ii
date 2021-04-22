@@ -1,0 +1,44 @@
+<div class="ui active dimmer" *ngIf="mainLoader">
+    <div class="ui text loader">Loading</div> 
+</div>
+
+<div id="geographical_presence_graph" class="h-100 w-100 in">
+
+</div>
+
+<div class="mapfiltersection" *ngIf="filterList.length">
+    <div class="lableStyle">
+        <label class="redlable">Product Locations</label>
+        <label [ngClass]="{'greenlable' : (box == 'company_locations'), 'popcolor': (box == 'pop_info')}" *ngFor="let box of checkBoxList; let i = index; trackBy:trackByIndex;">{{box | removeUnderscore | titlecase}}</label>
+
+    </div>
+
+    <!-- <div *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
+        <label style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">{{filters | titlecase}}</label>
+        <sui-select style="padding-left: 12px !important;background: #eef7fe !important;border: 1px solid #3765dd !important;"
+         class="selection ui primary button chart-btn m-0"
+                (selectedOptionChange)="changedMainValue($event, filters)"
+                [(ngModel)]="filterValueList[i]"
+                [options]="fitersObj[filters]"
+                [isSearchable]="false"
+                [isDisabled]="false"
+                #selectCat>
+            <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
+                                [value]="option1">
+            </sui-select-option>
+        </sui-select>
+    </div> --> 
+ 
+    <div class="chart-select relative"  *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
+        <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;top: 0px !important;">{{filters | titlecase}}</div>
+
+        <ng-select class="W-100" [items]="fitersObj[filters]"
+          [virtualScroll]="true"
+          [(ngModel)]="filterValueList[i]"
+          (change)="changedMainValue('second call', filters)">
+        </ng-select>
+    </div>
+    <div class="popcheckbox">
+        <sui-checkbox *ngFor="let box of checkBoxList; let i = index; trackBy:trackByIndex;" (checkChange)="changedMainValue('second call', '')" [(ngModel)]="checkBoxListValue[i]" class="">{{box | removeUnderscore | titlecase}}</sui-checkbox>
+    </div>
+</div>

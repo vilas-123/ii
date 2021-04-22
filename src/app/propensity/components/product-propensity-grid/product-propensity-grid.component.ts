@@ -25,6 +25,7 @@ import pptxgen from "pptxgenjs";
 import htmlToImage from 'html-to-image';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-product-propensity-grid',
@@ -82,8 +83,37 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   marketingData: any = {};
   productData: any ={};
   companiesArr: any = [{ "name": "Legend1", "class": this.activeProductCategory }, { "name": "Legend2", "class": this.activeProductCategory }];
+  myCarouselOptions = {
+    items: 1, 
+    dots: true, 
+    nav: true,
+    responsiveClass:true,
+    responsive:{
+        0:{
 
+            items:1
+        },
+        480:{
 
+            items:1
+        },
+        568:{
+
+            items:1
+        },
+        667:{
+
+            items:1
+        },
+        768:{
+
+            items:1
+        },
+        1024:{
+            items:1
+        }
+    }
+  };
 
   contracts_info_data: any = {};
   contractsKey: any = [];
@@ -236,6 +266,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
   researchPptPopup:IPopup;
   showGenerateAdpReport:boolean = false;
   insightReportAccountName = '';
+  mobileView: boolean = false;
   showGenerateInsightReport: boolean = true;
   constructor(
     private scrollService: ScrollToService,
@@ -249,6 +280,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     private http: HttpClient,
     private toastr: ToastrService,
     public dialog: MatDialog,
+    public breakpointObserver: BreakpointObserver,
     private v3propensityService : V3PropensityService
   ) {}
 
@@ -259,6 +291,16 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
     //this.common.showGenerateReport = true;
     this.common.showIntro = true;
     console.log("in propensity grid");
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
+
     this.showGenerateAdpReport = false;
     this.widgetsArr = ['insight', 'mql', 'affinity', 'relationship', 'itspend', 'weekly', 'vendor', 'marketing', 'news', 'swot', 'geo', 'firm', 'product_content'];
 

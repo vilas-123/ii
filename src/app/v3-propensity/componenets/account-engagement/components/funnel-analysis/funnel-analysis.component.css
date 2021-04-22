@@ -236,6 +236,20 @@
 .pad-top0{ padding-top: 0px !important; }
 .pad-bottom0{ padding-bottom: 0px !important; }
 
+@media only screen and (max-width: 800px) {
+	.chart-section__regional-penetration{
+		flex: 0 0 100%;
+		margin-right: 0;
+		margin-bottom: 0px;
+		box-sizing: border-box;
+	}
+
+	.Qualified_leads ul{
+		max-height: 282px;
+		height: auto;
+		overflow: auto;
+	}
+}
 @media only screen and (max-width: 600px) {
 	.funnel_analysis__table{
 		flex: 0 0 100%;
@@ -252,12 +266,7 @@
 	.funnel_analysis__side .product_fitment{
 		margin-bottom: 30px;
 	}
-	.chart-section__regional-penetration{
-		flex: 0 0 100%;
-		margin-right: 0;
-		margin-bottom: 30px;
-		box-sizing: border-box;
-	}
+
 }
 
 .relationShipSummertTbl table {

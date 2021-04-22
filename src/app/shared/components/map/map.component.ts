@@ -311,13 +311,13 @@ export class MapComponent implements OnInit , OnChanges{
     var g = svg.append("g");
 
         // Define the div for the tooltip
-        let div = d3.select("section")
+        let div = d3.select("body")
             .append("div")
             .attr("id", "tooltip2")
             .style("color", "#fff")
             .style("border-radius", "3px")
             .style("box-shadow", "0px 0px 2px 0px #a6a6a6")
-            .style("position", "static")
+            .style("position", "absolute")
             .style("left", "0px")
             .style("opacity", 0)
             .style('z-index','9999');

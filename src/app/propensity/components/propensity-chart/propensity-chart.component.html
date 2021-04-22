@@ -197,7 +197,7 @@
                             <ng-template let-popup #popupTemplate>
                                 <div id="customtootip">
                                     <div class="w-100">
-                                        <div class="ui buttons
+                                        <div class="desktop-view ui buttons
                                             tooltipCustom_btn">
                                             <button class="ui button remove"
                                                 suiPopup
@@ -412,7 +412,7 @@
                                             </div>
                                         </ng-template>
                                     </div>
-                                    <table class="ui very basic collapsing
+                                    <table class="desktop-view ui very basic collapsing
                                         celled table" style="margin-top:0
                                         !important">
                                         <thead>
@@ -444,7 +444,27 @@
                                             </tr>
                                         </tbody>
                                     </table>
-
+                                    <table class="mobile-view unstackable ui very basic collapsing
+                                        celled table" style="
+                                        margin-top:0
+                                        !important;
+                                        width: 277px;
+                                        font-size: 7px;
+                                        ">
+                                        <thead>
+                                            <tr style="padding: 0 !important;">
+                                            {{ row.product |
+                                                words : 4 : ' ...'}}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let subRow of
+                                                row.tooltip" style="padding: 0 !important;">
+                                                <td>{{subRow.key}}</td>
+                                                    <td>{{subRow.value}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                     <!----------------start popup for history---------------------->
                                     <ng-template let-popup #productContentTemplate>
 

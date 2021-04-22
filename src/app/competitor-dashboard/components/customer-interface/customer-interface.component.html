@@ -159,7 +159,7 @@
           <div id="slideClick" class=" thumbnailShow h-100">
             <div class="card-header head-common-padd" style="padding-bottom: 10px;">
               <span class="customer-reference-table-header">{{tableHeader}}</span>
-  
+              <p style="display: block;width: 100%;font-size: 10px;">For futher info visit ASMI desktop view</p>
               <i suiPopup popupText="Expand" popupPlacement="left" class="mobile-none arrows alternate vertical icon expand-icon" (click)="expandView()" *ngIf="showExpand" style="margin: 0 !important;"></i>
   
               <i suiPopup popupText="Download" (click)="downloadExcel($event)"  popupPlacement="left" class="mobile-none arrow alternate circle down outline icon download-excel-icon" style="position: absolute;top: 4px;right: -10px;"></i>
@@ -171,7 +171,7 @@
               </div> 
   
             </div>
-            <div>
+
               <!-- <table class="mobile-table" >
                 <thead>
                   <tr>
@@ -198,15 +198,19 @@
                   </tr>  
                 </tbody>
               </table> -->
-              <table class="unstackable ui celled table">
+              
+              <div class="mobile-table-container" style="overflow: scroll; width: 100%;">
+              <table class="unstackable ui celled table" style="width: 500px;">
                 <thead>
                   <tr>
                     <ng-container *ngFor="let heading of topHeadings" >
-                        <th *ngIf="heading != 'Description'" ><h5>{{ heading }}</h5>                        
+                        <th *ngIf="heading != 'Description'" ><h5>{{ heading }}</h5>   </th>                     
                     </ng-container>   
+                    <th ><h5>Website Links</h5></th>
                   </tr>
                 </thead>
                 <tbody>
+                  {{item1}}
                   <tr *ngFor="let item1 of refsListData; let i=index;">
                     <ng-container *ngFor="let heading of topHeadings">
                       <td *ngIf="heading == 'Customer Name' ; else otherheaderdata" suiPopup [popupTemplate]="productDescriptionPopupTemplate" popupPlacement="right" >
@@ -221,6 +225,10 @@
                         <td *ngIf="heading != 'Description'"><span>{{ item1[heading] }}</span></td>
                       </ng-template>  
                     </ng-container>
+                    <td>
+                      <span *ngIf="item1['Website Links'].length <= 0">{{ item1['Website Links'] }}</span>
+                      <span *ngIf="item1['Website Links'].length > 0" ><p *ngFor="let lnks of item1['Website Links']; let linkindex = index;" ><a  href="{{ lnks }}" target="_blank">{{ 'Website Links' }} : {{ linkindex+1 }}</a></p></span>
+                    </td>
                   </tr>  
                 </tbody>
               </table>

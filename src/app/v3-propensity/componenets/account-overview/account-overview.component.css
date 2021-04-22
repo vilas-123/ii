@@ -183,7 +183,7 @@
 .mb1rem{ margin-bottom: 1rem !important;}
 @media only screen and (max-width: 767px) {
     .accountOverviewWidgets .acoGlobalPresensWrapper{
-        width: 82vw;
+        width: 90vw;
         overflow: auto;
         height: 400px;
     }
@@ -191,4 +191,7 @@
 		padding: 0rem 5px!important;
 		margin: 5px 0!important;
 	}
+    .accountOverviewWidgets .aoCompanyDetailsWrapper{
+        padding:0px;
+    }
 }

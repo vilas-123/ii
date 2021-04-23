@@ -29,6 +29,7 @@ export class MapComponent implements OnInit , OnChanges{
     filterSub: Subscription;
     selectedLob = "";
     @Input() locationData: any;
+    @Input() mobileView: boolean = false;
     constructor(
       private common : CommonServiceService,
       private opService : OpportunitiesService
@@ -309,9 +310,25 @@ export class MapComponent implements OnInit , OnChanges{
         .attr("height", height);
 
     var g = svg.append("g");
+    let div
+    console.log("this.mobileView", this.mobileView)
+    if(this.mobileView)
+    {
 
         // Define the div for the tooltip
-        let div = d3.select("body")
+        div = d3.select("section")
+            .append("div")
+            .attr("id", "tooltip2")
+            .style("color", "#fff")
+            .style("border-radius", "3px")
+            .style("box-shadow", "0px 0px 2px 0px #a6a6a6")
+            .style("position", "static")
+            .style("left", "0px")
+            .style("opacity", 0)
+            .style('z-index','9999');
+    } else {
+        // Define the div for the tooltip
+        div = d3.select("body")
             .append("div")
             .attr("id", "tooltip2")
             .style("color", "#fff")
@@ -321,6 +338,8 @@ export class MapComponent implements OnInit , OnChanges{
             .style("left", "0px")
             .style("opacity", 0)
             .style('z-index','9999');
+    }
+
 
     function getTooltipHtml(data,city_country_name){
         let htmlContent ="";

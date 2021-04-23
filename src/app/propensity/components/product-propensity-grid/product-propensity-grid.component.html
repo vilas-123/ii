@@ -813,8 +813,7 @@
               border-radius: 4px;
             ">
     
-            <app-map class="desktop-view h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
-            <app-map-mobile class="mobile-view h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map-mobile>
+            <app-map class="h-100 w-100 relative" [mobileView]="mobileView" [locationData]="mapData" *ngIf="mapData"></app-map>
           </div>
         </div>
       </div>

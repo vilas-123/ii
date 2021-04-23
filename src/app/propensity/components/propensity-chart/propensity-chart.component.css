@@ -159,4 +159,9 @@ ul.m-0.p-0.legend-list .v3_rating.no .legend-bg{
   .chat-block{
     margin: 0px 15px !important;
   }
+  #customtootip .ui.table td {
+    padding: 0px !important;
+    font-family: regular !important;
+    font-size: 8px !important;
+  }
 }

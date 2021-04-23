@@ -44,6 +44,31 @@
   
 }
 
+@media only screen and (max-width:800px){
+  .mobile-style .button {
+    padding: 8px;
+    font-size: 10px;
+    margin-bottom: 0px !important;
+    margin-right: 8px !important;
+    margin-top: 9px !important;
+}
+.ui.positive.basic.button {
+  padding: 8px;
+  font-size: 10px;
+  margin-bottom: 0px !important;
+  margin-right: 8px !important;
+  margin-top: 9px !important;
+}
+.products__research {
+  height: auto !important;
+}
+
+.homePageWidgets .custom-home-h {
+  height: auto !important;
+}
+
+}
+
 #container {
   width: 100% !important;
   margin-left: auto !important;

@@ -884,6 +884,12 @@ table.unstackable.ui.celled.table tr td button{
   .container-fluid {
     width: 100%;
   }
+  .products__details owl-carousel .owl-nav button.owl-prev {
+    left: 0px;
+  }
+  .products__details owl-carousel .owl-nav button.owl-next {
+    right: 0px;
+  }
 }
 @media only screen and (max-width: 767px) {
   .mobile-table-scroll-500 {

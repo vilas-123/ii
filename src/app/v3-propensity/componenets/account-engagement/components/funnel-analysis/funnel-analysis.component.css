@@ -39,6 +39,7 @@
 }
 .funnel_analysis__wrap{
 	display: flex;
+	min-height: 235px;
 }
 .funnel_analysis__wrap table{
 	width: 100%;

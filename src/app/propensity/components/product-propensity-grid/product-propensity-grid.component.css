@@ -240,6 +240,18 @@
     overflow: scroll !important;
     height: 500px !important;
   }
+  .ui.stackable.grid>.wide.column.fullscreen {
+    overflow: scroll !important;
+  }
+
+  .ui.stackable.grid>.wide.column.fullscreen .no-pad-mobile{
+    width: 1000px !important;
+  }
+
+  .fullscreen .icp_rating {
+    left: 0px;
+  }
+
   .fullscreen {
     position: fixed !important;
     top: 0;

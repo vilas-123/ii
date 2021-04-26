@@ -69,8 +69,8 @@ export class FunnelAnalysisComponent implements OnInit {
   timegraphData: any = {}
   totalTimeGraphSlide: number;
   start: number = 0;
-  end: number = 5;
-  step: number = 5;
+  end: number = 20;
+  step: number = 20;
   currentSlide: number = 1;
   isPrev: boolean = false;
   isNext: boolean = true;
@@ -270,7 +270,7 @@ export class FunnelAnalysisComponent implements OnInit {
       distance = 300;
     else  
       distance = 210;
-    var width = this.mobileView ? 1100 : '93%';
+    var width = this.mobileView ? 3100 : 3100; //'93%'
     var svg = d3.select(this.timegraph.nativeElement).append('svg')
       .attr('width', width)
       .attr('height', 355)
@@ -308,6 +308,7 @@ export class FunnelAnalysisComponent implements OnInit {
           var counter = 0;
           if (this.timegraphFresh){
               products = d.earlybird_product;
+              console.log(products)
               if (products.length > 0 && products.length <= 4){
                 d.topLine = true;
                 d.bottomLine = false;
@@ -601,7 +602,10 @@ export class FunnelAnalysisComponent implements OnInit {
         	}))
         ;
       // var legendHeight = this.mobileView ? '50%' : '100%';
-      var legendHeight = '100%';
+      if(this.mobileView)
+        var legendHeight = '150vw';
+      else
+        var legendHeight = '100%';
 
       var legend = d3.select(this.penetrationLegend.nativeElement).append('svg')
       .attr('width', legendHeight)
@@ -745,7 +749,11 @@ export class FunnelAnalysisComponent implements OnInit {
         	}))
         ;
       
-      var legendHeight = '100%';
+      
+      if(this.mobileView)
+        var legendHeight = '150vw';
+      else
+        var legendHeight = '100%';
       var legend = d3.select(this.lobPenetrationLegend.nativeElement).append('svg')
       .attr('width',legendHeight)
       .attr('height', 20)

@@ -28,3 +28,25 @@
 ::ng-deep .newReqMainWrapper .mat-form-field-appearance-legacy .mat-form-field-suffix .mat-datepicker-toggle-default-icon{
     width: 1.5em !important;
 }
+
+::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+    -webkit-transform: translateY(-1.28125em) scale(1) perspective(100px) translateZ(0.001px);
+    transform: translateY(-1.28125em) scale(1) perspective(100px) translateZ(0.001px);
+}
+::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label {
+    top: -12px;
+}
+
+::ng-deep label#mat-form-field-label-3 {
+    top: 47px;
+    font-size: 11px;
+}
+
+/* ::ng-deep label#mat-form-field-label-11 {
+    top: 47px;
+    font-size: 11px;
+} */
+
+::ng-deep label#mat-form-field-label-5 {
+    font-size: 11px;
+}

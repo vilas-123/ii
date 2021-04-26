@@ -1,8 +1,5 @@
-<div class="addProduct" *ngIf='chartFlag == "propensity_grid"'
-    suiPopup
-    [popupTemplate]="AddTemplate"
-    popupTrigger="outsideClick"
-    popupPlacement="bottom right">
+<div class="addProduct" *ngIf='chartFlag == "propensity_grid"' suiPopup [popupTemplate]="AddTemplate"
+    popupTrigger="outsideClick" popupPlacement="bottom right">
     <i class="plus square outline icon" suiPopup popupText='Suggest a new product recommendation'
         popupPlacement="right"></i>
 </div>
@@ -17,49 +14,37 @@
             </div>
             <div class="w-100 pull-left" *ngIf="productArr.length !== 0;else
                 fullinput">
-                <div class="w-100 feildpadd" style="width: 90%;"
-                    *ngIf="addnewClick">
+                <div class="w-100 feildpadd" style="width: 90%;" *ngIf="addnewClick">
                     <!-- <input type="text" formControlName="productName"> -->
                     <div class="w-100 pull-left relative">
                         <div class="relative w-100 relative formselecter">
                             <label class="selectLable">Product Name</label>
-                            <ng-select class="W-100"
-                                [items]="productArr"
-                                bindLabel="product"
-                                bindValue="id"
-                                [addTag]="addCustomProduct"
-                                [(ngModel)]="productName"
-                                style="padding-bottom: 0 !important;"
-                                [ngModelOptions]="{standalone: true}">
+                            <ng-select class="W-100" [items]="productArr" bindLabel="product" bindValue="id"
+                                [addTag]="addCustomProduct" [(ngModel)]="productName"
+                                style="padding-bottom: 0 !important;" [ngModelOptions]="{standalone: true}">
                             </ng-select>
 
                         </div>
                     </div>
                 </div>
-                <div class="w-100 feildpadd" style="width: 90%;"
-                    *ngIf="!addnewClick">
+                <div class="w-100 feildpadd" style="width: 90%;" *ngIf="!addnewClick">
                     <label class="formCustomLable w-100" style="padding-bottom:0
                         !important">Add New Product</label>
                     <div class="comment-block fieldAnimInputparent
                         feedBackfieldAnimInputparent">
-                        <textarea class="comment-box" required
-                            [(ngModel)]="productName" name="productName"></textarea>
+                        <textarea class="comment-box" required [(ngModel)]="productName" name="productName"></textarea>
                     </div>
                 </div>
                 <div class="w-100 feildpadd" style="width: 10%;text-align:
                     center;font-size: 20px;color: #244ebb;margin-top: 22px;">
-                    <div suiPopup popupText="Add New Product"
-                        popupPlacement="right" class="close pointer relative"
+                    <div suiPopup popupText="Add New Product" popupPlacement="right" class="close pointer relative"
                         style="right: -10px;font-size: 24px; padding: 4px; top:
                         0; margin-right: 8px; transform: rotate(133deg);
                         background: #e4e2e2ab; border-radius: 50%; height: 28px;
-                        width: 28px;" (click)="AddNewProduct()"
-                        *ngIf="addnewClick">&times;</div>
-                    <div suiPopup popupText="Close" popupPlacement="right"
-                        class="close pointer relative" style="font-size: 26px;
+                        width: 28px;" (click)="AddNewProduct()" *ngIf="addnewClick">&times;</div>
+                    <div suiPopup popupText="Close" popupPlacement="right" class="close pointer relative" style="font-size: 26px;
                         padding: 4px;top:2px;right: -4px;margin-left:
-                        4px;height: 28px; width: 28px;"
-                        (click)="AddNewProduct()" *ngIf="!addnewClick">&times;</div>
+                        4px;height: 28px; width: 28px;" (click)="AddNewProduct()" *ngIf="!addnewClick">&times;</div>
                 </div>
             </div>
 
@@ -69,8 +54,7 @@
                         !important">Product Name</label>
                     <div class="comment-block fieldAnimInputparent
                         feedBackfieldAnimInputparent">
-                        <textarea class="comment-box" required
-                            [(ngModel)]="productName" name="productName"></textarea>
+                        <textarea class="comment-box" required [(ngModel)]="productName" name="productName"></textarea>
                     </div>
                 </div>
             </ng-template>
@@ -78,18 +62,15 @@
             <div class="w-100 feildpadd">
                 <label class="formCustomLable w-100">Confidence Level</label>
                 <div class="w-100 customBtngroup grouped fields">
-                    <input type="radio" class="rarioInput" [(ngModel)]="Level"
-                        name="Level" value="low" id="low" hidden
+                    <input type="radio" class="rarioInput" [(ngModel)]="Level" name="Level" value="low" id="low" hidden
                         [checked]="Level === 'low'">
                     <label class="ui button mini" for="low">Low</label>
 
-                    <input type="radio" class="rarioInput" [(ngModel)]="Level"
-                        name="Level" value="medium" id="medium" hidden
-                        [checked]="Level === 'medium'">
+                    <input type="radio" class="rarioInput" [(ngModel)]="Level" name="Level" value="medium" id="medium"
+                        hidden [checked]="Level === 'medium'">
                     <label class="ui button mini" for="medium">Medium </label>
-                    <input type="radio" class="rarioInput" [(ngModel)]="Level"
-                        name="Level" value="high" id="high" hidden
-                        [checked]="Level === 'high'">
+                    <input type="radio" class="rarioInput" [(ngModel)]="Level" name="Level" value="high" id="high"
+                        hidden [checked]="Level === 'high'">
                     <label class="ui button mini" for="high">High</label>
                 </div>
             </div>
@@ -98,16 +79,14 @@
                     !important">Reason</label>
                 <div class="comment-block fieldAnimInputparent
                     feedBackfieldAnimInputparent">
-                    <textarea class="comment-box" required
-                        [(ngModel)]="addProductComment"
+                    <textarea class="comment-box" required [(ngModel)]="addProductComment"
                         name="addProductComment"></textarea>
                 </div>
             </div>
             <div class="w-100 feildpadd" style="padding-bottom:0 !important">
                 <div class="w-100 customBtngroup">
                     <button class="ui button mini pull-right active"
-                        (click)="productAction(productName,addProductComment,Level,'Add',popup)"
-                        [disabled]="(addProductComment == '') || (productName ==
+                        (click)="productAction(productName,addProductComment,Level,'Add',popup)" [disabled]="(addProductComment == '') || (productName ==
                         '')">Save</button>
                 </div>
             </div>
@@ -134,33 +113,34 @@
 </div>
 <div class="h-100 w-100 relative">
 
-    <div class="chat-block" [ngStyle] = "(chartFlag != 'marketing_view' || chatBlockStyle != '{}') ? chatBlockStyle : {}">
+    <div class="chat-block" [ngStyle]="(chartFlag != 'marketing_view' || chatBlockStyle != '{}') ? chatBlockStyle : {}">
 
         <div class="chat-table">
-            <span class="icp_rating" [ngClass]="{'v3_rating':v3Loading}" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">ICP Fit Rating</span>
+            <span class="icp_rating" [ngClass]="{'v3_rating':v3Loading}"
+                *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">ICP Fit Rating</span>
             <div class="chat-tr relative" [ngClass]="{'v3_rating':manageHeight}" *ngFor="let item of yAxis;index as i">
-                <div class="absolute row-num" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">{{yAxis[i]}}</div>
+                <div class="absolute row-num" *ngIf="(showYaxisLable || chartFlag == 'marketing_view')">{{yAxis[i]}}
+                </div>
                 <div class="chat-td" *ngFor="let item1 of xAxis;index as j" (click)="sendCheckedDataNew(yAxis[i], j)">
                     <div class="table-inner-text" id="id{{xAxis[i]}}{{3-item1}}"
-                        [class]="(chartFlag == 'propensity_grid') ? 'text-left' : 'count-text'" *ngIf="matrixData[yAxis[i]]">
+                        [class]="(chartFlag == 'propensity_grid') ? 'text-left' : 'count-text'"
+                        *ngIf="matrixData[yAxis[i]]">
                         <!-- {{yAxis[i]}}{{j}} -->
 
 
                         <span *ngFor="let row of matrixData[yAxis[i]][j]">
 
-                            <span class="ui label customdiv" suiPopup
-                                [popupTemplate]="popupTemplate"
-                                popupTrigger="outsideClick"
-                                popupPlacement="bottom left" *ngIf="row.product && (chartFlag == 'propensity_grid')"
+                            <span class="ui label customdiv" suiPopup [popupTemplate]="popupTemplate"
+                                popupTrigger="outsideClick" popupPlacement="bottom left"
+                                *ngIf="row.product && (chartFlag == 'propensity_grid')"
                                 (click)="sendTrackStatus($event,'Product Affinity Matrix', row.product)">
-                               
-                                <span suiPopup [popupTemplate]="productNamePopupTemplate"
-                                    [ngStyle]="{'background': row.color == 'red'
+
+                                <span suiPopup [popupTemplate]="productNamePopupTemplate" [ngStyle]="{'background': row.color == 'red'
                                     ? '#ffff' : (row.color == 'green' ?
                                     '#2bea4a' : row.color), 'color': row.color == 'red' ? '#333' :
                                     (row.color == 'green' ? '#333' : '#333')}">
                                     <span class="propensity_flag" *ngIf="row.v3Flag">
-                                        <mat-icon aria-hidden="false">flags</mat-icon> 
+                                        <mat-icon aria-hidden="false">flags</mat-icon>
                                     </span>
                                     {{ row.product | words : 2 : ' ...'}}
 
@@ -168,17 +148,17 @@
                             </span>
 
                             <ng-template let-popup #productNamePopupTemplate>
-                              <div class="content" *ngIf="(['GSIP', 'GHCC'].indexOf(row.product) != -1)">
-                                   {{row.product}}<span style="margin-left: 15px;">*subject to availability of OSP license</span>
-                              </div>
-                              <div class="content" *ngIf="(['GSIP', 'GHCC'].indexOf(row.product) == -1)">
-                                   {{row.product}}
-                              </div>
-                          </ng-template>
+                                <div class="content" *ngIf="(['GSIP', 'GHCC'].indexOf(row.product) != -1)">
+                                    {{row.product}}<span style="margin-left: 15px;">*subject to availability of OSP
+                                        license</span>
+                                </div>
+                                <div class="content" *ngIf="(['GSIP', 'GHCC'].indexOf(row.product) == -1)">
+                                    {{row.product}}
+                                </div>
+                            </ng-template>
 
                             <span *ngIf="row.product && (chartFlag == 'marketing_view')">
-                                <span class="count-number"
-                                    [ngStyle]="{'background': row.color == 'red'
+                                <span class="count-number" [ngStyle]="{'background': row.color == 'red'
                                     ? '#ffff' : (row.color == 'green' ?
                                     '#2bea4a' : '#fff'),
                                     'color': row.color == 'red' ? '#333' :
@@ -188,8 +168,10 @@
                                 </span>
 
                                 <label class="filter-label">
-                                  <input type="checkbox" [checked]="(this.checkedBoxArr[yAxis[i]][j]) ? 'checked' : ''" style="top: 4px;right: 7px;height: 17px; width: 17px;">
-                                  <span class="checkmark" (click)="sendCheckedData(yAxis[i], j)"></span>
+                                    <input type="checkbox"
+                                        [checked]="(this.checkedBoxArr[yAxis[i]][j]) ? 'checked' : ''"
+                                        style="top: 4px;right: 7px;height: 17px; width: 17px;">
+                                    <span class="checkmark" (click)="sendCheckedData(yAxis[i], j)"></span>
                                 </label>
 
                             </span>
@@ -197,69 +179,61 @@
                             <ng-template let-popup #popupTemplate>
                                 <div id="customtootip">
                                     <div class="w-100">
-                                        <div class="desktop-view ui buttons
+                                        <div class="desktop-btn ui buttons
                                             tooltipCustom_btn">
-                                            <button class="ui button remove"
-                                                suiPopup
-                                                [popupTemplate]="RemoveTemplate"
-                                                popupTrigger="outsideClick"
-                                                popupPlacement="bottom right" (click)="sendTrackData();">Remove</button>
+                                            <button class="ui button remove" suiPopup [popupTemplate]="RemoveTemplate"
+                                                popupTrigger="outsideClick" popupPlacement="bottom right"
+                                                (click)="sendTrackData();">Remove</button>
                                             <div class="or"></div>
                                             <button class="ui positive button
-                                                modify"
-                                                suiPopup
-                                                [popupTemplate]="ModifyTemplate"
-                                                popupTrigger="outsideClick"
-                                                popupPlacement="bottom left" (click)="sendTrackData();">Modify</button>
+                                                modify" suiPopup [popupTemplate]="ModifyTemplate"
+                                                popupTrigger="outsideClick" popupPlacement="bottom left"
+                                                (click)="sendTrackData();">Modify</button>
                                         </div>
+                                        <div class="mobile-btn ui buttons
+                                        tooltipCustom_btn">
+                                        <button class="ui button remove" suiPopup [popupTemplate]="RemoveTemplate"
+                                            popupTrigger="outsideClick" popupPlacement="bottom right"
+                                            (click)="sendTrackData();">Remove</button>
+                                        <div class="or"></div>
+                                        <button class="ui positive button
+                                            modify" suiPopup [popupTemplate]="ModifyTemplate"
+                                            popupTrigger="outsideClick" popupPlacement="bottom left"
+                                            (click)="sendTrackData();">Modify</button>
+                                    </div>
                                         <ng-template let-popup #RemoveTemplate>
-                                            <div class="popRemove"
-                                                style="width:300px">
+                                            <div class="popRemove" style="width:300px">
                                                 <div class="removePopup">
-                                                    <div suiPopup
-                                                        popupText="close"
-                                                        popupPlacement="left"
-                                                        class="close pointer
-                                                        absolute top-right"
-                                                        style="font-size:
+                                                    <div suiPopup popupText="close" popupPlacement="left" class="close pointer
+                                                        absolute top-right" style="font-size:
                                                         26px;top: 4px;right:
-                                                        4px;padding: 8px;"
-                                                        (click)="popup.close(); sendTrackData();">&times;</div>
-                                                    <form
-                                                        *ngIf="hideRemoveFrom">
+                                                        4px;padding: 8px;" (click)="popup.close(); sendTrackData();">
+                                                        &times;</div>
+                                                    <form *ngIf="hideRemoveFrom">
                                                         <div class="w-100">
-                                                            <h4
-                                                                style="padding-bottom:
+                                                            <h4 style="padding-bottom:
                                                                 14px;padding-top:
                                                                 1px">Remove
                                                                 Product</h4>
                                                         </div>
                                                         <div class="w-100
                                                             feildpadd">
-                                                            <label
-                                                                class="formCustomLable
-                                                                w-100"
-                                                                style="padding-bottom:0
+                                                            <label class="formCustomLable
+                                                                w-100" style="padding-bottom:0
                                                                 !important">Reason</label>
-                                                            <div
-                                                                class="comment-block
+                                                            <div class="comment-block
                                                                 fieldAnimInputparent
                                                                 feedBackfieldAnimInputparent">
-                                                                <textarea
-                                                                    class="comment-box"
-                                                                    name="RComment"
-                                                                    required
+                                                                <textarea class="comment-box" name="RComment" required
                                                                     [(ngModel)]="RComment"></textarea>
                                                             </div>
                                                         </div>
                                                         <div class="w-100
-                                                            feildpadd"
-                                                            style="padding-bottom:0
+                                                            feildpadd" style="padding-bottom:0
                                                             !important">
                                                             <div class="w-100
                                                                 customBtngroup">
-                                                                <button
-                                                                    class="ui
+                                                                <button class="ui
                                                                     button mini
                                                                     pull-right
                                                                     active"
@@ -271,8 +245,7 @@
                                                     </form>
                                                     <div class="thankumsg
                                                         smallmsg" style="height:
-                                                        128px;"
-                                                        *ngIf="!hideRemoveFrom">
+                                                        128px;" *ngIf="!hideRemoveFrom">
                                                         <div class="h-100 msg">
                                                             <div class="done"></div>
                                                             <p class="donetext">Your
@@ -286,106 +259,69 @@
                                             </div>
                                         </ng-template>
                                         <ng-template let-popup #ModifyTemplate>
-                                            <div class="popModify"
-                                                style="width:300px">
+                                            <div class="popModify" style="width:300px">
                                                 <div class="removePopup">
-                                                    <div suiPopup
-                                                        popupText="close"
-                                                        popupPlacement="left"
-                                                        class="close pointer
-                                                        absolute top-right"
-                                                        style="font-size:
+                                                    <div suiPopup popupText="close" popupPlacement="left" class="close pointer
+                                                        absolute top-right" style="font-size:
                                                         26px;top: 4px;right:
-                                                        4px;padding: 8px;"
-                                                        (click)="popup.close(); sendTrackData();">&times;</div>
-                                                    <form
-                                                        *ngIf="hideModifyFrom">
+                                                        4px;padding: 8px;" (click)="popup.close(); sendTrackData();">
+                                                        &times;</div>
+                                                    <form *ngIf="hideModifyFrom">
                                                         <div class="w-100">
-                                                            <h4
-                                                                style="padding-bottom:
+                                                            <h4 style="padding-bottom:
                                                                 14px;padding-top:
                                                                 1px">Modify
                                                                 Product</h4>
                                                         </div>
                                                         <div class="w-100
                                                             feildpadd">
-                                                            <label
-                                                                class="formCustomLable
+                                                            <label class="formCustomLable
                                                                 w-100">Confidence
                                                                 Level</label>
                                                             <div class="w-100
                                                                 customBtngroup
                                                                 grouped fields">
-                                                                <input
-                                                                    type="radio"
-                                                                    class="rarioInput"
-                                                                    [(ngModel)]="MLevel"
-                                                                    name="MLevel"
-                                                                    value="low"
-                                                                    id="low"
-                                                                    hidden
-                                                                    [checked]="MLevel
+                                                                <input type="radio" class="rarioInput"
+                                                                    [(ngModel)]="MLevel" name="MLevel" value="low"
+                                                                    id="low" hidden [checked]="MLevel
                                                                     === 'low'" (click)="sendTrackData()">
                                                                 <label class="ui
-                                                                    button mini"
-                                                                    for="low">Low</label>
-                                                                <input
-                                                                    type="radio"
-                                                                    class="rarioInput"
-                                                                    [(ngModel)]="MLevel"
-                                                                    name="MLevel"
-                                                                    value="medium"
-                                                                    id="medium"
-                                                                    hidden
-                                                                    [checked]="MLevel
+                                                                    button mini" for="low">Low</label>
+                                                                <input type="radio" class="rarioInput"
+                                                                    [(ngModel)]="MLevel" name="MLevel" value="medium"
+                                                                    id="medium" hidden [checked]="MLevel
                                                                     ===
                                                                     'medium'" (click)="sendTrackData()">
                                                                 <label class="ui
-                                                                    button mini"
-                                                                    for="medium">Medium
+                                                                    button mini" for="medium">Medium
                                                                 </label>
 
-                                                                <input
-                                                                    type="radio"
-                                                                    class="rarioInput"
-                                                                    [(ngModel)]="MLevel"
-                                                                    name="MLevel"
-                                                                    value="high"
-                                                                    id="high"
-                                                                    hidden
-                                                                    [checked]="MLevel
+                                                                <input type="radio" class="rarioInput"
+                                                                    [(ngModel)]="MLevel" name="MLevel" value="high"
+                                                                    id="high" hidden [checked]="MLevel
                                                                     === 'high'" (click)="sendTrackData()">
                                                                 <label class="ui
-                                                                    button mini"
-                                                                    for="high">High</label>
+                                                                    button mini" for="high">High</label>
                                                             </div>
                                                         </div>
                                                         <div class="w-100
                                                             feildpadd">
-                                                            <label
-                                                                class="formCustomLable
-                                                                w-100"
-                                                                style="padding-bottom:0
+                                                            <label class="formCustomLable
+                                                                w-100" style="padding-bottom:0
                                                                 !important">Reason</label>
-                                                            <div
-                                                                class="comment-block
+                                                            <div class="comment-block
                                                                 fieldAnimInputparent
                                                                 feedBackfieldAnimInputparent">
-                                                                <textarea
-                                                                    class="comment-box"
-                                                                    name="MComment"
-                                                                    required
+                                                                <textarea class="comment-box" name="MComment" required
                                                                     [(ngModel)]="MComment"></textarea>
                                                             </div>
                                                         </div>
                                                         <div class="w-100
-                                                            feildpadd"
-                                                            style="padding-bottom:0
+                                                            feildpadd" style="padding-bottom:0
                                                             !important">
                                                             <div class="w-100
                                                                 customBtngroup">
-                                                                <button
-                                                                    class="ui
+                                                                <button class="ui
                                                                     button mini
                                                                     pull-right
                                                                     active"
@@ -397,8 +333,7 @@
                                                     </form>
                                                     <div class="thankumsg
                                                         smallmsg" style="height:
-                                                        194px;"
-                                                        *ngIf="!hideModifyFrom">
+                                                        194px;" *ngIf="!hideModifyFrom">
                                                         <div class="h-100 msg">
                                                             <div class="done"></div>
                                                             <p class="donetext">Your
@@ -417,16 +352,11 @@
                                         !important">
                                         <thead>
                                             <tr>
-                                                <th width="100%" colspan="2"
-                                                    class="headrow"
-                                                    style="height: 40px;">
+                                                <th width="100%" colspan="2" class="headrow" style="height: 40px;">
                                                     <a class="ui mini empty
                                                         circular label
-                                                        light-red"
-                                                        style="position:
-                                                        relative;top: -1px;"
-                                                        id="chart-status"></a><span
-                                                        style="color:#333;font-size:
+                                                        light-red" style="position:
+                                                        relative;top: -1px;" id="chart-status"></a><span style="color:#333;font-size:
                                                         14px;">{{ row.product |
                                                         words : 4 : ' ...'}}</span>
                                                 </th>
@@ -436,11 +366,21 @@
                                             <tr *ngFor="let subRow of
                                                 row.tooltip">
                                                 <td width="60%">
-                                                    <h4 class="ui image header"><div
-                                                            class="content">{{subRow.key}}</div></h4>
+                                                    <h4 class="ui image header">
+                                                        <div class="content">{{subRow.key}}</div>
+                                                    </h4>
                                                 </td>
-                                                <td width="40%" *ngIf="subRow.perform_operation && subRow.value == 'Yes'" (click)=" onClickTd(row.product)" suiPopup #popup="suiPopup" [popupTemplate]="productContentTemplate" popupTrigger="outsideClick" popupPlacement="bottom right"><div class="sub header highlight">{{subRow.value}}</div></td>
-                                                <td width="40%" *ngIf="(subRow.perform_operation && subRow.value != 'Yes') || !subRow.perform_operation"><div class="sub header">{{subRow.value}}</div></td>
+                                                <td width="40%"
+                                                    *ngIf="subRow.perform_operation && subRow.value == 'Yes'"
+                                                    (click)=" onClickTd(row.product)" suiPopup #popup="suiPopup"
+                                                    [popupTemplate]="productContentTemplate" popupTrigger="outsideClick"
+                                                    popupPlacement="bottom right">
+                                                    <div class="sub header highlight">{{subRow.value}}</div>
+                                                </td>
+                                                <td width="40%"
+                                                    *ngIf="(subRow.perform_operation && subRow.value != 'Yes') || !subRow.perform_operation">
+                                                    <div class="sub header">{{subRow.value}}</div>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -453,31 +393,49 @@
                                         ">
                                         <thead>
                                             <tr style="padding: 0 !important;">
-                                            {{ row.product |
+                                                {{ row.product |
                                                 words : 4 : ' ...'}}
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr *ngFor="let subRow of
                                                 row.tooltip" style="padding: 0 !important;">
-                                                <td>{{subRow.key}}</td>
-                                                    <td>{{subRow.value}}</td>
+                                                <!-- <td>{{subRow.key}}</td>
+                                                <td>{{subRow.value}}</td> -->
+                                                <td width="60%">
+                                                    {{subRow.key}}                                                    
+                                                </td>
+                                                <td width="40%"
+                                                    *ngIf="subRow.perform_operation && subRow.value == 'Yes'"
+                                                    (click)=" onClickTd(row.product)" suiPopup #popup="suiPopup"
+                                                    [popupTemplate]="productContentTemplate" popupTrigger="outsideClick"
+                                                    popupPlacement="bottom right">
+                                                    <div>{{subRow.value}}</div>
+                                                </td>
+                                                <td width="40%"
+                                                    *ngIf="(subRow.perform_operation && subRow.value != 'Yes') || !subRow.perform_operation">
+                                                    <div>{{subRow.value}}</div>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
                                     <!----------------start popup for history---------------------->
                                     <ng-template let-popup #productContentTemplate>
 
-                                      <div class="close pointer absolute top-right" style="font-size: 35px;top: 14px;right: 10px;" (click)="popup.close()">&times;</div>
+                                        <div class="close pointer absolute top-right"
+                                            style="font-size: 35px;top: 14px;right: 10px;" (click)="popup.close()">
+                                            &times;</div>
 
-                                      <div class="ui segment h-100 full-bg in w-100 product-content-parent">
+                                        <div class="ui segment h-100 full-bg in w-100 product-content-parent">
 
-                                      <div class="content" style="overflow: hidden; margin-top: 0px;padding-right: 4px; height: 200px;">
-                                          <div style="width: 100%; height: 100%;">
-                                            <app-product-content [productData]="productData"></app-product-content>
-                                          </div>
-                                      </div>
-                                      </div>
+                                            <div class="content"
+                                                style="overflow: hidden; margin-top: 0px;padding-right: 4px; height: 200px;">
+                                                <div style="width: 100%; height: 100%;">
+                                                    <app-product-content [productData]="productData">
+                                                    </app-product-content>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </ng-template>
                                     <!---------------end popup for history-------------------------->
 
@@ -491,7 +449,8 @@
             </div>
             <div class="statusBar absolute statusBar_ht" [ngClass]="{'v3_rating':v3Loading}">
                 <span class="low" [ngClass]="{'v3_rating':v3Loading}">Low</span>
-                <span class="engagment_rating" [ngClass]="{'v3_rating':v3Loading}" *ngIf='chartFlag == "propensity_grid"'>
+                <span class="engagment_rating" [ngClass]="{'v3_rating':v3Loading}"
+                    *ngIf='chartFlag == "propensity_grid"'>
                     <span style="font-size:12px" class="mobile-font">Engagement of Customer with
                         Tata Communications</span><br> (Based on relevant
                     qualified leads, Customer’s focus areas & Engagement with

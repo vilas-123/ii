@@ -21,7 +21,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   filterData:any;
   datatosend:any;
   contactListData:any = [];
-
+  currentContactList:any = {};
   showLoader: boolean = true;
   dataNotFound: boolean = false;
   isImgLoading:boolean;
@@ -124,6 +124,13 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   ngAfterViewChecked(){
     this.cdRef.detectChanges();
+  }
+
+  loadContactsDetailsMobile(contactDetails){
+    console.log('contactDetails===>',contactDetails);
+    this.currentContactList = contactDetails;
+    //added Prerana 30-10-2020
+    this.sendTrackCall(contactDetails.name);
   }
   loadContactsDetails(popup:IPopup,contactDetails){
     console.log('contactDetails===>',contactDetails);

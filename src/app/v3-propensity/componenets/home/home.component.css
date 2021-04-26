@@ -44,7 +44,30 @@
   
 }
 
+@media only screen and (min-width:800px){
+  .last-updated-header {
+    padding: 0px 10px !important;
+    color: #262626;
+    font-size: 1rem !important;
+  }
+  .last-updated-header span{
+  color: #707070; font-size: 13px; text-transform:none; padding: 5px 0px;
+}
+
+.last-updated-header .mobile-style{
+  float: right;
+}
+
+}
 @media only screen and (max-width:800px){
+  #researchReportWidgetsDiv {
+    margin-left: 0px !important;
+    margin-right: 0px !important;
+    margin-bottom: 10px;
+  }
+  .owl-carousel.owl-drag .owl-item {
+    padding-left: 14px;
+  }
   .mobile-style .button {
     padding: 8px;
     font-size: 10px;
@@ -67,7 +90,20 @@
   height: auto !important;
 }
 
+.last-updated-header {
+  padding: 0px !important;
+  color: #262626;
+  font-size: 1rem !important;
 }
+.last-updated-header span{
+  color: #707070; font-size: 11px; text-transform:none; padding: 5px 0px;
+}
+
+.last-updated-header .mobile-style{
+  float: none;
+}
+}
+
 
 #container {
   width: 100% !important;
@@ -316,6 +352,9 @@ owl-carousel {
 ::ng-deep .products__details .owl-theme .owl-nav [class*="owl-"]:hover {
   background: transparent;
   color: inherit;
+}
+::ng-deep .owl-stage-outer .item {
+  padding: 10px;
 }
 /* Start sitemap css */
 .sitemap {

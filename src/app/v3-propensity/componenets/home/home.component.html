@@ -150,7 +150,7 @@
                   <div class="card-content">
                     <div class="label">Document Link:</div>
                     <div><a [href]="researchItem.document_link" target="_blank">
-                      {{ (researchItem.document_name.length>12)? (researchItem.document_name | slice:0:12)+'..':(str) || '-'}}
+                      {{ (researchItem.document_name.length>20)? (researchItem.document_name | slice:0:20)+'..':(str) || '-'}}
                     </a></div>
                     
                   </div>
@@ -172,7 +172,12 @@
                   </div>
                   <div class="card-content">
                     <div class="label">Analyst:</div>
-                    <div>{{researchItem.primary_insight_consultant || '-'}}</div>
+                    <div style="
+                    width: 35vw;
+                    word-wrap: break-word;
+                    line-height: 12px;
+                    text-align: right;
+                ">{{researchItem.primary_insight_consultant || '-'}}</div>
                   </div>
                   <div class="card-content">
                     <div class="label">Rating:</div>
@@ -198,10 +203,10 @@
   <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column padd-top0" style="padding-left: 0px !important;">
     <div class="ui segment" [ngClass]="{'loading': showLoader }" style="height: 100%;">
       <div class="sitemap"> 
-        <div class="head head card-header color-black head-common-padd" style="padding: 0px 10px !important;color: #262626;font-size: 1rem !important;">
-          <span style="color: #707070; font-size: 13px; text-transform:none; padding: 5px 0px;" *ngIf="lastUpdatedByName.length > 0">Last updated by <b>{{lastUpdatedByName}}</b> <span *ngIf="lastUpdatedDate.length > 0"> on {{lastUpdatedDate}} </span> (IST)  
+        <div class="head head card-header color-black head-common-padd last-updated-header">
+          <span *ngIf="lastUpdatedByName.length > 0">Last updated by <b>{{lastUpdatedByName}}</b> <span *ngIf="lastUpdatedDate.length > 0"> on {{lastUpdatedDate}} </span> (IST)  
           </span>
-          <div style="float: right;" class="mobile-style">
+          <div class="mobile-style">
             <a class="ui button v3followCustomButton" (click)="sendFollowStatus($event)" (mouseover)="changeFollowLabel();" (mouseout)="changeFollowLabel();" *ngIf="following" style="margin-right: 10px;">{{followLabel}}</a>
             <a class="ui button v3followButton" *ngIf="!following" style="margin-right: 10px;" (click)="sendFollow($event)">Follow</a>
             <button class="ui positive basic button" (click)="openNewRequestForm()" style="margin-right: 10px;">

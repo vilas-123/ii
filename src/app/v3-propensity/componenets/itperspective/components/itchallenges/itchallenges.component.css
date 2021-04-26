@@ -1,3 +1,23 @@
+@media only screen and (max-width: 767px) {
+	.challenges_sec , .challenges_desc{
+		padding: 0px;
+	}    
+	.ui.stackable.grid>.wide.column {
+		padding: 0px !important;
+	}
+	.challenges_content {
+		float: left;
+		width: 100% !important;
+		text-align: justify !important;
+	}
+	.key-insight-sec ul, .challenges_desc ul {
+		padding: 0px !important;
+	}
+
+	.key-insight-sec ul li, .challenges_desc ul li{
+		padding: 0px !important;
+	}
+}
 .it_challenges_container{
 	width: 100%;
 	background-color: #fff;

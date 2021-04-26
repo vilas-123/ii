@@ -231,7 +231,11 @@
 .chart-section__graph .next{
 	right: 0;
 }
-.lob-chart-legend, .chart-legend{ font-size: 12px; }
+.lob-chart-legend, .chart-legend{ font-size: 12px; 	overflow: auto;}
+
+.lob-chart-legend svg{
+	width: 150vw;
+}
 .pad-top5{ padding-top: 5px !important; }
 .pad-top0{ padding-top: 0px !important; }
 .pad-bottom0{ padding-bottom: 0px !important; }
@@ -302,6 +306,10 @@
 	border-bottom: none;
 	border-left: none;
 }
+#sf_timechart{
+	display: block !important;
+	overflow: auto;
+}
 /* Media Queries for Mobile Version */
 @media only screen and (min-width: 320px) and (max-width: 768px) {
 	.timegraph_filter .time-graph-selectBox{
@@ -311,10 +319,7 @@
 		margin-left: -1rem;
 		/* overflow: auto; */
 	}
-	#sf_timechart{
-		display: block !important;
-		overflow: auto;
-	}
+
 	.ui.stackable.grid>.column.grid>.column, .ui.stackable.grid>.wide.column {
 		padding: 0rem 5px!important;
 		margin: 5px 0!important;
@@ -345,7 +350,9 @@
 	.chart-section__regional-penetration .chart-select {
 		width: 95%;
 	}
-
+	.lob-chart-legend svg{
+		width: 150vw;
+	}
 	.lob-chart-legend {
 		padding: 0px 0px 0px 8px;
 	}

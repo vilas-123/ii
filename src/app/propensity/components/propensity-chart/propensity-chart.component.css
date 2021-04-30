@@ -160,6 +160,8 @@ ul.m-0.p-0.legend-list .v3_rating.no .legend-bg{
   .tooltipCustom_btn {
     top:0px;
     right: 0px;
+  padding-top: 8px;
+  padding-right: 8px;
   }
   .desktop-700w {
     width: 700px;

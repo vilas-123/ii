@@ -114,8 +114,8 @@
                         <div class="search-company-logo"><img [src]="compImage.logo" class="w-100 d-inline-block"
                           alt="img" />
                         </div>
-                        <p class="search-company-logo-name">{{compImage.account_name}}</p>
-                        <p class="search-company-logo-link"><a href="{{compImage.asmi_link}}" target="_blank" (click)="sendTrackData('', 'Competition', compImage.account_name)">ASMI Link</a></p>
+                        <p style="font-size: 0.89rem;margin-bottom: 5px;margin-top: 10px;">{{compImage.account_name}}</p>
+                        <p style="font-size: 0.89rem; margin-bottom: 5px;"><a href="{{compImage.asmi_link}}" target="_blank" (click)="sendTrackData('', 'Competition', compImage.account_name)">ASMI Link</a></p>
                       </div>
                     </div>
                 </owl-carousel>
@@ -148,9 +148,9 @@
               <div *ngFor="let gpVal of accGlobalPresenseData" style="position: relative;">
                 <div *ngIf="gpVal.region == 'Americas' && ((gpVal.num_offices && gpVal.num_offices != 0) || (gpVal.num_countries  && gpVal.num_countries != 0) || (gpVal.num_employees && gpVal.num_employees != 0))">
                   <div *ngIf="!mobileView">
-                    <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #984cab;border-radius: 50%;top: 130px;left: 525px;border: 1px solid white;"></span>
-                    <span style="position: absolute;height: 63px;width: 0px;background-color: white;top: 68px;left: 532px;border: 1px solid white;"></span>
-                    <div style="position: absolute;min-width: 125px;background-color: #984cabf0;top: 0px;left: 468px;border: 1px solid white;font-size: 10px;line-height: 18px;border-radius: 12px;color: white;font-weight: 600;min-height: 55px;"> 
+                    <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #ff8f59;border-radius: 50%;top: 170px;left: 238px;border: 1px solid white;"></span>
+                    <span style="position: absolute;height: 42px;width: 0px;background-color: white;top: 129px;left: 245px;border: 1px solid white;"></span>
+                    <div style="position: absolute;width: 170px;background-color: #ff8f59f0;top: 90px;left: 165px;border: 1px solid white;font-size: 13px;line-height: 18px;border-radius: 12px; color: white;font-weight: 600;min-height: 50px;"> 
                       <ul style="margin: 0;padding: 5px 10px;list-style-type: none;">
                         <li *ngIf="gpVal.num_offices && (gpVal.num_offices != 0)">Americas : {{gpVal.num_offices}} Offices</li>
                         <li *ngIf="gpVal.num_countries && (gpVal.num_countries != 0)">Country presence : {{gpVal.num_countries}}</li>
@@ -197,7 +197,7 @@
                 </div>
                 <div *ngIf="!mobileView && gpVal.region == 'Europe' && ((gpVal.num_offices && gpVal.num_offices != 0) || (gpVal.num_countries  && gpVal.num_countries != 0) || (gpVal.num_employees && gpVal.num_employees != 0))">
                   <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #984cab;border-radius: 50%;top: 130px;left: 525px;border: 1px solid white;"></span>
-                  <span style="position: absolute;height: 75px;width: 0px;background-color: #1b1c1d;top: 56px;left: 532px;border: 1px solid white;"></span>
+                  <span style="position: absolute;height: 26px;width: 0px;background-color: white;top: 105px;left: 532px;border: 1px solid white;"></span>
                   <div style="position: absolute;min-width: 170px;background-color: #984cabf0;top: 40px;left: 450px;border: 1px solid white;font-size: 13px;line-height: 18px;border-radius: 12px; color: white;font-weight: 600;min-height: 65px;"> 
                     <ul style="margin: 0;padding: 5px 10px;list-style-type: none;">
                       <li *ngIf="gpVal.num_offices && (gpVal.num_offices != 0)">Europe : {{gpVal.num_offices}} Offices</li>
@@ -233,7 +233,7 @@
                 <div *ngIf="mobileView && gpVal.region == 'APAC' && ((gpVal.num_offices && gpVal.num_offices != 0) || (gpVal.num_countries  && gpVal.num_countries != 0) || (gpVal.num_employees && gpVal.num_employees != 0))" style="    position: absolute;left: -33rem;top: -0.35rem;">
                   <span class="gpdots" style="position: absolute;height: 16px;width: 16px;background-color: #147fac;border-radius: 50%;top: 215px;left: 710px;border: 1px solid white;"></span>
                   <span style="position: absolute;height: 40px;width: 0;background-color: white;top: 230px;left: 716px;border: 1px solid white;"></span>
-                  <div style="position: absolute;min-width: 130px;background-color: #147facf0;top: 250px;left: 690px;border: 1px solid white;font-size: 10px;line-height: 18px;border-radius: 12px; color: white;font-weight: 600;min-height: 50px;"> 
+                  <div style="position: absolute;min-width: 130px;background-color: #147facf0;top: 250px;left: 720px;border: 1px solid white;font-size: 10px;line-height: 18px;border-radius: 12px; color: white;font-weight: 600;min-height: 50px;"> 
                     <ul style="margin: 0;padding: 5px 10px;list-style-type: none;">
                       <li *ngIf="gpVal.num_offices && (gpVal.num_offices != 0)">APAC : {{gpVal.num_offices}} Offices</li>
                       <li *ngIf="gpVal.num_countries && (gpVal.num_countries != 0)">Country presence : {{gpVal.num_countries}}</li>

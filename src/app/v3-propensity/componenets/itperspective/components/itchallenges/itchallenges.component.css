@@ -139,11 +139,20 @@
 		flex-direction: column;
 		width: 100%;
 	}
+	.challenges_img img{
+		max-height: 40px;
+		max-width: 40px;
+		margin: 0px auto;
+		margin-left: -11px;
+	}
 	.mobile {
 		display: block;
 	}
 	.white-boxes i {
 		margin-left: 2rem;
+	}
+	.challenges_sec {
+		padding: 12px 21px;
 	}
 	
 }

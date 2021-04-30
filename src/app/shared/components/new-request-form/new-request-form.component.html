@@ -44,9 +44,9 @@
             </mat-error>            
           </div>
 
-          <div class="row form-group">
+          <div class="row form-group description-form-group">
             <mat-form-field class="example-full-width">
-              <textarea matInput class="form-control" name="desc" formControlName="desc"  placeholder="Add description" autocomplete="off" style="margin-top: 27px;" required ></textarea>
+              <textarea matInput class="form-control" name="desc" formControlName="desc"  placeholder="Add description" autocomplete="off" required ></textarea>
               <mat-error *ngIf="submitted && f.desc.invalid" class="alert alert-danger" style="padding-top: 15px;">
                 <mat-error *ngIf="f.desc.errors.required">Description is required !</mat-error>
               </mat-error>

@@ -336,6 +336,7 @@ owl-carousel {
   flex-direction: column;
   /* flex: 0 0 54%; */
   margin: 0 auto;
+  max-height: 297px;
 }
 ::ng-deep .products__details .owl-nav button.owl-prev,
 ::ng-deep .products__details .owl-nav button.owl-next {

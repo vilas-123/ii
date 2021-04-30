@@ -342,19 +342,23 @@ span.badge--small {
 /* Media Queries for Mobile Version */
 @media only screen and (min-width: 320px) and (max-width: 768px) {
   .mobile-display{
-    display: inline;
+    display: block;
   }
-  .mobile-display:nth-child(even){
+  /* .mobile-display:nth-child(even){
     float: left;
   }
   .mobile-display:nth-child(odd){
     float: right;
+  } */
+  .select-box-section {
+    display: inline-block !important;
   }
   .themeGraphChart{
-    width: 325px;
+    width: 300px;
     overflow: scroll;
   }
   .legendsDiv{
-    margin: 10px 0rem 10px 6rem;
+    margin: 0px;
+    width: 91vw;
   }
 }

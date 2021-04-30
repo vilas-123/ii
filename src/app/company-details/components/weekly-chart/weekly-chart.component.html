@@ -51,14 +51,15 @@
           *ngFor="let legend of legends; let i=index;"
           (click)="legendAction(i)"
           [ngStyle]="topicClasses[i]">
-            <span >{{legend}} - {{shortLegends[i]}}</span>
+          <span *ngIf="mobileView">{{legend}} - {{shortLegends[i]}}</span>
+            <span *ngIf="!mobileView">{{legend}}</span>
         </button>
       </div>
     </div>
 
     <div class="ten wide computer sixteen wide tablet sixteen wide mobile column weeklyChartDiv" id="custom-padd">
       <div class="ui segment h-100 box-shadow-0 in">
-        <div class="h-100 w-100" style="overflow: scroll;" >
+        <div class="h-100 w-100">
           <canvas id="first_chart" #firstChart></canvas>
         </div>
       </div>

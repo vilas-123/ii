@@ -44,8 +44,8 @@
     <div  *ngIf="mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 block-index in " style="padding: 0rem 0rem 0rem 2rem !important;">
         <div class="pull-left" >
-            <div class="mobile-display chart-select relative select-box-section"  style="margin-bottom: 0px !important;width: 120px" *ngFor="let filters of filterList; let i = index;">
-                <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+            <div class="mobile-display chart-select relative select-box-section"  style="width: 120px" *ngFor="let filters of filterList; let i = index;">
+                <div class="W-100 CustomlabelField color-fff-imp" style="top: 0px!important;">{{filters| removeUnderscore | titlecase  }}</div>
 
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
                   [virtualScroll]="true"
@@ -160,7 +160,7 @@
 
     </div>
     <!-- Mobile-chart-section -->
-    <div  *ngIf="mobileView" class="themeContainer eight wide column ui segment full-bg in" style="width: calc(100% - 10px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showThemesLoader)}">
+    <div  *ngIf="mobileView" class="themeContainer eight wide column ui segment full-bg in" style="width: calc(100% - 22px) !important;      margin-left: 11px !important; padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showThemesLoader)}">
       <div class="chart-header themeHeader">
         <div class="card-header color-black head-common-padd" style="padding: 0px; font-size: 16px !important;">
           <span>Themes</span>
@@ -246,7 +246,7 @@
 
     </div>
     <!-----------------------------tweets chart---------------------------------------->
-    <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px !important;height: 600px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
+    <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin:10px 0px !important;height: 600px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
       <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
         <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
 
@@ -392,7 +392,7 @@
       </div>
     </div>
     <!-- Mobile-section -->
-    <div  *ngIf="mobileView" class="mobile-section twitterAnalysisContainer eight wide column ui segment full-bg in " style="width: 100% !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showTwitterAnalysisLoader)}">
+    <div  *ngIf="mobileView" class="mobile-section twitterAnalysisContainer eight wide column ui segment full-bg in " style="width: calc(100% - 22px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showTwitterAnalysisLoader)}">
 
       <div class="chart-header themeHeader" id="twitter-analysis">
         <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
@@ -551,7 +551,7 @@
       </div>
     </div>
     <!-- Mobile-section -->
-    <div  *ngIf="mobileView" class="eight wide column ui segment full-bg in" style="width: 100%!important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
+    <div  *ngIf="mobileView" class="eight wide column ui segment full-bg in" style="width: calc(100% - 22px) !important;  margin: 10px 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
       <div class="chart-header themeHeader">
         <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;"><span>Wordcloud</span></div>
       </div>

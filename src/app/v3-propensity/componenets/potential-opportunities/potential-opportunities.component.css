@@ -141,10 +141,10 @@
 	cursor: not-allowed;
 }
 ::ng-deep .ui.modal{
-	width: 743px;
+	width: 72vw;
 	bottom: 46px;
 	left: 248px;
-	height: 265px;
+	height: 40px;
 	border: 1px solid #939393;
 	box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.25);
 }
@@ -202,9 +202,13 @@ background: #3E3184 !important;
 	}
 	.mobile-container .opportunities_graph{
 		overflow: auto;
+		height: 490px;
 	}
 	.icp_rating{
 		left: 11%;
+	}
+	.mobile-modal .ui.modal {
+		width: 50vw !important;
 	}
 	.matrix{
 		padding: 0px;

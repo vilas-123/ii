@@ -1,4 +1,5 @@
-<div class="ui segment stackable grid opportunities" *ngIf="!dataNotFound; else noDataFound" [ngClass]="{loading: showLoader}" class="mobile-container">
+<div class="ui segment stackable grid opportunities mobile-container" *ngIf="!dataNotFound; else noDataFound" [ngClass]="{loading: showLoader}">
+
   <div class="sixteen wide column opportunities_graph" *ngIf="!common.isEmpty(chartData)" >
       <div class="ui active" *ngIf="showLoader">
         <div class="ui medium text loader">Loading</div>
@@ -74,7 +75,7 @@
           <mat-icon>navigate_next</mat-icon>
         </a>        
       </div>
-      <sui-modal *ngIf="showValideOpportunity" [isClosable]="false" (dismissed)="show = false" #modal> 
+      <sui-modal class="mobile-modal" *ngIf="showValideOpportunity" [isClosable]="false" (dismissed)="show = false" #modal> 
         <div class="content opportunities_model_content">
             <p>This is an analyst identified opportunity.<br/>As per your experience, would you like to further qualify and explore this opportunity?</p>
         </div>
@@ -85,6 +86,7 @@
       </sui-modal>  
   </div>
 </div>
+
 </div>
 <ng-template #noDataFound>
   <app-v3-no-data-found-msg class="w-100 h-100" *ngIf="!showLoader" [smallNoDataFoundFlag]="false"></app-v3-no-data-found-msg>

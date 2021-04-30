@@ -65,7 +65,7 @@
 .accountOverviewWidgets .acBusinessGrowthOberLastYrWrapper{ height: 130px; overflow:auto; padding:10px; }
 .accountOverviewWidgets .acFinancialPriorityWrapper{ height: 130px; overflow:auto; padding:10px; }
 .accountOverviewWidgets .acEmployeeInsightsWrapper{ width: 100%; max-height: 180px; overflow:auto; padding:10px; }
-.accountOverviewWidgets .acCompititorWrapper{  width: 100%; height: 200px; overflow:auto; padding:10px; }
+.accountOverviewWidgets .acCompititorWrapper{  width: 100%; height: 206px; overflow:auto; padding:10px; }
 
 .accountOverviewWidgets .acCompititorWrapper ul{ list-style-type: none; padding:0px; margin:0px; }
 .accountOverviewWidgets .acCompititorWrapper ul li{ display: inline-block; padding:0px 10px; margin:0px; }
@@ -114,10 +114,10 @@
     font-size: 25px!important;
 }
 ::ng-deep .acCompititorWrapper .owl-nav button.owl-prev{
-    left: 0px;
+    left: -15px;
 }
 ::ng-deep .acCompititorWrapper .owl-nav button.owl-next{
-    right: 0px;
+    right: -15px;
 }
 .accountOverviewWidgets .acCompititorWrapper .compImgWrap {
     text-align: center;
@@ -181,6 +181,12 @@
 }
 .mb10{ margin-bottom: 10px !important;}
 .mb1rem{ margin-bottom: 1rem !important;}
+.search-company-logo-name {
+    font-size: 0.8rem;margin-bottom: 5px;margin-top: 10px;
+}
+.search-company-logo-link{
+    font-size: 0.8rem; margin-bottom: 5px;
+}
 @media only screen and (max-width: 767px) {
     .accountOverviewWidgets .aoCompanyFirmographicsWrapper{
         padding: 7px;
@@ -198,5 +204,11 @@
 	}
     .accountOverviewWidgets .aoCompanyDetailsWrapper{
         padding:0px;
+    }
+    .search-company-logo-name {
+        font-size: 0.5rem;margin-bottom: 5px;margin-top: 10px;
+    }
+    .search-company-logo-link{
+        font-size: 0.5rem; margin-bottom: 5px;
     }
 }

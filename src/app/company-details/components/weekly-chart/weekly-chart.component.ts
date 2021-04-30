@@ -49,6 +49,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
     'height': '261px'
   }
   mobileView: boolean = false;
+  xFontSize: number = 2;
   datesArr = <any>[];
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
@@ -76,10 +77,13 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
     this.breakpointObserver
     .observe(['(min-width: 769px)'])
     .subscribe((state: BreakpointState) => {
+      console.log("state.matches", state.matches)
       if (state.matches) {
         this.mobileView = false;
+        this.xFontSize =11;
       } else {
         this.mobileView = true;
+        this.xFontSize =5;
       }
     });
   }
@@ -698,18 +702,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
 
     const el = <HTMLCanvasElement>document.getElementById(divId);
     const that = this;
-    let xFontSize 
-    console.log(this.mobileView)
-    if(that.mobileView)
-    {  
-      xFontSize = 2;
-      console.log("Yes its mobile")
-    }
-    else
-   {
-    console.log("Yes its desktop", this.mobileView)
-        xFontSize = 11;
-      }
 
     var barOptions_stacked = {
       tooltips: {
@@ -772,7 +764,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
           barPercentage: barPercentage,
           ticks: {
             fontFamily: "'Open Sans Bold', sans-serif",
-            fontSize: xFontSize,
+            fontSize: 8,
             callback: function (value) {
               if(that.mobileView)
               {var matches = value.match(/\b(\w)/g);
@@ -784,6 +776,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
                 return value;
               }
             }
+          },
+          scaleLabel: {
+            scaleFontSize: 40
           },
           stacked: true
         }]

@@ -674,6 +674,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
 
     // console.log('dataSet',dataSet);
     // console.log('labels',labels);
+   
     let barPercentage;
     if(this.mobileView)
       barPercentage = (dataSet[0].data.length >= 3) ? 0.9 : 0.5;

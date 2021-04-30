@@ -233,7 +233,7 @@
 .chart-section__graph .next{
 	right: 0;
 }
-.lob-chart-legend, .chart-legend{ font-size: 12px; 	overflow: auto;}
+.lob-chart-legend, .chart-legend{ font-size: 12px;}
 
 .lob-chart-legend svg{
 	width: 150vw;
@@ -258,6 +258,7 @@
 		height: auto;
 		overflow: auto;
 	}
+	.lob-chart-legend, .chart-legend{ font-size: 12px; 	overflow: auto;}
 }
 @media only screen and (max-width: 600px) {
 	.funnel_analysis__table{

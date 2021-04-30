@@ -144,7 +144,7 @@
 	width: 72vw;
 	bottom: 46px;
 	left: 248px;
-	height: 40px;
+	height: auto;
 	border: 1px solid #939393;
 	box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.25);
 }
@@ -225,5 +225,21 @@ background: #3E3184 !important;
 		flex-direction: column-reverse;
 		justify-content: space-between;
 		align-items: center;
+	}
+	::ng-deep .ui.modal{
+		width: 100vw;
+		bottom: 100px;
+		left: 0px;
+		height: auto;
+		border: 1px solid #939393;
+		box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.25);
+	}
+	::ng-deep .ui.modal p{ 
+		font-size: 10px;
+	}
+
+	::ng-deep .ui.modal .actions>.button {
+		font-size: 10px;
+		width: 70px;
 	}
 }

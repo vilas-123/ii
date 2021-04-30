@@ -697,6 +697,19 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
     Chart.defaults.global.defaultFontSize = 9;
 
     const el = <HTMLCanvasElement>document.getElementById(divId);
+    const that = this;
+    let xFontSize 
+    console.log(this.mobileView)
+    if(that.mobileView)
+    {  
+      xFontSize = 2;
+      console.log("Yes its mobile")
+    }
+    else
+   {
+    console.log("Yes its desktop", this.mobileView)
+        xFontSize = 11;
+      }
 
     var barOptions_stacked = {
       tooltips: {
@@ -759,13 +772,14 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
           barPercentage: barPercentage,
           ticks: {
             fontFamily: "'Open Sans Bold', sans-serif",
-            fontSize: 11,
+            fontSize: xFontSize,
             callback: function (value) {
-              if(this.mobileView)
+              if(that.mobileView)
               {var matches = value.match(/\b(\w)/g);
               var label = matches.join('');       
 
-              return label;}
+              return label;
+            }
               else {
                 return value;
               }

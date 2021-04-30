@@ -242,6 +242,9 @@
 .pad-bottom0{ padding-bottom: 0px !important; }
 
 @media only screen and (max-width: 800px) {
+	.chart-section__regional-penetration .head{
+		margin-bottom: 15px;
+	}
 	.chart-section__regional-penetration{
 		flex: 0 0 100%;
 		margin-right: 0;

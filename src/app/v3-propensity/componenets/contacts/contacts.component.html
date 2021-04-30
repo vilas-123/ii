@@ -6,8 +6,8 @@
       <path d="M0 0H13V20L6.5 15.2842L0 20V0Z" fill="#272727"/>
       </svg></span> Currently Engaged with TCL 
     </div>
-    <div class="mobile-view contact-popup">
-        
+    <div class="mobile-view contact-popup" *ngIf="contactPopupStatus" >
+      <div class="close pointer color-fff absolute top-right-0" style="right: 15px !important;color: #000;top: 5px!important;" (click)="toggleContactsDetailsMobile()">&times;</div>
       <div class="header"  style="width: 300px; padding:10px 5px; clear: both;">
         <div class="contactListImg" style="float:left; width: 30%;text-align: center;">
           <img *ngIf="currentContactList.profile_img != ''  && currentContactList.profile_img; else defaultImgTag1" [src]="currentContactList.profile_img" alt="{{currentContactList.name}} image" (load)="hideLoader()" (error)="hideLoader()" [ngStyle]="{visibility:isImgLoading ? 'hidden':'',height:'60px',width:'60px'}" style="width: 60px;height: 60px;border: 1px solid #ccc;border-radius: 50%;padding: 2px;margin: 0 auto;">               
@@ -34,7 +34,7 @@
         <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="currentContactList.linkedin_link">
           <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Linkedin Link</p>
           <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-            <a href="{{currentContactList.linkedin_link}}" target="_blank" (click)="sendTrackCall(currentContactList.email_id)">{{currentContactList.linkedin_link}}</a>
+            <a href="{{currentContactList.linkedin_link}}" target="_blank" style="overflow-wrap: break-word;" (click)="sendTrackCall(currentContactList.email_id)">{{currentContactList.linkedin_link}}</a>
           </p>    
         </div>
         <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="currentContactList.email_id">

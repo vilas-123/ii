@@ -24,6 +24,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   currentContactList:any = {};
   showLoader: boolean = true;
   dataNotFound: boolean = false;
+  contactPopupStatus: boolean = false;
   isImgLoading:boolean;
   localData: any; //declare variable Prerana 30-10-2020
 
@@ -126,11 +127,15 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.cdRef.detectChanges();
   }
 
+  toggleContactsDetailsMobile(){
+    this.contactPopupStatus = !this.contactPopupStatus;
+  }
   loadContactsDetailsMobile(contactDetails){
     console.log('contactDetails===>',contactDetails);
     this.currentContactList = contactDetails;
     //added Prerana 30-10-2020
     this.sendTrackCall(contactDetails.name);
+    this.contactPopupStatus = true;
   }
   loadContactsDetails(popup:IPopup,contactDetails){
     console.log('contactDetails===>',contactDetails);

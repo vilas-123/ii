@@ -179,11 +179,12 @@ export class FunnelAnalysisComponent implements OnInit {
     }
     if (!this.common.isEmpty(this.timegraphData)){
       let data = [];
-      if (this.timegraphData.length > this.step){
-        data = this.timegraphData.slice(this.start,this.end);
-      }else{
-        data = this.timegraphData;
-      }
+      // if (this.timegraphData.length > this.step){
+      //   data = this.timegraphData.slice(this.start,this.end);
+      // }else{
+      //   data = this.timegraphData;
+      // }
+      data = this.timegraphData;
       this.drawTimegraph(data);
     }
   }
@@ -270,7 +271,9 @@ export class FunnelAnalysisComponent implements OnInit {
       distance = 300;
     else  
       distance = 210;
-    var width = this.mobileView ? 3100 : 3100; //'93%'
+      console.log(this.timegraphData.length)
+      console.log("this.timegraphData.length")
+    var width = this.mobileView ? this.timegraphData.length*300 : this.timegraphData.length*300; //'93%'
     var svg = d3.select(this.timegraph.nativeElement).append('svg')
       .attr('width', width)
       .attr('height', 355)
@@ -319,7 +322,7 @@ export class FunnelAnalysisComponent implements OnInit {
               products = products.slice(0,8);
           }
           for(let product of products){
-              if (counter < 4){
+              if (counter < 4){ //counter to 4
                   if (this.timegraphFresh){
                     linkData.push({product_data: product, present_region: d['product_data'][product].earlybird_region, color: d['product_data'][product].product_color, source: [yPosition - top,(i * distance) + 80], target: [yPosition - top,(i * distance) + 100]});
                   }

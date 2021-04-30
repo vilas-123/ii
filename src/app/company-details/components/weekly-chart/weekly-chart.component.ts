@@ -8,6 +8,7 @@ import { OnChanges } from '@angular/core';
 import { Input, Output, EventEmitter } from '@angular/core';
 import { EventEmitterService } from '../../../shared/services/event-emitter/event-emitter.service';
 import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-weekly-chart',
@@ -47,7 +48,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
   chartminht = {
     'height': '261px'
   }
-
+  mobileView: boolean = false;
   datesArr = <any>[];
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
@@ -59,7 +60,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
   interval: any; //Prerana 30-10-2020
   localData: any; //Prerana 30-10-2020
 
-  constructor(private elementRef: ElementRef, private common: CommonServiceService, private eventEmitterService: EventEmitterService, private v3propensityService: V3PropensityService) { }
+  constructor(private elementRef: ElementRef, private common: CommonServiceService, private eventEmitterService: EventEmitterService, private v3propensityService: V3PropensityService, public breakpointObserver: BreakpointObserver) { }
 
   ngOnInit() {
     if (this.eventEmitterService.subsVar == undefined) {
@@ -72,7 +73,15 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
     }
 
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
-
+    this.breakpointObserver
+    .observe(['(min-width: 769px)'])
+    .subscribe((state: BreakpointState) => {
+      if (state.matches) {
+        this.mobileView = false;
+      } else {
+        this.mobileView = true;
+      }
+    });
   }
 
   //Prerana 30-10-2020
@@ -661,7 +670,11 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
 
     // console.log('dataSet',dataSet);
     // console.log('labels',labels);
-    let barPercentage = (dataSet[0].data.length >= 3) ? 0.9 : 0.9;
+    let barPercentage;
+    if(this.mobileView)
+      barPercentage = (dataSet[0].data.length >= 3) ? 0.9 : 0.5;
+    else
+      barPercentage = (dataSet[0].data.length >= 3) ? 0.5 : 0.1;
     let divId = "";
     let chartObject: Chart;
 
@@ -748,10 +761,14 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
             fontFamily: "'Open Sans Bold', sans-serif",
             fontSize: 11,
             callback: function (value) {
-              var matches = value.match(/\b(\w)/g); // ['J','S','O','N']
-              var label = matches.join(''); // JSON      
+              if(this.mobileView)
+              {var matches = value.match(/\b(\w)/g);
+              var label = matches.join('');       
 
-              return label;
+              return label;}
+              else {
+                return value;
+              }
             }
           },
           stacked: true

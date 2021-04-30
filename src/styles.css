@@ -772,6 +772,7 @@ td h5 {
     bottom: -0.4em;
     left: 0;
   }
+
   .bottom-left-0 {
     bottom: -0.4em;
     left: 0em;
@@ -4730,6 +4731,9 @@ input[type="radio"]:checked.rarioInput + label {
   .search-result-block {
     min-height: 235px;
   }
+  .ui.popup .product-content-parent {
+    width: 90vw !important;
+  }
   .custom-menu-style {
     padding: 14px 6px;
   }
@@ -5301,7 +5305,7 @@ modal .modal-background {
 }
 /******************end css for stepper****************************/
 .ui.popup .product-content-parent {
-  width: 500px !important;
+  width: 500px; /*TODO: Important issue*/
 }
 .wordcloud-tooltip {
   position: absolute;

@@ -139,6 +139,13 @@
 }
 /* Media Queries for Mobile Version */
 @media only screen and (min-width: 320px) and (max-width: 768px) {
+    .contact-popup {
+        position: absolute;
+        background: #fff;
+        z-index: 990;
+        border: 1px solid #ccc;
+        width: 306px;
+    }
     .v3contactsList ul{
         display: grid;
         grid-template-columns: 1fr 1fr;

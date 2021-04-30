@@ -114,8 +114,8 @@
                         <div class="search-company-logo"><img [src]="compImage.logo" class="w-100 d-inline-block"
                           alt="img" />
                         </div>
-                        <p style="font-size: 0.5rem;margin-bottom: 5px;margin-top: 10px;">{{compImage.account_name}}</p>
-                        <p style="font-size: 0.5rem; margin-bottom: 5px;"><a href="{{compImage.asmi_link}}" target="_blank" (click)="sendTrackData('', 'Competition', compImage.account_name)">ASMI Link</a></p>
+                        <p class="search-company-logo-name">{{compImage.account_name}}</p>
+                        <p class="search-company-logo-link"><a href="{{compImage.asmi_link}}" target="_blank" (click)="sendTrackData('', 'Competition', compImage.account_name)">ASMI Link</a></p>
                       </div>
                     </div>
                 </owl-carousel>

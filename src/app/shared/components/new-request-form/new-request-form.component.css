@@ -50,3 +50,20 @@
 ::ng-deep label#mat-form-field-label-5 {
     font-size: 11px;
 }
+@media only screen and (max-width: 767px) {
+    ::ng-deep .mat-form-field-appearance-legacy .mat-form-field-label {
+        font-size: 12px;
+    }
+    ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label {
+        top: 15px;
+    }
+  
+::ng-deep label#mat-form-field-label-3 {
+    top: 15px;
+    font-size: 11px;
+}
+
+.description-form-group {
+    margin-top: 20px;
+}
+}

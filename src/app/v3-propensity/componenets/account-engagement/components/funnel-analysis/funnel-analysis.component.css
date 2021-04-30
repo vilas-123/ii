@@ -223,6 +223,7 @@
 	border: none;
 	background: transparent;
 	cursor: pointer;
+	display: none;
 }
 .chart-section__graph .slide_btn:disabled{
 	color: #c8c6c6;

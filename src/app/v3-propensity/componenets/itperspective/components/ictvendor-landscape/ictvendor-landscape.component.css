@@ -9,6 +9,7 @@
 .ict_vendor_container.show{
 	display: block;
 }
+
 .cust-border{
 	/* border: 1px solid #989898; */
 	border-radius: .28571429rem;
@@ -140,3 +141,16 @@
 	height:220px; width:300px !important
 }
 }
+
+@media screen and (max-width: 800px) {
+	
+.budget-bar-chart{
+	width: 100vw;height: 200px;
+}
+}
+@media screen and (min-width: 798px) {
+	
+	.budget-bar-chart{
+		height: 200px;
+	}
+	}

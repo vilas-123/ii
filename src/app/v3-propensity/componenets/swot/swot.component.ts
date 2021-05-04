@@ -11,14 +11,13 @@ export class SwotComponent implements OnInit {
  // businessSwotData:any; 
   subSectionWidgetData:any = [];  
   swotDataNotFound: boolean = false;
-  step: number = 0;
+  step ='strengths';
   constructor(private common: CommonServiceService ) {}
 
   ngOnInit() {
   }
-  showTab(i){
-    console.log(i)
-    this.step = i;
+  showTab(key){
+    this.step = key;
   }
   ngOnChanges(changes: SimpleChanges){
     const currentValue = changes['businessSwotData']['currentValue'];

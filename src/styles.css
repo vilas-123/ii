@@ -768,6 +768,7 @@ td h5 {
   left: 1em;
 }
 @media screen and (min-width: 800px) {
+
   .forexpamd-bottom-left {
     bottom: -0.4em;
     left: 0;
@@ -875,7 +876,7 @@ table.unstackable.ui.celled.table tr td button{
       min-height: 300px !important;
   }
   div[id *= "cdk-overlay-"] {
-    min-width: 92vw !important;
+    /* min-width: 92vw !important; */
   }
   .mat-expansion-panel-header-description .strategy-img {
     margin-right: 20px;
@@ -4773,6 +4774,13 @@ input[type="radio"]:checked.rarioInput + label {
 }
 
 @media only screen and (max-width: 700px) {
+  .min-wt-table {
+    margin: 0 auto;
+  }
+  #tooltip2 {
+    max-height: 240px;
+  }
+  
   .search-result-section .d-table > .d-table-cell {
     height: auto !important;
   }

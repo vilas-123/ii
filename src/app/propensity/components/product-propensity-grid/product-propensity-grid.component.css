@@ -48,6 +48,13 @@
 }
 
 @media only screen and (min-width: 800px) {
+  .width-300-pop{
+    width: 300px;
+  }
+  .loading-page {
+    position: fixed !important; 
+    z-index: 999999 !important
+  }
   .desktop-view {
     display: block !important;
   }
@@ -71,6 +78,13 @@
 }
 }
 @media only screen and (max-width: 767px) {
+  .width-300-pop{
+    width: 100px;
+  }
+  .loading-page {
+    z-index: 999999 !important
+  }
+
   .desktop-view {
     display: none !important;
   }

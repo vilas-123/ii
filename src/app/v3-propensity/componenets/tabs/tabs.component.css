@@ -16,6 +16,15 @@
     /* margin-top: 92px; */
     flex: 0 0 93%;
 }
+@media only screen and (max-width: 767px)
+{
+  div[id *= "cdk-overlay-"] {
+    min-width: 0px !important;
+  }
+  ::ng-deep .mat-menu-panel {
+    margin-left: 110px;
+  }
+}
 
 .mat-tab-link{
     padding: 0 0px;

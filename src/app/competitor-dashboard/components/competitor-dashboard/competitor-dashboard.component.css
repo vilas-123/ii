@@ -315,29 +315,49 @@ span.badge--small {
 
 /* Medium devices (landscape tablets, 768px and up) */
 @media only screen and (min-width: 768px) {
+  .desktop-left{
+    float: left;
+  }
   .themeBtnGroup{
       width: calc(100% - 40px);
       float: left;
       margin: 10px 20px;
+  }
+
+  .select-box-section {
+    width: 120px;
   }
 } 
 
 /* Large devices (laptops/desktops, 992px and up) */
 @media only screen and (min-width: 992px) {
+  .desktop-left{
+    float: left;
+  }
   .themeBtnGroup{
       width: calc(100% - 40px);
       float: none;
       margin: 10px 20px;
   }
+
+  .select-box-section {
+    width: 120px;
+  }
 } 
 
 /* Extra large devices (large laptops and desktops, 1200px and up) */
 @media only screen and (min-width: 1200px) {
+  .desktop-left{
+    float: left;
+  }
   .themeBtnGroup{
       width: calc(50% - 40px);
       float: left;
       margin: 10px 20px;
   }  
+  .select-box-section {
+    width: 120px;
+  }
 }
 /* Media Queries for Mobile Version */
 @media only screen and (min-width: 320px) and (max-width: 768px) {
@@ -352,6 +372,7 @@ span.badge--small {
   } */
   .select-box-section {
     display: inline-block !important;
+    width: 100%;
   }
   .themeGraphChart{
     width: 300px;

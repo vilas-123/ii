@@ -43,9 +43,9 @@
     <!-- Mobile-filters-Section -->
     <div  *ngIf="mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 block-index in " style="padding: 0rem 0rem 0rem 2rem !important;">
-        <div class="pull-left" >
-            <div class="mobile-display chart-select relative select-box-section"  style="width: 120px" *ngFor="let filters of filterList; let i = index;">
-                <div class="W-100 CustomlabelField color-fff-imp" style="top: 0px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+        <div class="desktop-left" >
+            <div class="mobile-display chart-select relative select-box-section"  *ngFor="let filters of filterList; let i = index;">
+                <div class="W-100 CustomlabelField color-fff-imp">{{filters| removeUnderscore | titlecase  }}</div>
 
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
                   [virtualScroll]="true"
@@ -56,7 +56,7 @@
 
               </div>
 
-            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+            <button class="table-buttton desktop-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
               <img class="filtericon" [src]="filtericon" alt="">
             </button>
 

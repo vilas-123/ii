@@ -12,8 +12,8 @@
     <!----------------------------------------start div for filters----------------------------------------->
     <div  *ngIf="!mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
-        <div class="pull-left" >
-            <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
+        <div class="desktop-left" >
+            <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
                 <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
 
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
@@ -25,7 +25,7 @@
 
               </div>
 
-            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+            <button class="table-buttton desktop-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
               <img class="filtericon" [src]="filtericon" alt="">
             </button>
 
@@ -500,7 +500,7 @@
       </div>
     </div>
     <!-- Mobile-section -->
-    <div  *ngIf="mobileView" class="eight wide column ui segment full-bg in" style="width: 100% !important;margin: 10px 10px 10px 10px !important;height: 600px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
+    <div  *ngIf="mobileView" class="eight wide column ui segment full-bg in blog-mobile"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
       <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
         <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
 

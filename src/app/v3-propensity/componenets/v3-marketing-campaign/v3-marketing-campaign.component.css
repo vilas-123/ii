@@ -1,3 +1,10 @@
+@media only screen and (min-width: 800px){
+    ::ng-deep .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
+        position: absolute;
+        z-index: 1;
+        top: 10px;
+    }
+}
 @media only screen and (min-width: 320px) and (max-width: 768px) {
     .mobile-table-container{
         overflow: scroll;
@@ -73,3 +80,4 @@
         min-width: 100% !important;
     }
 }
+

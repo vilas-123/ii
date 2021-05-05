@@ -896,11 +896,11 @@ td h5 {
     position: relative;
     min-height: 300px !important;
   }
-  /* 
+  /* Ask analsyt modal */
   div[id *= "cdk-overlay-"] {
     min-width: 92vw !important; 
   }
-  */
+ 
 
   .mat-expansion-panel-header-description .strategy-img {
     margin-right: 20px;

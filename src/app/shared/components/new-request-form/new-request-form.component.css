@@ -37,19 +37,31 @@
     top: -12px;
 }
 
-::ng-deep label#mat-form-field-label-3 {
-    top: 47px;
-    font-size: 11px;
-}
+
+@media only screen and (min-width: 800px) {
+    ::ng-deep label#mat-form-field-label-3 {
+        top: 15px;
+        font-size: 14px;
+    }
+    .row.form-group.description-form-group {
+        margin-top: 10px;
+    }
+    .ng-select .ng-select-container .ng-value-container .ng-placeholder{
+        font-size: 11px;
+    }
+    ::ng-deep label#mat-form-field-label-5, ::ng-deep label#mat-form-field-label-9 {
+        font-size: 14px;
+        top: 0px;
+    }
+
+    }
 
 /* ::ng-deep label#mat-form-field-label-11 {
     top: 47px;
     font-size: 11px;
 } */
 
-::ng-deep label#mat-form-field-label-5 {
-    font-size: 11px;
-}
+
 @media only screen and (max-width: 767px) {
     ::ng-deep .mat-form-field-appearance-legacy .mat-form-field-label {
         font-size: 12px;
@@ -66,4 +78,9 @@
 .description-form-group {
     margin-top: 20px;
 }
+
+::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label {
+    top: 0px;
+}
+
 }

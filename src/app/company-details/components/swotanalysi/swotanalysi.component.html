@@ -20,12 +20,12 @@
 <div class="ui grid mobile ">
   <div class="row">
     <div class="swot-data-header">
-    <span (click)="showTab(2)" [ngClass]="{'active-circle': step === 2}" class="circle">S</span>
-    <span (click)="showTab(0)" [ngClass]="{'active-circle': step === 0}" class="circle">W</span>
-    <span (click)="showTab(3)" [ngClass]="{'active-circle': step === 3}" class="circle">O</span>
-    <span (click)="showTab(1)" [ngClass]="{'active-circle': step === 1}" class="circle">T</span>
+    <span (click)="showTab('strengths')" [ngClass]="{'active-circle': step === 'strengths'}" class="circle">S</span>
+    <span (click)="showTab('weaknesses')" [ngClass]="{'active-circle': step === 'weaknesses'}" class="circle">W</span>
+    <span (click)="showTab('opportunities')" [ngClass]="{'active-circle': step === 'opportunities'}" class="circle">O</span>
+    <span (click)="showTab('threats')" [ngClass]="{'active-circle': step === 'threats'}" class="circle">T</span>
   </div>
-    <div class="swot-data"  [ngClass]="{'active-tab': step === i}" *ngFor="let item of DataArrr;index as i">
+    <div class="swot-data"  [ngClass]="{'active-tab': step === item.key}" *ngFor="let item of DataArrr;index as i">
         <div class="ui card swotdata-section w-100">
           <div class="content">
             <div class="header">{{item.key}}</div>

@@ -1,5 +1,5 @@
-<div class="ui active dimmer absolute h-100 w-100 top-right"
-  style="position: fixed !important; z-index: 999999 !important" *ngIf="common.propLoader || commonLoader">
+<div class="loading-page ui active dimmer absolute h-100 w-100 top-right"
+  *ngIf="common.propLoader || commonLoader">
   <div class="ui active dimmer">
     <!-- <div class="ui text loader">Loading Propensity Data For This Company...</div> -->
     <div class="ui text loader">{{ common.propGridMsg }}</div>
@@ -131,7 +131,7 @@
       </div>
     </div>
 
-    <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"
+    <div *ngIf="!mobileView" class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"
       id="custom-padd">
       <div class="ui segment h-100 blue-bg in qualified-segment" [attr.data-step]="mqlDataStep" [ngClass]="{ loading: mqlloader }"
         [attr.data-tooltipClass]="ClassStep4"
@@ -594,7 +594,8 @@
                       </div>
 
                       <ng-template let-popup #popupProductTemplate>
-                        <div class="content" style="width: 100px">
+                        <!-- style="width: 100px" -->
+                        <div class="content width-300-pop">
                           <ol class="ui list bloack">
                             <li class="item" *ngFor="
                                 let insight of item.products_list[0].insights
@@ -758,12 +759,12 @@
         </div>
       </div>
     </div>
-
+      
     <!-- ======================= Geo section================ -->
     <div [attr.data-step]="geoDataStep" data-tooltipClass="step13" [attr.data-intro]="GeoPresence"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column tile-minht geographical_presence_graph"
       id="custom-padd" #Geographicaltag [ngClass]="{ Hidethis: locationHasData }">
-      <div class="ui segment h-100 dark-blue-bg full-bg" [ngClass]="{ loading: !showLocationData }"
+      <div class="ui segment h-100 dark-blue-bg full-bg two-pad-mobile" [ngClass]="{ loading: !showLocationData }"
         style="overflow: hidden">
         <div id="slideClick" class="thumbnailShow h-100 pointer" (click)="
             expandanim(Geographicaltag, 'open', 'Geographicaltag', geoDataStep)
@@ -803,21 +804,23 @@
             ">
             &times;
           </div>
-          <div class="card-header color-black head-common-padd">
+          <!-- head-common-padd -->
+          <div class="card-header color-black">
             <span class="color-light-red">Geographical Presence</span>
           </div>
-
           <div class="w-100 text-center" style="
               border: 1px solid #eff0f5;
               background: #eff0f5 !important;
               border-radius: 4px;
             ">
-    
             <app-map class="h-100 w-100 relative" [mobileView]="mobileView" [locationData]="mapData" *ngIf="mapData"></app-map>
+            
           </div>
+          <!-- margin-top: -124px; -->
+          <section id="tooltip-container" style="z-index: 9999;"></section>
         </div>
+        
       </div>
-    <section id="tooltip-container" style="margin-top: -124px;z-index: 9999;"></section>
     </div>
     <!-- ======================= Firmographics section================ -->
     <div [attr.data-step]="firmDataStep" data-tooltipClass="step14" [attr.data-intro]="FirmoGraph"

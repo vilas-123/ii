@@ -36,7 +36,7 @@
             </mat-form-field>
           </div>
 
-          <div class="row form-group" style="margin-bottom: 0px;">
+          <div class="row form-group requester-region-form-group" style="margin-bottom: 0px;">
             <ng-select [items]="regionData.data" bindLabel="value" bindValue="value" placeholder="Select requester's region" name="requester_region" formControlName="requester_region" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.requester_region.invalid }" required  style="padding-bottom: 0;">
             </ng-select>
             <mat-error *ngIf="submitted && f.requester_region.invalid" class="alert alert-danger" style="padding-top: 15px;">

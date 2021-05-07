@@ -793,6 +793,10 @@ td h5 {
 }
 
 @media only screen and (min-width: 800px) {
+
+.chart-select .CustomlabelField {
+  top: -20px;
+}
   .desktop-view {
     display: block !important;
   }
@@ -802,22 +806,33 @@ td h5 {
 }
 
 @media only screen and (max-width: 767px) {
+  .ng-select.ng-select-single
+    .ng-select-container
+    .ng-value-container
+    .ng-input {
+    position: static !important;
+  }
+
+  .ng-select.ng-select-single .chart-select .CustomlabelField {
+    top: 0px;
+  }
+
   h5 {
-    font-size: .8rem;
-} 
+    font-size: 0.8rem;
+  }
 }
 
-@media only screen and (max-width: 800px){
-
-	mat-tab-group.tab-view-group .mat-tab-header.mat-tab-header-pagination{
-		display: none !important;
-	}
-	.tab-view-group .mat-tab-header-pagination {
-		display: none !important;
-	}
-	.tab-view-group .mat-tab-header-pagination.mat-tab-header-pagination-before.mat-elevation-z4.mat-ripple.mat-tab-header-pagination-disabled {
-		display: none;
-	}
+@media only screen and (max-width: 800px) {
+  mat-tab-group.tab-view-group .mat-tab-header.mat-tab-header-pagination {
+    display: none !important;
+  }
+  .tab-view-group .mat-tab-header-pagination {
+    display: none !important;
+  }
+  .tab-view-group
+    .mat-tab-header-pagination.mat-tab-header-pagination-before.mat-elevation-z4.mat-ripple.mat-tab-header-pagination-disabled {
+    display: none;
+  }
 }
 @media only screen and (max-width: 767px) {
   .desktop-view {
@@ -825,6 +840,10 @@ td h5 {
   }
   .mobile-view {
     display: block !important;
+  }
+
+  .chart-select .CustomlabelField {
+    top: -10px;
   }
   #customtootip {
     /* position: absolute;
@@ -842,41 +861,47 @@ td h5 {
     padding: 0px;
     line-height: 11px;
     font-size: 9px;
-}
-table.unstackable.ui.celled.table tr th h5{
-  font-size: 9px;
-}
+  }
+  table.unstackable.ui.celled.table tr th h5 {
+    font-size: 9px;
+  }
   table.unstackable.ui.celled.table tr td {
     padding: 1px;
     line-height: 11px;
     font-size: 9px;
     overflow-wrap: anywhere;
-}
-
-table.unstackable.ui.celled.table tr td button{
-  line-height: 11px;
-  font-size: 9px !important;
-
-}
-.ng-select .ng-select-container {
-  align-items: baseline;
-  min-height: 20px;
-  font-size: 11px;
-}
-.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value .ng-value-label {
-  font-size: 10px;
-}
-.ui.grid>.column:not(.row){
-  padding-left: 0px !important;
-  padding-right: 0px !important;
-}
-  .v2-chart{
-      position: relative;
-      min-height: 300px !important;
   }
+
+  table.unstackable.ui.celled.table tr td button {
+    line-height: 11px;
+    font-size: 9px !important;
+  }
+  .ng-select .ng-select-container {
+    align-items: baseline;
+    min-height: 20px;
+    font-size: 11px;
+  }
+  .ng-select.ng-select-multiple
+    .ng-select-container
+    .ng-value-container
+    .ng-value
+    .ng-value-label {
+    font-size: 10px;
+  }
+  .ui.grid > .column:not(.row) {
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+  }
+  .v2-chart {
+    position: relative;
+    min-height: 300px !important;
+  }
+  /* Ask analsyt modal */
   div[id *= "cdk-overlay-"] {
-    min-width: 92vw !important;
+    min-width: 92vw !important; 
   }
+ 
+
   .mat-expansion-panel-header-description .strategy-img {
     margin-right: 20px;
   }
@@ -918,7 +943,6 @@ table.unstackable.ui.celled.table tr td button{
 .tooltip-container {
   position: fixed;
 }
-
 
 .clear-both {
   clear: both;
@@ -2386,10 +2410,6 @@ ul.m-0.p-0.legend-list li.possibility-of-upsell .legend-bg {
   color: #333333;
   font-size: 10px !important;
   text-transform: uppercase;
-}
-
-.chart-select .CustomlabelField {
-  top: -20px;
 }
 
 .pointing-cutom-css,
@@ -4051,8 +4071,6 @@ button {
   width: 432px;
 }
 
-
-
 #customtootip .ui.table td {
   font-size: 12px !important;
   font-family: semibold-font !important;
@@ -4760,7 +4778,6 @@ input[type="radio"]:checked.rarioInput + label {
   .half-col {
     padding: 6px;
   }
-
 }
 
 .chart-select .ng-select .ng-select-container {
@@ -4773,6 +4790,13 @@ input[type="radio"]:checked.rarioInput + label {
 }
 
 @media only screen and (max-width: 700px) {
+  .min-wt-table {
+    margin: 0 auto;
+  }
+  #tooltip2 {
+    max-height: 240px;
+  }
+
   .search-result-section .d-table > .d-table-cell {
     height: auto !important;
   }

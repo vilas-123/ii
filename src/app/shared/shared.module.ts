@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HeaderComponent } from './components/header/header.component';
 import { OpportunitiesComponent } from './components/opportunities/opportunities.component';
 import { WeeklyChartComponent } from '../company-details/components/weekly-chart/weekly-chart.component';
+import { WeeklyChartMobileComponent } from '../company-details/components/weekly-chart-mobile/weekly-chart.component';
 import { NewsComponent } from './components/news/news.component';
 import {SuiModule} from 'ng2-semantic-ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
@@ -74,8 +75,8 @@ import { LayoutModule } from '@angular/cdk/layout';
     MatDatepickerModule,
     LayoutModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, MobileMapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent, UploadAsmiDataComponent],
-  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, MobileMapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent, UploadAsmiDataComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, WeeklyChartMobileComponent, NewsComponent, MapComponent, MobileMapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent,AccountNameComponent, ModalPopupComponent,PdfViewerComponent,IctComponent, PropensityChartComponent, NotfoundComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent, UploadAsmiDataComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, WeeklyChartMobileComponent, NewsComponent, MapComponent, MobileMapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent,AccountNameComponent, MailerComponent,PdfViewerComponent,IctComponent, PropensityChartComponent,SWOTAnalysiComponent, OverviewComponent, UploadExcelComponent, MatChipsModule, ModalComponent, ProductContentComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent,PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent, UploadAsmiDataComponent],
   entryComponents: [ModalPopupComponent, HelpComponent, SettingformComponent,ResearchpptPopupComponent, PptdownloadformComponent, NewRequestFormComponent, DownloadUsageReportFormComponent, UploadAsmiDataComponent],
   providers: [
         ModalService,

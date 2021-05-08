@@ -16,7 +16,8 @@
               <div class="ui medium text loader">Loading</div>
             </div>
           </div>        
-            <app-weekly-chart [chartData]="intentChart" *ngIf="!tabLoader"></app-weekly-chart>        
+            <app-weekly-chart [chartData]="intentChart" *ngIf="!tabLoader && !mobileView"></app-weekly-chart> 
+            <app-weekly-chart-mobile [chartData]="intentChart" *ngIf="!tabLoader && mobileView"></app-weekly-chart-mobile>                    
         </div>
       </div>
       <div *ngIf="subsection == 'Marketing Engagement'">

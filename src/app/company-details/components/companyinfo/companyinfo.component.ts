@@ -71,7 +71,8 @@ export class CompanyinfoComponent implements OnInit {
   checked:boolean = true;
   showcheckBox:any
   clickVaue:boolean = true;
-
+  mobileView: boolean = false;
+  
   opportunityId = "" //to redirect show opportunity page
 
   mapData : any = {};//to show map
@@ -95,8 +96,10 @@ export class CompanyinfoComponent implements OnInit {
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
     if ( this.winWT <= 768 ) {
       this.headSpace = this.headerHt + 30;
+      this.mobileView = true;
     } else {
       this.headSpace = this.headerHt;
+      this.mobileView = false;
     }
     this.classAddRemovefun('segment', 'add');
     this.common.currentReportBtnType.subscribe(res => {

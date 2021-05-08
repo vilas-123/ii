@@ -26,6 +26,12 @@
   }
 }
 
+@media only screen and (min-width: 800px)
+{
+  .nav-scroll-container {
+    flex: 0 0 93%;
+  }
+}
 .mat-tab-link{
     padding: 0 0px;
     min-width: 140px;
@@ -46,7 +52,7 @@
     display: flex;
     justify-content: space-between;
     /* margin-bottom: 20px; */
-    width: 80vw;
+    /* width: 80vw; */
 }
 .more_vert_menu{
     align-self: center;

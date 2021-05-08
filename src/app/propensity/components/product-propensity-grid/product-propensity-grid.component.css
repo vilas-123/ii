@@ -44,7 +44,7 @@
   .account-title {
     margin: 0px !important;
   }
-  
+  .card-header-geo{ padding-bottom: 1rem; }
 }
 
 @media only screen and (min-width: 800px) {
@@ -75,7 +75,8 @@
   }
   .news-list ul.ui.list {
     padding-bottom: 20px;
-}
+  }
+  .card-header-geo{ padding-bottom: 1rem; }
 }
 @media only screen and (max-width: 767px) {
   .width-300-pop{

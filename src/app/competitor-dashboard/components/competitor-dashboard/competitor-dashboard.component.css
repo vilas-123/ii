@@ -393,6 +393,6 @@ span.badge--small {
   }
   .legendsDiv {
     margin: 0px;
-    width: 91vw;
+    width: 100%;/* width: 91vw; */
   }
 }

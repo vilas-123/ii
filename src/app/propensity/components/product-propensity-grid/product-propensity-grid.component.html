@@ -197,17 +197,8 @@
         <div id="slideClick" class="thumbnailShow h-100">
           <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px">
             Product Affinity Matrix
-            <span *ngIf="fullScreenView" style="
-            font-size: 9px;
-            font-weight: 100; 
-        " (click)="toggleFullScreen()"  >Close Full Screen</span>
-            <span style="
-                text-transform: none;
-                font-size: 12px;
-                padding-left: 0px;
-                display: block;
-                color: #7b70b4;
-              ">*Click on a product to see relevant actions to take</span>
+            <span *ngIf="fullScreenView" style="font-size: 9px; font-weight: 100; margin-left: 1rem; " (click)="toggleFullScreen()"  >Close Full Screen</span>
+            <span style="text-transform: none;font-size: 12px; padding-left: 0px; display: block; color: #7b70b4;" [ngStyle]="(fullScreenView) ? {'display':  'block', 'padding-left' : '0px'} : {'display':  'inline', 'padding-left' : '20px'}">*Click on a product to see relevant actions to take</span>
           </div>
 
           <div class="ui secondary pointing pull-left pointing-cutom-css relative" style="margin-top: 0px !important;margin-left: 4% !important;width: 77% !important;" *ngIf="showAffinityLegends">
@@ -806,7 +797,7 @@
             &times;
           </div>
           <!-- head-common-padd -->
-          <div class="card-header color-black">
+          <div class="card-header color-black card-header-geo">
             <span class="color-light-red">Geographical Presence</span>
           </div>
           <div class="w-100 text-center" style="

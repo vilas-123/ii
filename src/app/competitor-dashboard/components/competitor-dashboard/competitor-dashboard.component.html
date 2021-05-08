@@ -42,7 +42,7 @@
     </div>
     <!-- Mobile-filters-Section -->
     <div  *ngIf="mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
-      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 block-index in " style="padding: 0rem 0rem 0rem 2rem !important;">
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 block-index in " style="padding: 0rem 0rem 0rem 1rem !important;">
         <div class="desktop-left" >
             <div class="mobile-display chart-select relative select-box-section"  *ngFor="let filters of filterList; let i = index;">
                 <div class="W-100 CustomlabelField color-fff-imp">{{filters| removeUnderscore | titlecase  }}</div>
@@ -63,12 +63,12 @@
         </div>
       </div>
     </div>
-    <div class="custom-slider competitor-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;display: flex; align-items: center; justify-content: center;" *ngIf = "showDateRange && mobileView">
-      <div style="width: 100%;float: left; padding: 10px 70px;">
+    <div class="custom-slider competitor-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;display: flex; align-items: center; justify-content: center; flex: auto;" *ngIf = "showDateRange && mobileView">
+      <div style="width: 100%;float: left; padding: 0px 1rem 1rem 0px;">
         <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
       </div>
-      <div style="width: 52%;float: left;" *ngIf = "showDateRangeSubmitBtn">
-        <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()">Submit</button>
+      <div style="width: 52%;float: left;" *ngIf="showDateRangeSubmitBtn">
+        <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()" style="margin-top:0px !important;">Submit</button>
       </div>
     </div>
 
@@ -246,7 +246,7 @@
 
     </div>
     <!-----------------------------tweets chart---------------------------------------->
-    <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin:10px 0px !important;height: 600px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
+    <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin:10px !important;height: 600px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
       <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
         <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
 

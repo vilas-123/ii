@@ -245,9 +245,16 @@
   font-size: 12px;
 }
 
+/** Conflict **/
 .lob-chart-legend svg {
   width: 150vw;
 }
+.funnel_analysis__wrap{
+	display: flex;
+	min-height: 235px;
+}
+/** Conflict **/
+
 .pad-top5 {
   padding-top: 5px !important;
 }

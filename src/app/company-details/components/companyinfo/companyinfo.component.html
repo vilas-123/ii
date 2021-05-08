@@ -279,7 +279,8 @@
 
       <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" [ngClass]="{blur: 'true'}" id="custom-padd" style="display:none">
         <div class="ui segment h-100 white-bg">
-          <app-weekly-chart></app-weekly-chart>
+          <app-weekly-chart *ngIf="!mobileView"></app-weekly-chart>
+          <app-weekly-chart-mobile *ngIf="!mobileView"></app-weekly-chart-mobile>
         </div>
 
       </div>

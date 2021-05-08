@@ -1030,6 +1030,7 @@
                   <div id="slideSection" class="slidehide WeeklyIntentChart">
                     <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(weeklyTag,'close', 'weeklyTag')">&times;</div>
                     <app-weekly-chart [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart>
+                    <app-weekly-chart-mobile [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart-mobile>
                   </div>
                 </div>
               </div>

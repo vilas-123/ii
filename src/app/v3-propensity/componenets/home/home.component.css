@@ -354,9 +354,9 @@ owl-carousel {
   background: transparent;
   color: inherit;
 }
-::ng-deep .owl-stage-outer .item {
+/* ::ng-deep .owl-stage-outer .item {
   padding: 10px;
-}
+} */
 /* Start sitemap css */
 .sitemap {
   width: 100%;

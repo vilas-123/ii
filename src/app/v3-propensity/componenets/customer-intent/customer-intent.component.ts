@@ -34,6 +34,7 @@ showLoader: boolean = false;
 tabLoader: boolean = false;
 dataNotfound: boolean = false;
 callType: any = "section_fresh_job";
+mobileView: boolean = false;
 currentUrlStr:string = '';
 constructor( private common: CommonServiceService, private route: ActivatedRoute,  private router: Router,
   private v3propensityService : V3PropensityService , private localStorageService:LocalStorageService) { }
@@ -83,6 +84,11 @@ constructor( private common: CommonServiceService, private route: ActivatedRoute
       }
     }, 500);
 
+    if ( window.innerWidth <= 768 ) {
+      this.mobileView = true;
+    } else {
+      this.mobileView = false;
+    }
 
     //Get account id from url
     if (!this.common.accountId){

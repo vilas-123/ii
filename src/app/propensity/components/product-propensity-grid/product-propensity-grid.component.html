@@ -417,7 +417,8 @@
             style="top: -4px; right: 3px" (click)="expandanim(weeklyTag, 'close', 'weeklyTag', weekDataStep)">
             &times;
           </div>
-          <app-weekly-chart [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart>
+          <app-weekly-chart *ngIf="!mobileView" [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart>
+          <app-weekly-chart-mobile *ngIf="mobileView" [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart-mobile>
         </div>
       </div>
     </div>

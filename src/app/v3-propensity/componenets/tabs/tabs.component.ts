@@ -13,6 +13,7 @@ import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
 import { map, filter,} from 'rxjs/operators';
 import { Subscription } from 'rxjs/Subscription';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import 'rxjs/add/operator/filter';  
 import { MatDialog } from '@angular/material';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
@@ -51,6 +52,7 @@ export class TabsComponent implements OnInit {
   private _routerSub = Subscription.EMPTY;
   dataPassedFromChild: any;
   dpsubscription: Subscription;
+  mobileView: boolean = false;
   constructor(
     @Inject(DOCUMENT) private _document:Document, 
     private router: Router, 
@@ -59,6 +61,7 @@ export class TabsComponent implements OnInit {
     private toastr: ToastrService,
     private v3PropensityService: V3PropensityService,
     private localStorageService: LocalStorageService,
+    public breakpointObserver: BreakpointObserver,
     public dialog: MatDialog) { 
   }
 
@@ -109,6 +112,15 @@ export class TabsComponent implements OnInit {
         this.localStorageService.remove('tab_potential_opportunities');
         this._document.defaultView.location.reload();
       }
+      this.breakpointObserver
+      .observe(['(min-width: 769px)'])
+      .subscribe((state: BreakpointState) => {
+        if (state.matches) {
+          this.mobileView = false;
+        } else {
+          this.mobileView = true;
+        }
+      });
     });
     setTimeout(() => {
       this.dpsubscription = this.v3PropensityService.v3GetData().subscribe(x => {                  

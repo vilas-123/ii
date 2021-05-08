@@ -14,6 +14,7 @@ import { TruncateModule } from 'ng2-truncate';
 import {SuiModule} from 'ng2-semantic-ui';
 import { FormsModule } from '@angular/forms'
 import { WeeklyChartComponent } from './components/weekly-chart/weekly-chart.component';
+import { WeeklyChartMobileComponent } from './components/weekly-chart-mobile/weekly-chart.component';
 
 @NgModule({
   imports: [
@@ -34,6 +35,6 @@ import { WeeklyChartComponent } from './components/weekly-chart/weekly-chart.com
     RecommendationsComponent,
     // SWOTAnalysiComponent,
   ],
-  exports: [WeeklyChartComponent]
+  exports: [WeeklyChartComponent, WeeklyChartMobileComponent]
 })
 export class CompanyDetailsModule { }

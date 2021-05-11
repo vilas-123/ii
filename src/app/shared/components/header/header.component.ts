@@ -791,10 +791,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
   generateSwotData(key, pdf, data){
     let str = "";
     for(let i=0; i<2; i++){
-      str += '\u2022' + ' ' +  data[i]['Description'];
-
-      if(i == 0){
-        str += '\n\n';
+      if(data[i]){
+        str += '\u2022' + ' ' +  data[i]['Description'];
+  
+        if(i == 0){
+          str += '\n\n';
+        }
       }
     }
 

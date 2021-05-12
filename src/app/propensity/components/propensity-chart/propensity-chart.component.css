@@ -151,6 +151,9 @@ ul.m-0.p-0.legend-list .v3_rating.no .legend-bg{
   }
 }
 @media only screen and (max-width: 767px) {
+  .m-l-50 {
+		margin-left: 50px;
+	}
   .desktop-btn {
     visibility: hidden;
   }

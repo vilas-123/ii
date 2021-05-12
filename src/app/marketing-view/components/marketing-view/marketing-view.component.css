@@ -652,6 +652,18 @@ button.mat-icon-button{
   .disabled .round-tab {
     background: gray;
   }
+  .mobile-scroll{
+    overflow: scroll;
+  }
+  .card-header.head-common-padd span {
+    font-size: 14px;
+}
+
+::ng-deep .ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+  width: 100%;
+}
+
+
 }
 /* Media Queries for Desktop Version */
 @media only screen and (min-width: 769px) {
@@ -660,6 +672,9 @@ button.mat-icon-button{
   }
   .mobile-view{
     display: none;
+  }
+  #Chart1 {
+    height: 600px;
   }
 }
 

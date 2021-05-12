@@ -108,6 +108,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   sendInitCall = true;
   barChart: Chart ; // This will hold our chart info
   barChartOptions: any = {
+    responsive: true,
     scales: {
         xAxes: [{
             stacked: true,
@@ -269,7 +270,12 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
       options: this.barChartOptions
     }
 
+    if (  window.innerWidth <= 768 ) {
+      el.height = 500;
+    }
+
     var ctx = el.getContext('2d');
+    
     // ctx.clip();
     chartObject = new Chart(ctx, chartOptions);
 

@@ -37,7 +37,8 @@
               <div class="ui medium text loader">Loading</div>
             </div>
           </div>
-          <app-itchallenges [itChallengesData]="itPerspectiveITChallengesData" ></app-itchallenges>
+          <app-itchallenges *ngIf="!mobileView" [itChallengesData]="itPerspectiveITChallengesData" ></app-itchallenges>
+          <app-itchallenges-mobile *ngIf="mobileView" [itChallengesData]="itPerspectiveITChallengesData" ></app-itchallenges-mobile>
         </div>
       </div>
     </mat-tab>

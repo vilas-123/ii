@@ -16,6 +16,7 @@ export class ITPerspectiveComponent implements OnInit {
   ictVendorData = {};
   tabData: any = {}
   datatosend: any ={}
+  mobileView: boolean= false
   opSubscription: Subscription;
   sectionName: any = "IT Perspective";
   subSectionName: any = "";
@@ -93,6 +94,13 @@ export class ITPerspectiveComponent implements OnInit {
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
   }
   ngOnInit() {
+
+    if ( window.innerWidth <= 768 ) {
+      this.mobileView = true;
+    } else {
+      this.mobileView = false;
+    }
+
     var currentUrl = this.router.url.split('/');
     this.currentUrlStr = (currentUrl[2])  ? currentUrl[2] : '';
     //Get account id from url

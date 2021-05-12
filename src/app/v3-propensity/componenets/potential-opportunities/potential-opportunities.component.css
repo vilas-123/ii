@@ -197,6 +197,7 @@
 background: #3E3184 !important; 
 }
 @media only screen and (max-width: 767px) {
+
 	.mobile-container{
 		padding: 5px !important;
 	}

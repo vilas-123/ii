@@ -32,6 +32,7 @@ import { ITPerspectiveComponent } from './componenets/itperspective/itperspectiv
 import { ICTVendorLandscapeComponent } from './componenets/itperspective/components/ictvendor-landscape/ictvendor-landscape.component';
 import { ITInitiativesComponent } from './componenets/itperspective/components/itinitiatives/itinitiatives.component';
 import { ITChallengesComponent } from './componenets/itperspective/components/itchallenges/itchallenges.component';
+import { ITChallengesMobileComponent } from './componenets/itperspective/components/itchallenges-mobile/itchallenges.component';
 import { PotentialOpportunitiesComponent } from './componenets/potential-opportunities/potential-opportunities.component';
 import { StrReplacePipe } from './pipes/str-replace.pipe';
 import { FunnelAnalysisComponent } from './componenets/account-engagement/components/funnel-analysis/funnel-analysis.component';
@@ -69,7 +70,7 @@ import { LayoutModule } from '@angular/cdk/layout';
     MatDatepickerModule,
     LayoutModule
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent, V3NoDataFoundMsgComponent],
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesMobileComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent, V3NoDataFoundMsgComponent],
   entryComponents: [],
   exports: [
     V3ReadMoreComponent

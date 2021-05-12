@@ -415,7 +415,7 @@
 
       </div>
       <!-- start div for chart -->
-        <div class="ui segment in dark-blue-bg segment-mt relative segment-min-ht" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" style="z-index: 1;" *ngIf="this.showChart">
+        <div class="ui segment in dark-blue-bg segment-mt relative segment-min-ht mobile-scroll" [ngClass]="{loading: (showMarketingLoader || common.accountsTableLoader)}" style="z-index: 1;" *ngIf="this.showChart">
 
           <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="showMarketingLoader && exportLoaderText">{{exportLoaderText}}</div>
 
@@ -453,7 +453,7 @@
 
           <div style="position:absolute;top: 56%;left: 45%;color:  #3e3c3c;z-index:  999;" *ngIf="showMarketingLoader && exportLoaderText">{{exportLoaderText}}</div>
 
-          <div id="slideClick" class=" thumbnailShow h-100">
+          <div id="slideClick" class="thumbnailShow h-100">
             <canvas id="Chart1"></canvas>
           </div>
         </div>

@@ -2,6 +2,8 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PropensityRoutingModule } from './propensity-routing.module';
 import { ProductPropensityGridComponent } from './components/product-propensity-grid/product-propensity-grid.component';
+import { ProductPropensityGridMobileComponent } from './components/product-propensity-grid-mobile/product-propensity-grid.component';
+
 import { RelationshipComponent } from './components/relationship/relationship.component';
 import { VendorLandscapeComponent } from './components/vendor-landscape/vendor-landscape.component';
 import { MarketingCampaignComponent } from './components/marketing-campaign/marketing-campaign.component';
@@ -35,6 +37,7 @@ import { OwlModule } from 'ngx-owl-carousel';
   ],
   declarations: [
     ProductPropensityGridComponent,
+    ProductPropensityGridMobileComponent,
     RelationshipComponent,
     VendorLandscapeComponent,
     MarketingCampaignComponent,

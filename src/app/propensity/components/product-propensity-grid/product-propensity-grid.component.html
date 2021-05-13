@@ -116,13 +116,21 @@
         </div>
       </div> -->
 
-       <!-- ======================= propensity chart ================ -->
+    <!-- ======================= propensity chart ================ -->
 
-       <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
-       <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="propensityChart" *ngIf="!chartHasData" style="padding: 0.4rem !important;">
-          <div [attr.data-step]="affinityDataStep" data-tooltipClass="step5" [attr.data-intro]="ProChart" class="ui segment in h-100 dark-blue-bg full-bg"  style="overflow:hidden;" [ngClass]="{loading: productPropensityGridLoader}">
-              <div id="slideClick" class=" thumbnailShow h-100">
-                  <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">Product Affinity Matrix<span style="text-transform: none;font-size: 12px;padding-left: 20px;color: #7b70b4;">*Click on a product to see relevant actions to take</span></div>
+    <!-- <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" *ngIf="chartHasData" style="overflow:hidden"> -->
+    <div [ngClass]="{ fullscreen: fullScreenView, toggleSliderView: !fullScreenView }"
+      class="twelve wide computer sixteen wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+      id="propensityChart" *ngIf="!chartHasData" style="padding: 0.4rem !important">
+      <div [attr.data-step]="affinityDataStep" data-tooltipClass="step5" [attr.data-intro]="ProChart"
+        class="ui segment in h-100 dark-blue-bg full-bg no-pad-mobile" style="overflow: hidden"
+        [ngClass]="{ loading: productPropensityGridLoader }">
+        <div id="slideClick" class="thumbnailShow h-100">
+          <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px">
+            Product Affinity Matrix
+            <span *ngIf="fullScreenView" style="font-size: 9px; font-weight: 100; margin-left: 1rem; " (click)="toggleFullScreen()"  >Close Full Screen</span>
+            <span style="text-transform: none;font-size: 12px; padding-left: 0px; display: block; color: #7b70b4;" [ngStyle]="(fullScreenView) ? {'display':  'block', 'padding-left' : '0px'} : {'display':  'inline', 'padding-left' : '20px'}">*Click on a product to see relevant actions to take</span>
+          </div>
 
                   <div class="ui secondary pointing  pull-left pointing-cutom-css
                     relative" style="margin-top: 0px !important;margin-left: 4% !important;width: 77% !important;" *ngIf="showAffinityLegends">
@@ -536,6 +544,75 @@
               <app-swotanalysi [swotData]="swotData"></app-swotanalysi>
             </div>
         </div>
+        <div id="slideSection" class="slidehide companyinfo-news">
+          <div class="close pointer color-fff absolute top-right" style="top: 0" (click)="
+              expandanim(
+                Geographicaltag,
+                'close',
+                'Geographicaltag',
+                geoDataStep
+              )
+            ">
+            &times;
+          </div>
+          <!-- head-common-padd -->
+          <div class="card-header color-black card-header-geo">
+            <span class="color-light-red">Geographical Presence</span>
+          </div>
+          <div class="w-100 text-center" style="
+              border: 1px solid #eff0f5;
+              background: #eff0f5 !important;
+              border-radius: 4px;
+            ">
+            <app-map class="h-100 w-100 relative" [mobileView]="mobileView" [locationData]="mapData" *ngIf="mapData"></app-map>
+            
+          </div>
+          <!-- margin-top: -124px; -->
+          <section id="tooltip-container" style="z-index: 9999;"></section>
+        </div>
+        
+      </div>
+    </div>
+    <!-- ======================= Firmographics section================ -->
+    <div [attr.data-step]="firmDataStep" data-tooltipClass="step14" [attr.data-intro]="FirmoGraph"
+      class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
+      #overViewTag id="custom-padd" [ngClass]="{ Hidethis: overviewhasdata }">
+      <div class="ui segment in h-100 w-100 dark-blue-bg full-bg two-pad-mobile" style="overflow: hidden"
+        [ngClass]="{ loading: overviewloader }">
+        <div id="slideClick" class="pointer thumbnailShow h-100"
+          (click)="expandanim(overViewTag, 'open', 'overViewTag', firmDataStep)">
+          <div class="card-header color-fff head-common-padd toanim">
+            Firmographics
+          </div>
+          <div class="news-list">
+            <div class="center-statement">View Account Firmographics</div>
+          </div>
+          <div class="arrow bottom-left-0 absolute hover-blue">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+              <defs>
+                <style>
+                  .cls-1 {
+                    fill: #4c4c4c;
+                    fill-rule: evenodd;
+                  }
+                </style>
+              </defs>
+              <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1"
+                d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+            </svg>
+          </div>
+        </div>
+        <div id="slideSection" class="slidehide">
+          <div class="close pointer color-fff absolute top-right" (click)="
+              expandanim(overViewTag, 'close', 'overViewTag', firmDataStep)
+            " style="top: 0px">
+            &times;
+          </div>
+          <!-- <app-ict [ictDatas] = "ictData"></app-ict> -->
+          <app-overview [overviewData]="overviewData"></app-overview>
+        </div>
+      </div>
+    </div>
 
       </div >
 

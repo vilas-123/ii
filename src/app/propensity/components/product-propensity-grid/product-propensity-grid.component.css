@@ -1,4 +1,162 @@
 .propensity-grid-insights{
+/* Media Queries for Mobile Devices */
+/* @media only screen and (min-width: 320px) and (max-width: 768px) {
+   .desktop-card{
+     display:none;
+   }
+   .insights-report-header {
+     padding-bottom: 0px;
+   }
+   .mobile-card{
+     padding: 1rem;
+     margin: 1rem 0rem;
+     background-color: white;
+   }
+   .card-content{
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     font-size: 11px;
+   }
+   .label {
+     font-weight: bolder;
+   }
+   .item {
+     padding: 1rem;
+   }
+   ::ng-deep .owl-nav button.owl-prev, ::ng-deep .owl-nav button.owl-next{
+     position: absolute;
+     top: 35%;
+     font-size: 45px!important;
+   }
+   ::ng-deep .owl-nav button.owl-prev{
+       left: -10px;
+   }
+   ::ng-deep .owl-nav button.owl-next{
+       right: -10px;
+   }
+   ::ng-deep .owl-theme .owl-nav [class*="owl-"]:hover{
+    background: transparent;
+    color: inherit;
+   }
+   .mobile-style{
+     padding: 0px 5px !important; 
+   }
+   .account-title {
+     margin: 0px !important;
+   }
+   .card-header-geo{ padding-bottom: 1rem; }
+ }
+ 
+ @media only screen and (min-width: 800px) {
+   .width-300-pop{
+     width: 300px;
+   }
+   .loading-page {
+     position: fixed !important; 
+     z-index: 999999 !important
+   }
+   .desktop-view {
+     display: block !important;
+   }
+   .mobile-view {
+     display: none !important;
+   }
+   .card-header.qualified-header {
+     padding-bottom: 16px;
+     font-size: 16px !important;
+     font-family: medium-font !important;
+   }
+   ul.ui.list.color-fff.propensity-insights-card.list-white-dot li {
+     color: #fff;
+     font-size: 14px;
+   }
+   .vendor-landscape-header{
+     padding-bottom: 20px
+   }
+   .news-list ul.ui.list {
+     padding-bottom: 20px;
+   }
+   .card-header-geo{ padding-bottom: 1rem; }
+ }
+ @media only screen and (max-width: 767px) {
+   .width-300-pop{
+     width: 100px;
+   }
+   .loading-page {
+     z-index: 999999 !important
+   }
+ 
+   .desktop-view {
+     display: none !important;
+   }
+   .mobile-view {
+     display: block !important;
+     word-wrap: break-word;
+   }
+   .vendor-landscape-header {
+     font-size: 20px;
+   }
+   ten-pad-mobile {
+     padding: 10px !important;
+   }
+   .mobile-tag-btn {
+     padding: 4px !important;
+     font-size: 12px !important;
+   }
+   .no-pad-mobile{
+     padding: 0px !important;
+   }
+   .two-pad-mobile{
+     padding: 2px !important;
+   }
+   .vendor-landscape-header{
+     padding-bottom: 0px
+   }
+   .card-header.qualified-header {
+     padding-bottom: 10px;
+     font-size: 13px !important;
+     font-family: medium-font !important;
+   }
+   ol.ui.list.color-fff.list-Products-ht li {
+     font-size: 11px;
+   }
+   .list-Products-ht {
+     height: auto;
+   }
+   .sharepoint-list {
+     padding-bottom: 0px;
+   }
+   ul.ui.list.color-fff.propensity-insights-card.list-white-dot li {
+     color: #fff;
+     font-size: 11px;
+   }
+   .qualified-segment.ui.segment {
+     padding: 1em !important;
+   }
+   .v3-header-block-details {
+     max-width: 50vw;
+   }
+   .news-list ul.ui.list {
+     padding-bottom: 0px;
+ }
+ .news-list ul.ui.list li::before {
+   top: 7px;
+   width: 4px;
+   height: 4px;
+ }
+ .news-list ul.ui.list .dotlist-msg{
+   font-size: 11px;
+   font-weight: 300;
+ }
+ .ui.button.followButton, .ui.button.followCustomButton {
+   font-size: .7rem !important;
+ }
+ 
+ }
+ 
+ .propensity-grid-insights {
+ >>>>>>> light-ui */
   color: #fff;
   position: absolute;
   top: 5px;
@@ -14,3 +172,4 @@
 .first-slide{
   display: none;
 }
+.card-header-geo{ padding-bottom: 1rem;  }

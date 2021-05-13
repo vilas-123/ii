@@ -169,7 +169,7 @@
 .first-slide {
   display: none;
 }
-
+.card-header-geo{ padding-bottom: 1rem;  }
 @media only screen and (max-width: 767px) {
   .v3-header-block {
     width: 100%;

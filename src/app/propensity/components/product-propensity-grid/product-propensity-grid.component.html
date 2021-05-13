@@ -128,8 +128,7 @@
         <div id="slideClick" class="thumbnailShow h-100">
           <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px">
             Product Affinity Matrix
-            <span *ngIf="fullScreenView" style="font-size: 9px; font-weight: 100; margin-left: 1rem; " (click)="toggleFullScreen()"  >Close Full Screen</span>
-            <span style="text-transform: none;font-size: 12px; padding-left: 0px; display: block; color: #7b70b4;" [ngStyle]="(fullScreenView) ? {'display':  'block', 'padding-left' : '0px'} : {'display':  'inline', 'padding-left' : '20px'}">*Click on a product to see relevant actions to take</span>
+            <span style="text-transform: none;font-size: 12px;padding-left: 20px;color: #7b70b4;">*Click on a product to see relevant actions to take</span>            
           </div>
 
                   <div class="ui secondary pointing  pull-left pointing-cutom-css
@@ -544,35 +543,8 @@
               <app-swotanalysi [swotData]="swotData"></app-swotanalysi>
             </div>
         </div>
-        <div id="slideSection" class="slidehide companyinfo-news">
-          <div class="close pointer color-fff absolute top-right" style="top: 0" (click)="
-              expandanim(
-                Geographicaltag,
-                'close',
-                'Geographicaltag',
-                geoDataStep
-              )
-            ">
-            &times;
-          </div>
-          <!-- head-common-padd -->
-          <div class="card-header color-black card-header-geo">
-            <span class="color-light-red">Geographical Presence</span>
-          </div>
-          <div class="w-100 text-center" style="
-              border: 1px solid #eff0f5;
-              background: #eff0f5 !important;
-              border-radius: 4px;
-            ">
-            <app-map class="h-100 w-100 relative" [mobileView]="mobileView" [locationData]="mapData" *ngIf="mapData"></app-map>
-            
-          </div>
-          <!-- margin-top: -124px; -->
-          <section id="tooltip-container" style="z-index: 9999;"></section>
-        </div>
-        
       </div>
-    <!-- </div> --> <!--13-5-2021 - added by sunita to fix build issue-->
+    
     <!-- ======================= Firmographics section================ -->
     <div [attr.data-step]="firmDataStep" data-tooltipClass="step14" [attr.data-intro]="FirmoGraph"
       class="v2-home-block four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
@@ -639,7 +611,7 @@
               </div>
               <div id="slideSection" class="slidehide companyinfo-news">
                 <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(Geographicaltag,'close', 'Geographicaltag', geoDataStep)">&times;</div>
-                <div class="card-header color-black head-common-padd"><span class="color-light-red">Geographical Presence</span></div>
+                <div class="card-header color-black head-common-padd card-header-geo"><span class="color-light-red">Geographical Presence</span></div>
                 <div class="w-100 text-center" style="border: 1px solid #eff0f5;    background: #eff0f5 !important; border-radius: 4px;">
                   <app-map class="h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
                 </div>

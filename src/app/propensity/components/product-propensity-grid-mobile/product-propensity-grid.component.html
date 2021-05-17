@@ -966,7 +966,7 @@
               <div content>
                 <div class="ui one column grid">
                   <div class="column">
-                    <table class="ui celled table desktop-view">
+                    <table class="ui celled table desktop-view" *ngIf="!mobileView">
                       <thead>
                         <tr>
                           <th width="17.5%">
@@ -1044,7 +1044,7 @@
                       </tbody>
                     </table>
                     <!-- Mobile-Version -->
-                    <div  class="mobile-card">
+                    <div  class="mobile-card mobile-view" *ngIf="mobileView">
                       <owl-carousel  *ngIf="!common.isEmpty(researchReportTableData)"
                       [options]="myCarouselOptions" 
                       [carouselClasses]="['owl-theme',  'sliding']" [items] = "researchReportTableData">

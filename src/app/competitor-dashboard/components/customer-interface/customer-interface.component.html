@@ -257,19 +257,25 @@
                     </ng-template>
                   </ng-container>
                   <td>
-                    <!-- <span *ngIf="item1['Website Links'].length <= 0">{{ item1['Website Links'] }}</span> -->
                     <span *ngIf="item1['Website Links'].length > 0 && item1['Website Links'][0] != 'contact'">
                       <p *ngFor="let lnks of item1['Website Links']; let linkindex = index;">
-                        <span *ngIf="lnks != '-' && lnks != 'link' && lnks != 'contact'">
-                          <a href="{{ lnks }}" target="_blank">{{ linkindex==0? 'Website Link': 'Chase Link' }}</a>
+                        <span *ngIf="lnks != 'link' && lnks != 'contact' && lnks != ''" >
+                          <a href="{{ lnks }}" target="_blank">Website Link</a>
                         </span>
+                      </p>
+                    </span>
 
+
+                    <span *ngIf="item1['Chase Links'].length > 0 && item1['Chase Links'][0] != 'contact'">
+                      <p *ngFor="let lnks of item1['Chase Links']; let linkindex = index;">
+                        <span *ngIf="lnks != 'link' && lnks != 'contact' && lnks != ''" >
+                          <a href="{{ lnks }}" target="_blank">Chase Link</a>
+                        </span>
                       </p>
                     </span>
                     <span>
                       <p>
                         <span *ngIf="item1['Website Links'][0] == 'contact'">
-                          <!-- <a href="mailto:{{ item1['Website Links'][1] }}" target="_blank">Contact</a> -->
                           {{ item1['Website Links'][1] }}
                         </span>
                       </p>
@@ -356,6 +362,7 @@
                     </div>
                   </ng-template>
                   <ng-template #otherheaderdata>
+           
                     <td *ngIf="heading != 'Description' && heading != 'Chase Links' &&  heading != 'Website Links'">
                       <span>{{ item1[heading] }}</span></td>
                     <td *ngIf="heading == 'Chase Links' ||  heading == 'Website Links'">

@@ -237,6 +237,9 @@
                   <th>
                     <h5>Website Links</h5>
                   </th>
+                  <th>
+                    <h5>Chase Links</h5>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -256,27 +259,36 @@
                       <td *ngIf="heading != 'Description'"><span>{{ item1[heading] }}</span></td>
                     </ng-template>
                   </ng-container>
-                  <td>
-                    <span *ngIf="item1['Website Links'].length > 0 && item1['Website Links'][0] != 'contact'">
+                  <td>                  
+                    <span *ngIf="item1['Website Links'].length > 0 && item1['Website Links'][1].length < 2 && item1['Website Links'][0] != 'contact'">
                       <p *ngFor="let lnks of item1['Website Links']; let linkindex = index;">
                         <span *ngIf="lnks != 'link' && lnks != 'contact' && lnks != ''" >
                           <a href="{{ lnks }}" target="_blank">Website Link</a>
                         </span>
-                      </p>
-                    </span>
 
-
-                    <span *ngIf="item1['Chase Links'].length > 0 && item1['Chase Links'][0] != 'contact'">
-                      <p *ngFor="let lnks of item1['Chase Links']; let linkindex = index;">
-                        <span *ngIf="lnks != 'link' && lnks != 'contact' && lnks != ''" >
-                          <a href="{{ lnks }}" target="_blank">Chase Link</a>
-                        </span>
                       </p>
-                    </span>
+                    </span>  
+
+                    <span *ngIf="item1['Website Links'].length > 0 && item1['Website Links'][1].length == 2 && item1['Website Links'][0] != 'contact'">
+                      <p *ngFor="let lnks of item1['Website Links'][1]; let linkindex = index;">
+                        <a href="{{ lnks }}" target="_blank">Link : {{ linkindex+1 }}</a>
+                      </p>
+                    </span> 
+
                     <span>
                       <p>
                         <span *ngIf="item1['Website Links'][0] == 'contact'">
                           {{ item1['Website Links'][1] }}
+                        </span>
+                      </p>
+                    </span>
+
+                  </td>
+                  <td>                    
+                    <span *ngIf="item1['Chase Links'].length > 0 && item1['Chase Links'][0] != 'contact'">
+                      <p *ngFor="let lnks of item1['Chase Links']; let linkindex = index;">
+                        <span *ngIf="lnks != 'link' && lnks != 'contact' && lnks != ''" >
+                          <a href="{{ lnks }}" target="_blank">Chase Link</a>
                         </span>
                       </p>
                     </span>

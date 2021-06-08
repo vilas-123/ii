@@ -7,6 +7,7 @@
       id="custom-padd">
       <span class="color-light-red">Weekly intent chart</span>
     </div>
+    <div style="font-size: 12px;font-weight: 600;color: #373636;padding-left: 0.5rem;" class="w-100">( Source : Demandbase )</div>
     <div class="w-100">
       <app-recommendation [recommendations]= 'recommendationData'
         *ngIf="recommendationData" (valueChange)="displayChange($event)"></app-recommendation><!--for recommendation-->

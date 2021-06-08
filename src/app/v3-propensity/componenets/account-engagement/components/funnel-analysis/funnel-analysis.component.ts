@@ -266,14 +266,19 @@ export class FunnelAnalysisComponent implements OnInit {
     let circleData = [];
     const colorArr = ['#ff9999', '#ff0000', '#6666ff', '#33cc33', '#cccc00', '#ff8000', '#4d3388', '#cc66ff', '#6600cc', '#ff6666', '#ff6699', '#c6538c']
     const totalData = data.length - 1;
-    
-    if (window.innerWidth > 1600)
-      distance = 300;
-    else  
-      distance = 210;
+    var widthCalcDefault = 235; 
+    if (window.innerWidth >= 1600) {
+      // distance = 300;      
+      distance = 270; 
+      widthCalcDefault = 280; 
+    } else {
+      // distance = 210;      
+      distance = 270; 
+      widthCalcDefault = 280; 
+    }
       console.log(this.timegraphData.length)
       console.log("this.timegraphData.length")
-    var width = this.mobileView ? this.timegraphData.length*300 : this.timegraphData.length*300; //'93%'
+    var width = this.mobileView ? this.timegraphData.length*widthCalcDefault : this.timegraphData.length*widthCalcDefault; //'93%'
     var svg = d3.select(this.timegraph.nativeElement).append('svg')
       .attr('width', width)
       .attr('height', 355)

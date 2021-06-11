@@ -381,7 +381,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
             //declare empty array of hide products of selected option
             this.deleteProductObj[this.selectedOption] = [];
           }
-
+          this.hidedata(this.legends);
           // this.createProductList(this.chartData.intent_data[this.selectedOption]);
           // this.createGraph(this.chartData.intent_data[this.selectedOption]);
       }

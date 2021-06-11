@@ -366,6 +366,8 @@ owl-carousel {
   height: 450px;
   max-height: 95vh;
   min-height: auto;
+  position: relative;
+  overflow: auto;
 }
 .sitemap .head {
   color: #262626;

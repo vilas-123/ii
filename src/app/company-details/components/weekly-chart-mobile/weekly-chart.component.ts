@@ -104,7 +104,9 @@ export class WeeklyChartMobileComponent implements OnChanges, OnInit, OnDestroy 
     });
 
     filters.push(obj);
-
+    if(!this.localData){
+      this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+    }
     //added call for user activity Prerana 30-10-2020
     this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, filters);
   }
@@ -133,7 +135,9 @@ export class WeeklyChartMobileComponent implements OnChanges, OnInit, OnDestroy 
       if (this.chartData.widget) {
         this.widgetName = this.chartData.widget;
       }
-
+      if(!this.localData){
+        this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+      }
       // this.createMainList(this.chartData);
       if (!this.common.isEmpty(this.chartData.intent_data)) {
         // this.createChartData(this.chartData.intent_data);

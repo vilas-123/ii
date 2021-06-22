@@ -779,6 +779,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                 } else {
                   this.hidevender = true;
                   this.vendorHasData = true;
+                  this.showVendorLandscapeLoader = false;
                   // this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data'});
                   if (!this.common.isEmpty(msg.vendor_data)
                     && !this.common.isEmpty(msg.vendor_data.data_requests)) {

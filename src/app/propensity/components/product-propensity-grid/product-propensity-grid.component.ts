@@ -779,7 +779,6 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                 } else {
                   this.hidevender = true;
                   this.vendorHasData = true;
-                  this.showVendorLandscapeLoader = false;
                   // this.toRequestSentDataArrFun({name:'Vendor Landscape',key:'vendor_data'});
                   if (!this.common.isEmpty(msg.vendor_data)
                     && !this.common.isEmpty(msg.vendor_data.data_requests)) {
@@ -790,6 +789,11 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                 }
 
 
+                this.widgetsArr.splice(this.widgetsArr.indexOf('vendor'), 1);
+              }else{
+                this.hidevender = true;
+                this.vendorHasData = true;
+                this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': [] });
                 this.widgetsArr.splice(this.widgetsArr.indexOf('vendor'), 1);
               }
 
@@ -808,6 +812,7 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                 } else {
                   this.hidecontractict = true;
                   this.contractHasData = true;
+                  
                   // this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
                   if (!this.common.isEmpty(msg.contracts_info)
                     && !this.common.isEmpty(msg.contracts_info.data_requests)) {
@@ -822,6 +827,10 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                   this.vendorDataStep = this.dataStep;
                   this.widgetsArr.splice(this.widgetsArr.indexOf('vendor'), 1);
                 }
+              }else{
+                this.hidecontractict = true;
+                this.contractHasData = true;
+                this.toRequestSentDataArrFun({ name: 'Contracts Info', key: 'contracts_info', 'newArray': [] });
               }
 
               // to get product content data

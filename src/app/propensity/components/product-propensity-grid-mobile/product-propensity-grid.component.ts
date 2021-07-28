@@ -834,6 +834,11 @@ export class ProductPropensityGridMobileComponent implements OnInit, OnDestroy {
 
 
                 this.widgetsArr.splice(this.widgetsArr.indexOf('vendor'), 1);
+              }else{
+                this.hidevender = true;
+                this.vendorHasData = true;
+                this.toRequestSentDataArrFun({ name: 'Vendor Landscape', key: 'vendor_data', 'newArray': [] });
+                this.widgetsArr.splice(this.widgetsArr.indexOf('vendor'), 1);
               }
 
               // to get contracts data
@@ -865,6 +870,10 @@ export class ProductPropensityGridMobileComponent implements OnInit, OnDestroy {
                   this.vendorDataStep = this.dataStep;
                   this.widgetsArr.splice(this.widgetsArr.indexOf('vendor'), 1);
                 }
+              }else{
+                this.hidecontractict = true;
+                this.contractHasData = true;
+                this.toRequestSentDataArrFun({ name: 'Contracts Info', key: 'contracts_info', 'newArray': [] });
               }
 
               // to get product content data

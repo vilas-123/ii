@@ -27,7 +27,9 @@
         <div class="imgWordWrap"><img src="{{ itInitiativeIcon[word] }}" alt="cloud"/></div>
         <div class="it_initiative_info-worddesc_content">
           <h5 class="head">{{word}}</h5>
-          <p class="desc" *ngFor="let data of wordInsignt">{{data.insight}}</p>
+          <p class="desc" *ngFor="let data of wordInsignt">
+            <span [innerHTML]="data.display_insight"></span>
+          </p><!--{{data.insight}}-->
         </div>
     </div>
     </div>

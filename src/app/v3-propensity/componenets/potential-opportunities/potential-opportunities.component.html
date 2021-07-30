@@ -43,7 +43,10 @@
             </div>
             <div class="opportunities-table-row" *ngFor="let rows of opportunity['data']['rows']; let i = index">
               <div class="col-desc" *ngFor="let column of rows | keyvalue">
-                <p *ngIf="column['key'] != 'focus_areas' && column['key'] != 'relevant_products'">{{column['value'] }}</p>
+                <p *ngIf="column['key'] != 'focus_areas' && column['key'] != 'relevant_products'">
+                  <span [innerHTML]="column['value']"></span>
+                  <!-- {{column['value'] }} -->
+                </p>
                 <div *ngIf="column['key'] == 'relevant_products'">
                   <span *ngIf="column['value'].length == 1" >{{column['value']}}</span>
                   <ul *ngIf="column['value'].length != 1" style="list-style: none; margin: 0; padding: 0;">

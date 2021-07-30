@@ -29,6 +29,7 @@
     max-height: 200px;
     overflow: auto;
     font-size: 12px;
+    white-space: pre-line;
 }
 
 .accountOverviewWidgets .aoCompanyFirmographicsWrapper{
@@ -83,7 +84,7 @@
 
 .accountOverviewWidgets .acoGlobalPresensWrapper{ width:981px; height:445px; }
 
-.accountOverviewWidgets .acEmployeeInsightsWrapper .acEmployeeInsightsContent{ padding: 10px 20px; font-size: 12px; }
+.accountOverviewWidgets .acEmployeeInsightsWrapper .acEmployeeInsightsContent{ padding: 10px 20px; font-size: 12px; white-space: pre-line; }
 .accountOverviewWidgets .acEmployeeInsightsWrapper .acEmployeeInsightsContent ul{
     padding-left: 10px; margin: 0;
 }

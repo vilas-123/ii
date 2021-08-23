@@ -1,0 +1,259 @@
+<div class="ui container" >
+  <div class="select-padding">
+      <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
+        <ng-container  *ngFor="let bcm_wideget_filter_v of widgetFilter; let f_i = index">
+            <div class="column chart-select relative select-box-section field" *ngIf="bcm_wideget_filter_v.filter_name != 'Industry'">
+                         
+                <ng-select class="color-fff-imp marketing-view-select"
+                    [items]="bcm_wideget_filter_v.filter_values"
+                    [virtualScroll]="true"
+                    [bindLabel]="bcm_wideget_filter_v.filter_name"
+                    [(ngModel)]="selectedWidgetFilters[f_i]"
+                    [multiple]="bcm_wideget_filter_v.filter_multiselect"
+                    placeholder="{{bcm_wideget_filter_v.filter_name | removeUnderscore }}"
+                    (change)="onChangedWidgetFilterValue($event, bcm_wideget_filter_v, f_i)" style="cursor: pointer;">
+                    <ng-template ng-option-tmp let-item="item">
+                        <div title="{{item}}">{{item}}</div>
+                    </ng-template>
+                </ng-select>          
+                
+            </div>
+        </ng-container>
+      </div>
+  </div>
+</div>
+<div class="thematic-view">
+  <div class="ui container">
+      <div class="ui grid">
+          <div class="sixteen wide column ui accordian">
+              <table class="table table-striped thematic-desktop-view">
+                    <tr>
+                      <th *ngFor="let bc_hd of table_headers">{{bc_hd}}</th>
+                    </tr>
+                    <ng-container *ngFor="let bc_rowV of benchmarkingData; let indx = index;let even = even">
+                        <tr class="themetic-change title" [ngClass]="{'bg-grey': !even }" [class.active]="selectedRowIndex[indx]" >
+                            <td class="center aligned">
+                                <h3>
+                                    <a [href]="bc_rowV.asmi_link" title="{{bc_rowV.company_name}}" target="_blank" class="bcm_name">
+                                        {{bc_rowV.company_name}}
+                                    </a>
+                                </h3>
+                            </td>
+                            <ng-container *ngFor="let bc_row_inn_V of bc_rowV.technology_list; let inx = index">
+                                <td (click)="setRowIndex(indx, bc_rowV)">                                    
+                                    <sui-progress [value]="bc_row_inn_V + '%'" [showProgress]="false" [maximum]="100" [precision]="0" class="" >
+                                    </sui-progress>
+                                </td>
+                            </ng-container>
+                            <td class="center aligned" (click)="setRowIndex(indx, bc_rowV)">
+                                <div class="ranking">{{bc_rowV.rating_number}}</div>
+                            </td>
+                        </tr>
+                        <tr class="display-row content" [class.active]="selectedRowIndex[indx]" >
+                            <td [attr.colspan]="table_headers.length">
+                                <div class="card-body">
+                                    <div class="ict-budget">
+                                        <div class="ui grid flex-align">
+                                            <div class="sixteen wide tablet five wide computer column">
+                                                <p class="compny_desc" [innerHTML]="bc_rowV.company_description"></p>
+                                            </div>
+                                            <div class="sixteen wide tablet eleven wide computer column">
+                                                <div class="budget-inn">
+                                                    <div class="budget-content bg-1">
+                                                        <p>Market Value ($ B)</p>
+                                                        <h2>{{bc_rowV.market_value_bn}}</h2>
+                                                    </div>
+                                                    <div class="budget-content bg-2">
+                                                        <p>Net Income ($ M)</p>
+                                                        <h2>{{bc_rowV.net_income_mn}}</h2>
+                                                    </div>
+                                                    <div class="budget-content bg-1">
+                                                        <p>Current Revenue ($ M)</p>
+                                                        <h2>{{bc_rowV.current_revenue_mn}}</h2>
+                                                    </div>
+                                                    <div class="budget-content bg-2">
+                                                        <p>Assets Value ($ M)</p>
+                                                        <h2>{{bc_rowV.assets_value_mn}}</h2>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="ict-rating">
+                                        <div class="ui grid flex-align flex-justify">
+                                            <div class="sixteen wide tablet sixteen wide computer column technology-table" >
+                                                <table class="ui celled padded striped table ">
+                                                    <tbody style="display: table;">
+                                                        <tr>
+                                                            <th>Technology</th>
+                                                            <th>Description</th>
+                                                        </tr>
+                                                        <ng-container *ngFor="let bc_row_inn_V1 of bc_rowV.technology_list; let inx1 = index">
+                                                            <tr style="border: 1px solid #e4e4e6;">
+                                                                <td>{{bc_row_inn_V1.technology}}</td>
+                                                                <td style="font-size: 0.899rem;white-space: pre-line;padding: 0.5rem 1rem !important;">
+                                                                    <span [innerHTML]="bc_row_inn_V1.description"></span>
+                                                                </td>
+                                                            </tr>
+                                                        </ng-container>
+                                                    </tbody> 
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-container>
+              </table>
+              <div class="thematic-mobile-view table">
+                  <div class="ui card">
+                      <div class="content">
+                          <div class="card-header">Company Name</div>
+                      </div>
+                      <div class="content">
+                          <div class="thematic-company-slider tabs-ul">
+                              <a class="active item" data-tab="company-name-one">
+                                  <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
+                                  <div class="progress-list-up">
+                                      <div class="progress-list-main">
+                                          <h4>AI</h4>
+                                          <div class="ui progress">
+                                              <div class="bar theme-1" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                          </div>
+                                      </div>
+                                      <div class="progress-list-main">
+                                          <h4>Cloud</h4>
+                                          <div class="ui progress">
+                                              <div class="bar theme-2" style="width: 75%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                          </div>
+                                      </div>
+                                      <div class="progress-list-main">
+                                          <h4>Security</h4>
+                                          <div class="ui progress">
+                                              <div class="bar theme-1" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                          </div>
+                                      </div>
+                                      <div class="progress-list-main">
+                                          <h4>Block Chain</h4>
+                                          <div class="ui progress">
+                                              <div class="bar theme-1" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                          </div>
+                                      </div>
+                                      <div class="progress-list-main">
+                                          <h4>Govt Policies</h4>
+                                          <div class="ui progress">
+                                              <div class="bar theme-2" style="width: 75%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                          </div>
+                                      </div>
+                                      <div class="progress-list-main">
+                                          <h4>COVID</h4>
+                                          <div class="ui progress">
+                                              <div class="bar theme-1" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                          </div>
+                                      </div>
+                                      <div class="progress-list-main">
+                                          <h4>Ranking</h4>
+                                          <div class="ranking">1</div>
+                                      </div>
+                                  </div>
+                              </a>
+                              <a class="item" data-tab="company-name-two">
+                                  <img src="assets/industry-wall/images/clients/LOGO2.png" alt="">
+                              </a>
+                              <a class="item" data-tab="company-name-three">
+                                  <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
+                              </a>
+                              <a class="item" data-tab="company-name-four">
+                                  <img src="assets/industry-wall/images/clients/LOGO4.png" alt="">
+                              </a>
+                              <a class="item" data-tab="company-name-five">
+                                  <img src="assets/industry-wall/images/clients/LOGO5.png" alt="">
+                              </a>
+                          </div>
+                          <div class="tabs-des">
+                              <div class="ui tab active" data-tab="company-name-one">
+                                  <div class="card-body">
+                                      <div class="ict-budget">
+                                          <div class="ui grid flex-align">
+                                              <div class="sixteen wide tablet five wide computer column">
+                                                  <h3>Lorem ipsum is simply Dummy Text</h3>
+                                              </div>
+                                              <div class="sixteen wide tablet eleven wide computer column">
+                                                  <div class="budget-inn">
+                                                      <div class="budget-content bg-1">
+                                                          <p>ICT Budget Forecast</p>
+                                                          <h2>00,000</h2>
+                                                      </div>
+                                                      <div class="budget-content bg-2">
+                                                          <p>ICT Budget Forecast</p>
+                                                          <h2>00,000</h2>
+                                                      </div>
+                                                      <div class="budget-content bg-1">
+                                                          <p>Current Revenue</p>
+                                                          <h2>00,000</h2>
+                                                      </div>
+                                                      <div class="budget-content bg-2">
+                                                          <p>3-Year CAGR</p>
+                                                          <h2>00,000</h2>
+                                                      </div>
+                                                  </div>
+                                              </div>
+                                          </div>
+                                      </div>
+                                      <div class="ict-rating">
+                                          <div class="ui grid flex-align flex-justify">
+                                              <div class="sixteen wide tablet five wide computer column">
+                                                  <h3>Lorem ipsum is simply Dummy Text</h3>
+                                                  <p>Adopting artificial intelligence and big data to ramp up its digital offerings into its mobile appications </p>
+                                                  <p>Partnered with AWS to boost the AI and ML skills of staffers through a gamifield learning program </p>
+                                                  <p>Partnered with tech firm Exiger to adapt an AI powered bank screening system to improve its screening processes for institutional and retail clients</p>
+                                              </div>
+                                              <div class="sixteen wide tablet eleven wide computer column">
+                                                  <div class="rating-inn">
+                                                      <div class="rating-content">
+                                                          <h5>Customer Experience</h5>
+                                                          <h2 class="subtitle b1">25%</h2>
+                                                          <div class="rating-circle l1">
+                                                              <img src="assets/industry-wall/images/rating/circle-2.png" alt="">
+                                                              <h2>80</h2>
+                                                          </div>
+                                                      </div>
+                                                      <div class="rating-content">
+                                                          <h5>Investment/ Capabilites</h5>
+                                                          <h2 class="subtitle b2">25%</h2>
+                                                          <div class="rating-circle l2">
+                                                              <img src="assets/industry-wall/images/rating/circle-1.png" alt="">
+                                                              <h2>70</h2>
+                                                          </div>
+                                                      </div>
+                                                      <div class="rating-content">
+                                                          <h5>R&D</h5>
+                                                          <h2 class="subtitle b1">25%</h2>
+                                                          <div class="rating-circle l1">
+                                                              <img src="assets/industry-wall/images/rating/circle-2.png" alt="">
+                                                              <h2>60</h2>
+                                                          </div>
+                                                      </div>
+                                                      <div class="rating-content">
+                                                          <h5>Internal Automation</h5>
+                                                          <h2 class="subtitle b2">25%</h2>
+                                                          <div class="rating-circle">
+                                                              <img src="assets/industry-wall/images/rating/circle-1.png" alt="">
+                                                              <h2>70</h2>
+                                                          </div>
+                                                      </div>
+                                                  </div>
+                                              </div>
+                                          </div>
+                                      </div>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>

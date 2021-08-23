@@ -1,0 +1,533 @@
+import { Component, ElementRef, OnInit, ViewChildren, QueryList } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { IndustryWallService } from '../../services/industry-wall.service';
+import {trigger, transition, animate, style, state, group} from '@angular/animations';
+declare var $: any;
+@Component({
+  selector: 'app-industry-wall-landing',
+  templateUrl: './industry-wall-landing.component.html',
+  styleUrls: [
+    './industry-wall-landing.component.css'
+  ],
+  animations: [
+    trigger('openClose', [
+        state('open', style({
+            height: '*',
+            opacity: 1,
+        })),
+        state('closed', style({
+            height: '0',
+            opacity: 0,
+        })),
+        transition('open => closed', [
+          group([
+            animate('600ms ease-in-out', style({
+                'height': '0'
+            })),
+            animate('400ms ease-in-out', style({
+                'opacity': '0'
+            }))
+          ])
+        ]),
+        transition('closed => open', [
+          group([
+            animate('600ms ease-in-out', style({
+                'height': '*'
+            })),
+            animate('800ms ease-in-out', style({
+                'opacity': '1'
+            }))
+          ])
+        ]),
+    ]),
+  ]
+})
+export class IndustryWallLandingComponent implements OnInit {
+  @ViewChildren("el", { read: ElementRef }) el: QueryList<ElementRef>;
+  topFilterValueChange:boolean = false;
+  showCardBody = false;
+  numMapArr:any = ['one','two','three','four','five','six'];
+  accourdianIndustryData:any = [];
+  industryEventsSlider:any = [1,2,3,4,5,6];
+  myCarouselOptions = {
+    items: 3, 
+    dots: true, 
+    nav: false, 
+    navSpeed: 750,
+    margin: 3,
+    loop:true,
+    autoplaySpeed:1000,
+    autoplay:true,
+    responsiveClass:true,
+    responsive: {
+        0: {
+          items: 1 
+        },
+        400: {
+          items: 1
+        },
+        767: {
+          items: 2
+        },
+        1024: {
+          items: 3
+        }
+    },
+    onTranslate: () => {
+        // console.log()
+    }
+  };
+  datatosend:any;
+  industryWallHomePageSubscription: Subscription;
+  filtericon:string;
+  job_type:string = 'initial_data_request';
+  widget_name:string = 'News';
+  sub_widget_name:string = '';
+  top_filters:any = [];
+
+  show_value_chain_tab:boolean = false;
+  show_thematic_view_tab:boolean = false;
+  show_ict_spend_tab:boolean = false;
+  show_acc_insight_tab:boolean = false;
+  show_social_listing_tab:boolean = false;
+  show_customer_reference_tab:boolean = false;
+
+  showLoader: boolean = true;
+  dataNotFound: boolean = false;
+  selectedTabIndex: string = null;
+  industrySectionName:string = null;
+  industryValueChainData:any = [];
+  industryNewsData:any = [];
+  industryNewsFilters:any = [];
+  selectedIndustryNewsFilterIndex = null;
+  selectedIndustryNewsFilterValue = null;
+  categoryWiseNews:any = [];
+  categoryNewsKeys:any = [];
+
+  topFilters:any = [];
+  topFiltersList:any = [];
+  topSelectedFilters:any = [];
+  showClearFilter = false;
+  
+  constructor(
+    private industryWallService:IndustryWallService,
+    public common: CommonServiceService, 
+    private route: ActivatedRoute,  
+    private router: Router,
+  ) { 
+    
+  }
+
+  ngOnInit() {
+    this.filtericon = 'assets/images/filter-icon.svg';
+    this.setAccordianData();
+    this.setInitialCall();  
+    this.industryWallHomePageSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
+      (msg: any)  => {
+        var industryWallHomePageData = msg;
+        this.industryWallService.common_industry_wall_loader = false;
+        console.log("Industry wall landing page data :=====> ",msg);
+        if(!this.common.isEmpty(industryWallHomePageData)){
+          this.showLoader = false;  
+          if(industryWallHomePageData.widget_names_datapresent){
+            if(!this.common.isEmpty(industryWallHomePageData.widget_names_datapresent)){
+              if(this.isInArray("News",industryWallHomePageData.widget_names_datapresent) && !this.common.isEmpty(industryWallHomePageData.widget_names_datapresent)){
+                //console.log("sub - section_data................. ",industryWallHomePageData.section_data.sub_section_data);
+                if(!this.common.isEmpty(industryWallHomePageData.widgets_data)){
+                  console.log("widgets_data - ................. ",industryWallHomePageData.widgets_data);
+                  var widgetsNameArr = industryWallHomePageData.widgets_data;
+                  widgetsNameArr.forEach((wele,indx) => {
+                    console.log('index==>'+indx, wele);
+                    if(wele.widget_name == 'News'){
+                      if(!this.common.isEmpty(industryWallHomePageData.widgets_data[indx].widget_data)){
+                        this.industryNewsData = industryWallHomePageData.widgets_data[indx].widget_data; 
+                        this.industryNewsFilters = industryWallHomePageData.widgets_data[indx].filters;
+                        this.categoryWiseNews = this.industryNewsData.reduce(function(result, current) {
+                          result[current.category] = result[current.category] || [];
+                          result[current.category].push(current);
+                          return result;
+                        }, {});
+                        this.categoryNewsKeys = Object.keys(this.categoryWiseNews);
+                        // this.selectedIndustryNewsFilterValue = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]
+                        // this.selectedIndustryNewsFilterIndex = this.categoryWiseNews.indexOf(this.selectedIndustryNewsFilterValue); 
+                        // console.log('categoryNewsKeys',this.categoryWiseNews);
+                      }
+                    }
+                  });
+                }
+              }
+            }
+            
+          }
+          if(industryWallHomePageData.top_filters){
+            this.createTopFilters(industryWallHomePageData.top_filters);
+          }       
+        }else{
+          this.showLoader = false;           
+        }
+      },(error: any) => {
+        console.log('API ERROR : ',error); 
+        this.showLoader = false;         
+      }
+    );
+  }
+  createTopFilters(topFiltersList){
+    this.topFilters = topFiltersList;
+    this.industryWallService.iw_top_filter = this.topFilters;
+    if(!this.common.isEmpty(this.topFilters)){
+      this.topFilters.forEach((ele,i) => {
+        if(!this.common.isEmpty(ele.selected_filters)){
+          if(ele.filter_name == 'Industry'){
+            this.topSelectedFilters[i] = ele.selected_filters[0];
+          }else{
+            this.topSelectedFilters[i] = ele.selected_filters;
+          }
+          this.showClearFilter = true;
+        }
+      });      
+      this.industryWallService.iw_top_selected_filter = this.topSelectedFilters;
+    }
+  }
+  setInitialCall(){
+    // console.log('industry init call');
+    this.industryWallService.common_industry_wall_loader = true;
+    this.datatosend = {
+        'job_type': this.job_type,
+        'widget_name': this.widget_name,
+        'sub_widget_name': this.sub_widget_name,
+        'filters' : this.top_filters
+    }
+    
+    //To send Request
+    this.industryWallService.requestForAsmiIndustryWallFromUItoDev(this.datatosend);
+  }
+  changedTopFilterMainValue(event, filterV, indx){
+    this.topSelectedFilters[indx] = event;
+    if(filterV.filter_name == 'Industry'){
+      this.topFilterValueChange = this.topSelectedFilters[indx];
+      this.industryWallService.iw_top_selected_filter[indx] = this.topSelectedFilters[indx];
+    }
+    this.showHideClearFilters();
+  }
+  showHideClearFilters(){
+    let totalFilters = 0;
+
+    this.topSelectedFilters.forEach(element=>{
+        if(!this.common.isEmpty(element) && element.length){
+          totalFilters++;
+        }
+    });
+
+    this.showClearFilter = (totalFilters) ? true : false;
+  }
+
+  clearFilters(){
+    this.topFilters.forEach((eleV,i)=>{
+      this.topSelectedFilters[i] = null;
+    });
+    this.showClearFilter = false;
+  }
+
+  setAccordianData(){
+    this.accourdianIndustryData = [
+      {
+        'industry_main_title': 'Value Chain of the industry',
+        'industry_main_title_key': 'industry_value_chain',
+        'industry_route_link': 'value-chain',
+        'industry_sub_title': [],
+        'industry_view_status':false,
+        'industry_inner_data': []
+      },
+      {
+        'industry_main_title': 'Thematic View',
+        'industry_main_title_key': 'industry_thematic_view',
+        'industry_route_link': 'thematic-view',
+        'industry_sub_title': ['Bencharking', 'Top 10 players in each industry'],
+        'industry_view_status':false,
+        'industry_inner_data': []
+      },
+      {
+        'industry_main_title': 'ICT Spends Of The Industry',
+        'industry_main_title_key': 'industry_ict_spends',
+        'industry_route_link': 'ict-spends',
+        'industry_sub_title': ['TCL addressable'],
+        'industry_view_status':false,
+        'industry_inner_data': []
+      },
+      {
+        'industry_main_title': 'Account Insights Reports',
+        'industry_main_title_key':'industry_account_insights_reports',
+        'industry_route_link': 'account-insights-reports',
+        'industry_sub_title': [],
+        'industry_view_status':false,
+        'industry_inner_data': []
+      },
+      {
+        'industry_main_title': 'Social Listening Tool',
+        'industry_main_title_key':'industry_social_listening_tool',
+        'industry_route_link': 'social_listening_tool',
+        'industry_sub_title': ['Twitter/blog analysis'],
+        'industry_view_status':false,
+        'industry_inner_data': []
+      },
+      {
+        'industry_main_title': 'Customer Reference',
+        'industry_main_title_key':'industry_customer_reference',
+        'industry_route_link':'customer-reference',
+        'industry_sub_title': [],
+        'industry_view_status':false,
+        'industry_inner_data': []
+      }
+    ]
+  }
+  setTabIndex(val, index, iitem) {
+    this.showCardBody = false;
+    if(val == this.selectedTabIndex){
+      this.selectedTabIndex = null;
+      this.industrySectionName = null;
+    }else{
+      this.selectedTabIndex = val;
+      this.industrySectionName = this.selectedTabIndex;
+      this.showCardBody = true;
+    }
+    this.setActiveTabData();
+  }
+  setActiveTabData(){
+    if(this.selectedTabIndex == 'industry_value_chain'){
+      this.show_value_chain_tab = true;
+      this.show_thematic_view_tab = false;
+      this.show_ict_spend_tab = false;
+      this.show_acc_insight_tab = false;
+      this.show_social_listing_tab = false;
+      this.show_customer_reference_tab = false;
+    }else if(this.selectedTabIndex == 'industry_thematic_view'){
+      this.show_value_chain_tab = false;
+      this.show_thematic_view_tab = true;
+      this.show_ict_spend_tab = false;
+      this.show_acc_insight_tab = false;
+      this.show_social_listing_tab = false;
+      this.show_customer_reference_tab = false;
+    }else if(this.selectedTabIndex == 'industry_ict_spends'){
+      this.show_value_chain_tab = false;
+      this.show_thematic_view_tab = false;
+      this.show_ict_spend_tab = true;
+      this.show_acc_insight_tab = false;
+      this.show_social_listing_tab = false;
+      this.show_customer_reference_tab = false;
+    }else if(this.selectedTabIndex == 'industry_account_insights_reports'){
+      this.show_value_chain_tab = false;
+      this.show_thematic_view_tab = false;
+      this.show_ict_spend_tab = false;
+      this.show_acc_insight_tab = true;
+      this.show_social_listing_tab = false;
+      this.show_customer_reference_tab = false;
+    }else if(this.selectedTabIndex == 'industry_social_listening_tool'){
+      this.show_value_chain_tab = false;
+      this.show_thematic_view_tab = false;
+      this.show_ict_spend_tab = false;
+      this.show_acc_insight_tab = false;
+      this.show_social_listing_tab = true;
+      this.show_customer_reference_tab = false;
+    }else if(this.selectedTabIndex == 'industry_customer_reference'){
+      this.show_value_chain_tab = false;
+      this.show_thematic_view_tab = false;
+      this.show_ict_spend_tab = false;
+      this.show_acc_insight_tab = false;
+      this.show_social_listing_tab = false;
+      this.show_customer_reference_tab = true;
+    }else{
+      this.show_value_chain_tab = false;
+      this.show_thematic_view_tab = false;
+      this.show_ict_spend_tab = false;
+      this.show_acc_insight_tab = false;
+      this.show_social_listing_tab = false;
+      this.show_customer_reference_tab = false;
+    }
+  }
+  onChangeIndustryNewsFilter(event, filterValIndex,fv){
+    console.log(filterValIndex, fv);
+    this.selectedIndustryNewsFilterIndex = filterValIndex;
+    this.selectedIndustryNewsFilterValue = fv;
+    if(!this.common.isEmpty(this.top_filters)){
+      const check = this.top_filters.find((item)=>item.filter_name==='News');
+      if(check){
+        this.top_filters.forEach(ev => {
+          if(ev.filter_name == 'News'){
+            ev.filter_values = this.selectedIndustryNewsFilterValue
+          }
+        });
+      }else{
+        this.top_filters.push({
+          'filter_name' : 'News',
+          'top_filter' : false,
+          'widget_filter' : true,
+          'sub_widget_filter' : false,
+          'filter_values':this.selectedIndustryNewsFilterValue
+        });
+      }
+    }else{
+      this.top_filters = [
+        {
+          'filter_name' : 'Industry',
+          'top_filter' : true,
+          'widget_filter' : false,
+          'sub_widget_filter' : false,
+          'filter_values': this.industryWallService.iw_top_selected_filter
+        },
+        {
+          'filter_name' : 'News',
+          'top_filter' : false,
+          'widget_filter' : true,
+          'sub_widget_filter' : false,
+          'filter_values':this.selectedIndustryNewsFilterValue
+        }
+      ];
+    }
+    console.log('this.top_filters',this.top_filters);
+    this.job_type = 'widget_data_request';
+    this.setInitialCall();
+  }
+  isInArray(value, array) {
+    return array.indexOf(value) > -1;
+  }
+  ngAfterViewInit(){
+    // $('.accordion').accordion({ exclusive: true });
+    // $('.thematic-view .accordion').accordion({ exclusive: true });
+
+    // // key industry slider
+    // $('.key-industry-slider').slick({
+    //   slidesToShow: 3,
+    //   slidesToScroll: 1,
+    //   autoplay: true,
+    //   speed: 2000,
+    //   autoplaySpeed: 3000,
+    //   arrows: true,
+    //   dots: false,
+    //   infinite: true,
+    //   cssEase: 'ease-in-out',
+    //   touchThreshold: 100,
+    //   responsive: [{
+    //           breakpoint: 575,
+    //           settings: {
+    //               slidesToShow: 2,
+    //               slidesToScroll: 1,
+    //               infinite: true,
+    //               dots: false
+    //           }
+    //       },
+    //       {
+    //           breakpoint: 420,
+    //           settings: {
+    //               slidesToShow: 1,
+    //               slidesToScroll: 1
+    //           }
+    //       }
+    //   ]
+    // });
+
+    // // key industry slider
+    // $('.industry-event-slider').slick({
+    //     slidesToShow: 3,
+    //     slidesToScroll: 1,
+    //     autoplay: true,
+    //     speed: 2000,
+    //     autoplaySpeed: 3000,
+    //     arrows: false,
+    //     dots: true,
+    //     infinite: true,
+    //     cssEase: 'ease-in-out',
+    //     touchThreshold: 100,
+    //     responsive: [{
+    //             breakpoint: 1200,
+    //             settings: {
+    //                 slidesToShow: 2,
+    //                 slidesToScroll: 1,
+    //                 infinite: true,
+    //                 dots: true
+    //             }
+    //         },
+    //         {
+    //             breakpoint: 600,
+    //             settings: {
+    //                 slidesToShow: 1,
+    //                 slidesToScroll: 1
+    //             }
+    //         }
+    //     ]
+    // });
+
+    // // Thematic View slider
+    // $('.thematic-company-slider').slick({
+    //     slidesToShow: 2,
+    //     slidesToScroll: 1,
+    //     autoplay: true,
+    //     speed: 2000,
+    //     autoplaySpeed: 3000,
+    //     arrows: false,
+    //     dots: false,
+    //     infinite: true,
+    //     cssEase: 'ease-in-out',
+    //     touchThreshold: 100,
+    //     verticalSwiping: false,
+    //     responsive: [{
+    //         breakpoint: 575,
+    //         settings: {
+    //             slidesToShow: 1,
+    //             slidesToScroll: 1,
+    //             infinite: true,
+    //             dots: true
+    //         }
+    //     }]
+    // });
+
+
+    // // Customer Reference List slider
+    // $('.customer-reference-list-slider').slick({
+    //     slidesToShow: 1,
+    //     slidesToScroll: 1,
+    //     // autoplay: true,
+    //     speed: 2000,
+    //     autoplaySpeed: 3000,
+    //     arrows: false,
+    //     dots: false,
+    //     infinite: true,
+    //     cssEase: 'ease-in-out',
+    //     touchThreshold: 100,
+    //     verticalSwiping: false,
+    // });
+
+    // // Account Insights List slider
+    // $('.account-insights-list-slider').slick({
+    //     slidesToShow: 1,
+    //     slidesToScroll: 1,
+    //     // autoplay: true,
+    //     speed: 2000,
+    //     autoplaySpeed: 3000,
+    //     arrows: false,
+    //     dots: false,
+    //     infinite: true,
+    //     cssEase: 'ease-in-out',
+    //     touchThreshold: 100,
+    //     verticalSwiping: false,
+    // });
+  }
+  ngOnDestroy(): void {
+    if(this.industryWallHomePageSubscription){
+      this.industryWallHomePageSubscription.unsubscribe();
+    }
+    this.resetFilters();  
+  }
+  resetFilters(){
+    this.industryWallService.iw_top_filter = [];
+    this.industryWallService.iw_top_selected_filter = [];
+    this.top_filters = [];
+    this.job_type = 'initial_data_request';
+    this.widget_name = 'News';
+    this.sub_widget_name = '';
+  }
+  toggleSildeTabDetails() {
+    this.showCardBody = !this.showCardBody;
+  }
+}

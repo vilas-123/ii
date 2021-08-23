@@ -1,0 +1,9 @@
+.thematic-view .table a.bc_name{
+    text-align: center;
+    font-size: 1.4rem;
+    color: #222;
+}
+.thematic-view .table .progress .bar {
+    background: linear-gradient(110deg, #d5875e 0, #df3970 100%) !important;
+}
+

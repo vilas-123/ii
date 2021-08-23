@@ -1,0 +1,125 @@
+import { Component, OnInit, Input, SimpleChange } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { IndustryWallService } from '../../services/industry-wall.service';
+
+@Component({
+  selector: 'app-thematic-view',
+  templateUrl: './thematic-view.component.html',
+  styleUrls: ['./thematic-view.component.css']
+})
+export class ThematicViewComponent implements OnInit {
+  @Input() industrySectionName:string;
+  @Input() topFilterValueChange:string;
+  selectedWidgetFilters:any = [];
+  reqWidgetFilters:any = [];
+  getTVSubscription:Subscription;
+  benchmarkingData:any = [];
+  table_headers:any = [];
+  selectedRowIndex:boolean[] = [];
+  widgetFilter:any = [];
+  constructor(
+    private industryWallService: IndustryWallService,
+    public common : CommonServiceService, 
+  ) { }
+
+  ngOnInit() {
+    this.reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
+    console.log('on init thematic view');
+    this.setInitialCall();
+  }
+  ngOnChanges(changes: SimpleChange){
+    if (changes.hasOwnProperty('topFilterValueChange')){
+      const currentValue_topFilterValueChange = changes['topFilterValueChange']['currentValue'];
+      if(currentValue_topFilterValueChange){
+        // this.showTableLoader = true;
+        this.setInitialCall();  
+      }
+    }
+  }
+  setInitialCall(){
+    let sendData = {
+      'job_type':'widget_data_request',
+      'widget_name':'Benchmarking_input',
+      'sub_widget_name':'',
+      'filters' : this.reqWidgetFilters
+    };
+    
+    this.industryWallService.requestForAsmiIndustryWallFromUItoDev(sendData);
+    if(this.getTVSubscription){
+      this.getTVSubscription.unsubscribe();
+    }
+    this.getTVSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
+      (msg: any)  => {
+        console.log("thematic response==>", msg);
+        if(!this.common.isEmpty(msg)){
+          if(!this.common.isEmpty(msg.widgets_data)){
+            if(msg.widgets_data[0]['widget_name'] == 'Benchmarking_input')
+            {
+              if(!this.common.isEmpty(msg.widgets_data[0].widget_data)){
+                this.benchmarkingData = msg.widgets_data[0].widget_data;
+                
+                if(this.benchmarkingData[0]['technology_list']){
+                  this.table_headers = [];
+                  this.table_headers = ['Company Name'];
+                  this.benchmarkingData[0]['technology_list'].forEach((elemInn,i) => {
+                    this.table_headers.push(elemInn.technology);
+                    if(i == this.benchmarkingData[0]['technology_list'].length-1){
+                      this.table_headers.push('Rating');
+                    }
+                  });
+                }
+                
+              }
+              if(!this.common.isEmpty(msg.widgets_data[0].filters)){
+                this.widgetFilter = msg.widgets_data[0].filters;
+              }
+            }
+          }
+        } //END OF Empyt msg DATA     
+        
+      });
+  }
+  onChangedWidgetFilterValue(event, bcm_wideget_filter_v, f_i){
+    console.log('fffffffffffffffff'+f_i,event);
+    if(event){
+      this.selectedWidgetFilters[f_i] = event;
+      this.reqWidgetFilters = [];
+      this.reqWidgetFilters = [{
+        'filter_name' : 'Industry',
+        'top_filter' : true,
+        'widget_filter' : false,
+        'sub_widget_filter' : false,
+        'filter_values':this.industryWallService.iw_top_selected_filter
+      }];
+      this.widgetFilter.forEach((elev, k) => {
+        if(elev.filter_name != 'Industry'){
+          var tmp = {
+            'filter_name' : elev.filter_name,
+            'top_filter' : true,
+            'widget_filter' : false,
+            'sub_widget_filter' : false,
+            'filter_values':this.selectedWidgetFilters[k]
+          };
+          this.reqWidgetFilters.push(tmp);
+        }
+      });
+      this.setInitialCall();
+    }
+  }
+  setRowIndex(i, bc_rowV){
+    this.selectedRowIndex[i] = !this.selectedRowIndex[i];
+  }
+  ngOnDestroy(): void {
+    console.log('on destory thematic view');
+    if(this.getTVSubscription){
+      this.getTVSubscription.unsubscribe();
+    }
+  }
+}

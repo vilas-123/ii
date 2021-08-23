@@ -24,6 +24,7 @@ import { CampaignAnalyzerModule } from './campaign-analyzer/campaign-analyzer.mo
 import { CompetitorDashboardModule } from './competitor-dashboard/competitor-dashboard.module';
 import {MatSelectModule} from '@angular/material/select';
 import { ToastrModule } from 'ngx-toastr';
+import { IndustryWallModule } from './industry-wall/industry-wall.module';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -54,6 +55,7 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     CompetitorDashboardModule,
     MatSelectModule,
     V3PropensityModule,
+    IndustryWallModule,
     ToastrModule.forRoot({
       timeOut: 5000,
       positionClass: 'toast-bottom-right',

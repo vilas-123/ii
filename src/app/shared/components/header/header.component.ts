@@ -2085,4 +2085,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
       pptx.writeFile("Sample Presentation.pptx");      
       
     }
+    //show industry wall view
+    showIndustryWallView(){
+      this.collapseSidebar();
+      this.router.navigate(['/industry-wall']);
+    }
 }

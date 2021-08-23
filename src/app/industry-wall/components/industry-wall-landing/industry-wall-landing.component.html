@@ -1,0 +1,246 @@
+<div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;z-index: 999999 !important;" *ngIf="industryWallService.common_industry_wall_loader">
+    <div class="ui active dimmer">
+      <div class="ui text loader">Loading industry wall data. This may take a minute...</div>
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="oyster">        
+        <div class="industrywall-main">
+            <div class="title-section">
+                <h2 class="indutryWallTitle">Industry <span>Wall</span></h2>
+            </div>
+            <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" *ngIf="topFilters.length">
+                <div class="ui grid four column doubling stackable row">          
+                  
+                    <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter" *ngFor="let topIndutryFilterV of topFilters; let i = index">
+                        <ng-select class="color-fff-imp marketing-view-select"
+                            [items]="topIndutryFilterV.filter_values"
+                            [virtualScroll]="true"
+                            [bindLabel]="topIndutryFilterV.filter_name"
+                            [(ngModel)]="topSelectedFilters[i]"
+                            [multiple]="false"
+                            placeholder="{{topIndutryFilterV.filter_name | removeUnderscore }}"
+                            (change)="changedTopFilterMainValue($event, topIndutryFilterV, i)" style="cursor: pointer;">
+                            <ng-template ng-option-tmp let-item="item">
+                                <div title="{{item}}">{{item}}</div>
+                            </ng-template>
+                        </ng-select>          
+                    </div>
+                    <!-- <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter" style="margin-left: 1rem;">
+                        <img class="filtericon" [src]="filtericon" alt="">
+                    </button> -->
+                  
+                </div>
+            </div>            
+            <div class="ui grid accordion" #accordianIndustryWallEl>
+                <div class="ui three column row doubling stackable">
+                    <div class="ui column card" *ngFor="let industryItem of accourdianIndustryData; let i = index">
+                        <div class="header theme-color-{{numMapArr[i]}} title" 
+                        [class.active]="selectedTabIndex === industryItem.industry_main_title_key" 
+                        (click)="setTabIndex(industryItem.industry_main_title_key, i, industryItem)"> 
+                            <div class="main-title">
+                                <h6>{{industryItem.industry_main_title}}</h6>
+                                <ng-container *ngIf="industryItem.industry_sub_title">
+                                    <p *ngFor="let industrySubItem of industryItem.industry_sub_title">
+                                       - {{industrySubItem}}
+                                    </p>
+                                </ng-container>
+                            </div>
+                        </div>
+                        <div class="sixteen wide column content" [class.active]="selectedTabIndex === industryItem.industry_main_title_key" [@openClose]="showCardBody ? 'open' : 'closed'">
+                            <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_value_chain'">
+                                <app-value-chain-of-industry *ngIf="show_value_chain_tab" [industrySectionName]="industrySectionName" [industryValueChainData]="industryValueChainData"></app-value-chain-of-industry>
+                            </ng-container>
+                            <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_thematic_view'">
+                                <app-thematic-view *ngIf="show_thematic_view_tab" [industrySectionName]="industrySectionName" [topFilterValueChange]="topFilterValueChange" ></app-thematic-view>
+                            </ng-container>
+                            <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_ict_spends'">
+                                <app-ict-spends-of-industry *ngIf="show_ict_spend_tab"></app-ict-spends-of-industry>
+                            </ng-container>
+                            <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_account_insights_reports'">
+                                <app-account-insights-industry *ngIf="show_acc_insight_tab"></app-account-insights-industry>
+                            </ng-container>
+                            <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_social_listening_tool'">
+                                <app-social-listening-tool-industry></app-social-listening-tool-industry>
+                            </ng-container>
+                            <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_customer_reference'">
+                                <app-customer-refernce-industry [industrySectionName]="industrySectionName" [topFilterValueChange]="topFilterValueChange" *ngIf="show_customer_reference_tab"></app-customer-refernce-industry>
+                            </ng-container>
+                        </div>
+                    </div>
+    
+                    <!-- <div class="ui column card">
+                        <div class="header theme-color-two title">
+                            <div class="main-title">
+                                <h6>Thematic view</h6>
+                                <p>- bencharking</p>
+                                <p>- top 10 players in each industry</p>
+                            </div>
+                        </div>
+                        <div class="sixteen wide column content">
+                            <app-thematic-view></app-thematic-view>
+                        </div>
+                    </div>
+    
+                    <div class="ui column card">
+                        <div class="header theme-color-three title">
+                            <div class="main-title">
+                                <h6>ICT Spends of the industry</h6>
+                                <p>- TCL addressable</p>
+                            </div>
+                        </div>
+                        <div class="sixteen wide column content">
+                            <app-ict-spends-of-industry></app-ict-spends-of-industry>
+                        </div>
+                    </div>
+    
+                    <div class="ui column card">
+                        <div class="header theme-color-four title">
+                            <div class="main-title">
+                                <h6>Account Insights Reports</h6>
+                            </div>
+                        </div>
+                        <div class="sixteen wide column content">
+                            <app-account-insights-industry></app-account-insights-industry>
+                        </div>
+                    </div>
+    
+                    <div class="ui column card">
+                        <div class="header theme-color-five title">
+                            <div class="main-title">
+                                <h6>Social listening tool</h6>
+                                <p>- Twitter/blog analysis</p>
+                            </div>
+                        </div>
+                        <div class="sixteen wide column content">
+                        </div>
+                    </div>
+    
+                    <div class="ui column card">
+                        <div class="header theme-color-six title">
+                            <div class="main-title">
+                                <h6>Customer Reference</h6>
+                            </div>
+                        </div>
+                        <div class="sixteen wide column content">
+                            <app-customer-refernce-industry></app-customer-refernce-industry>
+                        </div>
+                    </div> -->
+    
+                    <div class="ui column padd-0">
+                        <div class="ui segment cmn-segment industry-events-top">
+                            <div class="industry-events">
+                                <h2 class="sec-title">Industry Events</h2>
+                                <div class="industry-event-slider">
+                                    <owl-carousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
+                                        <ng-container *ngFor="let imgV of industryEventsSlider; let i = index">
+                                            <div class="item slider-content">
+                                                <div class="img-main">
+                                                    <img src="assets/industry-wall/images/events/event.png" alt="">
+                                                </div>
+                                                <h4>Lorem ipsum is simply {{imgV}}</h4>
+                                                <p>Lorem ipsum is simply dummy text of the printing and type setting industry. <a href="#">Read More</a></p>
+                                                <span><i class="fa fa-calendar"></i>17July 2021 </span>
+                                                <span><i class="fa fa-clock-o"></i>08:30 </span>
+                                            </div>
+                                        </ng-container>
+                                    </owl-carousel>
+                                </div>
+                                <div class="industry-event-slider" style="display: none;">
+                                    <div class="slider-content">
+                                        <div class="img-main">
+                                            <img src="assets/industry-wall/images/events/event.png" alt="">
+                                        </div>
+                                        <h4>Lorem ipsum is simply</h4>
+                                        <p>Lorem ipsum is simply dummy text of the printing and type setting industry. <a href="#">Read More</a></p>
+                                        <span><i class="fa fa-calendar"></i>17July 2021 </span>
+                                        <span><i class="fa fa-clock-o"></i>08:30 </span>
+                                    </div>
+                                    <div class="slider-content">
+                                        <div class="img-main">
+                                            <img src="assets/industry-wall/images/events/event.png" alt="">
+                                        </div>
+                                        <h4>Lorem ipsum is simply</h4>
+                                        <p>Lorem ipsum is simply dummy text of the printing and type setting industry. <a href="#">Read More</a></p>
+                                        <span><i class="fa fa-calendar"></i>17July 2021 </span>
+                                        <span><i class="fa fa-clock-o"></i>08:30 </span>
+                                    </div>
+                                    <div class="slider-content">
+                                        <div class="img-main">
+                                            <img src="assets/industry-wall/images/events/event.png" alt="">
+                                        </div>
+                                        <h4>Lorem ipsum is simply</h4>
+                                        <p>Lorem ipsum is simply dummy text of the printing and type setting industry. <a href="#">Read More</a></p>
+                                        <span><i class="fa fa-calendar"></i>17July 2021 </span>
+                                        <span><i class="fa fa-clock-o"></i>08:30 </span>
+                                    </div>
+                                    <div class="slider-content">
+                                        <div class="img-main">
+                                            <img src="assets/industry-wall/images/events/event.png" alt="">
+                                        </div>
+                                        <h4>Lorem ipsum is simply</h4>
+                                        <p>Lorem ipsum is simply dummy text of the printing and type setting industry. <a href="#">Read More</a></p>
+                                        <span><i class="fa fa-calendar"></i>17July 2021 </span>
+                                        <span><i class="fa fa-clock-o"></i>08:30 </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="ui column2">
+                        <div class="industry-news">
+                            <div class="industry-news-title">
+                                <h4>Industry News</h4>
+                                <ng-container *ngFor="let newsdFilter of industryNewsFilters; let newsIndex = index">
+                                    <div class="ui pointing dropdown top right" suiDropdown *ngIf="newsdFilter.filter_name != 'Industry'">
+                                        <div class="text btn">
+                                            <ng-container *ngIf="!selectedIndustryNewsFilterValue; else btnTextShow">
+                                                <i class="icon filter"></i>
+                                            </ng-container>
+                                            <ng-template #btnTextShow>
+                                                {{selectedIndustryNewsFilterValue}}
+                                            </ng-template>
+                                        </div>
+                                        <div class="menu" suiDropdownMenu>
+                                            <a class="item" [class.active]="selectedIndustryNewsFilterIndex === filterValIndex" (click)="onChangeIndustryNewsFilter($event, filterValIndex, fv)" *ngFor="let fv of newsdFilter.filter_values; let filterValIndex = index" target="_blank">{{fv}}</a>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                            </div>
+                            <div class="industry-news-content">
+                                <table class="table table-fixed table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Recent Development</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let newsVal of industryNewsData; let industryNewsIndex = index">
+                                            <th class="th-none">Category</th>
+                                            <td><b>{{newsVal.category}}</b></td>
+                                            <th class="th-none">Recent Development</th>
+                                            <td>
+                                                <div class="listing f">
+                                                    <p><a class="link" [href]="newsVal.link">
+                                                            <b>{{newsVal.title}}</b>
+                                                        </a>
+                                                    </p>
+                                                    <p [innerHTML]="newsVal.snippet"></p>
+                                                    <span>Source: {{newsVal.source}} </span>
+                                                    <span style="margin-left: 1rem;">Date: {{newsVal.date | date:"MM/dd/yy"}} </span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

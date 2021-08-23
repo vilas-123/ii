@@ -1,0 +1,20 @@
+.container-fluid{
+    /* width: 95%;
+    height: auto; */
+    margin: 92px auto 0;
+    box-sizing: border-box;
+    font-family: Roboto,sans-serif;
+}
+
+.ui.grid>[class*="three column"].row>.column2 {
+    width: 66.666667%;
+}
+
+.topFiltersDiv{
+    display: inline-flex;
+    margin-bottom: 2rem;
+    margin-left: 2rem;
+    margin-right: 2rem;
+    box-sizing: border-box;
+}
+

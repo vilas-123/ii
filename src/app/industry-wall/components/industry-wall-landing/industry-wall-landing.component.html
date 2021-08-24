@@ -49,10 +49,16 @@
                         </div>
                         <div class="sixteen wide column content" [class.active]="selectedTabIndex === industryItem.industry_main_title_key" [@openClose]="showCardBody ? 'open' : 'closed'">
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_value_chain'">
-                                <app-value-chain-of-industry *ngIf="show_value_chain_tab" [industrySectionName]="industrySectionName" [industryValueChainData]="industryValueChainData"></app-value-chain-of-industry>
+                                <app-value-chain-of-industry *ngIf="show_value_chain_tab" 
+                                [industrySectionName]="industrySectionName" 
+                                [topFilterValueChange]="topFilterValueChange" 
+                                ></app-value-chain-of-industry>
                             </ng-container>
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_thematic_view'">
-                                <app-thematic-view *ngIf="show_thematic_view_tab" [industrySectionName]="industrySectionName" [topFilterValueChange]="topFilterValueChange" ></app-thematic-view>
+                                <app-thematic-view *ngIf="show_thematic_view_tab" 
+                                [industrySectionName]="industrySectionName" 
+                                [topFilterValueChange]="topFilterValueChange" 
+                                ></app-thematic-view>
                             </ng-container>
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_ict_spends'">
                                 <app-ict-spends-of-industry *ngIf="show_ict_spend_tab"></app-ict-spends-of-industry>
@@ -64,7 +70,10 @@
                                 <app-social-listening-tool-industry></app-social-listening-tool-industry>
                             </ng-container>
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_customer_reference'">
-                                <app-customer-refernce-industry [industrySectionName]="industrySectionName" [topFilterValueChange]="topFilterValueChange" *ngIf="show_customer_reference_tab"></app-customer-refernce-industry>
+                                <app-customer-refernce-industry  *ngIf="show_customer_reference_tab" 
+                                [industrySectionName]="industrySectionName" 
+                                [topFilterValueChange]="topFilterValueChange"
+                                ></app-customer-refernce-industry>
                             </ng-container>
                         </div>
                     </div>

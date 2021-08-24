@@ -18,6 +18,7 @@ import { LayoutModule } from '@angular/cdk/layout';
 import { Ng5SliderModule } from 'ng5-slider';
 import { SharedModule } from '../shared/shared.module';
 import { SocialListeningToolIndustryComponent } from './components/social-listening-tool-industry/social-listening-tool-industry.component';
+import { IndustryTabDirective } from './services/industry-tab.directive';
 @NgModule({
   imports: [
     CommonModule,
@@ -33,7 +34,8 @@ import { SocialListeningToolIndustryComponent } from './components/social-listen
     MatButtonToggleModule,
     MatButtonModule,
     ChartsModule,
-    LayoutModule
+    LayoutModule,
+    IndustryTabDirective 
   ],
   declarations: [IndustryWallLandingComponent, ValueChainOfIndustryComponent, ThematicViewComponent, IctSpendsOfIndustryComponent, AccountInsightsIndustryComponent, CustomerRefernceIndustryComponent, SocialListeningToolIndustryComponent]
 })

@@ -11,8 +11,10 @@ declare var $: any;
 })
 export class ValueChainOfIndustryComponent implements OnInit {
   @Input() industrySectionName:string;
-  @Input() industryValueChainData:any = [];
+  @Input() topFilterValueChange:string;
   valueChainPageSubscription:Subscription;
+  selectedWidgetFilters:any = [];
+  reqWidgetFilters:any = [];
   datatosend:any;
   showLoader: boolean = true;
   constructor(
@@ -22,7 +24,14 @@ export class ValueChainOfIndustryComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    // console.log('onnnnnnnnnnnnnnnnnn');
+    console.log('onnnnnnnnnnnnnnnnnn');
+    this.reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
     this.onInitCall();
    }
 
@@ -56,20 +65,14 @@ export class ValueChainOfIndustryComponent implements OnInit {
       'job_type':'widget_data_request',
       'widget_name':'Valuechain_input',
       'sub_widget_name':'',
-      'filters' : [{
-        'filter_name' : 'Industry',
-        'top_filter' : true,
-        'widget_filter' : false,
-        'sub_widget_filter' : false,
-        'filter_values':[]
-      }]
+      'filters' : this.reqWidgetFilters
     }
   
     //To send Request
     this.industryWallService.requestForAsmiIndustryWallFromUItoDev(this.datatosend);
   }
   ngOnDestroy(): void {
-    // console.log('offfffffffffffffffffff');
+    console.log('offfffffffffffffffffff');
     if(this.valueChainPageSubscription){
       this.valueChainPageSubscription.unsubscribe();
     }
